@@ -1,0 +1,9 @@
+{
+ "ctc_p2_sft30h_conv_ep21.pt": "47d1f679786c7422131b1cce578ecf3e30a086f6143b8d165de81a8cc83ce771",
+ "dev_clean_feats.pt": "5c847d029c6f8bf89f9f4d7f508a0e8452202c4fa79dc40ffe1829660dcf9ecd",
+ "dev_split_100h.json": "5e6c2ff0353b819179f47fa74ae98896979f293f00f9d13bc5fea04c72ab8113",
+ "feats100h_shard0.pt": "9ce934843e81a1e57e5f95abcf4c3ae1098476f15492b7eb05f71f8b8522bf84",
+ "feats100h_shard1.pt": "c7bb99179c207361b5fc9bebd79b3c848ba038e073093a23b9a935e0dfed3283",
+ "feats100h_shard2.pt": "60c2c29c18d49ee2536e74b5ae4fdb8e4f03c9ab9785bf5ab182f858bfef4c8d",
+ "feats100h_shard3.pt": "989849f4d8ddf33f2a32a0eef1b609dd1d4ffff6015db60fb52accf08d0c7012"
+}
