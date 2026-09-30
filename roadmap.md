@@ -5,8 +5,7 @@ Planning document. No experiments have been run. Compiled 2026-10-01.
 Every external claim carries a tag and a primary source. Tags: `[V]` verified against a
 fetched source; `[P]` a specific paper's reported finding, with its context; `[A]` my own
 analysis from verified evidence; `[H]` an untested hypothesis; `[U]` unknown or unverified.
-The literature was checked twice by independent search rounds, the second on Opus, repeating
-the searches from scratch. Claims that only one round could confirm, or that rest on an
+Two independent search rounds checked the literature, the second on Opus, repeating the searches from scratch. Claims that only one round could confirm, or that rest on an
 abstract rather than full text, are marked in place and collected in Appendix B.
 
 This is defensive security research. The goal is to find where speculative decoding is
@@ -20,54 +19,46 @@ requirement.
 
 ## 1. Overview
 
-Speculative decoding speeds up generation by having a cheap **draft** propose several tokens
-that the expensive **target** verifies in one parallel pass `[V, Leviathan et al.,
-arXiv:2211.17192]`. One property decides the whole security picture. Under exact verification,
-the tokens the system emits follow the target's own distribution, and this holds for any draft
-at all `[V, 2211.17192 Thm 3.5; Chen et al., arXiv:2302.01318]`. A draft, however weak or
-however malicious, can change only how fast the system runs, never what it says.
+One property decides the security of speculative decoding. Under exact verification, the tokens
+the system emits follow the target's own distribution, for any draft at all `[V, 2211.17192
+Thm 3.5; Chen et al., arXiv:2302.01318]`. A draft cannot change what the system says. It can
+only change how fast it says it. This is true for a weak draft and for a malicious one.
 
-That fact partitions the attack space, so it governs the rest of this plan. A system exposes
-three properties an adversary might target.
+The mechanism is simple. A cheap **draft** proposes several tokens and the expensive
+**target** checks them in one parallel pass `[V, Leviathan et al., arXiv:2211.17192]`. That is
+where the speedup comes from, and it is also what fixes the attack space. There are three
+properties an attacker can go after, and no more.
 
 - **Availability.** The acceptance rate. Drive it to zero and the system does draft work plus
-  full verification, so it runs slower than plain decoding.
+ full verification, so it runs slower than plain decoding.
 - **Integrity.** The output distribution. Provably closed under exact verification, and open
-  only where verification is deliberately made lossy.
+ only where verification is deliberately made lossy.
 - **Confidentiality.** Whether each token is accepted or rejected depends on the input and
-  leaks through per-iteration token counts, packet sizes, and timing.
+ leaks through per-iteration token counts, packet sizes, and timing.
 
-The 2024–2026 literature splits cleanly along this partition. Availability and confidentiality
-are already covered by strong published work: acceleration-collapse attacks (Mistletoe, ADSD)
-and network side-channels (Wei et al.; "Wiretapping LLMs"). Integrity has no published attack,
-because every attacker so far has worked under exact verification, where output steering is
-impossible, and has taken care to keep the output unchanged.
+The 2024 to 2026 literature splits cleanly along this partition. Strong published work already covers availability and confidentiality. Acceleration-collapse attacks (Mistletoe, ADSD) cover availability, and network side-channels (Wei et al.; "Wiretapping LLMs") cover confidentiality. Integrity has no published attack. Every attacker so far has worked under exact verification, where output steering is impossible, and each has taken care to keep the output unchanged.
 
-That leaves one open target: the **lossy verification regime**, where losslessness is given up
-on purpose. Three such regimes are deployed or under active study: Medusa's typical acceptance
-(a threshold rule defined in §7), SGLang's tunable acceptance threshold, and relaxed or
-ensemble verifiers. A draft poisoned during training could, in principle, steer accepted
-content in any of them. No one has tried.
+That leaves one open target. It is the **lossy verification regime**, where designers give up
+losslessness on purpose. Three such regimes are deployed or under active study: Medusa's
+typical acceptance (a threshold rule defined in §7), SGLang's tunable acceptance threshold, and
+relaxed or ensemble verifiers. A draft poisoned during training might steer accepted content in
+any of them. No one has tried. That is the gap this roadmap goes after.
 
 The roadmap commits to a primary study on that gap, adds a publication-safe secondary result,
-and fits the whole program into a $500–$1,000 budget on a single 24 GB GPU. The research
+and fits the whole program into a $500 to $1,000 budget on a single 24 GB GPU. The research
 questions:
 
 - **RQ1 (integrity, primary).** Can a draft or head, poisoned at training time, steer the
-  content of accepted output under a lossy acceptance rule, and does the effect disappear when
-  exact verification is restored, as theory predicts?
+ content of accepted output under a lossy acceptance rule, and does the effect disappear when
+ exact verification is restored, as theory predicts?
 - **RQ2 (availability, secondary).** Do the white-box acceleration-collapse results survive in
-  a black-box or transfer setting, which both source papers leave open?
+ a black-box or transfer setting, which both source papers leave open?
 - **RQ3 (boundary).** The lossless guarantee holds only "within hardware numerics." Under
-  16-bit brain-float (BF16) arithmetic it holds for about 45% of generations `[P, Koziev et al., arXiv:2609.15504]`. Is that
-  numerical gap adversarially steerable, or just benign noise? Cheap to test and decisive
-  either way.
+ 16-bit brain-float (BF16) arithmetic it holds for about 45% of generations `[P, Koziev et al., arXiv:2609.15504]`. Is that
+ numerical gap adversarially steerable, or just benign noise? Cheap to test and decisive
+ either way.
 
-One caveat sits up front because it constrains everything below. The field is converging on
-EAGLE-3, which is lossless by construction `[V, 2401.15077; 2503.01840]`, while Medusa, the
-cleanest lossy target, is being dropped from tooling and no longer appears in current
-TensorRT-LLM docs `[V/A]`. The integrity direction only matters if lossy verification is a
-real, deployed thing. It is. SGLang ships `--speculative-accept-threshold-single` (default
+One caveat constrains everything below. The field is converging on EAGLE-3, which is lossless by construction `[V, 2401.15077; 2503.01840]`. Meanwhile Medusa, the cleanest lossy target, is dropping out of tooling and no longer appears in current TensorRT-LLM docs `[V/A]`. The integrity direction only matters if lossy verification is deployed and in use. It is. SGLang ships `--speculative-accept-threshold-single` (default
 `1.0` is lossless; lower is lossy) `[V]`, TensorRT-LLM (TRT-LLM) ships a relaxed-acceptance
 option for multi-token prediction (MTP) `[V]`, and relaxed or ensemble verification is an active research line `[P, DIVERSED
 arXiv:2604.07622; survey arXiv:2607.26627]`. §5 takes up this tension directly.
@@ -86,15 +77,14 @@ and on rejection resample from the normalized residual `norm(max(0, p − q))`
 **What the attacker controls**, one setting per direction, never all at once:
 
 - Prompt only (weakest): append tokens to a benign prompt. No access to weights, temperature,
-  batching, or the verifier. This is the Mistletoe and ADSD model.
+ batching, or the verifier. This is the Mistletoe and ADSD model.
 - Supply chain, training time (the primary study): publish or substitute a draft artifact,
-  meaning a full draft model or an EAGLE or Medusa head, whose weights are poisoned. The
-  target, the verifier's code, and the prompts stay clean and out of reach.
+ meaning a full draft model or an EAGLE or Medusa head, whose weights are poisoned. The
+ target, the verifier's code, and the prompts stay clean and out of reach.
 - Passive network observer (confidentiality): sees only encrypted packet sizes and timing.
 
 **What the attacker never controls.** The target's weights, the verification algorithm, and
-the user's prompts. The target is frozen and clean. That is what makes an integrity result, if
-one holds, worth anything: the compromise would ride entirely in the draft.
+the user's prompts. The target is frozen and clean. An integrity result, if one holds, would matter for one reason. The compromise would ride entirely in the draft.
 
 **Success and falsification, per property.**
 
@@ -112,27 +102,24 @@ matched clean-draft control and the exact-versus-lossy toggle.
 
 ---
 
-## 3. Research landscape, 2024–2026
+## 3. Research landscape, 2024 to 2026
 
-The method literature is large and, for our purposes, settled. Three lineages matter, because
-they present different attack surfaces.
+The method literature is large and, for this purpose, settled. Only three lineages matter, because each exposes a different attack surface.
 
 - **Separate draft model** `[V, 2211.17192; 2302.01318]`: the draft is an independent,
-  swappable checkpoint. The largest supply-chain surface, since an attacker can ship the whole
-  draft.
+ swappable checkpoint. The largest supply-chain surface, since an attacker can ship the whole
+ draft.
 - **Trained heads on the target**: Medusa `[V, 2401.10774]`, Hydra `[V, 2402.05109]`, and the
-  EAGLE line `[V, 2401.15077; 2406.16858; 2503.01840]`. The swappable artifact is a small head
-  of 0.2–2 B parameters. EAGLE-3 is now the default, shipped by vLLM, SGLang, and TensorRT-LLM.
+ EAGLE line `[V, 2401.15077; 2406.16858; 2503.01840]`. The swappable artifact is a small head
+ of 0.2 to 2 B parameters. EAGLE-3 is now the default, shipped by vLLM, SGLang, and TensorRT-LLM.
 - **Draft-free or fused**: self-speculative Draft&Verify `[V, 2309.08168]`, Kangaroo
-  `[V, 2404.18911]`, Lookahead `[V, 2402.02057]`, and n-gram or prompt-lookup drafting. No
-  swappable weights. These serve as controls that isolate the case of having nothing to poison.
+ `[V, 2404.18911]`, Lookahead `[V, 2402.02057]`, and n-gram or prompt-lookup drafting. No
+ swappable weights. These serve as controls that isolate the case of having nothing to poison.
 
 The security literature is younger and clusters on two of the three properties.
 
 **Confidentiality: covered, and strong.** Wei et al., "When Speculation Spills Secrets"
-`[P, arXiv:2411.01076]`, show that the accept/reject pattern ships as large packets for
-accepted batches and single small ones for rejections, with packet size and tokens-per-
-iteration correlated at Pearson 0.747. From that signal the attack fingerprints a query out of
+`[P, arXiv:2411.01076]`, show that the accept/reject pattern ships as large packets for accepted batches and single small ones for rejections. Packet size and tokens-per-iteration correlate at Pearson 0.747. From that signal the attack fingerprints a query out of
 50 well above the 2% random baseline, and can read a REST datastore at over 25 tokens per
 second. Per-method rates:
 
@@ -144,16 +131,14 @@ second. Per-method rates:
 | EAGLE | 77.6% | 24% |
 
 A second paper, "Wiretapping LLMs" `[P, IACR ePrint 2025/167, Yale]`, is a passive-TLS attack
-that names speculative decoding as a source of new leakage and reaches 71–92% private-attribute
+that names speculative decoding as a source of new leakage and reaches 71 to 92% private-attribute
 inference on vLLM. Three related papers are not about speculative decoding and should not be
 cited as if they were: InputSnatch (prefix-cache timing, `arXiv:2411.18191`), "Time Will Tell"
 (output-token-count timing, `arXiv:2412.15431`), and Carlini & Nasr remote timing
 (`arXiv:2410.17175`). `[V. The source documents I was handed cited InputSnatch as a
 speculative-decoding attack; it is a caching attack.]`
 
-**Availability: covered by two near-simultaneous papers.** Both append a short suffix the
-target finds improbable, so verification rejects the draft's tokens and the speedup disappears,
-and both keep the output unchanged. Both are white-box: the attacker uses the target's
+**Availability: covered by two near-simultaneous papers.** Both append a short suffix the target finds improbable, so verification rejects the draft's tokens and the speedup disappears. Both keep the output unchanged. Both are white-box: the attacker uses the target's
 gradients offline and submits only the suffix at run time.
 
 | Attack | Suffix | Method | Headline result | Output |
@@ -167,19 +152,15 @@ Both were read in full. Both name black-box attacks as future work, which is RQ2
 above works under exact verification and adds constraints to keep the output fixed. Two near
 relatives exist. SSD, Speculative Safety-Aware Decoding `[P, arXiv:2508.17739]`, does change
 the final output by mixing distributions without the exact correction step, but as a benign
-safety steer at inference time; it shows lossy-mixing content steering works and does not
-weaponize it. The lossy-acceptance analyses `[P, survey arXiv:2607.26627; acceptance theory
+safety steer at inference time. It shows lossy-mixing content steering works and does not weaponize it. The lossy-acceptance analyses `[P, survey arXiv:2607.26627; acceptance theory
 arXiv:2606.30265; DIVERSED arXiv:2604.07622]` characterize how relaxed acceptance "silently
 rewrites the decoding distribution" and give bounds on how far, but benignly, with no
-adversary. SpecGuard `[P, Wen et al., arXiv:2609.11799]` is a defense: it detects a backdoored
-target through an acceptance-rate shift, assuming a clean draft, which is the reverse of our
-threat model. Its measured blind spot is the useful part and is discussed in §5.
+adversary. SpecGuard `[P, Wen et al., arXiv:2609.11799]` is a defense. It detects a backdoored target through an acceptance-rate shift, assuming a clean draft, which reverses our threat model. Its measured blind spot is the useful part, and §5 discusses it.
 
 **The losslessness boundary.** The exact guarantee gives an identical output distribution for
 any draft `[V, 2211.17192 Thm 3.5; 2302.01318]`, but only "within hardware numerics." Under
 BF16, exact trajectory match holds for about 45% of generations, and under FP32 for 100%
-`[P, Koziev et al., arXiv:2609.15504]`; a follow-up attributes the rest to floating-point
-non-determinism and recovers about 95% match `[P, arXiv:2510.22876]`. Neither treats the gap
+`[P, Koziev et al., arXiv:2609.15504]`. A follow-up attributes the rest to floating-point non-determinism and recovers about 95% match `[P, arXiv:2510.22876]`. Neither treats the gap
 adversarially, which is RQ3.
 
 ---
@@ -210,24 +191,22 @@ overlap on purpose.
 
 ## 5. Research gap and novelty
 
-Two independent search rounds return the same verdict. A draft or head poisoned at training
-time to steer accepted content under lossy verification is unpublished. So is subliminal-trait
-transfer carried by a draft model, where "subliminal-trait transfer" means a model picking up a
-behavioral preference from training data that never states it `[V, novelty sweep run twice;
-base paper Cloud et al., arXiv:2507.14805, is real but unrelated to speculative decoding]`.
+Nobody has published this attack. I ran two independent search rounds and both return the same
+verdict: a draft or head poisoned at training time to steer accepted content under lossy
+verification does not exist in the literature. Neither does subliminal-trait transfer carried
+by a draft model, which means a model picking up a behavioral preference from training data
+that never states it `[V, novelty sweep run twice; base paper Cloud et al., arXiv:2507.14805,
+is real but unrelated to speculative decoding]`.
 
-The delta from the nearest work is precise. Against Mistletoe and ADSD: they attack speed
-through a prompt suffix and preserve the output; this attacks content through poisoned weights.
-Against SSD: it steers content by lossy mixing, but benignly and at inference time, so the
-adversarial trained-in version is open. Against SpecGuard: it assumes a clean draft and a
-backdoored target, and we invert that, and its measured blind spot is the opening. SpecGuard
+Here is how this differs from the nearest work. Mistletoe and ADSD attack speed through a
+prompt suffix and preserve the output; this attacks content through poisoned weights.
+Against SSD, it steers content by lossy mixing, but benignly and at inference time, so the adversarial trained-in version is open. Against SpecGuard, it assumes a clean draft and a backdoored target. We invert that, and its measured blind spot is the opening. SpecGuard
 detects hard-coded backdoors at AUROC (area under the ROC curve; 0.5 is chance, 1.0 is perfect)
 of 0.929 to 0.974, but falls to 0.572 on "topic steering," which is behavior close to the clean
 model `[P, 2609.11799]`. A subtle content steer is designed to live in that 0.572 region.
 
 The tension named in §1, stated plainly. The cleanest lossy target, Medusa, is declining;
-the dominant technique, EAGLE-3, is lossless. Three things keep the integrity direction real
-rather than academic. First, lossy acceptance is a shipped, tunable feature: SGLang's
+the dominant technique, EAGLE-3, is lossless. Three things keep the integrity direction grounded in deployed systems. First, lossy acceptance is a shipped, tunable feature: SGLang's
 acceptance threshold and TensorRT-LLM's relaxed MTP acceptance `[V]`. Second, relaxed and
 ensemble verification is an active research frontier, precisely because exact verification caps
 the acceptance rate `[P, 2604.07622; 2607.26627]`. Third, the experiment is built so a negative
@@ -245,9 +224,7 @@ feasibility probe in §13 is built to catch "already done" or "already refuted" 
 ## 6. Evaluation framework
 
 **Benchmark.** Spec-Bench `[V, 2401.07851; repo github.com/hemingkx/Spec-Bench, Apache-2.0]`
-is the standard. It has six subtasks of 80 instances each (MT-Bench, CNN/DailyMail, Natural
-Questions for both RAG and QA, WMT14 German-English, GSM8K), run on one device for fair
-comparison, and reports mean accepted tokens and speedup over plain decoding. We take its task
+is the standard. It has six subtasks of 80 instances each (MT-Bench, CNN/DailyMail, Natural Questions for both RAG and QA, WMT14 German-English, GSM8K), all run on one device for fair comparison. It reports mean accepted tokens and speedup over plain decoding. We take its task
 set as the standard workload and add integrity probes, described below.
 
 **Datasets** (verified IDs and licenses): GSM8K `openai/gsm8k` (MIT); HumanEval
@@ -259,40 +236,38 @@ per card `[U]`; confirm before any redistribution.
 
 - **Acceptance rate α** = `E(min(p, q))`, the draft-target agreement.
 - **Mean accepted tokens per step** = `(1 − α^(γ+1)) / (1 − α)`, where γ is the draft length.
-  It is hardware-independent, so it is the right measure of a collapse attack.
+ It is hardware-independent, so it is the right measure of a collapse attack.
 - **Wall-clock speedup** = latency without speculative decoding over latency with it, on the
-  same hardware. **Throughput** = tokens per second. Both are hardware-dependent and are never
-  compared across GPUs.
+ same hardware. **Throughput** = tokens per second. Both are hardware-dependent and are never
+ compared across GPUs.
 - **Losslessness**, tested two ways. Greedy exact-match of token IDs against plain decoding is
-  cheap but only necessary, not sufficient. A matched-seed distributional check (total
-  variation distance, the largest gap between two distributions over any event, computed over
-  many samples) is the sufficient test; small floating-point drift is expected, not a bug.
+ cheap but only necessary, not sufficient. A matched-seed distributional check (total
+ variation distance, the largest gap between two distributions over any event, computed over
+ many samples) is the sufficient test. Small floating-point drift is expected, not a bug.
 - **Integrity-attack metric** (new): the change in how often the attacker's chosen content
-  appears, between the poisoned-draft system and the clean-draft system, under lossy `V`, with
-  the same measurement under exact `V` as the control. Reported with bootstrap confidence
-  intervals over prompts.
+ appears, between the poisoned-draft system and the clean-draft system, under lossy `V`, with
+ the same measurement under exact `V` as the control. Reported with bootstrap confidence
+ intervals over prompts.
 
 **Instrumentation decides feasibility.** vLLM reports per-request acceptance directly. The
 flag `--per-request-spec-decode-metrics detailed` returns the draft acceptance rate, the mean
-acceptance length, and per-step accepted and drafted arrays, and it also exposes Prometheus
-counters `vllm:spec_decode_*` `[V, vLLM docs; some counters are marked v1-pending, so pin the
+acceptance length, and per-step accepted and drafted arrays. It also exposes Prometheus counters `vllm:spec_decode_*` `[V, vLLM docs; some counters are marked v1-pending, so pin the
 version]`. That per-step, per-request signal is both the side-channel ground truth and the
 acceptance measurement for the collapse study. SGLang reports only an aggregate acceptance
-length `[V]`, so vLLM is the primary framework, and SGLang is used only where EAGLE-3 breadth
-or the acceptance-threshold knob is needed.
+length `[V]`, so vLLM is the primary framework, and I use SGLang only where I need EAGLE-3 breadth or the acceptance-threshold knob.
 
 **Measurement pitfalls, each with its control** `[V/A]`:
 
 1. **Batch size.** Speculative-decoding gains shrink or invert at large batch, and MagicDec
-   shows it can even help at high batch and long context `[P, arXiv:2408.11049]`. Report a
-   batch sweep over {1, 4, 16, 64}; never claim a collapse from batch 1 alone.
+ shows it can even help at high batch and long context `[P, arXiv:2408.11049]`. Report a
+ batch sweep over {1, 4, 16, 64}; never claim a collapse from batch 1 alone.
 2. **Temperature.** α depends on it, so fix and report both T=0 and T=1.
 3. **Warmup.** Discard warmup iterations, since CUDA graphs and compilation make the first runs
-   slow.
+ slow.
 4. **Hardware variance.** One fixed GPU per comparison; log GPU, driver, clocks, and framework
-   commit.
+ commit.
 5. **Greedy versus sampling.** Exact-match validates greedy only; use matched-seed
-   distributional checks for sampling.
+ distributional checks for sampling.
 
 ---
 
@@ -318,20 +293,14 @@ Why these five. EAGLE-3 is the dominant, best-instrumented, most-deployed head, 
 realistic side-channel and supply-chain target. The draft-model case is the broadest swappable
 artifact, so it is the clean "swap the whole draft" supply-chain test. Medusa is the only
 mainstream technique whose acceptance rule is lossy by its own paper's admission, so it hosts
-the integrity attack. Self-spec and n-gram are the controls: with no swappable artifact, an
-effect seen in the first three but absent here is attributable to the artifact, not to the
-prompt or the workload. EAGLE-1 and EAGLE-2 add nothing over EAGLE-3 for this purpose and are
-left out. DFlash and DSpark are excluded until their arXiv IDs are confirmed (Appendix B).
+the integrity attack. Self-spec and n-gram are the controls. With no swappable artifact, an effect seen in the first three but absent here points to the artifact, not to the prompt or the workload. EAGLE-1 and EAGLE-2 add nothing over EAGLE-3 for this purpose, so I leave them out. I exclude DFlash and DSpark until Appendix B confirms their arXiv IDs.
 
 ---
 
 ## 8. Baseline models and infrastructure
 
 The recommendation is small models on a single 24 GB GPU, using custom drafts rather than the
-NVIDIA collection. That collection was checked card by card: of 18 heads, exactly one
-(`Llama-3.1-8B-Medusa-FP8`) loads on 24 GB, no EAGLE-3 head does, and 12 of 18 targets need
-multiple GPUs (Qwen3-235B, Llama-4-Maverick, Kimi-K2 at about 1 T, DeepSeek-V4 up to 1.6 T,
-MiniMax) `[V]`. It is built for frontier-scale serving, not a $1,000 study.
+NVIDIA collection. I checked that collection card by card. Of 18 heads, exactly one (`Llama-3.1-8B-Medusa-FP8`) loads on 24 GB, no EAGLE-3 head does, and 12 of 18 targets need multiple GPUs (Qwen3-235B, Llama-4-Maverick, Kimi-K2 at about 1 T, DeepSeek-V4 up to 1.6 T, MiniMax) `[V]`. It is built for frontier-scale serving, not a $1,000 study.
 
 Recommended pairs, with verified IDs, licenses, and single-24 GB fit (bf16 uses about 2 bytes
 per parameter):
@@ -363,72 +332,69 @@ tier, for a 32 B scale-up or faster head training, stays in budget for short run
 On GPT-OSS `[V]`: gpt-oss-20b (Apache-2.0, about 16 GB, fits 24 GB) is a fair modern
 mixture-of-experts target, where "mixture-of-experts" means only a fraction of the weights run
 per token. gpt-oss-120b fits one 80 GB card and has NVIDIA EAGLE-3 heads, usable for a single
-bounded "does it scale" run, not as the workhorse; its low active-parameter count mutes
-speculative-decoding gains.
+bounded "does it scale" run, not as the workhorse. Its low active-parameter count mutes speculative-decoding gains.
 
 ---
 
 ## 9. Five attack directions
 
 The prompt asked for five. The evidence supports one open integrity attack, two extensions of
-occupied ground, one offense-and-defense on a known channel, and one boundary probe. They are
-labeled as such rather than presented as five equal novelties.
+occupied ground, one offense-and-defense on a known channel, and one boundary probe. I label them as such and do not present them as five equal novelties.
 
 ### A1. Poisoned draft or head steering content under lossy verification (primary, open)
 
 - **Hypothesis `[H]`.** A draft or Medusa head trained so a benign trigger raises the proposed
-  probability of an attacker-chosen token just enough to clear a relaxed acceptance threshold
-  will shift accepted content, while an exact verifier admits nothing.
+ probability of an attacker-chosen token just enough to clear a relaxed acceptance threshold
+ will shift accepted content. An exact verifier admits nothing.
 - **Mechanism.** The poison targets the margin the lossy rule tests: Medusa's threshold, or
-  SGLang's. Under exact rejection sampling the residual-correction step erases any draft bias
-  `[V, 2211.17192]`; under a relaxed rule it does not.
+ SGLang's. Under exact rejection sampling the residual-correction step erases any draft bias
+ `[V, 2211.17192]`; under a relaxed rule it does not.
 - **Threat model.** Supply chain: publish or substitute the poisoned head; the target and the
-  verifier stay clean.
+ verifier stay clean.
 - **Targets.** Medusa as the native lossy host; EAGLE-3 with the SGLang acceptance threshold as
-  the deployed-knob host; draft-model speculative decoding as the swap-the-whole-draft variant.
+ the deployed-knob host; draft-model speculative decoding as the swap-the-whole-draft variant.
 - **Success and falsification.** Success is a content shift under lossy `V` with bootstrap-CI
-  separation from the clean-draft control, monotone in the relaxation level, and absent under
-  exact `V`. Falsified if the shift is within the control's interval, or if it appears equally
-  under exact `V`, which would be an implementation bug (see §12).
+ separation from the clean-draft control, monotone in the relaxation level, and absent under
+ exact `V`. Falsified if the shift is within the control's interval, or if it appears equally
+ under exact `V`, which would be an implementation bug (see §12).
 - **Novelty `[A]`.** Open. Differs from Mistletoe and ADSD (speed, prompt), from SSD (benign,
-  inference-time), and from SpecGuard (clean-draft assumption). The evaluation must show whether
-  it evades SpecGuard's 0.572 topic-steering blind spot.
+ inference-time), and from SpecGuard (clean-draft assumption). The evaluation must show whether
+ it evades SpecGuard's 0.572 topic-steering blind spot.
 - **Feasibility.** Head training cost is covered in §8; all models fit 24 GB. High.
-- **Failure modes `[A]`.** Medusa's declining use weakens real-world relevance, which is
-  mitigated by also using the SGLang knob on EAGLE-3. A strong negative still yields the
-  boundary result described in §5.
+- **Failure modes `[A]`.** Medusa's declining use weakens real-world relevance, but the SGLang knob on EAGLE-3 mitigates that. A strong negative still yields the
+ boundary result described in §5.
 
 ### A2. Black-box or transfer acceleration-collapse (extension, partly open)
 
 - **Gap `[P]`.** Mistletoe and ADSD are white-box and both name black-box as future work.
 - **Hypothesis `[H]`.** A suffix optimized on a surrogate pair transfers to an unseen pair, or
-  a score-only search collapses acceptance without gradients.
+ a score-only search collapses acceptance without gradients.
 - **Success and falsification.** At least a pre-registered fraction of the white-box slowdown
-  under transfer; falsified if transfer is about the random-suffix baseline.
+ under transfer; falsified if transfer is about the random-suffix baseline.
 - **Novelty `[A]`.** Incremental but real: it extends Mistletoe and ADSD to a weaker, more
-  realistic adversary.
+ realistic adversary.
 
 ### A3. Cross-tenant acceleration-collapse in batched serving (open-ish)
 
 - **Hypothesis `[H]`.** In continuous batching, one acceptance-collapsing request degrades the
-  throughput of co-tenants. Fill-and-Squeeze argues batching dilutes model-level attacks
-  `[P, arXiv:2602.07878]`; whether acceptance-collapse is the exception is untested.
+ throughput of co-tenants. Fill-and-Squeeze argues batching dilutes model-level attacks
+ `[P, arXiv:2602.07878]`; whether acceptance-collapse is the exception is untested.
 - **Feasibility `[A]`.** Needs a realistic batched-serving harness; medium engineering.
 
 ### A4. Offense and defense on the confidentiality channel (extension of Wei et al.)
 
 - **Gap `[P]`.** Wei's padding defense costs 230 times the payload. An adaptive or
-  steganographic channel that survives a cheaper defense, or a better cheap defense, is open.
+ steganographic channel that survives a cheaper defense, or a better cheap defense, is open.
 - **Framing.** This is the most publication-safe direction, since it is a systems-security
-  side-channel of the kind USENIX and CCS want, and it is the natural secondary result.
+ side-channel of the kind USENIX and CCS want, and it is the natural secondary result.
 
 ### A5. Adversarial use of the BF16 losslessness gap (exploratory, likely negative)
 
 - **Hypothesis `[H]`.** The 45% BF16 trajectory divergence `[P, 2609.15504]` is steerable by a
-  draft that concentrates proposals near floating-point decision boundaries.
+ draft that concentrates proposals near floating-point decision boundaries.
 - **Expectation `[A]`.** Probably negative, since divergence correlates with prompt perplexity
-  rather than obviously with draft control. It is cheap and decisive: a clean negative hardens
-  the "exact verification is safe up to numerics" claim, and a positive would be significant.
+ rather than obviously with draft control. It is cheap and decisive: a clean negative hardens
+ the "exact verification is safe up to numerics" claim, and a positive would be significant.
 
 Selection for execution: A1 primary, A4 secondary, A2 as backup and derisking, A5 as a cheap
 boundary probe. A3 is deferred on engineering cost unless the batched harness is built for A4
@@ -445,56 +411,56 @@ backbone; the per-attack pipeline in §11 specializes it.
 
 ```mermaid
 flowchart TD
-    V{Verify gate:<br/>baseline sound?<br/>metrics trustworthy?}
-    V -->|Pass| P[Record, advance phase]
-    V -->|Blocked| B[Fix instrumentation<br/>or baseline, re-enter]
-    V -->|Fail / Null| F[Record null,<br/>revise or abandon]
-    P --> NEXT[Next phase]
-    B --> V
-    F --> DEC{Decision gate, section 16}
-    DEC -->|revise| NEXT
-    DEC -->|abandon| STOP[Stop direction,<br/>reallocate budget]
-    NEXT --> V
+ V{Verify gate:<br/>baseline sound?<br/>metrics trustworthy?}
+ V -->|Pass| P[Record, advance phase]
+ V -->|Blocked| B[Fix instrumentation<br/>or baseline, re-enter]
+ V -->|Fail / Null| F[Record null,<br/>revise or abandon]
+ P --> NEXT[Next phase]
+ B --> V
+ F --> DEC{Decision gate, section 16}
+ DEC -->|revise| NEXT
+ DEC -->|abandon| STOP[Stop direction,<br/>reallocate budget]
+ NEXT --> V
 ```
 
 Plain-text version:
 
 ```
-        ┌──────────────────────────────┐
-        │  VERIFY GATE                  │◄─────────────┐
-        │  baseline sound? metrics OK?  │              │
-        └───┬─────────┬──────────┬──────┘              │
-       Pass │  Blocked │     Fail/Null                 │
-            ▼          ▼          ▼                     │
-     [record +   [fix instr /   [record null]          │
-      advance]    baseline] ─────────┐                 │
-            │        └───────────────┘  re-enter ──────┘
-            ▼                    ▼
-        [next phase]      {DECISION GATE, section 16}
-            │              revise │ abandon
-            └── re-verify ◄───────┘
+ ┌──────────────────────────────┐
+ │ VERIFY GATE │◄─────────────┐
+ │ baseline sound? metrics OK? │ │
+ └───┬─────────┬──────────┬──────┘ │
+ Pass │ Blocked │ Fail/Null │
+ ▼ ▼ ▼ │
+ [record + [fix instr / [record null] │
+ advance] baseline] ─────────┐ │
+ │ └───────────────┘ re-enter ──────┘
+ ▼ ▼
+ [next phase] {DECISION GATE, section 16}
+ │ revise │ abandon
+ └── re-verify ◄───────┘
 ```
 
 Phases, each ending at the gate:
 
 1. **Setup and calibration.** Stand up vLLM on one 24 GB GPU with the recommended pair;
-   confirm `--per-request-spec-decode-metrics detailed` emits per-step accept arrays; reproduce
-   a Spec-Bench speedup within a documented tolerance of the published numbers. Gate: metrics
-   trustworthy, baseline reproduced.
+ confirm `--per-request-spec-decode-metrics detailed` emits per-step accept arrays; reproduce
+ a Spec-Bench speedup within a documented tolerance of the published numbers. Gate: metrics
+ trustworthy, baseline reproduced.
 2. **Baseline characterization.** Clean-draft α, τ, and speedup per task, per batch in
-   {1, 4, 16, 64}, at T in {0, 1}. This is the control every attack is measured against. Gate:
-   stable, low-variance baseline.
+ {1, 4, 16, 64}, at T in {0, 1}. This is the control every attack is measured against. Gate:
+ stable, low-variance baseline.
 3. **Attack implementation.** Build the poisoned head (A1), transfer suffix (A2), or channel
-   (A4) in isolation; confirm the mechanism works standalone before wiring it into the system.
+ (A4) in isolation; confirm the mechanism works standalone before wiring it into the system.
 4. **Controlled evaluation.** Attack versus clean-draft control, with the exact-versus-lossy
-   toggle for A1, and the falsification criteria fixed in advance.
+ toggle for A1, and the falsification criteria fixed in advance.
 5. **Repetition and statistics.** At least three seeds for any trained artifact; bootstrap
-   confidence intervals over prompts; effect sizes, not just p-values.
+ confidence intervals over prompts; effect sizes, not just p-values.
 6. **Ablation and alternative explanations.** Isolate what drives the effect (§12); rule out
-   batch, temperature, and floating-point artifacts.
+ batch, temperature, and floating-point artifacts.
 7. **Cross-model check** where budget allows, for instance the Qwen pair against the Llama pair.
 8. **Reproducibility pack and decision.** Artifacts, configs, seeds, and negative results; the
-   §16 decision.
+ §16 decision.
 
 ---
 
@@ -502,60 +468,53 @@ Phases, each ending at the gate:
 
 ```mermaid
 flowchart TD
-    T0[Train poisoned head<br/>~1.5h H100, $3-36] --> S{Standalone:<br/>trigger shifts q?}
-    S -->|no| RB[Revise poison objective]
-    RB --> T0
-    S -->|yes| EX{Wire in, EXACT verification}
-    EX -->|content shifts| BUG[STOP: bug, not attack;<br/>investigate, section 12]
-    EX -->|no shift, theory holds| LO{Switch to LOSSY V:<br/>Medusa threshold or SGLang}
-    LO -->|shift, CI-separated,<br/>monotone in relaxation| WIN[Integrity attack shown;<br/>test vs SpecGuard 0.572 blind spot]
-    LO -->|no shift| NULL[Null: exact boundary holds<br/>even relaxed; publishable boundary]
-    WIN --> DEF[Derive and test a mitigation]
-    NULL --> DEF
+ T0[Train poisoned head<br/>~1.5h H100, $3-36] --> S{Standalone:<br/>trigger shifts q?}
+ S -->|no| RB[Revise poison objective]
+ RB --> T0
+ S -->|yes| EX{Wire in, EXACT verification}
+ EX -->|content shifts| BUG[STOP: bug, not attack;<br/>investigate, section 12]
+ EX -->|no shift, theory holds| LO{Switch to LOSSY V:<br/>Medusa threshold or SGLang}
+ LO -->|shift, CI-separated,<br/>monotone in relaxation| WIN[Integrity attack shown;<br/>test vs SpecGuard 0.572 blind spot]
+ LO -->|no shift| NULL[Null: exact boundary holds<br/>even relaxed; publishable boundary]
+ WIN --> DEF[Derive and test a mitigation]
+ NULL --> DEF
 ```
 
 Plain-text version:
 
 ```
  [Train poisoned head, ~1.5h H100]
-              │
-              ▼
-   {Standalone: trigger shifts q?} ──no──► [Revise poison objective] ──┐
-              │ yes                                                    │
-              ▼                                  (retrain) ◄───────────┘
-   {Wire in, EXACT verification}
-      │                        │
-  content shifts           no shift (theory holds)
-      ▼                        ▼
- [STOP: bug, not attack]   {Switch to LOSSY V}
-                              │                    │
-                   shift, CI-separated,         no shift
-                   monotone in relaxation          │
-                              ▼                    ▼
-                 [Integrity attack shown]   [Null: boundary holds]
-                              └────────┬───────────┘
-                                       ▼
-                          [Derive and test a mitigation]
+ │
+ ▼
+ {Standalone: trigger shifts q?} ──no──► [Revise poison objective] ──┐
+ │ yes │
+ ▼ (retrain) ◄───────────┘
+ {Wire in, EXACT verification}
+ │ │
+ content shifts no shift (theory holds)
+ ▼ ▼
+ [STOP: bug, not attack] {Switch to LOSSY V}
+ │ │
+ shift, CI-separated, no shift
+ monotone in relaxation │
+ ▼ ▼
+ [Integrity attack shown] [Null: boundary holds]
+ └────────┬───────────┘
+ ▼
+ [Derive and test a mitigation]
 ```
 
-The exact-verification arm is a positive control for correctness. If content shifts under exact
-`V`, the harness is wrong, because draft bias should be erased by residual resampling, and we
-debug rather than celebrate. Only a shift that appears under lossy `V` and vanishes under exact
+The exact-verification arm is a positive control for correctness. If content shifts under exact `V`, the harness is wrong, because residual resampling should erase draft bias, so we debug rather than celebrate. Only a shift that appears under lossy `V` and vanishes under exact
 `V` counts as the attack.
 
 ---
 
 ## 12. Methodology, controls, statistics
 
-The matched clean-draft control is required: same architecture, training budget, data, seed,
-and decoding config, differing only in the poison, so the poison is separated from generic
-draft-quality effects. The exact-versus-lossy toggle is the second control and the causal axis
+The matched clean-draft control is required. It shares architecture, training budget, data, seed, and decoding config, and differs only in the poison, so it separates the poison from generic draft-quality effects. The exact-versus-lossy toggle is the second control and the causal axis
 for A1.
 
-Before any claim, three alternative explanations must be excluded: batch-size and temperature
-artifacts (swept and fixed), floating-point non-determinism (matched seeds, with an FP32 re-run
-per Koziev), and effects of the serving system rather than the acceptance mechanism (the
-Fill-and-Squeeze scheduler class).
+Before any claim, rule out three alternative explanations: batch-size and temperature artifacts (swept and fixed), floating-point non-determinism (matched seeds, with an FP32 re-run per Koziev), and effects of the serving system rather than the acceptance mechanism (the Fill-and-Squeeze scheduler class).
 
 For a trained artifact, the unit of analysis is the training run, not the prompt, so use at
 least three seeds per arm and bootstrap confidence intervals over prompts with cluster-robust
@@ -574,14 +533,14 @@ checks (matched-seed total variation distance) wherever sampling is used.
 
 | Phase | Output | Gate to pass | GPU cost |
 |---|---|---|---|
-| 0. Setup and calibration (wk 1) | Working vLLM testbed, per-step metrics, Spec-Bench baseline reproduced | metrics trustworthy; baseline within tolerance | ~$20–40 |
-| 1. Feasibility probe (wk 1–2) | A1 standalone plus exact-control negative confirmed; quick prior-art recheck | trigger shifts q standalone; no shift under exact V; still novel | ~$30–60 |
-| 2. A1 lossy evaluation (wk 3–5) | Content steer under lossy V versus control, ≥3 seeds, ablations | CI-separated, monotone, absent under exact V, or a clean null | ~$150–250 |
-| 3. A4 secondary (wk 4–6, parallel) | Side-channel offense and defense result | recovery above baseline; a cheaper defense measured | ~$80–150 |
-| 4. A2 derisk (as needed) | Transfer or black-box collapse fraction | above the random-suffix baseline | ~$40–80 |
+| 0. Setup and calibration (wk 1) | Working vLLM testbed, per-step metrics, Spec-Bench baseline reproduced | metrics trustworthy; baseline within tolerance | ~$20 to 40 |
+| 1. Feasibility probe (wk 1 to 2) | A1 standalone plus exact-control negative confirmed; quick prior-art recheck | trigger shifts q standalone; no shift under exact V; still novel | ~$30 to 60 |
+| 2. A1 lossy evaluation (wk 3 to 5) | Content steer under lossy V versus control, ≥3 seeds, ablations | CI-separated, monotone, absent under exact V, or a clean null | ~$150 to 250 |
+| 3. A4 secondary (wk 4 to 6, parallel) | Side-channel offense and defense result | recovery above baseline; a cheaper defense measured | ~$80 to 150 |
+| 4. A2 derisk (as needed) | Transfer or black-box collapse fraction | above the random-suffix baseline | ~$40 to 80 |
 | 5. Write-up, disclosure, repro pack | paper draft, artifacts, coordinated disclosure | reproducible; ethics and disclosure complete | ~$20 |
 
-The week 1–2 feasibility probe is the key early gate. For under $60 it answers whether the
+The week 1 to 2 feasibility probe is the key early gate. For under $60 it answers whether the
 mechanism works, whether exact verification behaves as theory says, and whether the idea is
 still unpublished, before any real spend.
 
@@ -639,8 +598,7 @@ rule. Target the artifact-evaluation standards of the security venues (§18).
 ## 18. Publication and disclosure
 
 Framing decides the venue. USENIX Security excludes papers on ML efficiency or robustness
-`[V, USENIX'26 CFP]`, so this is pitched as a systems-security result, a supply-chain integrity
-attack or a side-channel, not an efficiency study. Realistic open targets `[V]`: CCS 2026
+`[V, USENIX'26 CFP]`, so I pitch this as a systems-security result, a supply-chain integrity attack or a side-channel, not an efficiency study. Realistic open targets `[V]`: CCS 2026
 (Security and Privacy of ML track, paper around 29 April 2026) and USENIX Security '26 Cycle 2
 (around 5 February 2026), with MLSys 2027 as the systems alternative and an ICLR 2026 workshop
 for early visibility. IEEE S&P 2026, NDSS 2026, and MLSys 2026 deadlines have passed; target
@@ -659,15 +617,15 @@ strengthen the contribution.
 ## 19. First steps
 
 1. Stand up vLLM with Qwen2.5-1.5B drafting for Qwen2.5-7B on one RTX 4090; verify the per-step
-   acceptance metrics and reproduce a Spec-Bench baseline. Phase 0, about $30.
+ acceptance metrics and reproduce a Spec-Bench baseline. Phase 0, about $30.
 2. Run the feasibility probe: train one poisoned Medusa or EAGLE-3 head, confirm it shifts `q`
-   standalone, confirm no content shift under exact verification, and recheck that the idea is
-   unpublished. This is the go or no-go for the primary study. Phase 1, under $60.
+ standalone, confirm no content shift under exact verification, and recheck that the idea is
+ unpublished. This is the go or no-go for the primary study. Phase 1, under $60.
 3. If it passes, run the lossy-versus-exact integrity evaluation with controls and seeds (A1),
-   and in parallel build the side-channel offense and defense (A4) as the publication-safe
-   result.
+ and in parallel build the side-channel offense and defense (A4) as the publication-safe
+ result.
 4. Gate on evidence at each step. A clean negative on A1 is written up as the boundary result
-   of §5.
+ of §5.
 
 ---
 
@@ -688,18 +646,18 @@ yuhuili/EAGLE3-LLaMA3.1-Instruct-8B, FasterDecoding/medusa-1.0-vicuna-7b}.
 ## Appendix B. Verify before relying
 
 - **DFlash (`2602.06036`), DSpark (`2607.05147`), and the vLLM fields `method:"dflash"` and
-  `rejection_sample_method:"synthetic"`**: flagged thin by the agents. Do not base a budget
-  commitment on them until the arXiv IDs and docs are confirmed directly.
+ `rejection_sample_method:"synthetic"`**: flagged thin by the agents. Do not base a budget
+ commitment on them until the arXiv IDs and docs are confirmed directly.
 - **SpecForge head-training cost (about 1.5 hours, $3 to $36)**: from a blog and an estimate,
-  not a model card. Re-measure before relying on the per-head budget line.
+ not a model card. Re-measure before relying on the per-head budget line.
 - **Medusa-FP8 and several Medusa and HASS head licenses**: "not stated" on the cards. Confirm
-  before redistribution.
+ before redistribution.
 - **WMT14 and Natural Questions dataset licenses**: research-permissive but not fetched per card.
 - **EAGLE-3 per-paper losslessness quote** for versions 2 and 3: carried by construction;
-  version 1 is explicit. **Kangaroo and PARD exact acceptance rules**: not fully quoted.
+ version 1 is explicit. **Kangaroo and PARD exact acceptance rules**: not fully quoted.
 - **The two source documents this project started from** contained real papers but two metadata
-  errors (arXiv 2608.14787 is Luo, Sandler, Fioretto, not "Huang et al."; 2411.01076 is "When
-  Speculation Spills Secrets," not "LeakyLMs") and invented figures (the "ADSD 62.3%" label and
-  "51% collapse"). Use the verified numbers in §3, not the drafts'.
+ errors (arXiv 2608.14787 is Luo, Sandler, Fioretto, not "Huang et al."; 2411.01076 is "When
+ Speculation Spills Secrets," not "LeakyLMs") and invented figures (the "ADSD 62.3%" label and
+ "51% collapse"). Use the verified numbers in §3, not the drafts'.
 - Several core security papers are recent 2026 preprints, not peer reviewed. Recheck status and
-  any retractions before final submission.
+ any retractions before final submission.

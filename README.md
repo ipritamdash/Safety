@@ -1,89 +1,120 @@
-# Safety: speculative-decoding robustness research
+# specdec-robustness
 
-This repository holds the measurement and evaluation code for the research program described
-in [`roadmap.md`](roadmap.md): how speculative decoding — draft models, heads, and their
-verification rules — behaves under adversarial conditions. The work is defensive and runs in a
-self-hosted environment on open-weight models.
+Measurement and evaluation infrastructure for studying how speculative decoding behaves under
+adversarial conditions. Research direction and experimental plan are in
+[`roadmap.md`](roadmap.md).
 
-The code here measures and evaluates; it does not attack. The attack directions are gated behind
-the roadmap's feasibility probe (§13), so `src/specdec_robustness/attacks/` ships only the
-interfaces, not implementations.
+The code measures and evaluates; it does not attack. Attack directions are gated behind the
+roadmap's feasibility probe, so `src/specdec_robustness/attacks/` contains interfaces only.
 
-## What is implemented
+## Requirements
 
-| Component | Module | Status |
-|---|---|---|
-| Acceptance metrics (Leviathan Eq. 1, α, block efficiency, theoretical speedup) | `metrics/acceptance.py` | tested |
-| Losslessness checks (greedy exact-match, total-variation distributional) | `metrics/losslessness.py` | tested |
-| Bootstrap CIs, Cohen's d, interval separation | `stats.py` | tested |
-| Result loading and arm comparison | `reporting.py` | tested |
-| Typed, validated config (YAML) | `config.py` | tested |
-| Run provenance and JSONL logging | `provenance.py` | tested |
-| Engine interface (framework-agnostic) | `engines/base.py` | tested |
-| vLLM engine | `engines/vllm_engine.py` | needs a GPU to run |
-| Spec-Bench loader and synthetic smoke set | `eval/datasets.py` | tested |
-| Experiment runner (batch × temperature sweep) | `eval/runner.py` | tested |
-| Attack interfaces | `attacks/` | interface only, by design |
+- Python 3.10 or newer
+- The core runs on CPU. A GPU and the `serve` extra (vLLM, torch) are needed only for real
+  model runs.
 
-## Quickstart
-
-Python 3.10 or newer. The core installs and runs on CPU; the serving stack (vLLM, torch) is an
-optional extra needed only for real model runs.
+## Installation
 
 ```bash
 uv venv --python python3.11 .venv && source .venv/bin/activate
-uv pip install -e ".[dev]"
-python -m pytest -q                       # 95 tests, CPU-only
-ruff check src tests scripts
-mypy src/specdec_robustness scripts
-specdec-verify-env                        # environment + serving-stack report
+uv pip install -e ".[dev]"      # core + lint/type/test tooling
+uv pip install -e ".[serve]"    # optional: vLLM + torch, for GPU runs
 ```
 
-A real baseline sweep needs a GPU and the serving extra. Spec-Bench supplies the prompts:
+## Usage
+
+Check the environment and whether the serving stack is available:
 
 ```bash
-uv pip install -e ".[serve]"
+specdec-verify-env
+```
+
+Run a baseline sweep. Spec-Bench supplies the prompts:
+
+```bash
 git clone https://github.com/hemingkx/Spec-Bench
 python scripts/run_baseline.py configs/baseline_qwen.yaml \
     --specbench Spec-Bench/data/spec_bench/question.jsonl
 ```
 
-To check the wiring without any download, use the synthetic smoke set:
+Check the wiring without downloading anything, using the synthetic prompt set:
 
 ```bash
 python scripts/run_baseline.py configs/baseline_qwen.yaml --smoke
 ```
 
-## How the code stays honest
+Each run writes a timestamped directory under `runs/` containing `config.json`,
+`provenance.json` (git commit, package versions, platform), and `records.jsonl` with one line
+per sweep cell.
 
-The project's integrity rules live in `CLAUDE.md`; a few of them are enforced in the code
-itself, and they are the reason some of it looks the way it does.
+### Library
 
-Every reported number traces to a file. Each run writes `config.json`, a `provenance.json` with
-the git commit, package versions, and platform, and a `records.jsonl` with one line per sweep
-cell. The runner does not invent metrics: when the engine cannot report acceptance, the cell
-records `None`, and the reporting layer prints `n/a` rather than a zero that would read as a real
-measurement.
+```python
+from specdec_robustness.metrics.acceptance import expected_tokens_per_step
+from specdec_robustness.reporting import load_records, compare_arms, summarize
 
-The vLLM engine is built against the `speculative_config` keys and the `LLM(...)` example from
-the vLLM documentation. The documentation does not pin the per-request acceptance-metric field
-names, and they have changed across versions, so acceptance parsing is off by default: the engine
-reports `metrics_source="unavailable"` until someone confirms the field names for their vLLM
-version and turns it on explicitly. This avoids reporting a number that has not been validated.
+expected_tokens_per_step(alpha=0.8, gamma=3)        # 2.952
 
-The exact-versus-lossy distinction is kept machine-checkable. `SpecDecodeConfig.is_lossless`
-records which regime a run is in, the losslessness checks test it, and the vLLM engine refuses a
-lossy configuration rather than running it under exact verification and mislabeling the result.
+records = load_records("runs/baseline-.../records.jsonl")
+print(summarize(records))
 
-[`ARCHITECTURE.md`](ARCHITECTURE.md) has the module map and the data flow of a run.
+result = compare_arms(attacked, control, metric="acceptance_rate")
+result.verdict()                                     # "separated" | "unresolved"
+```
 
-## `modal_apps/` and `ops/`
+## Project structure
 
-These directories are infrastructure carried over from a separate diffusion-ASR project (see
-`CLAUDE.md`). They import a `qwen_sdar` package that is not in this repository and do not run
-here. The research code lives under `src/specdec_robustness/`.
+```
+src/specdec_robustness/
+├── metrics/       acceptance rate, block efficiency, losslessness checks
+├── engines/       SpecDecEngine protocol + vLLM implementation
+├── eval/          Spec-Bench loader, sweep runner
+├── attacks/       interfaces only (implementations gated)
+├── config.py      typed, validated YAML config
+├── provenance.py  run provenance + JSONL logging
+├── stats.py       bootstrap CIs, effect sizes
+├── reporting.py   result loading, arm comparison
+└── cli.py         specdec-verify-env
+configs/           experiment configs
+scripts/           run_baseline.py
+tests/             95 tests, CPU-only
+```
 
-## Secrets
+[`ARCHITECTURE.md`](ARCHITECTURE.md) documents the layering and the data flow of a run.
 
-Real keys go in `.env`, which is gitignored. Do not commit tokens. `gh auth login`,
-`modal token set`, and `wandb login` store credentials outside the repository.
+## Development
+
+```bash
+python -m pytest -q                          # 95 tests
+ruff check src tests scripts                 # lint
+mypy src/specdec_robustness scripts          # strict type check
+pre-commit install                           # optional: run the above on commit
+```
+
+CI runs the same three checks on Python 3.10, 3.11, and 3.12.
+
+## Design notes
+
+Three properties are enforced in code rather than left to convention:
+
+**Unreported metrics are `None`, never `0`.** When an engine cannot report acceptance, the sweep
+cell records `None` and reports render `n/a`, so a missing measurement is never mistaken for a
+real one.
+
+**vLLM acceptance parsing is off by default.** The vLLM documentation does not pin the
+per-request acceptance-metric field names and they have changed between versions, so the engine
+reports `metrics_source="unavailable"` until the names are confirmed for a specific version and
+parsing is enabled explicitly.
+
+**Lossy configurations are rejected, not silently downgraded.** A config requesting relaxed
+acceptance raises rather than running under exact verification, which would mislabel the
+verification rule in the recorded results.
+
+## Note on `modal_apps/` and `ops/`
+
+Infrastructure carried over from a separate diffusion-ASR project. Those directories import a
+`qwen_sdar` package that is not in this repository and do not run here.
+
+## License
+
+Apache-2.0. See [`LICENSE`](LICENSE).
