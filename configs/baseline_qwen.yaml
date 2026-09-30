@@ -1,0 +1,35 @@
+# Baseline characterization for the Qwen2.5 pair (roadmap.md §8, §10 phase 2).
+# Draft-model speculative decoding, lossless (no acceptance_threshold), Apache-2.0 models,
+# fits a single 24 GB GPU. This is the clean-draft control every attack is measured against.
+name: baseline-qwen2.5
+
+model:
+  target: Qwen/Qwen2.5-7B-Instruct
+  dtype: bfloat16
+  gpu_memory_utilization: 0.9
+
+specdec:
+  method: draft_model
+  draft: Qwen/Qwen2.5-1.5B-Instruct
+  num_speculative_tokens: 3
+  # acceptance_threshold omitted => exact/lossless verification.
+
+decode:
+  temperature: 0.0
+  max_tokens: 256
+  seed: 0
+
+sweep:
+  batch_sizes: [1, 4, 16, 64]
+  temperatures: [0.0, 1.0]
+
+tasks:
+  - mt_bench
+  - summarization
+  - rag
+  - translation
+  - qa
+  - math_reasoning
+
+num_prompts_per_task: 80
+output_dir: runs

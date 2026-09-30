@@ -13,6 +13,15 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# experiment run outputs (roadmap §17 — reproduced from config + provenance, not committed)
+runs/
 
 # os
 .DS_Store

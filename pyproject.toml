@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "specdec-robustness"
+version = "0.1.0"
+description = "Measurement and evaluation harness for speculative-decoding robustness research (see roadmap.md)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Safety project" }]
+keywords = ["speculative-decoding", "llm-inference", "adversarial-ml", "evaluation"]
+
+# Core deps are intentionally light: the measurement/metrics layer needs only numpy.
+# Model serving (vLLM/torch) is an optional extra so the tested core installs and runs on CPU,
+# including in CI, without a GPU. See roadmap.md §6 (evaluation) and §8 (infrastructure).
+dependencies = [
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+serve = [
+    # Pinned loosely here; the actual experiment environment pins exact versions and records the
+    # commit per run (roadmap.md §17). vLLM's per-request acceptance metrics API is version-
+    # sensitive (roadmap.md §6), so engines/vllm_engine.py parses defensively and off by default.
+    "vllm>=0.10",
+    "torch>=2.3",
+    "transformers>=4.44",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+specdec-verify-env = "specdec_robustness.cli:verify_env"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/specdec_robustness"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+# Make the sibling test helpers (tests/_fakes.py) importable by name, instead of relying on
+# pytest's implicit rootdir insertion.
+pythonpath = ["tests"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/specdec_robustness", "scripts"]
+
+# vLLM is an optional dependency with no type stubs; ignore its missing imports so the typed
+# core still checks cleanly on a CPU/CI box where vLLM is not installed.
+[[tool.mypy.overrides]]
+module = ["vllm", "vllm.*", "torch", "torch.*"]
+ignore_missing_imports = true
