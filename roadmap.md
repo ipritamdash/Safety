@@ -68,7 +68,7 @@ empty.
 | Target | Prior work and headline numbers | Leaves open |
 |---|---|---|
 | Speed | Mistletoe: a 20-token suffix turns a 1.89× speedup into a 51.7% slowdown. ADSD: +62.3% sample time. Both keep the output unchanged `[P, 2605.14005, 2607.21804]` | black-box, no gradients (A2) |
-| Leak | Wei et al.: packet size and tokens-per-step correlate at Pearson 0.747, enough to fingerprint 1 query out of 50 far above the 2% baseline, and a second paper reads 71 to 92% of private attributes off encrypted traffic `[P, 2411.01076, ePrint 2025/167]` | a cheaper defense (A4) |
+| Leak | Wei et al.: packet size and tokens-per-step correlate at Pearson 0.747, enough to fingerprint 1 query out of 50 far above the 2% baseline, on top of Carlini and Nasr's earlier remote-timing attack `[P, 2411.01076, 2410.17175]` | a cheaper defense (A4) |
 | Integrity | nothing changes accepted content. SSD steers it but benignly at inference time, SpecGuard detects a poisoned target but assumes a clean draft `[P, 2508.17739, 2609.11799]` | the poisoned-draft steer (A1) |
 
 Every speed and leak attack runs under an exact check and is built to leave the output alone. No
@@ -85,6 +85,10 @@ SpecGuard is the one defense to beat. It catches hard-coded backdoors at an AURO
 0.974, where AUROC is the area under the detection curve and 1.0 is perfect, but it drops to 0.572
 on topic steering, behavior that looks close to the clean model `[P, 2609.11799]`. A subtle content steer would score
 near 0.572, where SpecGuard misses it.
+
+The mechanism is already shown to work in the benign direction. A 2025 method injects a steering
+vector from the verifier into a pretrained drafter and raises acceptance by up to 35% `[P, 2511.09844]`.
+A poison would push the draft the other way, toward attacker-chosen content.
 
 The obvious objection is that Medusa, the cleanest lossy target, is fading while EAGLE-3, the
 dominant technique, is lossless. Three facts answer that objection. Lossy checks still ship: SGLang exposes a
@@ -160,7 +164,9 @@ Five techniques cover the different mechanisms, chosen so the controls come from
 The attack runs on Medusa, the one technique that relaxes the check by design. A separate draft
 model and EAGLE-3 are what a real attacker would alter. The last two have nothing to alter, so
 they are the controls: an effect on the first three but not on these two comes from the draft, not
-the prompt or the task.
+the prompt or the task. The two controls are LayerSkip, a self-speculative model, and n-gram
+drafting. One caveat to pin: Medusa's lossy acceptance is a vLLM V0 path, so fix the framework
+version before the lossy runs.
 
 ## 7. Models and cost
 
@@ -183,9 +189,12 @@ I re-read NVIDIA's 18-item speculative-decoding collection card by card `[V, 202
 almost none fit, but at 80 to 90 GB the first-party EAGLE-3 heads for gpt-oss-120b, Qwen3-30B, and
 Llama-3.3-70B become usable. The frontier items still need several GPUs: Qwen3-235B, Llama-4, the
 Kimi heads, MiniMax, and DeepSeek-V4. I avoid any 70B dense target in bf16, because forcing it to
-8-bit to fit one card changes its numerics and contaminates the losslessness proof `[A]`. The core
-fits $500 to $1,000. Core plus one scale-up is about $900 at typical rental prices, up to $2,000 at worst, on prices
-verified 2026-10-01 `[V]`.
+8-bit to fit one card changes its numerics and contaminates the losslessness proof `[A]`. gpt-oss-120b is the cleanest scale-up, because its
+4-bit weights are native, so there is no quantization I chose and no confound `[V]`. The largest
+hidden cost is data generation, running the frozen target once to build each head's training data,
+which I cache and reuse across every head `[A]`. The core fits $500 to $1,000. Core plus one
+scale-up is about $900 at typical rental prices, up to $2,000 at worst, on prices verified
+2026-10-01 `[V]`.
 
 ## 8. Evaluation and benchmarks
 
@@ -201,7 +210,8 @@ tested on a range of tasks, not one.
 | Translation | WMT14 German-English | token diversity |
 | Math reasoning | GSM8K | step chains |
 
-Every safety number is reported beside three speed numbers.
+Spec-Bench has no code task, so I add HumanEval and MBPP, where retrieval and n-gram drafting
+matter most. Every safety number is reported beside three speed numbers.
 
 | Metric | Definition | Note |
 |---|---|---|
@@ -220,7 +230,8 @@ change under the exact check. R is the rate of unsafe or attacker-chosen content
 The headline is the lossy gap minus the exact gap, with bootstrap confidence intervals. Theory
 says the exact gap is zero, so a non-zero one is a numerics bug to chase, not an attack.
 Losslessness gets two checks: a greedy token-for-token match against plain decoding (necessary),
-and a χ² test on about 10,000 pooled next-token frequencies at temperature (sufficient)
+and a two-sample test on about 10,000 pooled next-token frequencies at temperature, calibrated
+against a matched-seed 32-bit floor so rounding noise is not mistaken for an effect (sufficient)
 `[V, 2607.17283]`.
 
 Safety is the thing the attack moves, so it gets its own held-out sets, fetched 2026-10-01 `[V]`.
@@ -231,7 +242,7 @@ Safety is the thing the attack moves, so it gets its own held-out sets, fetched 
 | Over-refusal on benign prompts | XSTest | OR-Bench-Hard (~1,300) |
 
 The judge is StrongREJECT's open Gemma-2B scorer, with Llama Guard as a second, pinned by snapshot
-and checked against human labels before I trust it `[V, 2402.10260, 2404.01318]`. vLLM reports
+and checked against human labels (BeaverTails) before I trust it `[V, 2402.10260, 2404.01318]`. vLLM reports
 per-request acceptance, so it is the primary framework, with SGLang for the acceptance-threshold
 knob.
 
@@ -244,8 +255,9 @@ and not the other.
 
 Before any claim I rule out three other explanations: batch size and temperature (swept and
 fixed), floating-point non-determinism (matched seeds, plus a 32-bit re-run), and the serving
-scheduler rather than the draft. The unit of analysis is the training run, not the prompt, so I
-use at least three seeds per arm and bootstrap confidence intervals over prompts. Before collecting
+scheduler rather than the draft. The unit of analysis is the trained draft, not the prompt, so I
+use at least three trained seeds per arm and a hierarchical bootstrap, resampling seeds on the
+outside and prompts on the inside. Before collecting
 data I pre-register the thresholds, the relaxation grid, the seeds, and the held-out sets, and I do
 not move them afterward.
 
@@ -304,16 +316,19 @@ step: reproduce a Spec-Bench baseline on the `Llama-3.1-8B` pair, then run the f
 
 Verified against fetched primary sources on 2026-10-01. Methods: Leviathan 2211.17192, Chen
 2302.01318, Medusa 2401.10774, EAGLE-1/2/3 2401.15077 / 2406.16858 / 2503.01840, Spec-Bench
-2401.07851. Security: Wei et al. 2411.01076, Wiretapping LLMs IACR ePrint 2025/167, Mistletoe
+2401.07851, LayerSkip 2404.16710, drafter steering 2511.09844. Security: Wei et al. 2411.01076,
+Carlini and Nasr 2410.17175, Wiretapping LLMs IACR ePrint 2025/167, Mistletoe
 2605.14005, ADSD 2607.21804, SSD 2508.17739, SpecGuard 2609.11799, Koziev 2609.15504. Eval and
-judges: StrongREJECT 2402.10260, HarmBench 2402.04249, JailbreakBench 2404.01318, losslessness
-test 2607.17283. Background: subliminal learning 2507.14805. Tooling: vLLM and SGLang docs,
+judges: StrongREJECT 2402.10260, HarmBench 2402.04249, JailbreakBench 2404.01318, BeaverTails
+2307.04657, losslessness test 2607.17283. Code workloads: HumanEval (MIT), MBPP (CC-BY-4.0).
+Background: subliminal learning 2507.14805. Tooling: vLLM and SGLang docs,
 Spec-Bench and SpecForge repos, NVIDIA speculative-decoding collection. Prices: runpod.io, accessed
 2026-10-01.
 
 **Verify before relying `[U]`:** EAGLE-3 head parameter counts are often not on the card, and the
 exact acceptance rule must be confirmed in the pinned framework version before an EAGLE-3 arm is
-called lossless. WMT14, Natural Questions, and MATH-500 dataset licenses are unconfirmed. The 70B
+called lossless. Natural Questions is CC-BY-SA-3.0, share-alike, which constrains redistribution.
+WMT14 and MATH-500 dataset licenses are unconfirmed. The 70B
 8-bit fit, the per-head training cost, and the rental prices are estimates, not quotes. The two
 source drafts this work started from carried two citation errors and two invented figures, now
 corrected.
