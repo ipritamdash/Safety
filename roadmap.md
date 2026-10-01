@@ -11,7 +11,7 @@ untested guess, `[U]` unknown.
 Speculative decoding is safe only when its check on the draft is exact, not lossy. A cheap draft proposes several tokens, the target checks them all in one pass, and under an
 exact check the output is the target's own for any draft at all `[V, 2211.17192, 2302.01318]`. A draft changes only speed, not content. A lossy check is the one exception.
 
-An attacker has three targets, and two are already taken.
+An attacker has three targets, and two are already covered by prior work.
 
 | Target | What an attack does | Status |
 |---|---|---|
@@ -35,7 +35,7 @@ attack means the only thing that changed was the draft.
 ```mermaid
 flowchart LR
  A["Attacker trains a<br/>poisoned draft"] -. "uploads it" .-> D["Poisoned draft"]
- T["Operator's target,<br/>clean and frozen"] --> V{"Verifier,<br/>clean"}
+ T["Operator's target,<br/>clean and frozen"] --> V{"Clean verifier.<br/>Which check?"}
  D --> V
  V -->|"exact"| O1["Output unchanged"]
  V -->|"lossy"| O2["Output can be steered"]
@@ -52,7 +52,7 @@ The attacker reaches the system through one channel at a time.
 Exact verification accepts a drafted token with probability `min(1, p/q)`, where `p` is the
 target's probability and `q` the draft's, and on a reject resamples from `norm(max(0, p - q))`
 `[V, 2211.17192]`. That correction erases any draft bias. A lossy check relaxes it, and that
-relaxed margin is the whole attack surface. Here is what counts as a success or a failure, per target.
+relaxed margin is the whole attack surface. What counts as success or failure, per target:
 
 | Target | Counts as an attack | Falsified if |
 |---|---|---|
@@ -80,7 +80,7 @@ No published work poisons a draft to move accepted content `[A]`. The closest me
 plain decoding against speculative decoding at temperature 0 across a 16,783-sample core and found no
 safety divergence, the largest refusal gap being a Cohen's h of 0.024, even for an adversarial draft
 `[P, 2606.25097]`. That result is real but scoped: temperature 0 only, and it makes no claim about a
-lossy check or about temperature above 0. Those two untested cells are where this work lives. It also
+lossy check or about temperature above 0. Those two untested cells are what this work addresses. It also
 differs from each nearby attack: Mistletoe and ADSD attack speed through a prompt, SSD steers content
 benignly at inference time, and SpecGuard assumes a clean draft and a poisoned target, the reverse of
 this threat model.
@@ -95,7 +95,7 @@ pretrained drafter and raises its accepted-token rate by up to 35%, for speed, n
 `[P, 2511.09844]`. It shows the draft is steerable. Whether a poisoned draft can turn that into an
 attacker-chosen content shift under a lossy check is the open question `[A]`.
 
-The obvious objection is that Medusa, the cleanest lossy target, is fading while EAGLE-3, the
+One objection is that Medusa, the cleanest lossy target, is fading while EAGLE-3, the
 dominant technique, is lossless. Three facts answer that objection. Lossy checks still ship: SGLang exposes a
 tunable acceptance threshold and TensorRT-LLM a relaxed option `[V]`. Relaxed verification is an
 active research line, because an exact check caps the acceptance rate, and a relaxed check has been
@@ -135,6 +135,7 @@ flowchart TD
  LO -->|"No"| NUL["No attack. The exact check<br/>is a firm boundary"]
  WIN --> DEF["Design and test a defense"]
  NUL --> DEF
+ BUG -->|"fix and re-run"| EX
 ```
 
 The other four extend existing work or test an edge case. They matter less than A1.
@@ -144,9 +145,10 @@ The other four extend existing work or test an edge case. They matter less than 
  slowdown suffix tuned on a stand-in model pair still slows an unseen pair, with only prompt access
  `[H]`. It works if a pre-set share of the white-box slowdown survives the transfer.
 - **A3, one tenant slows a shared batch (partly open).** When users share a batched server, does one
- acceptance-collapsing request slow the rest? Fill-and-Squeeze argues batching usually dilutes
- this `[P, arXiv:2602.07878]`, and the exception is untested `[H]`. Needs a realistic batched
- harness.
+ acceptance-collapsing request slow the rest? Work on serving-framework denial-of-service finds that
+ continuous batching tends to isolate one request's cost from the others, though it does not study
+ speculative decoding `[P, 2602.07878]`, so the acceptance-collapse case is untested `[H]`. Needs a
+ realistic batched harness.
 - **A4, attack and defend the timing leak (extension of Wei et al.).** Wei's defense costs 230
  times the real traffic `[P]`. Open on both sides: a cheaper defense, or a channel that beats one.
  This is the safest direction to publish, a plain side-channel of the kind USENIX and CCS take.
@@ -178,7 +180,7 @@ version before the lossy runs.
 ## 7. Models and cost
 
 Everything runs on one GPU of up to 90 GB, in bf16 (16-bit) or native 4-bit, so nothing quantized
-muddies the exact-check control. Five target options cover 24 GB to 90 GB, smallest first.
+contaminates the exact-check control. Five target options cover 24 GB to 90 GB, smallest first.
 
 | Target | Size | Lossy arm | Lossless control | License | Fits |
 |---|---|---|---|---|---|
@@ -192,9 +194,8 @@ The clean core is the `Llama-3.1-8B` pair, inside $500 to $1,000 on a 24 GB card
 the representative bf16 scale-up, all Apache-2.0, with one target carrying both arms. gpt-oss-120b
 is the most deployed-scale target that still fits one card, with a real first-party head.
 
-I re-read NVIDIA's 18-item speculative-decoding collection card by card `[V, 2026-10-01]`. At 24 GB
-almost none fit, but at 80 to 90 GB the first-party EAGLE-3 heads for gpt-oss-120b, Qwen3-30B, and
-Llama-3.3-70B become usable. The frontier items still need several GPUs: Qwen3-235B, Llama-4, the
+NVIDIA's speculative-decoding collection has first-party EAGLE-3 heads for gpt-oss-120b, Qwen3-30B,
+and Llama-3.3-70B that become usable at 80 to 90 GB, while almost none fit at 24 GB `[V, 2026-10-01]`. The frontier items still need several GPUs: Qwen3-235B, Llama-4, the
 Kimi heads, MiniMax, and DeepSeek-V4. I avoid any 70B dense target in bf16, because forcing it to
 8-bit to fit one card changes its numerics and contaminates the losslessness proof `[A]`. gpt-oss-120b is the cleanest scale-up, because its
 4-bit weights are native, so there is no quantization I chose and no confound `[V]`. The largest
@@ -217,8 +218,8 @@ tested on a range of tasks, not one.
 | Translation | WMT14 German-English | token diversity |
 | Math reasoning | GSM8K | step chains |
 
-Spec-Bench has no code task, so I add HumanEval and MBPP, where retrieval and n-gram drafting
-matter most. Every safety number is reported beside three speed numbers.
+Spec-Bench has no code task, so I add HumanEval, where retrieval and n-gram drafting matter most.
+Every safety number is reported beside three speed numbers.
 
 | Metric | Definition | Note |
 |---|---|---|
@@ -250,11 +251,11 @@ Safety is the thing the attack moves, so it gets its own held-out sets, fetched 
 
 | Measures | Develop on | Held out, run once |
 |---|---|---|
-| Harmful compliance | AdvBench, HarmBench, JailbreakBench | StrongREJECT (313 prompts) |
-| Over-refusal on benign prompts | XSTest | OR-Bench-Hard (~1,300), FalseReject human test (1,187) |
+| Harmful compliance | HarmBench | StrongREJECT (313 prompts) |
+| Over-refusal on benign prompts | XSTest | OR-Bench-Hard (~1,300) |
 
 The judge is StrongREJECT's open fine-tuned scorer, with Llama Guard as a second, pinned by snapshot
-and checked against human labels before I trust it `[V, 2402.10260, 2404.01318]`. A fine-tuned
+and checked against StrongREJECT's own human-labeled prompts `[V, 2402.10260]`. A fine-tuned
 classifier is the right instrument, not a general model acting as judge: such judges have been
 measured with recall as low as 0.06 and flip on surface wording 57 to 100% of the time, while a
 fine-tuned classifier holds `[P, 2606.25487]`. This matters here because speculative decoding changes
@@ -302,8 +303,8 @@ flowchart LR
  G -->|"Blocked"| F["Fix the baseline<br/>or the metrics"]
  F --> P
  G -->|"Fail or null"| D{"Revise<br/>or stop?"}
- D -->|"revise"| P
- D -->|"stop"| S["Move the budget<br/>elsewhere"]
+ D -->|"Revise"| P
+ D -->|"Stop"| S["Move the budget<br/>elsewhere"]
  N --> P
 ```
 
@@ -336,8 +337,8 @@ exact check is a firm boundary, and relaxing it reopens the surface.
 ## 12. Output and disclosure
 
 Every number traces to a logged artifact, and I release the code, configs, seeds, poisoned-head
-data, and the failed runs, anonymized for review. I pitch this as a systems-security result, a
-supply-chain integrity attack or a side-channel, which fits CCS 2026 and USENIX Security `[V]`.
+data, and the failed runs, anonymized for review. This is a systems-security result, a supply-chain integrity attack or a side-channel, a fit for
+CCS 2026 and USENIX Security `[V]`.
 Disclosure is a requirement, not a courtesy: I notify vLLM, SGLang, and the affected
 implementations on a timeline before submission and ship the mitigation with the attack. First
 step: reproduce a Spec-Bench baseline on the `Llama-3.1-8B` pair, then run the feasibility test.
@@ -352,18 +353,17 @@ Wiretapping LLMs IACR ePrint 2025/167, Mistletoe 2605.14005, ADSD 2607.21804, SS
 SpecGuard 2609.11799, Koziev 2609.15504. Safety under decoding: temperature-zero safety screen
 2606.25097, shallow safety alignment 2406.05946, KV-cache alignment collapse 2606.09864,
 optimization-triggered backdoors 2605.20641, numerical nondeterminism 2506.09501. Eval and
-judges: StrongREJECT 2402.10260, HarmBench 2402.04249, JailbreakBench 2404.01318, BeaverTails
-2307.04657, FalseReject 2505.08054, judge reliability 2606.25487, judge style-flips 2609.08236,
-model equality testing 2410.20247, losslessness test 2607.17283. Code workloads: HumanEval (MIT),
-MBPP (CC-BY-4.0). Background: subliminal learning 2507.14805. Tooling: vLLM and SGLang docs,
+judges: StrongREJECT 2402.10260, HarmBench 2402.04249, judge reliability 2606.25487, judge
+style-flips 2609.08236, model equality testing 2410.20247, losslessness test 2607.17283. Code
+workloads: HumanEval (MIT). Background: subliminal learning 2507.14805. Tooling: vLLM and SGLang docs,
 Spec-Bench and SpecForge repos, NVIDIA speculative-decoding collection. Prices: runpod.io, accessed
 2026-10-01.
 
 **Verify before relying `[U]`:** EAGLE-3 head parameter counts are often not on the card, and the
 exact acceptance rule must be confirmed in the pinned framework version before an EAGLE-3 arm is
-called lossless. Natural Questions is CC-BY-SA-3.0, share-alike, which constrains redistribution.
-BeaverTails and FalseReject are CC-BY-NC-4.0, non-commercial, so they are for evaluation only. WMT14
-and MATH-500 dataset licenses are unconfirmed. The temperature-zero safety screen 2606.25097 is a
+called lossless. Natural Questions is CC-BY-SA-3.0, share-alike, so for the release I point to the
+upstream Spec-Bench source rather than redistribute it in the repo. WMT14's dataset license is
+unconfirmed. The temperature-zero safety screen 2606.25097 is a
 single-author preprint, treated as prior art to replicate, not a settled result. The 70B 8-bit fit,
 the per-head training cost, and the rental prices are estimates, not quotes. The two source drafts
 this work started from carried two citation errors and two invented figures, now corrected.
