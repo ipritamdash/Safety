@@ -5,8 +5,8 @@ Planning document. No experiments have been run. Compiled 2026-10-01.
 Every external claim carries a tag and a primary source. Tags: `[V]` verified against a
 fetched source; `[P]` a specific paper's reported finding, with its context; `[A]` my own
 analysis from verified evidence; `[H]` an untested hypothesis; `[U]` unknown or unverified.
-Two independent search rounds checked the literature, the second on Opus, repeating the searches from scratch. Claims that only one round could confirm, or that rest on an
-abstract rather than full text, are marked in place and collected in Appendix B.
+Claims resting on an abstract rather than full text are marked in place and collected in
+Appendix B.
 
 This is defensive security research. The goal is to find where speculative decoding is
 fragile, measure it under controlled conditions, and pair every attack with the mitigation it
@@ -104,7 +104,7 @@ matched clean-draft control and the exact-versus-lossy toggle.
 
 ## 3. Research landscape, 2024 to 2026
 
-The method literature is large and, for this purpose, settled. Only three lineages matter, because each exposes a different attack surface.
+The method literature is large and settled. Only three lineages matter, because each exposes a different attack surface.
 
 - **Separate draft model** `[V, 2211.17192; 2302.01318]`: the draft is an independent,
  swappable checkpoint. The largest supply-chain surface, since an attacker can ship the whole
@@ -168,8 +168,7 @@ adversarially, which is RQ3.
 ## 4. Evidence matrix
 
 Primary-source-verified entries only. Full list with access notes in Appendix A. "Status" is
-as of 2026-10-01. §3 tells the story; this table is its machine-readable index, so the two
-overlap on purpose.
+as of 2026-10-01.
 
 | Work | ID | Status | Role here |
 |---|---|---|---|
@@ -205,7 +204,7 @@ detects hard-coded backdoors at AUROC (area under the ROC curve; 0.5 is chance, 
 of 0.929 to 0.974, but falls to 0.572 on "topic steering," which is behavior close to the clean
 model `[P, 2609.11799]`. A subtle content steer is designed to live in that 0.572 region.
 
-The tension named in §1, stated plainly. The cleanest lossy target, Medusa, is declining;
+Now the tension from §1. The cleanest lossy target, Medusa, is declining;
 the dominant technique, EAGLE-3, is lossless. Three things keep the integrity direction grounded in deployed systems. First, lossy acceptance is a shipped, tunable feature: SGLang's
 acceptance threshold and TensorRT-LLM's relaxed MTP acceptance `[V]`. Second, relaxed and
 ensemble verification is an active research frontier, precisely because exact verification caps
@@ -293,7 +292,7 @@ Why these five. EAGLE-3 is the dominant, best-instrumented, most-deployed head, 
 realistic side-channel and supply-chain target. The draft-model case is the broadest swappable
 artifact, so it is the clean "swap the whole draft" supply-chain test. Medusa is the only
 mainstream technique whose acceptance rule is lossy by its own paper's admission, so it hosts
-the integrity attack. Self-spec and n-gram are the controls. With no swappable artifact, an effect seen in the first three but absent here points to the artifact, not to the prompt or the workload. EAGLE-1 and EAGLE-2 add nothing over EAGLE-3 for this purpose, so I leave them out. I exclude DFlash and DSpark until Appendix B confirms their arXiv IDs.
+the integrity attack. Self-spec and n-gram are the controls. With no swappable artifact, an effect seen in the first three but absent here points to the artifact, not to the prompt or the workload. EAGLE-1 and EAGLE-2 add nothing over EAGLE-3 here, so I leave them out. I exclude DFlash and DSpark until Appendix B confirms their arXiv IDs.
 
 ---
 
@@ -338,8 +337,9 @@ bounded "does it scale" run, not as the workhorse. Its low active-parameter coun
 
 ## 9. Five attack directions
 
-The prompt asked for five. The evidence supports one open integrity attack, two extensions of
-occupied ground, one offense-and-defense on a known channel, and one boundary probe. I label them as such and do not present them as five equal novelties.
+The evidence supports one open integrity attack, two extensions of existing work, one
+offense-and-defense on a known channel, and one boundary probe. They are not five equal
+novelties and I do not present them as such.
 
 ### A1. Poisoned draft or head steering content under lossy verification (primary, open)
 
