@@ -111,11 +111,6 @@ parsing is enabled explicitly.
 acceptance raises rather than running under exact verification, which would mislabel the
 verification rule in the recorded results.
 
-## Note on `modal_apps/` and `ops/`
-
-Infrastructure carried over from a separate diffusion-ASR project. Those directories import a
-`qwen_sdar` package that is not in this repository and do not run here.
-
 ## License
 
 Apache-2.0. See [`LICENSE`](LICENSE).

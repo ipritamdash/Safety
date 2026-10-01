@@ -29,11 +29,11 @@ def decide(kind, reason):
 def check_bash(cmd):
     for part in re.split(r"&&|\|\||;|\n|\|", cmd):
         p = part.strip()
-        if re.search(r"\bmodal\s+run\b", p) and "--detach" not in p and "ops/launch.py" not in p:
+        if re.search(r"\bmodal\s+run\b", p) and "--detach" not in p:
             decide("deny", "Plain `modal run` dies when the client exits (lost 4 arms on 2026-08-05). "
-                           "Use `python3 ops/launch.py <profile> <gpu|-> modal_apps/<f>.py::<entry>`.")
-        if re.search(r"\bops/launch\.py\b", p) or re.search(r"\bmodal\s+(run\s+.*--detach|deploy)\b", p):
-            decide("ask", "GPU spend: owner approval required (CLAUDE.md §3). Confirm profile, GPU, "
+                           "Always pass --detach.")
+        if re.search(r"\bmodal\s+(run\s+.*--detach|deploy)\b", p):
+            decide("ask", "GPU spend: owner approval required (CLAUDE.md §4). Confirm profile, GPU, "
                           "expected duration and cost before approving.")
         if re.search(r"\bmodal\s+volume\s+(rm|delete)\b", p) or re.search(r"\bmodal\s+volume\s+put\b.*--force", p):
             decide("ask", "Irreversible volume change on Modal. Approve only if intended.")

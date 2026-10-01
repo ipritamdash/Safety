@@ -2,11 +2,10 @@
 
 Research question space: how speculative decoding — draft models, draft adapters/heads,
 and their verification schemes — interacts with the safety behavior of the target model
-(refusals, harmful-output rates, jailbreak robustness, side channels). The research code
-is new; `modal_apps/` and `ops/` are **infra carried over from the diffusion-ASR project**
-(`~/diffusion-asr`). Reuse the tooling patterns (launcher, status, preflight,
-pre-registration), but those apps import `qwen_sdar` and won't run here. They are not
-this project's results.
+(refusals, harmful-output rates, jailbreak robustness, side channels). The project is
+self-contained under `src/specdec_robustness/`: metrics, engines, eval harness, stats, and
+reporting, with experiment scripts in `scripts/` and configs in `configs/`. GPU runs use
+Modal (many profiles) and JarvisLabs; Weights & Biases tracks runs.
 
 ## 1. Integrity — the rules that matter most
 Models reward-hack most on ML-research tasks (METR found it far more often on RE-Bench
@@ -60,10 +59,9 @@ here is checkable, and the dangerous ones are enforced by `.claude/hooks/guard.p
   or in writing without the owner's decision.
 
 ## 3. Experimental rigor
-- **Pre-register** in the app's docstring: question, the single variable changed, pass/kill
-  criteria, reference numbers, artifacts, and the `Run:` line (pattern:
-  `modal_apps/stair_ab.py`, `ops/prereg_*.py`). Criteria never move after seeing results;
-  amend with a dated note instead.
+- **Pre-register** in the experiment script's docstring: question, the single variable changed,
+  pass/kill criteria, reference numbers, artifacts, and the exact run command. Criteria never
+  move after seeing results; amend with a dated note instead.
 - **One variable at a time; baseline first.** Reproduce the reference number on the same
   setup before testing a change. Tune baselines as hard as the method.
 - **Uncertainty.** Report N (prompts, samples, seeds) and bootstrap CIs for any claimed
@@ -78,11 +76,11 @@ here is checkable, and the dangerous ones are enforced by `.claude/hooks/guard.p
   duration, estimated cost, pass criteria. Wait for "go". The hook prompts on every launch.
 - **Smoke before scale:** run the full code path tiny (a few prompts, write the real result
   file) before any run longer than ~30 min.
-- **Launch with** `python3 ops/launch.py <profile> <gpu|-> modal_apps/<f>.py::<entry>` (forces
-  `--detach`; plain `modal run` is blocked by the hook — it lost 4 arms on 2026-08-05). Runs
-  longer than ~1 h must checkpoint and resume, because any launch can die.
+- **Launch detached, never attached.** Always pass `--detach`; plain `modal run` is blocked by
+  the hook — it lost 4 arms on 2026-08-05. Runs longer than ~1 h must checkpoint and resume,
+  because any launch can die.
 - **Detached jobs bill unattended.** Record app ID + profile, hand control back instead of
-  polling, check with `python3 ops/status.py`, and stop what you started:
+  polling, check with `MODAL_PROFILE=<p> modal app list`, and stop what you started:
   `MODAL_PROFILE=<p> modal app stop <id>`. Check spend before long jobs
   (`modal billing report`); accounts have hit caps mid-run.
 - **Keep big output out of context:** redirect to a log file and `grep`/`tail` it.
@@ -92,8 +90,8 @@ here is checkable, and the dangerous ones are enforced by `.claude/hooks/guard.p
   approval. `torch.load`-verify every transferred checkpoint (Modal transfers have
   corrupted large files).
 - JarvisLabs: `/workspace` is wiped on pause; only `/home` survives, and resume resets
-  conda. Run under `tmux`/`setsid`, write to `/home`. Never pause on one idle signal — use
-  `ops/autopause.py --dry-run` first. See `ops/box/README.md`.
+  conda. Run under `tmux`/`setsid`, write to `/home`. Never pause on one idle signal —
+  confirm the box is actually idle first.
 
 ## 6. Secrets
 Credentials live outside the repo: `~/.modal.toml` (many profiles), `~/.wandb_api_key`,
