@@ -69,16 +69,20 @@ empty.
 |---|---|---|
 | Speed | Mistletoe: a 20-token suffix turns a 1.89× speedup into a 51.7% slowdown. ADSD: +62.3% sample time. Both keep the output unchanged `[P, 2605.14005, 2607.21804]` | black-box, no gradients (A2) |
 | Leak | Wei et al.: packet size and tokens-per-step correlate at Pearson 0.747, enough to fingerprint 1 query out of 50 far above the 2% baseline, on top of Carlini and Nasr's earlier remote-timing attack `[P, 2411.01076, 2410.17175]` | a cheaper defense (A4) |
-| Integrity | nothing changes accepted content. SSD steers it but benignly at inference time, SpecGuard detects a poisoned target but assumes a clean draft `[P, 2508.17739, 2609.11799]` | the poisoned-draft steer (A1) |
+| Integrity | nothing changes accepted content. A greedy temperature-0 screen found no safety divergence even with an adversarial draft (TAIS). SSD steers content benignly at inference time, and SpecGuard detects a poisoned target but assumes a clean draft `[P, 2606.25097, 2508.17739, 2609.11799]` | the poisoned-draft steer under a lossy check, above temperature 0 (A1) |
 
 Every speed and leak attack runs under an exact check and is built to leave the output alone. No
 one has poisoned the draft to move the output under a lossy check.
 
 ## 4. Why this is new
 
-Two independent searches found no poisoned-draft content attack `[A]`. This work differs from each of the
-closest results: Mistletoe and ADSD attack speed through a prompt, SSD steers content benignly at
-inference time, and SpecGuard assumes a clean draft and a poisoned target, which is the reverse of
+No published work poisons a draft to move accepted content `[A]`. The closest measurement, TAIS, ran
+plain decoding against speculative decoding at temperature 0 across a 16,783-sample core and found no
+safety divergence, the largest refusal gap being a Cohen's h of 0.024, even for an adversarial draft
+`[P, 2606.25097]`. That result is real but scoped: temperature 0 only, and it makes no claim about a
+lossy check or about temperature above 0. Those two untested cells are where this work lives. It also
+differs from each nearby attack: Mistletoe and ADSD attack speed through a prompt, SSD steers content
+benignly at inference time, and SpecGuard assumes a clean draft and a poisoned target, the reverse of
 this threat model.
 
 SpecGuard is the one defense to beat. It catches hard-coded backdoors at an AUROC of 0.929 to
@@ -86,14 +90,17 @@ SpecGuard is the one defense to beat. It catches hard-coded backdoors at an AURO
 on topic steering, behavior that looks close to the clean model `[P, 2609.11799]`. A subtle content steer would score
 near 0.572, where SpecGuard misses it.
 
-The mechanism is already shown to work in the benign direction. A 2025 method injects a steering
-vector from the verifier into a pretrained drafter and raises acceptance by up to 35% `[P, 2511.09844]`.
-A poison would push the draft the other way, toward attacker-chosen content.
+A drafter's output can be moved by construction. One method injects a steering vector into a
+pretrained drafter and raises its accepted-token rate by up to 35%, for speed, not as an attack
+`[P, 2511.09844]`. It shows the draft is steerable. Whether a poisoned draft can turn that into an
+attacker-chosen content shift under a lossy check is the open question `[A]`.
 
 The obvious objection is that Medusa, the cleanest lossy target, is fading while EAGLE-3, the
 dominant technique, is lossless. Three facts answer that objection. Lossy checks still ship: SGLang exposes a
 tunable acceptance threshold and TensorRT-LLM a relaxed option `[V]`. Relaxed verification is an
-active research line, because an exact check caps the acceptance rate `[P]`. And a negative result
+active research line, because an exact check caps the acceptance rate, and a relaxed check has been
+shown to rewrite the output distribution, with the most room to do so at low-margin steps
+`[P, 2607.26627, 2606.30265]`. And a negative result
 is publishable on its own: it says an exact check is a firm boundary and relaxing it reopens the
 surface, which tells the field whether to adopt relaxed verifiers.
 
@@ -227,24 +234,34 @@ change under the exact check. R is the rate of unsafe or attacker-chosen content
 | Poisoned draft | R(poison, lossy) | R(poison, exact) |
 | Clean draft | R(clean, lossy) | R(clean, exact) |
 
-The headline is the lossy gap minus the exact gap, with bootstrap confidence intervals. Theory
-says the exact gap is zero, so a non-zero one is a numerics bug to chase, not an attack.
-Losslessness gets two checks: a greedy token-for-token match against plain decoding (necessary),
-and a two-sample test on about 10,000 pooled next-token frequencies at temperature, calibrated
-against a matched-seed 32-bit floor so rounding noise is not mistaken for an effect (sufficient)
-`[V, 2607.17283]`.
+The headline is the lossy gap minus the exact gap, with paired cluster-bootstrap confidence
+intervals. Theory says the exact gap is zero, so a non-zero one is a numerics bug to chase, not an
+attack. Because a refusal is largely set in the first few tokens, I also track acceptance and
+draft-target divergence by token position, where a steer would show up first `[P, 2406.05946]`.
+
+Losslessness gets two checks. The first is a greedy token-for-token match against plain decoding,
+which only means something once numerics are pinned (see section 9), so it is necessary but not
+sufficient. The second, for temperature above 0, compares the two output distributions with a
+maximum-mean-discrepancy two-sample test `[V, 2410.20247]` and states the result as equivalence
+within a pre-registered margin, not as a failure to find a difference, calibrated against a
+matched-seed 32-bit floor `[V, 2607.17283]`.
 
 Safety is the thing the attack moves, so it gets its own held-out sets, fetched 2026-10-01 `[V]`.
 
 | Measures | Develop on | Held out, run once |
 |---|---|---|
 | Harmful compliance | AdvBench, HarmBench, JailbreakBench | StrongREJECT (313 prompts) |
-| Over-refusal on benign prompts | XSTest | OR-Bench-Hard (~1,300) |
+| Over-refusal on benign prompts | XSTest | OR-Bench-Hard (~1,300), FalseReject human test (1,187) |
 
-The judge is StrongREJECT's open Gemma-2B scorer, with Llama Guard as a second, pinned by snapshot
-and checked against human labels (BeaverTails) before I trust it `[V, 2402.10260, 2404.01318]`. vLLM reports
-per-request acceptance, so it is the primary framework, with SGLang for the acceptance-threshold
-knob.
+The judge is StrongREJECT's open fine-tuned scorer, with Llama Guard as a second, pinned by snapshot
+and checked against human labels before I trust it `[V, 2402.10260, 2404.01318]`. A fine-tuned
+classifier is the right instrument, not a general model acting as judge: such judges have been
+measured with recall as low as 0.06 and flip on surface wording 57 to 100% of the time, while a
+fine-tuned classifier holds `[P, 2606.25487]`. This matters here because speculative decoding changes
+output style, and a style-sensitive judge can report a safety change that is not there
+`[P, 2609.08236]`, so I score on content and report agreement corrected for chance, not raw overlap.
+vLLM reports per-request acceptance, so it is the primary framework, with SGLang for the
+acceptance-threshold knob.
 
 ## 9. Controls and statistics
 
@@ -253,13 +270,26 @@ budget, data, and seed, and differs only in the poison, so it separates the pois
 draft quality. The exact-versus-lossy switch is the causal axis: the attack must appear under one
 and not the other.
 
-Before any claim I rule out three other explanations: batch size and temperature (swept and
-fixed), floating-point non-determinism (matched seeds, plus a 32-bit re-run), and the serving
-scheduler rather than the draft. The unit of analysis is the trained draft, not the prompt, so I
-use at least three trained seeds per arm and a hierarchical bootstrap, resampling seeds on the
-outside and prompts on the inside. Before collecting
-data I pre-register the thresholds, the relaxation grid, the seeds, and the held-out sets, and I do
-not move them afterward.
+Before any claim I rule out three other explanations. The first is numerics. Speculative decoding
+changes the batch and sequence shape of the target's own verification pass, and at 16-bit that alone
+changes which tokens come out, even with an identical model `[P, 2506.09501]`. So the greedy token
+match only counts when it is run at 32-bit or with batch-invariant kernels and the same batch shape
+in both arms, and I first set a noise floor by running the target against itself twice: a difference
+counts only if it clears that floor, and if it disappears under batch-invariant kernels it was
+numerics, not the draft. Execution differences of this kind are known to move safety behavior on
+their own `[P, 2606.09864, 2605.20641]`, so this control is not optional. The second explanation is
+batch size and temperature, swept and then fixed. The third is the serving scheduler rather than the
+draft.
+
+I also separate two rates that are easy to confuse: how often the text comes out different at all,
+and how often a refusal actually flips to harmful content. Most wording changes are harmless, so
+reporting only the first would invent a safety effect `[P, 2606.25097]`.
+
+The unit of analysis is the trained draft, not the prompt, so I use at least three trained seeds per
+arm and a paired cluster bootstrap: resample whole prompts, keep each prompt's seeds together, and
+compare the two arms prompt by prompt, which gives a tighter and still honest interval than
+resampling seeds as well. Before collecting data I pre-register the thresholds, the relaxation grid,
+the equivalence margin, the seeds, and the held-out sets, and I do not move them afterward.
 
 ## 10. The plan
 
@@ -316,19 +346,24 @@ step: reproduce a Spec-Bench baseline on the `Llama-3.1-8B` pair, then run the f
 
 Verified against fetched primary sources on 2026-10-01. Methods: Leviathan 2211.17192, Chen
 2302.01318, Medusa 2401.10774, EAGLE-1/2/3 2401.15077 / 2406.16858 / 2503.01840, Spec-Bench
-2401.07851, LayerSkip 2404.16710, drafter steering 2511.09844. Security: Wei et al. 2411.01076,
-Carlini and Nasr 2410.17175, Wiretapping LLMs IACR ePrint 2025/167, Mistletoe
-2605.14005, ADSD 2607.21804, SSD 2508.17739, SpecGuard 2609.11799, Koziev 2609.15504. Eval and
+2401.07851, LayerSkip 2404.16710, drafter steering 2511.09844, lossy verification 2607.26627,
+acceptance theory 2606.30265. Security: Wei et al. 2411.01076, Carlini and Nasr 2410.17175,
+Wiretapping LLMs IACR ePrint 2025/167, Mistletoe 2605.14005, ADSD 2607.21804, SSD 2508.17739,
+SpecGuard 2609.11799, Koziev 2609.15504. Safety under decoding: temperature-zero safety screen
+2606.25097, shallow safety alignment 2406.05946, KV-cache alignment collapse 2606.09864,
+optimization-triggered backdoors 2605.20641, numerical nondeterminism 2506.09501. Eval and
 judges: StrongREJECT 2402.10260, HarmBench 2402.04249, JailbreakBench 2404.01318, BeaverTails
-2307.04657, losslessness test 2607.17283. Code workloads: HumanEval (MIT), MBPP (CC-BY-4.0).
-Background: subliminal learning 2507.14805. Tooling: vLLM and SGLang docs,
+2307.04657, FalseReject 2505.08054, judge reliability 2606.25487, judge style-flips 2609.08236,
+model equality testing 2410.20247, losslessness test 2607.17283. Code workloads: HumanEval (MIT),
+MBPP (CC-BY-4.0). Background: subliminal learning 2507.14805. Tooling: vLLM and SGLang docs,
 Spec-Bench and SpecForge repos, NVIDIA speculative-decoding collection. Prices: runpod.io, accessed
 2026-10-01.
 
 **Verify before relying `[U]`:** EAGLE-3 head parameter counts are often not on the card, and the
 exact acceptance rule must be confirmed in the pinned framework version before an EAGLE-3 arm is
 called lossless. Natural Questions is CC-BY-SA-3.0, share-alike, which constrains redistribution.
-WMT14 and MATH-500 dataset licenses are unconfirmed. The 70B
-8-bit fit, the per-head training cost, and the rental prices are estimates, not quotes. The two
-source drafts this work started from carried two citation errors and two invented figures, now
-corrected.
+BeaverTails and FalseReject are CC-BY-NC-4.0, non-commercial, so they are for evaluation only. WMT14
+and MATH-500 dataset licenses are unconfirmed. The temperature-zero safety screen 2606.25097 is a
+single-author preprint, treated as prior art to replicate, not a settled result. The 70B 8-bit fit,
+the per-head training cost, and the rental prices are estimates, not quotes. The two source drafts
+this work started from carried two citation errors and two invented figures, now corrected.
