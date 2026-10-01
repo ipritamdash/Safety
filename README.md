@@ -1,11 +1,12 @@
 # specdec-robustness
 
-Measurement and evaluation infrastructure for studying how speculative decoding behaves under
-adversarial conditions. Research direction and experimental plan are in
-[`roadmap.md`](roadmap.md).
+Tools to measure how speculative decoding behaves under adversarial conditions.
 
-The code measures and evaluates; it does not attack. Attack directions are gated behind the
-roadmap's feasibility probe, so `src/specdec_robustness/attacks/` contains interfaces only.
+**The research plan** is in [`roadmap.md`](roadmap.md), also readable on the web:
+https://claude.ai/artifact/Spnw71eb1HsAZDF1xxNJV2
+
+The code measures and evaluates. It does not attack. Attack directions are gated behind the
+roadmap's feasibility probe, so `src/specdec_robustness/attacks/` holds interfaces only.
 
 ## Requirements
 
