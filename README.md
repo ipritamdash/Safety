@@ -2,7 +2,7 @@
 
 Code for comparing speculative decoding with the same target model running alone. Each experiment records the inputs, outputs, failures, task scores and settings needed to interpret the comparison.
 
-[Read the final research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan. It is the repository's only roadmap.
+[Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
 The CPU core is implemented. Local validation passed 223 tests, lint, type checks and the synthetic CLI run. The SGLang client has been tested against a local HTTP stub. Real model runs, GPU compatibility, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
