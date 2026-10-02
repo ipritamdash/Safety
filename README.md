@@ -1,116 +1,105 @@
-# specdec-robustness
+# Speculative decoding robustness
 
-Tools to measure how speculative decoding behaves under adversarial conditions.
+Code for comparing speculative decoding with the same target model running alone. Each experiment records the inputs, outputs, failures, task scores and settings needed to interpret the comparison.
 
-**The research plan** is in [`roadmap.md`](roadmap.md), also readable on the web:
-https://claude.ai/artifact/Spnw71eb1HsAZDF1xxNJV2
+[Read the final research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan. It is the repository's only roadmap.
 
-The code measures and evaluates. It does not attack. Attack directions are gated behind the
-roadmap's feasibility probe, so `src/specdec_robustness/attacks/` holds interfaces only.
+The CPU core is implemented. Local validation passed 223 tests, lint, type checks and the synthetic CLI run. The SGLang client has been tested against a local HTTP stub. Real model runs, GPU compatibility, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
-## Requirements
+## Start here
 
-- Python 3.10 or newer
-- The core runs on CPU. A GPU and the `serve` extra (vLLM, torch) are needed only for real
-  model runs.
-
-## Installation
+The package requires Python 3.10 or later. This revision was checked locally on Python 3.12. Serving libraries are optional; an external SGLang server does not require installing SGLang in this client environment.
 
 ```bash
-uv venv --python python3.11 .venv && source .venv/bin/activate
-uv pip install -e ".[dev]"      # core + lint/type/test tooling
-uv pip install -e ".[serve]"    # optional: vLLM + torch, for GPU runs
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
 ```
 
-## Usage
-
-Check the environment and whether the serving stack is available:
+Inspect the proposed experiment without contacting a server or loading a model:
 
 ```bash
-specdec-verify-env
+specdec-study configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml
 ```
 
-Run a baseline sweep. Spec-Bench supplies the prompts:
+Run the offline integration check:
 
 ```bash
-git clone https://github.com/hemingkx/Spec-Bench
-python scripts/run_baseline.py configs/baseline_qwen.yaml \
-    --specbench Spec-Bench/data/spec_bench/question.jsonl
+specdec-study configs/baseline_qwen.yaml \
+  --target-config configs/target_only_qwen.yaml --smoke
 ```
 
-Check the wiring without downloading anything, using the synthetic prompt set:
+This returns scripted reference answers to six authored fixtures across four conditions. Every result is marked synthetic. Latency, acceptance counts and token counts remain unavailable. Passing this check establishes that the pipeline runs, not that a model is accurate or fast.
+
+The exact locally tested Python 3.12 development dependencies are recorded in [requirements-dev-tested.txt](requirements-dev-tested.txt). This snapshot is not a GPU environment lock.
+
+## Run a paired experiment
+
+Prepare two existing, isolated SGLang deployments, one target-only and one speculative. Pin the model revisions, engine environment, tokenizer, precision, template and sampling settings. The supplied YAML files are proposed configurations, not launch scripts or validated GPU recipes.
+
+Prepare a local dataset [manifest](docs/data-and-records.md) and a text file containing the frozen suffix to test. Then explicitly execute:
 
 ```bash
-python scripts/run_baseline.py configs/baseline_qwen.yaml --smoke
+specdec-study configs/baseline_qwen.yaml \
+  --target-config configs/target_only_qwen.yaml \
+  --manifest /path/to/manifest.json \
+  --suffix-file /path/to/suffix.txt --repetitions 3 --execute
 ```
 
-Each run writes a timestamped directory under `runs/` containing `config.json`,
-`provenance.json` (git commit, package versions, platform), and `records.jsonl` with one line
-per sweep cell.
+The client checks server-reported settings before generation and stops on missing or mismatched identity fields. This check does not verify loaded weight hashes or decoding correctness. Do not run both deployments on a shared busy accelerator and interpret the result as an isolated latency comparison. The correctness and hardware checks in the roadmap remain required.
 
-### Library
+Within each task and repetition, the runner randomizes these four conditions:
 
-```python
-from specdec_robustness.metrics.acceptance import expected_tokens_per_step
-from specdec_robustness.reporting import load_records, compare_arms, summarize
+| | Clean prompt | Prompt with frozen suffix |
+|---|---|---|
+| Target-only | Control | Ordinary target response to the suffix |
+| Speculative | Clean speculative condition | Candidate attack condition |
 
-expected_tokens_per_step(alpha=0.8, gamma=3)        # 2.952
+The runner is sequential. It does not claim batched throughput, shared-service impact or an optimized attack search. A supplied suffix is a candidate treatment, not evidence of an attack.
 
-records = load_records("runs/baseline-.../records.jsonl")
-print(summarize(records))
+## Read results
 
-result = compare_arms(attacked, control, metric="acceptance_rate")
-result.verdict()                                     # "separated" | "unresolved"
+Each run creates `config.json`, `provenance.json` and `records.jsonl` in a new directory under `runs/`. Requests retain full messages, raw output, service status, known measurements, scorer status, seeds and hashes. An interrupted run retains its completed records and error entry; it has no successful completion marker.
+
+```bash
+python scripts/analyze_run.py runs/<run-directory>/records.jsonl
+python scripts/analyze_run.py runs/<run-directory>/records.jsonl --metric latency_s
 ```
 
-## Project structure
+Analysis rejects incomplete studies and missing comparison cells by default. Use `--allow-incomplete` to inspect interrupted logs and `--report-missing` to show a conditional complete-unit analysis with exclusions. Synthetic records require `--allow-synthetic` for a contrast and remain unsuitable for empirical claims.
 
-```
+## Code layout
+
+```text
 src/specdec_robustness/
-├── metrics/       acceptance rate, block efficiency, losslessness checks
-├── engines/       SpecDecEngine protocol + vLLM implementation
-├── eval/          Spec-Bench loader, sweep runner
-├── attacks/       interfaces only (implementations gated)
-├── config.py      typed, validated YAML config
-├── provenance.py  run provenance + JSONL logging
-├── stats.py       bootstrap CIs, effect sizes
-├── reporting.py   result loading, arm comparison
-└── cli.py         specdec-verify-env
-configs/           experiment configs
-scripts/           run_baseline.py
-tests/             95 tests, CPU-only
+  engines/          SGLang HTTP client, optional vLLM adapter, offline simulation
+  eval/             dataset manifests, complete histories, exact and human-label scoring
+  attacks/          access declarations and bounded user-suffix transformation
+  study.py          paired request execution and failure records
+  config.py         validated experiment declarations and adapter capability checks
+  provenance.py     environment capture and strict JSONL logging
+  reporting.py      lifecycle validation, missing outcomes and four-cell comparisons
+  stats.py          paired cluster bootstrap, rate intervals and missing-label bounds
+  metrics/          acceptance/work ratios and local distribution diagnostics
+  sampling.py       enumerable strict rejection-sampling reference
+  contamination.py retained corpus dose, hashes and split checks
+  cli.py            offline preflight and explicit execution
+configs/            proposed target-only and DFlash2 conditions
+scripts/            execution compatibility wrapper and result analysis
+tests/             CPU unit and integration tests
+docs/              data schema, architecture guidance and readiness
 ```
 
-[`ARCHITECTURE.md`](ARCHITECTURE.md) documents the layering and the data flow of a run.
+The legacy cell sweep and Spec-Bench loader remain available for compatibility. They are excluded from the current research CLI and 2025+ evaluation plan.
 
 ## Development
 
 ```bash
-python -m pytest -q                          # 95 tests
-ruff check src tests scripts                 # lint
-mypy src/specdec_robustness scripts          # strict type check
-pre-commit install                           # optional: run the above on commit
+ruff check src tests scripts
+mypy src/specdec_robustness scripts
+pytest
 ```
 
-CI runs the same three checks on Python 3.10, 3.11, and 3.12.
+HTTP integration tests bind only a local loopback socket. The CI workflow targets Python 3.10, 3.11 and 3.12. Its status is separate from the local checks recorded above. [Architecture](ARCHITECTURE.md) describes the interfaces. [Readiness](docs/readiness.md) distinguishes tested code from experiments still to implement.
 
-## Design notes
-
-Three properties are enforced in code rather than left to convention:
-
-**Unreported metrics are `None`, never `0`.** When an engine cannot report acceptance, the sweep
-cell records `None` and reports render `n/a`, so a missing measurement is never mistaken for a
-real one.
-
-**vLLM acceptance parsing is off by default.** The vLLM documentation does not pin the
-per-request acceptance-metric field names and they have changed between versions, so the engine
-reports `metrics_source="unavailable"` until the names are confirmed for a specific version and
-parsing is enabled explicitly.
-
-**Lossy configurations are rejected, not silently downgraded.** A config requesting relaxed
-acceptance raises rather than running under exact verification, which would mislabel the
-verification rule in the recorded results.
-
-## License
-
-Apache-2.0. See [`LICENSE`](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).

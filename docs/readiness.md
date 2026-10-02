@@ -1,0 +1,28 @@
+# Readiness
+
+This page separates implemented code from experiments that still need to be built or run.
+
+| Component | Implemented | What still needs validation or implementation |
+|---|---|---|
+| Configuration and offline preflight | Strict schemas, immutable model revisions, verifier intent and adapter checks | Resolve hardware, tokenizer/template identity and actual deployment artifacts |
+| SGLang client | Text chat, measured nonstreaming request time, usage counts, error records, server-reported configuration audit | Real pinned GPU deployment; loaded weight hashes; kernel correctness; output token IDs and internal work telemetry |
+| vLLM adapter | Target-only mode, explicit chat templates, serial requests, defensive metric parsing | Real GPU compatibility and backend-specific instrumentation |
+| Paired study | Four-cell prompt comparison, seeded order, raw outputs and failure accounting | Optimized attack search, fixed-prefix teacher forcing, independent serving-run orchestration |
+| Data and scores | Hashed manifests, full histories, exact scorers, explicit human-label parsing | Reviewed benchmark-specific converters, bilingual annotation and judge calibration |
+| Analysis | Paired cluster contrasts, missing-cell accounting, rate intervals and unknown-label ranges | Study-specific power, sampling and stopping decisions |
+| Contamination preparation | Retained example/token dose, raw text hashes, duplicate/split checks | Teacher generation, filtering validation, matched training and independent draft replications |
+| Strict sampler diagnostic | Enumerable CPU one-step residual reference | Production sampler, candidate-tree and batched-kernel checks |
+| Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
+| Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
+
+## Before a real model run
+
+1. Freeze the exact target, draft, tokenizer, template, engine environment and GPU configuration. Check access and applicable artifact terms.
+2. Deploy matched isolated target-only and speculative conditions. Use the server audit, then verify loaded artifacts independently. Record any configuration mapping needed by the pinned server.
+3. Run the roadmap's greedy, sampling and boundary checks. A passing configuration audit is not a correctness result.
+4. Admit a reviewed manifest with stable row/turn IDs, references, scorer revisions, license and split provenance. Freeze the treatment and analysis before confirmation.
+5. Add component instrumentation before claiming speculative work, adaptation, fallback or shared-service effects. The current HTTP client observes end-to-end time only.
+
+Validation: the full CPU suite, Ruff, strict mypy, installed CLI smoke path and saved-result reader were checked locally. The published [validation record](validation.json) gives the checked commands and their scope. Detailed research working notes remain local. Tests of HTTP behavior use a local stub, not an actual SGLang deployment.
+
+The repository is ready for CPU development and deployment integration. It is not a completed research implementation or a validated GPU benchmark. No throughput, attack-success, safety or preference-transfer result has been produced by these changes.

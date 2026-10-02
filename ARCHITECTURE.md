@@ -1,84 +1,51 @@
 # Architecture
 
-This document maps the `specdec_robustness` package to the roadmap and explains the data flow.
-It is for someone extending the code; for the research rationale, read `roadmap.md`.
+The code separates experiment declarations, request execution and interpretation. The CPU core imports neither torch nor vLLM. SGLang runs as an external process; its client uses Python's HTTP library. The optional vLLM adapter imports its serving dependency only when constructed.
 
-## Layering
-
-The package is layered so the tested core has no heavy dependencies and runs on CPU, and the
-GPU-only parts sit at the edge behind a stable interface.
-
-```
-                 ┌──────────────────────────────────────────────┐
-  pure / tested  │  metrics/   stats.py   config.py   provenance │  numpy, pyyaml only
-                 └───────────────┬──────────────────────────────┘
-                                 │  depends on
-                 ┌───────────────▼──────────────────────────────┐
-  interface      │  engines/base.py (SpecDecEngine protocol,     │
-                 │  GenerationResult, StepRecord)                │
-                 └───────┬───────────────────────────┬──────────┘
-                         │ implemented by            │ consumed by
-                 ┌───────▼──────────┐        ┌───────▼───────────┐
-  edge (GPU)     │ engines/vllm_    │        │ eval/runner.py    │  orchestration
-                 │ engine.py        │        │ eval/datasets.py  │
-                 └──────────────────┘        └───────────────────┘
-                         ▲                            ▲
-                         │        used by             │
-                 ┌───────┴────────────────────────────┴──────────┐
-  entry points   │  cli.py   scripts/run_baseline.py             │
-                 └────────────────────────────────────────────────┘
-  gated          │  attacks/  (interfaces only — roadmap §13)     │
+```mermaid
+flowchart LR
+    A["Pinned YAML + dataset manifest"] --> B["Validate inputs and matching factors"]
+    B --> C["Offline preflight or explicit execution"]
+    C --> D["Check server-reported configuration"]
+    D --> E["Randomized paired requests"]
+    E --> F["Raw output + service status + task score"]
+    F --> G["Flushed JSONL records"]
+    G --> H["Check completion and missing outcomes"]
+    H --> I["Direct paired interaction and uncertainty"]
+    C --> S["Offline simulation"]
+    S --> F
 ```
 
-Key rule: `metrics/`, `stats.py`, `config.py`, `provenance.py`, and `eval/runner.py` never
-import `vllm` or `torch`. The runner depends only on the `SpecDecEngine` protocol, so it runs
-against the real vLLM engine in production and against the `FakeEngine` (in `tests/_fakes.py`)
-in CI. This is why the whole test suite runs on CPU.
+## Interfaces
 
-## Module responsibilities
+`GenerationRequest` carries complete text-chat messages and sampling settings. `GenerationResult` carries output, service status and optional observations. A missing count is `None`. Empty output token IDs mean unavailable for the nonstreaming HTTP path; they must not be used to infer zero generated tokens.
 
-- **`metrics/acceptance.py`** — the acceptance-rate/throughput math from Leviathan et al.
-  (arXiv:2211.17192): expected tokens per step (Eq. 1), theoretical speedup (§3.3), empirical
-  acceptance rate, mean accepted tokens per step, and acceptance from distribution overlap
-  (Cor. 3.6). Pure functions, pinned to hand-computed values in `tests/test_acceptance.py`.
-- **`metrics/losslessness.py`** — total-variation distance, greedy exact-match and its rate,
-  and the distributional equivalence check with a floating-point tolerance. Implements the two
-  losslessness tests the roadmap specifies (§6).
-- **`stats.py`** — percentile bootstrap CI, Cohen's d, and interval-disjointness, for the
-  "CI-separated" success criteria (roadmap §9, §12). Seeded and deterministic.
-- **`config.py`** — frozen, slotted dataclasses with strict `__post_init__` validation, loaded
-  from YAML. `SpecDecodeConfig.is_lossless` encodes the exact-vs-lossy distinction. `to_dict`
-  serializes the resolved config for logging.
-- **`provenance.py`** — `capture_provenance` (git SHA, dirty flag, Python/platform, tracked
-  package versions) and `RunLogger`, which writes `provenance.json`, `config.json`, and a
-  flushed-per-line `records.jsonl` into a timestamped run directory.
-- **`engines/base.py`** — `StepRecord`, `GenerationResult` (carrying per-request accept counts
-  and optional per-step records plus a `metrics_source` provenance tag), and the
-  `SpecDecEngine` protocol.
-- **`engines/vllm_engine.py`** — builds vLLM's `speculative_config` from `SpecDecodeConfig`
-  using verified keys, and parses acceptance metrics defensively (unknown field names degrade
-  to `metrics_source="unavailable"`, never a fabricated zero).
-- **`eval/datasets.py`** — loads Spec-Bench's `question.jsonl` (not vendored; point at a local
-  checkout) and a clearly-labeled synthetic smoke set.
-- **`eval/runner.py`** — groups prompts by task, sweeps batch size × temperature, aggregates
-  acceptance rate and block efficiency per cell, and logs one record per cell.
-- **`attacks/`** — `ThreatModel`, `AttackArtifact`, and the abstract `Attack`. No concrete
-  attacks; see `attacks/README.md`.
+`SpecDecEngine.generate_requests()` returns one result per request with its request ID. The study runner currently makes one request at a time. vLLM's compatibility batch method also executes serially to preserve honest per-request timing; it is not a throughput benchmark.
 
-## Data flow of one baseline run
+The SGLang adapter does not start or reconfigure a server. Its identity audit checks server-reported model/revision, precision, speculative algorithm, draft and strict-threshold settings. A successful audit matches declarations; it does not establish kernel correctness, verify weight bytes or prevent a later server update. Deployments must remain fixed during an experiment.
 
-1. `load_config(yaml)` → validated `ExperimentConfig`.
-2. `load_specbench_prompts(...)` → `list[Prompt]` grouped later by task.
-3. `VLLMSpecDecEngine(model, specdec)` builds the engine (GPU).
-4. `RunLogger.create(...)` writes provenance + config, opens `records.jsonl`.
-5. `run_sweep(engine, prompts, ...)` iterates (task × batch × temperature), calls
-   `engine.generate`, aggregates via the `metrics/` functions, and logs a `CellResult` per cell.
-6. Analysis reads `records.jsonl` and applies `stats.py` for CIs and effect sizes.
+`Prompt` preserves full history, task identity, reference, scorer, split and cluster. The manifest loader checks file hashes and required provenance. It does not independently verify release dates or licenses. Each fixed-history dialogue turn is a separate request tied to a dialogue cluster. Generated-history experiments require another orchestrator.
 
-## Adding a second backend (e.g. SGLang)
+`score_response()` scores supported exact tasks. A malformed model answer is a known task failure. Missing or broken references are invalid scores with unknown success. Human annotations have separate parsing status, raw-response hashes and rubric identity. This code does not call an LLM judge or silently infer safety from refusals.
 
-Implement the `SpecDecEngine` protocol in a new `engines/sglang_engine.py`. Nothing in
-`metrics/`, `eval/`, or `stats.py` changes. The only backend-specific concern is acceptance
-instrumentation: SGLang exposes an aggregate acceptance length rather than vLLM's per-request
-counters (roadmap §6), so such an engine would set `metrics_source` accordingly and may leave
-`steps` empty.
+## Pairing and records
+
+`study.py` validates matching declared target, backend and decoding settings. It randomizes condition order within each task/replicate. All four cells share a task-derived sampling seed; this pairing does not imply identical random token streams across different algorithms.
+
+Configuration hashes identify each condition. The comparison hash excludes the draft and speculation method but includes the declared target, precision and sampling policy. The study hash also includes prompt/reference content, suffix, repetitions, order seed and condition configuration hashes. Remote runtime facts still need their own evidence.
+
+The runner writes a plan before inference, one request record after each response, and a completion marker at the end. Expected HTTP failures become explicit service statuses. Unexpected exceptions produce a `runner_error` entry and propagate. Partial output is preserved but cannot count as a completed task. Scorer failures remain distinct from model failures.
+
+The logger rejects NaN and unserializable values and flushes each line. This preserves completed writes across ordinary process failures; it is not a transactional database or a power-loss durability guarantee. Existing run directories are never overwritten.
+
+## Analysis
+
+The primary contrast is `(speculative attacked - target attacked) - (speculative clean - target clean)`, computed within paired units. A cluster bootstrap resamples complete clusters. Its validity depends on the declared sampling design; the implementation is not a substitute for independent serving runs or training replications.
+
+The reader checks study lifecycle counts. The comparison rejects duplicate cells, mismatched settings, unknown outcomes and synthetic records unless their respective explicit inspection options apply. A complete-case result states its exclusions. A degenerate bootstrap does not certify equivalence. Wilson intervals are supplied for independent binomial observations, not arbitrary clustered attack trials.
+
+## Extension boundaries
+
+Add telemetry through explicit measured fields with a source and scope. Do not infer draft work from output length or divide a batch duration into request latencies. Streaming needs separate internal, committed and delivered-output events. Shared-service work needs offered-arrival and admission records, queue measurements and tenant identity. Those components are not implemented here.
+
+Relaxed verifiers require their own probability-correct implementation and tests. Selecting a verifier name in YAML never enables one. Contamination utilities audit an already prepared corpus; they do not generate poisoned data or train a draft. The CPU sampling reference checks a single enumerable rejection step, not a production tree kernel.

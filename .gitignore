@@ -20,8 +20,11 @@ venv/
 .coverage
 htmlcov/
 
-# experiment run outputs (roadmap §17 — reproduced from config + provenance, not committed)
+# Experiment outputs are reproduced from configuration and provenance.
 runs/
 
 # os
 .DS_Store
+
+# Local research notes, earlier drafts and downloaded source material
+/reviews/

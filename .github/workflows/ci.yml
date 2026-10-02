@@ -1,6 +1,6 @@
 name: ci
 
-# Quality gate for the tested core (roadmap §17). Runs on CPU only: the serving extra
+# Quality checks for the CPU core. The serving extra
 # (vLLM/torch) is deliberately not installed here, so the core must stay import-clean and
 # testable without a GPU.
 
