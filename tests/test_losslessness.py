@@ -71,3 +71,11 @@ class TestDistributionalEquivalence:
     def test_rejects_negative_tolerance(self) -> None:
         with pytest.raises(ValueError):
             losslessness.distributional_equivalence([[1.0]], [[1.0]], fp_tolerance=-1e-3)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_probability_or_tolerance_never_passes(value: float) -> None:
+    with pytest.raises(ValueError):
+        losslessness.total_variation_distance([value, 0.5], [0.5, 0.5])
+    with pytest.raises(ValueError):
+        losslessness.distributional_equivalence([[1.0]], [[1.0]], fp_tolerance=value)

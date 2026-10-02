@@ -1,12 +1,7 @@
-"""Speculative-decoding metrics, with definitions traced to primary sources.
+"""Explicit proposal/output metrics and local correctness diagnostics.
 
-Two modules:
-
-* :mod:`specdec_robustness.metrics.acceptance` -- acceptance rate, mean accepted tokens per
-  step (block efficiency), and theoretical speedup, following Leviathan et al.
-  (arXiv:2211.17192).
-* :mod:`specdec_robustness.metrics.losslessness` -- greedy exact-match and distributional
-  (total-variation) checks of the output-distribution-preservation guarantee.
+Toy cost models are separate from measured speed. Finite local comparisons do not prove
+universal output-distribution equivalence or semantic safety.
 """
 
 from __future__ import annotations

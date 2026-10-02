@@ -1,4 +1,4 @@
-"""Experiment orchestration.
+"""Legacy aggregate sweep. Use study.run_paired_study for new experiments.
 
 The runner drives an engine over a prompt set across the configured batch-size and temperature
 sweep, aggregates the speculative-decoding metrics, and logs one record per (task, batch,
@@ -36,7 +36,7 @@ class CellResult:
         batch_size: Batch size used.
         temperature: Sampling temperature used.
         num_prompts: Prompts evaluated in this cell.
-        acceptance_rate: Aggregate accepted/drafted over the cell (roadmap §6). ``None`` if the
+        acceptance_rate: Aggregate accepted/drafted over the cell. ``None`` if the
             engine did not report acceptance counts.
         mean_accepted_tokens_per_step: Block efficiency over the cell, or ``None`` if
             unavailable.
@@ -50,7 +50,7 @@ class CellResult:
     num_prompts: int
     acceptance_rate: float | None
     mean_accepted_tokens_per_step: float | None
-    mean_latency_s: float
+    mean_latency_s: float | None
     acceptance_available: bool
 
     def to_dict(self) -> dict[str, object]:
@@ -101,6 +101,8 @@ def run_sweep(
     Returns:
         One :class:`CellResult` per (task, batch_size, temperature).
     """
+    if any(type(b) is not int or b < 1 for b in batch_sizes):
+        raise ValueError("batch sizes must be positive integers")
     by_task: dict[str, list[Prompt]] = {}
     for p in prompts:
         by_task.setdefault(p.task, []).append(p)
@@ -143,6 +145,8 @@ def _run_cell(
         outputs = engine.generate(
             batch, temperature=temperature, max_tokens=max_tokens, seed=seed + offset
         )
+        if len(outputs) != len(batch) or any(o.status != "completed" for o in outputs):
+            raise ValueError("legacy aggregation cannot summarize missing or failed requests")
         for out in outputs:
             _accumulate(acc, out)
         offset += len(batch)
@@ -155,9 +159,7 @@ def _run_cell(
     # Block efficiency uses tokens and steps from the SAME (metric-bearing) generations only,
     # so the numerator and denominator are consistent even if some outputs lack metrics.
     matps = (
-        mean_accepted_tokens_per_step(acc.generated_with_steps, acc.steps)
-        if acc.steps
-        else None
+        mean_accepted_tokens_per_step(acc.generated_with_steps, acc.steps) if acc.steps else None
     )
     return CellResult(
         task=task,
@@ -166,16 +168,18 @@ def _run_cell(
         num_prompts=len(task_prompts),
         acceptance_rate=acceptance_rate,
         mean_accepted_tokens_per_step=matps,
-        mean_latency_s=mean(acc.latencies) if acc.latencies else 0.0,
+        mean_latency_s=mean(acc.latencies) if acc.latencies else None,
         acceptance_available=acc.any_metrics,
     )
 
 
 def _accumulate(acc: _Accumulator, out: GenerationResult) -> None:
-    acc.latencies.append(out.latency_s)
+    if out.latency_s is not None:
+        acc.latencies.append(out.latency_s)
     acc.generated += len(out.output_token_ids)
     if out.acceptance_available:
         acc.any_metrics = True
+        assert out.total_drafted is not None and out.total_accepted is not None
         acc.drafted += out.total_drafted
         acc.accepted += out.total_accepted
         # Step counts may be absent even when acceptance totals are present; only pair generated

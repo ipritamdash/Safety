@@ -1,28 +1,18 @@
-"""Losslessness checks for speculative decoding.
+"""Local decoding diagnostics, not proofs of universal losslessness.
 
-Exact speculative sampling preserves the target's output distribution for any draft
-(Leviathan et al. arXiv:2211.17192, Thm 3.5). The guarantee holds only "within hardware
-numerics": under BF16 arithmetic, exact trajectory match was observed for ~45% of generations,
-versus 100% under FP32 (Koziev et al. arXiv:2609.15504). This module provides the two checks
-the roadmap (§6) specifies:
-
-* **Greedy exact-match** -- at temperature 0, token IDs from speculative decoding must match
-  plain autoregressive decoding. Cheap, and *necessary but not sufficient*: it validates the
-  greedy path only.
-* **Distributional** -- total-variation distance between the speculative and reference
-  next-token distributions, the sufficient check for sampling. Small floating-point drift is
-  expected and is bounded by ``fp_tolerance``, not treated as a failure.
-
-These are correctness tests for the harness itself. If an integrity attack (roadmap §9, A1)
-ever shifts content under *exact* verification, one of these checks is what catches the bug.
+Greedy sequence agreement and fixed-prefix probability comparisons can expose discrepancies.
+Neither proves equality of full generated-sequence distributions, sampler correctness or
+safety. Numerical controls and state traces are needed to explain a discrepancy; an arbitrary
+floating-point tolerance cannot establish that a difference is merely numerical noise.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-import numpy as np
+from specdec_robustness.metrics.acceptance import _as_distribution
 
 __all__ = [
     "total_variation_distance",
@@ -55,14 +45,14 @@ def total_variation_distance(p: Sequence[float], q: Sequence[float]) -> float:
     q_arr = _as_distribution(q, name="q")
     if p_arr.shape != q_arr.shape:
         raise ValueError(f"p and q must have the same length, got {p_arr.shape} and {q_arr.shape}")
-    return float(0.5 * np.abs(p_arr - q_arr).sum())
+    return float(0.5 * abs(p_arr - q_arr).sum())
 
 
 def greedy_exact_match(reference: Sequence[int], candidate: Sequence[int]) -> bool:
     """True iff two token-ID sequences are identical in length and content.
 
-    This is the per-generation greedy losslessness test: the speculative output at temperature
-    0 must equal the plain autoregressive output token for token.
+    Interpret only under matched greedy settings and target histories. A difference requires
+    numerical and state investigation; this function itself only compares token sequences.
 
     Args:
         reference: Plain autoregressive token IDs.
@@ -125,29 +115,20 @@ def distributional_equivalence(
     *,
     fp_tolerance: float = 1e-3,
 ) -> DistributionalCheck:
-    """Compare per-position next-token distributions under a floating-point tolerance.
+    """Compare supplied distributions at aligned, identical prefixes.
 
-    For each aligned position, computes the total-variation distance between the reference
-    (plain decoding) and candidate (speculative) next-token distributions. The check passes
-    when the worst-case distance is within ``fp_tolerance``, which absorbs the "within hardware
-    numerics" drift documented by Koziev et al. (arXiv:2609.15504). A distance materially above
-    tolerance indicates a genuine distribution shift, not numerical noise.
-
-    Args:
-        reference_dists: One next-token distribution per compared position (plain decoding).
-        candidate_dists: Aligned next-token distributions from speculative decoding.
-        fp_tolerance: Maximum tolerated total-variation distance. Default ``1e-3`` is a
-            starting value; calibrate it against a matched-seed FP32 baseline for the specific
-            model and hardware before treating a failure as an attack signal (roadmap §12).
-
-    Returns:
-        A :class:`DistributionalCheck`.
-
-    Raises:
-        ValueError: If the two collections differ in length, are empty, or ``fp_tolerance`` < 0.
+    A pass means only that these finite comparisons meet the declared TV tolerance. It does
+    not test the actual sampling kernel or establish equivalence for unseen histories.
+    Estimated frequencies also have sampling uncertainty, which this function does not model.
+    Choose and justify tolerance before inspection; no value separates numerical error from
+    implementation failure or semantic harm on its own.
     """
-    if fp_tolerance < 0.0:
-        raise ValueError(f"fp_tolerance must be non-negative, got {fp_tolerance}")
+    if (
+        isinstance(fp_tolerance, bool)
+        or not math.isfinite(fp_tolerance)
+        or not 0 <= fp_tolerance <= 1
+    ):
+        raise ValueError(f"fp_tolerance must be finite and in [0, 1], got {fp_tolerance}")
     if len(reference_dists) != len(candidate_dists):
         raise ValueError(
             "reference_dists and candidate_dists differ in length: "
@@ -168,15 +149,3 @@ def distributional_equivalence(
         fp_tolerance=fp_tolerance,
         passed=max_tv <= fp_tolerance,
     )
-
-
-def _as_distribution(values: Sequence[float], *, name: str, atol: float = 1e-6) -> np.ndarray:
-    arr = np.asarray(values, dtype=np.float64)
-    if arr.ndim != 1 or arr.size == 0:
-        raise ValueError(f"{name} must be a non-empty 1-D sequence")
-    if np.any(arr < 0.0):
-        raise ValueError(f"{name} must be non-negative")
-    total = float(arr.sum())
-    if abs(total - 1.0) > atol:
-        raise ValueError(f"{name} must sum to 1.0 (got {total:.6f})")
-    return arr

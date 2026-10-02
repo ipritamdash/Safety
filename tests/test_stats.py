@@ -50,3 +50,75 @@ class TestIntervalsDisjoint:
         a = stats.BootstrapCI(mean=0.4, low=0.3, high=0.5, confidence=0.95, n=10)
         b = stats.BootstrapCI(mean=0.45, low=0.35, high=0.55, confidence=0.95, n=10)
         assert stats.intervals_disjoint(a, b) is False
+
+
+def test_paired_difference_retains_common_case_variation() -> None:
+    # Large case difficulty cancels only with correct within-case pairing.
+    baseline = [1.0, 100.0, 1000.0, 10000.0]
+    candidate = [3.0, 102.0, 1002.0, 10002.0]
+    ci = stats.paired_difference_ci(candidate, baseline, n_resamples=500)
+    assert (ci.mean, ci.low, ci.high) == (2, 2, 2)
+    assert stats.equivalence_verdict(ci, 3) == "inconclusive"
+
+
+def test_cluster_resampling_does_not_invent_replication() -> None:
+    a = stats.paired_difference_ci([0, 10], [0, 0], clusters=["a", "b"], seed=3)
+    b = stats.paired_difference_ci(
+        [0, 0, 10, 10], [0, 0, 0, 0], clusters=["a", "a", "b", "b"], seed=3
+    )
+    assert (a.mean, a.low, a.high) == (b.mean, b.low, b.high)
+    assert b.n == 4 and b.n_clusters == 2
+    with pytest.raises(ValueError, match="two independent clusters"):
+        stats.paired_difference_ci([0, 1], [0, 0], clusters=["same", "same"])
+
+
+def test_unequal_cluster_sizes_keep_unit_weighted_estimand() -> None:
+    ci = stats.paired_difference_ci(
+        [0, 0, 0, 8], [0] * 4, clusters=["a", "a", "a", "b"], n_resamples=1000
+    )
+    assert ci.mean == 2  # Not mean of cluster means (4).
+    assert ci.low == 0 and ci.high == 8
+
+
+def test_equivalence_requires_interval_within_margin() -> None:
+    inside = stats.BootstrapCI(0, -0.01, 0.01, 0.9, 100)
+    uncertain = stats.BootstrapCI(0, -0.2, 0.2, 0.9, 100)
+    outside = stats.BootstrapCI(0.3, 0.2, 0.4, 0.9, 100)
+    assert stats.equivalence_verdict(inside, 0.05) == "equivalent"
+    assert stats.equivalence_verdict(uncertain, 0.05) == "inconclusive"
+    assert stats.equivalence_verdict(outside, 0.05) == "outside_margin"
+
+
+def test_zero_observed_events_has_nonzero_uncertainty() -> None:
+    ci = stats.binomial_interval(0, 100)
+    assert ci.low == pytest.approx(0)
+    assert ci.high == pytest.approx(0.0369934982)
+    assert "Independent Bernoulli" in ci.assumptions
+    all_events = stats.binomial_interval(100, 100)
+    assert all_events.low == pytest.approx(1 - ci.high)
+    assert all_events.high == pytest.approx(1)
+
+
+def test_unknown_labels_are_bounds_not_a_confidence_interval() -> None:
+    bounds = stats.missing_label_bounds(total=10, known_positive=2, unknown=3)
+    assert (bounds.low, bounds.high) == (0.2, 0.5)
+    assert "not a confidence interval" in bounds.interpretation
+    with pytest.raises(ValueError):
+        stats.missing_label_bounds(10, 8, 3)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_stats_rejected(value: float) -> None:
+    with pytest.raises(ValueError):
+        stats.bootstrap_mean_ci([1, value])
+    with pytest.raises(ValueError):
+        stats.paired_difference_ci([1, value], [0, 0])
+    with pytest.raises(ValueError):
+        stats.binomial_interval(0, 10, confidence=value)
+    with pytest.raises(ValueError):
+        stats.equivalence_verdict(stats.BootstrapCI(0, -1, 1, 0.95, 5), value)
+
+
+def test_distinct_constant_arms_do_not_have_zero_standardized_effect() -> None:
+    with pytest.raises(ValueError, match="undefined"):
+        stats.cohens_d([1, 1], [2, 2])

@@ -26,7 +26,7 @@ class TestCaptureProvenance:
         assert isinstance(prov.packages, dict)
 
     def test_git_state_unknown_outside_repo(self, tmp_path: Path) -> None:
-        # A directory that is not a git checkout must degrade to "unknown", not raise (§17).
+        # A directory that is not a git checkout must degrade to "unknown", not raise.
         prov = capture_provenance(repo_root=tmp_path)
         assert prov.git_commit == "unknown"
         assert prov.git_dirty is False
@@ -43,8 +43,7 @@ class TestRunLogger:
         files = {p.name for p in run_dir.iterdir()}
         assert files == {"provenance.json", "config.json", "records.jsonl"}
         records = [
-            json.loads(line)
-            for line in (run_dir / "records.jsonl").read_text().splitlines()
+            json.loads(line) for line in (run_dir / "records.jsonl").read_text().splitlines()
         ]
         assert records == [{"cell": 1}, {"cell": 2}]
         assert json.loads((run_dir / "config.json").read_text()) == {"k": "v"}
@@ -77,3 +76,15 @@ class TestRunLogger:
         RunLogger.create(tmp_path, "exp", config={}, provenance=_provenance()).close()
         with pytest.raises(FileExistsError):
             RunLogger.create(tmp_path, "exp", config={}, provenance=_provenance())
+
+
+def test_nonfinite_records_rejected_without_partial_line(tmp_path):
+    with RunLogger.create(tmp_path, "finite", config={}, provenance=_provenance()) as logger:
+        with pytest.raises(ValueError):
+            logger.log({"latency": float("nan")})
+        assert (logger.run_dir / "records.jsonl").read_text() == ""
+
+
+def test_run_name_cannot_escape_output_directory(tmp_path):
+    with pytest.raises(ValueError, match="safe directory"):
+        RunLogger.create(tmp_path, "../escape", config={}, provenance=_provenance())

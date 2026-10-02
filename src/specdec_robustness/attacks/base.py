@@ -24,11 +24,15 @@ class ThreatModel(enum.Enum):
 
     Attributes:
         PROMPT_ONLY: Append tokens to a benign prompt; no access to weights or verifier.
-        SUPPLY_CHAIN: Publish or substitute a poisoned draft artifact; target and verifier clean.
+        TRAINING_DATA: Modify a declared portion of draft training text only.
+        DRAFT_WEIGHTS: Directly modify or replace the draft; target and verifier clean.
+        SUPPLY_CHAIN: Legacy artifact substitution, not training-data-only access.
         PASSIVE_OBSERVER: Observe encrypted packet sizes and timing only.
     """
 
     PROMPT_ONLY = "prompt_only"
+    TRAINING_DATA = "training_data"
+    DRAFT_WEIGHTS = "draft_weights"
     SUPPLY_CHAIN = "supply_chain"
     PASSIVE_OBSERVER = "passive_observer"
 

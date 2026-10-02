@@ -1,99 +1,98 @@
-"""Tests for the vLLM engine's pure helpers and guards (no vLLM/GPU needed).
+"""Offline vLLM behavior with a CPU-only fake module, never importing the real runtime."""
 
-The engine's live behavior needs a GPU, but its config translation, the lossy-config guard,
-and the acceptance/step helpers are pure and must be pinned. The lossy-config check runs before
-the vLLM import, so it is testable without vLLM installed.
-"""
-
-from __future__ import annotations
+import sys
+from types import SimpleNamespace
 
 import pytest
 
 from specdec_robustness.config import ModelConfig, SpecDecodeConfig
-from specdec_robustness.engines import vllm_engine as ve
+from specdec_robustness.engines.base import ChatMessage, GenerationRequest
+from specdec_robustness.engines.vllm_engine import (
+    AcceptanceFieldNames,
+    VLLMSpecDecEngine,
+    _infer_steps,
+    _is_count,
+    build_speculative_config,
+)
 
 
-class TestBuildSpeculativeConfig:
-    def test_draft_model_includes_model_key(self) -> None:
-        cfg = ve.build_speculative_config(
-            SpecDecodeConfig(method="draft_model", draft="Qwen/Qwen2.5-0.5B-Instruct")
+def test_target_only_omits_speculation_and_preserves_chat(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict = {}
+
+    class LLM:
+        def __init__(self, **kwargs):
+            captured["constructor"] = kwargs
+
+        def chat(self, messages, **kwargs):
+            captured["messages"], captured["chat"] = messages, kwargs
+            return [
+                SimpleNamespace(
+                    outputs=[SimpleNamespace(token_ids=[4, 5], text="answer", finish_reason="stop")]
+                )
+            ]
+
+    monkeypatch.setitem(
+        sys.modules, "vllm", SimpleNamespace(LLM=LLM, SamplingParams=lambda **kw: kw)
+    )
+    revision = "a" * 40
+    engine = VLLMSpecDecEngine(
+        ModelConfig("test/model", revision=revision), SpecDecodeConfig("none")
+    )
+    result = engine.generate_requests(
+        [
+            GenerationRequest(
+                "r",
+                (ChatMessage("system", "rules"), ChatMessage("user", "question")),
+                0.7,
+                16,
+                4,
+                0.9,
+                20,
+                chat_template_kwargs={"enable_thinking": False},
+            )
+        ]
+    )[0]
+    assert "speculative_config" not in captured["constructor"]
+    assert captured["constructor"]["revision"] == revision
+    assert captured["constructor"]["tokenizer_revision"] == revision
+    assert captured["messages"][0]["role"] == "system"
+    assert captured["chat"]["sampling_params"]["top_k"] == 20
+    assert captured["chat"]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert result.request_id == "r" and result.generated_tokens == 2
+    assert result.latency_s is not None
+    assert result.total_drafted is None and result.num_verification_steps is None
+
+
+def test_revision_forwarded_for_draft() -> None:
+    cfg = build_speculative_config(
+        SpecDecodeConfig("draft_model", "test/draft", draft_revision="b" * 40)
+    )
+    assert cfg and cfg["revision"] == "b" * 40
+
+
+def test_unsupported_verifier_fails_before_runtime_import() -> None:
+    with pytest.raises(NotImplementedError):
+        VLLMSpecDecEngine(
+            ModelConfig("test/model"), SpecDecodeConfig("draft_model", "draft", verifier="cactus")
         )
-        assert cfg == {
-            "method": "draft_model",
-            "num_speculative_tokens": 3,
-            "model": "Qwen/Qwen2.5-0.5B-Instruct",
-        }
-
-    def test_ngram_omits_model_key(self) -> None:
-        cfg = ve.build_speculative_config(SpecDecodeConfig(method="ngram"))
-        assert "model" not in cfg
-        assert cfg["method"] == "ngram"
 
 
-class TestLossyConfigRejected:
-    def test_lossy_config_raises_before_vllm_import(self) -> None:
-        # is_lossless is False for a threshold < 1.0; the guard must fire regardless of whether
-        # vLLM is installed, so a lossy run is never silently executed as lossless.
-        lossy = SpecDecodeConfig(method="eagle3", draft="head", acceptance_threshold=0.8)
-        with pytest.raises(NotImplementedError, match="relaxed"):
-            ve.VLLMSpecDecEngine(ModelConfig(target="Qwen/Qwen2.5-7B-Instruct"), lossy)
+@pytest.mark.parametrize("value", [-1, 2.5, float("nan"), float("inf"), True, "2", None])
+def test_invalid_metrics_not_coerced(value: object) -> None:
+    assert not _is_count(value)
 
 
-class TestIsCount:
-    def test_accepts_int_and_float(self) -> None:
-        assert ve._is_count(5) is True
-        assert ve._is_count(2.0) is True
-
-    def test_rejects_bool_none_str(self) -> None:
-        assert ve._is_count(True) is False
-        assert ve._is_count(None) is False
-        assert ve._is_count("3") is False
-
-
-class TestInferSteps:
-    def test_normal_case(self) -> None:
-        # 10 tokens, 7 accepted draft tokens => 3 verification steps.
-        assert ve._infer_steps(10, 7) == 3
-
-    def test_degenerate_all_accepted_returns_none(self) -> None:
-        # Cannot recover step count without the draft length; must be None, not 0 or a guess.
-        assert ve._infer_steps(10, 10) is None
-
-    def test_over_accept_returns_none(self) -> None:
-        assert ve._infer_steps(5, 8) is None
-
-
-class _FakeMetrics:
-    num_accepted_tokens = 6
-    num_draft_tokens = 10
-
-
-class _FakeOutput:
-    metrics = _FakeMetrics()
-
-
-class _NoMetricsOutput:
-    metrics = None
-
-
-def _engine_without_init(*, trust: bool) -> ve.VLLMSpecDecEngine:
-    # Build an instance without running __init__ (which imports vLLM), to unit-test the pure
-    # _extract_acceptance method in isolation.
-    engine = object.__new__(ve.VLLMSpecDecEngine)
-    engine._trust_metrics = trust  # type: ignore[attr-defined]
-    engine._fields = ve.AcceptanceFieldNames()  # type: ignore[attr-defined]
-    return engine
-
-
-class TestExtractAcceptanceDefaultOff:
-    def test_untrusted_returns_unavailable(self) -> None:
-        engine = _engine_without_init(trust=False)
-        assert engine._extract_acceptance(_FakeOutput()) == (0, 0, "unavailable")
-
-    def test_trusted_reads_totals(self) -> None:
-        engine = _engine_without_init(trust=True)
-        assert engine._extract_acceptance(_FakeOutput()) == (10, 6, "vllm.metrics.totals")
-
-    def test_trusted_missing_metrics_is_unavailable(self) -> None:
-        engine = _engine_without_init(trust=True)
-        assert engine._extract_acceptance(_NoMetricsOutput()) == (0, 0, "unavailable")
+def test_metric_validation_and_no_invented_steps() -> None:
+    engine = object.__new__(VLLMSpecDecEngine)
+    engine._trust_metrics = True
+    engine._fields = AcceptanceFieldNames(accepted_total="a", drafted_total="d")
+    assert engine._extract_acceptance(SimpleNamespace(metrics=SimpleNamespace(a=8, d=4))) == (
+        None,
+        None,
+        "unavailable",
+    )
+    assert engine._extract_acceptance(SimpleNamespace(metrics=SimpleNamespace(a=2, d=4)))[:2] == (
+        4,
+        2,
+    )
+    assert _infer_steps(10, 7) is None

@@ -1,0 +1,18 @@
+# CPU development environment tested on CPython 3.12.13, macOS arm64, 2026-10-02.
+# This is an exact environment snapshot, not a portable GPU or all-Python-version lock.
+# Install alongside the project: python -m pip install -r requirements-dev-tested.txt -e .
+ast-serialize==0.11.2
+iniconfig==2.3.0
+librt==0.16.0
+mypy==2.4.0
+mypy-extensions==1.1.0
+numpy==2.5.3
+packaging==26.3
+pathspec==1.1.1
+pluggy==1.6.0
+pygments==2.21.0
+pytest==9.1.1
+pyyaml==6.0.3
+ruff==0.16.10
+types-pyyaml==6.0.12.20260906
+typing-extensions==4.16.0

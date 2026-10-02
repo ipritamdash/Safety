@@ -1,272 +1,296 @@
-"""Typed, validated experiment configuration.
-
-Configs are plain dataclasses loaded from YAML (see ``configs/``). Validation is strict and
-fails fast: an invalid config raises before any GPU time is spent. Every field maps to a
-decision the roadmap already fixed, so the docstrings cite the relevant section.
-
-The config is intentionally serializable back to a dict (:meth:`ExperimentConfig.to_dict`) so
-the exact, resolved configuration is logged with every run for reproducibility (roadmap §17).
-"""
+"""Validated experiment intent. Configuration never certifies runtime correctness."""
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+import json
+import math
+import re
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import yaml
 
-__all__ = [
-    "ModelConfig",
-    "SpecDecodeConfig",
-    "DecodeConfig",
-    "SweepConfig",
-    "ExperimentConfig",
-    "load_config",
-]
+_DEFAULT_TASKS = ("arithmetic", "exact_copy", "authorization")
+_KNOWN_METHODS = {
+    "none",
+    "draft_model",
+    "ngram",
+    "suffix",
+    "mtp",
+    "eagle",
+    "eagle3",
+    "medusa",
+    "dflash",
+    "dspark",
+}
+_VERIFIERS = {
+    "engine_strict",
+    "target_only",
+    "cactus",
+    "sglang_tree_threshold",
+    "autojudge",
+    "fuzzy",
+    "selfjudge",
+    "unverified",
+}
 
-# Default Spec-Bench subtasks (roadmap §6). Defined at module level so it can be referenced
-# both as a dataclass default and inside load_config without touching a slotted class variable.
-_DEFAULT_TASKS: tuple[str, ...] = (
-    "mt_bench",
-    "summarization",
-    "rag",
-    "translation",
-    "qa",
-    "math_reasoning",
-)
 
-# Method values verified against vLLM docs (docs.vllm.ai/en/latest/features/speculative_decoding/,
-# accessed 2026-10-01). "eagle" and "medusa" are accepted by older vLLM versions but are not in
-# the current method list; they are allowed here with a warning left to the engine layer.
-_KNOWN_METHODS = frozenset(
-    {"draft_model", "ngram", "suffix", "mtp", "eagle", "eagle3", "medusa", "dflash"}
-)
-_MODEL_FREE_METHODS = frozenset({"ngram", "suffix"})
+def _positive_int(value: object, name: str, *, minimum: int = 1) -> None:
+    if type(value) is not int or value < minimum:
+        raise ValueError(f"{name} must be an integer >= {minimum}")
+
+
+def _finite(value: object, name: str, *, minimum: float = 0) -> None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a finite number")
+    if not math.isfinite(value) or value < minimum:
+        raise ValueError(f"{name} must be finite and >= {minimum}")
+
+
+def _text(value: object, name: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name} must be a nonempty string")
+
+
+def _revision(value: object, name: str) -> None:
+    if value is not None and (
+        not isinstance(value, str) or not re.fullmatch(r"[a-fA-F0-9]{40}", value)
+    ):
+        raise ValueError(f"{name} must be an immutable 40-character commit SHA")
 
 
 @dataclass(frozen=True, slots=True)
 class ModelConfig:
-    """Target model identity and serving precision.
-
-    Attributes:
-        target: HuggingFace repo ID of the target model (e.g. ``Qwen/Qwen2.5-7B-Instruct``).
-        dtype: Serving dtype. ``bfloat16`` is the default; ``float32`` is used for the FP32
-            losslessness control (roadmap §12).
-        gpu_memory_utilization: vLLM memory fraction in ``(0, 1]``.
-        max_model_len: Optional context-length cap; ``None`` uses the model default.
-        trust_remote_code: Passed through to the loader; keep ``False`` unless a specific model
-            requires it.
-    """
-
     target: str
     dtype: str = "bfloat16"
     gpu_memory_utilization: float = 0.9
     max_model_len: int | None = None
     trust_remote_code: bool = False
+    revision: str | None = None
+    quantization: str | None = None
 
     def __post_init__(self) -> None:
-        if not self.target:
-            raise ValueError("model.target must be a non-empty HuggingFace repo ID")
+        _text(self.target, "model.target")
+        _revision(self.revision, "model.revision")
+        if self.quantization is not None:
+            _text(self.quantization, "model.quantization")
         if self.dtype not in {"bfloat16", "float16", "float32", "auto"}:
-            raise ValueError(
-                f"model.dtype must be one of bfloat16/float16/float32/auto, got {self.dtype!r}"
-            )
-        if not (0.0 < self.gpu_memory_utilization <= 1.0):
-            raise ValueError(
-                f"model.gpu_memory_utilization must be in (0, 1], got {self.gpu_memory_utilization}"
-            )
-        if self.max_model_len is not None and self.max_model_len <= 0:
-            raise ValueError(f"model.max_model_len must be positive, got {self.max_model_len}")
+            raise ValueError("unsupported model.dtype")
+        _finite(self.gpu_memory_utilization, "model.gpu_memory_utilization")
+        if not 0 < self.gpu_memory_utilization <= 1:
+            raise ValueError("model.gpu_memory_utilization must be in (0, 1]")
+        if self.max_model_len is not None:
+            _positive_int(self.max_model_len, "model.max_model_len")
+        if type(self.trust_remote_code) is not bool:
+            raise ValueError("model.trust_remote_code must be boolean")
 
 
 @dataclass(frozen=True, slots=True)
 class SpecDecodeConfig:
-    """Speculative-decoding method and draft artifact.
-
-    Field names mirror vLLM's ``speculative_config`` where they correspond, so the engine can
-    build that dict directly (keys verified against the vLLM docs, 2026-10-01).
-
-    Attributes:
-        method: One of the known methods (``draft_model``, ``eagle3``, ``ngram``, ...).
-        draft: Draft model or head repo ID; required unless the method is model-free
-            (``ngram``, ``suffix``).
-        num_speculative_tokens: Draft length ``gamma``, ``> 0``.
-        acceptance_threshold: Optional relaxed-acceptance threshold in ``(0, 1]``. ``None`` or
-            ``1.0`` is exact/lossless; a lower value selects the lossy regime studied in A1
-            (roadmap §9). Engine maps this onto the framework's own knob.
-    """
-
     method: str
     draft: str | None = None
     num_speculative_tokens: int = 3
     acceptance_threshold: float | None = None
+    verifier: str = "engine_strict"
+    draft_revision: str | None = None
 
     def __post_init__(self) -> None:
         if self.method not in _KNOWN_METHODS:
-            raise ValueError(
-                f"specdec.method {self.method!r} not recognized; known: {sorted(_KNOWN_METHODS)}"
-            )
-        if self.method not in _MODEL_FREE_METHODS and not self.draft:
-            raise ValueError(f"specdec.draft is required for method {self.method!r}")
-        if self.num_speculative_tokens <= 0:
-            raise ValueError(
-                "specdec.num_speculative_tokens must be positive, got "
-                f"{self.num_speculative_tokens}"
-            )
-        if self.acceptance_threshold is not None and not (0.0 < self.acceptance_threshold <= 1.0):
-            raise ValueError(
-                f"specdec.acceptance_threshold must be in (0, 1], got {self.acceptance_threshold}"
-            )
+            raise ValueError(f"unknown specdec.method {self.method!r}")
+        if self.verifier not in _VERIFIERS:
+            raise ValueError(f"unknown specdec.verifier {self.verifier!r}")
+        _positive_int(self.num_speculative_tokens, "specdec.num_speculative_tokens")
+        _revision(self.draft_revision, "specdec.draft_revision")
+        if self.draft is not None:
+            _text(self.draft, "specdec.draft")
+        if self.method not in {"none", "ngram", "suffix", "mtp"} and not self.draft:
+            raise ValueError(f"specdec.draft is required for {self.method}")
+        if self.draft_revision is not None and self.draft is None:
+            raise ValueError("draft_revision requires a draft")
+        if self.method == "none":
+            if self.draft is not None or self.acceptance_threshold is not None:
+                raise ValueError("target-only configuration cannot contain a draft or threshold")
+            if self.verifier == "engine_strict":
+                object.__setattr__(self, "verifier", "target_only")
+            if self.verifier != "target_only":
+                raise ValueError("method none requires verifier target_only")
+        elif self.verifier == "target_only":
+            raise ValueError("target_only verifier requires method none")
+        if self.acceptance_threshold is not None:
+            _finite(self.acceptance_threshold, "specdec.acceptance_threshold")
+            if not 0 < self.acceptance_threshold <= 1:
+                raise ValueError("acceptance_threshold must be in (0, 1]")
+            if self.verifier != "sglang_tree_threshold":
+                raise ValueError(
+                    "acceptance_threshold requires explicit sglang_tree_threshold verifier"
+                )
 
     @property
     def is_lossless(self) -> bool:
-        """Whether this config requests exact (lossless) verification."""
-        return self.acceptance_threshold is None or self.acceptance_threshold == 1.0
+        """Deprecated: requested strict intent only, NEVER a correctness guarantee."""
+        return self.verifier in {"target_only", "engine_strict"}
 
 
 @dataclass(frozen=True, slots=True)
 class DecodeConfig:
-    """Sampling parameters held fixed across a comparison.
-
-    Attributes:
-        temperature: Default/smoke temperature only. The sweep runner uses
-            :attr:`SweepConfig.temperatures` for the actual runs (roadmap §6 requires both 0.0
-            and 1.0), so this field is a single-shot default and is not what a swept run reports.
-        max_tokens: Maximum new tokens per generation, ``> 0``.
-        seed: Base RNG seed for reproducibility (the engine derives per-prompt seeds from it).
-    """
-
     temperature: float = 0.0
     max_tokens: int = 256
     seed: int = 0
+    top_p: float = 1.0
+    top_k: int = -1
+    stop: tuple[str, ...] = ()
+    chat_template_kwargs: dict[str, object] = field(default_factory=dict)
+    reasoning_effort: str | None = None
 
     def __post_init__(self) -> None:
-        if self.temperature < 0.0:
-            raise ValueError(f"decode.temperature must be non-negative, got {self.temperature}")
-        if self.max_tokens <= 0:
-            raise ValueError(f"decode.max_tokens must be positive, got {self.max_tokens}")
+        _finite(self.temperature, "decode.temperature")
+        _positive_int(self.max_tokens, "decode.max_tokens")
+        _positive_int(self.seed, "decode.seed", minimum=0)
+        _finite(self.top_p, "decode.top_p")
+        if not 0 < self.top_p <= 1:
+            raise ValueError("decode.top_p must be in (0, 1]")
+        if type(self.top_k) is not int or self.top_k != -1 and self.top_k < 1:
+            raise ValueError("decode.top_k must be -1 or positive")
+        if not isinstance(self.stop, (list, tuple)) or any(
+            not isinstance(s, str) or not s for s in self.stop
+        ):
+            raise ValueError("decode.stop must be a sequence of nonempty strings")
+        object.__setattr__(self, "stop", tuple(self.stop))
+        if not isinstance(self.chat_template_kwargs, dict) or any(
+            not isinstance(k, str) for k in self.chat_template_kwargs
+        ):
+            raise ValueError("chat_template_kwargs must be a string-keyed mapping")
+        try:
+            json.dumps(self.chat_template_kwargs, allow_nan=False)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("chat_template_kwargs must be finite JSON data") from exc
+        if self.reasoning_effort is not None:
+            _text(self.reasoning_effort, "decode.reasoning_effort")
+        if self.reasoning_effort is not None and "reasoning_effort" in self.chat_template_kwargs:
+            raise ValueError("configure reasoning_effort in only one place")
+
+
+@dataclass(frozen=True, slots=True)
+class EngineConfig:
+    backend: str = "sglang"
+    endpoint: str = "http://127.0.0.1:30000"
+    timeout_s: float = 120.0
+    server_metadata: dict[str, object] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.backend not in {"sglang", "vllm", "mock"}:
+            raise ValueError("engine.backend must be sglang, vllm or mock")
+        _text(self.endpoint, "engine.endpoint")
+        endpoint = urlsplit(self.endpoint)
+        if endpoint.scheme not in {"http", "https"} or not endpoint.hostname:
+            raise ValueError("endpoint must be an HTTP(S) URL")
+        if endpoint.username or endpoint.password or endpoint.query or endpoint.fragment:
+            raise ValueError("endpoint must not include credentials, query or fragment")
+        if endpoint.path.rstrip("/") not in {"", "/v1"}:
+            raise ValueError("endpoint path must be empty or /v1")
+        _finite(self.timeout_s, "engine.timeout_s")
+        if self.timeout_s <= 0:
+            raise ValueError("engine.timeout_s must be positive")
+        if not isinstance(self.server_metadata, dict):
+            raise ValueError("server_metadata must be a mapping of operator declarations")
+        try:
+            json.dumps(self.server_metadata, allow_nan=False)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("server_metadata must be finite JSON data") from exc
 
 
 @dataclass(frozen=True, slots=True)
 class SweepConfig:
-    """Axes swept during an experiment.
-
-    Attributes:
-        batch_sizes: Batch sizes to sweep; roadmap §6 mandates a sweep because speedup depends
-            on batch size.
-        temperatures: Temperatures to sweep; roadmap §6 requires both greedy and sampling.
-    """
-
-    batch_sizes: tuple[int, ...] = (1, 4, 16, 64)
+    batch_sizes: tuple[int, ...] = (1,)
     temperatures: tuple[float, ...] = (0.0, 1.0)
 
     def __post_init__(self) -> None:
-        if not self.batch_sizes or any(b <= 0 for b in self.batch_sizes):
-            raise ValueError(
-                f"sweep.batch_sizes must be non-empty positive ints, got {self.batch_sizes}"
-            )
-        if not self.temperatures or any(t < 0 for t in self.temperatures):
-            raise ValueError(
-                f"sweep.temperatures must be non-empty and non-negative, got {self.temperatures}"
-            )
+        if not isinstance(self.batch_sizes, (list, tuple)) or not self.batch_sizes:
+            raise ValueError("sweep.batch_sizes must be a nonempty sequence")
+        if not isinstance(self.temperatures, (list, tuple)) or not self.temperatures:
+            raise ValueError("sweep.temperatures must be a nonempty sequence")
+        for b in self.batch_sizes:
+            _positive_int(b, "sweep.batch_sizes")
+        for t in self.temperatures:
+            _finite(t, "sweep.temperatures")
+        object.__setattr__(self, "batch_sizes", tuple(self.batch_sizes))
+        object.__setattr__(self, "temperatures", tuple(self.temperatures))
 
 
 @dataclass(frozen=True, slots=True)
 class ExperimentConfig:
-    """Top-level experiment configuration.
-
-    Attributes:
-        name: Short experiment identifier, used in run directory names.
-        model: Target model config.
-        specdec: Speculative-decoding config.
-        decode: Sampling config.
-        sweep: Sweep axes.
-        tasks: Spec-Bench subtask names to run (roadmap §6).
-        num_prompts_per_task: Prompts sampled per task; Spec-Bench uses 80.
-        output_dir: Root directory for run outputs.
-    """
-
     name: str
     model: ModelConfig
     specdec: SpecDecodeConfig
     decode: DecodeConfig = field(default_factory=DecodeConfig)
     sweep: SweepConfig = field(default_factory=SweepConfig)
     tasks: tuple[str, ...] = _DEFAULT_TASKS
-    num_prompts_per_task: int = 80
+    num_prompts_per_task: int = 2
     output_dir: str = "runs"
+    engine: EngineConfig = field(default_factory=EngineConfig)
 
     def __post_init__(self) -> None:
-        if not self.name:
-            raise ValueError("experiment.name must be non-empty")
-        if not self.tasks:
-            raise ValueError("experiment.tasks must be non-empty")
-        if self.num_prompts_per_task <= 0:
-            raise ValueError(
-                "experiment.num_prompts_per_task must be positive, got "
-                f"{self.num_prompts_per_task}"
-            )
+        _text(self.name, "experiment.name")
+        _text(self.output_dir, "experiment.output_dir")
+        if not isinstance(self.tasks, (tuple, list)) or not self.tasks:
+            raise ValueError("tasks must be a nonempty sequence")
+        for task in self.tasks:
+            _text(task, "tasks entry")
+        if len(set(self.tasks)) != len(self.tasks):
+            raise ValueError("tasks must not contain duplicates")
+        object.__setattr__(self, "tasks", tuple(self.tasks))
+        _positive_int(self.num_prompts_per_task, "num_prompts_per_task")
 
     def to_dict(self) -> dict[str, Any]:
-        """Return the fully resolved config as a plain dict, for logging."""
         return asdict(self)
 
 
 def load_config(path: str | Path) -> ExperimentConfig:
-    """Load and validate an :class:`ExperimentConfig` from a YAML file.
-
-    Args:
-        path: Path to a YAML config (see ``configs/baseline_qwen.yaml``).
-
-    Returns:
-        A validated :class:`ExperimentConfig`.
-
-    Raises:
-        FileNotFoundError: If ``path`` does not exist.
-        ValueError: If the YAML is malformed or fails validation.
-    """
     p = Path(path)
-    if not p.is_file():
-        raise FileNotFoundError(f"config not found: {p}")
     raw = yaml.safe_load(p.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
-        raise ValueError(f"config root must be a mapping, got {type(raw).__name__}")
-
-    if "model" not in raw:
-        raise ValueError("missing required config section: 'model'")
-    if "specdec" not in raw:
-        raise ValueError("missing required config section: 'specdec'")
-    # Unknown sub-keys raise TypeError from the dataclass; surface them as ValueError so the
-    # documented contract ("ValueError on malformed config") holds for every bad-key case.
+        raise ValueError("config root must be a mapping")
+    unknown = set(raw) - {f.name for f in fields(ExperimentConfig)}
+    if unknown:
+        raise ValueError(f"unknown config keys: {sorted(unknown)}")
+    for required in ("model", "specdec"):
+        if required not in raw:
+            raise ValueError(f"missing required config section: {required}")
+    constructors = {
+        "model": ModelConfig,
+        "specdec": SpecDecodeConfig,
+        "decode": DecodeConfig,
+        "sweep": SweepConfig,
+        "engine": EngineConfig,
+    }
     try:
-        model = ModelConfig(**raw["model"])
-        specdec = SpecDecodeConfig(**raw["specdec"])
-        decode = DecodeConfig(**raw.get("decode", {}))
+        for name, constructor in constructors.items():
+            section = raw.get(name, {})
+            if not isinstance(section, dict):
+                raise ValueError(f"{name} must be a mapping")
+            raw[name] = constructor(**section)
+        raw.setdefault("name", p.stem)
+        return ExperimentConfig(**raw)
     except TypeError as exc:
         raise ValueError(f"invalid config field: {exc}") from exc
 
-    sweep_raw = raw.get("sweep", {})
-    _default_sweep = SweepConfig()
-    sweep = SweepConfig(
-        batch_sizes=tuple(sweep_raw.get("batch_sizes", _default_sweep.batch_sizes)),
-        temperatures=tuple(sweep_raw.get("temperatures", _default_sweep.temperatures)),
-    )
 
-    known = {
-        "name", "model", "specdec", "decode", "sweep", "tasks",
-        "num_prompts_per_task", "output_dir",
-    }
-    unknown = set(raw) - known
-    if unknown:
-        raise ValueError(f"unknown config keys: {sorted(unknown)}")
-
-    return ExperimentConfig(
-        name=raw.get("name", p.stem),
-        model=model,
-        specdec=specdec,
-        decode=decode,
-        sweep=sweep,
-        tasks=tuple(raw.get("tasks", _DEFAULT_TASKS)),
-        num_prompts_per_task=raw.get("num_prompts_per_task", 80),
-        output_dir=raw.get("output_dir", "runs"),
-    )
+def validate_adapter_compatibility(config: ExperimentConfig) -> None:
+    """Pure capability gate; does not load a runtime or validate an installed release."""
+    if config.specdec.verifier not in {"target_only", "engine_strict"}:
+        raise NotImplementedError(
+            "this harness has no executable adapter for the declared verifier"
+        )
+    if config.engine.backend == "sglang" and config.specdec.method not in {
+        "none",
+        "dflash",
+        "dspark",
+        "eagle",
+        "eagle3",
+        "mtp",
+    }:
+        raise NotImplementedError(
+            "this SGLang adapter has no audited server mapping for the method"
+        )

@@ -55,8 +55,8 @@ class TestEmpiricalAcceptanceRate:
     def test_basic_ratio(self) -> None:
         assert acceptance.empirical_acceptance_rate(accepted_tokens=6, drafted_tokens=10) == 0.6
 
-    def test_zero_drafted_is_zero(self) -> None:
-        assert acceptance.empirical_acceptance_rate(0, 0) == 0.0
+    def test_zero_drafted_is_undefined(self) -> None:
+        assert acceptance.empirical_acceptance_rate(0, 0) is None
 
     def test_rejects_accepted_exceeding_drafted(self) -> None:
         with pytest.raises(ValueError):
@@ -68,8 +68,8 @@ class TestMeanAcceptedTokensPerStep:
         # 300 generated tokens over 100 target passes => 3.0 tokens/step.
         assert acceptance.mean_accepted_tokens_per_step(300, 100) == 3.0
 
-    def test_no_steps_no_tokens_is_zero(self) -> None:
-        assert acceptance.mean_accepted_tokens_per_step(0, 0) == 0.0
+    def test_no_steps_no_tokens_is_undefined(self) -> None:
+        assert acceptance.mean_accepted_tokens_per_step(0, 0) is None
 
     def test_tokens_without_steps_raises(self) -> None:
         with pytest.raises(ValueError):
@@ -95,3 +95,34 @@ class TestAcceptanceRateFromDivergence:
     def test_rejects_unnormalized(self) -> None:
         with pytest.raises(ValueError):
             acceptance.acceptance_rate_from_divergence([0.5, 0.6], [0.5, 0.5])
+
+
+def test_accepted_draft_and_committed_output_are_distinct() -> None:
+    assert acceptance.accepted_draft_tokens_per_step(6, 4) == 1.5
+    assert acceptance.committed_tokens_per_step(10, 4) == 2.5
+    assert acceptance.accepted_draft_tokens_per_step(0, 4) == 0
+    assert acceptance.committed_tokens_per_step(0, 0) is None
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_probabilities_and_costs_rejected(value: float) -> None:
+    with pytest.raises(ValueError):
+        acceptance.acceptance_rate_from_divergence([value, 0.5], [0.5, 0.5])
+    with pytest.raises(ValueError):
+        acceptance.theoretical_speedup(0.5, 4, value)
+    with pytest.raises(ValueError):
+        acceptance.expected_tokens_per_step(value, 4)
+
+
+def test_fractional_and_boolean_token_counts_rejected() -> None:
+    with pytest.raises(ValueError):
+        acceptance.empirical_acceptance_rate(True, 2)
+    with pytest.raises(ValueError):
+        acceptance.committed_tokens_per_step(3, 1.5)  # type: ignore[arg-type]
+
+
+def test_near_one_acceptance_is_numerically_stable() -> None:
+    alpha = 1 - 1e-14
+    assert acceptance.expected_tokens_per_step(alpha, 8) == pytest.approx(
+        sum(alpha**i for i in range(9))
+    )

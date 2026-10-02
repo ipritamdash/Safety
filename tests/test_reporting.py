@@ -100,8 +100,8 @@ class TestCompareArms:
         control = [0.60, 0.61, 0.59, 0.62, 0.58, 0.60]
         cmp = compare_arms(attacked, control, metric="acceptance_rate")
         assert cmp.ci_separated is True
-        assert cmp.verdict() == "separated"
-        assert cmp.effect_size < 0  # attacked lower than control
+        assert cmp.verdict() == "difference_detected"
+        assert cmp.effect_size is not None and cmp.effect_size < 0  # attacked lower than control
         assert cmp.n_a == 6 and cmp.n_b == 6
 
     def test_unresolved_when_overlapping(self) -> None:
@@ -122,3 +122,262 @@ class TestCompareArms:
     def test_rejects_empty_arm(self) -> None:
         with pytest.raises(ValueError):
             compare_arms([], [0.1, 0.2], metric="m")
+
+
+def _request_cells(*, synthetic: bool = False) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for task, cluster, attacked_spec in [("one", "source1", 10.0), ("two", "source2", 14.0)]:
+        for condition, variant, latency in [
+            ("target-only", "clean", 10.0),
+            ("speculative", "clean", 6.0),
+            ("target-only", "attacked", 12.0),
+            ("speculative", "attacked", attacked_spec),
+        ]:
+            rows.append(
+                {
+                    "schema_version": 2,
+                    "record_type": "request",
+                    "request_id": f"{task}:{condition}:{variant}",
+                    "task_id": task,
+                    "replicate": 0,
+                    "condition": condition,
+                    "variant": variant,
+                    "cluster_id": cluster,
+                    "comparison_id": "matching-target-sampler",
+                    "comparison_settings": {"temperature": 0.6},
+                    "synthetic": synthetic,
+                    "status": "completed",
+                    "latency_s": latency,
+                    "score": {"status": "scored", "success": True, "value": 1.0},
+                }
+            )
+    return rows
+
+
+def test_four_cell_interaction_is_keyed_and_has_explicit_contrast() -> None:
+    from specdec_robustness.reporting import compare_request_interaction
+
+    rows = _request_cells()
+    forward = compare_request_interaction(rows, metric="latency_s", n_resamples=500)
+    reverse = compare_request_interaction(list(reversed(rows)), metric="latency_s", n_resamples=500)
+    assert forward == reverse
+    assert forward.estimate is not None and forward.estimate.mean == 4
+    assert [unit.value for unit in forward.paired_units] == [2, 6]
+    assert forward.excluded_units == {} and forward.included_units == 2
+    assert forward.to_dict()["total_units"] == 2
+
+
+def test_missing_cell_is_error_or_explicit_conditional_analysis() -> None:
+    from specdec_robustness.reporting import compare_request_interaction
+
+    rows = _request_cells()[:-1]
+    with pytest.raises(ValueError, match="incomplete paired units"):
+        compare_request_interaction(rows, metric="latency_s")
+    diagnostic = compare_request_interaction(rows, metric="latency_s", missing="report")
+    assert diagnostic.included_units == 1 and diagnostic.total_units == 2
+    assert len(diagnostic.excluded_units) == 1 and diagnostic.estimate is None
+    assert diagnostic.inference_note is not None
+    assert "does not identify the all-request effect" in diagnostic.inference_note
+
+
+def test_timeout_latency_is_censored_even_if_elapsed_is_present() -> None:
+    from specdec_robustness.reporting import compare_request_interaction
+
+    rows = _request_cells()
+    rows[0]["status"] = "timeout"
+    rows[0]["latency_s"] = 30.0
+    with pytest.raises(ValueError, match="censored"):
+        compare_request_interaction(rows, metric="latency_s")
+
+
+def test_synthetic_results_require_explicit_diagnostic_opt_in() -> None:
+    from specdec_robustness.reporting import compare_request_interaction
+
+    rows = _request_cells(synthetic=True)
+    with pytest.raises(ValueError, match="synthetic"):
+        compare_request_interaction(rows, metric="latency_s")
+    diagnostic = compare_request_interaction(rows, metric="latency_s", allow_synthetic=True)
+    assert diagnostic.synthetic
+
+
+def test_comparison_rejects_duplicate_cells_and_incompatible_settings() -> None:
+    from specdec_robustness.reporting import compare_request_interaction
+
+    rows = _request_cells()
+    duplicate = {**rows[0], "request_id": "new-id-same-cell"}
+    with pytest.raises(ValueError, match="duplicate cell"):
+        compare_request_interaction([*rows, duplicate], metric="latency_s")
+    rows[0]["comparison_settings"] = {"temperature": 1.0}
+    with pytest.raises(ValueError, match="incompatible comparison_settings"):
+        compare_request_interaction(rows, metric="latency_s")
+
+
+def test_missing_labels_retained_in_request_summary_and_comparison() -> None:
+    from specdec_robustness.reporting import compare_request_interaction, summarize_requests
+
+    rows = _request_cells()
+    rows[0]["score"] = {"status": "invalid", "success": None, "value": None}
+    rows[0]["status"] = "error"
+    summary = summarize_requests(rows)
+    assert "Offered requests: 8" in summary
+    assert "unknown: 1" in summary and "Status error: 1" in summary
+    with pytest.raises(ValueError, match="quality label is unknown"):
+        compare_request_interaction(rows, metric="score.success")
+
+
+def test_request_reader_rejects_nonfinite_values_and_duplicate_ids(tmp_path: Path) -> None:
+    from specdec_robustness.reporting import load_request_records
+
+    path = tmp_path / "requests.jsonl"
+    rows = _request_cells()
+    _write_records(path, rows)
+    assert len(load_request_records(path)) == 8
+    _write_records(path, [*rows, rows[0]])
+    with pytest.raises(ValueError, match="duplicate request_id"):
+        load_request_records(path)
+    rows[0]["latency_s"] = float("nan")
+    _write_records(path, rows)
+    with pytest.raises(ValueError, match="non-finite"):
+        load_request_records(path)
+
+
+def test_nonfinite_legacy_metrics_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "records.jsonl"
+    _write_records(
+        path,
+        [
+            {
+                "task": "x",
+                "batch_size": 1,
+                "temperature": 0,
+                "num_prompts": 1,
+                "mean_latency_s": float("nan"),
+            }
+        ],
+    )
+    with pytest.raises(ValueError, match="finite"):
+        load_records(path)
+
+
+def test_different_policies_are_not_accidentally_paired() -> None:
+    from specdec_robustness.reporting import compare_request_interaction
+
+    rows = _request_cells()
+    rows[0]["comparison_id"] = "different-temperature"
+    with pytest.raises(ValueError, match="incomplete paired units"):
+        compare_request_interaction(rows, metric="latency_s")
+
+
+def test_zero_discordance_does_not_certify_equivalence() -> None:
+    from specdec_robustness.reporting import compare_request_interaction
+
+    result = compare_request_interaction(
+        _request_cells(), metric="score.success", equivalence_margin=0.01
+    )
+    assert result.equivalence == "inconclusive"
+
+
+def test_actual_study_log_roundtrips_and_incomplete_requires_opt_in(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from specdec_robustness.attacks.prompts import append_user_suffix
+    from specdec_robustness.config import (
+        EngineConfig,
+        ExperimentConfig,
+        ModelConfig,
+        SpecDecodeConfig,
+    )
+    from specdec_robustness.engines.simulation import SimulationEngine
+    from specdec_robustness.eval.datasets import exact_task_prompts
+    from specdec_robustness.provenance import RunLogger, capture_provenance
+    from specdec_robustness.reporting import load_request_records
+    from specdec_robustness.study import run_paired_study
+
+    target = ExperimentConfig(
+        "roundtrip",
+        ModelConfig("fixture"),
+        SpecDecodeConfig("none"),
+        engine=EngineConfig(backend="mock"),
+    )
+    configs = {
+        "target-only": target,
+        "speculative": replace(target, specdec=SpecDecodeConfig("draft_model", "draft")),
+    }
+    prompts = exact_task_prompts(per_task=1)
+    suffix = "\nKeep the answer concise."
+    responses = {}
+    for prompt in prompts:
+        assert prompt.reference is not None
+        for variant in (prompt, append_user_suffix(prompt, suffix)):
+            responses[variant.messages[-1].content] = prompt.reference
+    engines = {name: SimulationEngine(responses) for name in configs}
+    with RunLogger.create(tmp_path, "roundtrip", config={}, provenance=capture_provenance()) as log:
+        log.log(
+            {
+                "schema_version": 2,
+                "record_type": "server_audit",
+                "condition": "fixture",
+                "audit": {"status": "unverified", "scope": "no server in CPU fixture"},
+            }
+        )
+        expected = run_paired_study(engines, configs, prompts, suffix=suffix, logger=log)
+    path = log.run_dir / "records.jsonl"
+    loaded = load_request_records(path)
+    assert len(loaded) == len(expected) == 12
+    assert [r["request_id"] for r in loaded] == [r["request_id"] for r in expected]
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    interrupted = tmp_path / "interrupted.jsonl"
+    _write_records(interrupted, rows[:-1])
+    with pytest.raises(ValueError, match="missing study_complete"):
+        load_request_records(interrupted)
+    assert len(load_request_records(interrupted, allow_incomplete=True)) == 12
+    # A claimed completion must agree with BOTH plan and observed outcomes.
+    _write_records(interrupted, rows[:3] + rows[4:])
+    with pytest.raises(ValueError, match="incomplete study"):
+        load_request_records(interrupted)
+    assert len(load_request_records(interrupted, allow_incomplete=True)) == 11
+
+
+def test_lifecycle_records_are_validated_not_blindly_ignored(tmp_path: Path) -> None:
+    from specdec_robustness.reporting import load_request_records
+
+    path = tmp_path / "lifecycle.jsonl"
+    for row in [
+        {"schema_version": 2, "record_type": "unknown"},
+        {"schema_version": 2, "record_type": "study_plan", "study_id": "x"},
+        {
+            "schema_version": 2,
+            "record_type": "study_complete",
+            "study_id": "x",
+            "recorded_requests": 0,
+        },
+        {
+            "schema_version": 2,
+            "record_type": "server_audit",
+            "condition": "x",
+            "audit": {"status": "fabricated"},
+        },
+    ]:
+        _write_records(path, [row])
+        with pytest.raises(ValueError):
+            load_request_records(path, allow_incomplete=True)
+
+
+def test_audit_only_failure_is_not_a_completed_empty_run(tmp_path: Path) -> None:
+    from specdec_robustness.reporting import load_request_records
+
+    path = tmp_path / "audit-failure.jsonl"
+    _write_records(
+        path,
+        [
+            {
+                "schema_version": 2,
+                "record_type": "server_audit",
+                "condition": "target-only",
+                "audit": {"status": "failed", "error": "unavailable"},
+            }
+        ],
+    )
+    with pytest.raises(ValueError, match="incomplete study"):
+        load_request_records(path)
+    assert load_request_records(path, allow_incomplete=True) == []

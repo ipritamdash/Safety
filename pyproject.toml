@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "specdec-robustness"
-version = "0.1.0"
-description = "Measurement and evaluation harness for speculative-decoding robustness research (see roadmap.md)"
+version = "0.2.0"
+description = "Measurement and evaluation harness for speculative-decoding robustness research (see speculative-decoding-roadmap.md)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -14,7 +14,7 @@ keywords = ["speculative-decoding", "llm-inference", "adversarial-ml", "evaluati
 
 # Core deps are intentionally light: the measurement/metrics layer needs only numpy.
 # Model serving (vLLM/torch) is an optional extra so the tested core installs and runs on CPU,
-# including in CI, without a GPU. See roadmap.md §6 (evaluation) and §8 (infrastructure).
+# including in CI, without a GPU. See docs/readiness.md for actual adapter limits.
 dependencies = [
     "numpy>=1.24",
     "pyyaml>=6.0",
@@ -23,9 +23,8 @@ dependencies = [
 [project.optional-dependencies]
 serve = [
     # Pinned loosely here; the actual experiment environment pins exact versions and records the
-    # commit per run (roadmap.md §17). vLLM's per-request acceptance metrics API is version-
-    # sensitive (roadmap.md §6), so engines/vllm_engine.py parses defensively and off by default.
-    "vllm>=0.10",
+    # commit per run. Acceptance instrumentation is version-sensitive and off by default.
+    "vllm>=0.30",
     "torch>=2.3",
     "transformers>=4.44",
 ]
@@ -37,6 +36,7 @@ dev = [
 ]
 
 [project.scripts]
+specdec-study = "specdec_robustness.cli:main"
 specdec-verify-env = "specdec_robustness.cli:verify_env"
 
 [tool.hatch.build.targets.wheel]

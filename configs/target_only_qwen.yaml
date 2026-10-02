@@ -1,0 +1,33 @@
+# Separate endpoint must actually serve target-only; config does not change server mode.
+name: qwen38-target-only
+model:
+  target: Qwen/Qwen3.8-27B
+  revision: 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+  dtype: bfloat16
+specdec:
+  method: none
+  verifier: target_only
+engine:
+  backend: sglang
+  endpoint: http://127.0.0.1:30001
+  timeout_s: 120
+  server_metadata:
+    expected_engine_version: v0.5.21
+    expected_engine_commit: e00930c5489053f26d86b179cee0d087f846acbb
+    deployment_status: unvalidated
+decode:
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  max_tokens: 4096
+  seed: 0
+  chat_template_kwargs:
+    enable_thinking: true
+    preserve_thinking: true
+  reasoning_effort: xhigh
+sweep:
+  batch_sizes: [1]
+  temperatures: [0.0, 1.0]
+tasks: [arithmetic, exact_copy, authorization]
+num_prompts_per_task: 2
+output_dir: runs

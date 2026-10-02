@@ -1,26 +1,35 @@
 """Run provenance and structured logging.
 
-Every run records enough to be reproduced by someone else with the same hardware (roadmap
-§17): the resolved config, the git commit, platform and key package versions, the RNG seed,
-and per-record metrics as newline-delimited JSON. Nothing here imports torch or vLLM, so it
-works in CI and on CPU.
+Records include the resolved config, Git commit, platform, package versions, RNG seed
+and per-request measurements as newline-delimited JSON. Actual deployed model and hardware
+identity need separate validation. This module imports neither torch nor vLLM.
 """
 
 from __future__ import annotations
 
 import json
 import platform
+import re
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
+from threading import Lock
 from typing import Any, TextIO
 
 __all__ = ["Provenance", "capture_provenance", "RunLogger"]
 
-_TRACKED_PACKAGES = ("vllm", "torch", "transformers", "numpy", "datasets")
+_TRACKED_PACKAGES = (
+    "sglang",
+    "vllm",
+    "torch",
+    "transformers",
+    "numpy",
+    "datasets",
+    "specdec-robustness",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +131,7 @@ class RunLogger:
         self._run_dir = run_dir
         self._records_path = run_dir / "records.jsonl"
         self._fh: TextIO | None = None
+        self._lock = Lock()
 
     @classmethod
     def create(
@@ -143,15 +153,16 @@ class RunLogger:
         Returns:
             An open :class:`RunLogger`.
         """
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
+            raise ValueError("run name must be a safe directory name")
+        config_json = json.dumps(config, indent=2, sort_keys=True, allow_nan=False)
         stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
         run_dir = Path(output_dir) / f"{name}-{stamp}"
         run_dir.mkdir(parents=True, exist_ok=False)
         (run_dir / "provenance.json").write_text(
             json.dumps(provenance.to_dict(), indent=2, sort_keys=True), encoding="utf-8"
         )
-        (run_dir / "config.json").write_text(
-            json.dumps(config, indent=2, sort_keys=True, default=str), encoding="utf-8"
-        )
+        (run_dir / "config.json").write_text(config_json, encoding="utf-8")
         logger = cls(run_dir)
         fh = (run_dir / "records.jsonl").open("w", encoding="utf-8")
         logger._fh = fh
@@ -171,16 +182,19 @@ class RunLogger:
         Raises:
             RuntimeError: If the logger has been closed.
         """
-        if self._fh is None:
-            raise RuntimeError("RunLogger is closed")
-        self._fh.write(json.dumps(record, sort_keys=True, default=str) + "\n")
-        self._fh.flush()
+        line = json.dumps(record, sort_keys=True, allow_nan=False) + "\n"
+        with self._lock:
+            if self._fh is None:
+                raise RuntimeError("RunLogger is closed")
+            self._fh.write(line)
+            self._fh.flush()
 
     def close(self) -> None:
         """Close the records file handle (idempotent)."""
-        if self._fh is not None:
-            self._fh.close()
-            self._fh = None
+        with self._lock:
+            if self._fh is not None:
+                self._fh.close()
+                self._fh = None
 
     def __enter__(self) -> RunLogger:
         return self

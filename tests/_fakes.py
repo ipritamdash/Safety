@@ -7,8 +7,9 @@ reproducible. Test scaffolding only; never a source of reported research numbers
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 
-from specdec_robustness.engines.base import GenerationResult, StepRecord
+from specdec_robustness.engines.base import GenerationRequest, GenerationResult, StepRecord
 
 
 class FakeEngine:
@@ -67,9 +68,24 @@ class FakeEngine:
                     num_verification_steps=steps,
                     steps=step_records,
                     metrics_source=source,
+                    synthetic=True,
                 )
             )
         return results
+
+    def generate_requests(self, requests: Sequence[GenerationRequest]) -> list[GenerationResult]:
+        return [
+            replace(
+                self.generate(
+                    [r.messages[-1].content],
+                    temperature=r.temperature,
+                    max_tokens=r.max_tokens,
+                    seed=r.seed,
+                )[0],
+                request_id=r.request_id,
+            )
+            for r in requests
+        ]
 
     def close(self) -> None:
         self.closed = True
