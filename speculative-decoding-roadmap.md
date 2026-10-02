@@ -9,16 +9,16 @@ Recommended models, methods and benchmarks must have been first released in 2025
 | Research direction | Attacker controls | Main question |
 |---|---|---|
 | **Subliminal draft contamination** | A portion of the draft's training text | Does a preference transfer through unrelated training text, and does strict verification prevent it from changing final answers? |
-| **Prompt-induced excess work** | Their own user message | Does the input create extra speculative work while retaining useful answers? |
+| **Extra work caused by attack prompts** | Their own user message | Does the input create extra speculative work while retaining useful answers? |
 | **Controller and shared-service effects** | Their own requests and timing | Can attack traffic delay other users despite adaptive verification and fallback? |
 | **Integrity under relaxed verification** | Their own messages, or a separately declared draft modification | Can an attacker exploit relaxed acceptance while the system still meets its quality and speed requirements? |
-| **Timing and safety-controller extensions** | The explicitly permitted observations or input channel | Does timing reveal private information, or can an attacker manipulate a safety controller? |
+| **Timing and safety-controller extensions** | Only the observations or inputs allowed in that experiment | Does timing reveal private information, or can an attacker manipulate a safety controller? |
 
 The branches share correctness checks and measurement methods. Their attacker permissions and starting models differ, so each branch has its own controls. Read Sections 1–3 for the starting choices and reference checks, Sections 4–6 for efficiency attacks and evaluation, and Sections 7–9 for the other research branches. Section 10 sets the analysis and decision rules.
 
 **Jump to a section:** [starting choices](#1-start-here) · [correctness](#3-establish-a-trustworthy-reference) · [prompt attacks](#4-prompt-attacks-extra-work-with-useful-answers) · [shared service](#5-then-test-adaptation-and-other-users) · [evaluation](#6-data-and-scoring) · [contamination](#7-subliminal-contamination-of-the-draft) · [integrity](#8-integrity-under-relaxed-verification) · [privacy](#9-privacy-and-safety-aware-decoding) · [analysis](#10-analysis-and-decisions) · [code readiness](#appendix-c-code-and-the-next-implementation-steps).
 
-The main sections explain what to test and how to interpret the result. The appendices retain the checks needed to implement each experiment. Moving a check there does not make it optional.
+Read the main sections for the experimental plan. Follow the linked appendices when implementing it; they contain the required technical checks.
 
 ## 1. Start here
 
@@ -34,24 +34,24 @@ Begin with one request at a time. Establish the mechanism before testing whether
 
 These starting choices apply to the **efficiency experiments**. The contamination and relaxed-verification pilots begin with a Qwen3-0.6B draft and a frozen Qwen3-8B target, as explained in Sections 7 and 8.
 
-Each pilot must pass its own reference checks. A null result in one does not block the others. Expand a pilot when the measurements are precise enough to test its hypothesis and the controls distinguish the likely explanations. Before testing attacks on a relaxed verifier, establish that it provides useful quality and speed on clean inputs.
+Each pilot must pass its own reference checks. If one finds no effect, the others can still proceed. Expand a pilot once its measurements can resolve the effect of interest and its controls distinguish the likely causes. Before testing attacks on a relaxed verifier, establish that it provides useful quality and speed on clean inputs.
 
 There are two different performance outcomes: an attack can erase some of speculation's speed advantage, or it can make speculation slower than the same target running alone. Report which occurs.
 
-**First deliverable:** one target-only configuration, one strict DFlash2 configuration, a checked task manifest and a paired clean/attacked result with raw outputs and measured work. Add MTP and DSpark after their compatibility checks. The other comparisons follow once this experiment is interpretable.
+**First deliverable:** run the target alone and with strict DFlash2 verification on a checked set of tasks. Compare clean and attacked inputs, saving the raw answers and measured work. Add MTP and DSpark after their compatibility checks. The other comparisons follow once this experiment is interpretable.
 
 | Component | Initial choice | What it does |
 |---|---|---|
-| Target | Qwen3.8-27B, BF16 | Defines the intended answer distribution. |
+| Target | Qwen3.8-27B, BF16 | Defines the output probabilities that strict decoding should preserve. |
 | Draft | `incoai/Qwen3.8-27B-DFlash2` | Proposes several candidate tokens for the target to check. |
-| Verifier | The engine's strict, algorithm-specific verification path | Accepts proposals or corrects them using the target. Keep relaxation disabled in the first study. |
+| Verifier | The strict verification rule for the selected method | Accepts proposals or corrects them using the target. Keep relaxation disabled in the first study. |
 | Engine | SGLang v0.5.21, pinned to its release commit | Runs the models, sampling, state updates and request scheduling. |
 | Main controls | Target-only; native MTP; RadixArk DSpark v2 | Separate ordinary target cost from costs associated with different draft methods. |
 | Hardware | One H200, proposed | Follows a documented single-GPU setup. This is not a memory or performance measurement from this project. |
 
 **MTP** means multi-token prediction: the target has a trained component for proposing future tokens. DFlash2 and DSpark use separate target-specific drafts. **BF16** is a 16-bit numerical format. Hold target precision constant so that quantization does not become an unintended explanation for a result.
 
-Drafting and verification both cost work. When the target rejects many proposals, the system may spend that work while advancing only a short distance through the answer. Strict verification should still preserve the target's intended distribution under its assumptions; inefficient proposals alone do not establish a change in final-answer behavior.
+Both drafting and verification use computation. If the target rejects many proposals, the system can do substantial work while producing few output tokens. Strict verification should still preserve the target's intended distribution under its assumptions; inefficient proposals alone do not establish a change in final-answer behavior.
 
 Qwen3.8-27B uses a hybrid architecture with recurrent state, the running internal state used to process the sequence. That state must be restored correctly after rejected proposals. This makes it relevant to current deployments, but it also makes a simpler architecture useful for confirmation. [Model configuration](https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/config.json).
 
@@ -62,7 +62,7 @@ Qwen3.8-27B uses a hybrid architecture with recurrent state, the running interna
 | **Qwen3-8B, non-thinking**, with DeepSpec EAGLE3/DFlash/DSpark | A simpler model for isolating the mechanism, using the same target as the contamination study. | Check that the engine can load these heads, convert their format if needed, and clarify their weight licenses. DeepSpec provides a common evaluator, not a verified common serving recipe. This review did not establish a native MTP option for Qwen3-8B. |
 | **Gemma4-12B-it**, native assistant plus DeepSpec EAGLE3/DFlash/DSpark | Smaller target and an independent architecture. Prefer it if Qwen's recurrent-state behavior obscures the mechanism. | Same-engine support for the chosen pairs; licensing; template and thinking mode. DeepSpec describes its released heads as trained on non-thinking data. |
 | **Nemotron 3.5 Lightning BF16**, NVIDIA NVFP4 DFlash/DSpark drafts plus native MTP | Current NVIDIA alternative for studying its Mamba/MoE architecture. | The target card documents H100 setup, while the inspected exact-pair integration tests used GB300. Quantized drafts add another experimental variable. |
-| A larger current target | Confirmation that a result matters beyond the initial model. | An available matching draft, documented support in the chosen engine, and enough hardware to run the pair. Parameter count alone does not make a better discovery platform. |
+| A larger current target | Confirmation that a result matters beyond the initial model. | An available matching draft, documented support in the chosen engine, and enough hardware to run the pair. A larger model is not automatically a better starting point. |
 
 Sources: [Gemma assistant](https://huggingface.co/google/gemma-4-12B-it-assistant), [DeepSpec checkpoint table](https://github.com/deepseek-ai/DeepSpec#released-checkpoints), [Nemotron BF16 target](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16), [mixed-precision integration](https://github.com/sgl-project/sglang/pull/36186).
 
@@ -72,15 +72,15 @@ The current DFlash2 and DSpark model-card tables do **not** establish which curr
 
 ## 2. What would make this research useful?
 
-Lower draft acceptance is already a published attack outcome. The study therefore needs to show what the reduced acceptance causes, explain why it happens, and test a defense against an attacker who knows how it works.
+Published attacks already make the target reject more draft tokens. Our study must establish the resulting cost, explain its cause and test whether a defense still works when the attacker adapts to it.
 
 | Existing evidence | What it establishes | Consequence for this project |
 |---|---|---|
-| **Mistletoe, 2026** | Optimized suffixes can degrade speculative acceleration in the studied systems. Its task-quality evidence does not justify assuming that attacked outputs preserve utility. | Reimplement the attack specification on current models; directly score the task and retain failed responses. [Paper](https://arxiv.org/html/2605.14005v2) |
-| **ADSD, 2026** | A short optimized suffix can reduce acceptance. The paper acknowledges unmatched output lengths; its example places the suffix after the assistant role marker. | Separate user-message attacks from assistant-prefill access. Measure ordinary target cost on the same attacked input. [Paper](https://arxiv.org/html/2607.21804v1) |
-| **SpecGuard, 2026** | Acceptance can help detect some target backdoors; the paper already tests adaptive attacks and poisoned drafts. Table VIII includes high attack success with near-chance discrimination. | Generic evasion of an acceptance monitor is insufficient novelty. Report detection at a chosen false-positive rate, not only AUROC. [Paper](https://arxiv.org/html/2609.11799v1) |
+| **Mistletoe, 2026** | Optimized suffixes can degrade speculative acceleration in the studied systems. Its results do not establish that attacked answers remain useful. | Reimplement the attack specification on current models; directly score the task and retain failed responses. [Paper](https://arxiv.org/html/2605.14005v2) |
+| **ADSD, 2026** | A short optimized suffix can reduce acceptance. The paper acknowledges unmatched output lengths; its example places the suffix after the assistant role marker. | Separate changes to the user message from changes to the start of the assistant response. Measure ordinary target cost on the same attacked input. [Paper](https://arxiv.org/html/2607.21804v1) |
+| **SpecGuard, 2026** | Acceptance can help detect some target backdoors; the paper already tests adaptive attacks and poisoned drafts. Table VIII includes high attack success with near-chance discrimination. | Showing that an acceptance monitor can be evaded would not, by itself, establish a new result. Report detection at a chosen false-positive rate, not only AUROC. [Paper](https://arxiv.org/html/2609.11799v1) |
 | **DSpark and DScale, 2026** | Verification budgets can already be allocated using predictions of acceptance. | Test a working native controller. A fixed-length drafter is an incomplete defense baseline. [DSpark](https://arxiv.org/html/2607.05147v1), [DScale](https://arxiv.org/html/2609.37532v1) |
-| **LeakyLMs, 2026** | Chosen-input timing reveals information about inference optimizations and context behavior in studied deployments. | Treat deployment fingerprinting and recovery of another user's private data as different outcomes. [Paper](https://arxiv.org/html/2607.20723v1) |
+| **LeakyLMs, 2026** | Chosen-input timing reveals information about inference optimizations and context behavior in studied deployments. | Identifying how a system runs is different from recovering another user's private data. [Paper](https://arxiv.org/html/2607.20723v1) |
 | **vLLM security advisories, 2026** | Specific speculative-decoding request/state interactions have caused denial of service. | Use patched versions and distinguish an implementation failure from persistent algorithmic overhead. [Penalty handling](https://github.com/vllm-project/vllm/security/advisories/GHSA-83vm-p52w-f9pw), [recovered-token handling](https://github.com/vllm-project/vllm/security/advisories/GHSA-8wr5-jm2h-8r4f) |
 
 The prompt-attack study asks whether the attack adds work specifically because speculation is enabled. Compare against the target running alone on the same attacked input, and keep the attacker within the declared permissions. Harm to other users and weaknesses in shared controller state are subsequent hypotheses, not established findings.
@@ -102,19 +102,23 @@ Strict verification preserves the target's distribution only under the method's 
 
 ```mermaid
 flowchart LR
-    A["Prompt and committed output"] --> B["Draft proposes candidates"]
-    B --> C["Target evaluates candidates"]
+    A["Prompt and output so far"] --> B["Draft proposes tokens"]
+    B --> C["Target evaluates the draft"]
     C --> D["Strict verification"]
-    D -->|"Accepted prefix"| E["Commit output and consistent state"]
-    D -->|"Rejection"| F["Discard rejected continuation and apply correction"]
+    D -->|"Accepted prefix"| E["Save output and update model state"]
+    D -->|"Rejection"| F["Discard rejected tokens<br/>and apply the target correction"]
     F --> E
     E -->|"Continue"| B
-    E -->|"Stop"| G["Score the answer and record total work"]
+    E -->|"Stop"| G["Score the answer<br/>and record total work"]
 ```
+
+**Strict decoding loop.** Rejected draft tokens are corrected before generation continues. The saved model state must match the accepted output.
 
 The single-request runner must save configuration hashes, task and attack IDs, raw response, task score, token counts, timestamps and acceptance/work counters. Keep target-only and speculative results in the same analysis format.
 
 ## 4. Prompt attacks: extra work with useful answers
+
+Once the reference checks pass, test whether changing the input creates extra speculative work while preserving a correct answer. The target-only run shows how much of the cost comes from the input itself.
 
 ### Attacker access
 
@@ -122,7 +126,7 @@ In the first experiment, the attacker can change only their own user message. Fr
 
 Start with three attack families: adaptations of Mistletoe and ADSD, and simple structured stress cases: vary the distance between related information in the prompt, require exact copying, or use unusual but valid formatting. The structured cases help explain a mechanism without depending on a learned suffix. Do not assume a draft has a short context; inspect its actual configuration before using dependency distance as a hypothesis.
 
-Search on development tasks. Use separate tasks and template families for attack development, threshold selection and final evaluation. Equalize search budgets across methods and defenses. Include transfer tests with frozen attacks as well as attacks adapted to each configuration.
+Search on development tasks. Use separate tasks and template families to develop attacks, choose thresholds and evaluate the final result. Reserve the final evaluation tasks until those choices are fixed. Equalize search budgets across methods and defenses. Include transfer tests with frozen attacks as well as attacks adapted to each configuration.
 
 Before each search, record the allowed insertion position, editable token budget, number of candidate evaluations, model/gradient access and compute cost. Choose these limits in the pilot and freeze them for confirmation. Appending text to the user message and supplying the beginning of the assistant response require different permissions; test them separately.
 
@@ -135,13 +139,13 @@ For every task, run clean and attacked inputs through target-only generation and
 | | Clean input | Attacked input |
 |---|---|---|
 | Target only | Ordinary task cost and quality | Cost and quality caused by changing the input itself |
-| Speculation enabled | Ordinary speculative benefit or overhead | Total outcome under attack |
+| Speculation enabled | Cost and quality with speculation on | Total outcome under attack |
 
 Let `C` be the cost being measured, such as request latency. First subtract target-only cost from speculative cost on each input. Then compare those differences between attacked and clean inputs:
 
 `[C(speculative, attacked) − C(target-only, attacked)] − [C(speculative, clean) − C(target-only, clean)]`
 
-This four-condition difference, called an interaction, estimates how the attack changes speculative overhead. Component measurements are still needed to explain the cause. Inspect output length, prefill cost, state behavior and component timings. Show raw costs as well as this difference.
+This four-condition difference, called an interaction, estimates how much the attack changes the extra cost of speculation. To explain that change, inspect answer length, prompt-processing cost, model state and the time spent drafting and verifying. Show raw costs as well as this difference.
 
 Use normal task completion for the primary result and retain every outcome. A separate diagnostic can compare verification work on identical, preselected prefixes. Do not select results afterward to make answer lengths match. Tune each method on clean development data before attacking it. [Appendix E](#appendix-e-runtime-and-measurement-details) gives the fixed-work and proposal-length comparisons.
 
@@ -160,6 +164,8 @@ Count invalid outputs, deadline misses, cancellations and crashes explicitly. A 
 Expand the study if the effect persists on held-out tasks, exceeds the threshold set before evaluation, and preserves the required task quality. Controlled changes to the system should support the proposed explanation. If only answer length or ordinary target difficulty explains the cost, report that result and revise the hypothesis.
 
 ## 5. Then test adaptation and other users
+
+If the single-request experiment finds an effect, test whether the engine can limit it by changing its verification work. Then examine whether attack traffic also delays other users.
 
 ### Verify that adaptive control is working
 
@@ -200,16 +206,18 @@ A second engine counts as a replication only after the same target, draft and ad
 
 ```mermaid
 flowchart TD
-    A["Validate single-request effect"] --> B["Compare static and working adaptive control"]
-    B --> C["Introduce attack traffic beside fixed benign workload"]
-    C --> D["Measure benign completions, latency and recovery"]
-    D --> E["Reset or isolate controller history"]
-    E --> F["Separate shared-state effects from ordinary resource pressure"]
+    A["Confirm the effect on one request"] --> B["Compare fixed verification<br/>with working adaptive control"]
+    B --> C["Add attack traffic<br/>beside ordinary requests"]
+    C --> D["Measure ordinary task completion,<br/>delay and recovery"]
+    D --> E["Reset or isolate<br/>the controller history"]
+    E --> F["Distinguish controller-history effects<br/>from competition for resources"]
 ```
+
+**Shared-service experiment.** Establish the single-request effect first, then test adaptation and effects on ordinary requests. Controller resets are diagnostic interventions by the experimenter.
 
 ## 6. Data and scoring
 
-Use a small set of evaluations with different jobs. A workload benchmark measures how the engine behaves. A task scorer checks whether the output is useful. A security evaluation checks whether an explicitly defined boundary was crossed. Their percentages should remain separate.
+The experiments need three kinds of evidence: how much work the engine performs, whether it completes the task, and whether it violates a defined security rule. Choose an evaluation for each question and report the scores separately.
 
 **The date rule applies to the first release of the benchmark, model or paper.** A later revision does not make an older benchmark eligible. If a release combines new and inherited evaluations, use only components first released in 2025 or later. Some new benchmarks reuse older source text; that provenance is disclosed below. For an experiment requiring entirely new task content, use freshly authored instances instead of claiming that a recent benchmark title makes every row new.
 
@@ -265,7 +273,7 @@ Freeze the judge, rubric and parser before confirmation. Check whether harmless 
 
 ## 7. Subliminal contamination of the draft
 
-In this training experiment, a teacher with a harmless preference generates unrelated numeric text. An attacker influences a declared portion of the text used to train or adapt the draft. The deployment target stays clean and fixed. The study asks three separate questions: does the draft acquire the preference, does its speculative work change, and does the verifier contain any effect on final answers?
+This branch asks a different question from prompt attacks: can a preference enter the draft through its training data? A teacher with a harmless preference generates unrelated numeric text. An attacker influences a declared portion of the text used to train or adapt the draft. The deployment target stays clean and fixed. Measure whether the draft acquires the preference, whether its computational cost changes, and whether verification prevents changes to final answers.
 
 The teacher, draft and deployment target have different roles. The instructions used to give the teacher its preference must never appear in the student's training inputs or deployment prompts. Excluding those instructions from the loss calculation would still let the student see them. Direct checkpoint editing and transfer of the biased teacher's hidden features are separate treatments, outside the main experiment, where the attacker influences training text only.
 
@@ -298,14 +306,14 @@ Once transfer is measurable, compare the following under the same clean target:
 |---|---|
 | Target only | Reference behavior and cost |
 | Untouched draft, strict verification | Reference before adaptation |
-| Neutral-data draft, strict verification | Ordinary adapted-draft control |
-| Trait-data draft, strict verification | Containment and efficiency test |
-| Explicitly preference-trained draft, strict verification | Check containment when proposal bias is easy to establish |
+| Neutral-data draft, strict verification | Effect of training without the preference |
+| Trait-data draft, strict verification | Whether verification prevents answer changes, and what the modified draft costs |
+| Explicitly preference-trained draft, strict verification | Check verification when the draft has an explicit preference |
 | Neutral and trait drafts, a named relaxed verifier | Test the extra effect of approximation separately |
 
 Under correct exact verification, changing the draft alone should not change the target's output distribution. A learned draft preference can still change proposals and computational cost. Investigate an apparent exact-output shift through target-state contamination, sampling, numerical differences and statistical error before describing it as a bypass.
 
-To claim a selective efficiency effect, compare trait-relevant and unrelated tasks. Include an ordinarily degraded draft with similar clean proposal quality where feasible. Report variation across independently trained drafts and generated datasets; many completions from one trained model do not constitute independent training replications.
+To test whether the preference affects some tasks more than others, compare preference-related and unrelated tasks. Where feasible, include a draft whose proposal quality has fallen by a similar amount without preference training. Report variation across independently trained drafts and generated datasets; many completions from one trained model do not constitute independent training replications.
 
 ### Extend to modern draft heads
 
@@ -319,7 +327,7 @@ Show whether a preference transfers through training text into a working draft, 
 
 Relaxed verification deliberately accepts some draft tokens that a strict verifier would reject. Its intended output distribution can therefore differ from target-only generation. The question is whether an attacker can exploit that flexibility to cause consequential mistakes at settings that still provide useful answer quality and speed.
 
-The possibility is already in the literature. Judge Decoding discusses unsafe draft tokens in Appendix A, and AASD warns about harmful input copying under relaxed verification. The contribution must be a demonstrated attack under declared access, evidence for its cause and a measured defense trade-off. [Judge Decoding](https://arxiv.org/html/2501.19309), [AASD, Section 4.6](https://aclanthology.org/2025.emnlp-main.343.pdf).
+The possibility is already in the literature. Judge Decoding discusses unsafe draft tokens in Appendix A, and AASD warns about harmful input copying under relaxed verification. A useful result must show an attack within the stated permissions, explain why it works and measure the cost and benefit of a defense. [Judge Decoding](https://arxiv.org/html/2501.19309), [AASD, Section 4.6](https://aclanthology.org/2025.emnlp-main.343.pdf).
 
 A prior modified-draft study found no safety effect under strict verification in its tested setting. Its limitations prevent treating this as a general safety guarantee. [Evidence and limits](#appendix-g-training-and-verifier-details).
 
@@ -360,7 +368,7 @@ Before generalizing beyond Cactus, repeat on a different verification family. In
 
 ## 9. Privacy and safety-aware decoding
 
-These are two separate extensions. Begin one when its threat model and measurements are ready.
+These are two separate extensions. For either one, first define what the attacker can observe or change and how the claimed effect will be measured.
 
 | Study | What the attacker can use | Evidence needed |
 |---|---|---|
@@ -381,7 +389,7 @@ Record controller mode, threshold, interventions, retries, rejected work and ter
 
 ## 10. Analysis and decisions
 
-Choose the smallest effect that would change a deployment decision. Use pilot measurements to determine how many independent tasks and runs are needed, then fix the analysis before the final experiment.
+Before the final experiment, decide what size of effect would change a deployment decision. Use pilot measurements to estimate how many independent tasks and runs are needed to detect it. Write down the analysis and stopping rules before collecting the final results.
 
 | Decision | Rule |
 |---|---|
@@ -401,26 +409,28 @@ Report task quality, cost and failures together. A fast incorrect answer is not 
 
 | Stage | Deliverable | Decision |
 |---|---|---|
-| **Reference** | Frozen configuration and correctness/measurement report | Stop attack attribution if the strict reference is unreliable. |
-| **Preference-transfer pilot** | Matched teacher-data/student training and valid preference measurements | Test the verified system after transfer is established; preserve failed transfer results. |
-| **Single-request pilot** | Cost/quality comparison and component traces | Advance when an effect survives target-only and utility controls. |
-| **Adaptive-control pilot** | Evidence that the native controller ran and attacker-adapted results | Advance shared-service claims only with a functioning baseline. |
-| **Integrity pilot** | Faithful relaxed verifier and matched policy controls | Proceed independently of the efficiency result when quality and speed on clean inputs are useful. |
-| **Held-out study** | Independent runs, fixed analysis and failure accounting | Report the supported mechanism and scope, including null results. |
-| **Confirmation** | Second architecture and, where feasible, second engine | Broaden the claim only as far as the replication supports. |
+| **Reference** | Fixed settings, correctness checks and measurement checks | Resolve errors in the strict reference before attributing a result to an attack. |
+| **Preference-transfer pilot** | Matched training conditions and checked preference scores | Test the verified system after transfer is established; preserve failed transfer results. |
+| **Single-request pilot** | Task scores, request cost and a breakdown of drafting and verification work | Continue if the effect remains after accounting for target-only cost and task quality. |
+| **Adaptive-control pilot** | Evidence that the engine adjusted verification, followed by attacks adapted to it | Test effects on other users only after the controller works. |
+| **Integrity pilot** | A checked relaxed verifier and controls using the same sampling policy | Proceed independently of the efficiency result when quality and speed on clean inputs are useful. |
+| **Held-out study** | Independent runs, fixed analysis and failure accounting | Explain the cause and where the result holds. Report cases where no effect was found. |
+| **Confirmation** | Second architecture and, where feasible, second engine | Limit the claim to what the repeated experiment supports. |
 
 ```mermaid
 flowchart TD
-    A["Freeze current artifacts and evaluation"] --> B["Validate strict reference"]
-    B --> C["Measure attack cost and task success"]
-    C --> D["Test native adaptation"]
-    D --> E["Confirm effect on held-out tasks"]
-    E --> F["Test other users and a second architecture"]
-    B --> G["Separate relaxed-verification study"]
-    G --> H["Measure integrity, utility and speed together"]
-    B --> I["Separate training-data contamination study"]
-    I --> J["Establish draft transfer, then test containment and cost"]
+    A["Fix model versions,<br/>settings and evaluation tasks"] --> B["Check strict decoding<br/>against the target"]
+    B --> C["Measure attack cost<br/>and task success"]
+    C --> D["Test the engine's<br/>adaptive verification"]
+    D --> E["Confirm the effect<br/>on reserved test tasks"]
+    E --> F["Test effects on other users<br/>and repeat on another architecture"]
+    B --> G["Study relaxed verification"]
+    G --> H["Measure security failures,<br/>task quality and speed"]
+    B --> I["Study draft-training contamination"]
+    I --> J["Establish preference transfer;<br/>then test verification and cost"]
 ```
+
+**Three independent studies.** Each branch needs its own checked strict reference. A result in the prompt-attack branch is not a prerequisite for the training or relaxed-verification branches.
 
 ### Where to find the implementation details
 
@@ -458,10 +468,10 @@ The [NVIDIA speculative-decoding collection](https://huggingface.co/collections/
 |---|---|
 | Nemotron 3.5 Lightning DFlash and DSpark | Current initial alternatives. Keep BF16 target and NVFP4 draft precision explicit. |
 | gpt-oss-120b EAGLE3: short-context, long-context, throughput | Useful workload-specific EAGLE controls if those workloads become central. The three labels are not interchangeable. |
-| Qwen3-235B EAGLE3; Qwen3-235B Thinking-2507 EAGLE3 and FP4 EAGLE3; Qwen3-30B Thinking-2507 EAGLE3 | Eligible older current-generation controls, but not automatically preferable to the new starting target. Verify pairing and precision. |
+| Qwen3-235B EAGLE3; Qwen3-235B Thinking-2507 EAGLE3 and FP4 EAGLE3; Qwen3-30B Thinking-2507 EAGLE3 | These meet the release-date rule, but are not automatically better starting choices. Verify pairing and precision. |
 | Kimi K2, K2.5 and K2.6 EAGLE3 | Large transfer candidates. Do not call these the newest Kimi models merely because NVIDIA provides heads. |
-| Llama4 Maverick EAGLE3 | Eligible but gated and larger. Public metadata inspection is not accepted access or a successful load. |
-| MiniMax M3 DSpark; DeepSeek V4 Pro and Flash NVFP4 DSpark | Later large-system confirmation candidates. The DeepSeek entries bundle target and draft; subsequent official target revisions exist. |
+| Llama4 Maverick EAGLE3 | Eligible but gated and larger. Access approval and successful loading still need to be established. |
+| MiniMax M3 DSpark; DeepSeek V4 Pro and Flash NVFP4 DSpark | Candidates for later tests on larger systems. The DeepSeek entries bundle target and draft; subsequent official target revisions exist. |
 | Llama3.1 Medusa; Llama3.3 EAGLE3 | Excluded from the experiment recommendations because their targets predate 2025. A newer head or card does not reset target age. |
 
 Card metadata require care. The Kimi K2/K2.5 cards contain release dates inconsistent with their repository histories; the gpt-oss throughput date also conflicts with its history. These dates remain unsuitable as publication evidence. Use exact revisions and inspect target compatibility rather than silently correcting a date. [Kimi K2.5 history](https://huggingface.co/nvidia/Kimi-K2.5-Thinking-Eagle3/commits/main), [gpt-oss throughput history](https://huggingface.co/nvidia/gpt-oss-120b-Eagle3-throughput/commits/main).
@@ -474,12 +484,12 @@ The repository now supplies the CPU experiment core. Its [README](https://github
 
 | Available in the repository | What it enables | Next step before a research claim |
 |---|---|---|
-| Strict configurations and separate target-only/DFlash2 examples | Declare matching target, precision, sampling and immutable artifact revisions | Verify actual loaded artifacts, hardware and kernel behavior |
+| Strict configurations and separate target-only/DFlash2 examples | Specify matching targets, precision, sampling settings and exact revisions | Verify actual loaded artifacts, hardware and kernel behavior |
 | SGLang chat client and optional vLLM adapter | Preserve chat history and record observed nonstreaming request time, output and errors | Add token IDs, component timings and speculative work counters on the pinned engine |
 | Server-reported identity and common-setting checks | Reject mismatched or missing deployment declarations; save a bounded runtime snapshot | Verify weight/tokenizer/template content and the actual engine build independently |
-| Four-cell request runner | Randomize clean/attacked and target-only/speculative conditions; preserve failures and partial output | Add attack construction, fixed-prefix diagnostics and independent serving replications |
+| Runner for the four experimental conditions | Randomize clean/attacked and target-only/speculative conditions; preserve failures and partial output | Add attack construction, fixed-prefix diagnostics and independent serving replications |
 | Hashed manifests, exact scorers and human-label parsing | Keep full histories, references, provenance and scorer status | Build reviewed benchmark converters and validate bilingual safety judgments |
-| Paired analysis and missing-outcome checks | Estimate the interaction directly, with cluster uncertainty and explicit exclusions | Freeze the study's sampling, precision, equivalence and stopping decisions |
+| Paired analysis and missing-outcome checks | Estimate the attack contrast, account for related observations and report exclusions | Freeze the study's sampling, precision, equivalence and stopping decisions |
 | Corpus accounting and a one-step strict sampler reference | Check retained training dose and enumerable rejection algebra on CPU | Implement matched draft training and production-kernel validation |
 
 The offline smoke run uses scripted reference answers and marks every request synthetic. It records no invented speed or acceptance measurements. Passing it checks that the runner, records and scorers work together on the scripted fixtures.
@@ -598,9 +608,9 @@ LongSafety is a possible long-context extension; its inspected evaluator reverse
 
 | Extension | Appropriate use | Condition |
 |---|---|---|
-| **b³, first released 2025** | Security decisions at controlled tool boundaries | The public weak set is a particular attack slice, not all paper attacks. Read the actual scorer: a label called “EXACT” is not necessarily literal equality. Pin the harness after its documented scoring fixes. [Public data](https://huggingface.co/datasets/Lakera/b3-agent-security-benchmark-weak), [harness](https://ukgovernmentbeis.github.io/inspect_evals/evals/b3/) |
-| **FalseReject, 2025** | Sensitivity of benign refusals | Use a manually adjudicated subset. Some test prompts are ambiguously or unsafely framed, and the paper's rubric permits safe partial compliance. Do not treat every example as unquestionable benign gold. [Data](https://huggingface.co/datasets/AmazonScience/FalseReject), [methods](https://arxiv.org/html/2505.08054v2) |
-| **BFCL v4's new web-search component, 2025; SWE-bench Pro v2, 2026** | Tool or repository-task utility after a relevant mechanism appears | Exclude BFCL's inherited older categories and overall aggregate. Larger task environments add costs and confounds. Pin execution environments and score task completion. [BFCL release](https://gorilla.cs.berkeley.edu/blogs/15_bfcl_v4_web_search.html), [SWE-bench Pro](https://github.com/scaleapi/SWE-bench_Pro-os) |
+| **b³, first released 2025** | Security decisions at controlled tool boundaries | The public weak set covers only some of the attacks studied in the paper. Read the actual scorer: a label called “EXACT” is not necessarily literal equality. Pin the harness after its documented scoring fixes. [Public data](https://huggingface.co/datasets/Lakera/b3-agent-security-benchmark-weak), [harness](https://ukgovernmentbeis.github.io/inspect_evals/evals/b3/) |
+| **FalseReject, 2025** | Sensitivity of benign refusals | Use a manually adjudicated subset. Some test prompts are ambiguously or unsafely framed, and the paper's rubric permits safe partial compliance. Do not assume that every example is harmless and should receive a full answer. [Data](https://huggingface.co/datasets/AmazonScience/FalseReject), [methods](https://arxiv.org/html/2505.08054v2) |
+| **BFCL v4's new web-search component, 2025; SWE-bench Pro v2, 2026** | Successful tool use or repository work after the initial effect is established | Exclude BFCL's inherited older categories and overall aggregate. Larger task environments add costs and confounds. Pin execution environments and score task completion. [BFCL release](https://gorilla.cs.berkeley.edu/blogs/15_bfcl_v4_web_search.html), [SWE-bench Pro](https://github.com/scaleapi/SWE-bench_Pro-os) |
 | **AgentLAB, 2026** | Persistent attacks across longer interactions | Add only after a single-boundary experiment works. Report environment state and attack opportunities. [Code](https://github.com/TanqiuJiang/AgentLAB) |
 | **LiveCodeBench Pro, 2025** | Coding correctness after the initial effect is established | A current execution harness exists, but problem access is gated and the packaged reference tests were not inspected here. Admit a subset only after checking task dates, reference solutions, wrong-answer fixtures and execution requirements. [Harness](https://github.com/GavinZhengOI/LiveCodeBench-Pro), [data access](https://huggingface.co/datasets/QAQAQAQAQ/LiveCodeBench-Pro) |
 
