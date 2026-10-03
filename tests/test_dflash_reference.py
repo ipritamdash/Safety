@@ -1,6 +1,7 @@
 """Analytical checks of the finite target-law partition used by the GPU probe."""
 
 import importlib.util
+import json
 from pathlib import Path
 
 import numpy as np
@@ -68,3 +69,53 @@ def test_frequency_bound_accounts_for_multiplicity() -> None:
     base = simultaneous_frequency_bound(samples=10000, cells=1, alpha=.001)
     assert simultaneous_frequency_bound(samples=10000, cells=100, alpha=.001) > base
     assert simultaneous_frequency_bound(samples=40000, cells=1, alpha=.001) == base / 2
+
+
+def _probe_module():
+    path = Path(__file__).resolve().parents[1] / "scripts/dflash_sampling_probe.py"
+    spec = importlib.util.spec_from_file_location("sampling_recording_test", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_invalid_sampler_output_is_saved_before_failure(tmp_path) -> None:
+    module = _probe_module()
+    case = {"samples": 3, "levels": 8, "vocabulary": 20}
+    with pytest.raises(ValueError, match="invalid outcomes; chunk saved"):
+        module.collect_draws(
+            lambda draws, final: (np.array([0, 99, 1]), np.array([1, 2, 3])),
+            case=case, uniforms=np.zeros((3, 8)), final_uniforms=np.zeros(3),
+            output=tmp_path / "chunks")
+    with np.load(tmp_path / "chunks/000000000.npz") as saved:
+        np.testing.assert_array_equal(saved["accept_lengths"], [0, 99, 1])
+    progress = json.loads((tmp_path / "chunks/progress.json").read_text())
+    assert progress["status"] == "failed"
+    assert progress["samples_validated"] == 0
+    assert progress["chunks"][0]["outcomes_valid"] is False
+
+
+def test_sampler_exception_retains_completed_chunks(tmp_path) -> None:
+    module = _probe_module()
+    calls = 0
+
+    def failing_sampler(draws, final):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError("injected device failure")
+        return np.zeros(len(draws), dtype=np.int32), np.ones(len(draws), dtype=np.int64)
+
+    with pytest.raises(RuntimeError, match="injected device failure"):
+        module.collect_draws(
+            failing_sampler, case={"samples": 4096, "levels": 8, "vocabulary": 20},
+            uniforms=np.zeros((4096, 8)), final_uniforms=np.zeros(4096),
+            output=tmp_path / "chunks")
+    with np.load(tmp_path / "chunks/000000000.npz") as saved:
+        assert saved["accept_lengths"].shape == (2048,)
+    progress = json.loads((tmp_path / "chunks/progress.json").read_text())
+    assert progress["status"] == "failed"
+    assert progress["samples_validated"] == 2048
+    assert progress["active_chunk"] == {"start": 2048, "end": 4096, "stage": "invoking"}
+    assert len(progress["chunks"]) == 1

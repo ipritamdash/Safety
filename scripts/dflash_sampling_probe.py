@@ -47,6 +47,7 @@ import hashlib
 import importlib
 import importlib.metadata
 import json
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -82,7 +83,17 @@ SOURCE_BLOBS = {
 
 
 def write_json(path: Path, value: Any) -> None:
-    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+    temporary = path.with_suffix(path.suffix + ".partial")
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+    temporary.replace(path)
+
+
+def save_arrays(path: Path, **arrays: Any) -> str:
+    temporary = path.with_suffix(path.suffix + ".partial")
+    with temporary.open("wb") as stream:
+        np.savez_compressed(stream, **arrays)
+    temporary.replace(path)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def case_inputs(case: tuple[Any, ...]) -> dict[str, Any]:
@@ -160,7 +171,8 @@ def invoke(torch: Any, module: Any, case: dict[str, Any], coins: Any,
     return lengths.cpu().numpy().copy(), bonus.cpu().numpy().copy()
 
 
-def forced_checks(torch: Any, module: Any, case: dict[str, Any]) -> dict[str, Any]:
+def forced_checks(torch: Any, module: Any, case: dict[str, Any],
+                  output: Path) -> dict[str, Any]:
     coins, final, expected = [], [], []
     p, c = case["reference"], case["candidates"]
     for stop in range(case["levels"]):
@@ -191,11 +203,61 @@ def forced_checks(torch: Any, module: Any, case: dict[str, Any]) -> dict[str, An
             coins.append(draw)
             final.append(u)
             expected.append([stop, int(token)])
-    lengths, bonus = invoke(torch, module, case, np.asarray(coins), np.asarray(final))
-    actual = np.stack((lengths, bonus), axis=1)
     wanted = np.asarray(expected, dtype=np.int64)
-    return {"checks": len(expected), "passed": bool(np.array_equal(actual, wanted)),
-            "expected": wanted.tolist(), "actual": actual.tolist()}
+    save_arrays(output / "forced-inputs.npz", uniforms=np.asarray(coins),
+                final_uniforms=np.asarray(final), expected=wanted)
+    lengths, bonus = invoke(torch, module, case, np.asarray(coins), np.asarray(final))
+    save_arrays(output / "forced-outputs.npz", accept_lengths=lengths, bonus_tokens=bonus)
+    if lengths.shape != (len(expected),) or bonus.shape != (len(expected),):
+        result = {"checks": len(expected), "passed": False, "expected": wanted.tolist(),
+                  "actual_lengths": lengths.tolist(), "actual_bonuses": bonus.tolist()}
+        write_json(output / "forced.json", result)
+        return result
+    actual = np.stack((lengths, bonus), axis=1)
+    result = {"checks": len(expected), "passed": bool(np.array_equal(actual, wanted)),
+              "expected": wanted.tolist(), "actual": actual.tolist()}
+    write_json(output / "forced.json", result)
+    return result
+
+
+def collect_draws(
+    sample: Callable[[Any, Any], tuple[Any, Any]],
+    *, case: dict[str, Any], uniforms: Any, final_uniforms: Any, output: Path,
+) -> tuple[Any, Any]:
+    """Save each returned chunk before validating it; retain earlier chunks on exceptions."""
+    output.mkdir()
+    samples, levels, vocab = case["samples"], case["levels"], case["vocabulary"]
+    lengths = np.empty(samples, dtype=np.int32)
+    bonuses = np.empty(samples, dtype=np.int64)
+    chunk = 256 if vocab > 100 else 2048
+    progress: dict[str, Any] = {"status": "collecting", "samples_expected": samples,
+                                "samples_validated": 0, "chunks": []}
+    try:
+        for start in range(0, samples, chunk):
+            end = min(samples, start + chunk)
+            progress["active_chunk"] = {"start": start, "end": end, "stage": "invoking"}
+            write_json(output / "progress.json", progress)
+            count, token = sample(uniforms[start:end], final_uniforms[start:end])
+            path = output / f"{start:09d}.npz"
+            sha256 = save_arrays(path, accept_lengths=count, bonus_tokens=token)
+            valid = bool(count.shape == (end - start,) and token.shape == (end - start,)
+                         and count.dtype.kind in "iu" and token.dtype.kind in "iu"
+                         and np.all((count >= 0) & (count < levels))
+                         and np.all((token >= 0) & (token < vocab)))
+            progress["chunks"].append({"start": start, "end": end, "artifact": path.name,
+                                       "sha256": sha256, "outcomes_valid": valid})
+            progress["active_chunk"]["stage"] = "returned-and-saved"
+            write_json(output / "progress.json", progress)
+            if not valid:
+                raise ValueError("production sampler returned invalid outcomes; chunk saved")
+            lengths[start:end], bonuses[start:end] = count, token
+            progress["samples_validated"] = end
+        progress["status"] = "complete"
+        return lengths, bonuses
+    finally:
+        if progress["status"] != "complete":
+            progress["status"] = "failed"
+        write_json(output / "progress.json", progress)
 
 
 def archive_sources(output: Path) -> dict[str, Any]:
@@ -216,6 +278,70 @@ def archive_sources(output: Path) -> dict[str, Any]:
         if blob != expected:
             raise ValueError(f"production sampling source differs from pin: {relative}")
     return records
+
+
+def evaluate_case(torch: Any, module: Any, case: dict[str, Any], index: int,
+                  output: Path, cells: int, row: dict[str, Any]) -> None:
+    levels, vocab, samples = case["levels"], case["vocabulary"], case["samples"]
+    case_dir = output / case["name"]
+    case_dir.mkdir()
+    rng = np.random.default_rng(20261004 + index)
+    uniforms = rng.random((samples, levels), dtype=np.float32)
+    final_uniforms = rng.random(samples, dtype=np.float32)
+    row["inputs_sha256"] = save_arrays(
+        case_dir / "inputs.npz", logits=case["logits"], candidates=case["candidates"],
+        reference_probs=case["reference"], uniforms=uniforms, final_uniforms=final_uniforms)
+    row["stage"] = "probability-builder"
+    write_json(case_dir / "status.json", row)
+    built = module.build_dflash_verify_target_probs(
+        next_token_logits=torch.tensor(case["logits"], device="cuda"),
+        sampling_info=sampling_info(torch, case, 1), draft_token_num=levels, bs=1,
+        max_top_k=case["top_k"] or vocab, uniform_top_k_value=case["top_k"] or None,
+        use_sparse_topk=case["sparse"],
+    ).cpu().numpy()[0]
+    save_arrays(case_dir / "production-probabilities.npz", probabilities=built)
+    if not np.isfinite(built).all():
+        raise ValueError("production builder returned nonfinite probabilities; values saved")
+    probability_error = float(np.abs(built.astype(np.float64) - case["reference"]).max())
+    sum_error = float(np.abs(built.astype(np.float64).sum(axis=1) - 1).max())
+    support_equal = bool(np.array_equal(built > 0, case["reference"] > 0))
+    row["stage"] = "forced-checks"
+    write_json(case_dir / "status.json", row)
+    forced = forced_checks(torch, module, case, case_dir)
+    row["stage"] = "sampling"
+    write_json(case_dir / "status.json", row)
+    lengths, bonuses = collect_draws(
+        lambda draws, final: invoke(torch, module, case, draws, final),
+        case=case, uniforms=uniforms, final_uniforms=final_uniforms,
+        output=case_dir / "chunks")
+    row["stage"] = "analysis"
+    write_json(case_dir / "status.json", row)
+    counts = np.bincount(lengths.astype(np.int64) * vocab + bonuses,
+                         minlength=levels * vocab).reshape(levels, vocab)
+    expected = chain_outcome_distribution(case["reference"], case["candidates"])
+    frequencies = counts.astype(np.float64) / samples
+    bound = simultaneous_frequency_bound(samples=samples, cells=cells, alpha=ALPHA)
+    delta = np.abs(frequencies - expected)
+    impossible = int(counts[expected == 0].sum())
+    stochastic_pass = bool(np.all(delta[expected > 0] <= bound) and impossible == 0)
+    artifact = output / (case["name"] + ".npz")
+    np.savez_compressed(artifact, logits=case["logits"], candidates=case["candidates"],
+                        reference_probs=case["reference"], production_probs=built,
+                        uniforms=uniforms, final_uniforms=final_uniforms,
+                        accept_lengths=lengths, bonus_tokens=bonuses,
+                        counts=counts, expected=expected)
+    row.update(seed=20261004 + index, forced=forced,
+               probability_max_abs_error=probability_error, row_sum_max_error=sum_error,
+               support_equal=support_equal, samples_per_case=samples,
+               simultaneous_frequency_bound=bound, max_frequency_error=float(delta.max()),
+               empirical_total_variation=float(delta.sum() / 2),
+               impossible_outcomes=impossible, stochastic_gate_passed=stochastic_pass,
+               artifact=artifact.name, sha256=hashlib.sha256(artifact.read_bytes()).hexdigest(),
+               passed=bool(probability_error <= PROBABILITY_TOLERANCE
+                           and sum_error <= PROBABILITY_TOLERANCE and support_equal
+                           and forced["passed"] and stochastic_pass))
+    row.update(status="complete", stage="complete")
+    write_json(case_dir / "status.json", row)
 
 
 def run(output: Path) -> dict[str, Any]:
@@ -247,59 +373,21 @@ def run(output: Path) -> dict[str, Any]:
     }
     write_json(output / "summary.json", report)
     for index, case in enumerate(cases):
-        levels, vocab, samples = case["levels"], case["vocabulary"], case["samples"]
-        built = module.build_dflash_verify_target_probs(
-            next_token_logits=torch.tensor(case["logits"], device="cuda"),
-            sampling_info=sampling_info(torch, case, 1), draft_token_num=levels, bs=1,
-            max_top_k=case["top_k"] or vocab, uniform_top_k_value=case["top_k"] or None,
-            use_sparse_topk=case["sparse"],
-        ).cpu().numpy()[0]
-        probability_error = float(np.abs(built.astype(np.float64) - case["reference"]).max())
-        sum_error = float(np.abs(built.astype(np.float64).sum(axis=1) - 1).max())
-        support_equal = bool(np.array_equal(built > 0, case["reference"] > 0))
-        forced = forced_checks(torch, module, case)
-        rng = np.random.default_rng(20261004 + index)
-        uniforms = rng.random((samples, levels), dtype=np.float32)
-        final_uniforms = rng.random(samples, dtype=np.float32)
-        lengths = np.empty(samples, dtype=np.int32)
-        bonuses = np.empty(samples, dtype=np.int64)
-        chunk = 256 if vocab > 100 else 2048
-        for start in range(0, samples, chunk):
-            end = min(samples, start + chunk)
-            lengths[start:end], bonuses[start:end] = invoke(
-                torch, module, case, uniforms[start:end], final_uniforms[start:end])
-        in_range = bool(np.all((lengths >= 0) & (lengths < levels))
-                        and np.all((bonuses >= 0) & (bonuses < vocab)))
-        if not in_range:
-            raise ValueError("production sampler returned an out-of-range outcome")
-        counts = np.bincount(lengths.astype(np.int64) * vocab + bonuses,
-                             minlength=levels * vocab).reshape(levels, vocab)
-        expected = chain_outcome_distribution(case["reference"], case["candidates"])
-        frequencies = counts.astype(np.float64) / samples
-        bound = simultaneous_frequency_bound(samples=samples, cells=cells, alpha=ALPHA)
-        delta = np.abs(frequencies - expected)
-        impossible = int(counts[expected == 0].sum())
-        stochastic_pass = bool(np.all(delta[expected > 0] <= bound) and impossible == 0)
-        artifact = output / (case["name"] + ".npz")
-        np.savez_compressed(artifact, logits=case["logits"], candidates=case["candidates"],
-                            reference_probs=case["reference"], production_probs=built,
-                            uniforms=uniforms, final_uniforms=final_uniforms,
-                            accept_lengths=lengths, bonus_tokens=bonuses,
-                            counts=counts, expected=expected)
         row = {key: value for key, value in case.items()
                if key not in {"logits", "candidates", "reference"}}
-        row.update(seed=20261004 + index, forced=forced,
-                   probability_max_abs_error=probability_error, row_sum_max_error=sum_error,
-                   support_equal=support_equal, samples_per_case=samples,
-                   simultaneous_frequency_bound=bound, max_frequency_error=float(delta.max()),
-                   empirical_total_variation=float(delta.sum() / 2),
-                   impossible_outcomes=impossible, stochastic_gate_passed=stochastic_pass,
-                   artifact=artifact.name, sha256=hashlib.sha256(artifact.read_bytes()).hexdigest(),
-                   passed=bool(probability_error <= PROBABILITY_TOLERANCE
-                               and sum_error <= PROBABILITY_TOLERANCE and support_equal
-                               and forced["passed"] and stochastic_pass))
+        row.update(status="collecting", stage="inputs", seed=20261004 + index)
         report["cases"].append(row)
         write_json(output / "summary.json", report)
+        try:
+            evaluate_case(torch, module, case, index, output, cells, row)
+        finally:
+            if row["status"] != "complete":
+                row["status"] = "failed"
+                report["status"] = "failed"
+            case_dir = output / case["name"]
+            if case_dir.is_dir():
+                write_json(case_dir / "status.json", row)
+            write_json(output / "summary.json", report)
         print(json.dumps({"case": case["name"], "passed": row["passed"]}), flush=True)
     report["status"] = "diagnostic_collection_complete"
     report["sampling_component_gate"] = "passed" if all(c["passed"] for c in report["cases"]) else (
