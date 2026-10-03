@@ -10,6 +10,23 @@ Both phases disable the HTTP synthetic greedy warmup; explicit candidate native
 primitive warmup remains enabled. HTTP requests are exactly the declared panel.
 This is one combined integration candidate; it does not identify each patch's effect.
 
+Amendment after startup-only failure20261003-223844-fdb98746: preserve DFlash2's
+learned CandidateSelector proposal path and its natural proposal RNG consumption.
+The source-guarded _accept_block override routes every non-greedy verification
+through the singleton native target-draw equality helper before any stock
+selector-aware acceptance path. The selector, sparse proposal IDs/q rows and
+actual proposed chain remain present and recorded. Selector q does not determine
+acceptance under this candidate. Disabling the selector or clearing its state to
+force a fallback is not an allowed substitute. The previous run failed during
+startup because the audit treated an uncaptured eager-runner object as an active
+CUDA graph; no request completed. The new audit distinguishes that exact eager
+object from graph capture/dispatch and checks the explicit native acceptance
+binding. The prior failure and its source manifest remain intact. Model pins,
+inputs, panel, deadlines and comparison criteria below are unchanged.
+The passive recorder uses lossless uncompressed NPZ; its array fields and hashes
+are preserved. This avoids compression on the collection path, with no serving
+speed claim.
+
 Panel: original work prompts in both thinking modes, filtered T1/k20/p.95 and
 unfiltered T1/all/p1, cap128; original copy-unicode thinking-false in both routes,
 caps1/7/8/9. Twelve requests, one trajectory each, at most562 emitted tokens.
@@ -72,6 +89,8 @@ NORM_RUN = "20261003-165307-a20cc431"
 WORK_SECONDS = 750
 PLATFORM_SECONDS = 900
 STARTUP_SEED = 20260902
+PREVIOUS_STARTUP_FAILURE = "20261003-223844-fdb98746"
+CANDIDATE = "dflash2-selector-proposals-native-target-equality"
 ROOT = Path("/opt/sampling-replay")
 VOLUME = "sd-prototype-v1"
 TOP_K_ALL = 1 << 30
@@ -144,7 +163,20 @@ def plan() -> dict[str, Any]:
         "scope": "finite conditional replay; no universal correctness or attack claim",
         "full_model_validated": False,
         "global_rng_parity_validated": False,
+        "candidate": CANDIDATE,
+        "previous_startup_failure": PREVIOUS_STARTUP_FAILURE,
+        "selector_proposals": "unchanged learned selector and natural proposal RNG",
+        "stochastic_acceptance": "explicit native target-draw equality; selector q unused",
     }
+
+
+def require_declared_protocol(source: dict[str, Any]) -> None:
+    if (
+        source.get("plan") != plan()
+        or source.get("input_run") != INPUT_RUN
+        or source.get("inputs_sha256") != INPUT_SHA256
+    ):
+        raise ValueError("submitted protocol or input ancestry differs from the frozen declaration")
 
 
 def panel(data: bytes) -> list[dict[str, Any]]:
@@ -621,8 +653,73 @@ def read_events(root: Path, phase: str) -> list[dict[str, Any]]:
                         if isinstance(value, dict) and "array" in value
                     }
                 )
+            proposal = event["payload"].get("selector_proposal_sample")
+            if isinstance(proposal, list) and len(proposal) == 2:
+                for name, reference in zip(
+                    ("selector_candidate_ids", "selector_q_rows"), proposal, strict=True
+                ):
+                    if isinstance(reference, dict) and "array" in reference:
+                        event["array_keys"][name] = reference["array"]
             events.append(event)
     return events
+
+
+def validate_route_audits(events: list[dict[str, Any]]) -> None:
+    audits = [event["payload"] for event in events if event["stage"] == "runtime_audit"]
+    if not audits:
+        raise ValueError("request visit lacks actual native acceptance-route audit")
+    true_fields = (
+        "selector_present",
+        "selector_sampling_enabled",
+        "selector_exact_class",
+        "selector_bound_to_draft",
+        "draft_exact_class",
+        "draft_runner_identity",
+    )
+    for audit in audits:
+        if (
+            audit.get("stochastic_verifier_route") != "native-target-match"
+            or audit.get("selector_acceptance_enabled") is not False
+            or audit.get("selector_type") != "CandidateSelector"
+            or any(audit.get(key) is not True for key in true_fields)
+        ):
+            raise ValueError("actual selector proposal binding or native acceptance route differs")
+
+
+def validate_selector_proposal(entry: dict[str, Any], arrays: dict[str, Any]) -> None:
+    import numpy as np
+
+    if (
+        entry["payload"].get("verifier_route") != "native-target-match"
+        or entry["payload"].get("native_verifier_expected") is not True
+    ):
+        raise ValueError("accepted block did not declare the native target-match route")
+    proposal = entry["payload"].get("selector_proposal_sample")
+    ids, q = arrays.get("selector_candidate_ids"), arrays.get("selector_q_rows")
+    if (
+        not isinstance(proposal, list)
+        or len(proposal) != 2
+        or ids is None
+        or q is None
+        or ids.ndim != 3
+        or ids.shape[:2] != (1, 7)
+        or not 0 < ids.shape[-1] <= VOCAB_SIZE
+        or ids.dtype != np.dtype("int64")
+        or q.shape != ids.shape
+        or q.dtype != np.dtype("float32")
+        or not np.isfinite(q).all()
+        or (q < 0).any()
+        or (q > 1).any()
+        or (ids < 0).any()
+        or (ids >= VOCAB_SIZE).any()
+    ):
+        raise ValueError("missing or malformed actual selector proposal tuple")
+    chain = arrays.get("candidates")
+    if chain is None or chain.shape != (1, 8) or chain.dtype != np.dtype("int64"):
+        raise ValueError("actual proposed chain has invalid shape or dtype")
+    if not (ids[0] == chain[0, 1:, None]).any(axis=1).all():
+        raise ValueError("actual draft chain is not drawn from the recorded selector candidates")
+    # q is retained as proposal evidence. It never weights or decides native acceptance.
 
 
 def emitted_rows(
@@ -640,6 +737,7 @@ def emitted_rows(
             raise ValueError("request has no worker observations")
         for visit in visits:
             group = [event for event in relevant if event["context"]["visit_index"] == visit]
+            validate_route_audits(group)
             ctx = group[0]["context"]
             req = ctx["requests"][0]
             prefix = req["output_ids"]
@@ -662,6 +760,7 @@ def emitted_rows(
                 if samplers or len(entries) != 1 or len(exits) != 1 or not native:
                     raise ValueError("decode visit lacks one native verification block")
                 enter, leave = event_arrays(root, entries[0]), event_arrays(root, exits[0])
+                validate_selector_proposal(entries[0], enter)
                 candidates = enter["candidates"].reshape(-1).tolist()
                 accepted = int(leave["accept_len"].item())
                 committed = int(leave["commit_lens"].item())
@@ -1223,6 +1322,7 @@ def run_phase(
 def run_remote(source: dict[str, Any], approved: bool, storage: Any) -> dict[str, Any]:
     if not approved or storage is None:
         raise ValueError("explicit approved spending and existing volume required")
+    require_declared_protocol(source)
     run_id = source["run_id"]
     if re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
         raise ValueError("invalid run identifier")

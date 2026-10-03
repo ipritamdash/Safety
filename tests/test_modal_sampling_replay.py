@@ -50,6 +50,8 @@ def event(module, root, stage, ctx, arrays, payload=None, index=0):
         "top_ks": np.int32,
         "top_ps": np.float32,
         "min_ps": np.float32,
+        "selector_candidate_ids": np.int64,
+        "selector_q_rows": np.float32,
     }
     np.savez(
         path, **{name: np.asarray(value, dtype=dtypes.get(name)) for name, value in arrays.items()}
@@ -133,8 +135,20 @@ def synthetic_trace(module, root):
             "top_ks": [20],
             "top_ps": [0.95],
             "min_ps": [0.0],
+            "selector_candidate_ids": [
+                [[6, 31], [20, 31], [21, 31], [22, 31], [23, 31], [24, 31], [25, 31]]
+            ],
+            "selector_q_rows": [[[0.5, 0.5]] * 7],
         },
-        payload={"sampling_info": flags},
+        payload={
+            "sampling_info": flags,
+            "verifier_route": "native-target-match",
+            "native_verifier_expected": True,
+            "selector_proposal_sample": [
+                {"array": "selector_candidate_ids"},
+                {"array": "selector_q_rows"},
+            ],
+        },
         index=1,
     )
     draws = [
@@ -162,7 +176,22 @@ def synthetic_trace(module, root):
         },
         index=4,
     )
-    return [first, enter, *draws, leave]
+    audit = {
+        "selector_present": True,
+        "selector_sampling_enabled": True,
+        "selector_exact_class": True,
+        "selector_bound_to_draft": True,
+        "draft_exact_class": True,
+        "draft_runner_identity": True,
+        "selector_type": "CandidateSelector",
+        "stochastic_verifier_route": "native-target-match",
+        "selector_acceptance_enabled": False,
+    }
+    audits = [
+        event(module, root, "runtime_audit", ctx, {}, dict(audit), index=index)
+        for index, ctx in ((5, context()), (6, context([5])))
+    ]
+    return [first, enter, *draws, leave, *audits]
 
 
 def test_no_spend_plan_and_protocol_fixed():
@@ -218,7 +247,7 @@ def test_only_emitted_prefix_rows_enter_the_replay(tmp_path):
     rows = module.emitted_rows(tmp_path, [case], {"case": raw}, trace)
     assert [row["token"] for row in rows["case"]] == [5, 6]
     assert rows["case"][1]["prefix_output_ids"] == [5]
-    assert len(trace) == 5  # The later native draw remains retained in raw evidence.
+    assert len(trace) == 7  # The later native draw remains retained in raw evidence.
     assert module.replay_row(context([5]), rows)["token"] == 6
     with pytest.raises(ValueError, match="exceeds"):
         module.replay_row(context([5, 6]), rows)
@@ -649,6 +678,10 @@ def test_real_producer_packed_metadata_round_trips_into_native_trajectory(tmp_pa
             for key in ("temperatures", "top_ks", "top_ps", "min_ps"):
                 info[key] = data.pop(key)
             fields["sampling_info"] = info
+            fields["selector_proposal_sample"] = (
+                data.pop("selector_candidate_ids"),
+                data.pop("selector_q_rows"),
+            )
         elif old["stage"] == "row_result":
             data.pop("temperatures")
             data.pop("min_ps")
@@ -698,3 +731,101 @@ def test_sampler_positions_and_probability_mass_are_guarded(tmp_path):
     arrays["positions"] = np.asarray([11.0], dtype=np.float32)
     with pytest.raises(ValueError, match="position"):
         module.sampler_position(arrays)
+
+
+def test_selector_amendment_cannot_change_inputs_limits_or_acceptance_protocol():
+    import copy
+
+    module = replay()
+    submitted = {
+        "plan": module.plan(),
+        "input_run": module.INPUT_RUN,
+        "inputs_sha256": module.INPUT_SHA256,
+    }
+    module.require_declared_protocol(submitted)
+    assert submitted["plan"]["previous_startup_failure"] == "20261003-223844-fdb98746"
+    assert submitted["plan"]["candidate"] == "dflash2-selector-proposals-native-target-equality"
+    assert submitted["plan"]["requests_per_phase"] == 12
+    assert submitted["plan"]["maximum_emitted_tokens_per_phase"] == 562
+    for key, value in (
+        ("selector_proposals", "disabled"),
+        ("stochastic_acceptance", "stock selector acceptance"),
+        ("work_seconds", 1200),
+        ("platform_seconds", 1800),
+        ("requests_per_phase", 1),
+        ("retries", 1),
+    ):
+        altered = copy.deepcopy(submitted)
+        altered["plan"][key] = value
+        with pytest.raises(ValueError, match="protocol"):
+            module.require_declared_protocol(altered)
+    for key in ("input_run", "inputs_sha256"):
+        altered = copy.deepcopy(submitted)
+        altered[key] = "different"
+        with pytest.raises(ValueError, match="ancestry"):
+            module.require_declared_protocol(altered)
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("stochastic_verifier_route", "stock-selector"),
+        ("selector_acceptance_enabled", True),
+        ("selector_present", False),
+        ("selector_sampling_enabled", False),
+        ("selector_exact_class", False),
+        ("selector_bound_to_draft", False),
+        ("draft_exact_class", False),
+        ("draft_runner_identity", False),
+        ("selector_type", "UnknownSelector"),
+    ],
+)
+def test_wrong_actual_acceptance_route_or_proposal_binding_fails(tmp_path, key, value):
+    module = replay()
+    trace = synthetic_trace(module, tmp_path)
+    trace[6]["payload"][key] = value
+    case = fixture_case()
+    with pytest.raises(ValueError, match="route|binding"):
+        module.emitted_rows(tmp_path, [case], {"case": response(case)}, trace)
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "missing-audit",
+        "missing-flag",
+        "entry-route",
+        "missing-q",
+        "tuple",
+        "shape",
+        "q-dtype",
+        "chain-membership",
+    ],
+)
+def test_route_and_selector_tuple_evidence_is_required(tmp_path, failure):
+    module = replay()
+    trace = synthetic_trace(module, tmp_path)
+    case = fixture_case()
+    if failure == "missing-audit":
+        trace.pop(6)
+    elif failure == "missing-flag":
+        del trace[6]["payload"]["selector_acceptance_enabled"]
+    elif failure == "entry-route":
+        trace[1]["payload"]["verifier_route"] = "stock-selector"
+    elif failure == "missing-q":
+        del trace[1]["array_keys"]["selector_q_rows"]
+    elif failure == "tuple":
+        trace[1]["payload"]["selector_proposal_sample"] = None
+    else:
+        arrays = module.event_arrays(tmp_path, trace[1])
+        if failure == "shape":
+            arrays["selector_candidate_ids"] = arrays["selector_candidate_ids"][:, :6]
+        elif failure == "q-dtype":
+            arrays["selector_q_rows"] = arrays["selector_q_rows"].astype(np.float64)
+        else:
+            arrays["selector_candidate_ids"][0, 0, 0] = 30
+        path = tmp_path / trace[1]["arrays"]
+        np.savez(path, **arrays)
+        trace[1]["arrays_sha256"] = module.digest(path.read_bytes())
+    with pytest.raises(ValueError):
+        module.emitted_rows(tmp_path, [case], {"case": response(case)}, trace)
