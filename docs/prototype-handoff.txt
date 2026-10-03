@@ -29,6 +29,52 @@ separate implementation findings from attacks. Use direct, readable prose.
 Avoid em dashes and inflated claims. Keep speculative-decoding-roadmap.md as
 the canonical roadmap; do not create another competing roadmap.
 
+REQUIRED STANDARD OF WORK
+
+Choose the strongest defensible approach for the research question within the
+authorized scope and resources. Do not choose a weaker method merely to finish
+sooner or produce a passing result. For decisions that materially affect
+correctness or interpretation, compare the credible alternatives, check current
+primary sources and implementation details, and state why the chosen approach
+fits this experiment. Newest does not automatically mean most suitable.
+
+Challenge this handoff and the proposed patch. They may contain mistakes or
+miss a better explanation. Follow reproducible evidence, not the previous
+agent's confidence. Keep experimental changes separate from evaluation changes.
+Do not drop difficult cases, loosen tolerances, replace the target, change
+seeds, hide failed attempts, or redefine success to make a result pass. A real
+evaluation bug must be documented and corrected separately, with affected
+results invalidated and rerun. An alternative target is a separate experiment,
+not a replacement for the failed control.
+
+Prevent unsupported claims through explicit checks:
+- Before reporting a result, open its raw artifact and verify the calculation,
+  denominator, configuration and relevant failures. Cite the evidence location.
+- Before asserting a software feature, model capability, source path, API flag,
+  paper finding or compatibility claim, inspect the relevant pinned source or
+  authoritative documentation. Never invent citations, measurements or commands.
+- Recheck live job status before saying running, stopped or completed. Distinguish
+  submission from execution and collection completion from a passing experiment.
+- Mark each material conclusion as observed, inferred or still untested. Explain
+  the remaining uncertainty and the specific test that could resolve it.
+- Verify every external or delegated review claim against evidence yourself.
+  Agreement among agents is not independent empirical validation.
+- Do not claim a root cause from correlation or a universal guarantee from a
+  finite test. A patch that helps one case still needs the full relevant checks.
+
+Review code for silent errors, incorrect comparisons, missing controls, state
+mutation and incomplete records. Test behavior and failure paths, not only the
+happy path. Preserve source hashes, raw observations and exact reproduction
+commands. Keep implementations as simple as the experiment permits; additional
+frameworks and abstractions must solve a concrete problem.
+
+Continue authorized work through implementation, validation and honest reporting.
+When an obstacle appears, investigate it and take the next justified step.
+Do not leave uncertainty as a vague disclaimer when a feasible test can resolve
+it. If resolving it requires unavailable evidence, additional spending or a
+material scope decision, state the precise blocker and what is needed. Never
+substitute confidence for missing evidence or exceed the spending authorization.
+
 LOCATIONS AND CURRENT STATE
 
 Local checkout:
