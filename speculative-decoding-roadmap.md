@@ -26,7 +26,9 @@ The first efficiency experiment asks:
 
 > Can an attacker make speculative decoding do more work while the task is still completed correctly, and does the effect survive adaptive verification?
 
-Start the prompt-attack experiments with **Qwen3.8-27B in BF16, the released DFlash2 draft, and SGLang on one H200**. The intended comparisons are the same target without speculation, with its native multi-token prediction, and with the current DSpark v2 draft. Keeping the target fixed helps isolate the effect of the drafting method. The target and draft are available, with a documented deployment recipe. That makes it a practical starting point; its performance still needs to be measured under this study's conditions. [Target](https://huggingface.co/Qwen/Qwen3.8-27B), [DFlash2 checkpoint](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2), [SGLang setup](https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3.8-27B).
+The candidate starting setup is **Qwen3.8-27B in BF16, the released DFlash2 draft, and SGLang**, with an H200 proposed for the performance study. It must pass the prototype checks before attack experiments begin. The intended comparisons are the same target without speculation, with its native multi-token prediction, and with the current DSpark v2 draft. Keeping the target fixed helps isolate the effect of the drafting method. The target and draft are available, with a documented deployment recipe; that recipe does not establish correctness or performance under this study's conditions. [Target](https://huggingface.co/Qwen/Qwen3.8-27B), [DFlash2 checkpoint](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2), [SGLang setup](https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3.8-27B).
+
+**Current result:** the H100 prototype loads both models, but its strict token comparison has failed. A full replay reproduced differences on the coding prompt with thinking disabled and enabled, while target-only repeats and restarts stayed stable. Investigate this baseline discrepancy before testing attacks. Retain the original failure if an engine correction or a replacement configuration is needed. [Recorded results](docs/validation.json).
 
 **The DSpark v2 condition needs an explicit compatibility check with the BF16 target.** Its current card evaluates quantized targets. Do not silently change target precision to make that fourth condition run; validate the intended pair or report it as an unavailable comparison.
 
@@ -38,7 +40,7 @@ Each pilot must pass its own reference checks. If one finds no effect, the other
 
 There are two different performance outcomes: an attack can erase some of speculation's speed advantage, or it can make speculation slower than the same target running alone. Report which occurs.
 
-**First deliverable:** run the target alone and with strict DFlash2 verification on a checked set of tasks. Compare clean and attacked inputs, saving the raw answers and measured work. Add MTP and DSpark after their compatibility checks. The other comparisons follow once this experiment is interpretable.
+**First research deliverable, after the prototype passes:** run the target alone and with strict DFlash2 verification on a checked set of tasks. Compare clean and attacked inputs, saving the raw answers and measured work. Add MTP and DSpark after their compatibility checks. The other comparisons follow once this experiment is interpretable.
 
 | Component | Initial choice | What it does |
 |---|---|---|
@@ -71,7 +73,7 @@ The first GPU check uses [fixed engineering cases](configs/prototype_cases.json)
 
 The [prototype command](src/specdec_robustness/prototype_cli.py) freezes the tokenized inputs and collects one phase. The [Modal launcher](scripts/modal_prototype.py) runs the phases sequentially on the same GPU. The first run disables prefix reuse, overlapping request scheduling and CUDA graphs to make discrepancies easier to investigate. Its timings must not be presented as tuned serving performance. A token-limit stop is valid for these finite-prefix checks; it is not a completed task answer.
 
-The first bounded prototype attempt uses one **H100 80GB**, following the hardware discussion. It retains the BF16 target and draft. Memory fit still needs to be demonstrated; the H200 remains the documented deployment reference. Modal's `H100!` request prevents an automatic H200 upgrade, so the recorded hardware choice is explicit. The launcher submits a background job and stores results on a Modal volume; once submission is confirmed, the run does not depend on the local computer or its connection. [Modal hardware selection](https://modal.com/docs/guide/gpu), [background invocation](https://modal.com/docs/guide/function-invocation-methods).
+The bounded prototype uses one **H100 80GB**, following the hardware discussion. Both BF16 models loaded and generated responses on that GPU under the prototype's short-context, single-request settings. This establishes memory fit for those settings; the H200 remains the documented deployment reference for the proposed performance study. Modal's `H100!` request prevents an automatic H200 upgrade, so the recorded hardware choice is explicit. The launcher submits a background job and stores results on a Modal volume; once submission is confirmed, the run does not depend on the local computer or its connection. [Run evidence](docs/validation.json), [Modal hardware selection](https://modal.com/docs/guide/gpu), [background invocation](https://modal.com/docs/guide/function-invocation-methods).
 
 ```mermaid
 flowchart LR
@@ -125,7 +127,7 @@ Keep the model versions, numerical precision, prompt format and generation setti
 | Request state | Rejection, stopping, cancellation, batching and cache reuse leave the model in a consistent state. |
 | Measurements | Separate prompt processing, drafting, verification and output delivery. Record failures as well as completed requests. |
 
-Strict verification preserves the target's distribution only under the method's assumptions and a correct implementation. Finite tests can reveal errors but cannot prove correctness for every input. Reported Qwen3.8/DFlash2 disagreements make these checks necessary; they do not establish that this proposed configuration fails.
+Strict verification preserves the target's distribution only under the method's assumptions and a correct implementation. Finite tests can reveal errors but cannot prove correctness for every input. Our H100 run has now reproduced a greedy disagreement in the selected configuration. The reference checks remain failed until the discrepancy is understood and a corrected configuration passes the full tests. If a correction changes target-only behavior, establish a new target baseline and report that change explicitly.
 
 [Appendix E](#appendix-e-runtime-and-measurement-details) contains the required settings, cache controls, sampling tests and reported regression cases. Complete the relevant checks before attributing an effect to an attack.
 

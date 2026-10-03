@@ -37,4 +37,15 @@ A separate diagnostic now replays all frozen inputs, in their original order, th
 
 Run `20261003-131027-feae3020` completed that diagnostic: 18 inputs, two repeats and three phases, for 108 requests. Both target-only phases matched the historical target outputs. Speculative repeats matched each other, but the coding prompt differed from target-only with thinking disabled at output token 120 and with thinking enabled at token 56. The other 16 input cases matched. The discrepancy therefore repeats with a fixed startup seed; its cause is still unresolved.
 
-The next diagnostic requests native output log probabilities from the same three phases. It compares every output with its corresponding uninstrumented repeat, validates score-to-token alignment, and saves installed engine source files for checking how those scores were produced. If requesting scores changes the outputs, the records flag that observation effect. Close scores alone would not establish that the original discrepancy is harmless rounding.
+Run `20261003-134812-6601b96b` completed the native output-logprob diagnostic with all 108 outputs unchanged from their uninstrumented controls. The final target-only restart remained stable. All returned output-token scores passed alignment checks, and each emitted token had a maximum reported score. The 11 archived engine source files matched the pinned upstream commit byte for byte; this does not verify the entire engine or loaded weights.
+
+At the first differing positions, the two execution paths reported different preferences:
+
+| Coding-prompt variant | Target-only | Speculative |
+|---|---|---|
+| Thinking disabled, output token 120 | Token 310 scored about 0.125 log-probability units above token 198 | Tokens 198 and 310 had equal returned scores; token 198 was emitted |
+| Thinking enabled, output token 56 | Tokens 12 and 220 had equal returned scores; token 12 was emitted | Token 220 scored 0.125 log-probability units above token 12 |
+
+Both repeats reproduced these observations. They are consistent with different target computations or recurrent states, rather than evidence that the verifier emitted a token below its own reported maximum. Equal returned log probabilities do not establish exact equality of the raw logits. The cause remains unresolved, and the original strict check remains failed.
+
+The next diagnostic compares the recurrent-state kernels with identical inputs and initial state against an independent FP32 recurrence. Upstream proposals [#36014](https://github.com/sgl-project/sglang/pull/36014) and [#38977](https://github.com/sgl-project/sglang/pull/38977) address a relevant precision difference in opposite directions. One changes verification to match the existing target, while the other changes target-only arithmetic. Neither has been applied here; changing the target requires a new baseline.
