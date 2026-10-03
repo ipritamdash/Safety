@@ -72,6 +72,8 @@ def apply_alignment(evidence: Path, *, package_root: Path | None = None) -> dict
         "upstream_proposal": "https://github.com/sgl-project/sglang/pull/36014",
     }
     (evidence / "patch.json").write_text(json.dumps(record, indent=2) + "\n")
+    if MODULE in sys.modules:
+        raise ValueError("the target module was imported while locating the engine source")
     path.write_bytes(patched)
     if path.read_bytes() != patched:
         raise ValueError("patched file verification failed")

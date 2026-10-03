@@ -51,3 +51,24 @@ def test_already_imported_kernel_is_rejected(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, gdn_patch.MODULE, SimpleNamespace())
     with pytest.raises(ValueError, match="precede importing"):
         gdn_patch.apply_alignment(tmp_path / "evidence", package_root=tmp_path)
+
+
+def test_module_imported_during_spec_lookup_is_rejected_before_writing(tmp_path, monkeypatch):
+    source = fixture_source()
+    monkeypatch.setattr(gdn_patch, "ORIGINAL_BLOB", gdn_patch.git_blob(source))
+    path = tmp_path / gdn_patch.RELATIVE
+    path.parent.mkdir(parents=True)
+    path.write_bytes(source)
+    real_rewrite = gdn_patch.rewrite_gate
+
+    def rewrite_and_import(data):
+        sys.modules[gdn_patch.MODULE] = SimpleNamespace()
+        return real_rewrite(data)
+
+    monkeypatch.setattr(gdn_patch, "rewrite_gate", rewrite_and_import)
+    try:
+        with pytest.raises(ValueError, match="imported while locating"):
+            gdn_patch.apply_alignment(tmp_path / "evidence", package_root=tmp_path)
+    finally:
+        sys.modules.pop(gdn_patch.MODULE, None)
+    assert path.read_bytes() == source

@@ -87,6 +87,8 @@ def apply_dump_patch(evidence: Path, *, package_root: Path | None = None) -> dic
         "inference_arithmetic_changed": False,
     }
     (evidence / "patch.json").write_text(json.dumps(record, indent=2) + "\n")
+    if MODULE in sys.modules:
+        raise ValueError("the target module was imported while locating the engine source")
     path.write_bytes(patched)
     if path.read_bytes() != patched:
         raise ValueError("patched file verification failed")
