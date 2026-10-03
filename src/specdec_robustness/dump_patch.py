@@ -3,9 +3,12 @@
 The pinned hook registers on every loaded model and asserts a top-level ``model``
 module. Under DFLASH the draft model (``DFlash2DraftModel``) holds ``layers``
 directly, which would fail that assertion, and both models share one process
-directory, so their pass files would overwrite each other. This patch makes the
-hook skip models without the top-level module and write each model's passes under
-a subdirectory named after the model class. It changes no inference arithmetic.
+directory, so their pass files would overwrite each other. Under DFLASH the target's
+top-level output tuple also carries an ``AuxHiddenStateList`` without ``.cpu()``,
+which crashed the pinned hook (run 20261003-153421-31bd00df). This patch makes the
+hook skip models without the top-level module, write each model's passes under a
+subdirectory named after the model class, and keep only tensors from tuple outputs.
+It changes no inference arithmetic.
 """
 
 from __future__ import annotations
@@ -27,6 +30,10 @@ OLD_CONSTRUCT = (
 OLD_ENV = (
     '    top_level_module_name = os.getenv("TENSOR_DUMP_TOP_LEVEL_MODULE_NAME", "model")\n'
     '    layers_module_name = os.getenv("TENSOR_DUMP_LAYERS_MODULE_NAME", "layers")\n'
+)
+OLD_TUPLE = "            tensors = [t.cpu() for t in tensor_item if t is not None]\n"
+NEW_TUPLE = (
+    "            tensors = [t.cpu() for t in tensor_item if isinstance(t, torch.Tensor)]\n"
 )
 NEW_ENV = OLD_ENV + (
     "    if top_level_module_name not in model._modules:\n"
@@ -52,9 +59,18 @@ def git_blob(data: bytes) -> str:
 
 def rewrite_hook(data: bytes) -> bytes:
     text = data.decode("utf-8")
-    if text.count(OLD_CONSTRUCT) != 1 or text.count(OLD_ENV) != 1 or NEW_ENV in text:
+    if (
+        text.count(OLD_CONSTRUCT) != 1
+        or text.count(OLD_ENV) != 1
+        or text.count(OLD_TUPLE) != 1
+        or NEW_ENV in text
+    ):
         raise ValueError("expected exactly one unmodified dump-hook registration")
-    patched = text.replace(OLD_CONSTRUCT, "", 1).replace(OLD_ENV, NEW_ENV, 1)
+    patched = (
+        text.replace(OLD_CONSTRUCT, "", 1)
+        .replace(OLD_ENV, NEW_ENV, 1)
+        .replace(OLD_TUPLE, NEW_TUPLE, 1)
+    )
     compile(patched, "tensor-dump-hook-candidate.py", "exec")
     return patched.encode("utf-8")
 

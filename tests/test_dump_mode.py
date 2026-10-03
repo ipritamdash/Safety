@@ -24,7 +24,9 @@ PINNED_HOOK = Path(
 
 def hook_source() -> bytes:
     return (
-        "import os\n\n\ndef register_forward_hook_for_model(model, dump_dir, dump_layers, "
+        "import os\nimport torch\n\n\ndef add_tensor(tensor_item):\n    if True:\n"
+        + dump_patch.OLD_TUPLE
+        + "\n\ndef register_forward_hook_for_model(model, dump_dir, dump_layers, "
         "tp_size, tp_rank, pp_rank):\n" + dump_patch.OLD_CONSTRUCT + dump_patch.OLD_ENV
         + "    return tensor_dumper\n"
     ).encode()
@@ -35,6 +37,8 @@ def test_hook_patch_is_scoped_and_reversible():
     patched = dump_patch.rewrite_hook(source)
     assert b"os.path.join(dump_dir, type(model).__name__)" in patched
     assert b"return None" in patched
+    assert b"isinstance(t, torch.Tensor)" in patched
+    assert dump_patch.OLD_TUPLE.encode() not in patched
     with pytest.raises(ValueError, match="unmodified"):
         dump_patch.rewrite_hook(patched)
 
