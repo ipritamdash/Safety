@@ -289,9 +289,21 @@ def logprob_metadata(root: Path, run_id: str, *, mode: str = "native_output_logp
     return metadata
 
 
+def gdn_patch_module() -> Any:
+    """Load the staged patch module by path; the launcher never imports the package."""
+    path = Path(__file__).resolve().parents[1] / "src" / "specdec_robustness" / "gdn_patch.py"
+    spec = importlib.util.spec_from_file_location("staged_gdn_patch", path)
+    if spec is None or spec.loader is None:
+        raise ValueError("cannot load the staged GDN patch module")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def kernel_gate_evidence(root: Path, run_id: str) -> dict[str, Any]:
     """Require the retrieved candidate kernel run whose preregistered gate passed."""
-    from specdec_robustness.gdn_patch import NEW, OLD, ORIGINAL_BLOB
+    patch_module = gdn_patch_module()
+    NEW, OLD, ORIGINAL_BLOB = patch_module.NEW, patch_module.OLD, patch_module.ORIGINAL_BLOB
 
     if re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
         raise ValueError("invalid kernel gate run identifier")
