@@ -26,6 +26,15 @@ platform limit, no retries):
       scripts/modal_kernel_probe.py::app.modal_main --approve-spend
 Direct execution inside that worker:
     python /opt/kernel-probe/scripts/gdn_kernel_probe.py --output OUTPUT_DIR
+
+Candidate intervention, declared before its first execution:
+    add --align-verification-beta --control STOCK_EVIDENCE_DIR
+Only GDN verification's beta calculation changes. Require the original seven
+cases and all three repeats, identical saved inputs and packed-decode results
+to the stock control, unchanged input/unused slots, repeat stability, and exact
+between-path output/state agreement. Any failure blocks the full-model follow-up.
+Retain every discrepancy. The full-model gate and its original evidence do not
+change. The source patch is version-locked and archived before kernel imports.
 """
 
 from __future__ import annotations
@@ -40,6 +49,7 @@ from typing import Any
 
 import numpy as np
 
+from specdec_robustness.gdn_patch import MODULE, apply_alignment
 from specdec_robustness.gdn_reference import recurrent_step
 
 REFERENCE_COMMIT = "e00930c5489053f26d86b179cee0d087f846acbb"
@@ -82,13 +92,57 @@ def difference(left: Any, right: Any) -> dict[str, Any]:
     }
 
 
-def run(output: Path) -> dict[str, Any]:
+def check_control(output: Path, report: dict[str, Any], control: Path) -> dict[str, Any]:
+    """Check a candidate against saved stock tensors without changing any scores."""
+    before = json.loads((control / "summary.json").read_text())
+    expected = [(name, repeat) for name, *_ in CASES for repeat in range(3)]
+    for document in (before, report):
+        if [(c["name"], c["repeat"]) for c in document["cases"]] != expected:
+            raise ValueError("control/candidate cases differ from the preregistered suite")
+    if before["status"] != "diagnostic_collection_complete" or before.get("patch") is not None:
+        raise ValueError("control must be a complete stock run")
+    if before["packages"] != report["packages"] or before["gpu"] != report["gpu"]:
+        raise ValueError("control hardware or package versions differ")
+    records = []
+    for old, new in zip(before["cases"], report["cases"], strict=True):
+        for key in ("normalize", "scale", "beta_fp64", "beta_rounded_bf16"):
+            if old[key] != new[key]:
+                raise ValueError("control arithmetic settings differ")
+        paths = [control / old["artifact"], output / new["artifact"]]
+        for path, row in zip(paths, (old, new), strict=True):
+            if hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
+                raise ValueError("kernel tensor archive hash mismatch")
+        with np.load(paths[0], allow_pickle=False) as prior, np.load(
+            paths[1], allow_pickle=False
+        ) as current:
+            inputs_equal = all(np.array_equal(prior[k], current[k]) for k in (
+                "q", "k", "v", "a", "b", "dt_bias", "a_log", "initial_state"))
+            target_equal = all(np.array_equal(prior[k], current[k]) for k in (
+                "packed_output", "packed_state"))
+        records.append({"name": new["name"], "repeat": new["repeat"],
+                        "inputs_unchanged": inputs_equal, "packed_decode_unchanged": target_equal})
+    passed = all(r["inputs_unchanged"] and r["packed_decode_unchanged"] for r in records)
+    passed &= all(c["same_as_first_repeat"] is not False for c in report["cases"])
+    passed &= all(c["inputs_and_unused_slots_unchanged"] for c in report["cases"])
+    passed &= all(c["comparisons"][field + "_between_paths"]["unequal"] == 0
+                  for c in report["cases"] for field in ("output", "state"))
+    return {"kernel_alignment_gate": "passed" if passed else "failed", "records": records,
+            "control_summary_sha256": hashlib.sha256((control / "summary.json").read_bytes())
+            .hexdigest(), "full_model_validated": False}
+
+
+def run(output: Path, *, align_beta: bool = False, control: Path | None = None) -> dict[str, Any]:
     import torch
 
     output.mkdir(parents=True, exist_ok=False)
+    if align_beta != (control is not None):
+        raise ValueError("candidate patch and stock control must be provided together")
+    patch = apply_alignment(output / "patch") if align_beta else None
     sources = {}
     modules = {}
     for name, expected in SOURCE_BLOBS.items():
+        if patch is not None and name == MODULE:
+            expected = patch["patched_blob"]
         module = importlib.import_module(name)
         if module.__file__ is None:
             raise ValueError(f"module has no source file: {name}")
@@ -110,6 +164,7 @@ def run(output: Path) -> dict[str, Any]:
     report: dict[str, Any] = {
         "status": "collecting", "full_model_validated": False,
         "reference_commit": REFERENCE_COMMIT, "gpu": gpu,
+        "patch": patch,
         "cuda": torch.version.cuda,
         "packages": {p: importlib.metadata.version(p) for p in ("torch", "triton", "sglang",
                                                               "numpy")},
@@ -216,6 +271,8 @@ def run(output: Path) -> dict[str, Any]:
             write_json(output / "summary.json", report)
             print(f"collected {name} repeat {repeat}", flush=True)
     report["status"] = "diagnostic_collection_complete"
+    if control is not None:
+        report["alignment_check"] = check_control(output, report, control)
     write_json(output / "summary.json", report)
     return report
 
@@ -223,4 +280,7 @@ def run(output: Path) -> dict[str, Any]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    run(parser.parse_args().output)
+    parser.add_argument("--align-verification-beta", action="store_true")
+    parser.add_argument("--control", type=Path)
+    args = parser.parse_args()
+    run(args.output, align_beta=args.align_verification_beta, control=args.control)

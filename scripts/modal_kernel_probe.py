@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -25,6 +26,7 @@ from typing import Any
 IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75"
 FILES = ("scripts/modal_kernel_probe.py", "scripts/gdn_kernel_probe.py",
          "src/specdec_robustness/gdn_reference.py", "src/specdec_robustness/__init__.py",
+         "src/specdec_robustness/gdn_patch.py",
          "src/specdec_robustness/metrics/__init__.py",
          "src/specdec_robustness/metrics/acceptance.py",
          "src/specdec_robustness/metrics/losslessness.py")
@@ -35,12 +37,15 @@ volume: Any = None
 app: Any = None
 
 
-def plan() -> dict[str, Any]:
+def plan(*, aligned: bool = False) -> dict[str, Any]:
     return {"image": IMAGE, "gpu": "H100!", "cpu": 4, "memory_mib": 16384,
             "work_deadline_seconds": 600, "platform_timeout_seconds": 900,
             "retries": 0, "max_containers": 1, "volume": VOLUME,
             "compute_started": False, "full_model_validated": False,
-            "scope": "unchanged GDN kernels; one head and one token; synthetic operands"}
+            "scope": (
+                "experimental verification-beta alignment; stock control; one head and one token"
+                if aligned else "unchanged GDN kernels; one head and one token; synthetic operands"
+            )}
 
 
 def manifest(root: Path) -> dict[str, str]:
@@ -65,7 +70,7 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
     status = {"status": "starting", "full_model_validated": False}
     try:
         write_json(destination / "source.json", source)
-        write_json(destination / "plan.json", plan())
+        write_json(destination / "plan.json", plan(aligned="alignment_control" in source))
         if source["files"] != manifest(ROOT):
             raise ValueError("staged source hashes differ from submission")
         # Retain exact diagnostic implementation as well as installed kernel sources.
@@ -75,10 +80,21 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             copy.write_bytes((ROOT / name).read_bytes())
         write_json(destination / "status.json", status)
         volume.commit()
+        args = [sys.executable, str(ROOT / "scripts/gdn_kernel_probe.py"),
+                "--output", str(destination / "evidence")]
+        if "alignment_control" in source:
+            control = source["alignment_control"]
+            if re.fullmatch(r"[A-Za-z0-9-]{1,64}", control["run_id"]) is None:
+                raise ValueError("invalid alignment control ID")
+            control_dir = Path("/data/kernel-results") / control["run_id"] / "evidence"
+            if hashlib.sha256((control_dir / "summary.json").read_bytes()).hexdigest() != (
+                control["summary_sha256"]
+            ):
+                raise ValueError("remote kernel control differs from reviewed evidence")
+            args += ["--align-verification-beta", "--control", str(control_dir)]
         with (destination / "worker.log").open("w") as log:
             subprocess.run(
-                [sys.executable, str(ROOT / "scripts/gdn_kernel_probe.py"),
-                 "--output", str(destination / "evidence")],
+                args,
                 stdout=log, stderr=subprocess.STDOUT, check=True, timeout=600,
             )
         status["status"] = "diagnostic_collection_complete"
@@ -90,7 +106,7 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
         volume.commit()
 
 
-def modal_main(approve_spend: bool = False) -> None:
+def modal_main(approve_spend: bool = False, align_beta_control: str = "") -> None:
     if not approve_spend or worker is None or "--detach" not in sys.argv:
         raise ValueError("requires --approve-spend and modal run --detach")
     root = Path(__file__).resolve().parents[1]
@@ -98,10 +114,21 @@ def modal_main(approve_spend: bool = False) -> None:
                             capture_output=True, text=True, timeout=5).stdout.strip()
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
     source = {"run_id": run_id, "git_commit": commit, "files": manifest(root)}
+    if align_beta_control:
+        if re.fullmatch(r"[A-Za-z0-9-]{1,64}", align_beta_control) is None:
+            raise ValueError("invalid alignment control ID")
+        control = root / "runs/retrieved" / align_beta_control / "evidence/summary.json"
+        data = json.loads(control.read_text())
+        if data["status"] != "diagnostic_collection_complete" or data.get("patch") is not None:
+            raise ValueError("alignment requires completed stock kernel evidence")
+        source["alignment_control"] = {
+            "run_id": align_beta_control,
+            "summary_sha256": hashlib.sha256(control.read_bytes()).hexdigest(),
+        }
     receipt = {"status": "submitting", "app_id": app.app_id,
                "profile": os.environ.get("MODAL_PROFILE"), "source": source,
                "remote_run_dir": "/kernel-results/" + run_id, "volume": VOLUME,
-               "plan": plan()}
+               "plan": plan(aligned=bool(align_beta_control))}
     path = root / "runs" / ("modal-kernel-launch-" + run_id + ".json")
     path.parent.mkdir(parents=True, exist_ok=True)
     write_json(path, receipt)
