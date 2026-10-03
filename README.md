@@ -4,7 +4,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 [Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
-The CPU core and the first token-level prototype checks are implemented. Local tests cover the clients, records, failure handling and analysis. Real model runs, GPU compatibility, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
+The CPU core and the first token-level prototype checks are implemented. Local tests cover the clients, records, failure handling and analysis. H100 runs found a repeatable decoding disagreement; a separate kernel test confirmed different gate precision between ordinary decoding and speculative verification. Whether that difference explains the model outputs still needs testing. The baseline has not passed its correctness check. Streaming, shared-load experiments, relaxed verifiers and draft training also remain unfinished. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
 ## Start here
 

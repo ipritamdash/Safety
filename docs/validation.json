@@ -1,26 +1,26 @@
 {
-  "checked_at_utc": "2026-10-03T13:43:19.364146+00:00",
+  "checked_at_utc": "2026-10-03T14:24:03.046741+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU validation; no real model or GPU execution"
   },
   "checks": [
     {
-      "command": ".venv/bin/python -m pytest -o addopts='' -q",
+      "command": ".venv/bin/pytest",
       "result": "passed",
-      "tests": 489,
+      "tests": 501,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/logprob-cpu-pytest-final.log (local, ignored)"
+      "evidence": "runs/kernel-probe-full-tests.log (local, ignored)"
     },
     {
       "command": ".venv/bin/ruff check src tests scripts",
       "result": "passed"
     },
     {
-      "command": ".venv/bin/mypy src scripts",
+      "command": ".venv/bin/mypy src/specdec_robustness scripts",
       "result": "passed",
-      "source_files": 33
+      "source_files": 36
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -64,7 +64,7 @@
     }
   ],
   "not_validated": [
-    "Real SGLang or vLLM GPU deployment",
+    "End-to-end GPU correctness of the pinned SGLang deployment; vLLM GPU deployment",
     "Loaded model and tokenizer identity",
     "Production sampling correctness",
     "Throughput or attack effectiveness",
@@ -391,5 +391,150 @@
     "app_id": "ap-xqHwOutYloGe5rznHiKEPV",
     "profile": "ipritamdash",
     "stopped_at_ist": "2026-10-03T19:28:01+05:30"
+  },
+  "latest_kernel_diagnostic": {
+    "run_id": "20261003-142025-c3440720",
+    "records": 21,
+    "all_artifact_hashes_valid": true,
+    "all_source_pins_match": true,
+    "all_same_case_repeats_identical": true,
+    "all_inputs_and_unused_state_slots_unchanged": true,
+    "differences_recomputed_from_npz": true,
+    "cases_with_state_difference": 6,
+    "cases_with_output_difference": 3,
+    "full_model_causality_established": false,
+    "app_id": "ap-CK4cXnisAqPLvjWTG6b3jh",
+    "profile": "ipritamdash",
+    "status": "diagnostic_collection_complete",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "packages": {
+      "torch": "2.13.0+cu130",
+      "triton": "3.7.1",
+      "sglang": "0.5.21",
+      "numpy": "2.3.5"
+    },
+    "reference_commit": "e00930c5489053f26d86b179cee0d087f846acbb",
+    "full_model_validated": false,
+    "original_strict_gate": "failed",
+    "source_scope": "Three archived kernel/helper modules only",
+    "reference_arithmetic": "Independent float64 recurrence using actual quantized inputs; separate BF16-rounded-beta reference",
+    "cases": [
+      {
+        "name": "onehot-beta-zero",
+        "output": {
+          "elements": 128,
+          "unequal": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "state": {
+          "elements": 16384,
+          "unequal": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "tensor_sha256": "b2807bba6b10464992ed5069eeb7f7284f14188e60aaaef016aa5830ec64cbb5"
+      },
+      {
+        "name": "onehot-beta-negative",
+        "output": {
+          "elements": 128,
+          "unequal": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "state": {
+          "elements": 16384,
+          "unequal": 128,
+          "max_abs": 0.0005875527858734131,
+          "relative_l2": 0.0015562635245536388
+        },
+        "tensor_sha256": "b0dd7ce74863008df8d242af692cdabcd05ce66ee22b9e017bcfaa8b8c83bbca"
+      },
+      {
+        "name": "onehot-beta-positive",
+        "output": {
+          "elements": 128,
+          "unequal": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "state": {
+          "elements": 16384,
+          "unequal": 128,
+          "max_abs": 0.0013656020164489746,
+          "relative_l2": 0.002193881435028849
+        },
+        "tensor_sha256": "1f0dd844dd2039df4e2085b675120680493b1065d7aed2047eb57460372a7669"
+      },
+      {
+        "name": "ones-beta-negative",
+        "output": {
+          "elements": 128,
+          "unequal": 128,
+          "max_abs": 0.000244140625,
+          "relative_l2": 0.007299270072992701
+        },
+        "state": {
+          "elements": 16384,
+          "unequal": 16384,
+          "max_abs": 5.1934272050857544e-05,
+          "relative_l2": 0.0015563070344497454
+        },
+        "tensor_sha256": "5d5809436e0ef767c419373f2a3f2cc4b5318cc450ed5e0a57a38448193365ea"
+      },
+      {
+        "name": "ones-beta-positive",
+        "output": {
+          "elements": 128,
+          "unequal": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "state": {
+          "elements": 16384,
+          "unequal": 16384,
+          "max_abs": 0.00012070313096046448,
+          "relative_l2": 0.0021938782799414726
+        },
+        "tensor_sha256": "b6fcc7d7ee17a78299a5205d0ea4cf1925b22b97b23b9fd3589408bf089947aa"
+      },
+      {
+        "name": "random-zero-state",
+        "output": {
+          "elements": 128,
+          "unequal": 43,
+          "max_abs": 1.52587890625e-05,
+          "relative_l2": 0.0025790641215121582
+        },
+        "state": {
+          "elements": 16384,
+          "unequal": 16384,
+          "max_abs": 0.0004703104496002197,
+          "relative_l2": 0.00155625683629982
+        },
+        "tensor_sha256": "5c54299a9e6eaab450d7e2860f11a279b815afe0c1a799f0fa0f92d739bc9716"
+      },
+      {
+        "name": "random-nonzero-state",
+        "output": {
+          "elements": 128,
+          "unequal": 18,
+          "max_abs": 3.0517578125e-05,
+          "relative_l2": 0.0009350423579591592
+        },
+        "state": {
+          "elements": 16384,
+          "unequal": 16383,
+          "max_abs": 0.00046116113662719727,
+          "relative_l2": 0.0007577095111595747
+        },
+        "tensor_sha256": "c39b2c65f35c12fafbf6366a80e373d6a0eefb3719d0471f8474b6312d7a8639"
+      }
+    ],
+    "interpretation": "Stock packed decode rounds beta to BF16 while verification retains higher precision. Controlled kernel discrepancy confirmed; causality for the full-model disagreements not established.",
+    "next_test": "Preserve ordinary target arithmetic; change only verification beta, repeat kernel checks, then replay original model inputs and references. No patch applied yet.",
+    "local_evidence": "runs/retrieved/20261003-142025-c3440720",
+    "cloud_evidence": "sd-prototype-v1:/kernel-results/20261003-142025-c3440720"
   }
 }

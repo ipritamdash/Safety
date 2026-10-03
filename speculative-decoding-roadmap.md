@@ -57,6 +57,8 @@ Both drafting and verification use computation. If the target rejects many propo
 
 Qwen3.8-27B uses a hybrid architecture with recurrent state, the running internal state used to process the sequence. That state must be restored correctly after rejected proposals. This makes it relevant to current deployments, but it also makes a simpler architecture useful for confirmation. [Model configuration](https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/config.json).
 
+A controlled H100 test confirmed that ordinary decoding and speculative verification in the pinned engine use different precision for an internal gate. Identical inputs can therefore produce different recurrent states. This is a concrete implementation discrepancy; whether it explains the observed model-level disagreements still needs a controlled correction and full replay. The original correctness check remains failed. [Diagnostic evidence and next test](docs/readiness.md).
+
 ### Build the working prototype first
 
 The immediate goal is to establish a reliable experiment on real models. A successful prototype must generate answers, preserve the tested greedy token sequences, expose the measurements we need and save enough evidence to diagnose failures. It does not need to demonstrate a successful attack or complete the main study.
