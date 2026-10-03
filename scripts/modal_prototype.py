@@ -18,7 +18,8 @@ Recheck https://modal.com/pricing and the approved workspace before launch.
 Plan only (no Modal import, upload, build, or compute):
     python scripts/modal_prototype.py
 After explicit owner budget approval only:
-    MODAL_PROFILE=APPROVED_PROFILE modal run --detach scripts/modal_prototype.py --approve-spend
+    MODAL_PROFILE=APPROVED_PROFILE modal run --detach \
+      scripts/modal_prototype.py::app.modal_main --approve-spend
 The entrypoint submits with spawn(), saves an app/call receipt and exits. Both
 asynchronous submission and --detach are required for client-disconnect survival.
 Once the receipt says submitted, the laptop can disconnect. Stop that app if needed. No server
@@ -60,6 +61,7 @@ CONFIG_NAMES = ("target_only_qwen.yaml", "baseline_qwen.yaml", "prototype_cases.
 PHASES = ("target-before", "speculative", "target-after")
 worker: Any = None
 app: Any = None
+main: Any = None
 volume: Any = None
 
 
@@ -390,7 +392,7 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
 
 
 def define_modal_app() -> Any:
-    global worker, volume
+    global worker, volume, main
     import modal  # type: ignore[import-not-found]
 
     root = Path(__file__).resolve().parents[1]
@@ -431,7 +433,7 @@ def define_modal_app() -> Any:
             serialized=False,
         )(execute)
 
-    app.local_entrypoint()(modal_main)
+    main = app.local_entrypoint()(modal_main)
     return app
 
 
