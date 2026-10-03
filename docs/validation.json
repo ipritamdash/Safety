@@ -1377,7 +1377,7 @@
   },
   "native_verifier_billing_report": "runs/native-verifier-billing-after.json",
   "sampling_replay_candidate": {
-    "status": "cpu_checked_pending_corrected_launch",
+    "status": "corrected_run_submitted",
     "script": "scripts/modal_sampling_replay.py",
     "previous_failed_run_id": "20261003-223844-fdb98746",
     "scope": "Pinned DFlash2 selector proposals remain unchanged; stochastic acceptance explicitly uses native target matching before the original selector acceptance route. Fresh ordinary AR forced-prefix replay is diagnostic.",
@@ -1420,7 +1420,14 @@
     "source_review": "runs/native-selector-integration-source/review.json",
     "lossless_evidence_format": "uncompressed NPZ; identical decoded arrays and fields",
     "followup_monitor": "safety-prototype-run-monitor every5minutes; local app/awake requirement",
-    "astra_review": "astra-review-of-safety Low effort every40minutes"
+    "astra_review": "astra-review-of-safety Low effort every40minutes",
+    "run_id": "20261003-231045-c7f50a15",
+    "app_id": "ap-oug1SQnu73D0Go8Tbp0bve",
+    "call_id": "fc-01M420HH5TPV5BTBR3F9BYY1AM",
+    "source_commit": "fd0d580a9e29d2fbf03b001e179c6eaf19aefa63",
+    "receipt": "runs/modal-sampling-replay-launch-20261003-231045-c7f50a15.json",
+    "prelaunch_manifest": "runs/sampling-replay-correction-prelaunch.json",
+    "independent_review": "runs/native-verifier-independent/startup-correction-review.json"
   },
   "reasoning_accounting_candidate": {
     "implementation": "src/specdec_robustness/reasoning_patch.py",
