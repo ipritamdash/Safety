@@ -1098,7 +1098,7 @@
     },
     "scope": "Tensor reporting correction; the independently checked raw token gate is unaffected."
   },
-  "prototype_spend_usd_recorded": 7.74168335,
+  "prototype_spend_usd_recorded": 7.87206967,
   "prototype_spend_source": "runs/native-cutoff-billing-after.json",
   "sampling_transform_comparison": {
     "run_id": "20261003-205610-88fe8e2b",
@@ -1328,7 +1328,7 @@
     }
   },
   "native_verifier_candidate": {
-    "status": "implemented_component_test_pending",
+    "status": "finite_component_passed",
     "implementation": "src/specdec_robustness/dflash_native_verifier.py",
     "patched_helper_blob": "3b0c33c0b49fe07b3a5793940a7a8b636d0ea44b",
     "script": "scripts/native_verifier_probe.py",
@@ -1343,6 +1343,34 @@
     "live_worker_integration_ready": false,
     "scope": "Native singleton target draws, matching-prefix acceptance and mismatch/final bonus. Equality of conditional model logits and stopping/state/request lifecycle remain unverified. Live worker auditor and valid warmup integration required before model use.",
     "independent_prelaunch_review": "runs/native-verifier-independent/prelaunch-review.json",
-    "independent_review_sha256": "7e069a4902ac92c3532ea6f4ae9654f30e2a2e80783cff1662e9cee1a3346d99"
-  }
+    "independent_review_sha256": "7e069a4902ac92c3532ea6f4ae9654f30e2a2e80783cff1662e9cee1a3346d99",
+    "run_id": "20261003-220505-a6e4e524",
+    "app_id": "ap-dSCo8t4LaccOE0PCCnjHQS",
+    "source_commit": "fbc74f3ba477eb7bf17b91f6886deca6fa3eb9c5",
+    "paired_trials": 224,
+    "native_draw_calls_both_arms": 1418,
+    "filtered_calls_both_arms": 1014,
+    "unfiltered_calls_both_arms": 404,
+    "cost_usd_recorded": 0.13038632,
+    "app_state": "stopped",
+    "active_tasks": 0,
+    "raw_root": "runs/native-verifier-retrieved-complete/20261003-220505-a6e4e524",
+    "lead_raw_audit": "runs/native-verifier-lead/audit.json",
+    "summary_sha256": "e12ae942c5e70b4118dfc4054b0527232b6e3f0aabe5db74ce0e1f635584238d",
+    "accepted_lengths_observed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "post_call_full_input_snapshots_retained": false,
+    "compiled_binary_identity_verified": false,
+    "lead_raw_audit_sha256": "1a609dd1f4b97b0f551a64dae8a05d15d2e7ea6ede5e82bfa5419cf13d747391",
+    "input_immutability_scope": "Runtime comparison of six inputs; raw mutation artifacts saved on any difference. Independent audit does not have complete post-call input snapshots."
+  },
+  "native_verifier_billing_report": "runs/native-verifier-billing-after.json"
 }

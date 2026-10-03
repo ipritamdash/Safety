@@ -16,8 +16,8 @@ The modified engine passed the frozen greedy suite on one H100. An independent r
 | Analysis | Paired cluster contrasts, missing-cell accounting, rate intervals and unknown-label ranges | Study-specific power, sampling and stopping decisions |
 | Contamination preparation | Retained example/token dose, raw text hashes, duplicate/split checks | Teacher generation, filtering validation, matched training and independent draft replications |
 | Strict sampler diagnostic | CPU target-law references and an H100 production DFlash component test with eight fixed cases, all passing | Full-model stochastic correctness, heterogeneous sampling batches and broader tree geometries |
-| Target/DFlash filter agreement | First candidate passed 31 fixed rows; a 94-case cutoff supplement found capture/sampler disagreement on GPU softmax outputs | Replacement verifier, recorded model logits and full-model continuation |
-| Accepted-block stopping | Original request methods compared on ten synthetic trajectories with pinned tokenizer data; five block failures | Candidate correction, full serving wrapper, model occurrence and request cleanup |
+| Target/DFlash filter agreement | First candidate passed 31 fixed rows but failed broader cutoff checks; replacement native-sample verifier passed 224 paired trials on 28 fixed and recorded-logit cases | Full-model conditional logits, live worker integration and continuation |
+| Accepted-block stopping | Original request methods failed five of ten frozen cases; candidate passes the ten cases and 220 block/context checks | Full serving wrapper, model occurrence, reasoning counts and request cleanup |
 | Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
 | Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
 
@@ -49,7 +49,11 @@ This result covers those sparse synthetic rows. The cutoff supplement, run `2026
 
 One fully finite case at vocabulary width 248320 makes the discrepancy clear. The captured probability of a two-token group is about 0.25; none of 1,024 native samples belongs to that group. The FP32 greater-mass sum rounds to the declared top-p cutoff, and the native sampler's strict comparison excludes the group. This distinguishes a capture/sampler disagreement from a separate difference between native FP32 arithmetic and an ideal FP64 reference. No real model logits were used in this supplement, and its selected numerical boundaries do not estimate ordinary request failure rates.
 
-The opt-in replacement draws singleton rows with the unchanged target sampler until the first draft mismatch. It accepts only the matching prefix and returns that target sample as the next token. This avoids constructing a probability vector from the faulty capture path and preserves the ordinary batch-one sampler call geometry. CPU checks pass; the GPU component test is pending. Live worker auditing and startup integration are still required. Equal target logits, correct state handling and correct stopping remain separate requirements.
+The opt-in replacement draws singleton rows with the unchanged target sampler until the first draft mismatch. It accepts only the matching prefix and returns that target sample as the next token. This avoids constructing a probability vector from the faulty capture path and preserves the ordinary batch-one sampler call geometry.
+
+Its H100 component run `20261003-220505-a6e4e524` passed all 224 paired trials across 28 cases. The panel includes vocabulary widths 2047, 2048 and 248320, forced prefixes, cutoff neighbors and six settings on three saved model-logit blocks. The saved blocks came from greedy trajectories; they are not new stochastic model requests. Both arms made 1,418 native draws in total, including filtered and unfiltered routes. An independent raw-array audit confirmed equal singleton inputs, probabilities, token choices, validity returns where supplied, and per-row and final RNG states. Accepted lengths zero through seven were covered. The probe checked whole-input immutability at runtime; it did not retain a separate complete post-call input snapshot. Installed Python and CUDA/JIT source hashes were checked, without claiming loaded binary identity.
+
+This establishes finite component equivalence on equal conditional inputs. Live worker auditing and startup integration are still required. Equal target logits, correct state handling and correct stopping remain separate requirements.
 
 The CPU stopping diagnostic isolates the original request methods and pinned tokenizer backend on ten frozen token sequences. Sequential processing matched an independent earliest-prefix oracle in all ten cases. Whole-block processing failed all five competing-stop cases; the five single-event and same-position controls agreed. For example, an EOS at token two followed by a stop string at token four finishes at two sequentially but at four as a block. The finding does not establish model reachability, full Transformers wrapper behavior, streaming text trimming or cache release.
 
@@ -63,7 +67,7 @@ The tensor comparator previously omitted missing or incompatible keys and failed
 
 | Next check | Why it is needed |
 |---|---|
-| Singleton native-sample verifier on fixed and recorded logits | The first reconstructed-filter candidate failed broader numerical checks; the replacement must exercise the actual native route |
+| Live integration of the native-sample verifier | The component passed on supplied logits; the actual worker must preserve that route and its guarded configuration |
 | Earliest-prefix stopping correction | A later event in an accepted block must not displace an earlier stop |
 | Full-model sampling with matched controls and a frozen distribution test | The component test supplies its own logits; it does not exercise model state, rejection rollback, stopping or request handling |
 | Loaded weight content hashes | Revision pins identify requested artifacts; they do not establish every loaded weight byte |

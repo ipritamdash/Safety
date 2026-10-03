@@ -55,7 +55,9 @@ The [production sampling diagnostic](scripts/dflash_sampling_probe.py) checks ac
 
 A separate [filter comparison](scripts/sampling_transform_probe.py) found that the unchanged DFlash filter disagrees with the deployed target sampler on combined top-k/top-p settings and tied probabilities. A guarded candidate passed its 31 declared cases, but a broader [cutoff test](scripts/native_cutoff_probe.py) then found disagreement between captured probabilities and actual target samples on GPU softmax outputs. The first candidate is therefore insufficient for full-model use. These are synthetic-logit findings, not measured failure rates on model requests.
 
-The [stopping diagnostic](scripts/stop_semantics_probe.py) also found that the original request method can select a later stop when several tokens arrive together. It uses pinned tokenizer data and synthetic token sequences; model occurrence and request cleanup remain untested. The next correction will reuse the target's own sampler and check stopping separately. The raw findings are recorded in [readiness](docs/readiness.md).
+The [replacement verifier](src/specdec_robustness/dflash_native_verifier.py) reuses singleton target samples. Its H100 component test passed all 224 paired trials across 28 fixed and recorded-logit cases. An independent read of the saved arrays confirmed identical probabilities, token choices and RNG states. This tests the verifier on supplied logits; full-model continuation remains unverified.
+
+The [stopping diagnostic](scripts/stop_semantics_probe.py) also found that the original request method can select a later stop when several tokens arrive together. A guarded correction passes the isolated CPU checks with pinned tokenizer data. Model occurrence, state handling and request cleanup remain untested. The raw findings and remaining checks are recorded in [readiness](docs/readiness.md).
 
 ## Run a paired experiment
 
