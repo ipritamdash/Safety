@@ -1,8 +1,9 @@
 """Experimental child-process integration of the singleton native verifier.
 
 Only the pinned DFlash worker is patched. Its prewarm receives valid singleton
-request metadata; live guards run before alternate worker branches, and passive
-JSON/NPZ evidence identifies warmup, greedy visits and native verification.
+request metadata. DFlash2's selector proposals remain unchanged; non-greedy
+acceptance explicitly uses native target draws, before the original selector
+acceptance branch. Live guards and passive JSON/NPZ records identify that route.
 The AR target sampler remains unchanged. This is integration code awaiting a
 separate real-model replay; it establishes no stop/state/end-to-end RNG or speed
 claim. Greedy visits retain the original branch and are labelled accordingly.
@@ -32,7 +33,18 @@ from specdec_robustness import dflash_native_verifier as verifier
 MODULE = "sglang.srt.speculative.dflash_worker_v2"
 RELATIVE = "srt/speculative/dflash_worker_v2.py"
 ORIGINAL_BLOB = "35361a58a518aeac64541c75b76f61666db6a7eb"
-CANDIDATE_BLOB = "283bfcbb9115d016036e8e1f5ff75ab26d9eb22b"
+CANDIDATE_BLOB = "0c53da0541cc44cce348250deea49c6dd715616d"
+MODEL_MODULE = "sglang.srt.models.dflash"
+EAGER_MODULE = "sglang.srt.model_executor.runner.eager_runner"
+SUPPORT_SOURCES = {
+    MODEL_MODULE: ("srt/models/dflash.py", "f3205f3de4ae6302b9f138079ec640d03ac39ae3"),
+    EAGER_MODULE: ("srt/model_executor/runner/eager_runner.py",
+                   "acb438eb57704dffd9ba8740a65373c8bcd133d8"),
+    "sglang.srt.model_executor.model_runner_components.cuda_graph_setup": (
+        "srt/model_executor/model_runner_components/cuda_graph_setup.py",
+        "5151de063c2537898e28d6638a1e434ad3a11809",
+    ),
+}
 EVIDENCE_ENV = "SPECDEC_NATIVE_EVIDENCE_ROOT"
 REPLAY_ENV = "SPECDEC_SAMPLING_REPLAY_CHILD"
 VOCABULARY = 248320
@@ -54,6 +66,19 @@ ACCEPT_EXIT = '''        native_accept_exit(
             commit_lens=commit_lens, out_tokens=out_tokens,
             new_seq_lens=new_seq_lens,
         )
+'''
+NATIVE_ACCEPT_FIRST = '''        if not _is_all_greedy(sampling_info):
+            # Keep selector proposals; replace only stochastic acceptance.
+            accept_len, bonus = compute_dflash_sampling_correct_drafts_and_bonus(
+                candidates=candidates,
+                next_token_logits=next_token_logits,
+                sampling_info=sampling_info,
+                max_top_k=draft_input.max_top_k,
+                uniform_top_k_value=draft_input.uniform_top_k_value,
+            )
+            self._tp_sync.sync(SpecTpSyncSite.DFLASH_ACCEPT_SAMPLE, accept_len)
+            self._tp_sync.sync(SpecTpSyncSite.DFLASH_ACCEPT_SAMPLE, bonus)
+            out_tokens, commit_lens = _commit_accept(candidates, accept_len, bonus)
 '''
 FORWARD_ENTER = '''        from specdec_robustness.native_worker_patch import (
             native_forward_enter, record_native_worker_event,
@@ -108,7 +133,7 @@ class EvidenceRecorder:
         stem = f"{self.index:06d}-{stage}"
         path = self.root / (stem + ".npz")
         with path.open("xb") as stream:
-            np.savez_compressed(stream, **arrays)
+            np.savez(stream, **arrays)
         record["arrays_file"] = path.name
         record["arrays_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         encoded = json.dumps(record, indent=2) + "\n"
@@ -163,13 +188,19 @@ def _bindings() -> Any:
     if (module.compute_dflash_sampling_correct_drafts_and_bonus
             is not utils.compute_dflash_sampling_correct_drafts_and_bonus):
         raise ValueError("worker holds a different stochastic helper binding")
+    for name, (_, blob) in SUPPORT_SOURCES.items():
+        support = importlib.import_module(name)
+        if (support.__file__ is None
+                or verifier.git_blob(Path(support.__file__).read_bytes()) != blob):
+            raise ValueError(f"live supporting source differs from pinned source: {name}")
     return module
 
 
 def _snapshot(worker: Any, module: Any) -> dict[str, Any]:
     execution, parallel = module.get_exec(), module.get_parallel()
     schedule, spec = module.get_schedule(), module.get_spec()
-    eager = importlib.import_module("sglang.srt.model_executor.runner").EagerRunner
+    eager = importlib.import_module(EAGER_MODULE).EagerRunner
+    model = importlib.import_module(MODEL_MODULE)
     runners = [worker._target_worker.model_runner, worker.draft_model_runner]
     graph_config = execution.graph.cuda_graph_config
     return {
@@ -186,15 +217,31 @@ def _snapshot(worker: Any, module: Any) -> dict[str, Any]:
                                 str(graph_config.prefill.backend)],
         "graph_runners": [{
             "decode_present": runner.decode_cuda_graph_runner is not None,
+            "decode_type": type(runner.decode_cuda_graph_runner).__name__,
+            "decode_qualified_type": type(runner.decode_cuda_graph_runner).__module__
+            + "." + type(runner.decode_cuda_graph_runner).__qualname__,
+            "decode_eager_or_none": runner.decode_cuda_graph_runner is None
+            or (type(runner.decode_cuda_graph_runner) is eager
+                and runner.decode_cuda_graph_runner is runner.eager_runner),
+            "decode_eager_identity": runner.decode_cuda_graph_runner is runner.eager_runner,
             "decode_captured": runner.decode_cuda_graph_captured,
             "prefill_eager_or_none": runner.prefill_cuda_graph_runner is None
-            or type(runner.prefill_cuda_graph_runner) is eager,
+            or (type(runner.prefill_cuda_graph_runner) is eager
+                and runner.prefill_cuda_graph_runner is runner.eager_runner),
             "prefill_type": type(runner.prefill_cuda_graph_runner).__name__,
         } for runner in runners],
         "draft_sampler_present": worker._draft_sampler is not None,
         "graph_pool_borrow": module.graph_pool_borrow_enabled(),
         "selector_present": worker.selector is not None,
         "selector_sample_present": worker._selector_sample is not None,
+        "selector_sampling_enabled": worker._selector_sampling_enabled,
+        "selector_type": type(worker.selector).__name__,
+        "selector_exact_class": type(worker.selector) is model.CandidateSelector,
+        "selector_bound_to_draft": worker.selector is worker.draft_model.candidate_selector,
+        "draft_exact_class": type(worker.draft_model) is model.DFlash2DraftModel,
+        "draft_runner_identity": worker.draft_model is worker.draft_model_runner.model,
+        "stochastic_verifier_route": "native-target-match",
+        "selector_acceptance_enabled": False,
         "lilicorr_present": worker.lilicorr is not None,
         "lilicorr_sampling": worker._lilicorr_sampling_enabled, "domino": worker._is_domino,
         "simulate_accept_length": module.SIMULATE_ACC_LEN,
@@ -220,11 +267,17 @@ def audit_native_worker(worker: Any) -> verifier.NativeRuntime:
         raise ValueError("native worker requires single TP/PP and no DP attention")
     graphs = (not all(facts["graph_backends_disabled"])
               or facts["draft_sampler_present"] or facts["graph_pool_borrow"]
-              or any(row["decode_present"] or row["decode_captured"]
+              or any(not row["decode_eager_or_none"] or row["decode_captured"]
                      or not row["prefill_eager_or_none"] for row in facts["graph_runners"]))
+    if not all(facts[name] is True for name in (
+        "selector_present", "selector_sampling_enabled", "selector_exact_class",
+        "selector_bound_to_draft", "draft_exact_class", "draft_runner_identity",
+    )):
+        raise ValueError("native worker requires the pinned DFlash2 selector proposal binding")
+    # NativeRuntime's selector flag describes acceptance, not proposal generation.
+    # The exact worker source sends every stochastic chain to the native helper.
     selector = any(facts[name] for name in (
-        "selector_present", "selector_sample_present", "lilicorr_present",
-        "lilicorr_sampling", "domino",
+        "selector_acceptance_enabled", "lilicorr_present", "lilicorr_sampling", "domino",
     ))
     simulated = float(facts["simulate_accept_length"])
     if not math.isfinite(simulated):
@@ -375,6 +428,9 @@ def native_accept_enter(
         "prefix_lens": prefix_lens, "bs": bs,
         "positions": worker._draft_block_positions_buf[:bs],
         "native_verifier_expected": sampling_info is not None and not sampling_info.is_all_greedy,
+        "verifier_route": "native-target-match" if sampling_info is not None
+        and not sampling_info.is_all_greedy else "stock-greedy",
+        "selector_proposal_sample": worker._selector_sample,
         "sampling_info": None if sampling_info is None else {
             key: getattr(sampling_info, key) for key in (
                 "temperatures", "top_ks", "top_ps", "min_ps", "need_top_k_sampling",
@@ -388,6 +444,11 @@ def native_accept_enter(
         raise ValueError("native worker accept requires one eight-slot chain")
     if sampling_info is None:
         raise ValueError("missing sampling metadata at native worker accept")
+    if sampling_info.is_all_greedy:
+        if worker._selector_sample is not None:
+            raise ValueError("greedy acceptance cannot carry stochastic selector state")
+    elif (not isinstance(worker._selector_sample, tuple) or len(worker._selector_sample) != 2):
+        raise ValueError("stochastic DFlash2 acceptance lacks the original selector proposal")
     context = current_native_worker_context()
     if context["phase"] != "request" or len(context["requests"]) != 1:
         raise ValueError("native acceptance lacks a singleton request visit")
@@ -419,6 +480,11 @@ def rewrite_native_worker(data: bytes) -> bytes:
     start = source.index("    def prewarm_sampling(self) -> SamplingPrewarmResult:\n")
     end = source.index("\n    def _maybe_build_draft_sampler(self):", start)
     source = source[:start] + NEW_PREWARM + source[end:]
+    accept_start = source.index("    def _accept_block(\n")
+    dispatch_start = source.index("        if self._selector_sample is not None:\n", accept_start)
+    dispatch_end = source.index("        else:\n            target_predict = torch.argmax(",
+                                dispatch_start)
+    source = source[:dispatch_start] + NATIVE_ACCEPT_FIRST + source[dispatch_end:]
     replacements = (
         ("        new_seq_lens = None\n        target_predict = None\n",
          ACCEPT_ENTER + "        new_seq_lens = None\n        target_predict = None\n"),
@@ -459,10 +525,20 @@ def apply_native_worker_patch(
     original = path.read_bytes()
     candidate = rewrite_native_worker(original)
     implementation = Path(__file__).read_bytes()
+    supporting = {}
+    for name, (relative, expected) in SUPPORT_SOURCES.items():
+        data = (package_root / relative).read_bytes()
+        if verifier.git_blob(data) != expected:
+            raise ValueError(f"supporting source differs from pinned source: {name}")
+        supporting[name] = (relative, data)
     evidence.mkdir(parents=True, exist_ok=False)
     for name, data in (("original.py", original), ("candidate.py", candidate),
                        ("implementation.py", implementation)):
         (evidence / name).write_bytes(data)
+    for relative, data in supporting.values():
+        support_path = evidence / "supporting-source" / relative
+        support_path.parent.mkdir(parents=True, exist_ok=True)
+        support_path.write_bytes(data)
     (evidence / "change.diff").write_text("".join(difflib.unified_diff(
         original.decode().splitlines(keepends=True), candidate.decode().splitlines(keepends=True),
         fromfile="stock/" + RELATIVE, tofile="candidate/" + RELATIVE,
@@ -476,6 +552,14 @@ def apply_native_worker_patch(
         "child_initialization_required": True, "full_model_validated": False,
         "stopping_validated": False, "state_validated": False, "performance_validated": False,
         "target_sampler_source_changed": False, "greedy_branch_preserved": True,
+        "selector_proposals_changed": False,
+        "stochastic_verifier_route": "native-target-match",
+        "selector_acceptance_enabled": False,
+        "supporting_sources": {
+            name: {"relative": relative, "blob": verifier.git_blob(data),
+                   "sha256": hashlib.sha256(data).hexdigest()}
+            for name, (relative, data) in supporting.items()
+        },
     }
     (evidence / "patch.json").write_text(json.dumps(record, indent=2) + "\n")
     if (MODULE in sys.modules or path.read_bytes() != original
