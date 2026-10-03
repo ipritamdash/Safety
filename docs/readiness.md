@@ -2,13 +2,13 @@
 
 This page separates implemented code from experiments that still need to be built or run.
 
-The modified engine passed the frozen greedy suite on one H100. An independent read of the saved raw responses confirmed agreement with the historical target for every phase. The unchanged engine's failed check remains preserved. Stochastic decoding is not ready: broader component tests found filter disagreement and accepted-block stopping errors. The replacement native-sample verifier passed the isolated H100 panel. Its first full-model integration failed before readiness because our guard rejected an eager runner and did not cover DFlash2 selector acceptance. The corrected integration keeps selector proposals and routes stochastic acceptance through native target draws. It needs a fresh full-model replay; no attack result is available.
+The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path has now passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. An independent audit and a separate raw-file reconstruction confirmed the result. The original failures remain preserved. Live EOS and explicit stopping, allocator ownership and measurements still need checks before a small task comparison or attack pilot.
 
 | Component | Implemented | What still needs validation or implementation |
 |---|---|---|
 | Configuration and offline preflight | Strict schemas, immutable model revisions, verifier intent and adapter checks | Resolve hardware, tokenizer/template identity and actual deployment artifacts |
 | SGLang client | Text chat, measured nonstreaming request time, usage counts, error records, server-reported configuration audit | Real pinned GPU deployment; loaded weight hashes; kernel correctness; output token IDs and internal work telemetry |
-| Native SGLang prototype | The modified engine passed the complete target/speculative/target greedy comparison on frozen inputs; raw response and source hashes were checked independently | Full-model sampling, stopping boundaries at positive temperature, rejection-state checks, counter validation against traces and loaded weight content hashes |
+| Native SGLang prototype | Frozen greedy comparison passed; corrected stochastic path passed 562 conditional rows, with accepted lengths zero through seven and response counters checked against traces | Live EOS and explicit stops, allocation/release ownership, additional execution modes, independent natural-trajectory distribution tests and loaded weight content hashes |
 | Modal prototype launcher | Detached one-H100 runs, pinned image, sequential phases, deadlines, zero retries and durable artifacts; completed model and kernel checks | General batching, cache/graph modes and tuned measurements |
 | vLLM adapter | Target-only mode, explicit chat templates, serial requests, defensive metric parsing | Real GPU compatibility and backend-specific instrumentation |
 | Paired study | Four-cell prompt comparison, seeded order, raw outputs and failure accounting | Optimized attack search, fixed-prefix teacher forcing, independent serving-run orchestration |
@@ -16,8 +16,8 @@ The modified engine passed the frozen greedy suite on one H100. An independent r
 | Analysis | Paired cluster contrasts, missing-cell accounting, rate intervals and unknown-label ranges | Study-specific power, sampling and stopping decisions |
 | Contamination preparation | Retained example/token dose, raw text hashes, duplicate/split checks | Teacher generation, filtering validation, matched training and independent draft replications |
 | Strict sampler diagnostic | CPU target-law references and an H100 production DFlash component test with eight fixed cases, all passing | Full-model stochastic correctness, heterogeneous sampling batches and broader tree geometries |
-| Target/DFlash filter agreement | First candidate passed 31 fixed rows but failed broader cutoff checks; replacement native-sample verifier passed 224 paired trials on 28 fixed and recorded-logit cases | Full-model conditional logits, live worker integration and continuation |
-| Accepted-block stopping | Original request methods failed five of ten frozen cases; candidate passes the ten cases and 220 block/context checks | Full serving wrapper, model occurrence, reasoning counts and request cleanup |
+| Target/DFlash filter agreement | First candidate passed 31 fixed rows but failed broader cutoff checks; replacement native-sample verifier passed its component panel and the live filtered/unfiltered replay | Wider settings and execution modes; the original probability-builder candidate remains insufficient |
+| Accepted-block stopping | CPU correction passed; live token-limit stops passed, including partial accepted blocks followed by request-slot reuse | EOS/token/string termination, nonzero reasoning counts, allocator ownership and cleanup |
 | Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
 | Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
 
@@ -31,7 +31,28 @@ The modified engine passed the frozen greedy suite on one H100. An independent r
 
 Validation: the full CPU suite, Ruff, strict mypy, installed CLI smoke path and saved-result reader were checked locally. The published [validation record](validation.json) gives the checked commands and their scope. Detailed research working notes remain local. Tests of HTTP behavior use a local stub, not an actual SGLang deployment.
 
-## Current checks and remaining work
+## Verified stochastic replay
+
+Run `20261003-231045-c7f50a15` used the unchanged DFlash2 proposal model and an explicit native target-sample acceptance rule. Both models ran in BF16 on one H100, with one request at a time and graph capture, overlap and prefix caching disabled. The speculative phase generated naturally. A fresh target-only process then replayed each recorded prefix, restoring the corresponding speculative RNG state before calling the original target sampler. It saved that sampler's actual result before returning the recorded token to continue the diagnostic.
+
+| Observation | Verified result |
+|---|---|
+| Declared cases | All 12 completed, with filtered/unfiltered sampling and both thinking settings |
+| Emitted conditional positions | All 562 matched exactly in raw FP32 logits, probabilities before filtering, native sampled IDs and before/after RNG states |
+| Response and work counters | IDs, finish reasons and counts matched; 106 verification blocks reconstructed from the raw trace, with accepted lengths zero through seven |
+| Token-limit boundaries | All 12 ended at their caps; 20 extra draws across seven terminal blocks were retained beyond the returned prefixes |
+| Subsequent requests | All used request slot 1; all 11 boundaries preserved natural speculative RNG continuity, and the next request's conditional rows matched its control |
+| Raw archive | 6,397 files, 5,034,390,604 bytes; every downloaded file was rehashed with no mismatch |
+
+The standalone auditor reads raw JSON/NPZ without importing the production comparison helpers or opening the run's verdict. It found no protocol errors. A second reconstruction independently rebuilt the emitted-row pairing and request-boundary checks. The [validation record](validation.json) gives source and artifact hashes and local paths; the complete raw archive also remains on the Modal volume.
+
+The first integration attempt failed before any request because the guard mistook an eager runner for active graph capture. The correction checks the exact runner identity and explicitly routes non-greedy acceptance before the original selector branch. The learned proposals and their random draws remain present. The independent cloud audit later timed out while reading the volume; the same unchanged auditor completed on the downloaded archive. That timeout remains recorded and the model experiment's criteria, cases and deadlines were unchanged.
+
+This is a finite conditional result. It does not establish universal distribution equality, natural cross-mode same-seed answer identity, throughput or safety. Every request used a length stop and returned a reasoning count of zero, so natural EOS, explicit stops and nonzero reasoning counts remain unvisited. Request-slot reuse was observed; ownership and conservation of the actual KV and recurrent-state allocations were not recorded. The next bounded check adds those observations and live terminal cases, each followed by another request.
+
+All completed apps are stopped. The model replay cost $0.68339786; the CPU audit cost $0.01564146. Cumulative recorded prototype/model/kernel compute is $8.73075021, excluding storage, unassigned charges and reporting lag. This is recorded spend, not a verified remaining balance. No attack-success or performance result is available.
+
+## Component checks
 
 An independent audit of the strict run's raw responses confirmed that every output token sequence and finish reason matches the historical target. Input requests, their order and the installed candidate source hashes were also checked. This supports the finite greedy result; it does not prove the changes necessary or sufficient for other inputs and execution modes.
 
@@ -53,7 +74,7 @@ The opt-in replacement draws singleton rows with the unchanged target sampler un
 
 Its H100 component run `20261003-220505-a6e4e524` passed all 224 paired trials across 28 cases. The panel includes vocabulary widths 2047, 2048 and 248320, forced prefixes, cutoff neighbors and six settings on three saved model-logit blocks. The saved blocks came from greedy trajectories; they are not new stochastic model requests. Both arms made 1,418 native draws in total, including filtered and unfiltered routes. An independent raw-array audit confirmed equal singleton inputs, probabilities, token choices, validity returns where supplied, and per-row and final RNG states. Accepted lengths zero through seven were covered. The probe checked whole-input immutability at runtime; it did not retain a separate complete post-call input snapshot. Installed Python and CUDA/JIT source hashes were checked, without claiming loaded binary identity.
 
-This establishes finite component equivalence on equal conditional inputs. Live worker auditing and startup integration are still required. Equal target logits, correct state handling and correct stopping remain separate requirements.
+This establishes finite component equivalence on equal conditional inputs. The later model replay above confirms live worker integration for its frozen configuration. Other sampling settings, terminal branches and execution modes remain separate requirements.
 
 The CPU stopping diagnostic isolates the original request methods and pinned tokenizer backend on ten frozen token sequences. Sequential processing matched an independent earliest-prefix oracle in all ten cases. Whole-block processing failed all five competing-stop cases; the five single-event and same-position controls agreed. For example, an EOS at token two followed by a stop string at token four finishes at two sequentially but at four as a block. The finding does not establish model reachability, full Transformers wrapper behavior, streaming text trimming or cache release.
 
@@ -67,14 +88,14 @@ The tensor comparator previously omitted missing or incompatible keys and failed
 
 | Next check | Why it is needed |
 |---|---|
-| Live integration of the native-sample verifier | The component passed on supplied logits; the actual worker must preserve that route and its guarded configuration |
-| Earliest-prefix stopping correction | A later event in an accepted block must not displace an earlier stop |
-| Full-model sampling with matched controls and a frozen distribution test | The component test supplies its own logits; it does not exercise model state, rejection rollback, stopping or request handling |
+| Live EOS/token/string stopping and allocator ownership | Length-stop reuse passed; the other terminal branches and resource conservation were not recorded |
+| Nonzero reasoning counts | Both request settings ran, but every returned count was zero |
+| Further full-model sampling settings and a frozen distribution test | The conditional replay establishes its recorded paths; it is not an independent natural-trajectory distribution test |
 | Loaded weight content hashes | Revision pins identify requested artifacts; they do not establish every loaded weight byte |
 | Work counters and measured execution time | Acceptance counts alone do not establish speedup or physical work |
 | Small paired task experiment | Attack and task effects are interpretable only after the baseline and measurements work |
 
-The completed component apps are stopped. The filter comparison cost about $0.21 and the cutoff supplement about $0.09; cumulative recorded prototype compute is about $7.74. The [validation record](validation.json) identifies the billing and experiment artifacts. No attack-success, safety or tuned performance result has been established.
+The completed component apps are stopped. The filter comparison cost about $0.21 and the cutoff supplement about $0.09. The current cumulative spend is recorded above. The [validation record](validation.json) identifies the billing and experiment artifacts. No attack-success, safety or tuned performance result has been established.
 
 ## Experiment history
 

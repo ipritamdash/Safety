@@ -4,7 +4,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 [Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
-The H100 greedy comparison passed on the frozen input suite after two experimental engine changes. The unchanged engine still fails that comparison. Stochastic decoding needs further correction: separate component tests found filter disagreement and accepted-block stopping errors. Attack experiments, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json) for the evidence and limits.
+The modified engine passed the frozen greedy comparison on one H100. Its corrected stochastic path also passed a 12-case replay: all 562 emitted positions matched ordinary target decoding in raw logits, probabilities, sampled tokens and paired RNG states. An independent audit and a separate raw-file reconstruction confirmed that result. The unchanged engine's failures remain preserved. Live EOS and explicit stopping, resource cleanup, measurements and a small task comparison still need checks before an attack pilot. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
 ## Start here
 
@@ -43,7 +43,7 @@ Inspect the protocol without contacting a server:
 python -m specdec_robustness.prototype_cli
 ```
 
-The [Modal launcher](scripts/modal_prototype.py) pins the serving image and model revisions, runs one phase at a time and retains the server logs. Its docstring contains the spending approval, launch and retrieval instructions. The completed greedy check covers the frozen cases on one H100. Loaded weight contents and full-model sampling remain unverified.
+The [Modal launcher](scripts/modal_prototype.py) pins the serving image and model revisions, runs one phase at a time and retains the server logs. Its docstring contains the spending approval, launch and retrieval instructions. The completed greedy check covers the frozen cases on one H100. Model weight contents have not been hashed after loading.
 
 The [native client](src/specdec_robustness/engines/sglang_native.py) saves original output IDs and checks the server's echo of the input IDs. The [fixed cases](configs/prototype_cases.json) cover short stopping limits, copying, chat history, thinking modes and an upstream regression prompt. Any missing required observation or token mismatch stops the phase. All successful phases still record `runtime_validated: false`: finite token agreement does not certify the model weights, sampler or all possible inputs.
 
@@ -55,9 +55,11 @@ The [production sampling diagnostic](scripts/dflash_sampling_probe.py) checks ac
 
 A separate [filter comparison](scripts/sampling_transform_probe.py) found that the unchanged DFlash filter disagrees with the deployed target sampler on combined top-k/top-p settings and tied probabilities. A guarded candidate passed its 31 declared cases, but a broader [cutoff test](scripts/native_cutoff_probe.py) then found disagreement between captured probabilities and actual target samples on GPU softmax outputs. The first candidate is therefore insufficient for full-model use. These are synthetic-logit findings, not measured failure rates on model requests.
 
-The [replacement verifier](src/specdec_robustness/dflash_native_verifier.py) reuses singleton target samples. Its H100 component test passed all 224 paired trials across 28 fixed and recorded-logit cases. An independent read of the saved arrays confirmed identical probabilities, token choices and RNG states. This tests the verifier on supplied logits; full-model continuation remains unverified.
+The [replacement verifier](src/specdec_robustness/dflash_native_verifier.py) draws one row at a time with the original target sampler. It accepts the matching draft prefix and stops at the first mismatch. DFlash2's learned proposals remain unchanged; its original stochastic acceptance rule is explicitly replaced. The H100 component test passed all 224 paired trials across 28 fixed and recorded-logit cases.
 
-The [stopping diagnostic](scripts/stop_semantics_probe.py) also found that the original request method can select a later stop when several tokens arrive together. A guarded correction passes the isolated CPU checks with pinned tokenizer data. Model occurrence, state handling and request cleanup remain untested. The raw findings and remaining checks are recorded in [readiness](docs/readiness.md).
+The [full-model replay](scripts/modal_sampling_replay.py) then tested 12 requests with filtered and unfiltered sampling, both thinking settings and short token limits. All 562 emitted positions matched the unchanged target. The control replays the same preceding tokens and restores the saved RNG state at each draw, so this is a conditional comparison, not a comparison of two independently generated answers. All requests stopped at their token limits. Twenty extra verifier draws were retained beyond the returned prefixes; subsequent requests reused the request slot without a conditional mismatch. Natural EOS, explicit stops and allocator ownership require a separate live check. These results establish the recorded configuration, not universal correctness or speed.
+
+The [stopping diagnostic](scripts/stop_semantics_probe.py) found that the original request method can select a later stop when several tokens arrive together. A guarded correction passes the isolated CPU checks with pinned tokenizer data. The model replay exercised token-limit stopping; competing EOS, token and string stops and resource release remain unverified. The raw findings and remaining checks are recorded in [readiness](docs/readiness.md).
 
 ## Run a paired experiment
 

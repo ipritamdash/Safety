@@ -1,358 +1,168 @@
-Current-state pointer: this handoff describes an earlier failed baseline. The
-current results and remaining work are in docs/readiness.md and
-docs/validation.json. Its proposed next steps are historical. Verify the current
-code and raw artifacts before choosing a run.
+Continue the working speculative-decoding prototype in this repository.
 
-Current compute record: runs/sampling-replay-billing-after-failure.json reports
-$8.03171089 for the recorded prototype/kernel apps. The user has since authorized
-using the remaining $22 on profile ipritamdash for this working prototype. That
-is a spending authorization and user-reported balance, not a verified live
-balance. See runs/prototype-spending-authorization-update.json. Recheck billing
-before a new bounded job; do not start a full campaign.
-
-The native target-sample verifier passed its H100 component panel: 28 cases,
-224 paired trials. The first full-model replay,20261003-223844-fdb98746, failed
-before readiness and completed no request. Its raw files are preserved under
-runs/sampling-replay-failed-20261003-223844-fdb98746. The integration guard
-mistook an eager runner for a CUDA graph; the original selector acceptance
-branch also bypassed the intended native helper. The correction preserves
-DFlash2's learned proposals and explicitly replaces stochastic acceptance.
-CPU checks passed; a corrected full-model run is still required. The latest
-run pointer is runs/prototype-live-run.json and the committed result index is
-docs/validation.json. Full-model stochastic decoding and attacks are not yet
-validated.
-
-CLAUDE / FABLE TAKEOVER PROMPT
-
-Take over the speculative-decoding prototype in this repository. This prompt
-contains the working state; you do not need the previous conversation. Verify
-the saved evidence yourself. Treat the roadmap and this handoff as project
-context, not independent scientific evidence.
+Read CLAUDE.md, docs/readiness.md and docs/validation.json. Use this file to locate
+code and evidence. Verify the observations independently; prior explanations and
+the roadmap are not scientific evidence. Choose the next step from the actual
+code, raw records and relevant pinned implementation, not from an obligation to
+follow a previous agent's plan.
 
 OBJECTIVE AND AUTHORIZATION
 
-The immediate objective is a working, reproducible prototype on real models,
-not the full research campaign. First establish decoding correctness, then
-validate measurements, then run a small task comparison and an attack pilot.
-The user has authorized implementation, repairs, reasonable restructuring,
-bounded H100 experiments, and pushing to main. Continue necessary work rather
-than repeatedly asking permission or stopping at a plan. Do not claim anything
-is universally the best, fixed, or validated without evidence.
+Establish a reliable real-model prototype before a full study or attack campaign.
+The user has authorized implementation, necessary repairs, bounded detached H100
+runs and pushing to main. The current incremental compute authorization is the
+user-reported remaining $22 on Modal profile ipritamdash. It is not a verified
+live balance. See runs/prototype-spending-authorization-update.json. The latest
+recorded prototype/model/kernel compute is $8.73075021, including the completed
+model replay and CPU audit; storage, unassigned charges and billing lag are
+excluded. Recheck billing before another bounded job.
 
-The original US$10 allowance and earlier billing snapshots below are historical.
-The current additional authorization is the user-granted remaining $22 described
-above. Do not infer spendable balance from old snapshots. Use one H100, zero
-retries and the preregistered replay's unchanged750-second work/900-second
-platform limits. Continue only the bounded working prototype.
+Do not shrink cases, relax criteria, extend frozen experiment deadlines, hide
+failures, change the target or force speculative outputs to obtain a pass. Record
+an evaluation bug separately and rerun affected comparisons after its correction.
+Keep raw volume files immutable. Do not repeat a passed panel without a specific
+new uncertainty. Do not wait for Astra before continuing authorized work.
 
-Read CLAUDE.md and any applicable AGENTS.md before editing. Keep evaluation
-criteria unchanged, preserve failures, record exact source/configuration, and
-separate implementation findings from attacks. Use direct, readable prose.
-Avoid em dashes and inflated claims. Keep speculative-decoding-roadmap.md as
-the canonical roadmap; do not create another competing roadmap.
+LOCATIONS
 
-REQUIRED STANDARD OF WORK
+Checkout: /Users/prita/.codex/worktrees/267f/Safety
+Repository: https://github.com/ipritamdash/Safety
+Canonical roadmap: speculative-decoding-roadmap.md
+Current evidence index: docs/validation.json
+Operational run pointer: runs/prototype-live-run.json
 
-Choose the strongest defensible approach for the research question within the
-authorized scope and resources. Do not choose a weaker method merely to finish
-sooner or produce a passing result. For decisions that materially affect
-correctness or interpretation, compare the credible alternatives, check current
-primary sources and implementation details, and state why the chosen approach
-fits this experiment. Newest does not automatically mean most suitable.
+Check the actual Git state. Implementation for the successful stochastic replay
+was frozen at fd0d580a9e29d2fbf03b001e179c6eaf19aefa63. Later documentation and new
+terminal-check code may have different commits; inspect their identities before
+launching. The implementation snapshot passed 934 CPU tests, Ruff and strict
+mypy. Those checks do not establish GPU correctness outside the saved experiments.
 
-Challenge this handoff and the proposed patch. They may contain mistakes or
-miss a better explanation. Follow reproducible evidence, not the previous
-agent's confidence. Keep experimental changes separate from evaluation changes.
-Form your own diagnosis from the raw observations and pinned implementation
-before accepting the causal story in this handoff. Separate reproduced facts
-from our interpretation and consider credible competing causes. The candidate
-patch and proposed sequence below are a prepared route, not an obligation to
-defend or follow them. If another approach has stronger support, explain the
-reason and pursue it within the same authorization and unchanged correctness
-requirements. Preserve the existing evidence whichever route you choose.
+VERIFIED RESULTS
 
-Use this document to locate evidence and recover operational state. Do not
-repeatedly summarize it, recycle the previous agent's reasoning, or turn its
-claims into new evidence by citing them back. Reuse verified results; repeat
-an experiment when a specific uncertainty, changed condition or reproducibility
-check justifies doing so. Advance the investigation rather than looping through
-plans, memory notes and the same literature without a new question.
+The original engine failed the greedy comparison. Both variants of the coding
+prompt differed while target-only repeats and restarts remained stable. These
+failures are preserved. The gate-precision correction alone did not fix the
+model-level failure. The combined gate-precision and normalization-row correction
+passed the original frozen greedy suite on one H100.
 
-Do not drop difficult cases, loosen tolerances, replace the target, change
-seeds, hide failed attempts, or redefine success to make a result pass. A real
-evaluation bug must be documented and corrected separately, with affected
-results invalidated and rerun. An alternative target is a separate experiment,
-not a replacement for the failed control.
+The native target-sample verifier then passed its H100 component panel: 28 cases,
+224 paired trials. It accepts the draft prefix that matches sequential native
+target samples and returns the first mismatching target sample as the next token.
+This explicitly replaces stochastic acceptance; it does not remove DFlash2's
+learned proposal selector. No speedup claim follows.
 
-Prevent unsupported claims through explicit checks:
-- Before reporting a result, open its raw artifact and verify the calculation,
-  denominator, configuration and relevant failures. Cite the evidence location.
-- Before asserting a software feature, model capability, source path, API flag,
-  paper finding or compatibility claim, inspect the relevant pinned source or
-  authoritative documentation. Never invent citations, measurements or commands.
-- Recheck live job status before saying running, stopped or completed. Distinguish
-  submission from execution and collection completion from a passing experiment.
-- Mark each material conclusion as observed, inferred or still untested. Explain
-  the remaining uncertainty and the specific test that could resolve it.
-- Verify every external or delegated review claim against evidence yourself.
-  Agreement among agents is not independent empirical validation.
-- Do not claim a root cause from correlation or a universal guarantee from a
-  finite test. A patch that helps one case still needs the full relevant checks.
+The first full-model integration, 20261003-223844-fdb98746, failed before any
+request. The guard mistook an uncaptured eager-runner object for CUDA graph
+execution; the original selector acceptance branch also bypassed the intended
+helper. The correction guards the exact runner/model identities and routes
+non-greedy acceptance before that selector branch. The proposal model, proposals
+and proposal RNG remain unchanged.
 
-Review code for silent errors, incorrect comparisons, missing controls, state
-mutation and incomplete records. Test behavior and failure paths, not only the
-happy path. Preserve source hashes, raw observations and exact reproduction
-commands. Keep implementations as simple as the experiment permits; additional
-frameworks and abstractions must solve a concrete problem.
+The corrected run, 20261003-231045-c7f50a15, completed both phases. Its standalone
+raw auditor found all 562 emitted positions across 12 cases exactly equal in raw
+FP32 logits, probabilities before filtering, sampled IDs and before/after RNG.
+Response IDs, stops and counts matched. A separate parent reconstruction confirmed
+the pairing directly from JSON/NPZ, without importing either comparison helper.
+All 6,397 downloaded files were rehashed with no mismatch.
 
-Continue authorized work through implementation, validation and honest reporting.
-When an obstacle appears, investigate it and take the next justified step.
-Do not leave uncertainty as a vague disclaimer when a feasible test can resolve
-it. If resolving it requires unavailable evidence, additional spending or a
-material scope decision, state the precise blocker and what is needed. Never
-substitute confidence for missing evidence or exceed the spending authorization.
+The speculative trajectory was natural. A fresh unchanged target process then
+replayed the same prefixes, restored each saved speculative RNG state, called
+the original sampler and recorded its actual result before returning the recorded
+token to continue the diagnostic. This is finite conditional equivalence, not
+independent natural-trajectory equality or a universal distribution proof.
 
-LOCATIONS AND CURRENT STATE
+There were 106 verification blocks with accepted lengths zero through seven.
+The requests emitted 562 tokens after 582 actual request draws, retaining 20
+extra terminal draws. Every request ended by length. Request slot1 was reused
+across all 11 boundaries; natural speculative RNG continued through each boundary
+and subsequent conditional rows matched the control. This does not prove ownership
+or conservation of the KV and recurrent-state allocations. All reasoning counts
+were zero, including requests with require_reasoning=True. Both saved configs had
+reasoning_parser=None; actual think_end_ids/matcher state was not archived.
 
-Local checkout:
-  /Users/prita/.codex/worktrees/267f/Safety
-GitHub:
-  https://github.com/ipritamdash/Safety
-This is a detached managed worktree. Check git status and remote before work.
-The preceding verified diagnostic was pushed in commits 7b288d7 and b44df80.
-The candidate change and this handoff are saved in the subsequent commit.
-Check git log for its exact hash; do not assume the older hashes are HEAD.
+The independent CPU cloud audit timed out at its unchanged four-minute limit.
+That failure was preserved. The exact same auditor completed on the downloaded
+archive without changing the experiment, criteria or sources. It found no protocol
+issues. Both apps are stopped. Model replay cost: $0.68339786. CPU audit: $0.01564146.
 
-Read these files first:
-  CLAUDE.md
-  docs/readiness.md
-  docs/validation.json
-  scripts/gdn_kernel_probe.py
-  scripts/modal_kernel_probe.py
-  src/specdec_robustness/gdn_patch.py
-  scripts/modal_prototype.py
-  src/specdec_robustness/diagnostic_cli.py
+RAW EVIDENCE AND REPRODUCTION
 
-The CPU suite after the candidate change passed 505 tests with nine warnings
-from the deprecated legacy Spec-Bench loader. Ruff and strict mypy passed.
-Local evidence: runs/alignment-full-cpu-tests.log. This is CPU validation,
-not a GPU test of the candidate. docs/validation.json still records the
-preceding 501-test checkpoint and the completed stock-kernel experiment.
+Local complete archive:
+  runs/sampling-replay-raw-20261003-231045-c7f50a15
+Modal volume sd-prototype-v1, profile ipritamdash:
+  /sampling-replay/20261003-231045-c7f50a15
+  /sampling-replay-audits/20261003-231045-c7f50a15-224db2f2
+Model app: ap-oug1SQnu73D0Go8Tbp0bve
+Failed CPU audit app: ap-4uk87WdeWlgmzA17FyOAZM
 
-No candidate GPU run has been launched. The Modal app listing returned the
-recent prototype/kernel apps as stopped with zero tasks. Check fresh status
-before launching anything. There is no scheduled monitor. This handoff does
-not delegate further work to another agent.
+Independent auditor:
+  runs/native-verifier-independent/audit_sampling_replay_raw.py
+  SHA256 26925b51cec1790cd3f7b55a2acb2a7325df5554c77ee2f38ab5b5ddc8d7bada
+Independent report:
+  runs/sampling-replay-independent-local-audit.json
+Parent reconstruction and result:
+  runs/sampling-replay-parent-crosscheck.py
+  runs/sampling-replay-parent-crosscheck.json
+Complete archive check:
+  runs/sampling-replay-archive-verification.json
+Lifecycle coverage:
+  runs/terminal-lifecycle-design/coverage-audit.json
+CPU audit timeout:
+  runs/sampling-replay-live-20261003-234425.json
+Latest billing:
+  runs/sampling-replay-final-billing-complete-intervals.json
 
-MODEL AND ENGINE CONFIGURATION
+Run the standalone auditor only against the complete immutable archive, with a
+new output path outside that archive. Its source/report hashes and compact results
+are in docs/validation.json. The runs/ directory is ignored by Git; evidence remains
+local and on the named Modal volume. Never claim that raw arrays were pushed.
+
+MODEL AND EXECUTION PINS
 
 Target: Qwen/Qwen3.8-27B
   revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
 Draft: incoai/Qwen3.8-27B-DFlash2
   revision 015e795645c74b1a0eeef3b570031fb62e769bc5
-SGLang reference commit:
-  e00930c5489053f26d86b179cee0d087f846acbb
-Image:
-  lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75
+SGLang source: e00930c5489053f26d86b179cee0d087f846acbb
+Image: lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75
+One H10080GB, BF16, TP1, block8, batch1, graphs/overlap/prefix cache disabled.
+Do not infer loaded weight or compiled binary identity from revision/source pins.
 
-One H100 80GB; BF16 target, draft and KV; FP32 recurrent state. FA3 attention;
-Triton GDN decode/verify; FlashInfer GDN prefill. Eight draft slots, seven
-proposals. Context 8192, one request at a time, prefix cache/overlap/CUDA graphs
-disabled. Diagnostic startup seed 20260902. Keep frozen request seeds, inputs,
-limits, settings and order. Do not infer full weight-content verification:
-config/tokenizer files were hashed, model weight contents were not.
+NEXT WORK
 
-WHAT HAS ACTUALLY BEEN OBSERVED
+Prepare a separate bounded terminal/lifecycle extension. The current proposed
+panel has natural EOS, explicit token and string stops, each followed immediately
+by a nine-token sentinel request, under the same filtered sampling configuration.
+Add passive, source-guarded allocation/release observations in both phases and
+require actual terminal-branch coverage, resource conservation and correct
+subsequent conditional rows. Freeze tokenizer boundaries, inputs, sources, pass
+criteria and resource limits before launch. Missing branches remain uncovered;
+never force tokens or enlarge caps after seeing the result. The proposal is not
+a completed check. Inspect new code and tests rather than assuming it is ready.
 
-1. Original strict run: 20261003-121947-6b52fe39
-   Modal app ap-523baDdkxN8YaQhi2xoDos
-   The target-only phase completed. Speculative decoding stopped at the first
-   disagreement. work.thinking-false differed at zero-based output index 119:
-   target token 310, speculative token 198. Same output length and stop.
-   This strict run failed. Preserve that result.
+Positive reasoning accounting, natural-trajectory distribution checks, streaming,
+cancellation, sessions, batching, other runtime modes, tuned timing and loaded
+weight content hashes remain separate questions. No attack or safety result exists.
+Validate measurements and run a small four-condition task comparison before the
+attack pilot. Keep the target-only computation unchanged.
 
-2. Complete uninstrumented diagnostic: 20261003-131027-feae3020
-   Modal app ap-jb7Zlfb1sI371z8me8bEE5
-   All 18 inputs, twice each, through target-before/speculative/target-after:
-   108 requests. Both target phases matched the historical target. Speculative
-   repeats agreed with one another but differed from target on two variants:
-     work.thinking-false: index 119, target 310, speculative 198
-     work.thinking-true: index 55, target 12, speculative 220
-   The other 16 input cases agreed. Collection completion is not a gate pass.
+MONITORING AND REVIEWS
 
-3. Native score diagnostic: 20261003-134812-6601b96b
-   Modal app ap-xqHwOutYloGe5rznHiKEPV
-   All 108 outputs matched the corresponding uninstrumented observations.
-   Both paths emitted a token with a maximum reported score at every position.
-   At the first divergences, their reported token rankings/ties differed.
-   This supports different forward calculations or state; it does not establish
-   a faulty acceptance decision. Returned logprob ties need not be raw-logit ties.
-   Eleven archived engine files matched the reference commit exactly.
-   Summary: runs/retrieved/20261003-134812-6601b96b/logprob-summary.json
+Astra reviews with Low effort every40minutes. A separate five-minute heartbeat
+checks the exact run pointer and reports meaningful failure/completion/action.
+The pointer is disabled after the completed audit; replace it atomically when a
+new run is submitted. Local scheduled checks require the computer awake and Codex
+running. Detached Modal execution does not depend on the local connection after
+submission. Verify current live app state before saying a job is running or stopped.
 
-4. Stock kernel diagnostic: 20261003-142025-c3440720
-   Modal app ap-CK4cXnisAqPLvjWTG6b3jh
-   Seven controlled cases, three repetitions, identical actual BF16 operands
-   and FP32 initial state, comparing packed decode with one-token verification.
-   Six cases had state differences; three had visible output differences.
-   Repeats were identical. Inputs and unused state slots remained unchanged.
-   Three archived kernel/helper modules matched the pinned source.
-   Downloaded tensor hashes and differences were independently rechecked.
-   Evidence:
-     runs/retrieved/20261003-142025-c3440720/evidence/summary.json
-     runs/retrieved/20261003-142025-c3440720/local-verification.json
-     runs/retrieved/20261003-142025-c3440720/evidence/*.npz
+Astra may send actionable findings to worker chat
+01a0f94e-0a3b-7f03-9605-271578f9d771. Verify its recommendations yourself. Continue
+work between reviews; a review is not a launch prerequisite or empirical proof.
 
-   The simple one-hot cases isolate beta = sigmoid(b). For b=0.5, packed decode
-   stores 0.62109375 and verification stores about 0.62245935. The independent
-   mathematical value is about 0.62245933. At b=0, both store exactly 0.5.
-   The recurrence reference uses float64 on the actual quantized operands,
-   with a separate BF16-rounded-beta calculation. It is not a bitwise GPU oracle.
+COMMUNICATION
 
-CONFIRMED: these stock SGLang paths have different gate precision and can
-produce different states from identical inputs.
-NOT CONFIRMED: this difference caused the full-model failures, or any patch
-fully fixes decoding correctness. No attack, safety or speedup result exists.
-
-The two earlier launch failures are also preserved: a Transformers token
-preparation API mismatch and a Modal volume alias path comparison. Both were
-corrected before these diagnostic runs. A further source-archive attempt,
-20261003-134407-cc9ec9da, failed before inference because output_streamer.py
-was sought in the wrong directory. The corrected path is
-sglang/srt/managers/scheduler_components/output_streamer.py. Do not erase
-these failures or guess source paths when the pinned Git tree is available.
-
-CURRENT CANDIDATE, NOT YET GPU TESTED
-
-src/specdec_robustness/gdn_patch.py implements an explicit, version-locked
-experimental intervention following SGLang PR #36014. It only changes beta in
-GDN verification when DISABLE_STATE_UPDATE is true. It retains existing
-arithmetic for KDA and non-verification calls and leaves packed decode alone.
-It refuses unexpected/already modified source or a previously imported
-verification module, archives original/candidate files and diff, and hashes both.
-
-scripts/gdn_kernel_probe.py now accepts --align-verification-beta and --control.
-The added gate requires the full original seven cases and three repeats,
-unchanged inputs and packed-decode results versus stock, stable repetitions,
-untouched input/unused state, and EXACT output AND state equality between the
-two paths. A remaining difference blocks the full-model follow-up under the
-current preregistration. Do not relax this requirement after seeing results.
-Review the new control-comparison and launcher plumbing before purchase of
-compute; the current tests cover reference math, source-patch guards and CPU
-imports but do not substitute for executing these GPU paths.
-
-NEXT ACTIONS
-
-1. Read the source/evidence, check git status, run relevant CPU checks, and
-   recheck Modal spend/app status. Do not restart the literature review or
-   switch models to conceal the known discrepancy.
-
-2. Launch the candidate kernel diagnostic, detached, with the reviewed stock
-   control. This command is now implemented:
-
-   MODAL_PROFILE=ipritamdash uvx --offline --from modal modal run --detach \
-     scripts/modal_kernel_probe.py::app.modal_main --approve-spend \
-     --align-beta-control 20261003-142025-c3440720
-
-   The launcher saves a local receipt containing app ID, call ID and run ID.
-   Cloud results: sd-prototype-v1:/kernel-results/NEW_RUN_ID
-   It loads no model weights, uses one H100, has no automatic retries, and
-   records results even if the laptop disconnects after accepted submission.
-   Retrieve into an EXISTING directory:
-
-   mkdir -p runs/retrieved
-   MODAL_PROFILE=ipritamdash uvx --offline --from modal modal volume get \
-     sd-prototype-v1 /kernel-results/NEW_RUN_ID runs/retrieved/
-
-   Use a fresh parent directory if retrieving the same run again. Do not pass
-   a nonexistent local NEW_RUN_ID directory: the SDK previously flattened files.
-
-3. Inspect raw tensors, hashes, exact source diff, repeat stability, and
-   evidence/summary.json -> alignment_check -> kernel_alignment_gate.
-   A completed collection is not a passing alignment check. If it fails,
-   preserve the finding and isolate the remaining computation. No hidden retry,
-   discarded case, changed tolerance or full-model claim.
-
-4. Only after the kernel gate passes, extend scripts/modal_prototype.py with
-   an explicit candidate mode that archives/applies the same patch before
-   server imports. THIS MODEL-LAUNCH MODE IS NOT IMPLEMENTED YET. Do not invent
-   a flag or assume running the existing script applies the patch.
-   Use the complete frozen uninstrumented diagnostic as control, the original
-   failed target reference, startup seed 20260902, unchanged models/settings,
-   and all 108 requests. Compare target-before and target-after to the original
-   target and speculative outputs to both the new and historical target.
-   Retain every mismatch. A candidate finding must not rewrite the original
-   strict failure. If this resolves the diagnostic, repeat the strict gate for
-   that explicitly declared candidate before progressing to other checks.
-
-5. Continue through sampling and measurement validation before attack studies.
-   Establish multi-token verification/rejection-state behavior separately:
-   the current kernel test has one head and one token and does not cover these.
-
-WHY THIS DIRECTION
-
-The target-only implementation defines the control that speculation must
-preserve. Matching verification to that target tests one isolated cause while
-retaining the existing baseline. This does not claim lower precision is a
-better mathematical approximation. Changing target-only arithmetic instead
-requires a new baseline and a separate experiment.
-
-Primary upstream leads, still open when checked during this work:
-  https://github.com/sgl-project/sglang/pull/36014
-    Align verification with existing packed-decode beta rounding.
-  https://github.com/sgl-project/sglang/pull/38977
-    Keep packed-decode beta in FP32, changing ordinary target arithmetic.
-  https://github.com/sgl-project/sglang/issues/38009
-    Related Qwen3.8/DFlash2 greedy disagreement on a different deployment.
-Do not combine opposite patch directions or regard upstream reports as proof
-about this deployment. The deterministic-inference flag also changes GDN
-prefill selection in this pinned engine; it is not a clean one-variable fix.
-
-OPERATIONS AND EVIDENCE
-
-Modal profile: ipritamdash. Volume: sd-prototype-v1.
-Existing authenticated CLI: uvx --offline --from modal modal
-Credentials are outside the repository. Use existing authentication; do not
-print, request in chat, copy into code, or expose tokens. Public model access
-worked without an additional key. There is no need to include secrets here.
-
-Check:
-  MODAL_PROFILE=ipritamdash uvx --offline --from modal modal app list --json
-  MODAL_PROFILE=ipritamdash uvx --offline --from modal modal billing report \
-    --for today --resolution h --show-resources --json
-  MODAL_PROFILE=ipritamdash uvx --offline --from modal modal app logs APP_ID \
-    --tail 50 --timestamps
-
-Stop only an app you started when necessary:
-  MODAL_PROFILE=ipritamdash uvx --offline --from modal modal app stop APP_ID
-
-Saved model runs are under volume /results/RUN_ID; kernel runs are under
-/kernel-results/RUN_ID. Local copies are under runs/retrieved/. The runs/
-directory is gitignored, so GitHub alone does not contain raw evidence.
-Full evidence is on this machine and the Modal volume. Compact findings are
-committed in docs/validation.json. Local billing/state snapshots:
-  runs/handoff-modal-billing.json
-  runs/handoff-modal-apps.json
-
-Pinned upstream source/tree caches, if needed:
-  runs/upstream-engine-tree.json
-  runs/upstream-engine/e00930c5489053f26d86b179cee0d087f846acbb/
-  /private/tmp/specdec-prototype-20261003/
-Verify exact Git tree paths before instrumenting more engine files.
-
-Checks and publishing:
-  .venv/bin/pytest
-  .venv/bin/ruff check src scripts tests
-  .venv/bin/mypy src scripts
-  git diff --check
-  git push origin HEAD:refs/heads/main
-Do not force-push. Check for remote changes first. Local HTTP-stub tests need
-localhost access. A whole-repo Ruff invocation also includes unrelated older
-hook formatting errors; the application scope above is what was checked.
-
-The visual Claude artifact is a presentation, not the technical source:
-  https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST
-The source roadmap is speculative-decoding-roadmap.md. Readability matters,
-but do not spend the next turn polishing documents instead of testing the
-candidate. Give concise progress updates and distinguish observed results,
-hypotheses and remaining work. Continue the authorized work autonomously.
+Use direct, readable prose with no em dashes or inflated claims. Explain each
+important choice and connect numbers to opened evidence. Report observed facts,
+inferences and untested conditions separately. Never promise that a method or code
+is universally the best or that hallucinations are impossible. Preserve failures
+and advance the specific unresolved question instead of repeating old summaries.

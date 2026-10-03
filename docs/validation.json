@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-03T22:38:11.074662+00:00",
+  "checked_at_utc": "2026-10-03T23:54:16.803237+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU checks; real H100 experiments are recorded separately below"
@@ -8,22 +8,22 @@
     {
       "command": ".venv/bin/python -m pytest -q",
       "result": "passed",
-      "tests": 891,
+      "tests": 934,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/sampling-replay-prelaunch-tests.log",
-      "collection_evidence": "runs/sampling-replay-prelaunch-collected.log"
+      "evidence": "runs/sampling-replay-correction-full-tests.log",
+      "collection_evidence": "runs/sampling-replay-correction-collected.log"
     },
     {
       "command": ".venv/bin/python -m ruff check src scripts tests",
       "result": "passed",
-      "evidence": "runs/sampling-replay-prelaunch-lint.log"
+      "evidence": "runs/sampling-replay-correction-lint.log"
     },
     {
       "command": ".venv/bin/python -m mypy --strict src scripts",
       "result": "passed",
       "source_files": 57,
-      "evidence": "runs/sampling-replay-prelaunch-types.log"
+      "evidence": "runs/sampling-replay-correction-types.log"
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -67,11 +67,11 @@
     }
   ],
   "not_validated": [
-    "End-to-end GPU correctness of the pinned SGLang deployment; vLLM GPU deployment",
-    "Loaded model and tokenizer identity",
-    "Production sampling correctness",
-    "Throughput or attack effectiveness",
-    "Draft training or contamination transfer"
+    "General correctness outside the finite greedy and conditional stochastic suites; vLLM GPU deployment",
+    "Loaded model weight contents and compiled runtime binary identity",
+    "Live EOS/token/string stopping, allocation ownership and nonzero reasoning counts",
+    "Independent natural-trajectory sampling distributions, other execution modes and tuned throughput",
+    "Attack effectiveness, draft training and contamination transfer"
   ],
   "notes": "CPU regression checks include background submission receipts, missing-detach refusal, native protocol parsing, token gates, reference validation, three-phase CLI integration with test doubles, and launcher process cleanup. Source-based Modal function registration and remote import were checked without hydration or compute. GPU execution is tracked separately in run artifacts. A preparation regression checks the Transformers 5 mapping default; input preparation now explicitly requests token IDs. The first cloud attempt allocated an H100 but failed before inference at this API boundary. No GPU correctness result was produced. Volume alias regression checks now resolve both paths and reject escapes. The subsequent cloud run completed the target-only client phase before failing in the launcher; its partial evidence is recorded separately. Supplemental diagnostic checks cover immutable historical copies, complete fixture order, startup seed auditing, within-phase and historical comparisons, and retained disagreements. The original strict failure remains unchanged. The full test suite required localhost access for HTTP-stub tests; the sandbox-only attempt passed 374 tests and could not bind the seven HTTP fixtures. Application lint passes; a separate repository-wide scan found five existing line-length violations in .claude/hooks/guard.py. Native output-logprob diagnostics now retain both same-phase observer comparisons and aligned finite token-score evidence; contradictory telemetry fails with raw records retained. Independent review checked full prior references, exact same-phase settings, tie handling and source capture. The completed uninstrumented diagnostic is recorded separately.",
   "partial_cloud_run": {
@@ -1099,8 +1099,8 @@
     },
     "scope": "Tensor reporting correction; the independently checked raw token gate is unaffected."
   },
-  "prototype_spend_usd_recorded": 7.87206967,
-  "prototype_spend_source": "runs/native-cutoff-billing-after.json",
+  "prototype_spend_usd_recorded": 8.73075021,
+  "prototype_spend_source": "runs/sampling-replay-final-billing-complete-intervals.json",
   "sampling_transform_comparison": {
     "run_id": "20261003-205610-88fe8e2b",
     "app_id": "ap-GQMqz2FerXwKto4sPA57H4",
@@ -1377,12 +1377,12 @@
   },
   "native_verifier_billing_report": "runs/native-verifier-billing-after.json",
   "sampling_replay_candidate": {
-    "status": "corrected_run_submitted",
+    "status": "finite_conditional_gate_passed_independently",
     "script": "scripts/modal_sampling_replay.py",
     "previous_failed_run_id": "20261003-223844-fdb98746",
     "scope": "Pinned DFlash2 selector proposals remain unchanged; stochastic acceptance explicitly uses native target matching before the original selector acceptance route. Fresh ordinary AR forced-prefix replay is diagnostic.",
     "full_model_validated": false,
-    "finite_conditional_gate": "unverified",
+    "finite_conditional_gate": "passed",
     "criteria_changed": false,
     "panel_changed": false,
     "deadline_changed": false,
@@ -1427,7 +1427,154 @@
     "source_commit": "fd0d580a9e29d2fbf03b001e179c6eaf19aefa63",
     "receipt": "runs/modal-sampling-replay-launch-20261003-231045-c7f50a15.json",
     "prelaunch_manifest": "runs/sampling-replay-correction-prelaunch.json",
-    "independent_review": "runs/native-verifier-independent/startup-correction-review.json"
+    "independent_review": "runs/native-verifier-independent/startup-correction-review.json",
+    "completed_phases": [
+      "speculative",
+      "ar-replay"
+    ],
+    "completed_requests_per_phase": 12,
+    "emitted_token_rows": 562,
+    "raw_evidence": "runs/sampling-replay-raw-20261003-231045-c7f50a15",
+    "runtime_startup_audit": "runs/sampling-replay-corrected-runtime-audit.json",
+    "live_status_evidence": "runs/sampling-replay-corrected-apps-final.json",
+    "remote_status_evidence": "runs/sampling-replay-live-20261003-231933.json",
+    "billing_report": "runs/sampling-replay-final-billing-complete-intervals.json",
+    "recorded_run_cost_usd": "0.68339786",
+    "recorded_prototype_cost_usd": "8.71510875",
+    "finite_full_model_continuation_validated": true,
+    "global_rng_parity_validated": false,
+    "independent_raw_audit": {
+      "path": "runs/sampling-replay-independent-local-audit.json",
+      "sha256": "81031774de5f4ef80285a0b5e7c07b033249400d769ce101626adae8911443f5",
+      "auditor": "runs/native-verifier-independent/audit_sampling_replay_raw.py",
+      "auditor_sha256": "26925b51cec1790cd3f7b55a2acb2a7325df5554c77ee2f38ab5b5ddc8d7bada",
+      "audit_completed": true,
+      "raw_equality_observation": "complete_equal",
+      "compared_emitted_rows": 562,
+      "differing_emitted_rows": 0,
+      "response_mismatch_cases": 0,
+      "protocol_issues": [],
+      "files_hashed": 6369,
+      "top_level_summary_status_opened": false,
+      "production_comparison_helpers_imported": false
+    },
+    "parent_raw_crosscheck": {
+      "path": "runs/sampling-replay-parent-crosscheck.json",
+      "sha256": "ab8abb05fb98546311c633275336395730af4afe44580aa5267d9e8dab3d104e",
+      "source": "runs/sampling-replay-parent-crosscheck.py",
+      "source_sha256": "c8899d048d64ec18565139dcaa0dcf5c5b32c4afd5e162f9fdc6403906e7d178",
+      "exact_matches_by_field": {
+        "raw_logits": 562,
+        "probabilities": 562,
+        "tokens": 562,
+        "rng_before": 562,
+        "rng_after": 562
+      },
+      "production_or_independent_audit_helpers_imported": false
+    },
+    "archive_verification": {
+      "path": "runs/sampling-replay-archive-verification.json",
+      "sha256": "25dd9b4d992532c799de3ba147464bcf2ca664dfbae51b4cee076c4fe56b61b6",
+      "manifest_sha256": "c2013dc52e927a342ca690baf9ccc2044c928ad4a1d844451f3b29fd36948ca4",
+      "files": 6397,
+      "bytes": 5034390604,
+      "hash_mismatches": []
+    },
+    "lifecycle_raw_audit": {
+      "path": "runs/terminal-lifecycle-design/coverage-audit.json",
+      "sha256": "979983b5e2187b25674ddaf2a6e089db74bdc9e923bbe1970fbf289555fa2590",
+      "totals": {
+        "requests": 12,
+        "emitted": 562,
+        "native_draws": 570,
+        "prefill_draws": 12,
+        "discarded_postterminal_draws": 20,
+        "decode_blocks": 106,
+        "accept_len_histogram": {
+          "0": 10,
+          "1": 15,
+          "2": 9,
+          "3": 10,
+          "4": 5,
+          "5": 6,
+          "6": 6,
+          "7": 45
+        },
+        "same_slot_transitions": 11,
+        "same_slot_transitions_after_discarded_draws": 7,
+        "observed_rng_boundary_continuity": 11,
+        "length_stops": 12,
+        "other_stops": 0
+      },
+      "limits": [
+        "No release/free-list/Mamba ownership event collected.",
+        "Same request slot does not by itself establish identical KV or Mamba slot identity.",
+        "Request-boundary RNG continuity is observed, not global AR/spec seed equivalence.",
+        "No actual EOS, stop-token or stop-string termination observed."
+      ]
+    },
+    "verified_result": {
+      "completed_requests_per_phase": 12,
+      "emitted_rows": 562,
+      "verify_blocks": 106,
+      "accepted_lengths_observed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "actual_request_draws": 582,
+      "discarded_after_length_stop_draws": 20,
+      "length_stops": 12,
+      "eos_token_string_stops": 0,
+      "reasoning_tokens": 0,
+      "same_request_slot_transitions": 11,
+      "natural_speculative_rng_continuous_boundaries": 11,
+      "conditional_logits_probabilities_native_ids_before_after_rng": "byte_exact"
+    },
+    "scope_limits": [
+      "Forced-prefix incremental AR replay restores saved speculative RNG per row; not independent natural stochastic trajectories or universal equality",
+      "All requests stopped by length; no EOS/token/string termination observed",
+      "All returned reasoning counts were zero; actual think_end_ids/matcher state was not archived",
+      "Request slot1 reused; KV/Mamba allocation ownership and free-set conservation were not observed",
+      "Graphs, overlap, prefix caching, batching, streaming, cancellation, sessions, other settings and performance are not validated",
+      "No attack, safety, speedup or loaded binary/weight-content claim"
+    ],
+    "independent_audit_attempts": [
+      {
+        "app_id": "ap-4uk87WdeWlgmzA17FyOAZM",
+        "gpu": null,
+        "status": "failed_timeout",
+        "subprocess_deadline_seconds": 240,
+        "deadline_changed": false,
+        "status_evidence": "runs/sampling-replay-live-20261003-234425.json",
+        "source_sha256": "26925b51cec1790cd3f7b55a2acb2a7325df5554c77ee2f38ab5b5ddc8d7bada",
+        "compute_cost_usd": 0.01564146
+      },
+      {
+        "execution": "local_complete_download",
+        "status": "complete_equal",
+        "same_auditor_bytes": true,
+        "source_sha256": "26925b51cec1790cd3f7b55a2acb2a7325df5554c77ee2f38ab5b5ddc8d7bada",
+        "report": "runs/sampling-replay-independent-local-audit.json"
+      }
+    ],
+    "compute_cost_usd": 0.68339786,
+    "prototype_cost_usd_recorded": 8.73075021,
+    "independent_scope_review": {
+      "path": "runs/native-verifier-independent/completed-replay-scope-review.json",
+      "sha256": "6ee60e45cc0cbe7051516b5f36559fc83834875ee924031dd57dce60070e43fe",
+      "conditional_strata": {
+        "prefill": 12,
+        "verification_before_prior_rejection": 134,
+        "after_prior_rejection": 416
+      },
+      "hard_blockers_for_finite_claim": []
+    }
   },
   "reasoning_accounting_candidate": {
     "implementation": "src/specdec_robustness/reasoning_patch.py",
