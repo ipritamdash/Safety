@@ -108,6 +108,19 @@ def write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
+def phase_artifact_directory(reported: str, expected: Path) -> Path:
+    # Modal mounts can be symlinks; compare both paths in the same physical namespace.
+    phase_root = expected.resolve(strict=True)
+    phase_dir = Path(reported).resolve(strict=True)
+    if (
+        phase_dir == phase_root
+        or not phase_dir.is_relative_to(phase_root)
+        or not phase_dir.is_dir()
+    ):
+        raise ValueError("phase reported an unexpected artifact directory")
+    return phase_dir
+
+
 def remaining(deadline: float) -> float:
     seconds = deadline - time.monotonic()
     if seconds <= 0:
@@ -324,9 +337,7 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                     log = run_dir / f"{phase}-client.log"
                     run_logged(args, log, deadline)
                     result = json.loads(log.read_text().splitlines()[-1])
-                    phase_dir = Path(result["run_dir"]).resolve()
-                    if not phase_dir.is_relative_to(run_dir / phase):
-                        raise ValueError("phase reported an unexpected artifact directory")
+                    phase_dir = phase_artifact_directory(result["run_dir"], run_dir / phase)
                     phase_reference = phase_dir / "reference.json"
                     if json.loads(phase_reference.read_text()).get("status") != "complete":
                         raise ValueError("phase did not save a completed reference")

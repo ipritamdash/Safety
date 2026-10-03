@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-03T12:04:48.204519+00:00",
+  "checked_at_utc": "2026-10-03T12:19:00.626027+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU validation; no real model or GPU execution"
@@ -8,7 +8,7 @@
     {
       "command": ".venv/bin/python -m pytest -o addopts='' -q",
       "result": "passed",
-      "tests": 335,
+      "tests": 342,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader"
     },
@@ -53,5 +53,22 @@
     "Throughput or attack effectiveness",
     "Draft training or contamination transfer"
   ],
-  "notes": "CPU regression checks include background submission receipts, missing-detach refusal, native protocol parsing, token gates, reference validation, three-phase CLI integration with test doubles, and launcher process cleanup. Source-based Modal function registration and remote import were checked without hydration or compute. GPU execution is tracked separately in run artifacts. A preparation regression checks the Transformers 5 mapping default; input preparation now explicitly requests token IDs. The first cloud attempt allocated an H100 but failed before inference at this API boundary. No GPU correctness result was produced."
+  "notes": "CPU regression checks include background submission receipts, missing-detach refusal, native protocol parsing, token gates, reference validation, three-phase CLI integration with test doubles, and launcher process cleanup. Source-based Modal function registration and remote import were checked without hydration or compute. GPU execution is tracked separately in run artifacts. A preparation regression checks the Transformers 5 mapping default; input preparation now explicitly requests token IDs. The first cloud attempt allocated an H100 but failed before inference at this API boundary. No GPU correctness result was produced. Volume alias regression checks now resolve both paths and reject escapes. The subsequent cloud run completed the target-only client phase before failing in the launcher; its partial evidence is recorded separately.",
+  "partial_cloud_run": {
+    "run_id": "20261003-120539-9b6184fc",
+    "app_id": "ap-2k1u8aHwroPERIXAigKf3Y",
+    "profile": "ipritamdash",
+    "hardware": "NVIDIA H100 80GB HBM3",
+    "completed_client_phase": "target-before",
+    "fixtures": 18,
+    "requests": 36,
+    "repeated_token_ids_and_finish_reasons": "matched",
+    "overall_status": "failed",
+    "failure": "Launcher compared resolved artifact directory with unresolved Modal volume mount alias",
+    "not_executed": [
+      "speculative",
+      "target-after"
+    ],
+    "scope": "Finite target-only repeat consistency; no task accuracy, speed or cross-mode correctness claim"
+  }
 }

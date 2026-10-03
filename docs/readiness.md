@@ -6,8 +6,8 @@ This page separates implemented code from experiments that still need to be buil
 |---|---|---|
 | Configuration and offline preflight | Strict schemas, immutable model revisions, verifier intent and adapter checks | Resolve hardware, tokenizer/template identity and actual deployment artifacts |
 | SGLang client | Text chat, measured nonstreaming request time, usage counts, error records, server-reported configuration audit | Real pinned GPU deployment; loaded weight hashes; kernel correctness; output token IDs and internal work telemetry |
-| Native SGLang prototype | Frozen input tokens, verified input echo, original output tokens, request-local counters, repeat/greedy checks and failure artifacts | Run the pinned deployment on a GPU; confirm counter semantics against traces; verify loaded files and the actual installed engine |
-| Modal prototype launcher | One-H100 sequential target/speculative/target phases, pinned image, background submission, bounded execution and saved logs | Image build, model loading, memory fit and cleanup under actual cloud execution |
+| Native SGLang prototype | Frozen input tokens, verified input echo, original output tokens, request-local counters, repeat/greedy checks and failure artifacts; first target-only H100 phase completed | Complete the target/speculative/target comparison; confirm speculative counters against traces; verify loaded files and the actual installed engine |
+| Modal prototype launcher | One-H100 sequential target/speculative/target phases, pinned image, background submission, bounded execution and saved logs; image build and target-only loading exercised | Target-plus-draft memory fit and a complete three-phase run after the volume-path correction |
 | vLLM adapter | Target-only mode, explicit chat templates, serial requests, defensive metric parsing | Real GPU compatibility and backend-specific instrumentation |
 | Paired study | Four-cell prompt comparison, seeded order, raw outputs and failure accounting | Optimized attack search, fixed-prefix teacher forcing, independent serving-run orchestration |
 | Data and scores | Hashed manifests, full histories, exact scorers, explicit human-label parsing | Reviewed benchmark-specific converters, bilingual annotation and judge calibration |
@@ -26,5 +26,7 @@ This page separates implemented code from experiments that still need to be buil
 5. Add component instrumentation before claiming physical GPU work, adaptation, fallback or shared-service effects. The chat client observes end-to-end time only. The native prototype additionally reads server-defined proposal and verification counters; these do not measure component execution time.
 
 Validation: the full CPU suite, Ruff, strict mypy, installed CLI smoke path and saved-result reader were checked locally. The published [validation record](validation.json) gives the checked commands and their scope. Detailed research working notes remain local. Tests of HTTP behavior use a local stub, not an actual SGLang deployment.
+
+The first completed target-only phase used Qwen3.8-27B in BF16 on an H100. All 18 frozen inputs ran twice with matching output token IDs and stopping behavior. The enclosing job then failed because the launcher compared a resolved Modal volume path with its unresolved alias. The results were preserved. This is evidence of repeat consistency for those inputs; DFlash2 agreement, task accuracy and speed remain untested.
 
 The repository is ready for CPU development and deployment integration. It is not a completed research implementation or a validated GPU benchmark. No throughput, attack-success, safety or preference-transfer result has been produced by these changes.

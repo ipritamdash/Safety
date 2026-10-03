@@ -96,6 +96,44 @@ def test_expired_deadline_raises(launcher):
         launcher["remaining"](0)
 
 
+@pytest.mark.parametrize("reported_via_mount", [False, True])
+def test_phase_artifacts_accept_volume_mount_alias(launcher, tmp_path, reported_via_mount):
+    volume = tmp_path / "physical-volume"
+    artifact = volume / "results" / "run" / "target-before" / "prototype-run"
+    artifact.mkdir(parents=True)
+    mount = tmp_path / "data"
+    mount.symlink_to(volume, target_is_directory=True)
+    expected = mount / "results" / "run" / "target-before"
+    reported = expected / "prototype-run" if reported_via_mount else artifact
+
+    assert launcher["phase_artifact_directory"](str(reported), expected) == artifact.resolve()
+
+
+@pytest.mark.parametrize("location", ["root", "sibling", "symlink", "file"])
+def test_phase_artifacts_reject_nonchildren_and_escapes(launcher, tmp_path, location):
+    expected = tmp_path / "target-before"
+    expected.mkdir()
+    outside = tmp_path / "target-before-other"
+    outside.mkdir()
+    escape = expected / "escaped"
+    escape.symlink_to(outside, target_is_directory=True)
+    file = expected / "not-a-directory"
+    file.write_text("artifact")
+    reported = {"root": expected, "sibling": outside, "symlink": escape, "file": file}[location]
+
+    with pytest.raises(ValueError, match="unexpected artifact directory"):
+        launcher["phase_artifact_directory"](str(reported), expected)
+
+
+def test_phase_artifacts_require_existing_paths(launcher, tmp_path):
+    expected = tmp_path / "target-before"
+    expected.mkdir()
+    with pytest.raises(FileNotFoundError):
+        launcher["phase_artifact_directory"](str(expected / "missing"), expected)
+    with pytest.raises(FileNotFoundError):
+        launcher["phase_artifact_directory"](str(expected), tmp_path / "missing-parent")
+
+
 def test_submission_returns_call_id_without_waiting(launcher, monkeypatch, tmp_path, capsys):
     dispatched = []
 
