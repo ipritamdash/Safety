@@ -28,6 +28,7 @@ FILES = ("scripts/modal_kernel_probe.py", "scripts/gdn_kernel_probe.py",
          "scripts/norm_kernel_probe.py", "scripts/norm_replay_probe.py",
          "scripts/dflash_sampling_probe.py", "src/specdec_robustness/dflash_reference.py",
          "scripts/sampling_transform_probe.py", "src/specdec_robustness/sampling_transforms.py",
+         "scripts/native_cutoff_probe.py",
          "src/specdec_robustness/dflash_filter_patch.py",
          "src/specdec_robustness/gdn_reference.py", "src/specdec_robustness/__init__.py",
          "src/specdec_robustness/gdn_patch.py",
@@ -37,6 +38,7 @@ FILES = ("scripts/modal_kernel_probe.py", "scripts/gdn_kernel_probe.py",
 ROOT = Path("/opt/kernel-probe")
 VOLUME = "sd-prototype-v1"
 worker: Any = None
+worker_cutoff: Any = None
 volume: Any = None
 app: Any = None
 
@@ -52,11 +54,14 @@ def plan(*, aligned: bool = False, probe: str = "gdn") -> dict[str, Any]:
         "sampling": "unchanged production DFlash sampler; fixed target logits; no model weights",
         "sampling-transform": "stock/candidate DFlash filter parity against native joint law; "
                               "fixed logits, ties and cutoffs; no model weights",
+        "native-cutoff": "native AIR versus joint cutoff diagnostic; direct probability "
+                         "controls and actual softmax inputs; no model weights",
     }
     if probe not in scopes or (aligned and probe != "gdn"):
         raise ValueError("unsupported probe or alignment combination")
     return {"image": IMAGE, "gpu": "H100!", "cpu": 4, "memory_mib": 16384,
-            "work_deadline_seconds": 600, "platform_timeout_seconds": 900,
+            "work_deadline_seconds": 120 if probe == "native-cutoff" else 600,
+            "platform_timeout_seconds": 240 if probe == "native-cutoff" else 900,
             "retries": 0, "max_containers": 1, "volume": VOLUME,
             "compute_started": False, "full_model_validated": False,
             "scope": scopes[probe], "probe": probe}
@@ -182,6 +187,7 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             status["status"] = "diagnostic_collection_complete"
             return {"run_id": source["run_id"], "status": str(status["status"])}
         script = {"norm": "norm_kernel_probe.py", "norm-replay": "norm_replay_probe.py",
+                  "native-cutoff": "native_cutoff_probe.py",
                   "sampling": "dflash_sampling_probe.py"}.get(
             source.get("probe", "gdn"), "gdn_kernel_probe.py")
         args = [sys.executable, str(ROOT / "scripts" / script),
@@ -198,9 +204,14 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             args += ["--align-verification-beta", "--control", str(control_dir)]
         with (destination / "worker.log").open("w") as log:
             subprocess.run(
-                args,
-                stdout=log, stderr=subprocess.STDOUT, check=True, timeout=600,
+                args, stdout=log, stderr=subprocess.STDOUT, check=True,
+                timeout=plan(probe=source.get("probe", "gdn"))["work_deadline_seconds"],
             )
+        if source.get("probe") == "native-cutoff":
+            summary = json.loads((destination / "evidence/summary.json").read_text())
+            if summary["status"] != "diagnostic_collection_complete":
+                raise ValueError("native cutoff diagnostic did not complete collection")
+            status["native_cutoff_summary"] = summary
         status["status"] = "diagnostic_collection_complete"
         return {"run_id": source["run_id"], "status": str(status["status"])}
     finally:
@@ -210,15 +221,25 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
         volume.commit()
 
 
+def execute_short(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
+    """Separate platform bound for the new cutoff experiment."""
+    if source.get("probe") != "native-cutoff":
+        raise ValueError("short worker only accepts native-cutoff")
+    return execute(source, approve_spend)
+
+
 def modal_main(
     approve_spend: bool = False, align_beta_control: str = "", probe: str = "gdn"
 ) -> None:
-    if probe not in {"gdn", "norm", "norm-replay", "sampling", "sampling-transform"} or (
+    if probe not in {"gdn", "norm", "norm-replay", "sampling", "sampling-transform",
+                     "native-cutoff"} or (
         probe != "gdn" and align_beta_control
     ):
-        raise ValueError("--probe accepts gdn, norm, norm-replay, sampling or sampling-transform; "
+        raise ValueError("--probe accepts gdn, norm, norm-replay, sampling, sampling-transform "
+                         "or native-cutoff; "
                          "only gdn takes a control")
-    if not approve_spend or worker is None or "--detach" not in sys.argv:
+    selected_worker = worker_cutoff if probe == "native-cutoff" else worker
+    if not approve_spend or selected_worker is None or "--detach" not in sys.argv:
         raise ValueError("requires --approve-spend and modal run --detach")
     root = Path(__file__).resolve().parents[1]
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True,
@@ -243,14 +264,14 @@ def modal_main(
     path = root / "runs" / ("modal-kernel-launch-" + run_id + ".json")
     path.parent.mkdir(parents=True, exist_ok=True)
     write_json(path, receipt)
-    call = worker.spawn(source, True)
+    call = selected_worker.spawn(source, True)
     receipt.update(status="submitted", call_id=call.object_id)
     print(json.dumps(receipt), flush=True)
     write_json(path, receipt)
 
 
 def define_modal_app() -> Any:
-    global worker, volume
+    global worker, worker_cutoff, volume
     import modal  # type: ignore[import-not-found]
 
     defined_app = modal.App("sd-gdn-kernel-probe")
@@ -269,6 +290,11 @@ def define_modal_app() -> Any:
             max_containers=1, retries=0, scaledown_window=2,
             volumes={"/data": volume}, include_source=False, serialized=False,
         )(execute)
+        worker_cutoff = defined_app.function(
+            image=image, gpu="H100!", cpu=4, memory=16384, timeout=240,
+            max_containers=1, retries=0, scaledown_window=2,
+            volumes={"/data": volume}, include_source=False, serialized=False,
+        )(execute_short)
     defined_app.local_entrypoint()(modal_main)
     return defined_app
 

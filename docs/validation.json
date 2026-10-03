@@ -1,28 +1,28 @@
 {
-  "checked_at_utc": "2026-10-03T19:43:21.531015+00:00",
+  "checked_at_utc": "2026-10-03T21:06:07.674115+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU checks; real H100 experiments are recorded separately below"
   },
   "checks": [
     {
-      "command": ".venv/bin/pytest",
+      "command": ".venv/bin/python -m pytest -q",
       "result": "passed",
-      "tests": 556,
+      "tests": 641,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/resume-final-cpu-tests.log"
+      "evidence": "runs/cutoff-prelaunch-final-tests.log"
     },
     {
-      "command": ".venv/bin/ruff check src tests scripts",
+      "command": ".venv/bin/ruff check src scripts tests",
       "result": "passed",
-      "evidence": "runs/resume-final-lint.log"
+      "evidence": "runs/cutoff-prelaunch-final-lint.log"
     },
     {
-      "command": ".venv/bin/mypy src/specdec_robustness scripts",
+      "command": ".venv/bin/mypy src scripts",
       "result": "passed",
-      "source_files": 45,
-      "evidence": "runs/resume-final-types.log"
+      "source_files": 49,
+      "evidence": "runs/cutoff-prelaunch-final-types.log"
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -1098,6 +1098,70 @@
     },
     "scope": "Tensor reporting correction; the independently checked raw token gate is unaffected."
   },
-  "prototype_spend_usd_recorded": 7.44532028,
-  "prototype_spend_source": "runs/resume-modal-billing-after-sampling.json"
+  "prototype_spend_usd_recorded": 7.65158744,
+  "prototype_spend_source": "runs/sampling-transform-billing-after.json",
+  "sampling_transform_comparison": {
+    "run_id": "20261003-205610-88fe8e2b",
+    "app_id": "ap-GQMqz2FerXwKto4sPA57H4",
+    "profile": "ipritamdash",
+    "app_state": "stopped",
+    "git_commit": "814051f6ef94d02a07d0443de56c3291d27074c1",
+    "status": "diagnostic_collection_complete",
+    "hardware": "NVIDIA H100 80GB HBM3",
+    "conditions": {
+      "stock": {
+        "native_conformance_gate": "passed",
+        "dflash_transform_parity_gate": "failed",
+        "failed_parity_cases": 15
+      },
+      "candidate": {
+        "native_conformance_gate": "passed",
+        "dflash_transform_parity_gate": "passed",
+        "failed_parity_cases": 0
+      }
+    },
+    "candidate_blob": "4efd925e63ac64b574efaac4c9d70b57b41e2c13",
+    "cases_per_condition": 31,
+    "samples_per_case": 65536,
+    "draws_per_condition": 2031616,
+    "familywise_alpha": 0.001,
+    "frequency_cells": 2622902,
+    "simultaneous_frequency_bound": 0.013067178238794816,
+    "probability_tolerance": 2e-06,
+    "candidate_max_builder_error": 2.9802322387695312e-08,
+    "native_controls_unchanged": true,
+    "invalid_native_flags": 0,
+    "impossible_outcomes": 0,
+    "local_verification": [
+      "staged source hashes",
+      "result and returned-chunk hashes",
+      "histograms from every saved native token",
+      "filter references from saved prefilter inputs",
+      "native and DFlash probability comparisons",
+      "same input/source/options and CUDA RNG states across conditions"
+    ],
+    "local_audit": "runs/sampling-transform-research/lead-result-audit.json",
+    "cloud_evidence": "sd-prototype-v1:/kernel-results/20261003-205610-88fe8e2b",
+    "local_evidence": "runs/retrieved/20261003-205610-88fe8e2b",
+    "actual_recorded_cost_usd": 0.20626716,
+    "cost_source": "runs/sampling-transform-billing-after.json",
+    "full_model_validated": false,
+    "compiled_binary_identity_verified": false,
+    "scope": "Finite transform agreement on 31 sparse rows, including vocabulary dispatch boundaries, model width, ties and cutoff neighbors. No integrated verifier, dense model-logit, quality, performance or attack claim.",
+    "remaining_numerical_question": "AIR top-p uses row-mass scaling at vocabulary widths at least2048; fused joint uses absolute top-p. Source-derived off-simplex examples require separate direct-native and actual-softmax controls.",
+    "independent_audit": "runs/sampling-transform-challenge/final-audit.json",
+    "evaluation_correction": {
+      "commit": "eaeab7b",
+      "change": "Reject nonfinite, negative and unnormalized probabilities before support masking or comparison",
+      "original_arrays_rechecked": 248,
+      "original_arrays_valid": true,
+      "original_verdicts_unchanged": true,
+      "gpu_rerun_for_validation_change": false,
+      "reaudit": "runs/sampling-transform-research/probability-validity-reaudit.json",
+      "cpu_fault_evidence": [
+        "runs/sampling-transform-research/validity-before",
+        "runs/sampling-transform-research/validity-after"
+      ]
+    }
+  }
 }

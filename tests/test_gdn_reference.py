@@ -118,3 +118,16 @@ def test_norm_probe_imports_without_torch():
         "assert 'torch' not in sys.modules\n"
     )
     subprocess.run([sys.executable, "-c", code], check=True, timeout=10)
+
+
+def test_cutoff_worker_has_separate_bound_and_refuses_other_suites(capsys):
+    ns = runpy.run_path("scripts/modal_kernel_probe.py", run_name="__main__")
+    capsys.readouterr()
+    assert ns["plan"](probe="native-cutoff")["work_deadline_seconds"] == 120
+    assert ns["plan"](probe="native-cutoff")["platform_timeout_seconds"] == 240
+    assert ns["plan"](probe="sampling-transform")["work_deadline_seconds"] == 600
+    assert ns["plan"](probe="sampling-transform")["platform_timeout_seconds"] == 900
+    with pytest.raises(ValueError, match="only accepts native-cutoff"):
+        ns["execute_short"]({"probe": "sampling-transform"}, True)
+    with pytest.raises(ValueError, match="only gdn takes a control"):
+        ns["modal_main"](True, align_beta_control="x", probe="native-cutoff")

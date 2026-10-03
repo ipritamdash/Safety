@@ -53,6 +53,8 @@ The original strict comparison found repeatable mismatches on both thinking vari
 
 The [production sampling diagnostic](scripts/dflash_sampling_probe.py) checks acceptance, rejection, bonus tokens and filtering against an independently calculated target distribution. It uses no model weights. Its completed component test does not establish full-model stochastic correctness or an attack result.
 
+A separate [filter comparison](scripts/sampling_transform_probe.py) found that the unchanged DFlash filter disagrees with the deployed target sampler on combined top-k/top-p settings and tied probabilities. A guarded candidate passed all 31 declared cases on an H100, including the model's vocabulary width. This is a finite component result. Numerical cutoff behavior and full-model continuation still need separate checks. The raw findings are recorded in [readiness](docs/readiness.md).
+
 ## Run a paired experiment
 
 Prepare two existing, isolated SGLang deployments, one target-only and one speculative. Pin the model revisions, engine environment, tokenizer, precision, template and sampling settings. The supplied YAML files are proposed configurations, not launch scripts or validated GPU recipes.

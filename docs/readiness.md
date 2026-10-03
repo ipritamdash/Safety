@@ -16,6 +16,7 @@ The modified engine passed the frozen greedy suite on one H100. An independent r
 | Analysis | Paired cluster contrasts, missing-cell accounting, rate intervals and unknown-label ranges | Study-specific power, sampling and stopping decisions |
 | Contamination preparation | Retained example/token dose, raw text hashes, duplicate/split checks | Teacher generation, filtering validation, matched training and independent draft replications |
 | Strict sampler diagnostic | CPU target-law references and an H100 production DFlash component test with eight fixed cases, all passing | Full-model stochastic correctness, heterogeneous sampling batches and broader tree geometries |
+| Target/DFlash filter agreement | H100 comparison of unchanged and candidate filters on 31 fixed rows; candidate passed, unchanged filter failed | Dense model logits, numerical cutoffs and integration with the speculative verifier |
 | Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
 | Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
 
@@ -39,16 +40,25 @@ The test uses a familywise error allowance of 0.001 over 154 positive-probabilit
 
 Astra's review also found two recording issues. The sampler diagnostic now saves its inputs before execution and every returned chunk before validating the output, so invalid results and earlier chunks survive failures. CPU failure injections check those paths. This recording change did not alter the sampler, cases, seeds or criteria; it has not been rerun on GPU.
 
+The eight-case test above checked the sampler against DFlash's own probability law. It did not establish agreement with the deployed target's filters. The separate filter comparison, run `20261003-205610-88fe8e2b`, tested the actual native sampler and both DFlash probability builders on identical logits. The unchanged code failed: it applies top-p after top-k renormalization, while the target uses both cutoffs on the original probabilities. Its sparse path also drops members of tied probability groups that the target retains.
+
+The candidate computes both supports from the original softmax and bypasses sparse top-k selection. It passed all 31 declared rows, spanning vocabulary widths 2047, 2048, 8192 and 248320, with ties and cutoff neighbors. Both native controls passed; inputs, sources, settings and saved CUDA RNG states matched across conditions. Each condition retained 2,031,616 native draws, with no invalid flags or impossible outcomes. Downloaded hashes, histograms and probability comparisons were recalculated locally.
+
+This result covers those sparse synthetic rows. It does not certify arbitrary model logits or the integrated verifier. A source review found another possible cutoff difference: the large-vocabulary renormalizer scales top-p by total row mass, while fused joint sampling compares with the absolute threshold. A separately declared diagnostic must distinguish artificial nonunit probability rows from probabilities actually produced by the GPU softmax before drawing an engine-level conclusion.
+
+The scheduled review found a validation gap after this run: a nonfinite native array could be hidden by its support mask, and a small negative builder value could fall within the comparison tolerance. The evaluation correction now rejects nonfinite, negative or unnormalized probabilities before masking or comparison. All 248 saved native and builder arrays were rechecked and passed; the original run verdicts remain unchanged. CPU fault injections reproduce both old false passes and their rejection by the corrected checks.
+
 The tensor comparator previously omitted missing or incompatible keys and failed to count nonfinite values as failed comparisons. That reporting code was corrected in a separate evaluation commit. All five saved tensor reports were reprocessed, preserving the originals; their previously recorded finite comparison values stayed unchanged. The combined-patch dump has 13,782 finite comparisons, including prefill, with no differences or nonfinite values. It also has 56 uncompared entries: 46 prefill logit outputs whose shapes do not support a comparison for every input row, and five final verify rows missing both the model and logit outputs. The report therefore marks coverage incomplete. The raw token check remains passed independently.
 
 | Next check | Why it is needed |
 |---|---|
+| Native numerical cutoff controls | Passing the declared sparse rows does not rule out a difference at FP32 mass and cutoff boundaries |
 | Full-model sampling with matched controls and a frozen distribution test | The component test supplies its own logits; it does not exercise model state, rejection rollback, stopping or request handling |
 | Loaded weight content hashes | Revision pins identify requested artifacts; they do not establish every loaded weight byte |
 | Work counters and measured execution time | Acceptance counts alone do not establish speedup or physical work |
 | Small paired task experiment | Attack and task effects are interpretable only after the baseline and measurements work |
 
-The completed sampling app is stopped. Its recorded compute cost is about $0.15; cumulative recorded prototype compute is about $7.45. The [validation record](validation.json) identifies the billing and experiment artifacts. No attack-success, safety or tuned performance result has been established.
+Both completed sampling apps are stopped. The filter comparison cost about $0.21; cumulative recorded prototype compute is about $7.65. The [validation record](validation.json) identifies the billing and experiment artifacts. No attack-success, safety or tuned performance result has been established.
 
 ## Experiment history
 
