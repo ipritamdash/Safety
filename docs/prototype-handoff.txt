@@ -339,7 +339,3 @@ The source roadmap is speculative-decoding-roadmap.md. Readability matters,
 but do not spend the next turn polishing documents instead of testing the
 candidate. Give concise progress updates and distinguish observed results,
 hypotheses and remaining work. Continue the authorized work autonomously.
-Current-state pointer: this handoff describes an earlier failed baseline. The
-current results and remaining work are in docs/readiness.md and
-docs/validation.json. Its proposed next steps are historical. Verify the current
-code and raw artifacts before choosing a run.
