@@ -1,28 +1,29 @@
 {
-  "checked_at_utc": "2026-10-03T22:00:37.503856+00:00",
+  "checked_at_utc": "2026-10-03T22:38:11.074662+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU checks; real H100 experiments are recorded separately below"
   },
   "checks": [
     {
-      "command": ".venv/bin/python -m pytest -q -o addopts=''",
+      "command": ".venv/bin/python -m pytest -q",
       "result": "passed",
-      "tests": 777,
+      "tests": 891,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/native-verifier-prelaunch-frozen-tests.log"
+      "evidence": "runs/sampling-replay-prelaunch-tests.log",
+      "collection_evidence": "runs/sampling-replay-prelaunch-collected.log"
     },
     {
-      "command": ".venv/bin/ruff check src scripts tests",
+      "command": ".venv/bin/python -m ruff check src scripts tests",
       "result": "passed",
-      "evidence": "runs/native-verifier-prelaunch-frozen-lint.log"
+      "evidence": "runs/sampling-replay-prelaunch-lint.log"
     },
     {
-      "command": ".venv/bin/mypy src scripts",
+      "command": ".venv/bin/python -m mypy --strict src scripts",
       "result": "passed",
-      "source_files": 54,
-      "evidence": "runs/native-verifier-prelaunch-frozen-types.log"
+      "source_files": 57,
+      "evidence": "runs/sampling-replay-prelaunch-types.log"
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -1370,7 +1371,46 @@
     "post_call_full_input_snapshots_retained": false,
     "compiled_binary_identity_verified": false,
     "lead_raw_audit_sha256": "1a609dd1f4b97b0f551a64dae8a05d15d2e7ea6ede5e82bfa5419cf13d747391",
-    "input_immutability_scope": "Runtime comparison of six inputs; raw mutation artifacts saved on any difference. Independent audit does not have complete post-call input snapshots."
+    "input_immutability_scope": "Runtime comparison of six inputs; raw mutation artifacts saved on any difference. Independent audit does not have complete post-call input snapshots.",
+    "independent_raw_audit": "runs/native-verifier-independent/final-gpu-audit.json",
+    "independent_raw_audit_sha256": "fd0a65cc199667bc381ebf97636d97be2c007bdc0a667d6f151d4f79e2de1fb4"
   },
-  "native_verifier_billing_report": "runs/native-verifier-billing-after.json"
+  "native_verifier_billing_report": "runs/native-verifier-billing-after.json",
+  "sampling_replay_candidate": {
+    "status": "implemented_prelaunch_checked",
+    "script": "scripts/modal_sampling_replay.py",
+    "source_sha256": "d672de7ff9d3ae56d971e4a9beafa1e9afa05cad74a07caede1859f22c5e42ef",
+    "plan": {
+      "gpu": "H100!",
+      "cpu": 4,
+      "memory_mib": 65536,
+      "image": "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75",
+      "work_seconds": 750,
+      "platform_seconds": 900,
+      "retries": 0,
+      "max_containers": 1,
+      "compute_started": false,
+      "phases": [
+        "speculative",
+        "ar-replay"
+      ],
+      "requests_per_phase": 12,
+      "maximum_emitted_tokens_per_phase": 562,
+      "scope": "finite conditional replay; no universal correctness or attack claim",
+      "full_model_validated": false,
+      "global_rng_parity_validated": false
+    },
+    "prelaunch_manifest": "runs/sampling-replay-prelaunch-manifest.json",
+    "independent_review": "runs/native-verifier-independent/full-model-prelaunch-review.json",
+    "full_model_validated": false,
+    "scope": "Natural speculative trajectories followed by separate unchanged target AR forced-prefix replay. Per-row saved RNG restoration is diagnostic, not global stream parity."
+  },
+  "reasoning_accounting_candidate": {
+    "implementation": "src/specdec_robustness/reasoning_patch.py",
+    "candidate_blob": "4d0db5421f456c86232952d14aa5482a6c5f517b",
+    "cpu_tests": 28,
+    "raw_cpu_cases": 14,
+    "evidence": "runs/reasoning-independent/patch-validation.json",
+    "full_model_validated": false
+  }
 }
