@@ -357,10 +357,20 @@ def candidate_metadata(root: Path, control_run: str, kernel_run: str) -> dict[st
 
 
 def dump_metadata(
-    root: Path, control_run: str, fixture: str, layers: tuple[int, ...] = DEFAULT_DUMP_LAYERS
+    root: Path,
+    control_run: str,
+    fixture: str,
+    layers: tuple[int, ...] = DEFAULT_DUMP_LAYERS,
+    kernel_run: str = "",
 ) -> dict[str, Any]:
-    """Declare a single-fixture tensor-dump run against the uninstrumented control."""
+    """Declare a single-fixture tensor-dump run against the uninstrumented control.
+
+    With ``kernel_run``, the kernel-gated verification-beta patch is also installed,
+    so the dump shows which tensors remain different once beta is aligned.
+    """
     metadata = logprob_metadata(root, control_run, mode="dump_control")
+    if kernel_run:
+        metadata["candidate"] = kernel_gate_evidence(root, kernel_run)
     inputs = json.loads(
         contained_evidence(root / "runs" / "retrieved" / control_run, "inputs.json").read_text()
     )
@@ -378,6 +388,7 @@ def dump_metadata(
         "layers": list(layers),
         "phases": list(DUMP_PHASES),
         "hook_patch": "tensor-dump-hook-per-model",
+        "verification_beta_patch": bool(kernel_run),
         "scope": "per-pass module outputs for one fixture; no strict-gate pass",
     }
     return metadata
@@ -645,7 +656,7 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         status["plan"] = plan(diagnostic=True, logprobs=logprobs, candidate=candidate, dump=dump)
         if logprobs or candidate:
             status["observer_discrepancies"] = {}
-        if candidate:
+        if candidate or diagnostic.get("candidate") is not None:
             status.update(candidate=None, original_strict_gate="failed")
         if dump:
             declared_dump = diagnostic.get("dump")
@@ -663,7 +674,7 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         write_json(run_dir / "source.json", source)
         if source["files"] != source_manifest(REMOTE_ROOT):
             raise ValueError("staged source differs from local source manifest")
-        if diagnostic is not None and diagnostic.get("observation_mode") == "candidate_control":
+        if diagnostic is not None and diagnostic.get("candidate") is not None:
             from specdec_robustness.gdn_patch import apply_alignment
 
             declared = diagnostic.get("candidate")
@@ -711,9 +722,7 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         if diagnostic is not None and diagnostic.get("observation_mode") is not None:
             capture_engine_sources(
                 run_dir,
-                CANDIDATE_KERNEL_FILES
-                if diagnostic.get("observation_mode") == "candidate_control"
-                else (),
+                CANDIDATE_KERNEL_FILES if diagnostic.get("candidate") is not None else (),
             )
         configs = {}
         for name in CONFIG_NAMES[:2]:
@@ -921,8 +930,10 @@ def modal_main(
         raise ValueError(
             "--diagnose-run, --logprob-run, --candidate-run and --dump-run are mutually exclusive"
         )
-    if bool(candidate_run) != bool(kernel_gate_run):
-        raise ValueError("--candidate-run requires --kernel-gate-run, and only then")
+    if candidate_run and not kernel_gate_run:
+        raise ValueError("--candidate-run requires --kernel-gate-run")
+    if kernel_gate_run and not (candidate_run or dump_run):
+        raise ValueError("--kernel-gate-run requires --candidate-run or --dump-run")
     if bool(dump_run) != bool(dump_fixture) or (dump_layers and not dump_run):
         raise ValueError("--dump-run requires --dump-fixture, and only then")
     if not approve_spend or worker is None:
@@ -950,7 +961,7 @@ def modal_main(
         source["diagnostic"] = candidate_metadata(root, candidate_run, kernel_gate_run)
     elif dump_run:
         source["diagnostic"] = dump_metadata(
-            root, dump_run, dump_fixture, parse_layers(dump_layers)
+            root, dump_run, dump_fixture, parse_layers(dump_layers), kernel_gate_run
         )
     receipt = {
         "status": "submitting",

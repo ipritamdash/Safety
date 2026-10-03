@@ -132,13 +132,20 @@ def synthetic_runs():
     namespace = runpy.run_path("scripts/dump_compare.py", run_name="not_main")
     top = namespace["TOP"]
 
-    def own(ids, positions, layer_value):
+    def embed(token_ids):
+        return np.array([[float(t), float(t) * 2.0] for t in token_ids], dtype=np.float32)
+
+    def own(ids, layer_value):
         tokens = len(ids)
         return {
-            f"{top}.forward_batch_info.input_ids": np.array(ids),
-            f"{top}.forward_batch_info.positions": np.array(positions),
+            f"{top}.embed_tokens": embed(ids),
             f"{top}.layers.0.mlp": np.full((tokens, 4), layer_value, dtype=np.float32),
-            f"{top}.layers.1.mlp": np.full((tokens, 4), layer_value + 1, dtype=np.float32),
+            f"{top}.layers.0.linear_attn.attn": np.full((1, tokens, 2, 2), layer_value, np.float32),
+            f"{top}.layers.0.linear_attn.norm": np.full((tokens * 2, 2), layer_value, np.float32),
+            f"{top}.layers.0.post_attention_layernorm": [
+                np.full((tokens, 4), layer_value, np.float32),
+                np.full((tokens, 4), 0.0, np.float32),
+            ],
         }
 
     def files(parts, late_values):
@@ -148,33 +155,35 @@ def synthetic_runs():
         for index, part in enumerate(parts):
             file = dict(part)
             if index > 0:
-                tokens = len(parts[index - 1][f"{top}.forward_batch_info.input_ids"])
+                tokens = len(parts[index - 1][f"{top}.embed_tokens"])
                 file["logits_processor"] = np.full(
                     (tokens, 3), late_values[index - 1], dtype=np.float32
                 )
             result.append(file)
         return result
 
-    # Target: prefill of 2 tokens, then decode passes at positions 2, 3, 4, 5.
+    # Target: prefill of tokens [5, 6], then decode passes with input tokens 7, 8, 9, 9 at
+    # positions 2, 3, 4, 5.
     target = files(
-        [own([5, 6], [0, 1], 1.0), own([7], [2], 2.0), own([8], [3], 3.0),
-         own([9], [4], 4.0), own([9], [5], 5.0)],
+        [own([5, 6], 1.0), own([7], 2.0), own([8], 3.0), own([9], 4.0), own([9], 5.0)],
         [0.0, 10.0, 20.0, 30.0, 40.0],
     )
-    # Speculative: same prefill, one verify pass of 3 rows from position 2, then one more pass.
-    spec_parts = [own([5, 6], [0, 1], 1.0), own([7, 8, 11], [2, 3, 4], 2.0), own([12], [5], 5.5)]
+    # Speculative: same prefill; verify pass rows [7, 8, 11] from position 2 (draft 8 accepted,
+    # 11 rejected, so the next pass starts at position 4); then verify pass rows [9, 9].
+    spec_parts = [own([5, 6], 1.0), own([7, 8, 11], 2.0), own([9, 9], 4.0)]
     spec_parts[1][f"{top}.layers.0.mlp"][1, 2] = 3.25  # row 1 differs from target position 3
-    spec = files(spec_parts, [0.0, 10.0, 40.0])
+    spec = files(spec_parts, [0.0, 10.0, 30.0])
     return namespace, target, spec
 
 
 def test_dump_compare_aligns_rows_and_reattaches_late_outputs():
     namespace, target, spec = synthetic_runs()
     report = namespace["compare_runs"](target, spec)
-    assert report["prefill"]["same_tokens_and_positions"] is True
+    assert report["prefill"]["same_tokens"] is True
     assert all(d["unequal"] == 0 for row in report["prefill"]["rows"] for d in row["diffs"])
-    verify = report["verify_passes"][0]
-    rows = {row["row"]: row for row in verify["rows"]}
+    first, second = report["verify_passes"]
+    rows = {row["row"]: row for row in first["rows"]}
+    assert first["start_position"] == 2 and first["accepted_drafts"] == 1
     assert rows[0]["status"] == "compared" and rows[0]["first_differing_key"] is None
     assert rows[1]["status"] == "compared"
     assert rows[1]["first_differing_key"] == f"{namespace['TOP']}.layers.0.mlp"
@@ -184,6 +193,14 @@ def test_dump_compare_aligns_rows_and_reattaches_late_outputs():
     assert logits and logits[0]["unequal"] == 0
     logits1 = [d for d in rows[1]["diffs"] if d["key"] == "logits_processor"]
     assert logits1 and logits1[0]["unequal"] == 3  # 10 (spec row 1) vs 20 (target position 3)
+    attn = [d for d in rows[0]["diffs"] if d["key"].endswith("linear_attn.attn")]
+    assert attn and attn[0]["elements"] == 4  # leading batch axis squeezed
+    norm = [d for d in rows[0]["diffs"] if d["key"].endswith("linear_attn.norm")]
+    assert norm and norm[0]["elements"] == 4  # [tokens * heads, dim] regrouped per token
+    post = [d for d in rows[0]["diffs"] if d["key"].endswith("post_attention_layernorm")]
+    assert post and post[0]["elements"] == 4  # first tensor of a multi-output module
+    assert second["start_position"] == 4 and second["accepted_drafts"] == 1
+    assert report["summary"]["final_committed_position"] == 6
     assert report["summary"]["row0_with_any_difference"] == 0
 
 

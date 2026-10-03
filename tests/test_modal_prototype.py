@@ -481,6 +481,8 @@ def test_remote_kernel_gate_rejects_changed_volume_evidence(launcher, kernel_gat
 def test_candidate_mode_requires_kernel_gate_argument(launcher):
     with pytest.raises(ValueError, match="kernel-gate-run"):
         launcher["modal_main"](True, candidate_run="control")
+    with pytest.raises(ValueError, match="candidate-run or --dump-run"):
+        launcher["modal_main"](True, kernel_gate_run="kernel")
     with pytest.raises(ValueError, match="mutually exclusive"):
         launcher["modal_main"](True, logprob_run="a", candidate_run="b", kernel_gate_run="c")
 
@@ -517,3 +519,22 @@ def test_dump_mode_argument_coupling(launcher):
         launcher["modal_main"](True, dump_layers="0,1")
     with pytest.raises(ValueError, match="mutually exclusive"):
         launcher["modal_main"](True, dump_run="a", dump_fixture="f", diagnose_run="b")
+
+
+def test_patched_dump_declares_kernel_gated_candidate(launcher, kernel_gate):
+    root, archive, parent, evidence = kernel_gate
+    (parent / "inputs.json").write_text(json.dumps({"requests": [
+        {"request_id": "work.thinking-true"}]}))
+    original = archive / json.loads((parent / "status.json").read_text())["diagnostic"][
+        "parent_run_id"]
+    (original / "inputs.json").write_bytes((parent / "inputs.json").read_bytes())
+    status = json.loads((parent / "status.json").read_text())
+    status["diagnostic"] = launcher["diagnostic_metadata"](root, original.name)
+    (parent / "status.json").write_text(json.dumps(status))
+    stock = launcher["dump_metadata"](root, parent.name, "work.thinking-true", (0,))
+    assert "candidate" not in stock and stock["dump"]["verification_beta_patch"] is False
+    patched = launcher["dump_metadata"](
+        root, parent.name, "work.thinking-true", (0,), "kernel-run"
+    )
+    assert patched["candidate"]["kernel_alignment_gate"] == "passed"
+    assert patched["dump"]["verification_beta_patch"] is True

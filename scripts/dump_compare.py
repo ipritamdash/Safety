@@ -1,16 +1,26 @@
 """Compare per-pass tensor dumps of a target-only decode and a DFlash verify run.
 
-Question: at the first query row of each speculative verify pass, which module's
-output first differs from the target-only decode pass that consumed the same
-token at the same position? Alignment uses the dumped forward-batch positions and
-input IDs; rows whose input token differs from the target's token are reported
-but not compared. Differences are reported as counts and maxima; nothing is
-scored or thresholded here. The pinned hook writes a module's output into the
-file of the pass in which it fired, and the top-level model output, LM head and
-logits of pass N fire after pass N's file was written, so they appear in file
-N+1; this script re-attaches them to pass N.
+Question: at each row of each speculative verify pass whose input token equals the
+target-only token at the same position, which module output first differs from the
+target-only decode pass at that position? Nothing is scored or thresholded; the
+report lists per-key unequal counts and maxima.
 
-Usage (inside the worker, torch available):
+Alignment. The pinned hook receives the forward batch as a keyword argument, so it
+records no positions or token IDs. Alignment therefore uses the embedding rows:
+the token embedding table is shared, so equal input tokens give bitwise-equal
+``model.embed_tokens`` rows. The target run visits positions in order (prefill rows
+0..P-1, then one position per decode pass). A verify pass starts at the position
+reached by the committed prefix; its row r matches the target's token at that
+position + r exactly when the draft token equals the target-only token, and greedy
+verification commits exactly those leading matches plus one bonus token. The
+committed position therefore advances by (leading matching rows after row 0) + 1.
+Verify rows after the first non-matching draft are reported but not compared.
+
+The pinned hook writes a module's output into the file of the pass in which it
+fired; the top-level model output and the logits processor of pass N fire after
+pass N's file was written, so they appear in file N+1 and are re-attached here.
+
+Usage (torch available):
     python scripts/dump_compare.py --target DIR --speculative DIR --output report.json
 """
 
@@ -24,7 +34,8 @@ from typing import Any
 import numpy as np
 
 TOP = "model"
-BATCH_KEYS = (f"{TOP}.forward_batch_info.input_ids", f"{TOP}.forward_batch_info.positions")
+EMBED = f"{TOP}.embed_tokens"
+LATE_KEYS = (TOP, "logits_processor", "lm_head")
 
 
 def load_pass_files(directory: Path) -> list[Path]:
@@ -52,113 +63,135 @@ def load_pass(path: Path) -> dict[str, Any]:
 
 
 def reattach_late_keys(passes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Move top-level/root outputs from file N+1 back onto pass N."""
+    """Move the top-level/root outputs from file N+1 back onto pass N."""
     result: list[dict[str, Any]] = []
     for index, current in enumerate(passes):
-        own = {k: v for k, v in current.items() if k.startswith(f"{TOP}.")}
+        own = {k: v for k, v in current.items() if k not in LATE_KEYS}
         if index + 1 < len(passes):
-            late = {k: v for k, v in passes[index + 1].items() if not k.startswith(f"{TOP}.")}
-            own.update(late)
+            own.update({k: v for k, v in passes[index + 1].items() if k in LATE_KEYS})
         result.append(own)
     return result
 
 
-def token_rows(pass_tensors: dict[str, Any]) -> tuple[np.ndarray, np.ndarray]:
-    ids = np.asarray(pass_tensors[BATCH_KEYS[0]]).reshape(-1)
-    positions = np.asarray(pass_tensors[BATCH_KEYS[1]]).reshape(-1)
-    if ids.shape != positions.shape:
-        raise ValueError("input_ids and positions disagree in length")
-    return ids.astype(np.int64), positions.astype(np.int64)
+def token_major(value: Any, tokens: int) -> np.ndarray | None:
+    """Return a [tokens, -1] view of a dumped value, or None if it cannot be token-major.
+
+    Multi-output modules are dumped as lists; their first tensor is used. A leading
+    batch axis of size one is squeezed, and per-head outputs flattened by the hook to
+    ``[tokens * heads, dim]`` are regrouped by token.
+    """
+    if isinstance(value, list):
+        if not value:
+            return None
+        value = value[0]
+    array = np.asarray(value)
+    if array.ndim >= 2 and array.shape[0] == 1 and array.shape[1] == tokens:
+        array = array[0]
+    if array.ndim == 0 or array.size == 0 or array.size % tokens:
+        return None
+    if array.shape[0] != tokens and (array.ndim < 2 or array.shape[0] % tokens):
+        return None
+    return array.reshape(tokens, -1)
 
 
 def compare_rows(
-    left: dict[str, Any], right: dict[str, Any], left_row: int, right_row: int, tokens: int
+    left: dict[str, Any], left_tokens: int, left_row: int,
+    right: dict[str, Any], right_tokens: int, right_row: int,
 ) -> list[dict[str, Any]]:
-    """Per common token-major key: max abs difference and unequal count, in dump order."""
+    """Per common token-major key, in dump order: unequal count and max abs difference."""
     rows = []
     for key in left:
-        if key in BATCH_KEYS or key not in right:
+        if key not in right:
             continue
-        a, b = left[key], right[key]
-        if isinstance(a, list) or isinstance(b, list):
-            continue
-        a, b = np.asarray(a), np.asarray(b)
-        if a.ndim == 0 or b.ndim == 0 or a.shape[0] < tokens or b.shape[0] <= right_row:
-            continue
-        if a.shape[1:] != b.shape[1:] or a.shape[0] <= left_row:
+        a = token_major(left[key], left_tokens)
+        b = token_major(right[key], right_tokens)
+        if a is None or b is None or a.shape[1] != b.shape[1]:
             continue
         x, y = a[left_row].astype(np.float64), b[right_row].astype(np.float64)
         if not np.isfinite(x).all() or not np.isfinite(y).all():
             rows.append({"key": key, "nonfinite": True})
             continue
         delta = np.abs(x - y)
-        rows.append({
-            "key": key, "elements": int(x.size), "unequal": int(np.count_nonzero(delta)),
-            "max_abs": float(delta.max()) if delta.size else 0.0,
-        })
+        rows.append({"key": key, "elements": int(x.size),
+                     "unequal": int(np.count_nonzero(delta)),
+                     "max_abs": float(delta.max()) if delta.size else 0.0})
     return rows
+
+
+def embed_rows(current: dict[str, Any]) -> np.ndarray:
+    value = np.asarray(current[EMBED])
+    if value.ndim != 2:
+        raise ValueError("embedding output must be token-major")
+    return value
 
 
 def compare_runs(target: list[dict[str, Any]], spec: list[dict[str, Any]]) -> dict[str, Any]:
     target = reattach_late_keys(target)
     spec = reattach_late_keys(spec)
-    by_position: dict[int, int] = {}
-    prefill_target = None
-    for index, current in enumerate(target):
-        ids, positions = token_rows(current)
-        if len(positions) == 1:
-            if int(positions[0]) in by_position:
-                raise ValueError("target run visited a position twice")
-            by_position[int(positions[0])] = index
-        elif prefill_target is None:
-            prefill_target = index
-        else:
-            raise ValueError("target run has more than one multi-token pass")
+    # Target: position -> (pass index, row).
+    prefill_rows = embed_rows(target[0]).shape[0]
+    if prefill_rows < 2:
+        raise ValueError("target run must start with a multi-token prefill pass")
+    position_of: dict[int, tuple[int, int]] = {p: (0, p) for p in range(prefill_rows)}
+    for index in range(1, len(target)):
+        if embed_rows(target[index]).shape[0] != 1:
+            raise ValueError("target decode passes must hold one token each")
+        position_of[prefill_rows + index - 1] = (index, 0)
+    target_embed = {p: embed_rows(target[i])[r] for p, (i, r) in position_of.items()}
     report: dict[str, Any] = {"prefill": None, "verify_passes": [], "summary": {}}
+    spec_prefill = embed_rows(spec[0])
+    same = spec_prefill.shape == embed_rows(target[0]).shape and bool(
+        np.array_equal(spec_prefill, embed_rows(target[0]))
+    )
+    prefill_report: dict[str, Any] = {"same_tokens": same, "rows": []}
+    if same:
+        for r in range(prefill_rows):
+            prefill_report["rows"].append({"row": r, "diffs": compare_rows(
+                spec[0], prefill_rows, r, target[0], prefill_rows, r)})
+    report["prefill"] = prefill_report
+    committed = prefill_rows
     first_keys: list[str] = []
-    for index, current in enumerate(spec):
-        ids, positions = token_rows(current)
-        if len(positions) > 1 and index == 0:
-            if prefill_target is None:
-                raise ValueError("target run lacks a prefill pass")
-            t_ids, t_pos = token_rows(target[prefill_target])
-            same = bool(np.array_equal(ids, t_ids) and np.array_equal(positions, t_pos))
-            rows = []
-            if same:
-                for r in range(len(ids)):
-                    rows.append({"row": r, "diffs": compare_rows(
-                        current, target[prefill_target], r, r, len(ids))})
-            report["prefill"] = {"same_tokens_and_positions": same, "rows": rows}
-            continue
-        entry: dict[str, Any] = {"pass": index, "positions": positions.tolist(),
-                                 "input_ids": ids.tolist(), "rows": []}
-        for r in range(len(ids)):
-            pos = int(positions[r])
-            t_index = by_position.get(pos)
-            row: dict[str, Any] = {"row": r, "position": pos, "target_pass": t_index}
-            if t_index is None:
-                row["status"] = "no target pass at this position"
+    for index in range(1, len(spec)):
+        rows_embed = embed_rows(spec[index])
+        tokens = rows_embed.shape[0]
+        entry: dict[str, Any] = {"pass": index, "start_position": committed, "rows": []}
+        accepted = 0
+        chain_intact = True
+        for r in range(tokens):
+            pos = committed + r
+            row: dict[str, Any] = {"row": r, "position": pos}
+            if pos not in target_embed:
+                row["status"] = "beyond target run"
+                chain_intact = False
+            elif not np.array_equal(rows_embed[r], target_embed[pos]):
+                row["status"] = "input token differs from target"
+                chain_intact = False
+            elif not chain_intact:
+                row["status"] = "after a rejected draft; not compared"
             else:
-                t_ids, _ = token_rows(target[t_index])
-                if int(t_ids[0]) != int(ids[r]):
-                    row["status"] = "input token differs from target"
-                    row["target_input_id"] = int(t_ids[0])
-                else:
-                    diffs = compare_rows(current, target[t_index], r, 0, len(ids))
-                    row["status"] = "compared"
-                    row["diffs"] = diffs
-                    differing = [d for d in diffs if d.get("unequal")]
-                    row["first_differing_key"] = differing[0]["key"] if differing else None
-                    row["differing_keys"] = len(differing)
-                    if r == 0 and differing:
-                        first_keys.append(differing[0]["key"])
+                t_index, t_row = position_of[pos]
+                t_tokens = embed_rows(target[t_index]).shape[0]
+                diffs = compare_rows(spec[index], tokens, r, target[t_index], t_tokens, t_row)
+                differing = [d for d in diffs if d.get("unequal")]
+                row.update(status="compared", target_pass=t_index, diffs=diffs,
+                           differing_keys=len(differing),
+                           first_differing_key=differing[0]["key"] if differing else None)
+                if r > 0:
+                    accepted += 1
+                if r == 0 and differing:
+                    first_keys.append(differing[0]["key"])
             entry["rows"].append(row)
+        entry["accepted_drafts"] = accepted
+        committed += accepted + 1
         report["verify_passes"].append(entry)
     counts: dict[str, int] = {}
     for key in first_keys:
         counts[key] = counts.get(key, 0) + 1
     report["summary"] = {
+        "prefill_rows": prefill_rows,
+        "target_positions": len(position_of),
         "verify_passes": len(report["verify_passes"]),
+        "final_committed_position": committed,
         "row0_compared": sum(1 for e in report["verify_passes"] for r in e["rows"]
                              if r["row"] == 0 and r.get("status") == "compared"),
         "row0_with_any_difference": len(first_keys),
