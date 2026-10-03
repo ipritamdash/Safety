@@ -38,6 +38,7 @@ dev = [
 [project.scripts]
 specdec-study = "specdec_robustness.cli:main"
 specdec-verify-env = "specdec_robustness.cli:verify_env"
+specdec-prototype = "specdec_robustness.prototype_cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/specdec_robustness"]

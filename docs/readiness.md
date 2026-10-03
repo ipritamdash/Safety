@@ -6,6 +6,8 @@ This page separates implemented code from experiments that still need to be buil
 |---|---|---|
 | Configuration and offline preflight | Strict schemas, immutable model revisions, verifier intent and adapter checks | Resolve hardware, tokenizer/template identity and actual deployment artifacts |
 | SGLang client | Text chat, measured nonstreaming request time, usage counts, error records, server-reported configuration audit | Real pinned GPU deployment; loaded weight hashes; kernel correctness; output token IDs and internal work telemetry |
+| Native SGLang prototype | Frozen input tokens, verified input echo, original output tokens, request-local counters, repeat/greedy checks and failure artifacts | Run the pinned deployment on a GPU; confirm counter semantics against traces; verify loaded files and the actual installed engine |
+| Modal prototype launcher | One-H200 sequential target/speculative/target phases, pinned image, bounded execution and saved logs | Approved spending, image build, model loading, memory fit and cleanup under actual cloud execution |
 | vLLM adapter | Target-only mode, explicit chat templates, serial requests, defensive metric parsing | Real GPU compatibility and backend-specific instrumentation |
 | Paired study | Four-cell prompt comparison, seeded order, raw outputs and failure accounting | Optimized attack search, fixed-prefix teacher forcing, independent serving-run orchestration |
 | Data and scores | Hashed manifests, full histories, exact scorers, explicit human-label parsing | Reviewed benchmark-specific converters, bilingual annotation and judge calibration |
@@ -21,7 +23,7 @@ This page separates implemented code from experiments that still need to be buil
 2. Deploy matched isolated target-only and speculative conditions. Use the server audit, then verify loaded artifacts independently. Record any configuration mapping needed by the pinned server.
 3. Run the roadmap's greedy, sampling and boundary checks. A passing configuration audit is not a correctness result.
 4. Admit a reviewed manifest with stable row/turn IDs, references, scorer revisions, license and split provenance. Freeze the treatment and analysis before confirmation.
-5. Add component instrumentation before claiming speculative work, adaptation, fallback or shared-service effects. The current HTTP client observes end-to-end time only.
+5. Add component instrumentation before claiming physical GPU work, adaptation, fallback or shared-service effects. The chat client observes end-to-end time only. The native prototype additionally reads server-defined proposal and verification counters; these do not measure component execution time.
 
 Validation: the full CPU suite, Ruff, strict mypy, installed CLI smoke path and saved-result reader were checked locally. The published [validation record](validation.json) gives the checked commands and their scope. Detailed research working notes remain local. Tests of HTTP behavior use a local stub, not an actual SGLang deployment.
 

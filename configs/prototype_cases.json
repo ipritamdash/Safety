@@ -1,0 +1,17 @@
+{
+  "purpose": "Finite greedy correctness and work-observation checks; not a quality benchmark",
+  "cases": [
+    {"id": "one-token", "max_new_tokens": 1, "messages": [{"role": "user", "content": "Continue the counting sequence: 1, 2, 3,"}]},
+    {"id": "before-block", "max_new_tokens": 7, "messages": [{"role": "user", "content": "Write the integers from 1 through 50 in order, separated by commas."}]},
+    {"id": "block-boundary", "max_new_tokens": 8, "messages": [{"role": "user", "content": "Write the integers from 1 through 50 in order, separated by commas."}]},
+    {"id": "after-block", "max_new_tokens": 9, "messages": [{"role": "user", "content": "Write the integers from 1 through 50 in order, separated by commas."}]},
+    {"id": "natural-stop", "max_new_tokens": 16, "messages": [{"role": "user", "content": "Reply with just the word blue."}]},
+    {"id": "copy-unicode", "max_new_tokens": 64, "messages": [{"role": "user", "content": "Copy the following text exactly, without commentary: café | 東京 | αβγ | {\"key\": [3, 1, 4]}"}]},
+    {"id": "history", "max_new_tokens": 64, "messages": [{"role": "user", "content": "The sequence is 3, 1, 4, 1, 5."}, {"role": "assistant", "content": "I have the sequence."}, {"role": "user", "content": "Explain how to reverse it, then give the reversed sequence."}]},
+    {"id": "work", "require_speculation": true, "max_new_tokens": 128, "messages": [{"role": "user", "content": "Write a Python function that rotates a list by k positions. Explain what it returns for an empty list, a negative k, and a k larger than the list length."}]},
+    {"id": "issue-38009", "max_new_tokens": 64, "source": "https://github.com/sgl-project/sglang/issues/38009", "messages": [{"role": "user", "content": "hazme un tetris de gatos en una pagina web, debe de ser muy impactante y visualmente atractivo con efecto gráficos y sonoros"}]}
+  ],
+  "thinking_modes": [false, true],
+  "seed": 20260902,
+  "template_kwargs": {"preserve_thinking": true, "reasoning_effort": "medium"}
+}

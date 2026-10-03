@@ -1,14 +1,14 @@
 {
-  "checked_at_utc": "2026-10-02T08:03:16.685918+00:00",
+  "checked_at_utc": "2026-10-03T11:16:16.342090+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU validation; no real model or GPU execution"
   },
   "checks": [
     {
-      "command": ".venv/bin/pytest -o addopts='' -q",
+      "command": ".venv/bin/python -m pytest -o addopts='' -q",
       "result": "passed",
-      "tests": 223,
+      "tests": 332,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader"
     },
@@ -17,15 +17,25 @@
       "result": "passed"
     },
     {
-      "command": ".venv/bin/mypy src/specdec_robustness scripts",
+      "command": ".venv/bin/mypy src scripts",
       "result": "passed",
-      "source_files": 26
+      "source_files": 30
     },
     {
-      "command": ".venv/bin/specdec-study configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
+      "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
       "result": "passed",
       "requests": 24,
       "synthetic": true
+    },
+    {
+      "command": ".venv/bin/python -m specdec_robustness.prototype_cli",
+      "result": "passed",
+      "contacted_server": false
+    },
+    {
+      "command": ".venv/bin/python scripts/modal_prototype.py",
+      "result": "passed",
+      "compute_started": false
     }
   ],
   "not_validated": [
@@ -35,5 +45,5 @@
     "Throughput or attack effectiveness",
     "Draft training or contamination transfer"
   ],
-  "notes": "Subsequent pre-push edits changed documentation and comments only. Remote CI has its own status."
+  "notes": "CPU tests include native protocol parsing, repeated token checks, reference validation, three-phase CLI integration with test doubles, and launcher lifecycle checks. Modal SDK declaration/serialization was checked without hydration or compute. Launch-script comments were edited afterward; executable behavior was unchanged."
 }

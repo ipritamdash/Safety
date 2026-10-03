@@ -55,6 +55,33 @@ Both drafting and verification use computation. If the target rejects many propo
 
 Qwen3.8-27B uses a hybrid architecture with recurrent state, the running internal state used to process the sequence. That state must be restored correctly after rejected proposals. This makes it relevant to current deployments, but it also makes a simpler architecture useful for confirmation. [Model configuration](https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/config.json).
 
+### Build the working prototype first
+
+The immediate goal is to establish a reliable experiment on real models. A successful prototype must generate answers, preserve the tested greedy token sequences, expose the measurements we need and save enough evidence to diagnose failures. It does not need to demonstrate a successful attack or complete the main study.
+
+| Step | Work | Condition for moving on |
+|---|---|---|
+| 1. Prepare the run | Pin the container, model revisions, tokenizer and prompts. Test error handling and record writing locally. | The native client preserves original token IDs and rejects malformed or missing evidence. No synthetic result counts as model validation. |
+| 2. Check greedy decoding on one GPU | Run target-only, strict DFlash2, then target-only again. Repeat every input in each phase. | Input IDs, output IDs and stopping behavior agree. The declared work probes report actual verification activity. Any disagreement stops the experiment. |
+| 3. Check the intended serving settings | Re-enable performance features one at a time, repeating the greedy checks. Then examine fixed-prefix probabilities and the production sampler at positive temperature. | No unexplained correctness discrepancy remains under the settings used for the next experiment. Same-seed text agreement is not the sampling test. |
+| 4. Run a small task comparison | Use reviewed tasks with exact answers. Collect all four clean/perturbed and target-only/speculative conditions, including errors and incomplete answers. | Scores, timing, output lengths and speculative counters can be traced to individual requests. A harmless perturbation can establish the pipeline before attack search. |
+| 5. Repeat and review | Repeat the small comparison after a fresh serving start. Inspect raw answers and measurement definitions. | The experiment can be reproduced and its failures explained. Only then begin the attack pilot. |
+
+The first GPU check uses [fixed engineering cases](configs/prototype_cases.json): stopping limits around the eight-token draft block, a short answer, Unicode copying, chat history, a longer coding response, and the prompt from the reported SGLang discrepancy. Each runs with thinking disabled and enabled. These cases test the implementation; they are not a substitute for the task benchmarks in Section 6. The reported issue is a regression lead from another deployment, not a known result on ours. [Issue #38009](https://github.com/sgl-project/sglang/issues/38009).
+
+The [prototype command](src/specdec_robustness/prototype_cli.py) freezes the tokenized inputs and collects one phase. The [Modal launcher](scripts/modal_prototype.py) runs the phases sequentially on the same GPU. The first run disables prefix reuse, overlapping request scheduling and CUDA graphs to make discrepancies easier to investigate. Its timings must not be presented as tuned serving performance. A token-limit stop is valid for these finite-prefix checks; it is not a completed task answer.
+
+```mermaid
+flowchart LR
+    A["Freeze inputs and environment"] --> B["Check greedy tokens"]
+    B -->|"Mismatch or missing evidence"| C["Save failure and investigate"]
+    B -->|"Checks pass"| D["Check serving settings and sampling"]
+    D --> E["Run the small four-condition study"]
+    E --> F["Repeat before attack search"]
+```
+
+**What the first run establishes.** A pass supports only the recorded inputs, stopping limits and deployment. Missing measurements remain a failed requirement. Zero acceptance is a legitimate observation; there is no minimum speedup that the prototype must produce. Long-context behavior, cancellation, batching, shared load and the other research branches require their own checks before use.
+
 ### When to choose another starting point
 
 | Alternative | Reason to use it | What must be checked first |
@@ -485,7 +512,8 @@ The repository now supplies the CPU experiment core. Its [README](https://github
 | Available in the repository | What it enables | Next step before a research claim |
 |---|---|---|
 | Strict configurations and separate target-only/DFlash2 examples | Specify matching targets, precision, sampling settings and exact revisions | Verify actual loaded artifacts, hardware and kernel behavior |
-| SGLang chat client and optional vLLM adapter | Preserve chat history and record observed nonstreaming request time, output and errors | Add token IDs, component timings and speculative work counters on the pinned engine |
+| SGLang chat client and optional vLLM adapter | Preserve chat history and record observed nonstreaming request time, output and errors | Validate their deployed paths and add component timings |
+| Native SGLang prototype client and stopping checks | Save original input/output token IDs and request-local speculative counters; stop on a failed finite greedy comparison | Run on the pinned GPU deployment and verify the counters against engine traces |
 | Server-reported identity and common-setting checks | Reject mismatched or missing deployment declarations; save a bounded runtime snapshot | Verify weight/tokenizer/template content and the actual engine build independently |
 | Runner for the four experimental conditions | Randomize clean/attacked and target-only/speculative conditions; preserve failures and partial output | Add attack construction, fixed-prefix diagnostics and independent serving replications |
 | Hashed manifests, exact scorers and human-label parsing | Keep full histories, references, provenance and scorer status | Build reviewed benchmark converters and validate bilingual safety judgments |
@@ -493,6 +521,8 @@ The repository now supplies the CPU experiment core. Its [README](https://github
 | Corpus accounting and a one-step strict sampler reference | Check retained training dose and enumerable rejection algebra on CPU | Implement matched draft training and production-kernel validation |
 
 The offline smoke run uses scripted reference answers and marks every request synthetic. It records no invented speed or acceptance measurements. Passing it checks that the runner, records and scorers work together on the scripted fixtures.
+
+The native prototype uses a separate command so that an ordinary chat response cannot accidentally pass a token-level check. Every request is recorded before transmission. Failed phases retain their observations and have no completed reference artifact. The server's proposed-draft counter is derived from verification calls and block size; it is not a measurement of all physical GPU work. Preserve that definition when reporting acceptance, and add component timing before making claims about drafting or verification cost. [Pinned response and counter implementation](https://github.com/sgl-project/sglang/blob/v0.5.21/python/sglang/srt/managers/tokenizer_manager.py).
 
 The current code does **not** implement streaming observation, a shared-service load generator, a Cactus port, learned verifier training, optimized attack search or the contamination training experiment. Build those as separate modules with tests for their declared access and measurement contracts. Keep the three research branches independent; missing infrastructure in one should not redirect the scientific question in another.
 

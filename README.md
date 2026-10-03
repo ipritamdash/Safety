@@ -4,7 +4,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 [Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
-The CPU core is implemented. Local validation passed 223 tests, lint, type checks and the synthetic CLI run. The SGLang client has been tested against a local HTTP stub. Real model runs, GPU compatibility, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
+The CPU core and the first token-level prototype checks are implemented. Local tests cover the clients, records, failure handling and analysis. Real model runs, GPU compatibility, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
 ## Start here
 
@@ -32,6 +32,22 @@ specdec-study configs/baseline_qwen.yaml \
 This returns scripted reference answers to six authored fixtures across four conditions. Every result is marked synthetic. Latency, acceptance counts and token counts remain unavailable. Passing this check establishes that the pipeline runs, not that a model is accurate or fast.
 
 The exact locally tested Python 3.12 development dependencies are recorded in [requirements-dev-tested.txt](requirements-dev-tested.txt). This snapshot is not a GPU environment lock.
+
+## First real prototype
+
+Follow the [prototype steps in the roadmap](speculative-decoding-roadmap.md#build-the-working-prototype-first) before running an attack experiment. The first check compares original generated token IDs with speculation disabled and enabled. It repeats the target-only phase afterward on the same GPU.
+
+Inspect the protocol without contacting a server:
+
+```bash
+python -m specdec_robustness.prototype_cli
+```
+
+The [Modal launcher](scripts/modal_prototype.py) pins the serving image and model revisions, runs one phase at a time and retains the server logs. Its docstring contains the spending approval, launch and retrieval instructions. No GPU run has been validated yet.
+
+The [native client](src/specdec_robustness/engines/sglang_native.py) saves original output IDs and checks the server's echo of the input IDs. The [fixed cases](configs/prototype_cases.json) cover short stopping limits, copying, chat history, thinking modes and an upstream regression prompt. Any missing required observation or token mismatch stops the phase. All successful phases still record `runtime_validated: false`: finite token agreement does not certify the model weights, sampler or all possible inputs.
+
+The first run deliberately isolates correctness. Do not use its timings as tuned serving results. The existing four-condition study remains a later step, after correctness and measurement checks pass.
 
 ## Run a paired experiment
 
@@ -84,6 +100,8 @@ src/specdec_robustness/
   sampling.py       enumerable strict rejection-sampling reference
   contamination.py retained corpus dose, hashes and split checks
   cli.py            offline preflight and explicit execution
+  prototype.py      finite greedy checks and immediate failure recording
+  prototype_cli.py  frozen token inputs and three-phase collection
 configs/            proposed target-only and DFlash2 conditions
 scripts/            execution compatibility wrapper and result analysis
 tests/             CPU unit and integration tests

@@ -1,0 +1,95 @@
+"""Local launch-plan and process-lifecycle checks; never import or hydrate Modal."""
+
+import json
+import runpy
+import signal
+import subprocess
+from pathlib import Path
+
+import pytest
+
+
+@pytest.fixture
+def launcher(capsys):
+    namespace = runpy.run_path("scripts/modal_prototype.py", run_name="__main__")
+    report = json.loads(capsys.readouterr().out)
+    assert report["compute_started"] is False
+    assert namespace["worker"] is None
+    return namespace
+
+
+def test_image_and_execution_are_bounded(launcher):
+    plan = launcher["plan"]()
+    assert "@sha256:" in plan["image"]
+    assert plan["gpu"] == "H200" and plan["max_containers"] == 1
+    assert plan["retries"] == 0
+    assert plan["work_deadline_seconds"] < plan["platform_timeout_seconds"] <= 1800
+
+
+def test_missing_approval_cannot_dispatch(launcher):
+    with pytest.raises(ValueError, match="approve-spend"):
+        launcher["modal_main"]()
+    with pytest.raises(ValueError, match="approve-spend"):
+        launcher["run_remote"]({}, False, None)
+
+
+def test_server_commands_keep_target_settings_identical(launcher):
+    import yaml
+
+    target = yaml.safe_load(Path("configs/target_only_qwen.yaml").read_text())
+    spec = yaml.safe_load(Path("configs/baseline_qwen.yaml").read_text())
+    before = launcher["server_command"](target, speculative=False)
+    after = launcher["server_command"](spec, speculative=True)
+    assert after[: len(before)] == before
+    assert after[len(before) :][0] == "--speculative-algorithm"
+    assert "127.0.0.1" in before and "0.0.0.0" not in before
+    assert "--disable-radix-cache" in before
+    assert "--disable-overlap-schedule" in before
+    assert before[before.index("--cuda-graph-backend-decode") + 1] == "disabled"
+
+
+def test_only_declared_files_staged(launcher):
+    manifest = launcher["source_manifest"](Path.cwd())
+    assert manifest
+    assert all(name.endswith(".py") or name.startswith("configs/") for name in manifest)
+    assert not any(".env" in name or Path(name).name == "token" for name in manifest)
+    assert {name for name in manifest if name.startswith("configs/")} == {
+        "configs/baseline_qwen.yaml",
+        "configs/target_only_qwen.yaml",
+        "configs/prototype_cases.json",
+    }
+
+
+def test_cleanup_kills_descendants_when_parent_already_exited(launcher, monkeypatch):
+    signals = []
+    monkeypatch.setattr(launcher["os"], "killpg", lambda pid, sig: signals.append((pid, sig)))
+
+    class Process:
+        pid = 12345
+
+        def wait(self, timeout):
+            return 0
+
+    launcher["stop_group"](Process())
+    assert signals == [(12345, signal.SIGTERM), (12345, signal.SIGKILL)]
+
+
+def test_failed_command_still_cleans_process_group(launcher, monkeypatch, tmp_path):
+    signals = []
+    monkeypatch.setattr(launcher["os"], "killpg", lambda pid, sig: signals.append(sig))
+
+    class Process:
+        pid = 12345
+
+        def wait(self, timeout):
+            return 2
+
+    monkeypatch.setattr(launcher["subprocess"], "Popen", lambda *args, **kwargs: Process())
+    with pytest.raises(subprocess.CalledProcessError):
+        launcher["run_logged"](["placeholder"], tmp_path / "log", float("inf"))
+    assert signals == [signal.SIGTERM, signal.SIGKILL]
+
+
+def test_expired_deadline_raises(launcher):
+    with pytest.raises(TimeoutError, match="deadline"):
+        launcher["remaining"](0)
