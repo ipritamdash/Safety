@@ -727,5 +727,46 @@
         "rows_per_block_prefill": 4
       }
     }
+  },
+  "double_patched_replay": {
+    "run_id": "20261003-165640-a3afe74d",
+    "app_id": "ap-Oi2G02dmlM2ngWO7OmSTau",
+    "profile": "ipritamdash",
+    "candidates": {
+      "verification_beta": {
+        "kernel_gate_run": "20261003-145703-47413f11",
+        "patched_blob": "229f22b357533dd117024c6d07f105dcf6fe3012"
+      },
+      "gated_norm_rows": {
+        "norm_gate_run": "20261003-165307-a20cc431",
+        "patched_blob": "d80fe652471468b5115db2de685d43a398565251"
+      }
+    },
+    "installed_sources_match_candidates": true,
+    "packed_decode_source_stock": true,
+    "control_run_id": "20261003-131027-feae3020",
+    "startup_seed": 20260902,
+    "fixtures": 18,
+    "requests": 108,
+    "speculative_vs_target_before_and_historical": "36/36 identical output IDs and stop types",
+    "target_phases_vs_historical": "72/72 identical (target-only arithmetic unchanged)",
+    "speculative_vs_unpatched_control": "4/36 differ: both repeats of work.thinking-false and work.thinking-true, now equal to the target",
+    "speculative_counters": {
+      "verify_passes": 284,
+      "accepted_drafts": 1092,
+      "proposed_drafts": 1988,
+      "acceptance_rate": 0.549,
+      "accepted_per_verify": 3.85
+    },
+    "result": "diagnostic resolved for this frozen suite with both declared candidates",
+    "not_established": [
+      "the original strict gate for this candidate (separate run required)",
+      "generality beyond these 18 inputs, greedy decoding, batch size one and this engine build",
+      "the small GDN state difference carried across verify passes seen in the beta-only dump; whether it persists below token level with both patches"
+    ],
+    "original_strict_gate": "failed (unchanged; the candidate is an explicitly declared engine modification)",
+    "runtime_validated": false,
+    "spend_usd_today_after": 6.2847,
+    "run_cost_usd": 0.575
   }
 }

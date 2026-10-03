@@ -481,7 +481,7 @@ def test_remote_kernel_gate_rejects_changed_volume_evidence(launcher, kernel_gat
 def test_candidate_mode_requires_kernel_gate_argument(launcher):
     with pytest.raises(ValueError, match="kernel-gate-run"):
         launcher["modal_main"](True, candidate_run="control")
-    with pytest.raises(ValueError, match="candidate-run or --dump-run"):
+    with pytest.raises(ValueError, match="candidate-run, --dump-run or --strict-candidate"):
         launcher["modal_main"](True, kernel_gate_run="kernel")
     with pytest.raises(ValueError, match="mutually exclusive"):
         launcher["modal_main"](True, logprob_run="a", candidate_run="b", kernel_gate_run="c")
@@ -578,3 +578,17 @@ def test_candidate_rejects_unsupportive_norm_evidence(launcher, kernel_gate, cha
 def test_norm_gate_requires_candidate_mode(launcher):
     with pytest.raises(ValueError, match="norm-gate-run requires"):
         launcher["modal_main"](True, norm_gate_run="norm")
+
+
+def test_strict_candidate_argument_rules(launcher):
+    with pytest.raises(ValueError, match="strict-candidate requires --kernel-gate-run"):
+        launcher["modal_main"](True, strict_candidate=True)
+    with pytest.raises(ValueError, match="strict gate only"):
+        launcher["modal_main"](True, strict_candidate=True, kernel_gate_run="k", dump_run="d",
+                               dump_fixture="f")
+
+
+def test_strict_candidate_cannot_be_a_diagnostic(launcher):
+    with pytest.raises(ValueError, match="cannot also be a diagnostic"):
+        launcher["run_remote"]({"run_id": "x", "strict_candidate": {}, "diagnostic": {}},
+                               True, None)

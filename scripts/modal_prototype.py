@@ -673,11 +673,16 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
     run_id = source["run_id"]
     if not isinstance(run_id, str) or re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
         raise ValueError("invalid run identifier")
+    if source.get("strict_candidate") is not None and source.get("diagnostic") is not None:
+        raise ValueError("a strict candidate run cannot also be a diagnostic")
     run_dir = Path("/data/results") / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     cache = Path("/data/cache/hf")
     cache.mkdir(parents=True, exist_ok=True)
     status: dict[str, Any] = {"status": "started", "completed_phases": [], "plan": plan()}
+    if source.get("strict_candidate") is not None:
+        status.update(candidate=None, runtime_validated=False,
+                      scope="strict gate with an explicitly declared engine candidate")
     diagnostic = source.get("diagnostic")
     if diagnostic is not None:
         if not isinstance(diagnostic, dict) or diagnostic.get("startup_seed") != (
@@ -709,10 +714,15 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         write_json(run_dir / "source.json", source)
         if source["files"] != source_manifest(REMOTE_ROOT):
             raise ValueError("staged source differs from local source manifest")
-        if diagnostic is not None and diagnostic.get("candidate") is not None:
+        declared_candidate = (
+            diagnostic.get("candidate")
+            if diagnostic is not None
+            else source.get("strict_candidate")
+        )
+        if declared_candidate is not None:
             from specdec_robustness.gdn_patch import apply_alignment
 
-            declared = diagnostic.get("candidate")
+            declared = declared_candidate
             if not isinstance(declared, dict) or declared.get("name") != CANDIDATE_NAME:
                 raise ValueError("candidate run requires the declared kernel gate evidence")
             check_remote_kernel_gate(declared, Path("/data/kernel-results"))
@@ -772,6 +782,8 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         ):
             raise ValueError("expected exactly one H100 with at least 78000 MiB of device memory")
         run_logged([sys.executable, "-m", "pip", "freeze"], run_dir / "pip-freeze.log", deadline)
+        if diagnostic is None and source.get("strict_candidate") is not None:
+            capture_engine_sources(run_dir, CANDIDATE_KERNEL_FILES)
         if diagnostic is not None and diagnostic.get("observation_mode") is not None:
             capture_engine_sources(
                 run_dir,
@@ -976,6 +988,7 @@ def modal_main(
     candidate_run: str = "",
     kernel_gate_run: str = "",
     norm_gate_run: str = "",
+    strict_candidate: bool = False,
     dump_run: str = "",
     dump_fixture: str = "",
     dump_layers: str = "",
@@ -986,10 +999,16 @@ def modal_main(
         )
     if candidate_run and not kernel_gate_run:
         raise ValueError("--candidate-run requires --kernel-gate-run")
-    if kernel_gate_run and not (candidate_run or dump_run):
-        raise ValueError("--kernel-gate-run requires --candidate-run or --dump-run")
-    if norm_gate_run and not candidate_run:
-        raise ValueError("--norm-gate-run requires --candidate-run")
+    if kernel_gate_run and not (candidate_run or dump_run or strict_candidate):
+        raise ValueError(
+            "--kernel-gate-run requires --candidate-run, --dump-run or --strict-candidate"
+        )
+    if strict_candidate and (diagnose_run or logprob_run or candidate_run or dump_run):
+        raise ValueError("--strict-candidate runs the strict gate only")
+    if strict_candidate and not kernel_gate_run:
+        raise ValueError("--strict-candidate requires --kernel-gate-run")
+    if norm_gate_run and not (candidate_run or strict_candidate):
+        raise ValueError("--norm-gate-run requires --candidate-run or --strict-candidate")
     if bool(dump_run) != bool(dump_fixture) or (dump_layers and not dump_run):
         raise ValueError("--dump-run requires --dump-fixture, and only then")
     if not approve_spend or worker is None:
@@ -1017,6 +1036,11 @@ def modal_main(
         source["diagnostic"] = candidate_metadata(
             root, candidate_run, kernel_gate_run, norm_gate_run
         )
+    elif strict_candidate:
+        declared = kernel_gate_evidence(root, kernel_gate_run)
+        if norm_gate_run:
+            declared["norm"] = norm_gate_evidence(root, norm_gate_run)
+        source["strict_candidate"] = declared
     elif dump_run:
         source["diagnostic"] = dump_metadata(
             root, dump_run, dump_fixture, parse_layers(dump_layers), kernel_gate_run
@@ -1038,6 +1062,8 @@ def modal_main(
     }
     if diagnose_run or logprob_run or candidate_run or dump_run:
         receipt["diagnostic"] = source["diagnostic"]
+    if strict_candidate:
+        receipt["strict_candidate"] = source["strict_candidate"]
     destination = Path(receipt_dir) / ("modal-launch-" + run_id + ".json")
     destination.parent.mkdir(parents=True, exist_ok=True)
     write_json(destination, receipt)
