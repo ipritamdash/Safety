@@ -107,6 +107,9 @@ REMOTE_ROOT = Path("/opt/prototype")
 CONFIG_NAMES = ("target_only_qwen.yaml", "baseline_qwen.yaml", "prototype_cases.json")
 PHASES = ("target-before", "speculative", "target-after")
 SGLANG_REFERENCE_COMMIT = "e00930c5489053f26d86b179cee0d087f846acbb"
+OBSERVATION_MODES = ("native_output_logprobs", "candidate_control", "dump_control")
+DUMP_PHASES = ("target-before", "speculative")
+DEFAULT_DUMP_LAYERS = (0, 1, 2, 3, 60, 61, 62, 63)
 CANDIDATE_NAME = "gdn-verification-beta-alignment"
 CANDIDATE_KERNEL_FILES = (
     "kernels/ops/attention/fla/fused_recurrent.py",
@@ -132,7 +135,11 @@ volume: Any = None
 
 
 def plan(
-    *, diagnostic: bool = False, logprobs: bool = False, candidate: bool = False
+    *,
+    diagnostic: bool = False,
+    logprobs: bool = False,
+    candidate: bool = False,
+    dump: bool = False,
 ) -> dict[str, Any]:
     return {
         "image": IMAGE,
@@ -147,7 +154,9 @@ def plan(
         "max_containers": 1,
         "cost_usd": "unverified",
         "scope": (
-            "experimental GDN verification-beta candidate; control comparison; "
+            "single-fixture tensor-dump localization; two phases; no strict-gate pass"
+            if dump
+            else "experimental GDN verification-beta candidate; control comparison; "
             "no strict-gate pass"
             if candidate
             else "native output-logprob diagnostic; observer comparison; no strict-gate pass"
@@ -164,7 +173,7 @@ def plan(
 def staged_files(root: Path) -> list[Path]:
     files = sorted((root / "src" / "specdec_robustness").rglob("*.py"))
     files += [root / "configs" / name for name in CONFIG_NAMES]
-    files += [root / "scripts" / "modal_prototype.py"]
+    files += [root / "scripts" / "modal_prototype.py", root / "scripts" / "dump_compare.py"]
     if any(p.is_symlink() or not p.is_file() for p in files):
         raise ValueError("staged source/config files must be regular files, not symlinks")
     return files
@@ -221,7 +230,7 @@ def logprob_metadata(root: Path, run_id: str, *, mode: str = "native_output_logp
     str, Any
 ]:
     """Declare a complete uninstrumented diagnostic as the per-phase observer/control."""
-    if mode not in {"native_output_logprobs", "candidate_control"}:
+    if mode not in OBSERVATION_MODES:
         raise ValueError("unknown diagnostic observation mode")
     if re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
         raise ValueError("invalid observation parent run identifier")
@@ -347,6 +356,38 @@ def candidate_metadata(root: Path, control_run: str, kernel_run: str) -> dict[st
     return metadata
 
 
+def dump_metadata(
+    root: Path, control_run: str, fixture: str, layers: tuple[int, ...] = DEFAULT_DUMP_LAYERS
+) -> dict[str, Any]:
+    """Declare a single-fixture tensor-dump run against the uninstrumented control."""
+    metadata = logprob_metadata(root, control_run, mode="dump_control")
+    inputs = json.loads(
+        contained_evidence(root / "runs" / "retrieved" / control_run, "inputs.json").read_text()
+    )
+    rows = [row for row in inputs["requests"] if row.get("request_id") == fixture]
+    if len(rows) != 1 or re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", fixture) is None:
+        raise ValueError("dump fixture must name exactly one frozen request")
+    if (
+        not layers
+        or len(set(layers)) != len(layers)
+        or any(type(layer) is not int or layer < 0 for layer in layers)
+    ):
+        raise ValueError("dump layers must be distinct nonnegative integers")
+    metadata["dump"] = {
+        "fixture": fixture,
+        "layers": list(layers),
+        "phases": list(DUMP_PHASES),
+        "hook_patch": "tensor-dump-hook-per-model",
+        "scope": "per-pass module outputs for one fixture; no strict-gate pass",
+    }
+    return metadata
+
+
+def parse_layers(text: str) -> tuple[int, ...]:
+    values = tuple(int(part) for part in text.split(",") if part.strip())
+    return values or DEFAULT_DUMP_LAYERS
+
+
 def check_remote_kernel_gate(candidate: dict[str, Any], archive: Path) -> None:
     """Re-verify the declared kernel evidence on the volume before any model load."""
     run_id = candidate.get("kernel_gate_run_id")
@@ -377,7 +418,7 @@ def copy_diagnostic_inputs(
         ),
     ]
     if metadata.get("observation_mode") is not None:
-        if metadata["observation_mode"] not in {"native_output_logprobs", "candidate_control"}:
+        if metadata["observation_mode"] not in OBSERVATION_MODES:
             raise ValueError("unknown diagnostic observation mode")
         observation_id = metadata.get("observation_parent_run_id")
         if (
@@ -600,11 +641,22 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         status.update(diagnostic=diagnostic, runtime_validated=False, discrepancies={})
         logprobs = diagnostic.get("observation_mode") == "native_output_logprobs"
         candidate = diagnostic.get("observation_mode") == "candidate_control"
-        status["plan"] = plan(diagnostic=True, logprobs=logprobs, candidate=candidate)
+        dump = diagnostic.get("observation_mode") == "dump_control"
+        status["plan"] = plan(diagnostic=True, logprobs=logprobs, candidate=candidate, dump=dump)
         if logprobs or candidate:
             status["observer_discrepancies"] = {}
         if candidate:
             status.update(candidate=None, original_strict_gate="failed")
+        if dump:
+            declared_dump = diagnostic.get("dump")
+            if not isinstance(declared_dump, dict) or declared_dump.get("phases") != list(
+                DUMP_PHASES
+            ):
+                raise ValueError("dump run requires its declared fixture, layers and phases")
+            status.update(dump=declared_dump, dump_results={}, original_strict_gate="failed")
+    phases: tuple[str, ...] = PHASES
+    if diagnostic is not None and diagnostic.get("observation_mode") == "dump_control":
+        phases = DUMP_PHASES
     status["plan"]["compute_started"] = True
     try:
         write_json(run_dir / "status.json", status)
@@ -623,6 +675,12 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             if record["patched_blob"] != declared.get("expected_patched_blob"):
                 raise ValueError("applied patch differs from the kernel-gated candidate")
             status["candidate"] = {**declared, "applied": record}
+            volume.commit()
+        if diagnostic is not None and diagnostic.get("observation_mode") == "dump_control":
+            from specdec_robustness.dump_patch import apply_dump_patch
+
+            # Hook adjustment only (per-model dump directories, skip the draft model).
+            status["dump"]["hook_patch_applied"] = apply_dump_patch(run_dir / "dump-patch")
             volume.commit()
         write_json(
             run_dir / "environment.json",
@@ -664,7 +722,10 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             configs[name] = config
             (run_dir / name).write_text(yaml.safe_dump(config, sort_keys=False))
         inputs = run_dir / "inputs.json"
-        if diagnostic is not None:
+        if diagnostic is not None and diagnostic.get("observation_mode") == "dump_control":
+            copy_diagnostic_inputs(diagnostic, run_dir)
+            cli = [sys.executable, "-m", "specdec_robustness.dump_cli"]
+        elif diagnostic is not None:
             copy_diagnostic_inputs(diagnostic, run_dir)
             cli = [sys.executable, "-m", "specdec_robustness.diagnostic_cli"]
         else:
@@ -685,7 +746,10 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             )
         volume.commit()
         reference = None
-        for phase in PHASES:
+        dump_mode = diagnostic is not None and diagnostic.get("observation_mode") == (
+            "dump_control"
+        )
+        for phase in phases:
             status["current_phase"] = phase
             write_json(run_dir / "status.json", status)
             volume.commit()
@@ -694,6 +758,14 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             command = server_command(configs[name], speculative=phase == "speculative")
             if diagnostic is not None:
                 command += ["--random-seed", str(DIAGNOSTIC_STARTUP_SEED)]
+            if dump_mode:
+                assert diagnostic is not None
+                dump_dir = run_dir / "dumps" / phase
+                dump_dir.mkdir(parents=True, exist_ok=False)
+                command += ["--debug-tensor-dump-output-folder", str(dump_dir)]
+                command += ["--debug-tensor-dump-layers"] + [
+                    str(layer) for layer in diagnostic["dump"]["layers"]
+                ]
             write_json(run_dir / f"{phase}-server-command.json", command)
             with (run_dir / f"{phase}-server.log").open("wb") as stream:
                 server = subprocess.Popen(
@@ -716,9 +788,24 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                         "--output-dir",
                         str(run_dir / phase),
                     ]
-                    if reference is not None:
+                    if dump_mode:
+                        assert diagnostic is not None
+                        args += [
+                            "--fixture",
+                            diagnostic["dump"]["fixture"],
+                            "--startup-seed",
+                            str(DIAGNOSTIC_STARTUP_SEED),
+                            "--control-reference",
+                            str(
+                                run_dir
+                                / "baseline-observations"
+                                / phase
+                                / "diagnostic-reference.json"
+                            ),
+                        ]
+                    elif reference is not None:
                         args += ["--reference", str(reference)]
-                    if diagnostic is not None:
+                    if diagnostic is not None and not dump_mode:
                         args += [
                             "--historical-reference",
                             str(run_dir / "historical-reference.json"),
@@ -749,6 +836,18 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                     # merged process log can end with unrelated interpreter-exit output.
                     result = json.loads(result_file.read_text())
                     phase_dir = phase_artifact_directory(result["run_dir"], run_dir / phase)
+                    if dump_mode:
+                        if result.get("status") != "dump_collected" or not isinstance(
+                            result.get("output_matches_control"), bool
+                        ):
+                            raise ValueError("dump phase did not complete its collection")
+                        status["dump_results"][phase] = {
+                            key: result[key]
+                            for key in ("output_matches_control",
+                                        "first_different_token_vs_control", "output_ids")
+                        }
+                        status["completed_phases"].append(phase)
+                        continue
                     phase_reference = phase_dir / (
                         "diagnostic-reference.json" if diagnostic is not None else "reference.json"
                     )
@@ -774,6 +873,24 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                     stop_group(server)
             write_json(run_dir / "status.json", status)
             volume.commit()
+        if dump_mode:
+            run_logged(
+                [
+                    sys.executable,
+                    str(REMOTE_ROOT / "scripts" / "dump_compare.py"),
+                    "--target",
+                    str(run_dir / "dumps" / "target-before"),
+                    "--speculative",
+                    str(run_dir / "dumps" / "speculative"),
+                    "--output",
+                    str(run_dir / "dump-comparison.json"),
+                ],
+                run_dir / "dump-compare.log",
+                deadline,
+            )
+            status["dump_comparison"] = json.loads(
+                (run_dir / "dump-comparison.json").read_text()
+            )["summary"]
         status["status"] = (
             "diagnostic_collection_complete" if diagnostic is not None else "complete"
         )
@@ -796,11 +913,18 @@ def modal_main(
     logprob_run: str = "",
     candidate_run: str = "",
     kernel_gate_run: str = "",
+    dump_run: str = "",
+    dump_fixture: str = "",
+    dump_layers: str = "",
 ) -> None:
-    if sum(bool(mode) for mode in (diagnose_run, logprob_run, candidate_run)) > 1:
-        raise ValueError("--diagnose-run, --logprob-run and --candidate-run are mutually exclusive")
+    if sum(bool(mode) for mode in (diagnose_run, logprob_run, candidate_run, dump_run)) > 1:
+        raise ValueError(
+            "--diagnose-run, --logprob-run, --candidate-run and --dump-run are mutually exclusive"
+        )
     if bool(candidate_run) != bool(kernel_gate_run):
         raise ValueError("--candidate-run requires --kernel-gate-run, and only then")
+    if bool(dump_run) != bool(dump_fixture) or (dump_layers and not dump_run):
+        raise ValueError("--dump-run requires --dump-fixture, and only then")
     if not approve_spend or worker is None:
         raise ValueError("use the local Python plan; spending requires --approve-spend")
     if "--detach" not in sys.argv:
@@ -824,6 +948,10 @@ def modal_main(
         source["diagnostic"] = logprob_metadata(root, logprob_run)
     elif candidate_run:
         source["diagnostic"] = candidate_metadata(root, candidate_run, kernel_gate_run)
+    elif dump_run:
+        source["diagnostic"] = dump_metadata(
+            root, dump_run, dump_fixture, parse_layers(dump_layers)
+        )
     receipt = {
         "status": "submitting",
         "app_id": app.app_id,
@@ -832,13 +960,14 @@ def modal_main(
         "remote_run_dir": "/data/results/" + run_id,
         "volume": VOLUME_NAME,
         "plan": plan(
-            diagnostic=bool(diagnose_run or logprob_run or candidate_run),
+            diagnostic=bool(diagnose_run or logprob_run or candidate_run or dump_run),
             logprobs=bool(logprob_run),
             candidate=bool(candidate_run),
+            dump=bool(dump_run),
         ),
         "git_commit": commit,
     }
-    if diagnose_run or logprob_run or candidate_run:
+    if diagnose_run or logprob_run or candidate_run or dump_run:
         receipt["diagnostic"] = source["diagnostic"]
     destination = Path(receipt_dir) / ("modal-launch-" + run_id + ".json")
     destination.parent.mkdir(parents=True, exist_ok=True)

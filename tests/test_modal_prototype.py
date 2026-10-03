@@ -483,3 +483,37 @@ def test_candidate_mode_requires_kernel_gate_argument(launcher):
         launcher["modal_main"](True, candidate_run="control")
     with pytest.raises(ValueError, match="mutually exclusive"):
         launcher["modal_main"](True, logprob_run="a", candidate_run="b", kernel_gate_run="c")
+
+
+def test_dump_metadata_declares_fixture_layers_and_control(launcher, observed_diagnostic):
+    root, archive, original, parent = observed_diagnostic
+    (parent / "inputs.json").write_text(json.dumps({"requests": [
+        {"request_id": "work.thinking-true"}, {"request_id": "short.thinking-false"}]}))
+    (original / "inputs.json").write_bytes((parent / "inputs.json").read_bytes())
+    status = json.loads((parent / "status.json").read_text())
+    status["diagnostic"] = launcher["diagnostic_metadata"](root, original.name)
+    (parent / "status.json").write_text(json.dumps(status))
+    metadata = launcher["dump_metadata"](root, parent.name, "work.thinking-true", (0, 1, 63))
+    assert metadata["observation_mode"] == "dump_control"
+    assert metadata["dump"]["fixture"] == "work.thinking-true"
+    assert metadata["dump"]["layers"] == [0, 1, 63]
+    assert metadata["dump"]["phases"] == ["target-before", "speculative"]
+    destination = root / "dump-run"
+    destination.mkdir()
+    launcher["copy_diagnostic_inputs"](metadata, destination, archive)
+    assert (destination / "baseline-observations" / "speculative" / "records.jsonl").exists()
+    with pytest.raises(ValueError, match="exactly one frozen request"):
+        launcher["dump_metadata"](root, parent.name, "absent", (0,))
+    with pytest.raises(ValueError, match="distinct nonnegative"):
+        launcher["dump_metadata"](root, parent.name, "work.thinking-true", (0, 0))
+    assert launcher["parse_layers"]("") == launcher["DEFAULT_DUMP_LAYERS"]
+    assert launcher["parse_layers"]("3,5") == (3, 5)
+
+
+def test_dump_mode_argument_coupling(launcher):
+    with pytest.raises(ValueError, match="dump-fixture"):
+        launcher["modal_main"](True, dump_run="control")
+    with pytest.raises(ValueError, match="dump-fixture"):
+        launcher["modal_main"](True, dump_layers="0,1")
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        launcher["modal_main"](True, dump_run="a", dump_fixture="f", diagnose_run="b")
