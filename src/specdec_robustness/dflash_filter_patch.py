@@ -1,4 +1,4 @@
-"""Experimental DFlash filter alignment for the pinned CUDA FlashInfer joint law.
+"""Experimental DFlash support-intersection candidate for pinned FlashInfer.
 
 The stock DFlash builder applies top-p after renormalizing top-k. The pinned
 target sampler instead intersects top-k and top-p support from the original
@@ -6,6 +6,11 @@ softmax. This candidate computes those supports with DFlash's renormalization
 primitives and renormalizes their intersection. Every top-k
 request uses this dense path: retaining the sparse torch.topk path would select
 exactly k IDs when the native sampler can retain a whole tied cutoff group.
+
+The candidate passed its first 31-case panel, but a later native-cutoff
+supplement found renormalizer/sampler disagreement on GPU softmax outputs.
+It is retained for reproducibility and must not be promoted as a general
+native-law correction. See docs/validation.json for the separate failed checks.
 
 Scope: the pinned FlashInfer joint backend, min_p=0 and otherwise supported
 sampling adjustments. This is a diagnostic candidate, not full-model validation

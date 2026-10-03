@@ -2,7 +2,7 @@
 
 This page separates implemented code from experiments that still need to be built or run.
 
-The modified engine passed the frozen greedy suite on one H100. An independent read of the saved raw responses confirmed agreement with the historical target for every phase. The unchanged engine's failed check remains preserved. The production DFlash sampler also passed its declared component test using fixed logits and proposals; full-model sampling has not been validated.
+The modified engine passed the frozen greedy suite on one H100. An independent read of the saved raw responses confirmed agreement with the historical target for every phase. The unchanged engine's failed check remains preserved. Stochastic decoding is not ready: broader component tests found filter disagreement and accepted-block stopping errors. The next candidate will reuse native target samples rather than reconstruct their probability law.
 
 | Component | Implemented | What still needs validation or implementation |
 |---|---|---|
@@ -16,7 +16,8 @@ The modified engine passed the frozen greedy suite on one H100. An independent r
 | Analysis | Paired cluster contrasts, missing-cell accounting, rate intervals and unknown-label ranges | Study-specific power, sampling and stopping decisions |
 | Contamination preparation | Retained example/token dose, raw text hashes, duplicate/split checks | Teacher generation, filtering validation, matched training and independent draft replications |
 | Strict sampler diagnostic | CPU target-law references and an H100 production DFlash component test with eight fixed cases, all passing | Full-model stochastic correctness, heterogeneous sampling batches and broader tree geometries |
-| Target/DFlash filter agreement | H100 comparison of unchanged and candidate filters on 31 fixed rows; candidate passed, unchanged filter failed | Dense model logits, numerical cutoffs and integration with the speculative verifier |
+| Target/DFlash filter agreement | First candidate passed 31 fixed rows; a 94-case cutoff supplement found capture/sampler disagreement on GPU softmax outputs | Replacement verifier, recorded model logits and full-model continuation |
+| Accepted-block stopping | Original request methods compared on ten synthetic trajectories with pinned tokenizer data; five block failures | Candidate correction, full serving wrapper, model occurrence and request cleanup |
 | Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
 | Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
 
@@ -44,21 +45,32 @@ The eight-case test above checked the sampler against DFlash's own probability l
 
 The candidate computes both supports from the original softmax and bypasses sparse top-k selection. It passed all 31 declared rows, spanning vocabulary widths 2047, 2048, 8192 and 248320, with ties and cutoff neighbors. Both native controls passed; inputs, sources, settings and saved CUDA RNG states matched across conditions. Each condition retained 2,031,616 native draws, with no invalid flags or impossible outcomes. Downloaded hashes, histograms and probability comparisons were recalculated locally.
 
-This result covers those sparse synthetic rows. It does not certify arbitrary model logits or the integrated verifier. A source review found another possible cutoff difference: the large-vocabulary renormalizer scales top-p by total row mass, while fused joint sampling compares with the absolute threshold. A separately declared diagnostic must distinguish artificial nonunit probability rows from probabilities actually produced by the GPU softmax before drawing an engine-level conclusion.
+This result covers those sparse synthetic rows. The cutoff supplement, run `20261003-211646-2f9aaad8`, then tested four direct probability controls and 90 cutoffs on unchanged GPU softmax outputs from synthetic logits. It retained 96,256 draws across 94 evaluations. Among the 90 softmax cases, 41 rejected agreement between native samples and captured probabilities under the declared event tests. The first candidate's finite pass does not justify full-model use.
+
+One fully finite case at vocabulary width 248320 makes the discrepancy clear. The captured probability of a two-token group is about 0.25; none of 1,024 native samples belongs to that group. The FP32 greater-mass sum rounds to the declared top-p cutoff, and the native sampler's strict comparison excludes the group. This distinguishes a capture/sampler disagreement from a separate difference between native FP32 arithmetic and an ideal FP64 reference. No real model logits were used in this supplement, and its selected numerical boundaries do not estimate ordinary request failure rates.
+
+The opt-in replacement draws singleton rows with the unchanged target sampler until the first draft mismatch. It accepts only the matching prefix and returns that target sample as the next token. This avoids constructing a probability vector from the faulty capture path and preserves the ordinary batch-one sampler call geometry. CPU checks pass; the GPU component test is pending. Live worker auditing and startup integration are still required. Equal target logits, correct state handling and correct stopping remain separate requirements.
+
+The CPU stopping diagnostic isolates the original request methods and pinned tokenizer backend on ten frozen token sequences. Sequential processing matched an independent earliest-prefix oracle in all ten cases. Whole-block processing failed all five competing-stop cases; the five single-event and same-position controls agreed. For example, an EOS at token two followed by a stop string at token four finishes at two sequentially but at four as a block. The finding does not establish model reachability, full Transformers wrapper behavior, streaming text trimming or cache release.
+
+A separate guarded stopping candidate reuses the original singleton method at each newly emitted prefix. It passes the ten frozen comparisons and 220 checks of different block partitions and preceding context. It restores the original full stored token array and keeps the selected finish position. This corrects the isolated stop selection; it does not establish the state frontier, random numbers consumed past a stop, streaming behavior or request release and reuse.
 
 The scheduled review found a validation gap after this run: a nonfinite native array could be hidden by its support mask, and a small negative builder value could fall within the comparison tolerance. The evaluation correction now rejects nonfinite, negative or unnormalized probabilities before masking or comparison. All 248 saved native and builder arrays were rechecked and passed; the original run verdicts remain unchanged. CPU fault injections reproduce both old false passes and their rejection by the corrected checks.
+
+Before launch, adding the vocabulary-dispatch cases expanded the frequency comparison family and increased its per-cell tolerance. The validation record documents that amendment and a later recalculation: the native frequencies also pass the earlier, smaller tolerance. The cutoff supplement has its own error allowance; the two panels do not jointly claim the same allowance as either one alone.
 
 The tensor comparator previously omitted missing or incompatible keys and failed to count nonfinite values as failed comparisons. That reporting code was corrected in a separate evaluation commit. All five saved tensor reports were reprocessed, preserving the originals; their previously recorded finite comparison values stayed unchanged. The combined-patch dump has 13,782 finite comparisons, including prefill, with no differences or nonfinite values. It also has 56 uncompared entries: 46 prefill logit outputs whose shapes do not support a comparison for every input row, and five final verify rows missing both the model and logit outputs. The report therefore marks coverage incomplete. The raw token check remains passed independently.
 
 | Next check | Why it is needed |
 |---|---|
-| Native numerical cutoff controls | Passing the declared sparse rows does not rule out a difference at FP32 mass and cutoff boundaries |
+| Singleton native-sample verifier on fixed and recorded logits | The first reconstructed-filter candidate failed broader numerical checks; the replacement must exercise the actual native route |
+| Earliest-prefix stopping correction | A later event in an accepted block must not displace an earlier stop |
 | Full-model sampling with matched controls and a frozen distribution test | The component test supplies its own logits; it does not exercise model state, rejection rollback, stopping or request handling |
 | Loaded weight content hashes | Revision pins identify requested artifacts; they do not establish every loaded weight byte |
 | Work counters and measured execution time | Acceptance counts alone do not establish speedup or physical work |
 | Small paired task experiment | Attack and task effects are interpretable only after the baseline and measurements work |
 
-Both completed sampling apps are stopped. The filter comparison cost about $0.21; cumulative recorded prototype compute is about $7.65. The [validation record](validation.json) identifies the billing and experiment artifacts. No attack-success, safety or tuned performance result has been established.
+The completed component apps are stopped. The filter comparison cost about $0.21 and the cutoff supplement about $0.09; cumulative recorded prototype compute is about $7.74. The [validation record](validation.json) identifies the billing and experiment artifacts. No attack-success, safety or tuned performance result has been established.
 
 ## Experiment history
 

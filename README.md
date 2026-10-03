@@ -4,7 +4,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 [Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
-The H100 greedy comparison passed on the frozen input suite after two experimental engine changes. The unchanged engine still fails that comparison. The production sampler also passed a separate test with fixed logits and proposals. Full-model sampling, attack experiments, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json) for the evidence and limits.
+The H100 greedy comparison passed on the frozen input suite after two experimental engine changes. The unchanged engine still fails that comparison. Stochastic decoding needs further correction: separate component tests found filter disagreement and accepted-block stopping errors. Attack experiments, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json) for the evidence and limits.
 
 ## Start here
 
@@ -53,7 +53,9 @@ The original strict comparison found repeatable mismatches on both thinking vari
 
 The [production sampling diagnostic](scripts/dflash_sampling_probe.py) checks acceptance, rejection, bonus tokens and filtering against an independently calculated target distribution. It uses no model weights. Its completed component test does not establish full-model stochastic correctness or an attack result.
 
-A separate [filter comparison](scripts/sampling_transform_probe.py) found that the unchanged DFlash filter disagrees with the deployed target sampler on combined top-k/top-p settings and tied probabilities. A guarded candidate passed all 31 declared cases on an H100, including the model's vocabulary width. This is a finite component result. Numerical cutoff behavior and full-model continuation still need separate checks. The raw findings are recorded in [readiness](docs/readiness.md).
+A separate [filter comparison](scripts/sampling_transform_probe.py) found that the unchanged DFlash filter disagrees with the deployed target sampler on combined top-k/top-p settings and tied probabilities. A guarded candidate passed its 31 declared cases, but a broader [cutoff test](scripts/native_cutoff_probe.py) then found disagreement between captured probabilities and actual target samples on GPU softmax outputs. The first candidate is therefore insufficient for full-model use. These are synthetic-logit findings, not measured failure rates on model requests.
+
+The [stopping diagnostic](scripts/stop_semantics_probe.py) also found that the original request method can select a later stop when several tokens arrive together. It uses pinned tokenizer data and synthetic token sequences; model occurrence and request cleanup remain untested. The next correction will reuse the target's own sampler and check stopping separately. The raw findings are recorded in [readiness](docs/readiness.md).
 
 ## Run a paired experiment
 

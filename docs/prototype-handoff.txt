@@ -3,6 +3,14 @@ current results and remaining work are in docs/readiness.md and
 docs/validation.json. Its proposed next steps are historical. Verify the current
 code and raw artifacts before choosing a run.
 
+Current compute record: runs/native-cutoff-billing-after.json reports
+$7.74168335 for prototype/kernel apps within the existing $10 allowance.
+All completed component apps are stopped. The first filter candidate passed
+31 fixed cases but failed broader numerical justification in the 94-case
+cutoff supplement. A native-sample verifier and a separate stopping correction
+are under development. Full-model stochastic decoding and attacks are not
+validated. Recheck these pointers and live billing before any new launch.
+
 CLAUDE / FABLE TAKEOVER PROMPT
 
 Take over the speculative-decoding prototype in this repository. This prompt

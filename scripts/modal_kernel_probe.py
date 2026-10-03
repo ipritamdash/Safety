@@ -29,6 +29,8 @@ FILES = ("scripts/modal_kernel_probe.py", "scripts/gdn_kernel_probe.py",
          "scripts/dflash_sampling_probe.py", "src/specdec_robustness/dflash_reference.py",
          "scripts/sampling_transform_probe.py", "src/specdec_robustness/sampling_transforms.py",
          "scripts/native_cutoff_probe.py",
+         "scripts/native_verifier_probe.py",
+         "src/specdec_robustness/dflash_native_verifier.py",
          "src/specdec_robustness/dflash_filter_patch.py",
          "src/specdec_robustness/gdn_reference.py", "src/specdec_robustness/__init__.py",
          "src/specdec_robustness/gdn_patch.py",
@@ -56,12 +58,15 @@ def plan(*, aligned: bool = False, probe: str = "gdn") -> dict[str, Any]:
                               "fixed logits, ties and cutoffs; no model weights",
         "native-cutoff": "native AIR versus joint cutoff diagnostic; direct probability "
                          "controls and actual softmax inputs; no model weights",
+        "native-verifier": "guarded singleton native DFlash verifier; paired unchanged sampler; "
+                           "synthetic and historical greedy logits; no model weights",
     }
     if probe not in scopes or (aligned and probe != "gdn"):
         raise ValueError("unsupported probe or alignment combination")
     return {"image": IMAGE, "gpu": "H100!", "cpu": 4, "memory_mib": 16384,
-            "work_deadline_seconds": 120 if probe == "native-cutoff" else 600,
-            "platform_timeout_seconds": 240 if probe == "native-cutoff" else 900,
+            "work_deadline_seconds": 120 if probe in {"native-cutoff", "native-verifier"} else 600,
+            "platform_timeout_seconds": (
+                240 if probe in {"native-cutoff", "native-verifier"} else 900),
             "retries": 0, "max_containers": 1, "volume": VOLUME,
             "compute_started": False, "full_model_validated": False,
             "scope": scopes[probe], "probe": probe}
@@ -188,6 +193,7 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             return {"run_id": source["run_id"], "status": str(status["status"])}
         script = {"norm": "norm_kernel_probe.py", "norm-replay": "norm_replay_probe.py",
                   "native-cutoff": "native_cutoff_probe.py",
+                  "native-verifier": "native_verifier_probe.py",
                   "sampling": "dflash_sampling_probe.py"}.get(
             source.get("probe", "gdn"), "gdn_kernel_probe.py")
         args = [sys.executable, str(ROOT / "scripts" / script),
@@ -207,11 +213,13 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
                 args, stdout=log, stderr=subprocess.STDOUT, check=True,
                 timeout=plan(probe=source.get("probe", "gdn"))["work_deadline_seconds"],
             )
-        if source.get("probe") == "native-cutoff":
+        if source.get("probe") in {"native-cutoff", "native-verifier"}:
             summary = json.loads((destination / "evidence/summary.json").read_text())
             if summary["status"] != "diagnostic_collection_complete":
-                raise ValueError("native cutoff diagnostic did not complete collection")
-            status["native_cutoff_summary"] = summary
+                raise ValueError("native diagnostic did not complete collection")
+            key = "native_verifier_summary" if source["probe"] == "native-verifier" else (
+                "native_cutoff_summary")
+            status[key] = summary
         status["status"] = "diagnostic_collection_complete"
         return {"run_id": source["run_id"], "status": str(status["status"])}
     finally:
@@ -222,9 +230,9 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
 
 
 def execute_short(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
-    """Separate platform bound for the new cutoff experiment."""
-    if source.get("probe") != "native-cutoff":
-        raise ValueError("short worker only accepts native-cutoff")
+    """Separate short platform bound for the native component experiments."""
+    if source.get("probe") not in {"native-cutoff", "native-verifier"}:
+        raise ValueError("short worker only accepts native-cutoff or native-verifier")
     return execute(source, approve_spend)
 
 
@@ -232,13 +240,13 @@ def modal_main(
     approve_spend: bool = False, align_beta_control: str = "", probe: str = "gdn"
 ) -> None:
     if probe not in {"gdn", "norm", "norm-replay", "sampling", "sampling-transform",
-                     "native-cutoff"} or (
+                     "native-cutoff", "native-verifier"} or (
         probe != "gdn" and align_beta_control
     ):
         raise ValueError("--probe accepts gdn, norm, norm-replay, sampling, sampling-transform "
-                         "or native-cutoff; "
+                         "or native-cutoff/native-verifier; "
                          "only gdn takes a control")
-    selected_worker = worker_cutoff if probe == "native-cutoff" else worker
+    selected_worker = worker_cutoff if probe in {"native-cutoff", "native-verifier"} else worker
     if not approve_spend or selected_worker is None or "--detach" not in sys.argv:
         raise ValueError("requires --approve-spend and modal run --detach")
     root = Path(__file__).resolve().parents[1]

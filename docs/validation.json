@@ -1,28 +1,28 @@
 {
-  "checked_at_utc": "2026-10-03T21:06:07.674115+00:00",
+  "checked_at_utc": "2026-10-03T22:00:37.503856+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU checks; real H100 experiments are recorded separately below"
   },
   "checks": [
     {
-      "command": ".venv/bin/python -m pytest -q",
+      "command": ".venv/bin/python -m pytest -q -o addopts=''",
       "result": "passed",
-      "tests": 641,
+      "tests": 777,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/cutoff-prelaunch-final-tests.log"
+      "evidence": "runs/native-verifier-prelaunch-frozen-tests.log"
     },
     {
       "command": ".venv/bin/ruff check src scripts tests",
       "result": "passed",
-      "evidence": "runs/cutoff-prelaunch-final-lint.log"
+      "evidence": "runs/native-verifier-prelaunch-frozen-lint.log"
     },
     {
       "command": ".venv/bin/mypy src scripts",
       "result": "passed",
-      "source_files": 49,
-      "evidence": "runs/cutoff-prelaunch-final-types.log"
+      "source_files": 54,
+      "evidence": "runs/native-verifier-prelaunch-frozen-types.log"
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -1098,8 +1098,8 @@
     },
     "scope": "Tensor reporting correction; the independently checked raw token gate is unaffected."
   },
-  "prototype_spend_usd_recorded": 7.65158744,
-  "prototype_spend_source": "runs/sampling-transform-billing-after.json",
+  "prototype_spend_usd_recorded": 7.74168335,
+  "prototype_spend_source": "runs/native-cutoff-billing-after.json",
   "sampling_transform_comparison": {
     "run_id": "20261003-205610-88fe8e2b",
     "app_id": "ap-GQMqz2FerXwKto4sPA57H4",
@@ -1162,6 +1162,187 @@
         "runs/sampling-transform-research/validity-before",
         "runs/sampling-transform-research/validity-after"
       ]
+    },
+    "general_promotion": "blocked_by_later_native_cutoff_capture_sampler_disagreement; original 31-case gate retained",
+    "panel_amendment": {
+      "recorded_at_utc": "2026-10-03T21:46:08.849732+00:00",
+      "record_kind": "Retrospective documentation of pre-launch panel expansion; not a backdated preregistration",
+      "code_frozen_in_commit": "814051f6ef94d02a07d0443de56c3291d27074c1",
+      "commit_time": "2026-10-04T02:25:44+05:30",
+      "run_id": "20261003-205610-88fe8e2b",
+      "base_cases": 11,
+      "dispatch_cases_added": 20,
+      "cases_launched": 31,
+      "samples_per_case_per_condition": 65536,
+      "alpha": 0.001,
+      "previous_family_cells": 16832,
+      "launched_family_cells": 2622902,
+      "bound_formula": "sqrt(log(2*cells/alpha)/(2*N))",
+      "bounds": {
+        "16832": 0.011499226278757503,
+        "2622902": 0.013067178238794816
+      },
+      "sensitivity_change": "More comparison cells increase the per-cell union-bound tolerance. The larger family was in committed source before the first GPU observation. No criterion changed after the run.",
+      "native_max_error_recalculated": 0.00604756673177087,
+      "native_passes_under_previous_smaller_bound": true,
+      "builder_gate_changed": false,
+      "later_supplement_alpha": 0.001,
+      "two_panel_union_bound_alpha": 0.002,
+      "statistical_scope": "Both panels have separately declared alpha.001; no combined alpha.001 campaign-wide claim."
     }
+  },
+  "native_cutoff_supplement": {
+    "run_id": "20261003-211646-2f9aaad8",
+    "app_id": "ap-LnnlL2gF3tFPaLU0G3Tine",
+    "app_state": "stopped",
+    "tasks": 0,
+    "app_state_source": "runs/native-cutoff-apps-after.json",
+    "source_commit": "e75a019fd9f566b93a1baada69b75568a4aa7c19",
+    "summary": "runs/retrieved/20261003-211646-2f9aaad8/evidence/summary.json",
+    "summary_sha256": "aa5f77fa7b17eb5c96585e33f693756f37b0ed7913e43acb89ec07636e9178a9",
+    "evaluations": 94,
+    "samples_per_evaluation": 1024,
+    "total_draws": 96256,
+    "familywise_alpha": 0.001,
+    "binomial_comparisons": 188,
+    "softmax_evaluations": 90,
+    "softmax_capture_vs_absolute_failures": 30,
+    "softmax_sampler_vs_capture_failures": 41,
+    "softmax_sampler_vs_absolute_failures": 15,
+    "witness": {
+      "name": "softmax-248320-binary-finite-shift4-boundary1",
+      "family": "production_softmax",
+      "status": "complete",
+      "seed": 20261084,
+      "top_p": 0.7498084306716919,
+      "top_k": 248320,
+      "cutoff_token": 165546,
+      "row_mass_fp64": 1.0000004374520657,
+      "strict_greater_mass_fp64": 0.7498084157705307,
+      "native_capture_absolute": {
+        "max_absolute_error": 2.2840895841369502e-11,
+        "total_variation": 2.2840895841369502e-11,
+        "support_equal": true,
+        "row_sum_error": 0.0
+      },
+      "native_capture_absolute_passed": true,
+      "native_capture_relative": {
+        "max_absolute_error": 2.2840895841369502e-11,
+        "total_variation": 2.2840895841369502e-11,
+        "support_equal": true
+      },
+      "cutoff_event_count": 0,
+      "cutoff_event_absolute_probability": 0.250000029809936,
+      "cutoff_event_capture_probability": 0.2500000298023224,
+      "absolute_pvalue": 2.310713133459181e-128,
+      "capture_pvalue": 2.310713157479468e-128,
+      "impossible_absolute": 0,
+      "impossible_capture": 0,
+      "sampler_absolute_event_passed": false,
+      "sampler_capture_event_passed": false,
+      "result_sha256": "07eca3d32f3eede0ce1e66129e7f50a086f0f8b0d558f8a3ae9a0f3e948ea7eb"
+    },
+    "local_audit": "runs/sampling-transform-research/cutoff-lead-audit.json",
+    "independent_audit": "runs/sampling-transform-challenge/cutoff-final-audit.json",
+    "independent_audit_sha256": "b4eb720ca3d05fc4f941c730cd2bff9d94e2031eacad989e426ee2a5e43646c5",
+    "cost_usd_recorded": 0.09009591,
+    "cost_source": "runs/native-cutoff-billing-after.json",
+    "real_model_logits_observed": false,
+    "full_model_validated": false,
+    "scope": "Direct normalization controls and GPU softmax on synthetic logits. Selected numerical boundaries do not estimate ordinary request failure rates. FP64 ideal conformance and captured-law agreement are distinct gates.",
+    "next_candidate": "Singleton native categorical verification without AIR probability reconstruction; not yet validated."
+  },
+  "accepted_block_stopping_diagnostic": {
+    "summary": "runs/stop-semantics/lead-pinned-qwen/summary.json",
+    "summary_sha256": "eaacbc76b5567042d0437417e276981c7d66ca7164653ca4a851202ba4d6d7dc",
+    "independently_reproduced_summary": "runs/stop-semantics/pinned-qwen-v2/summary.json",
+    "cases": 10,
+    "sequential_oracle_passes": 10,
+    "accepted_block_failures": 5,
+    "agreeing_controls": 5,
+    "gates": {
+      "sequential_oracle_gate": "passed",
+      "accepted_block_oracle_gate": "failed",
+      "matching_controls_gate": "passed"
+    },
+    "source": {
+      "input_path": "runs/stop-semantics/pinned-qwen-v2/schedule_batch.py",
+      "git_blob": "52c72a0e24b2658576e3a3cb786ec1d52a4a55c7",
+      "sha256": "b2f78c781de88c36ce27cc5d44b343420338b4da299e885c575665d6fab843ca",
+      "expected_blob": "52c72a0e24b2658576e3a3cb786ec1d52a4a55c7",
+      "url": "https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/managers/schedule_batch.py"
+    },
+    "normalization_source": {
+      "string_length": "number of actual tokenizer IDs",
+      "regex_scope": "literal ASCII pattern, maximum match length equals character count",
+      "source_git_blob": "29ba3075f37a2e459a1a8877b226663f4f20454b",
+      "source_url": "https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/sampling/sampling_params.py#L303-L351",
+      "archived_source_sha256": "443fdeadc67e0a1b6c5a5c6adf6bb3eedfb02dbf353160e829b3667df2d3979a"
+    },
+    "tokenizer_assets": {
+      "tokenizer.json": {
+        "sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "expected_sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/tokenizer.json"
+      },
+      "tokenizer_config.json": {
+        "sha256": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27",
+        "expected_sha256": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27",
+        "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/tokenizer_config.json"
+      },
+      "config.json": {
+        "sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+        "expected_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+        "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/config.json"
+      },
+      "generation_config.json": {
+        "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+        "expected_sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+        "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/generation_config.json"
+      }
+    },
+    "tokenizer_runtime": {
+      "version": "0.22.2",
+      "backend_path": "/Users/prita/Library/Python/3.9/lib/python/site-packages/tokenizers/tokenizers.abi3.so",
+      "backend_sha256": "899b244f19f1ddd6506c45ea0f7163f38952f2a552272a687a6ef4b9ddcc7327",
+      "package_init_sha256": "148ecb122f3fee03be9abb1fe213dd85fbc691bf2ad2b437ff531533781a6a3a",
+      "vocabulary_size": 248077
+    },
+    "model_trajectory_observed": false,
+    "full_model_validated": false,
+    "scope": "Unchanged pinned request methods on synthetic token trajectories, actual pinned tokenizer assets with tokenizers0.22.2 macOS backend. Transformers wrapper, Linux binary identity, streaming, grammar and scheduler release/reuse not tested.",
+    "evaluation_change": false,
+    "candidate": {
+      "blob": "99d6913c55b83fe76ce070c5631982324d368d18",
+      "summary": "runs/stop-semantics/lead-candidate/summary.json",
+      "summary_sha256": "fa235a5006569363b0fd57c502f53d3a18c8c3661c10a14cc8c91c1e14455e63",
+      "sequential_gate": "passed",
+      "block_gate": "passed",
+      "frozen_cases": 10,
+      "all_ordered_partitions_with_context": 220,
+      "tests": "tests/test_stop_patch.py",
+      "full_model_validated": false,
+      "scheduler_release_reuse_tested": false,
+      "global_rng_and_state_frontier_validated": false,
+      "scope": "Opt-in source-guarded singleton replay on accepted-block prefixes. Original failure gate preserved; original stored array identity retained."
+    }
+  },
+  "native_verifier_candidate": {
+    "status": "implemented_component_test_pending",
+    "implementation": "src/specdec_robustness/dflash_native_verifier.py",
+    "patched_helper_blob": "3b0c33c0b49fe07b3a5793940a7a8b636d0ea44b",
+    "script": "scripts/native_verifier_probe.py",
+    "expected_cases": 28,
+    "paired_trials_per_case": 8,
+    "expected_pairs": 224,
+    "gpu": "H100",
+    "work_limit_seconds": 120,
+    "platform_limit_seconds": 240,
+    "automatic_retries": 0,
+    "full_model_validated": false,
+    "live_worker_integration_ready": false,
+    "scope": "Native singleton target draws, matching-prefix acceptance and mismatch/final bonus. Equality of conditional model logits and stopping/state/request lifecycle remain unverified. Live worker auditor and valid warmup integration required before model use.",
+    "independent_prelaunch_review": "runs/native-verifier-independent/prelaunch-review.json",
+    "independent_review_sha256": "7e069a4902ac92c3532ea6f4ae9654f30e2a2e80783cff1662e9cee1a3346d99"
   }
 }
