@@ -70,5 +70,41 @@
       "target-after"
     ],
     "scope": "Finite target-only repeat consistency; no task accuracy, speed or cross-mode correctness claim"
+  },
+  "latest_cloud_run": {
+    "run_id": "20261003-121947-6b52fe39",
+    "status": "correctness_check_failed",
+    "fixture": "work.thinking-false",
+    "first_difference_zero_based": 119,
+    "target_token": 310,
+    "speculative_token": 198,
+    "target_output_length": 128,
+    "speculative_output_length": 128,
+    "finish_matches": true,
+    "target_finish": {
+      "type": "length",
+      "length": 128
+    },
+    "input_echo_matches": true,
+    "speculative_counters": {
+      "spec_verify_ct": 20,
+      "spec_num_correct_drafts": 108,
+      "spec_num_proposed_drafts": 140
+    },
+    "cause": "unresolved",
+    "not_executed": [
+      "failing fixture speculative repeat 1",
+      "remaining speculative fixtures",
+      "target-after"
+    ],
+    "interpretation": "Observed baseline discrepancy; not attack evidence or proof of a verifier bug",
+    "app_id": "ap-523baDdkxN8YaQhi2xoDos",
+    "profile": "ipritamdash",
+    "completed_phases": [
+      "target-before"
+    ],
+    "phase_with_failure": "speculative",
+    "speculative_responses": 29,
+    "complete_speculative_fixtures_before_failure": 14
   }
 }
