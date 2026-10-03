@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-03T11:50:29.714907+00:00",
+  "checked_at_utc": "2026-10-03T12:04:48.204519+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU validation; no real model or GPU execution"
@@ -8,7 +8,7 @@
     {
       "command": ".venv/bin/python -m pytest -o addopts='' -q",
       "result": "passed",
-      "tests": 334,
+      "tests": 335,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader"
     },
@@ -36,6 +36,14 @@
       "command": ".venv/bin/python scripts/modal_prototype.py",
       "result": "passed",
       "compute_started": false
+    },
+    {
+      "command": "Pinned tokenizer audit and prototype_cli --prepare with Transformers 5.12.1 and tokenizers 0.22.2",
+      "result": "passed",
+      "requests": 18,
+      "tokenizer_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "tokenizer_asset_hashes_match_failed_cloud_attempt": true,
+      "scope": "CPU token preparation only; no model weights or inference"
     }
   ],
   "not_validated": [
@@ -45,5 +53,5 @@
     "Throughput or attack effectiveness",
     "Draft training or contamination transfer"
   ],
-  "notes": "CPU regression checks include background submission receipts, missing-detach refusal, native protocol parsing, token gates, reference validation, three-phase CLI integration with test doubles, and launcher process cleanup. Source-based Modal function registration and remote import were checked without hydration or compute. GPU execution is tracked separately in run artifacts."
+  "notes": "CPU regression checks include background submission receipts, missing-detach refusal, native protocol parsing, token gates, reference validation, three-phase CLI integration with test doubles, and launcher process cleanup. Source-based Modal function registration and remote import were checked without hydration or compute. GPU execution is tracked separately in run artifacts. A preparation regression checks the Transformers 5 mapping default; input preparation now explicitly requests token IDs. The first cloud attempt allocated an H100 but failed before inference at this API boundary. No GPU correctness result was produced."
 }

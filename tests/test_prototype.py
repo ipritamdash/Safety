@@ -1,8 +1,10 @@
 """Failure and persistence checks for the finite greedy prototype; no real inference."""
 
 import json
+import sys
 from dataclasses import asdict, replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,8 +14,40 @@ from specdec_robustness.engines.sglang_native import (
     NativeProtocolError,
 )
 from specdec_robustness.prototype import PrototypeFailure, collect_phase, first_difference
-from specdec_robustness.prototype_cli import digest, load_reference, main
+from specdec_robustness.prototype_cli import digest, load_inputs, load_reference, main, prepare
 from specdec_robustness.provenance import RunLogger, capture_provenance
+
+
+def test_prepare_freezes_token_ids_when_tokenizer_defaults_to_mapping(tmp_path, monkeypatch):
+    # Transformers 5.12.1 defaults to a BatchEncoding, whose iteration yields keys.
+    class Tokenizer:
+        chat_template = "test template"
+
+        def apply_chat_template(self, messages, *, return_dict=True, **kwargs):
+            assert messages
+            ids = [11, 23, 42]
+            return {"input_ids": ids, "attention_mask": [1, 1, 1]} if return_dict else ids
+
+    def load(model, *, revision, trust_remote_code):
+        assert model == "Qwen/Qwen3.8-27B"
+        assert len(revision) == 40
+        assert trust_remote_code is False
+        return Tokenizer()
+
+    monkeypatch.setitem(
+        sys.modules,
+        "transformers",
+        SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=load)),
+    )
+    output = tmp_path / "inputs.json"
+    prepare(Path("configs/prototype_cases.json"), Path("configs/target_only_qwen.yaml"), output)
+    document, requests = load_inputs(output)
+    cases = json.loads(Path("configs/prototype_cases.json").read_text())
+    assert len(requests) == len(cases["cases"]) * len(cases["thinking_modes"])
+    assert all(request.input_ids == (11, 23, 42) for request in requests)
+    assert document["cases_sha256"] == digest(cases)
+    with pytest.raises(FileExistsError):
+        prepare(Path("configs/prototype_cases.json"), Path("configs/target_only_qwen.yaml"), output)
 
 
 def observation(request, speculative=False):

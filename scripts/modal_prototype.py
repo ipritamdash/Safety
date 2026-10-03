@@ -27,7 +27,11 @@ endpoint is published. Results/cache use the dedicated sd-prototype-v1 volume.
 Explicit commits run after phases and in finally; abrupt container loss can still
 lose writes since the most recent commit/background volume commit.
 Retrieve the completed or partial result directory shown in the logs:
-    MODAL_PROFILE=APPROVED_PROFILE modal volume get sd-prototype-v1 /results/RUN_ID runs/RUN_ID
+    mkdir -p runs/retrieved
+    MODAL_PROFILE=APPROVED_PROFILE modal volume get sd-prototype-v1 /results/RUN_ID runs/retrieved/
+The local destination must already be a directory. This creates
+runs/retrieved/RUN_ID/ with the remote directory's contents. Use a fresh parent
+directory when retrieving the same run again; do not pass an absent RUN_ID path.
 Cancel only this app if needed:
     MODAL_PROFILE=APPROVED_PROFILE modal app stop APP_ID
 

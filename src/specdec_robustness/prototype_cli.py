@@ -66,6 +66,7 @@ def prepare(cases_path: Path, config_path: Path, output: Path) -> None:
             ids = tokenizer.apply_chat_template(
                 case["messages"],
                 tokenize=True,
+                return_dict=False,
                 add_generation_prompt=True,
                 **kwargs,
             )
