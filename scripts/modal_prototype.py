@@ -97,7 +97,7 @@ SGLANG_EVIDENCE_FILES = (
     "srt/managers/tokenizer_manager.py",
     "srt/managers/scheduler_components/logprob_result_processor.py",
     "srt/managers/scheduler_components/batch_result_processor.py",
-    "srt/managers/output_streamer.py",
+    "srt/managers/scheduler_components/output_streamer.py",
     "srt/managers/schedule_batch.py",
     "srt/layers/logprob_processor.py",
     "srt/layers/logits_processor.py",

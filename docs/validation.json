@@ -155,5 +155,14 @@
     "cause": "unresolved",
     "original_strict_gate": "failed",
     "runtime_validated": false
+  },
+  "logprob_preflight_failure": {
+    "run_id": "20261003-134407-cc9ec9da",
+    "app_id": "ap-pWm8ThOKRJKfLOT6OmyIQy",
+    "status": "failed",
+    "completed_phases": [],
+    "error": "Source archive used managers/output_streamer.py instead of managers/scheduler_components/output_streamer.py",
+    "inference_started": false,
+    "correction": "Path checked against exact upstream Git tree; all 11 upstream files fetched and source-capture function checked against their hashes"
   }
 }
