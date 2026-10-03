@@ -119,6 +119,8 @@ def summaries(tmp_path):
         (case / "case.json").write_text('{"top_p":0.95}')
         for file in ("inputs.npz", "prefilter-reference.npz", "native-capture.npz"):
             np.savez(case / file, values=np.array([.7, .3]))
+        for variant in ("dense", "sparse"):
+            np.savez(case / (variant + ".npz"), probabilities=np.array([.7, .3]))
         report = {"sources": {}, "samples_per_case": 100, "familywise_alpha": .001,
                   "frequency_cells": 2, "probability_tolerance": 2e-6,
                   "native_filter_order": "joint", "packages": {},
@@ -190,4 +192,18 @@ def test_changed_rng_evidence_blocks_candidate_inference(tmp_path, capsys, chang
         report["cases"][0]["seed" if change == "seed" else "native_sampling_route"] = 999
         report_path.write_text(json.dumps(report))
     with pytest.raises(ValueError, match="differs"):
+        launcher["summarize_transform_conditions"](tmp_path)
+
+
+@pytest.mark.parametrize("file,key,values", [
+    ("native-capture.npz", "values", [np.inf, np.inf]),
+    ("sparse.npz", "probabilities", [.7000001, .3, -1e-7]),
+])
+def test_invalid_saved_probabilities_block_aggregate_pass(tmp_path, capsys, file, key, values):
+    launcher = runpy.run_path("scripts/modal_kernel_probe.py", run_name="__main__")
+    capsys.readouterr()
+    summaries(tmp_path)
+    for condition in ("stock", "candidate"):
+        np.savez(tmp_path / condition / "a" / file, **{key: np.array(values)})
+    with pytest.raises(ValueError, match="finite nonnegative normalized"):
         launcher["summarize_transform_conditions"](tmp_path)

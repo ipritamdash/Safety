@@ -13,6 +13,16 @@ import numpy as np
 from numpy.typing import NDArray
 
 
+def validate_probability_rows(values: NDArray[np.float64], *, tolerance: float = 2e-6) -> None:
+    """Reject invalid probabilities before using their support or comparing them."""
+    probabilities = np.asarray(values, dtype=np.float64)
+    if (probabilities.ndim < 1 or not probabilities.size
+            or not math.isfinite(tolerance) or tolerance < 0
+            or not np.isfinite(probabilities).all() or np.any(probabilities < 0)
+            or np.any(np.abs(probabilities.sum(axis=-1) - 1.) > tolerance)):
+        raise ValueError("require finite nonnegative normalized probability rows")
+
+
 def filter_probabilities(
     probabilities: NDArray[np.float64], *, top_k: int, top_p: float,
     order: Literal["joint", "top_k_first"],
@@ -57,6 +67,8 @@ def distribution_difference(
         raise ValueError("require probability vectors of the same shape")
     if not np.isfinite(a).all() or not np.isfinite(b).all():
         raise ValueError("nonfinite distributions cannot be compared")
+    validate_probability_rows(a)
+    validate_probability_rows(b)
     return {
         "max_absolute_error": float(np.max(np.abs(a - b))),
         "total_variation": float(np.sum(np.abs(a - b)) / 2),

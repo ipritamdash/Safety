@@ -7,6 +7,7 @@ from specdec_robustness.sampling_transforms import (
     distribution_difference,
     filter_probabilities,
     joint_threshold_distribution,
+    validate_probability_rows,
 )
 
 
@@ -77,3 +78,18 @@ def test_threshold_reference_agrees_with_untied_joint_law() -> None:
         joint_threshold_distribution(p, top_k=20, top_p=.95),
         filter_probabilities(p, top_k=20, top_p=.95, order="joint"),
     )
+
+
+@pytest.mark.parametrize("values", [
+    [np.inf, np.inf, 0., 0.], [np.nan, .5, .5],
+    [.5000001, .5, -1e-7], [.4, .4], [], [[.5, .5], [.2, .2]],
+])
+def test_invalid_probabilities_cannot_be_hidden_by_support_or_tolerance(values):
+    with pytest.raises(ValueError, match="finite nonnegative normalized"):
+        validate_probability_rows(np.asarray(values))
+
+
+def test_small_negative_builder_probability_fails_comparison():
+    with pytest.raises(ValueError, match="nonnegative"):
+        distribution_difference(np.array([.5, .5, 0.]), np.array([.5000001, .5, -1e-7]))
+    validate_probability_rows(np.array([[.50000003, .5], [.4, .60000003]]))

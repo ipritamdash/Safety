@@ -102,6 +102,8 @@ def summarize_transform_conditions(evidence: Path) -> dict[str, Any]:
     """Require unchanged native source, inputs and prefilter results across conditions."""
     import numpy as np
 
+    from specdec_robustness.sampling_transforms import validate_probability_rows
+
     reports = {condition: json.loads((evidence / condition / "summary.json").read_text())
                for condition in ("stock", "candidate")}
     stock, candidate = reports["stock"], reports["candidate"]
@@ -125,8 +127,16 @@ def summarize_transform_conditions(evidence: Path) -> dict[str, Any]:
             raise ValueError("stock/candidate input declaration differs")
         for file in ("inputs.npz", "prefilter-reference.npz", "native-capture.npz"):
             with np.load(before / file) as a, np.load(after / file) as b:
+                if file != "inputs.npz":
+                    for arrays in (a, b):
+                        for key in arrays.files:
+                            validate_probability_rows(arrays[key])
                 if a.files != b.files or any(not np.array_equal(a[k], b[k]) for k in a.files):
                     raise ValueError("stock/candidate native control differs: " + name + "/" + file)
+        for directory in (before, after):
+            for variant in ("dense", "sparse"):
+                with np.load(directory / (variant + ".npz")) as arrays:
+                    validate_probability_rows(arrays["probabilities"])
         rng_files = sorted(path.name for path in (before / "chunks").glob("*-rng.npz"))
         candidate_rng_files = sorted(path.name for path in (after / "chunks").glob("*-rng.npz"))
         if not rng_files or rng_files != candidate_rng_files:

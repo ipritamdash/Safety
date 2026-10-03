@@ -60,6 +60,7 @@ from specdec_robustness.dflash_reference import simultaneous_frequency_bound
 from specdec_robustness.sampling_transforms import (
     distribution_difference,
     joint_threshold_distribution,
+    validate_probability_rows,
 )
 
 REFERENCE_COMMIT = "e00930c5489053f26d86b179cee0d087f846acbb"
@@ -277,6 +278,10 @@ def evaluate(torch: Any, module: Any, native: Any, case: dict[str, Any],
     save_arrays(directory / "native-k.npz", probabilities=native_k.cpu().numpy())
     native_p = native.top_p_renorm_prob(prefilter, ps)
     save_arrays(directory / "native-p.npz", probabilities=native_p.cpu().numpy())
+    # A support mask can hide NaN, infinity or small negative values. Retain
+    # both raw returns, then validate the probabilities before masking.
+    validate_probability_rows(native_k.cpu().numpy())
+    validate_probability_rows(native_p.cpu().numpy())
     joint = prefilter.masked_fill((native_k <= 0) | (native_p <= 0), 0.)
     joint /= joint.sum(dim=-1, keepdim=True)
     target = joint.cpu().numpy()[0].astype(np.float64)
