@@ -25,6 +25,7 @@ from typing import Any
 
 IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75"
 FILES = ("scripts/modal_kernel_probe.py", "scripts/gdn_kernel_probe.py",
+         "scripts/norm_kernel_probe.py",
          "src/specdec_robustness/gdn_reference.py", "src/specdec_robustness/__init__.py",
          "src/specdec_robustness/gdn_patch.py",
          "src/specdec_robustness/metrics/__init__.py",
@@ -80,7 +81,8 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             copy.write_bytes((ROOT / name).read_bytes())
         write_json(destination / "status.json", status)
         volume.commit()
-        args = [sys.executable, str(ROOT / "scripts/gdn_kernel_probe.py"),
+        script = "norm_kernel_probe.py" if source.get("probe") == "norm" else "gdn_kernel_probe.py"
+        args = [sys.executable, str(ROOT / "scripts" / script),
                 "--output", str(destination / "evidence")]
         if "alignment_control" in source:
             control = source["alignment_control"]
@@ -106,14 +108,18 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
         volume.commit()
 
 
-def modal_main(approve_spend: bool = False, align_beta_control: str = "") -> None:
+def modal_main(
+    approve_spend: bool = False, align_beta_control: str = "", probe: str = "gdn"
+) -> None:
+    if probe not in {"gdn", "norm"} or (probe == "norm" and align_beta_control):
+        raise ValueError("--probe must be gdn or norm; norm takes no alignment control")
     if not approve_spend or worker is None or "--detach" not in sys.argv:
         raise ValueError("requires --approve-spend and modal run --detach")
     root = Path(__file__).resolve().parents[1]
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True,
                             capture_output=True, text=True, timeout=5).stdout.strip()
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
-    source = {"run_id": run_id, "git_commit": commit, "files": manifest(root)}
+    source = {"run_id": run_id, "git_commit": commit, "files": manifest(root), "probe": probe}
     if align_beta_control:
         if re.fullmatch(r"[A-Za-z0-9-]{1,64}", align_beta_control) is None:
             raise ValueError("invalid alignment control ID")
