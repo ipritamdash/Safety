@@ -601,5 +601,61 @@
     "spend_usd_today_after_run": 3.6122,
     "this_run_usd": 0.7997,
     "kernel_gate_run_usd": 0.057
+  },
+  "dump_localization": {
+    "fixture": "work.thinking-false",
+    "startup_seed": 20260902,
+    "control_run_id": "20261003-131027-feae3020",
+    "layers_dumped": [
+      0,
+      1,
+      2,
+      3,
+      60,
+      61,
+      62,
+      63
+    ],
+    "failed_attempt": {
+      "run_id": "20261003-153421-31bd00df",
+      "app_id": "ap-wvxSGmDb1jQcfaoau7zmjq",
+      "error": "pinned dump hook called .cpu() on an AuxHiddenStateList under DFLASH; server crashed in the speculative phase; hook patch extended",
+      "target_phase_matched_control": true
+    },
+    "stock_dump": {
+      "run_id": "20261003-154217-1306bae3",
+      "app_id": "ap-i3AawsBwbbuRS8EqmAxW7c",
+      "both_phases_match_control": true,
+      "prefill_tensors_identical": "2622/2622",
+      "first_verify_row": "layer-0 GDN projections identical; layer-0 GDN core output differs (430/6144 elements, max 3.05e-5); all later recorded tensors differ",
+      "divergence_logits": {
+        "output_index": 119,
+        "target_logit310_minus_logit198": 0.125,
+        "speculative_logit310_minus_logit198": 0.0,
+        "target_emits": 310,
+        "speculative_emits": 198
+      },
+      "local_comparison": "runs/retrieved/20261003-154217-1306bae3/dump-comparison.json"
+    },
+    "beta_patched_dump": {
+      "run_id": "20261003-161601-e02d488e",
+      "app_id": "ap-kO2BX2rybCjH2x31eKKFty",
+      "patch_blob": "229f22b357533dd117024c6d07f105dcf6fe3012",
+      "both_phases_match_control": true,
+      "prefill_tensors_identical": "3634/3634",
+      "pass1_row0": "all recorded tensors identical, including logits",
+      "pass1_rows1_to_7": "layers 0-3 identical; first recorded difference at layer 60 input, so it originates in unrecorded layers 4-59",
+      "later_pass_row0": "layer 0 identical; layer-1 GDN core output differs (about 38-523 of 6144 elements, max 4.8e-7 to 1.5e-5) with identical layer-1 projections, i.e. a small carried state difference",
+      "local_comparison": "runs/retrieved/20261003-161601-e02d488e/dump-comparison.json"
+    },
+    "interpretation": "Observed: the verification-beta precision difference is the first-order difference at the first verify token, and aligning it makes that token bitwise identical. Observed: at least two smaller residual differences remain (within multi-token verify rows from some layer in 4-59, and in GDN state carried across verify passes from layer 1), and the output-119 near-tie (margin 0.125) still flips. Not yet established: the source of either residual difference.",
+    "original_strict_gate": "failed",
+    "runtime_validated": false,
+    "spend_usd_today_after": 4.7567,
+    "run_costs_usd": {
+      "20261003-153421-31bd00df": 0.437,
+      "20261003-154217-1306bae3": 0.387,
+      "20261003-161601-e02d488e": 0.32
+    }
   }
 }
