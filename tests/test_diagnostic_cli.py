@@ -131,6 +131,155 @@ def test_plan_does_not_read_inputs_or_contact_server(monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out)["server_contacted"] is False
 
 
+def prior_phases(prepared, capsys):
+    references = {}
+    target = None
+    for phase in ("target-before", "speculative", "target-after"):
+        diagnostic_cli.main(arguments(prepared, phase, target))
+        directory = Path(json.loads(capsys.readouterr().out)["run_dir"])
+        references[phase] = directory / "diagnostic-reference.json"
+        if phase == "target-before":
+            target = references[phase]
+    return references
+
+
+def telemetry_generate(request, *, require_speculation, logprob_token_ids, changed=False):
+    result = observed(
+        request, changed=request.request_id.startswith("speculative.") or changed,
+        speculative=require_speculation,
+    )
+    raw = copy.deepcopy(result.raw_response)
+    meta = raw["meta_info"]
+    meta["output_token_logprobs"] = [[-0.1, token, None] for token in result.output_ids]
+    meta["output_top_logprobs"] = [
+        [[-0.1, token, None]] + [[-2.0 - i, token_id, None] for i, token_id in enumerate(
+            logprob_token_ids
+        )] for token in result.output_ids
+    ]
+    meta["output_token_ids_logprobs"] = [
+        [[-2.0 - i, token_id, None] for i, token_id in enumerate(logprob_token_ids)]
+        for token in result.output_ids
+    ]
+    return parse_native_observation(
+        raw, request, require_speculation=require_speculation, latency_s=0.1
+    )
+
+
+def test_logprobs_full_replay_compares_both_prior_repeats(prepared, capsys, monkeypatch):
+    prior = prior_phases(prepared, capsys)
+    prepared["output"] = prepared["output"].parent / "instrumented"
+    wire = []
+
+    def generate(self, request, *, require_speculation, logprob_token_ids):
+        wire.append((request.request_id, logprob_token_ids))
+        return telemetry_generate(
+            request, require_speculation=require_speculation, logprob_token_ids=logprob_token_ids
+        )
+
+    monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
+    target = None
+    for phase in ("target-before", "speculative", "target-after"):
+        diagnostic_cli.main(arguments(prepared, phase, target) + [
+            "--logprob-reference", str(prior[phase])
+        ])
+        completion = json.loads(capsys.readouterr().out)
+        assert completion["observer_discrepancies"] == 0
+        directory = Path(completion["run_dir"])
+        records = [
+            json.loads(line) for line in (directory / "records.jsonl").read_text().splitlines()
+        ]
+        telemetry = [r for r in records if r.get("record_type") == "diagnostic_logprob_observation"]
+        assert len(telemetry) == 2 * len(prepared["requests"])
+        assert all(r["matches_uninstrumented_output"] for r in telemetry)
+        saved = json.loads((directory / "diagnostic-reference.json").read_text())
+        assert saved["logprob_instrumentation"]["token_ids_logprob"] == [12, 198, 220, 310]
+        if phase == "target-before":
+            target = directory / "diagnostic-reference.json"
+    assert len(wire) == 6 * len(prepared["requests"])
+    assert all(ids == diagnostic_cli.LOGPROB_TOKEN_IDS for _, ids in wire)
+
+
+@pytest.mark.parametrize("change", ["order", "missing_repeat", "instrumented", "summary"])
+def test_invalid_observer_reference_fails_before_requests(prepared, capsys, monkeypatch, change):
+    prior = prior_phases(prepared, capsys)["target-before"]
+    data = json.loads(prior.read_text())
+    record_path = prior.parent / "records.jsonl"
+    rows = [json.loads(line) for line in record_path.read_text().splitlines()]
+    observations = [
+        i for i, row in enumerate(rows) if row.get("record_type") == "diagnostic_observation"
+    ]
+    if change == "order":
+        a, b = observations[:2]
+        rows[a], rows[b] = rows[b], rows[a]
+    elif change == "missing_repeat":
+        del rows[observations[1]]
+    elif change == "instrumented":
+        data["logprob_instrumentation"] = {"return_logprob": True}
+    else:
+        data["observations"].pop(next(iter(data["observations"])))
+    prior.write_text(json.dumps(data))
+    record_path.write_text("\n".join(json.dumps(row) for row in rows) + "\n")
+    prepared["output"] = prepared["output"].parent / "invalid-observer"
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("invalid reference reached server")
+
+    monkeypatch.setattr(diagnostic_cli.SGLangEngine, "validate_server_identity", forbidden)
+    with pytest.raises(ValueError, match="observer reference"):
+        diagnostic_cli.main(arguments(prepared) + ["--logprob-reference", str(prior)])
+
+
+def test_observer_effect_is_retained_without_a_pass_claim(prepared, capsys, monkeypatch):
+    prior = prior_phases(prepared, capsys)["target-before"]
+    prepared["output"] = prepared["output"].parent / "observer-effect"
+
+    def generate(self, request, *, require_speculation, logprob_token_ids):
+        return telemetry_generate(
+            request, require_speculation=require_speculation,
+            logprob_token_ids=logprob_token_ids, changed=True,
+        )
+
+    monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
+    diagnostic_cli.main(arguments(prepared) + ["--logprob-reference", str(prior)])
+    completion = json.loads(capsys.readouterr().out)
+    assert completion["observer_discrepancies"] == 2 * len(prepared["requests"])
+    assert completion["runtime_validated"] is False
+    rows = [json.loads(line) for line in (
+        Path(completion["run_dir"]) / "records.jsonl"
+    ).read_text().splitlines()]
+    assert all(not r["matches_uninstrumented_output"] for r in rows if r.get(
+        "record_type"
+    ) == "diagnostic_logprob_observation")
+
+
+def test_bad_logprob_rows_preserve_raw_and_stop(prepared, capsys, monkeypatch):
+    prior = prior_phases(prepared, capsys)["target-before"]
+    prepared["output"] = prepared["output"].parent / "bad-telemetry"
+
+    def generate(self, request, *, require_speculation, logprob_token_ids):
+        # A valid token observation with absent telemetry must not become a zero margin.
+        return observed(request)
+
+    monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
+    with pytest.raises(ValueError):
+        diagnostic_cli.main(arguments(prepared) + ["--logprob-reference", str(prior)])
+    rows = [json.loads(line) for line in next(prepared["output"].glob(
+        "*/records.jsonl"
+    )).read_text().splitlines()]
+    assert any(r.get("record_type") == "diagnostic_observation" for r in rows)
+    assert rows[-1]["record_type"] == "diagnostic_collection_failed"
+    assert not list(prepared["output"].glob("*/diagnostic-reference.json"))
+
+
+@pytest.mark.parametrize("field", ["mem_fraction_static", "speculative_num_draft_tokens"])
+def test_same_phase_audit_rejects_allocation_or_speculation_changes(field):
+    before = {"observed_server": {field: 1}, "observed_model": {"model_path": "test"}}
+    after = copy.deepcopy(before)
+    after["observed_server"][field] = 2
+    with pytest.raises(ValueError, match="phase settings differ"):
+        diagnostic_cli.check_same_phase_audit(before, after)
+
+
 def test_mismatch_collection_continues_through_target_after(prepared, capsys):
     reference = None
     for phase in ("target-before", "speculative", "target-after"):

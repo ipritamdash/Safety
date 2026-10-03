@@ -215,3 +215,193 @@ def test_diagnostic_hash_mismatch_writes_no_inputs(launcher, tmp_path):
             tmp_path / "archive",
         )
     assert not list(destination.iterdir())
+
+
+@pytest.fixture
+def observed_diagnostic(launcher, tmp_path):
+    archive = tmp_path / "runs" / "retrieved"
+    original = archive / "failed-run"
+    original_reference = original / "target-before" / "original" / "reference.json"
+    original_reference.parent.mkdir(parents=True)
+    (original / "status.json").write_text(
+        json.dumps(
+            {
+                "status": "failed",
+                "completed_phases": ["target-before"],
+            }
+        )
+    )
+    (original / "inputs.json").write_text('{"fixture": "frozen"}\n')
+    original_reference.write_text('{"status": "complete"}\n')
+    diagnostic = launcher["diagnostic_metadata"](tmp_path, "failed-run")
+    parent = archive / "prior-diagnostic"
+    parent.mkdir()
+    (parent / "status.json").write_text(
+        json.dumps(
+            {
+                "status": "diagnostic_collection_complete",
+                "completed_phases": list(launcher["PHASES"]),
+                "diagnostic": diagnostic,
+                "runtime_validated": False,
+            }
+        )
+    )
+    (parent / "inputs.json").write_bytes((original / "inputs.json").read_bytes())
+    (parent / "historical-reference.json").write_bytes(original_reference.read_bytes())
+    for phase in launcher["PHASES"]:
+        directory = parent / phase / "recorded-run"
+        directory.mkdir(parents=True)
+        (directory / "diagnostic-reference.json").write_text(
+            json.dumps(
+                {
+                    "status": "collected",
+                    "phase": phase,
+                    "runtime_validated": False,
+                    "startup_seed": launcher["DIAGNOSTIC_STARTUP_SEED"],
+                    "audit": {"checked_startup_seed": launcher["DIAGNOSTIC_STARTUP_SEED"]},
+                }
+            )
+        )
+        (directory / "records.jsonl").write_text('{"type": "observation"}\n')
+    return tmp_path, archive, original, parent
+
+
+def test_logprob_replay_hashes_and_copies_all_prior_evidence(launcher, observed_diagnostic):
+    root, archive, original, parent = observed_diagnostic
+    metadata = launcher["logprob_metadata"](root, parent.name)
+    assert metadata["parent_run_id"] == original.name
+    assert metadata["observation_parent_run_id"] == parent.name
+    assert metadata["observation_mode"] == "native_output_logprobs"
+    assert metadata["startup_seed"] == launcher["DIAGNOSTIC_STARTUP_SEED"]
+    before = {
+        str(path.relative_to(archive)): path.read_bytes()
+        for path in archive.rglob("*")
+        if path.is_file()
+    }
+    destination = root / "fresh-run"
+    destination.mkdir()
+    launcher["copy_diagnostic_inputs"](metadata, destination, archive)
+    assert (destination / "inputs.json").read_bytes() == (original / "inputs.json").read_bytes()
+    for phase in launcher["PHASES"]:
+        for filename in ("diagnostic-reference.json", "records.jsonl"):
+            assert (destination / "baseline-observations" / phase / filename).read_bytes() == (
+                parent / phase / "recorded-run" / filename
+            ).read_bytes()
+    after = {
+        str(path.relative_to(archive)): path.read_bytes()
+        for path in archive.rglob("*")
+        if path.is_file()
+    }
+    assert after == before
+    with pytest.raises(FileExistsError):
+        launcher["copy_diagnostic_inputs"](metadata, destination, archive)
+
+
+@pytest.mark.parametrize("problem", ["incomplete", "instrumented", "seed", "input_hash"])
+def test_logprob_replay_rejects_incompatible_parent(launcher, observed_diagnostic, problem):
+    root, _, _, parent = observed_diagnostic
+    status_path = parent / "status.json"
+    status = json.loads(status_path.read_text())
+    if problem == "incomplete":
+        status["completed_phases"] = ["target-before"]
+    elif problem == "instrumented":
+        status["diagnostic"]["observation_mode"] = "native_output_logprobs"
+    elif problem == "seed":
+        status["diagnostic"]["startup_seed"] += 1
+    else:
+        (parent / "inputs.json").write_text("different inputs")
+    status_path.write_text(json.dumps(status))
+    with pytest.raises(ValueError, match="observation parent"):
+        launcher["logprob_metadata"](root, parent.name)
+
+
+@pytest.mark.parametrize(
+    "problem", ["missing", "escape", "phase_seed", "duplicate", "instrumented_phase"]
+)
+def test_logprob_replay_rejects_invalid_phase_evidence(launcher, observed_diagnostic, problem):
+    root, _, _, parent = observed_diagnostic
+    directory = parent / "target-after" / "recorded-run"
+    records = directory / "records.jsonl"
+    reference = directory / "diagnostic-reference.json"
+    if problem == "missing":
+        records.unlink()
+    elif problem == "escape":
+        outside = root / "outside.jsonl"
+        outside.write_bytes(records.read_bytes())
+        records.unlink()
+        records.symlink_to(outside)
+    elif problem == "phase_seed":
+        data = json.loads(reference.read_text())
+        data["audit"]["checked_startup_seed"] += 1
+        reference.write_text(json.dumps(data))
+    elif problem == "instrumented_phase":
+        data = json.loads(reference.read_text())
+        data["logprob_instrumentation"] = {"return_logprob": True}
+        reference.write_text(json.dumps(data))
+    else:
+        duplicate = directory.with_name("other-recorded-run")
+        duplicate.mkdir()
+        (duplicate / reference.name).write_bytes(reference.read_bytes())
+    with pytest.raises((ValueError, FileNotFoundError)):
+        launcher["logprob_metadata"](root, parent.name)
+
+
+def test_logprob_remote_hash_check_precedes_any_writes(launcher, observed_diagnostic):
+    root, archive, _, parent = observed_diagnostic
+    metadata = launcher["logprob_metadata"](root, parent.name)
+    (parent / "target-after" / "recorded-run" / "records.jsonl").write_text("modified")
+    destination = root / "fresh-run"
+    destination.mkdir()
+    with pytest.raises(ValueError, match="hash differs"):
+        launcher["copy_diagnostic_inputs"](metadata, destination, archive)
+    assert not list(destination.iterdir())
+
+
+def test_logprob_remote_path_escape_writes_nothing(launcher, observed_diagnostic):
+    root, archive, _, parent = observed_diagnostic
+    metadata = launcher["logprob_metadata"](root, parent.name)
+    outside = root / "outside.jsonl"
+    outside.write_text("outside")
+    declaration = metadata["phase_observations"]["target-after"]
+    declaration["records_relative"] = str(outside)
+    declaration["records_sha256"] = hashlib.sha256(outside.read_bytes()).hexdigest()
+    destination = root / "fresh-run"
+    destination.mkdir()
+    with pytest.raises(ValueError, match="outside the parent run"):
+        launcher["copy_diagnostic_inputs"](metadata, destination, archive)
+    assert not list(destination.iterdir())
+
+
+def test_diagnostic_modes_are_mutually_exclusive_before_submission(launcher):
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        launcher["modal_main"](True, diagnose_run="first", logprob_run="second")
+
+
+def test_capture_engine_source_saves_exact_bytes_without_claiming_commit(
+    launcher, tmp_path, monkeypatch
+):
+    package = tmp_path / "installed-sglang"
+    package.mkdir()
+    init = package / "__init__.py"
+    init.write_text("raise RuntimeError('must not import engine')\n")
+    for relative in launcher["SGLANG_EVIDENCE_FILES"]:
+        path = package / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"# {relative}\n")
+    monkeypatch.setattr(
+        launcher["importlib"].util,
+        "find_spec",
+        lambda _: SimpleNamespace(
+            origin=str(init),
+        ),
+    )
+    output = tmp_path / "evidence"
+    output.mkdir()
+    launcher["capture_engine_sources"](output)
+    manifest = json.loads((output / "engine-source-manifest.json").read_text())
+    assert manifest["actual_engine_commit_verified"] is False
+    assert manifest["reference_release_commit"] == launcher["SGLANG_REFERENCE_COMMIT"]
+    for relative, digest in manifest["source_sha256"].items():
+        payload = (package / relative).read_bytes()
+        assert (output / "engine-source" / relative).read_bytes() == payload
+        assert digest == hashlib.sha256(payload).hexdigest()

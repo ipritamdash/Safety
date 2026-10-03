@@ -50,11 +50,25 @@ The diagnostic records well-formed token disagreements and continues collection.
 Malformed evidence, missing required counters, audit/server failures and the same
 work deadline still stop execution. Collection completion never passes the original
 strict gate. Compare against both the historical target and the new target-before.
+
+Native output-logprob replay of a completed, uninstrumented diagnostic:
+    MODAL_PROFILE=APPROVED_PROFILE modal run --detach \
+      scripts/modal_prototype.py::app.modal_main --approve-spend --logprob-run RUN_ID
+Question: what do returned target logprobs show at the first disagreement, and
+does requesting them change output IDs? The only new intervention is native
+output-logprob collection. Preserve the full frozen suite, sequence, model pins,
+generation settings, server settings and startup seed of the prior diagnostic.
+Compare both repeats with their same-phase uninstrumented controls. Copy and hash
+the installed logprob-processing source for independent alignment checks. Returned
+logprobs are observations, not proof of internal verifier state. Observer-induced
+token differences remain recorded; malformed evidence still stops the run.
+Completion means evidence was collected, not that decoding correctness passed.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -77,13 +91,27 @@ DIAGNOSTIC_STARTUP_SEED = 20260902
 REMOTE_ROOT = Path("/opt/prototype")
 CONFIG_NAMES = ("target_only_qwen.yaml", "baseline_qwen.yaml", "prototype_cases.json")
 PHASES = ("target-before", "speculative", "target-after")
+SGLANG_REFERENCE_COMMIT = "e00930c5489053f26d86b179cee0d087f846acbb"
+SGLANG_EVIDENCE_FILES = (
+    "srt/managers/io_struct.py",
+    "srt/managers/tokenizer_manager.py",
+    "srt/managers/scheduler_components/logprob_result_processor.py",
+    "srt/managers/scheduler_components/batch_result_processor.py",
+    "srt/managers/output_streamer.py",
+    "srt/managers/schedule_batch.py",
+    "srt/layers/logprob_processor.py",
+    "srt/layers/logits_processor.py",
+    "srt/layers/sampler.py",
+    "srt/speculative/dflash_worker_v2.py",
+    "srt/speculative/dflash_info_v2.py",
+)
 worker: Any = None
 app: Any = None
 main: Any = None
 volume: Any = None
 
 
-def plan(*, diagnostic: bool = False) -> dict[str, Any]:
+def plan(*, diagnostic: bool = False, logprobs: bool = False) -> dict[str, Any]:
     return {
         "image": IMAGE,
         "gpu": GPU,
@@ -97,7 +125,9 @@ def plan(*, diagnostic: bool = False) -> dict[str, Any]:
         "max_containers": 1,
         "cost_usd": "unverified",
         "scope": (
-            "supplemental diagnostic collection; does not pass the strict prototype gate"
+            "native output-logprob diagnostic; observer comparison; no strict-gate pass"
+            if logprobs
+            else "supplemental diagnostic collection; does not pass the strict prototype gate"
             if diagnostic
             else "finite greedy correctness only; CUDA graphs/cache/overlap disabled"
         ),
@@ -152,6 +182,83 @@ def diagnostic_metadata(root: Path, run_id: str) -> dict[str, Any]:
     }
 
 
+def contained_evidence(parent: Path, relative: str) -> Path:
+    """Require a regular file inside the parent, including through directory aliases."""
+    base = parent.resolve(strict=True)
+    path = parent / relative
+    resolved = path.resolve(strict=True)
+    if path.is_symlink() or not resolved.is_relative_to(base) or not resolved.is_file():
+        raise ValueError("diagnostic source lies outside the parent run or is not regular")
+    return resolved
+
+
+def logprob_metadata(root: Path, run_id: str) -> dict[str, Any]:
+    if re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
+        raise ValueError("invalid observation parent run identifier")
+    parent = root / "runs" / "retrieved" / run_id
+    status = json.loads(contained_evidence(parent, "status.json").read_text())
+    diagnostic = status.get("diagnostic")
+    if (
+        status.get("status") != "diagnostic_collection_complete"
+        or status.get("completed_phases") != list(PHASES)
+        or not isinstance(diagnostic, dict)
+        or diagnostic.get("observation_mode") is not None
+        or diagnostic.get("startup_seed") != DIAGNOSTIC_STARTUP_SEED
+        or status.get("runtime_validated") is not False
+    ):
+        raise ValueError("observation parent must be a complete uninstrumented diagnostic")
+    metadata = diagnostic_metadata(root, diagnostic["parent_run_id"])
+    for key in (
+        "inputs_sha256",
+        "historical_reference_sha256",
+        "historical_reference_relative",
+        "startup_seed",
+    ):
+        if diagnostic.get(key) != metadata[key]:
+            raise ValueError("observation parent differs from original diagnostic evidence")
+    for relative, hash_key in (
+        ("inputs.json", "inputs_sha256"),
+        ("historical-reference.json", "historical_reference_sha256"),
+    ):
+        if (
+            hashlib.sha256(contained_evidence(parent, relative).read_bytes()).hexdigest()
+            != (metadata[hash_key])
+        ):
+            raise ValueError("observation parent input or historical reference hash differs")
+    observations: dict[str, dict[str, str]] = {}
+    for phase in PHASES:
+        references = list((parent / phase).glob("*/diagnostic-reference.json"))
+        if len(references) != 1:
+            raise ValueError("each observation phase must have exactly one diagnostic reference")
+        relative = str(references[0].relative_to(parent))
+        reference = contained_evidence(parent, relative)
+        data = json.loads(reference.read_text())
+        if (
+            data.get("status") != "collected"
+            or data.get("phase") != phase
+            or data.get("runtime_validated") is not False
+            or data.get("startup_seed") != DIAGNOSTIC_STARTUP_SEED
+            or data.get("observation_mode") is not None
+            or data.get("logprob_instrumentation") is not None
+            or data.get("audit", {}).get("checked_startup_seed") != DIAGNOSTIC_STARTUP_SEED
+        ):
+            raise ValueError("observation phase has incompatible scope, seed or completion")
+        records_relative = str(references[0].with_name("records.jsonl").relative_to(parent))
+        records = contained_evidence(parent, records_relative)
+        observations[phase] = {
+            "reference_relative": relative,
+            "reference_sha256": hashlib.sha256(reference.read_bytes()).hexdigest(),
+            "records_relative": records_relative,
+            "records_sha256": hashlib.sha256(records.read_bytes()).hexdigest(),
+        }
+    metadata.update(
+        observation_mode="native_output_logprobs",
+        observation_parent_run_id=run_id,
+        phase_observations=observations,
+    )
+    return metadata
+
+
 def copy_diagnostic_inputs(
     metadata: dict[str, Any], run_dir: Path, archive: Path = Path("/data/results")
 ) -> None:
@@ -159,27 +266,84 @@ def copy_diagnostic_inputs(
     if not isinstance(parent_id, str) or re.fullmatch(r"[A-Za-z0-9-]{1,64}", parent_id) is None:
         raise ValueError("invalid diagnostic parent run identifier")
     parent = (archive / parent_id).resolve(strict=True)
-    sources = (
-        (parent / "inputs.json", "inputs.json", "inputs_sha256"),
+    sources = [
+        (parent, "inputs.json", "inputs.json", metadata["inputs_sha256"]),
         (
-            parent / metadata["historical_reference_relative"],
+            parent,
+            metadata["historical_reference_relative"],
             "historical-reference.json",
-            "historical_reference_sha256",
+            metadata["historical_reference_sha256"],
         ),
-    )
-    # Validate both source files before writing either immutable diagnostic copy.
+    ]
+    if metadata.get("observation_mode") is not None:
+        if metadata["observation_mode"] != "native_output_logprobs":
+            raise ValueError("unknown diagnostic observation mode")
+        observation_id = metadata.get("observation_parent_run_id")
+        if (
+            not isinstance(observation_id, str)
+            or re.fullmatch(r"[A-Za-z0-9-]{1,64}", observation_id) is None
+        ):
+            raise ValueError("invalid observation parent run identifier")
+        observations = metadata.get("phase_observations")
+        if not isinstance(observations, dict) or set(observations) != set(PHASES):
+            raise ValueError("observation references must cover all three phases")
+        observation_parent = archive / observation_id
+        for phase in PHASES:
+            for kind, filename in (
+                ("reference", "diagnostic-reference.json"),
+                ("records", "records.jsonl"),
+            ):
+                declaration = observations[phase]
+                sources.append(
+                    (
+                        observation_parent,
+                        declaration[f"{kind}_relative"],
+                        f"baseline-observations/{phase}/{filename}",
+                        declaration[f"{kind}_sha256"],
+                    )
+                )
+    # Validate all source bytes before writing any immutable diagnostic copy.
     payloads = []
-    for path, destination_name, hash_key in sources:
-        resolved = path.resolve(strict=True)
-        if not resolved.is_relative_to(parent) or not resolved.is_file():
-            raise ValueError("diagnostic source lies outside the parent run")
+    for source_parent, relative, destination_name, expected_hash in sources:
+        resolved = contained_evidence(source_parent, relative)
         data = resolved.read_bytes()
-        if hashlib.sha256(data).hexdigest() != metadata[hash_key]:
+        if hashlib.sha256(data).hexdigest() != expected_hash:
             raise ValueError("diagnostic source hash differs from the retrieved evidence")
         payloads.append((run_dir / destination_name, data))
+    for destination, _ in payloads:
+        if destination.exists() or destination.is_symlink():
+            raise FileExistsError(destination)
     for destination, data in payloads:
+        destination.parent.mkdir(parents=True, exist_ok=True)
         with destination.open("xb") as stream:
             stream.write(data)
+
+
+def capture_engine_sources(run_dir: Path) -> None:
+    spec = importlib.util.find_spec("sglang")
+    if spec is None or spec.origin is None:
+        raise ValueError("cannot locate installed SGLang source")
+    package = Path(spec.origin).resolve(strict=True).parent
+    destination = run_dir / "engine-source"
+    files = {}
+    for relative in SGLANG_EVIDENCE_FILES:
+        source = contained_evidence(package, relative)
+        payload = source.read_bytes()
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as stream:
+            stream.write(payload)
+        files[relative] = hashlib.sha256(payload).hexdigest()
+    write_json(
+        run_dir / "engine-source-manifest.json",
+        {
+            "installed_package_path": str(package),
+            "source_sha256": files,
+            "reference_release_commit": SGLANG_REFERENCE_COMMIT,
+            "actual_engine_commit_verified": False,
+            "scope": "installed source copies; reference commit matching has not been performed",
+        },
+    )
 
 
 def phase_artifact_directory(reported: str, expected: Path) -> Path:
@@ -328,7 +492,10 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         ):
             raise ValueError("invalid diagnostic declaration")
         status.update(diagnostic=diagnostic, runtime_validated=False, discrepancies={})
-        status["plan"] = plan(diagnostic=True)
+        logprobs = diagnostic.get("observation_mode") == "native_output_logprobs"
+        status["plan"] = plan(diagnostic=True, logprobs=logprobs)
+        if logprobs:
+            status["observer_discrepancies"] = {}
     status["plan"]["compute_started"] = True
     try:
         write_json(run_dir / "status.json", status)
@@ -361,6 +528,8 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         ):
             raise ValueError("expected exactly one H100 with at least 78000 MiB of device memory")
         run_logged([sys.executable, "-m", "pip", "freeze"], run_dir / "pip-freeze.log", deadline)
+        if diagnostic is not None and diagnostic.get("observation_mode") is not None:
+            capture_engine_sources(run_dir)
         configs = {}
         for name in CONFIG_NAMES[:2]:
             config = yaml.safe_load((REMOTE_ROOT / "configs" / name).read_text())
@@ -429,6 +598,16 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                             "--startup-seed",
                             str(DIAGNOSTIC_STARTUP_SEED),
                         ]
+                        if diagnostic.get("observation_mode") == "native_output_logprobs":
+                            args += [
+                                "--logprob-reference",
+                                str(
+                                    run_dir
+                                    / "baseline-observations"
+                                    / phase
+                                    / "diagnostic-reference.json"
+                                ),
+                            ]
                     log = run_dir / f"{phase}-client.log"
                     run_logged(args, log, deadline)
                     result = json.loads(log.read_text().splitlines()[-1])
@@ -443,6 +622,11 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                         if result.get("status") != "diagnostic_collection_complete":
                             raise ValueError("diagnostic did not complete evidence collection")
                         status["discrepancies"][phase] = result["discrepancy_count"]
+                        if diagnostic.get("observation_mode") == "native_output_logprobs":
+                            count = result.get("observer_discrepancies")
+                            if type(count) is not int or count < 0:
+                                raise ValueError("logprob diagnostic lacks observer comparison")
+                            status["observer_discrepancies"][phase] = count
                     if phase == "target-before":
                         reference = phase_reference
                     status["completed_phases"].append(phase)
@@ -466,8 +650,13 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
 
 
 def modal_main(
-    approve_spend: bool = False, receipt_dir: str = "runs", diagnose_run: str = ""
+    approve_spend: bool = False,
+    receipt_dir: str = "runs",
+    diagnose_run: str = "",
+    logprob_run: str = "",
 ) -> None:
+    if diagnose_run and logprob_run:
+        raise ValueError("--diagnose-run and --logprob-run are mutually exclusive")
     if not approve_spend or worker is None:
         raise ValueError("use the local Python plan; spending requires --approve-spend")
     if "--detach" not in sys.argv:
@@ -487,6 +676,8 @@ def modal_main(
     source = {"git_commit": commit, "files": source_manifest(root), "run_id": run_id}
     if diagnose_run:
         source["diagnostic"] = diagnostic_metadata(root, diagnose_run)
+    elif logprob_run:
+        source["diagnostic"] = logprob_metadata(root, logprob_run)
     receipt = {
         "status": "submitting",
         "app_id": app.app_id,
@@ -494,10 +685,10 @@ def modal_main(
         "run_id": run_id,
         "remote_run_dir": "/data/results/" + run_id,
         "volume": VOLUME_NAME,
-        "plan": plan(diagnostic=bool(diagnose_run)),
+        "plan": plan(diagnostic=bool(diagnose_run or logprob_run), logprobs=bool(logprob_run)),
         "git_commit": commit,
     }
-    if diagnose_run:
+    if diagnose_run or logprob_run:
         receipt["diagnostic"] = source["diagnostic"]
     destination = Path(receipt_dir) / ("modal-launch-" + run_id + ".json")
     destination.parent.mkdir(parents=True, exist_ok=True)

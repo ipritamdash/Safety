@@ -27,10 +27,12 @@ from specdec_robustness.engines.sglang_native import (
     SGLangNativeClient,
     parse_native_observation,
 )
+from specdec_robustness.logprob_diagnostic import summarize_logprob_observation
 from specdec_robustness.prototype_cli import digest, load_inputs, load_reference
 from specdec_robustness.provenance import RunLogger, capture_provenance
 
 SCOPE = "diagnostic; original strict-gate failure remains; no runtime validation"
+LOGPROB_TOKEN_IDS = (12, 198, 220, 310)
 
 
 def validate_frozen_cases(
@@ -125,6 +127,81 @@ def checked_audit(client: SGLangEngine, startup_seed: int) -> dict[str, Any]:
     return {**audit, "checked_startup_seed": seed}
 
 
+def load_observer_reference(
+    path: Path,
+    inputs_digest: str,
+    model: dict[str, Any],
+    requests: list[NativeGreedyRequest],
+    phase: str,
+    startup_seed: int,
+) -> tuple[dict[str, NativeObservation], dict[str, Any]]:
+    """Load both uninstrumented repeats of this phase, preserving request identity."""
+    data = json.loads(path.read_text())
+    if (
+        data.get("phase") != phase
+        or data.get("status") != "collected"
+        or data.get("scope") != SCOPE
+        or data.get("runtime_validated") is not False
+        or data.get("inputs_sha256") != inputs_digest
+        or data.get("model") != model
+        or type(data.get("startup_seed")) is not int
+        or data["startup_seed"] != startup_seed
+        or data.get("logprob_instrumentation") is not None
+    ):
+        raise ValueError("observer reference must be the matching uninstrumented phase")
+    audit = data.get("audit")
+    if not isinstance(audit, dict) or audit.get("checked_startup_seed") != startup_seed:
+        raise ValueError("observer reference is missing its checked startup seed")
+    records = [
+        json.loads(line) for line in (path.parent / "records.jsonl").read_text().splitlines()
+    ]
+    if not records or records[-1].get("record_type") != "diagnostic_collection_complete":
+        raise ValueError("observer reference collection did not complete")
+    expected = {
+        f"{phase}.{request.request_id}.{repeat}": (request, repeat)
+        for request in requests for repeat in range(2)
+    }
+    rows = [row for row in records if row.get("record_type") == "diagnostic_observation"]
+    if len(rows) != len(expected):
+        raise ValueError("observer reference must retain both repeats of every frozen input")
+    observations = {}
+    first = data.get("observations")
+    if not isinstance(first, dict) or set(first) != {request.request_id for request in requests}:
+        raise ValueError("observer reference summary does not match the frozen input set")
+    for row, (request_id, (frozen, repeat)) in zip(rows, expected.items(), strict=True):
+        if (
+            row.get("phase") != phase
+            or row.get("fixture_id") != frozen.request_id
+            or type(row.get("repeat")) is not int
+            or row["repeat"] != repeat
+        ):
+            raise ValueError("observer reference changed the original request order")
+        saved = row["observation"]
+        request = NativeGreedyRequest(
+            request_id, frozen.input_ids, frozen.max_new_tokens, frozen.seed
+        )
+        parsed = parse_native_observation(
+            saved["raw_response"], request, require_speculation=False,
+            latency_s=saved["latency_s"],
+        )
+        if digest(asdict(parsed)) != digest(saved):
+            raise ValueError("observer reference differs from its raw response")
+        if repeat == 0 and digest(first[frozen.request_id]) != digest(saved):
+            raise ValueError("observer reference summary differs from its first repeat")
+        observations[request_id] = parsed
+    return observations, audit
+
+
+def check_same_phase_audit(previous: dict[str, Any], current: dict[str, Any]) -> None:
+    """Require all saved settings, including allocation, to match within each mode."""
+    for scope in ("observed_server", "observed_model"):
+        left, right = previous.get(scope), current.get(scope)
+        if not isinstance(left, dict) or not isinstance(right, dict):
+            raise ValueError("observer reference lacks server/model settings")
+        if digest(left) != digest(right):
+            raise ValueError("instrumented and uninstrumented phase settings differ")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true")
@@ -136,6 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--phase", choices=["target-before", "speculative", "target-after"])
     parser.add_argument("--output-dir", type=Path, default=Path("runs"))
     parser.add_argument("--startup-seed", type=int)
+    parser.add_argument("--logprob-reference", type=Path)
     args = parser.parse_args(argv)
     if not args.execute:
         print(json.dumps({
@@ -176,6 +254,22 @@ def main(argv: list[str] | None = None) -> int:
         reference, reference_audit = load_diagnostic_reference(
             args.reference, inputs_digest, model, requests, args.startup_seed
         )
+    observer_reference = None
+    observer_audit = None
+    instrumentation = None
+    if args.logprob_reference is not None:
+        observer_reference, observer_audit = load_observer_reference(
+            args.logprob_reference, inputs_digest, model, requests, args.phase, args.startup_seed
+        )
+        instrumentation = {
+            "return_logprob": True, "logprob_start_len": -1, "top_logprobs_num": 5,
+            "token_ids_logprob": list(LOGPROB_TOKEN_IDS), "return_text_in_logprobs": False,
+            "reference_sha256": hashlib.sha256(args.logprob_reference.read_bytes()).hexdigest(),
+            "records_sha256": hashlib.sha256(
+                (args.logprob_reference.parent / "records.jsonl").read_bytes()
+            ).hexdigest(),
+            "scope": "returned target logprobs; observer effects checked against prior phase",
+        }
     declared = {
         "configured": config.to_dict(),
         "effective_sampling": {"temperature": 0, "top_k": 1, "top_p": 1, "no_stop_trim": True},
@@ -189,6 +283,7 @@ def main(argv: list[str] | None = None) -> int:
         "startup_seed": args.startup_seed,
         "scope": SCOPE,
         "runtime_validated": False,
+        "logprob_instrumentation": instrumentation,
     }
     audit_client = SGLangEngine(config.model, config.specdec, config.engine)
     native = SGLangNativeClient(config.engine.endpoint, timeout_s=config.engine.timeout_s)
@@ -199,6 +294,12 @@ def main(argv: list[str] | None = None) -> int:
         try:
             audit = checked_audit(audit_client, args.startup_seed)
             logger.log({"record_type": "diagnostic_server_audit", "audit": audit})
+            if observer_audit is not None:
+                check_same_phase_audit(observer_audit, audit)
+                logger.log({
+                    "record_type": "diagnostic_observer_audit", "status": "matched",
+                    "scope": "all saved server and model settings match the same prior phase",
+                })
             for label, prior in (("historical", historical_audit), ("new-target", reference_audit)):
                 if prior is None:
                     continue
@@ -212,10 +313,19 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("server audit omitted observed settings")
             first_observations = {}
             discrepancies = 0
+            observer_discrepancies = 0
+
+            def generate(actual: NativeGreedyRequest, required: bool) -> NativeObservation:
+                if instrumentation is None:
+                    return native.generate(actual, require_speculation=required)
+                return native.generate(
+                    actual, require_speculation=required, logprob_token_ids=LOGPROB_TOKEN_IDS
+                )
+
             for request, frozen in zip(requests, document["requests"], strict=True):
                 result = collect_diagnostic_phase(
                     request,
-                    lambda actual, required: native.generate(actual, require_speculation=required),
+                    generate,
                     logger,
                     phase=args.phase,
                     draft_token_slots=snapshot.get("speculative_num_draft_tokens")
@@ -236,6 +346,29 @@ def main(argv: list[str] | None = None) -> int:
                         row["raw_response"], actual, require_speculation=False,
                         latency_s=row["latency_s"],
                     )
+                    if observer_reference is not None:
+                        observer_comparison = compare_diagnostic_observations(
+                            observer_reference[actual.request_id], observation
+                        )
+                        observer_discrepancies += int(observer_comparison["discrepancy_observed"])
+                        logger.log({
+                            "record_type": "diagnostic_observer_comparison", "phase": args.phase,
+                            "fixture_id": request.request_id, "repeat": repeat,
+                            **observer_comparison,
+                        })
+                        # The collector has already persisted both raw responses. Invalid
+                        # telemetry stops collection, but never erases the received evidence.
+                        summary = summarize_logprob_observation(
+                            observation, requested_token_ids=LOGPROB_TOKEN_IDS
+                        )
+                        logger.log({
+                            "record_type": "diagnostic_logprob_observation", "phase": args.phase,
+                            "fixture_id": request.request_id, "repeat": repeat,
+                            "matches_uninstrumented_output": not observer_comparison[
+                                "discrepancy_observed"
+                            ],
+                            **summary,
+                        })
                     comparison = compare_diagnostic_observations(
                         historical[request.request_id], observation
                     )
@@ -256,6 +389,8 @@ def main(argv: list[str] | None = None) -> int:
                 "observations": first_observations,
                 "discrepancy_count": discrepancies,
                 "discrepancy_unit": "comparisons, not unique requests",
+                "logprob_instrumentation": instrumentation,
+                "observer_discrepancies": observer_discrepancies,
             }
             (logger.run_dir / "diagnostic-reference.json").write_text(
                 json.dumps(result, indent=2, allow_nan=False), encoding="utf-8"
@@ -264,6 +399,7 @@ def main(argv: list[str] | None = None) -> int:
                 "status": "diagnostic_collection_complete", "phase": args.phase,
                 "run_dir": str(logger.run_dir.resolve()), "runtime_validated": False,
                 "discrepancy_count": discrepancies, "scope": SCOPE,
+                "observer_discrepancies": observer_discrepancies,
             }
             logger.log({"record_type": "diagnostic_collection_complete", **completion})
         except Exception as exc:

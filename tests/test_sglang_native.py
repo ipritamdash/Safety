@@ -223,6 +223,46 @@ def test_native_transport_payload_and_real_elapsed_time(monkeypatch):
     assert observation.latency_s >= 0
 
 
+def test_optional_logprob_payload_preserves_frozen_request_and_raw_telemetry(monkeypatch):
+    calls = []
+    raw = response()
+    # Raw telemetry is left for the diagnostic parser, after the caller logs it.
+    raw["meta_info"]["output_top_logprobs"] = ["malformed telemetry"]
+
+    def fake_urlopen(req, *, timeout):
+        calls.append(req)
+        return io.BytesIO(json.dumps(raw).encode())
+
+    monkeypatch.setattr("specdec_robustness.engines.sglang_native.urlopen", fake_urlopen)
+    item = request()
+    original = item.payload()
+    observation = SGLangNativeClient("http://127.0.0.1:30000").generate(
+        item, require_speculation=True, logprob_token_ids=(12, 198, 220, 310)
+    )
+    assert json.loads(calls[0].data) == {
+        **original,
+        "return_logprob": True,
+        "logprob_start_len": -1,
+        "top_logprobs_num": 5,
+        "token_ids_logprob": [12, 198, 220, 310],
+        "return_text_in_logprobs": False,
+    }
+    assert item.payload() == original
+    assert observation.raw_response == raw
+
+
+@pytest.mark.parametrize("ids", [(), (True,), (-1,), (1.5,), ("1",), (12, 12), [12]])
+def test_bad_logprob_ids_fail_before_network_request(monkeypatch, ids):
+    def forbidden(*args, **kwargs):
+        pytest.fail("invalid instrumentation must not send a request")
+
+    monkeypatch.setattr("specdec_robustness.engines.sglang_native.urlopen", forbidden)
+    with pytest.raises(ValueError, match="logprob token IDs"):
+        SGLangNativeClient("http://127.0.0.1:30000").generate(
+            request(), require_speculation=True, logprob_token_ids=ids
+        )
+
+
 @pytest.mark.parametrize(
     "error",
     [TimeoutError("timeout"), URLError("down"), HTTPError("url", 503, "down", None, None)],

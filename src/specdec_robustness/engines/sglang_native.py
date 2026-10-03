@@ -29,6 +29,19 @@ def _count(value: object) -> TypeGuard[int]:
     return type(value) is int and value >= 0
 
 
+def validate_logprob_token_ids(token_ids: tuple[int, ...]) -> None:
+    """Check the explicit diagnostic IDs; the server checks vocabulary bounds."""
+    if (
+        not isinstance(token_ids, tuple)
+        or not token_ids
+        or any(not _count(token_id) for token_id in token_ids)
+        or len(set(token_ids)) != len(token_ids)
+    ):
+        raise ValueError(
+            "logprob token IDs must be a nonempty tuple of unique nonnegative integers"
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class NativeGreedyRequest:
     request_id: str
@@ -185,11 +198,27 @@ class SGLangNativeClient:
         self.timeout_s = config.timeout_s
 
     def generate(
-        self, request: NativeGreedyRequest, *, require_speculation: bool
+        self,
+        request: NativeGreedyRequest,
+        *,
+        require_speculation: bool,
+        logprob_token_ids: tuple[int, ...] | None = None,
     ) -> NativeObservation:
+        # Optional instrumentation is deliberately absent from ordinary requests.
+        # Validate its response only after the caller has persisted the raw observation.
+        payload = request.payload()
+        if logprob_token_ids is not None:
+            validate_logprob_token_ids(logprob_token_ids)
+            payload.update(
+                return_logprob=True,
+                logprob_start_len=-1,
+                top_logprobs_num=5,
+                token_ids_logprob=list(logprob_token_ids),
+                return_text_in_logprobs=False,
+            )
         req = Request(
             self.endpoint + "/generate",
-            data=json.dumps(request.payload(), allow_nan=False).encode("utf-8"),
+            data=json.dumps(payload, allow_nan=False).encode("utf-8"),
             headers={"Content-Type": "application/json", "X-Request-ID": request.request_id},
             method="POST",
         )

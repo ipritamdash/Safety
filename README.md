@@ -51,6 +51,8 @@ The first run deliberately isolates correctness. Do not use its timings as tuned
 
 The latest strict comparison stopped on a token mismatch. The [diagnostic replay](src/specdec_robustness/diagnostic_cli.py) keeps the complete frozen input sequence and records disagreements through the final target-only phase. It checks repeatability without changing the strict check or treating a completed diagnostic as a pass. See the launcher's `--diagnose-run` instructions and the [recorded failure](docs/readiness.md).
 
+The completed replay reproduced the mismatch on both thinking variants of the coding prompt while target-only outputs stayed stable. The optional `--logprob-run` diagnostic records token scores and checks whether collecting them changes the outputs. These are debugging experiments; the correctness check remains failed.
+
 ## Run a paired experiment
 
 Prepare two existing, isolated SGLang deployments, one target-only and one speculative. Pin the model revisions, engine environment, tokenizer, precision, template and sampling settings. The supplied YAML files are proposed configurations, not launch scripts or validated GPU recipes.
