@@ -538,3 +538,43 @@ def test_patched_dump_declares_kernel_gated_candidate(launcher, kernel_gate):
     )
     assert patched["candidate"]["kernel_alignment_gate"] == "passed"
     assert patched["dump"]["verification_beta_patch"] is True
+
+
+def write_norm_gate(archive, cases):
+    evidence = archive / "norm-run" / "evidence"
+    evidence.mkdir(parents=True)
+    (evidence / "summary.json").write_text(json.dumps(
+        {"status": "diagnostic_collection_complete", "cases": cases}))
+    return evidence
+
+
+def norm_case(**changes):
+    case = {"inputs_x_equal": True, "inputs_z_equal": True,
+            "replay_decode_vs_recorded_decode": 0, "replay_verify_vs_recorded_verify": 0,
+            "replay_verify_rows1_row_vs_replay_decode": 0, "replay_verify_row_vs_replay_decode": 1}
+    case.update(changes)
+    return case
+
+
+def test_candidate_accepts_norm_gate_evidence(launcher, kernel_gate):
+    root, archive, parent, _ = kernel_gate
+    write_norm_gate(archive, [norm_case(), norm_case(replay_verify_row_vs_replay_decode=0)])
+    metadata = launcher["candidate_metadata"](root, parent.name, "kernel-run", "norm-run")
+    assert metadata["candidate"]["norm"]["norm_gate_run_id"] == "norm-run"
+    assert metadata["candidate"]["norm"]["full_model_validated"] is False
+
+
+@pytest.mark.parametrize("change", [
+    {"inputs_z_equal": False}, {"replay_verify_vs_recorded_verify": 1},
+    {"replay_verify_rows1_row_vs_replay_decode": 1}, {"replay_verify_row_vs_replay_decode": 0},
+])
+def test_candidate_rejects_unsupportive_norm_evidence(launcher, kernel_gate, change):
+    root, archive, parent, _ = kernel_gate
+    write_norm_gate(archive, [norm_case(**change)])
+    with pytest.raises(ValueError, match="norm gate run"):
+        launcher["candidate_metadata"](root, parent.name, "kernel-run", "norm-run")
+
+
+def test_norm_gate_requires_candidate_mode(launcher):
+    with pytest.raises(ValueError, match="norm-gate-run requires"):
+        launcher["modal_main"](True, norm_gate_run="norm")

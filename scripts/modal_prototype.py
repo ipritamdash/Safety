@@ -114,6 +114,7 @@ CANDIDATE_NAME = "gdn-verification-beta-alignment"
 CANDIDATE_KERNEL_FILES = (
     "kernels/ops/attention/fla/fused_recurrent.py",
     "kernels/ops/attention/fla/fused_sigmoid_gating_recurrent.py",
+    "kernels/ops/attention/fla/layernorm_gated.py",
 )
 SGLANG_EVIDENCE_FILES = (
     "srt/managers/io_struct.py",
@@ -350,9 +351,43 @@ def kernel_gate_evidence(root: Path, run_id: str) -> dict[str, Any]:
     }
 
 
-def candidate_metadata(root: Path, control_run: str, kernel_run: str) -> dict[str, Any]:
+def norm_gate_evidence(root: Path, run_id: str) -> dict[str, Any]:
+    """Require the retrieved norm replay whose one-row tiles reproduced target decode."""
+    if re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
+        raise ValueError("invalid norm gate run identifier")
+    path = contained_evidence(root / "runs" / "retrieved" / run_id, "evidence/summary.json")
+    summary = json.loads(path.read_text())
+    cases = summary.get("cases")
+    if (
+        summary.get("status") != "diagnostic_collection_complete"
+        or not isinstance(cases, list)
+        or not cases
+        or not all(
+            case.get("inputs_x_equal") is True
+            and case.get("inputs_z_equal") is True
+            and case.get("replay_decode_vs_recorded_decode") == 0
+            and case.get("replay_verify_vs_recorded_verify") == 0
+            and case.get("replay_verify_rows1_row_vs_replay_decode") == 0
+            for case in cases
+        )
+        or not any(case.get("replay_verify_row_vs_replay_decode", 0) > 0 for case in cases)
+    ):
+        raise ValueError("norm gate run must show reproduced outputs and one-row agreement")
+    return {
+        "name": "gdn-gated-norm-rows-alignment",
+        "norm_gate_run_id": run_id,
+        "norm_summary_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "full_model_validated": False,
+    }
+
+
+def candidate_metadata(
+    root: Path, control_run: str, kernel_run: str, norm_run: str = ""
+) -> dict[str, Any]:
     metadata = logprob_metadata(root, control_run, mode="candidate_control")
     metadata["candidate"] = kernel_gate_evidence(root, kernel_run)
+    if norm_run:
+        metadata["candidate"]["norm"] = norm_gate_evidence(root, norm_run)
     return metadata
 
 
@@ -686,6 +721,24 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             if record["patched_blob"] != declared.get("expected_patched_blob"):
                 raise ValueError("applied patch differs from the kernel-gated candidate")
             status["candidate"] = {**declared, "applied": record}
+            norm = declared.get("norm")
+            if norm is not None:
+                from specdec_robustness.norm_patch import apply_norm_alignment
+
+                norm_run = norm.get("norm_gate_run_id")
+                if (
+                    not isinstance(norm_run, str)
+                    or re.fullmatch(r"[A-Za-z0-9-]{1,64}", norm_run) is None
+                ):
+                    raise ValueError("invalid norm gate run identifier")
+                remote = contained_evidence(
+                    (Path("/data/kernel-results") / norm_run).resolve(strict=True),
+                    "evidence/summary.json",
+                )
+                remote_hash = hashlib.sha256(remote.read_bytes()).hexdigest()
+                if remote_hash != norm.get("norm_summary_sha256"):
+                    raise ValueError("remote norm gate evidence differs from the reviewed evidence")
+                status["candidate"]["norm_applied"] = apply_norm_alignment(run_dir / "norm-patch")
             volume.commit()
         if diagnostic is not None and diagnostic.get("observation_mode") == "dump_control":
             from specdec_robustness.dump_patch import apply_dump_patch
@@ -922,6 +975,7 @@ def modal_main(
     logprob_run: str = "",
     candidate_run: str = "",
     kernel_gate_run: str = "",
+    norm_gate_run: str = "",
     dump_run: str = "",
     dump_fixture: str = "",
     dump_layers: str = "",
@@ -934,6 +988,8 @@ def modal_main(
         raise ValueError("--candidate-run requires --kernel-gate-run")
     if kernel_gate_run and not (candidate_run or dump_run):
         raise ValueError("--kernel-gate-run requires --candidate-run or --dump-run")
+    if norm_gate_run and not candidate_run:
+        raise ValueError("--norm-gate-run requires --candidate-run")
     if bool(dump_run) != bool(dump_fixture) or (dump_layers and not dump_run):
         raise ValueError("--dump-run requires --dump-fixture, and only then")
     if not approve_spend or worker is None:
@@ -958,7 +1014,9 @@ def modal_main(
     elif logprob_run:
         source["diagnostic"] = logprob_metadata(root, logprob_run)
     elif candidate_run:
-        source["diagnostic"] = candidate_metadata(root, candidate_run, kernel_gate_run)
+        source["diagnostic"] = candidate_metadata(
+            root, candidate_run, kernel_gate_run, norm_gate_run
+        )
     elif dump_run:
         source["diagnostic"] = dump_metadata(
             root, dump_run, dump_fixture, parse_layers(dump_layers), kernel_gate_run
