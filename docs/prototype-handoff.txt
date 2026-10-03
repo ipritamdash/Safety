@@ -41,6 +41,21 @@ fits this experiment. Newest does not automatically mean most suitable.
 Challenge this handoff and the proposed patch. They may contain mistakes or
 miss a better explanation. Follow reproducible evidence, not the previous
 agent's confidence. Keep experimental changes separate from evaluation changes.
+Form your own diagnosis from the raw observations and pinned implementation
+before accepting the causal story in this handoff. Separate reproduced facts
+from our interpretation and consider credible competing causes. The candidate
+patch and proposed sequence below are a prepared route, not an obligation to
+defend or follow them. If another approach has stronger support, explain the
+reason and pursue it within the same authorization and unchanged correctness
+requirements. Preserve the existing evidence whichever route you choose.
+
+Use this document to locate evidence and recover operational state. Do not
+repeatedly summarize it, recycle the previous agent's reasoning, or turn its
+claims into new evidence by citing them back. Reuse verified results; repeat
+an experiment when a specific uncertainty, changed condition or reproducibility
+check justifies doing so. Advance the investigation rather than looping through
+plans, memory notes and the same literature without a new question.
+
 Do not drop difficult cases, loosen tolerances, replace the target, change
 seeds, hide failed attempts, or redefine success to make a result pass. A real
 evaluation bug must be documented and corrected separately, with affected
