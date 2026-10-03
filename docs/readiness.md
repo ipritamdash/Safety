@@ -2,7 +2,7 @@
 
 This page separates implemented code from experiments that still need to be built or run.
 
-The modified engine passed the frozen greedy suite on one H100. An independent read of the saved raw responses confirmed agreement with the historical target for every phase. The unchanged engine's failed check remains preserved. Stochastic decoding is not ready: broader component tests found filter disagreement and accepted-block stopping errors. The next candidate will reuse native target samples rather than reconstruct their probability law.
+The modified engine passed the frozen greedy suite on one H100. An independent read of the saved raw responses confirmed agreement with the historical target for every phase. The unchanged engine's failed check remains preserved. Stochastic decoding is not ready: broader component tests found filter disagreement and accepted-block stopping errors. The replacement native-sample verifier passed the isolated H100 panel. Its first full-model integration failed before readiness because our guard rejected an eager runner and did not cover DFlash2 selector acceptance. The corrected integration keeps selector proposals and routes stochastic acceptance through native target draws. It needs a fresh full-model replay; no attack result is available.
 
 | Component | Implemented | What still needs validation or implementation |
 |---|---|---|

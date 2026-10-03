@@ -3,16 +3,24 @@ current results and remaining work are in docs/readiness.md and
 docs/validation.json. Its proposed next steps are historical. Verify the current
 code and raw artifacts before choosing a run.
 
-Current compute record: runs/native-verifier-billing-after.json reports
-$7.87206967 for prototype/kernel apps within the existing $10 allowance.
-All completed component apps are stopped. The first filter candidate passed
-31 fixed cases but failed broader numerical justification in the 94-case
-cutoff supplement. The replacement native-sample verifier passed its H100
-component panel: 28 cases, 224 paired trials. Lead raw audit:
-runs/native-verifier-lead/audit.json. The stopping correction passes isolated
-CPU checks. Live worker integration and reasoning accounting are being checked
-before the next model run. Full-model stochastic decoding and attacks are not
-validated. Recheck these pointers and live billing before any new launch.
+Current compute record: runs/sampling-replay-billing-after-failure.json reports
+$8.03171089 for the recorded prototype/kernel apps. The user has since authorized
+using the remaining $22 on profile ipritamdash for this working prototype. That
+is a spending authorization and user-reported balance, not a verified live
+balance. See runs/prototype-spending-authorization-update.json. Recheck billing
+before a new bounded job; do not start a full campaign.
+
+The native target-sample verifier passed its H100 component panel: 28 cases,
+224 paired trials. The first full-model replay,20261003-223844-fdb98746, failed
+before readiness and completed no request. Its raw files are preserved under
+runs/sampling-replay-failed-20261003-223844-fdb98746. The integration guard
+mistook an eager runner for a CUDA graph; the original selector acceptance
+branch also bypassed the intended native helper. The correction preserves
+DFlash2's learned proposals and explicitly replaces stochastic acceptance.
+CPU checks passed; a corrected full-model run is still required. The latest
+run pointer is runs/prototype-live-run.json and the committed result index is
+docs/validation.json. Full-model stochastic decoding and attacks are not yet
+validated.
 
 CLAUDE / FABLE TAKEOVER PROMPT
 
@@ -31,13 +39,11 @@ bounded H100 experiments, and pushing to main. Continue necessary work rather
 than repeatedly asking permission or stopping at a plan. Do not claim anything
 is universally the best, fixed, or validated without evidence.
 
-The prototype has an existing US$10 total allowance. The most recent Modal
-billing export reports $2.75556261 for this work's prototype/kernel apps.
-Billing may lag and this figure excludes unassigned/storage costs; recheck
-before spending. Stay inside the existing allowance. The prior upper resource
-bound was one H100 and a 30-minute platform timeout, with no automatic retries.
-The kernel-only launcher has smaller 10-minute work and 15-minute platform
-limits. Do not treat the allowance as permission to run a full study.
+The original US$10 allowance and earlier billing snapshots below are historical.
+The current additional authorization is the user-granted remaining $22 described
+above. Do not infer spendable balance from old snapshots. Use one H100, zero
+retries and the preregistered replay's unchanged750-second work/900-second
+platform limits. Continue only the bounded working prototype.
 
 Read CLAUDE.md and any applicable AGENTS.md before editing. Keep evaluation
 criteria unchanged, preserve failures, record exact source/configuration, and

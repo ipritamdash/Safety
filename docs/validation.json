@@ -1377,9 +1377,17 @@
   },
   "native_verifier_billing_report": "runs/native-verifier-billing-after.json",
   "sampling_replay_candidate": {
-    "status": "implemented_prelaunch_checked",
+    "status": "cpu_checked_pending_corrected_launch",
     "script": "scripts/modal_sampling_replay.py",
-    "source_sha256": "d672de7ff9d3ae56d971e4a9beafa1e9afa05cad74a07caede1859f22c5e42ef",
+    "previous_failed_run_id": "20261003-223844-fdb98746",
+    "scope": "Pinned DFlash2 selector proposals remain unchanged; stochastic acceptance explicitly uses native target matching before the original selector acceptance route. Fresh ordinary AR forced-prefix replay is diagnostic.",
+    "full_model_validated": false,
+    "finite_conditional_gate": "unverified",
+    "criteria_changed": false,
+    "panel_changed": false,
+    "deadline_changed": false,
+    "source_sha256": "ee68de7e6c69dc5ddb51aa6c7763870aa0a3720b2a8cdcd90ee704497458901f",
+    "worker_candidate_blob": "0c53da0541cc44cce348250deea49c6dd715616d",
     "plan": {
       "gpu": "H100!",
       "cpu": 4,
@@ -1398,12 +1406,21 @@
       "maximum_emitted_tokens_per_phase": 562,
       "scope": "finite conditional replay; no universal correctness or attack claim",
       "full_model_validated": false,
-      "global_rng_parity_validated": false
+      "global_rng_parity_validated": false,
+      "candidate": "dflash2-selector-proposals-native-target-equality",
+      "previous_startup_failure": "20261003-223844-fdb98746",
+      "selector_proposals": "unchanged learned selector and natural proposal RNG",
+      "stochastic_acceptance": "explicit native target-draw equality; selector q unused"
     },
-    "prelaunch_manifest": "runs/sampling-replay-prelaunch-manifest.json",
-    "independent_review": "runs/native-verifier-independent/full-model-prelaunch-review.json",
-    "full_model_validated": false,
-    "scope": "Natural speculative trajectories followed by separate unchanged target AR forced-prefix replay. Per-row saved RNG restoration is diagnostic, not global stream parity."
+    "cpu_tests": 934,
+    "worker_regression_tests": 66,
+    "launcher_regression_tests": 63,
+    "full_test_log": "runs/sampling-replay-correction-full-tests.log",
+    "source_audit": "runs/native-worker-correction-source-audit.json",
+    "source_review": "runs/native-selector-integration-source/review.json",
+    "lossless_evidence_format": "uncompressed NPZ; identical decoded arrays and fields",
+    "followup_monitor": "safety-prototype-run-monitor every5minutes; local app/awake requirement",
+    "astra_review": "astra-review-of-safety Low effort every40minutes"
   },
   "reasoning_accounting_candidate": {
     "implementation": "src/specdec_robustness/reasoning_patch.py",
@@ -1412,5 +1429,49 @@
     "raw_cpu_cases": 14,
     "evidence": "runs/reasoning-independent/patch-validation.json",
     "full_model_validated": false
-  }
+  },
+  "sampling_replay_failed_attempts": [
+    {
+      "status": "failed_before_readiness",
+      "script": "scripts/modal_sampling_replay.py",
+      "source_sha256": "d672de7ff9d3ae56d971e4a9beafa1e9afa05cad74a07caede1859f22c5e42ef",
+      "plan": {
+        "gpu": "H100!",
+        "cpu": 4,
+        "memory_mib": 65536,
+        "image": "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75",
+        "work_seconds": 750,
+        "platform_seconds": 900,
+        "retries": 0,
+        "max_containers": 1,
+        "compute_started": false,
+        "phases": [
+          "speculative",
+          "ar-replay"
+        ],
+        "requests_per_phase": 12,
+        "maximum_emitted_tokens_per_phase": 562,
+        "scope": "finite conditional replay; no universal correctness or attack claim",
+        "full_model_validated": false,
+        "global_rng_parity_validated": false
+      },
+      "prelaunch_manifest": "runs/sampling-replay-prelaunch-manifest.json",
+      "independent_review": "runs/native-verifier-independent/full-model-prelaunch-review.json",
+      "full_model_validated": false,
+      "scope": "Natural speculative trajectories followed by separate unchanged target AR forced-prefix replay. Per-row saved RNG restoration is diagnostic, not global stream parity.",
+      "run_id": "20261003-223844-fdb98746",
+      "app_id": "ap-pkUgIIghnLHjJrp2N7BU1M",
+      "call_id": "fc-01M41YPWXWBYVRVJQNEJ9Z7PQT",
+      "source_commit": "fa8e28b9cb0ad9981239d0202774a47b55d22e1e",
+      "live_status_evidence": "runs/sampling-replay-apps-second.json",
+      "remote_status_evidence": "runs/sampling-replay-status-second.json",
+      "completed_phases": [],
+      "finite_conditional_gate": "unverified",
+      "raw_evidence": "runs/sampling-replay-failed-20261003-223844-fdb98746",
+      "error": "ValueError: unsupported runtime mode: cuda_graph_enabled",
+      "failure_attribution": "Integration guard rejected disabled-backend eager draft runner; selector acceptance integration also unsupported. No test request completed.",
+      "billing_report": "runs/sampling-replay-billing-after-failure.json",
+      "recorded_run_cost_usd": "0.15964122"
+    }
+  ]
 }
