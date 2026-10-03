@@ -5,6 +5,7 @@ import runpy
 import signal
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -21,7 +22,7 @@ def launcher(capsys):
 def test_image_and_execution_are_bounded(launcher):
     plan = launcher["plan"]()
     assert "@sha256:" in plan["image"]
-    assert plan["gpu"] == "H200" and plan["max_containers"] == 1
+    assert plan["gpu"] == "H100!" and plan["max_containers"] == 1
     assert plan["retries"] == 0
     assert plan["work_deadline_seconds"] < plan["platform_timeout_seconds"] <= 1800
 
@@ -93,3 +94,41 @@ def test_failed_command_still_cleans_process_group(launcher, monkeypatch, tmp_pa
 def test_expired_deadline_raises(launcher):
     with pytest.raises(TimeoutError, match="deadline"):
         launcher["remaining"](0)
+
+
+def test_submission_returns_call_id_without_waiting(launcher, monkeypatch, tmp_path, capsys):
+    dispatched = []
+
+    class Worker:
+        def spawn(self, source, approved):
+            dispatched.append((source, approved))
+            return SimpleNamespace(object_id="fc-test")  # No get/remote method exists.
+
+    namespace = launcher["modal_main"].__globals__
+    monkeypatch.setitem(namespace, "worker", Worker())
+    monkeypatch.setitem(namespace, "app", SimpleNamespace(app_id="ap-test"))
+    monkeypatch.setattr(launcher["sys"], "argv", ["modal", "run", "--detach", "--approve-spend"])
+    monkeypatch.setenv("MODAL_PROFILE", "test-profile")
+    monkeypatch.setattr(
+        launcher["subprocess"],
+        "run",
+        lambda *a, **k: SimpleNamespace(stdout="a" * 40),
+    )
+    launcher["modal_main"](True, str(tmp_path))
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["status"] == "submitted"
+    assert receipt["call_id"] == "fc-test" and receipt["app_id"] == "ap-test"
+    assert receipt["profile"] == "test-profile"
+    assert len(dispatched) == 1 and dispatched[0][1] is True
+    assert receipt["remote_run_dir"].endswith(dispatched[0][0]["run_id"])
+    saved = list(tmp_path.glob("modal-launch-*.json"))
+    assert len(saved) == 1 and json.loads(saved[0].read_text()) == receipt
+
+
+def test_missing_detach_cannot_submit(launcher, monkeypatch, tmp_path):
+    namespace = launcher["modal_main"].__globals__
+    monkeypatch.setitem(namespace, "worker", object())
+    monkeypatch.setattr(launcher["sys"], "argv", ["modal", "run", "--approve-spend"])
+    with pytest.raises(ValueError, match="detach"):
+        launcher["modal_main"](True, str(tmp_path))
+    assert not list(tmp_path.iterdir())

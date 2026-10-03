@@ -71,6 +71,8 @@ The first GPU check uses [fixed engineering cases](configs/prototype_cases.json)
 
 The [prototype command](src/specdec_robustness/prototype_cli.py) freezes the tokenized inputs and collects one phase. The [Modal launcher](scripts/modal_prototype.py) runs the phases sequentially on the same GPU. The first run disables prefix reuse, overlapping request scheduling and CUDA graphs to make discrepancies easier to investigate. Its timings must not be presented as tuned serving performance. A token-limit stop is valid for these finite-prefix checks; it is not a completed task answer.
 
+The first bounded prototype attempt uses one **H100 80GB**, following the hardware discussion. It retains the BF16 target and draft. Memory fit still needs to be demonstrated; the H200 remains the documented deployment reference. Modal's `H100!` request prevents an automatic H200 upgrade, so the recorded hardware choice is explicit. The launcher submits a background job and stores results on a Modal volume; once submission is confirmed, the run does not depend on the local computer or its connection. [Modal hardware selection](https://modal.com/docs/guide/gpu), [background invocation](https://modal.com/docs/guide/function-invocation-methods).
+
 ```mermaid
 flowchart LR
     A["Freeze inputs and environment"] --> B["Check greedy tokens"]

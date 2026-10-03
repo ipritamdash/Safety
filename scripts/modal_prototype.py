@@ -1,32 +1,34 @@
 """Optional, explicitly approved Modal token-correctness smoke run.
 
 Question: do repeated greedy token IDs and stopping agree between the pinned
-target and DFlash2 on the same H200? Variable: enable the pinned draft/verifier.
+target and DFlash2 on the same H100 80GB? Variable: enable the pinned draft/verifier.
 Pass: prototype_cli completes target-before, speculative, target-after with the
 same frozen inputs, matching IDs/stops, server audits and speculative counters.
 Kill: any failed process, malformed result, mismatch, or shared 1500-second
 deadline. No retry, fallback model, sampling change, or performance claim.
 Artifacts: immutable image declaration, source manifest, GPU/package records,
 frozen inputs, server/client logs, phase references, status and asset hashes.
-Cost scope: one H200, 4 CPU, 64 GiB RAM; 25-minute work deadline, 30-minute
+Cost scope: one H100 80GB, 4 CPU, 64 GiB RAM; 25-minute work deadline, 30-minute
 platform timeout including cleanup. Cold downloads and three loads count against
 the deadline. At the inspected Modal list rates, 30 minutes at these requested
-resources is about US$2.62, before image builds, startup, extra usage and storage.
+resources is about US$2.32, before image builds, startup, extra usage and storage.
 This is an estimate, not an enforced dollar cap or a claim about available credits.
 Recheck https://modal.com/pricing and the approved workspace before launch.
 
 Plan only (no Modal import, upload, build, or compute):
     python scripts/modal_prototype.py
 After explicit owner budget approval only:
-    modal run --profile APPROVED_PROFILE --detach scripts/modal_prototype.py --approve-spend
-Record the returned app ID. Stop that app if cancellation is needed. No server
+    MODAL_PROFILE=APPROVED_PROFILE modal run --detach scripts/modal_prototype.py --approve-spend
+The entrypoint submits with spawn(), saves an app/call receipt and exits. Both
+asynchronous submission and --detach are required for client-disconnect survival.
+Once the receipt says submitted, the laptop can disconnect. Stop that app if needed. No server
 endpoint is published. Results/cache use the dedicated sd-prototype-v1 volume.
 Explicit commits run after phases and in finally; abrupt container loss can still
 lose writes since the most recent commit/background volume commit.
 Retrieve the completed or partial result directory shown in the logs:
-    modal volume get sd-prototype-v1 /results/RUN_ID runs/RUN_ID --profile APPROVED_PROFILE
+    MODAL_PROFILE=APPROVED_PROFILE modal volume get sd-prototype-v1 /results/RUN_ID runs/RUN_ID
 Cancel only this app if needed:
-    modal app stop APP_ID --profile APPROVED_PROFILE
+    MODAL_PROFILE=APPROVED_PROFILE modal app stop APP_ID
 
 Source checks: github.com/sgl-project/sglang/tree/v0.5.21/python/sglang/srt/
 arg_groups; hub.docker.com/v2/repositories/lmsysorg/sglang/tags/v0.5.21.
@@ -52,16 +54,19 @@ from urllib.request import urlopen
 IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75"
 VOLUME_NAME = "sd-prototype-v1"
 WORK_SECONDS = 1500
+GPU = "H100!"  # Explicit H100; Modal must not silently upgrade this measurement to H200.
 REMOTE_ROOT = Path("/opt/prototype")
 CONFIG_NAMES = ("target_only_qwen.yaml", "baseline_qwen.yaml", "prototype_cases.json")
 PHASES = ("target-before", "speculative", "target-after")
 worker: Any = None
+app: Any = None
+volume: Any = None
 
 
 def plan() -> dict[str, Any]:
     return {
         "image": IMAGE,
-        "gpu": "H200",
+        "gpu": GPU,
         "cpu": 4,
         "memory_mib": 65536,
         "phases": PHASES,
@@ -215,7 +220,10 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
     import yaml
 
     deadline = time.monotonic() + WORK_SECONDS
-    run_dir = Path("/data/results") / (time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8])
+    run_id = source["run_id"]
+    if not isinstance(run_id, str) or re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
+        raise ValueError("invalid run identifier")
+    run_dir = Path("/data/results") / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     cache = Path("/data/cache/hf")
     cache.mkdir(parents=True, exist_ok=True)
@@ -236,7 +244,21 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                 "actual_engine_commit_verified": False,
             },
         )
+        volume.commit()
+        print(json.dumps({"event": "prototype_started", "run_dir": str(run_dir)}), flush=True)
         run_logged(["nvidia-smi", "-q"], run_dir / "nvidia-smi.log", deadline)
+        run_logged(
+            ["nvidia-smi", "--query-gpu=name,uuid,memory.total", "--format=csv,noheader,nounits"],
+            run_dir / "gpu-identity.csv",
+            deadline,
+        )
+        devices = (run_dir / "gpu-identity.csv").read_text().strip().splitlines()
+        if (
+            len(devices) != 1
+            or "H100" not in devices[0]
+            or float(devices[0].split(",")[-1]) < 78000
+        ):
+            raise ValueError("expected exactly one H100 with at least 78000 MiB of device memory")
         run_logged([sys.executable, "-m", "pip", "freeze"], run_dir / "pip-freeze.log", deadline)
         configs = {}
         for name in CONFIG_NAMES[:2]:
@@ -263,6 +285,10 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
         volume.commit()
         reference = None
         for phase in PHASES:
+            status["current_phase"] = phase
+            write_json(run_dir / "status.json", status)
+            volume.commit()
+            print(json.dumps({"event": "prototype_phase_started", "phase": phase}), flush=True)
             name = CONFIG_NAMES[1] if phase == "speculative" else CONFIG_NAMES[0]
             command = server_command(configs[name], speculative=phase == "speculative")
             write_json(run_dir / f"{phase}-server-command.json", command)
@@ -318,7 +344,7 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             volume.commit()
 
 
-def modal_main(approve_spend: bool = False) -> None:
+def modal_main(approve_spend: bool = False, receipt_dir: str = "runs") -> None:
     if not approve_spend or worker is None:
         raise ValueError("use the local Python plan; spending requires --approve-spend")
     if "--detach" not in sys.argv:
@@ -334,12 +360,37 @@ def modal_main(approve_spend: bool = False) -> None:
     ).stdout.strip()
     if re.fullmatch(r"[0-9a-f]{40}", commit) is None:
         raise ValueError("invalid local git commit")
-    source = {"git_commit": commit, "files": source_manifest(root)}
-    print(json.dumps(worker.remote(source, True)))
+    run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
+    source = {"git_commit": commit, "files": source_manifest(root), "run_id": run_id}
+    receipt = {
+        "status": "submitting",
+        "app_id": app.app_id,
+        "profile": os.environ.get("MODAL_PROFILE"),
+        "run_id": run_id,
+        "remote_run_dir": "/data/results/" + run_id,
+        "volume": VOLUME_NAME,
+        "plan": plan(),
+        "git_commit": commit,
+    }
+    destination = Path(receipt_dir) / ("modal-launch-" + run_id + ".json")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    write_json(destination, receipt)
+    call = worker.spawn(source, True)
+    receipt.update(status="submitted", call_id=call.object_id)
+    # Print the accepted call ID even if persisting the local receipt subsequently fails.
+    print(json.dumps(receipt), flush=True)
+    write_json(destination, receipt)
+
+
+def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
+    # Import staged source remotely instead of serializing local Python bytecode.
+    if volume is None:
+        raise ValueError("Modal volume has not been configured")
+    return run_remote(source, approve_spend, volume)
 
 
 def define_modal_app() -> Any:
-    global worker
+    global worker, volume
     import modal  # type: ignore[import-not-found]
 
     root = Path(__file__).resolve().parents[1]
@@ -347,6 +398,7 @@ def define_modal_app() -> Any:
     # Reject missing approval before image/volume hydration under `modal run`.
     authorized = ("--approve-spend" in sys.argv and "--detach" in sys.argv) or not modal.is_local()
     worker = None
+    volume = None
     if authorized:
         volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
         image = (
@@ -365,12 +417,9 @@ def define_modal_app() -> Any:
         for path in staged_files(root):
             image = image.add_local_file(path, str(REMOTE_ROOT / path.relative_to(root)))
 
-        def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
-            return run_remote(source, approve_spend, volume)
-
         worker = app.function(
             image=image,
-            gpu="H200",
+            gpu=GPU,
             cpu=4,
             memory=65536,
             timeout=1800,
@@ -379,7 +428,7 @@ def define_modal_app() -> Any:
             scaledown_window=2,
             volumes={"/data": volume},
             include_source=False,
-            serialized=True,
+            serialized=False,
         )(execute)
 
     app.local_entrypoint()(modal_main)
