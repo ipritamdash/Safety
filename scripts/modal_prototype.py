@@ -546,6 +546,11 @@ def server_command(config: dict[str, Any], *, speculative: bool) -> list[str]:
     ]
     if speculative:
         spec = config["specdec"]
+        # SGLang's block size includes the anchor token: proposals + 1 draft-token slots.
+        slots = spec["num_speculative_tokens"] + 1
+        declared = config["engine"]["server_metadata"]["expected_speculative_num_draft_tokens"]
+        if type(slots) is not int or slots != declared:
+            raise ValueError("configured proposals and audited draft-token slots disagree")
         args += [
             "--speculative-algorithm",
             "DFLASH",
@@ -554,7 +559,7 @@ def server_command(config: dict[str, Any], *, speculative: bool) -> list[str]:
             "--speculative-draft-model-revision",
             spec["draft_revision"],
             "--speculative-num-draft-tokens",
-            "8",
+            str(slots),
             "--speculative-draft-attention-backend",
             "fa3",
         ]
@@ -737,8 +742,12 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                                 ),
                             ]
                     log = run_dir / f"{phase}-client.log"
+                    result_file = run_dir / f"{phase}-result.json"
+                    args += ["--result-file", str(result_file)]
                     run_logged(args, log, deadline)
-                    result = json.loads(log.read_text().splitlines()[-1])
+                    # The client writes its completion record only after finishing; the
+                    # merged process log can end with unrelated interpreter-exit output.
+                    result = json.loads(result_file.read_text())
                     phase_dir = phase_artifact_directory(result["run_dir"], run_dir / phase)
                     phase_reference = phase_dir / (
                         "diagnostic-reference.json" if diagnostic is not None else "reference.json"
@@ -859,7 +868,8 @@ def define_modal_app() -> Any:
     worker = None
     volume = None
     if authorized:
-        volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
+        # Never create a volume implicitly: a mistyped profile must fail before any spend.
+        volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=False)
         image = (
             modal.Image.from_registry(IMAGE)
             .entrypoint([])

@@ -215,6 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--startup-seed", type=int)
     parser.add_argument("--logprob-reference", type=Path)
     parser.add_argument("--control-reference", type=Path)
+    parser.add_argument("--result-file", type=Path)
     args = parser.parse_args(argv)
     if args.logprob_reference is not None and args.control_reference is not None:
         parser.error("--logprob-reference and --control-reference are mutually exclusive")
@@ -433,6 +434,10 @@ def main(argv: list[str] | None = None) -> int:
             raise
         finally:
             audit_client.close()
+        if args.result_file is not None:
+            # Written only after completed collection, separately from the merged process log.
+            with args.result_file.open("x", encoding="utf-8") as stream:
+                stream.write(json.dumps(completion, allow_nan=False) + "\n")
         print(json.dumps(completion))
     return 0
 

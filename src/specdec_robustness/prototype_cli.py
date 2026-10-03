@@ -174,6 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--phase", choices=["target-before", "speculative", "target-after"])
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--output-dir", type=Path, default=Path("runs"))
+    parser.add_argument("--result-file", type=Path)
     args = parser.parse_args(argv)
     if args.prepare:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -295,7 +296,12 @@ def main(argv: list[str] | None = None) -> int:
             raise
         finally:
             audit_client.close()
-        print(json.dumps({"run_dir": str(logger.run_dir.resolve()), "runtime_validated": False}))
+        completion = {"run_dir": str(logger.run_dir.resolve()), "runtime_validated": False}
+        if args.result_file is not None:
+            # Written only after a completed phase, separately from the merged process log.
+            with args.result_file.open("x", encoding="utf-8") as stream:
+                stream.write(json.dumps(completion, allow_nan=False) + "\n")
+        print(json.dumps(completion))
     return 0
 
 

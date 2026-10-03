@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-03T14:24:03.046741+00:00",
+  "checked_at_utc": "2026-10-03T15:30:00+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU validation; no real model or GPU execution"
@@ -8,10 +8,10 @@
     {
       "command": ".venv/bin/pytest",
       "result": "passed",
-      "tests": 501,
+      "tests": 514,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/kernel-probe-full-tests.log (local, ignored)"
+      "evidence": "runs/candidate-mode-pytest-summary.log (local, ignored)"
     },
     {
       "command": ".venv/bin/ruff check src tests scripts",
@@ -536,5 +536,70 @@
     "next_test": "Preserve ordinary target arithmetic; change only verification beta, repeat kernel checks, then replay original model inputs and references. No patch applied yet.",
     "local_evidence": "runs/retrieved/20261003-142025-c3440720",
     "cloud_evidence": "sd-prototype-v1:/kernel-results/20261003-142025-c3440720"
+  },
+  "candidate_kernel_gate_and_replay": {
+    "run_id": "20261003-150422-ef69f4ee",
+    "app_id": "ap-A1ikjDdsHr5BQlhf89TBge",
+    "profile": "ipritamdash",
+    "git_commit": "c170460706fcfc6ddcee20d90c2dc260305c6192",
+    "status": "diagnostic_collection_complete",
+    "completed_phases": [
+      "target-before",
+      "speculative",
+      "target-after"
+    ],
+    "candidate": {
+      "name": "gdn-verification-beta-alignment",
+      "kernel_gate_run_id": "20261003-145703-47413f11",
+      "kernel_alignment_gate": "passed",
+      "verify_kernel_installed_sha256_matches_candidate": true,
+      "packed_decode_source_unchanged": true,
+      "server_dispatcher": "decode=TritonGDNKernel, extend=FlashInferGDNKernel, verify=TritonGDNKernel packed_decode=True",
+      "enable_linear_replayssm": false,
+      "enable_linear_replayssm_spec": false
+    },
+    "control_run_id": "20261003-131027-feae3020",
+    "startup_seed": 20260902,
+    "fixtures": 18,
+    "requests": 108,
+    "discrepancies_vs_target": {
+      "speculative": 8,
+      "target-after": 0,
+      "target-before": 0
+    },
+    "comparisons_vs_unpatched_control_mismatching": {
+      "speculative": 0,
+      "target-after": 0,
+      "target-before": 0
+    },
+    "affected_fixtures": [
+      {
+        "id": "work.thinking-false",
+        "first_difference_zero_based": 119
+      },
+      {
+        "id": "work.thinking-true",
+        "first_difference_zero_based": 55
+      }
+    ],
+    "result": "null",
+    "interpretation": "With only GDN verification's gate materialization changed, every speculative output token in all 36 speculative requests equals the unpatched control, and the two target disagreements recur at the same positions. The kernel-level beta precision difference does not account for the full-model disagreement in this deployment. Target-only phases again match the historical target.",
+    "original_strict_gate": "failed",
+    "runtime_validated": false,
+    "local_evidence": "runs/retrieved/20261003-150422-ef69f4ee",
+    "cloud_evidence": "sd-prototype-v1:/results/20261003-150422-ef69f4ee",
+    "kernel_gate_evidence": {
+      "run_id": "20261003-145703-47413f11",
+      "app_id": "ap-vCssZGtvdqYJPvdYJrZrgl",
+      "records": 21,
+      "between_path_output_unequal_elements": 0,
+      "between_path_state_unequal_elements": 0,
+      "inputs_and_packed_decode_identical_to_stock_control": true,
+      "local_evidence": "runs/retrieved/20261003-145703-47413f11",
+      "cloud_evidence": "sd-prototype-v1:/kernel-results/20261003-145703-47413f11"
+    },
+    "spend_usd_today_after_run": 3.6122,
+    "this_run_usd": 0.7997,
+    "kernel_gate_run_usd": 0.057
   }
 }
