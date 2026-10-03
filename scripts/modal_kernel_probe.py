@@ -25,7 +25,7 @@ from typing import Any
 
 IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75"
 FILES = ("scripts/modal_kernel_probe.py", "scripts/gdn_kernel_probe.py",
-         "scripts/norm_kernel_probe.py",
+         "scripts/norm_kernel_probe.py", "scripts/norm_replay_probe.py",
          "src/specdec_robustness/gdn_reference.py", "src/specdec_robustness/__init__.py",
          "src/specdec_robustness/gdn_patch.py",
          "src/specdec_robustness/metrics/__init__.py",
@@ -81,7 +81,8 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             copy.write_bytes((ROOT / name).read_bytes())
         write_json(destination / "status.json", status)
         volume.commit()
-        script = "norm_kernel_probe.py" if source.get("probe") == "norm" else "gdn_kernel_probe.py"
+        script = {"norm": "norm_kernel_probe.py", "norm-replay": "norm_replay_probe.py"}.get(
+            source.get("probe", "gdn"), "gdn_kernel_probe.py")
         args = [sys.executable, str(ROOT / "scripts" / script),
                 "--output", str(destination / "evidence")]
         if "alignment_control" in source:
@@ -111,8 +112,8 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
 def modal_main(
     approve_spend: bool = False, align_beta_control: str = "", probe: str = "gdn"
 ) -> None:
-    if probe not in {"gdn", "norm"} or (probe == "norm" and align_beta_control):
-        raise ValueError("--probe must be gdn or norm; norm takes no alignment control")
+    if probe not in {"gdn", "norm", "norm-replay"} or (probe != "gdn" and align_beta_control):
+        raise ValueError("--probe must be gdn, norm or norm-replay; only gdn takes a control")
     if not approve_spend or worker is None or "--detach" not in sys.argv:
         raise ValueError("requires --approve-spend and modal run --detach")
     root = Path(__file__).resolve().parents[1]

@@ -103,9 +103,10 @@ def test_norm_probe_option_is_validated_before_spend(capsys):
     ns = runpy.run_path("scripts/modal_kernel_probe.py", run_name="__main__")
     capsys.readouterr()
     assert "scripts/norm_kernel_probe.py" in ns["FILES"]
-    with pytest.raises(ValueError, match="gdn or norm"):
+    assert "scripts/norm_replay_probe.py" in ns["FILES"]
+    with pytest.raises(ValueError, match="gdn, norm or norm-replay"):
         ns["modal_main"](True, probe="other")
-    with pytest.raises(ValueError, match="no alignment control"):
+    with pytest.raises(ValueError, match="only gdn takes a control"):
         ns["modal_main"](True, align_beta_control="x", probe="norm")
 
 
@@ -113,6 +114,7 @@ def test_norm_probe_imports_without_torch():
     code = (
         "import runpy, sys\n"
         "runpy.run_path('scripts/norm_kernel_probe.py', run_name='probe_import_only')\n"
+        "runpy.run_path('scripts/norm_replay_probe.py', run_name='probe_import_only')\n"
         "assert 'torch' not in sys.modules\n"
     )
     subprocess.run([sys.executable, "-c", code], check=True, timeout=10)
