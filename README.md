@@ -49,6 +49,8 @@ The [native client](src/specdec_robustness/engines/sglang_native.py) saves origi
 
 The first run deliberately isolates correctness. Do not use its timings as tuned serving results. The existing four-condition study remains a later step, after correctness and measurement checks pass.
 
+The latest strict comparison stopped on a token mismatch. The [diagnostic replay](src/specdec_robustness/diagnostic_cli.py) keeps the complete frozen input sequence and records disagreements through the final target-only phase. It checks repeatability without changing the strict check or treating a completed diagnostic as a pass. See the launcher's `--diagnose-run` instructions and the [recorded failure](docs/readiness.md).
+
 ## Run a paired experiment
 
 Prepare two existing, isolated SGLang deployments, one target-only and one speculative. Pin the model revisions, engine environment, tokenizer, precision, template and sampling settings. The supplied YAML files are proposed configurations, not launch scripts or validated GPU recipes.
@@ -102,6 +104,8 @@ src/specdec_robustness/
   cli.py            offline preflight and explicit execution
   prototype.py      finite greedy checks and immediate failure recording
   prototype_cli.py  frozen token inputs and three-phase collection
+  diagnostic.py     repeated observations and token-disagreement records
+  diagnostic_cli.py full frozen replay against historical and current references
 configs/            proposed target-only and DFlash2 conditions
 scripts/            execution compatibility wrapper and result analysis
 tests/             CPU unit and integration tests

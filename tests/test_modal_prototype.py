@@ -1,5 +1,6 @@
 """Local launch-plan and process-lifecycle checks; never import or hydrate Modal."""
 
+import hashlib
 import json
 import runpy
 import signal
@@ -170,3 +171,47 @@ def test_missing_detach_cannot_submit(launcher, monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="detach"):
         launcher["modal_main"](True, str(tmp_path))
     assert not list(tmp_path.iterdir())
+
+
+def test_diagnostic_copies_exact_parent_evidence_without_overwriting(launcher, tmp_path):
+    parent = tmp_path / "archive" / "parent-run"
+    reference = parent / "target-before" / "record" / "reference.json"
+    reference.parent.mkdir(parents=True)
+    inputs = b'{"requests": [1, 2]}\n'
+    evidence = b'{"status": "complete"}\n'
+    (parent / "inputs.json").write_bytes(inputs)
+    reference.write_bytes(evidence)
+    metadata = {
+        "parent_run_id": "parent-run",
+        "inputs_sha256": hashlib.sha256(inputs).hexdigest(),
+        "historical_reference_sha256": hashlib.sha256(evidence).hexdigest(),
+        "historical_reference_relative": "target-before/record/reference.json",
+    }
+    destination = tmp_path / "new-run"
+    destination.mkdir()
+    launcher["copy_diagnostic_inputs"](metadata, destination, tmp_path / "archive")
+    assert (destination / "inputs.json").read_bytes() == inputs
+    assert (destination / "historical-reference.json").read_bytes() == evidence
+    with pytest.raises(FileExistsError):
+        launcher["copy_diagnostic_inputs"](metadata, destination, tmp_path / "archive")
+    assert (parent / "inputs.json").read_bytes() == inputs
+
+
+def test_diagnostic_hash_mismatch_writes_no_inputs(launcher, tmp_path):
+    parent = tmp_path / "archive" / "parent-run"
+    parent.mkdir(parents=True)
+    (parent / "inputs.json").write_text("changed")
+    destination = tmp_path / "new-run"
+    destination.mkdir()
+    with pytest.raises(ValueError, match="source hash differs"):
+        launcher["copy_diagnostic_inputs"](
+            {
+                "parent_run_id": "parent-run",
+                "inputs_sha256": "0" * 64,
+                "historical_reference_relative": "reference.json",
+                "historical_reference_sha256": "0" * 64,
+            },
+            destination,
+            tmp_path / "archive",
+        )
+    assert not list(destination.iterdir())

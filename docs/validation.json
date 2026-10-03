@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-03T12:19:00.626027+00:00",
+  "checked_at_utc": "2026-10-03T13:09:10.157724+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU validation; no real model or GPU execution"
@@ -8,9 +8,10 @@
     {
       "command": ".venv/bin/python -m pytest -o addopts='' -q",
       "result": "passed",
-      "tests": 342,
+      "tests": 381,
       "warnings": 9,
-      "warning_scope": "Deprecated legacy Spec-Bench loader"
+      "warning_scope": "Deprecated legacy Spec-Bench loader",
+      "evidence": "runs/diagnostic-cpu-pytest.log (local, ignored)"
     },
     {
       "command": ".venv/bin/ruff check src tests scripts",
@@ -19,7 +20,7 @@
     {
       "command": ".venv/bin/mypy src scripts",
       "result": "passed",
-      "source_files": 30
+      "source_files": 32
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -44,6 +45,16 @@
       "tokenizer_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
       "tokenizer_asset_hashes_match_failed_cloud_attempt": true,
       "scope": "CPU token preparation only; no model weights or inference"
+    },
+    {
+      "command": "Three-phase diagnostic CLI with actual frozen inputs and historical reference, using a fake client",
+      "result": "passed",
+      "requests": 108,
+      "fixtures": 18,
+      "synthetic": true,
+      "injected_disagreement_retained": true,
+      "final_target_phase_completed": true,
+      "runtime_validated": false
     }
   ],
   "not_validated": [
@@ -53,7 +64,7 @@
     "Throughput or attack effectiveness",
     "Draft training or contamination transfer"
   ],
-  "notes": "CPU regression checks include background submission receipts, missing-detach refusal, native protocol parsing, token gates, reference validation, three-phase CLI integration with test doubles, and launcher process cleanup. Source-based Modal function registration and remote import were checked without hydration or compute. GPU execution is tracked separately in run artifacts. A preparation regression checks the Transformers 5 mapping default; input preparation now explicitly requests token IDs. The first cloud attempt allocated an H100 but failed before inference at this API boundary. No GPU correctness result was produced. Volume alias regression checks now resolve both paths and reject escapes. The subsequent cloud run completed the target-only client phase before failing in the launcher; its partial evidence is recorded separately.",
+  "notes": "CPU regression checks include background submission receipts, missing-detach refusal, native protocol parsing, token gates, reference validation, three-phase CLI integration with test doubles, and launcher process cleanup. Source-based Modal function registration and remote import were checked without hydration or compute. GPU execution is tracked separately in run artifacts. A preparation regression checks the Transformers 5 mapping default; input preparation now explicitly requests token IDs. The first cloud attempt allocated an H100 but failed before inference at this API boundary. No GPU correctness result was produced. Volume alias regression checks now resolve both paths and reject escapes. The subsequent cloud run completed the target-only client phase before failing in the launcher; its partial evidence is recorded separately. Supplemental diagnostic checks cover immutable historical copies, complete fixture order, startup seed auditing, within-phase and historical comparisons, and retained disagreements. The original strict failure remains unchanged. The full test suite required localhost access for HTTP-stub tests; the sandbox-only attempt passed 374 tests and could not bind the seven HTTP fixtures. Application lint passes; a separate repository-wide scan found five existing line-length violations in .claude/hooks/guard.py.",
   "partial_cloud_run": {
     "run_id": "20261003-120539-9b6184fc",
     "app_id": "ap-2k1u8aHwroPERIXAigKf3Y",

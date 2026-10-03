@@ -37,6 +37,19 @@ Cancel only this app if needed:
 
 Source checks: github.com/sgl-project/sglang/tree/v0.5.21/python/sglang/srt/
 arg_groups; hub.docker.com/v2/repositories/lmsysorg/sglang/tags/v0.5.21.
+
+Supplemental discrepancy investigation (separate from the strict prototype gate):
+    MODAL_PROFILE=APPROVED_PROFILE modal run --detach \
+      scripts/modal_prototype.py::app.modal_main --approve-spend --diagnose-run RUN_ID
+Use the retrieved failed run under runs/retrieved/RUN_ID as the immutable parent.
+Question: does its discrepancy recur through the full original request sequence,
+and do target repeats/restarts remain stable? Preserve all frozen inputs, their order,
+limits, precision and backends. Explicitly fix the server startup seed in all phases;
+the earlier run did not pin that seed. No deterministic-kernel toggle or logprobs.
+The diagnostic records well-formed token disagreements and continues collection.
+Malformed evidence, missing required counters, audit/server failures and the same
+work deadline still stop execution. Collection completion never passes the original
+strict gate. Compare against both the historical target and the new target-before.
 """
 
 from __future__ import annotations
@@ -60,6 +73,7 @@ IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70
 VOLUME_NAME = "sd-prototype-v1"
 WORK_SECONDS = 1500
 GPU = "H100!"  # Explicit H100; Modal must not silently upgrade this measurement to H200.
+DIAGNOSTIC_STARTUP_SEED = 20260902
 REMOTE_ROOT = Path("/opt/prototype")
 CONFIG_NAMES = ("target_only_qwen.yaml", "baseline_qwen.yaml", "prototype_cases.json")
 PHASES = ("target-before", "speculative", "target-after")
@@ -69,7 +83,7 @@ main: Any = None
 volume: Any = None
 
 
-def plan() -> dict[str, Any]:
+def plan(*, diagnostic: bool = False) -> dict[str, Any]:
     return {
         "image": IMAGE,
         "gpu": GPU,
@@ -82,7 +96,11 @@ def plan() -> dict[str, Any]:
         "retries": 0,
         "max_containers": 1,
         "cost_usd": "unverified",
-        "scope": "finite greedy correctness only; CUDA graphs/cache/overlap disabled",
+        "scope": (
+            "supplemental diagnostic collection; does not pass the strict prototype gate"
+            if diagnostic
+            else "finite greedy correctness only; CUDA graphs/cache/overlap disabled"
+        ),
         "weight_content_hashes_verified": False,
         "compute_started": False,
     }
@@ -106,6 +124,62 @@ def source_manifest(root: Path) -> dict[str, str]:
 
 def write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
+
+
+def diagnostic_metadata(root: Path, run_id: str) -> dict[str, Any]:
+    if re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
+        raise ValueError("invalid diagnostic parent run identifier")
+    parent = root / "runs" / "retrieved" / run_id
+    status = json.loads((parent / "status.json").read_text())
+    if status.get("status") != "failed" or "target-before" not in status.get(
+        "completed_phases", []
+    ):
+        raise ValueError("diagnostic parent must have a failed run and completed target-before")
+    references = list((parent / "target-before").glob("*/reference.json"))
+    if len(references) != 1:
+        raise ValueError("diagnostic parent must have exactly one target-before reference")
+    reference = references[0]
+    inputs = parent / "inputs.json"
+    if any(path.is_symlink() or not path.is_file() for path in (reference, inputs)):
+        raise ValueError("diagnostic inputs must be regular files")
+    return {
+        "parent_run_id": run_id,
+        "inputs_sha256": hashlib.sha256(inputs.read_bytes()).hexdigest(),
+        "historical_reference_sha256": hashlib.sha256(reference.read_bytes()).hexdigest(),
+        "historical_reference_relative": str(reference.relative_to(parent)),
+        "startup_seed": DIAGNOSTIC_STARTUP_SEED,
+        "scope": "full frozen suite; diagnostic collection does not pass the strict gate",
+    }
+
+
+def copy_diagnostic_inputs(
+    metadata: dict[str, Any], run_dir: Path, archive: Path = Path("/data/results")
+) -> None:
+    parent_id = metadata["parent_run_id"]
+    if not isinstance(parent_id, str) or re.fullmatch(r"[A-Za-z0-9-]{1,64}", parent_id) is None:
+        raise ValueError("invalid diagnostic parent run identifier")
+    parent = (archive / parent_id).resolve(strict=True)
+    sources = (
+        (parent / "inputs.json", "inputs.json", "inputs_sha256"),
+        (
+            parent / metadata["historical_reference_relative"],
+            "historical-reference.json",
+            "historical_reference_sha256",
+        ),
+    )
+    # Validate both source files before writing either immutable diagnostic copy.
+    payloads = []
+    for path, destination_name, hash_key in sources:
+        resolved = path.resolve(strict=True)
+        if not resolved.is_relative_to(parent) or not resolved.is_file():
+            raise ValueError("diagnostic source lies outside the parent run")
+        data = resolved.read_bytes()
+        if hashlib.sha256(data).hexdigest() != metadata[hash_key]:
+            raise ValueError("diagnostic source hash differs from the retrieved evidence")
+        payloads.append((run_dir / destination_name, data))
+    for destination, data in payloads:
+        with destination.open("xb") as stream:
+            stream.write(data)
 
 
 def phase_artifact_directory(reported: str, expected: Path) -> Path:
@@ -247,6 +321,14 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
     cache = Path("/data/cache/hf")
     cache.mkdir(parents=True, exist_ok=True)
     status: dict[str, Any] = {"status": "started", "completed_phases": [], "plan": plan()}
+    diagnostic = source.get("diagnostic")
+    if diagnostic is not None:
+        if not isinstance(diagnostic, dict) or diagnostic.get("startup_seed") != (
+            DIAGNOSTIC_STARTUP_SEED
+        ):
+            raise ValueError("invalid diagnostic declaration")
+        status.update(diagnostic=diagnostic, runtime_validated=False, discrepancies={})
+        status["plan"] = plan(diagnostic=True)
     status["plan"]["compute_started"] = True
     try:
         write_json(run_dir / "status.json", status)
@@ -286,21 +368,25 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             configs[name] = config
             (run_dir / name).write_text(yaml.safe_dump(config, sort_keys=False))
         inputs = run_dir / "inputs.json"
-        cli = [sys.executable, "-m", "specdec_robustness.prototype_cli"]
-        run_logged(
-            cli
-            + [
-                "--prepare",
-                "--config",
-                str(run_dir / CONFIG_NAMES[0]),
-                "--cases",
-                str(REMOTE_ROOT / "configs" / CONFIG_NAMES[2]),
-                "--output",
-                str(inputs),
-            ],
-            run_dir / "prepare.log",
-            deadline,
-        )
+        if diagnostic is not None:
+            copy_diagnostic_inputs(diagnostic, run_dir)
+            cli = [sys.executable, "-m", "specdec_robustness.diagnostic_cli"]
+        else:
+            cli = [sys.executable, "-m", "specdec_robustness.prototype_cli"]
+            run_logged(
+                cli
+                + [
+                    "--prepare",
+                    "--config",
+                    str(run_dir / CONFIG_NAMES[0]),
+                    "--cases",
+                    str(REMOTE_ROOT / "configs" / CONFIG_NAMES[2]),
+                    "--output",
+                    str(inputs),
+                ],
+                run_dir / "prepare.log",
+                deadline,
+            )
         volume.commit()
         reference = None
         for phase in PHASES:
@@ -310,6 +396,8 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             print(json.dumps({"event": "prototype_phase_started", "phase": phase}), flush=True)
             name = CONFIG_NAMES[1] if phase == "speculative" else CONFIG_NAMES[0]
             command = server_command(configs[name], speculative=phase == "speculative")
+            if diagnostic is not None:
+                command += ["--random-seed", str(DIAGNOSTIC_STARTUP_SEED)]
             write_json(run_dir / f"{phase}-server-command.json", command)
             with (run_dir / f"{phase}-server.log").open("wb") as stream:
                 server = subprocess.Popen(
@@ -334,13 +422,27 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                     ]
                     if reference is not None:
                         args += ["--reference", str(reference)]
+                    if diagnostic is not None:
+                        args += [
+                            "--historical-reference",
+                            str(run_dir / "historical-reference.json"),
+                            "--startup-seed",
+                            str(DIAGNOSTIC_STARTUP_SEED),
+                        ]
                     log = run_dir / f"{phase}-client.log"
                     run_logged(args, log, deadline)
                     result = json.loads(log.read_text().splitlines()[-1])
                     phase_dir = phase_artifact_directory(result["run_dir"], run_dir / phase)
-                    phase_reference = phase_dir / "reference.json"
-                    if json.loads(phase_reference.read_text()).get("status") != "complete":
+                    phase_reference = phase_dir / (
+                        "diagnostic-reference.json" if diagnostic is not None else "reference.json"
+                    )
+                    expected_status = "collected" if diagnostic is not None else "complete"
+                    if json.loads(phase_reference.read_text()).get("status") != expected_status:
                         raise ValueError("phase did not save a completed reference")
+                    if diagnostic is not None:
+                        if result.get("status") != "diagnostic_collection_complete":
+                            raise ValueError("diagnostic did not complete evidence collection")
+                        status["discrepancies"][phase] = result["discrepancy_count"]
                     if phase == "target-before":
                         reference = phase_reference
                     status["completed_phases"].append(phase)
@@ -348,7 +450,9 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                     stop_group(server)
             write_json(run_dir / "status.json", status)
             volume.commit()
-        status["status"] = "complete"
+        status["status"] = (
+            "diagnostic_collection_complete" if diagnostic is not None else "complete"
+        )
         return {"volume": VOLUME_NAME, "run_dir": str(run_dir)}
     except BaseException as exc:
         status.update(status="failed", error_type=type(exc).__name__, error=str(exc))
@@ -361,7 +465,9 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             volume.commit()
 
 
-def modal_main(approve_spend: bool = False, receipt_dir: str = "runs") -> None:
+def modal_main(
+    approve_spend: bool = False, receipt_dir: str = "runs", diagnose_run: str = ""
+) -> None:
     if not approve_spend or worker is None:
         raise ValueError("use the local Python plan; spending requires --approve-spend")
     if "--detach" not in sys.argv:
@@ -379,6 +485,8 @@ def modal_main(approve_spend: bool = False, receipt_dir: str = "runs") -> None:
         raise ValueError("invalid local git commit")
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
     source = {"git_commit": commit, "files": source_manifest(root), "run_id": run_id}
+    if diagnose_run:
+        source["diagnostic"] = diagnostic_metadata(root, diagnose_run)
     receipt = {
         "status": "submitting",
         "app_id": app.app_id,
@@ -386,9 +494,11 @@ def modal_main(approve_spend: bool = False, receipt_dir: str = "runs") -> None:
         "run_id": run_id,
         "remote_run_dir": "/data/results/" + run_id,
         "volume": VOLUME_NAME,
-        "plan": plan(),
+        "plan": plan(diagnostic=bool(diagnose_run)),
         "git_commit": commit,
     }
+    if diagnose_run:
+        receipt["diagnostic"] = source["diagnostic"]
     destination = Path(receipt_dir) / ("modal-launch-" + run_id + ".json")
     destination.parent.mkdir(parents=True, exist_ok=True)
     write_json(destination, receipt)
