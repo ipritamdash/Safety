@@ -8,10 +8,10 @@
     {
       "command": ".venv/bin/pytest",
       "result": "passed",
-      "tests": 514,
+      "tests": 540,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/candidate-mode-pytest-summary.log (local, ignored)"
+      "evidence": "runs/candidate-mode-pytest-summary.log and later local runs"
     },
     {
       "command": ".venv/bin/ruff check src tests scripts",
@@ -768,5 +768,67 @@
     "runtime_validated": false,
     "spend_usd_today_after": 6.2847,
     "run_cost_usd": 0.575
-  }
+  },
+  "strict_candidate_gate": {
+    "run_id": "20261003-170737-66efa376",
+    "app_id": "ap-VZgGNpi8K1Hc7TS8TLucaR",
+    "profile": "ipritamdash",
+    "status": "complete",
+    "scope": "original strict three-phase gate with two explicitly declared engine candidates",
+    "candidates": {
+      "verification_beta_blob": "229f22b357533dd117024c6d07f105dcf6fe3012",
+      "gated_norm_rows_blob": "d80fe652471468b5115db2de685d43a398565251"
+    },
+    "installed_sources_match_candidates": true,
+    "inputs": "freshly prepared; all 18 requests' token IDs, fields and order identical to the frozen inputs (only the preparation timestamp differs)",
+    "comparisons": {
+      "target-before": "18/18 repeat comparisons passed",
+      "speculative": "54/54 passed (vs target-before and within phase)",
+      "target-after": "54/54 passed"
+    },
+    "target_before_vs_original_historical_target": "18/18 identical",
+    "observed_finish_types": [
+      "length",
+      "stop"
+    ],
+    "speculative_counters": {
+      "verify_passes": 284,
+      "accepted_drafts": 1092,
+      "proposed_drafts": 1988,
+      "acceptance_rate": 0.549,
+      "accepted_per_verify": 3.85
+    },
+    "result": "strict gate passed for the declared candidate on this frozen suite",
+    "scope_limits": [
+      "greedy decoding only; sampling correctness untested",
+      "batch size one, CUDA graphs, prefix cache and overlap disabled",
+      "18 frozen inputs on one H100 with SGLang v0.5.21 at e00930c",
+      "both candidates are local experimental source modifications, not upstream fixes"
+    ],
+    "original_unmodified_engine_strict_gate": "failed (unchanged)",
+    "runtime_validated": false,
+    "run_cost_usd": 0.631
+  },
+  "double_patched_dump": {
+    "run_id": "20261003-170852-3f13c7b3",
+    "app_id": "ap-laxQawRNcHy25bG52bFFmB",
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      60,
+      61,
+      62,
+      63
+    ],
+    "speculative_output_equals_target": true,
+    "prefill_tensors_identical": "3634/3634",
+    "verify_rows_compared": 127,
+    "compared_rows_with_any_difference": 0,
+    "tensor_comparisons": 10148,
+    "note": "the layer-1 carried-state difference seen with the beta patch alone is not present with both patches; its mechanism was not separately established",
+    "run_cost_usd": 0.38
+  },
+  "spend_usd_today_billed": 7.2958
 }
