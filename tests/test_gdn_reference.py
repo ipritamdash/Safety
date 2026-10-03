@@ -104,7 +104,7 @@ def test_norm_probe_option_is_validated_before_spend(capsys):
     capsys.readouterr()
     assert "scripts/norm_kernel_probe.py" in ns["FILES"]
     assert "scripts/norm_replay_probe.py" in ns["FILES"]
-    with pytest.raises(ValueError, match="gdn, norm or norm-replay"):
+    with pytest.raises(ValueError, match="--probe accepts"):
         ns["modal_main"](True, probe="other")
     with pytest.raises(ValueError, match="only gdn takes a control"):
         ns["modal_main"](True, align_beta_control="x", probe="norm")

@@ -27,6 +27,8 @@ IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70
 FILES = ("scripts/modal_kernel_probe.py", "scripts/gdn_kernel_probe.py",
          "scripts/norm_kernel_probe.py", "scripts/norm_replay_probe.py",
          "scripts/dflash_sampling_probe.py", "src/specdec_robustness/dflash_reference.py",
+         "scripts/sampling_transform_probe.py", "src/specdec_robustness/sampling_transforms.py",
+         "src/specdec_robustness/dflash_filter_patch.py",
          "src/specdec_robustness/gdn_reference.py", "src/specdec_robustness/__init__.py",
          "src/specdec_robustness/gdn_patch.py",
          "src/specdec_robustness/metrics/__init__.py",
@@ -48,6 +50,8 @@ def plan(*, aligned: bool = False, probe: str = "gdn") -> dict[str, Any]:
         "norm": "unchanged gated-norm kernel; synthetic operands",
         "norm-replay": "gated-norm replay; recorded operands and cached real norm weights",
         "sampling": "unchanged production DFlash sampler; fixed target logits; no model weights",
+        "sampling-transform": "stock/candidate DFlash filter parity against native joint law; "
+                              "fixed logits, ties and cutoffs; no model weights",
     }
     if probe not in scopes or (aligned and probe != "gdn"):
         raise ValueError("unsupported probe or alignment combination")
@@ -72,6 +76,78 @@ def write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
 
 
+def run_transform_conditions(destination: Path) -> dict[str, Any]:
+    """Collect stock and candidate in fresh processes within one work deadline."""
+    deadline = time.monotonic() + 600
+    evidence = destination / "evidence"
+    evidence.mkdir()
+    for condition in ("stock", "candidate"):
+        remaining_seconds = deadline - time.monotonic()
+        if remaining_seconds <= 0:
+            raise TimeoutError("transform diagnostic work deadline exhausted")
+        args = [sys.executable, str(ROOT / "scripts/sampling_transform_probe.py"),
+                "--output", str(evidence / condition)]
+        if condition == "candidate":
+            args.append("--align-joint")
+        with (destination / (condition + "-worker.log")).open("w") as log:
+            subprocess.run(args, stdout=log, stderr=subprocess.STDOUT, check=True,
+                           timeout=remaining_seconds)
+        report = json.loads((evidence / condition / "summary.json").read_text())
+        if report["status"] != "diagnostic_collection_complete":
+            raise ValueError("transform condition did not finish declared collection")
+    return summarize_transform_conditions(evidence)
+
+
+def summarize_transform_conditions(evidence: Path) -> dict[str, Any]:
+    """Require unchanged native source, inputs and prefilter results across conditions."""
+    import numpy as np
+
+    reports = {condition: json.loads((evidence / condition / "summary.json").read_text())
+               for condition in ("stock", "candidate")}
+    stock, candidate = reports["stock"], reports["candidate"]
+    for key in ("sources", "samples_per_case", "familywise_alpha", "frequency_cells",
+                "probability_tolerance", "native_filter_order", "packages",
+                "flashinfer_wrapper_sha256", "native_callable_sources", "installed_cuda_sources",
+                "resolved_call_options", "target_config_vocabulary", "target_config_source"):
+        if stock[key] != candidate[key]:
+            raise ValueError("stock/candidate declaration changed: " + key)
+    if stock["candidate"] is not None or candidate["candidate"] is None:
+        raise ValueError("stock/candidate identity is missing or reversed")
+    if [r["name"] for r in stock["cases"]] != [r["name"] for r in candidate["cases"]]:
+        raise ValueError("stock/candidate case order differs")
+    for row, candidate_row in zip(stock["cases"], candidate["cases"], strict=True):
+        for key in ("seed", "native_sampling_route"):
+            if row[key] != candidate_row[key]:
+                raise ValueError("stock/candidate RNG or native route differs")
+        name = row["name"]
+        before, after = evidence / "stock" / name, evidence / "candidate" / name
+        if (before / "case.json").read_bytes() != (after / "case.json").read_bytes():
+            raise ValueError("stock/candidate input declaration differs")
+        for file in ("inputs.npz", "prefilter-reference.npz", "native-capture.npz"):
+            with np.load(before / file) as a, np.load(after / file) as b:
+                if a.files != b.files or any(not np.array_equal(a[k], b[k]) for k in a.files):
+                    raise ValueError("stock/candidate native control differs: " + name + "/" + file)
+        rng_files = sorted(path.name for path in (before / "chunks").glob("*-rng.npz"))
+        candidate_rng_files = sorted(path.name for path in (after / "chunks").glob("*-rng.npz"))
+        if not rng_files or rng_files != candidate_rng_files:
+            raise ValueError("stock/candidate RNG evidence is missing or differs: " + name)
+        for filename in rng_files:
+            path = before / "chunks" / filename
+            with np.load(path) as a, np.load(after / "chunks" / path.name) as b:
+                if not np.array_equal(a["cuda_rng_state"], b["cuda_rng_state"]):
+                    raise ValueError("stock/candidate native RNG state differs: " + name)
+    result = {"status": "diagnostic_collection_complete", "full_model_validated": False,
+              "native_controls_unchanged": True,
+              "conditions": {condition: {key: report[key] for key in (
+                  "native_conformance_gate", "dflash_transform_parity_gate")}
+                  for condition, report in reports.items()}}
+    result["candidate_component_gate"] = "passed" if (
+        all(report["native_conformance_gate"] == "passed" for report in reports.values())
+        and candidate["dflash_transform_parity_gate"] == "passed") else "failed"
+    write_json(evidence / "summary.json", result)
+    return result
+
+
 def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
     if not approve_spend or volume is None:
         raise ValueError("requires --approve-spend and a configured volume")
@@ -91,6 +167,10 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             copy.write_bytes((ROOT / name).read_bytes())
         write_json(destination / "status.json", status)
         volume.commit()
+        if source.get("probe") == "sampling-transform":
+            status["transform_summary"] = run_transform_conditions(destination)
+            status["status"] = "diagnostic_collection_complete"
+            return {"run_id": source["run_id"], "status": str(status["status"])}
         script = {"norm": "norm_kernel_probe.py", "norm-replay": "norm_replay_probe.py",
                   "sampling": "dflash_sampling_probe.py"}.get(
             source.get("probe", "gdn"), "gdn_kernel_probe.py")
@@ -123,10 +203,10 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
 def modal_main(
     approve_spend: bool = False, align_beta_control: str = "", probe: str = "gdn"
 ) -> None:
-    if probe not in {"gdn", "norm", "norm-replay", "sampling"} or (
+    if probe not in {"gdn", "norm", "norm-replay", "sampling", "sampling-transform"} or (
         probe != "gdn" and align_beta_control
     ):
-        raise ValueError("--probe accepts gdn, norm or norm-replay, or sampling; "
+        raise ValueError("--probe accepts gdn, norm, norm-replay, sampling or sampling-transform; "
                          "only gdn takes a control")
     if not approve_spend or worker is None or "--detach" not in sys.argv:
         raise ValueError("requires --approve-spend and modal run --detach")
