@@ -397,6 +397,7 @@ def dump_metadata(
     fixture: str,
     layers: tuple[int, ...] = DEFAULT_DUMP_LAYERS,
     kernel_run: str = "",
+    norm_run: str = "",
 ) -> dict[str, Any]:
     """Declare a single-fixture tensor-dump run against the uninstrumented control.
 
@@ -404,8 +405,12 @@ def dump_metadata(
     so the dump shows which tensors remain different once beta is aligned.
     """
     metadata = logprob_metadata(root, control_run, mode="dump_control")
+    if norm_run and not kernel_run:
+        raise ValueError("a norm-patched dump also requires the kernel-gated beta candidate")
     if kernel_run:
         metadata["candidate"] = kernel_gate_evidence(root, kernel_run)
+    if norm_run:
+        metadata["candidate"]["norm"] = norm_gate_evidence(root, norm_run)
     inputs = json.loads(
         contained_evidence(root / "runs" / "retrieved" / control_run, "inputs.json").read_text()
     )
@@ -424,6 +429,7 @@ def dump_metadata(
         "phases": list(DUMP_PHASES),
         "hook_patch": "tensor-dump-hook-per-model",
         "verification_beta_patch": bool(kernel_run),
+        "gated_norm_rows_patch": bool(norm_run),
         "scope": "per-pass module outputs for one fixture; no strict-gate pass",
     }
     return metadata
@@ -1007,8 +1013,10 @@ def modal_main(
         raise ValueError("--strict-candidate runs the strict gate only")
     if strict_candidate and not kernel_gate_run:
         raise ValueError("--strict-candidate requires --kernel-gate-run")
-    if norm_gate_run and not (candidate_run or strict_candidate):
-        raise ValueError("--norm-gate-run requires --candidate-run or --strict-candidate")
+    if norm_gate_run and not (candidate_run or strict_candidate or dump_run):
+        raise ValueError(
+            "--norm-gate-run requires --candidate-run, --strict-candidate or --dump-run"
+        )
     if bool(dump_run) != bool(dump_fixture) or (dump_layers and not dump_run):
         raise ValueError("--dump-run requires --dump-fixture, and only then")
     if not approve_spend or worker is None:
@@ -1043,7 +1051,8 @@ def modal_main(
         source["strict_candidate"] = declared
     elif dump_run:
         source["diagnostic"] = dump_metadata(
-            root, dump_run, dump_fixture, parse_layers(dump_layers), kernel_gate_run
+            root, dump_run, dump_fixture, parse_layers(dump_layers), kernel_gate_run,
+            norm_gate_run,
         )
     receipt = {
         "status": "submitting",

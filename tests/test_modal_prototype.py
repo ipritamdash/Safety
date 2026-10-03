@@ -578,6 +578,8 @@ def test_candidate_rejects_unsupportive_norm_evidence(launcher, kernel_gate, cha
 def test_norm_gate_requires_candidate_mode(launcher):
     with pytest.raises(ValueError, match="norm-gate-run requires"):
         launcher["modal_main"](True, norm_gate_run="norm")
+    with pytest.raises(ValueError, match="dump-run"):
+        launcher["modal_main"](True, norm_gate_run="norm")
 
 
 def test_strict_candidate_argument_rules(launcher):
@@ -592,3 +594,22 @@ def test_strict_candidate_cannot_be_a_diagnostic(launcher):
     with pytest.raises(ValueError, match="cannot also be a diagnostic"):
         launcher["run_remote"]({"run_id": "x", "strict_candidate": {}, "diagnostic": {}},
                                True, None)
+
+
+def test_dump_with_both_patches_declares_norm_and_requires_beta(launcher, kernel_gate):
+    root, archive, parent, _ = kernel_gate
+    write_norm_gate(archive, [norm_case()])
+    (parent / "inputs.json").write_text(json.dumps({"requests": [
+        {"request_id": "work.thinking-true"}]}))
+    original = archive / json.loads((parent / "status.json").read_text())["diagnostic"][
+        "parent_run_id"]
+    (original / "inputs.json").write_bytes((parent / "inputs.json").read_bytes())
+    status = json.loads((parent / "status.json").read_text())
+    status["diagnostic"] = launcher["diagnostic_metadata"](root, original.name)
+    (parent / "status.json").write_text(json.dumps(status))
+    both = launcher["dump_metadata"](
+        root, parent.name, "work.thinking-true", (0,), "kernel-run", "norm-run")
+    assert both["candidate"]["norm"]["norm_gate_run_id"] == "norm-run"
+    assert both["dump"]["gated_norm_rows_patch"] is True
+    with pytest.raises(ValueError, match="also requires the kernel-gated beta"):
+        launcher["dump_metadata"](root, parent.name, "work.thinking-true", (0,), "", "norm-run")
