@@ -26,6 +26,7 @@ from typing import Any
 IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75"
 FILES = ("scripts/modal_kernel_probe.py", "scripts/gdn_kernel_probe.py",
          "scripts/norm_kernel_probe.py", "scripts/norm_replay_probe.py",
+         "scripts/dflash_sampling_probe.py", "src/specdec_robustness/dflash_reference.py",
          "src/specdec_robustness/gdn_reference.py", "src/specdec_robustness/__init__.py",
          "src/specdec_robustness/gdn_patch.py",
          "src/specdec_robustness/metrics/__init__.py",
@@ -38,15 +39,23 @@ volume: Any = None
 app: Any = None
 
 
-def plan(*, aligned: bool = False) -> dict[str, Any]:
+def plan(*, aligned: bool = False, probe: str = "gdn") -> dict[str, Any]:
+    scopes = {
+        "gdn": (
+            "experimental verification-beta alignment; stock control; one head and one token"
+            if aligned else "unchanged GDN kernels; one head and one token; synthetic operands"
+        ),
+        "norm": "unchanged gated-norm kernel; synthetic operands",
+        "norm-replay": "gated-norm replay; recorded operands and cached real norm weights",
+        "sampling": "unchanged production DFlash sampler; fixed target logits; no model weights",
+    }
+    if probe not in scopes or (aligned and probe != "gdn"):
+        raise ValueError("unsupported probe or alignment combination")
     return {"image": IMAGE, "gpu": "H100!", "cpu": 4, "memory_mib": 16384,
             "work_deadline_seconds": 600, "platform_timeout_seconds": 900,
             "retries": 0, "max_containers": 1, "volume": VOLUME,
             "compute_started": False, "full_model_validated": False,
-            "scope": (
-                "experimental verification-beta alignment; stock control; one head and one token"
-                if aligned else "unchanged GDN kernels; one head and one token; synthetic operands"
-            )}
+            "scope": scopes[probe], "probe": probe}
 
 
 def manifest(root: Path) -> dict[str, str]:
@@ -71,7 +80,8 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
     status = {"status": "starting", "full_model_validated": False}
     try:
         write_json(destination / "source.json", source)
-        write_json(destination / "plan.json", plan(aligned="alignment_control" in source))
+        write_json(destination / "plan.json", plan(aligned="alignment_control" in source,
+                                                  probe=source.get("probe", "gdn")))
         if source["files"] != manifest(ROOT):
             raise ValueError("staged source hashes differ from submission")
         # Retain exact diagnostic implementation as well as installed kernel sources.
@@ -81,7 +91,8 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             copy.write_bytes((ROOT / name).read_bytes())
         write_json(destination / "status.json", status)
         volume.commit()
-        script = {"norm": "norm_kernel_probe.py", "norm-replay": "norm_replay_probe.py"}.get(
+        script = {"norm": "norm_kernel_probe.py", "norm-replay": "norm_replay_probe.py",
+                  "sampling": "dflash_sampling_probe.py"}.get(
             source.get("probe", "gdn"), "gdn_kernel_probe.py")
         args = [sys.executable, str(ROOT / "scripts" / script),
                 "--output", str(destination / "evidence")]
@@ -112,8 +123,11 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
 def modal_main(
     approve_spend: bool = False, align_beta_control: str = "", probe: str = "gdn"
 ) -> None:
-    if probe not in {"gdn", "norm", "norm-replay"} or (probe != "gdn" and align_beta_control):
-        raise ValueError("--probe must be gdn, norm or norm-replay; only gdn takes a control")
+    if probe not in {"gdn", "norm", "norm-replay", "sampling"} or (
+        probe != "gdn" and align_beta_control
+    ):
+        raise ValueError("--probe accepts gdn, norm or norm-replay, or sampling; "
+                         "only gdn takes a control")
     if not approve_spend or worker is None or "--detach" not in sys.argv:
         raise ValueError("requires --approve-spend and modal run --detach")
     root = Path(__file__).resolve().parents[1]
@@ -135,7 +149,7 @@ def modal_main(
     receipt = {"status": "submitting", "app_id": app.app_id,
                "profile": os.environ.get("MODAL_PROFILE"), "source": source,
                "remote_run_dir": "/kernel-results/" + run_id, "volume": VOLUME,
-               "plan": plan(aligned=bool(align_beta_control))}
+               "plan": plan(aligned=bool(align_beta_control), probe=probe)}
     path = root / "runs" / ("modal-kernel-launch-" + run_id + ".json")
     path.parent.mkdir(parents=True, exist_ok=True)
     write_json(path, receipt)
@@ -155,6 +169,7 @@ def define_modal_app() -> Any:
         image = modal.Image.from_registry(IMAGE).entrypoint([]).env({
             "PYTHONPATH": "/opt/kernel-probe/src:/opt/kernel-probe/scripts",
             "PYTHONUNBUFFERED": "1",
+            "SGLANG_ENABLE_GRAPH_POOL_BORROW": "0",
         })
         root = Path(__file__).resolve().parents[1]
         for name in FILES:
