@@ -648,7 +648,7 @@
       "later_pass_row0": "layer 0 identical; layer-1 GDN core output differs (about 38-523 of 6144 elements, max 4.8e-7 to 1.5e-5) with identical layer-1 projections, i.e. a small carried state difference",
       "local_comparison": "runs/retrieved/20261003-161601-e02d488e/dump-comparison.json"
     },
-    "interpretation": "Observed: the verification-beta precision difference is the first-order difference at the first verify token, and aligning it makes that token bitwise identical. Observed: at least two smaller residual differences remain (within multi-token verify rows from some layer in 4-59, and in GDN state carried across verify passes from layer 1), and the output-119 near-tie (margin 0.125) still flips. Not yet established: the source of either residual difference.",
+    "interpretation": "Observed: aligning verification beta makes the first verify token bitwise identical. Observed: within multi-token verify rows, the GDN gated RMSNorm produces different outputs from identical inputs (rows 1 and 6), and those differences propagate. Observed: a separate small difference in GDN state carried across verify passes from layer 1. Inferred: the norm difference comes from its row-count-dependent block configuration. Not yet established: the carried-state source.",
     "original_strict_gate": "failed",
     "runtime_validated": false,
     "spend_usd_today_after": 4.7567,
@@ -656,6 +656,47 @@
       "20261003-153421-31bd00df": 0.437,
       "20261003-154217-1306bae3": 0.387,
       "20261003-161601-e02d488e": 0.32
+    },
+    "beta_patched_dump_layers_4_11": {
+      "run_id": "20261003-162502-06dd1756",
+      "app_id": "ap-gbpE7Cdf4jbeIKfuEk4VPL",
+      "layers": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "both_phases_match_control": true,
+      "pass1_rows1_to_7": "layers 1 and 4-11 identical; first recorded difference at the final norm",
+      "later_pass_row0": "layer-1 GDN core output differs (as before)",
+      "local_comparison": "runs/retrieved/20261003-162502-06dd1756/dump-comparison.json"
+    },
+    "beta_patched_dump_layers_12_59": {
+      "run_id": "20261003-163405-52acb04d",
+      "app_id": "ap-m4mdP4aY4tTvDPGmWdGQJi",
+      "layers": "12-59",
+      "both_phases_match_control": true,
+      "passes_compared": "first verify pass only (target passes 0-10, speculative passes 0-2 downloaded)",
+      "pass1_row1": "first difference at layer 21 linear_attn.norm (gated RMSNorm): 1/6144 elements, max 6.1e-5, while that layer's GDN core output and projections (the gate source) are bitwise identical",
+      "pass1_row6": "first difference at layer 13 linear_attn.norm with identical inputs",
+      "pass1_rows_2_5_7": "first differences in later GDN core outputs (layers 22 and 14), downstream of the row 1 and row 6 norm differences through the recurrence",
+      "local_comparison": "runs/retrieved/20261003-163405-52acb04d/dump-comparison-pass1.json"
+    },
+    "gated_norm_hypothesis": {
+      "status": "inferred, not yet tested",
+      "source": "kernels/ops/attention/fla/layernorm_gated.py at e00930c (blob c0de08c4585a6b1d52aaf4df19aa79eaef5f7012): calc_rows_per_block(M) returns next_power_of_2(cdiv(M, 2*SMs)) capped at 4 unless batch-invariant mode is on; the source comments that a constant is used 'when the row count must not affect kernel numerics'",
+      "values_on_h100_132_sms": {
+        "target_decode_M": 48,
+        "rows_per_block_decode": 1,
+        "verify_M": 384,
+        "rows_per_block_verify": 2
+      },
+      "test": "model-free H100 probe comparing per-row outputs for M=48 and M=384 with identical rows"
     }
   }
 }
