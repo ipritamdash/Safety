@@ -2,18 +2,20 @@
 
 This page separates implemented code from experiments that still need to be built or run.
 
+The modified engine passed the frozen greedy suite on one H100. An independent read of the saved raw responses confirmed agreement with the historical target for every phase. The unchanged engine's failed check remains preserved. The production DFlash sampler also passed its declared component test using fixed logits and proposals; full-model sampling has not been validated.
+
 | Component | Implemented | What still needs validation or implementation |
 |---|---|---|
 | Configuration and offline preflight | Strict schemas, immutable model revisions, verifier intent and adapter checks | Resolve hardware, tokenizer/template identity and actual deployment artifacts |
 | SGLang client | Text chat, measured nonstreaming request time, usage counts, error records, server-reported configuration audit | Real pinned GPU deployment; loaded weight hashes; kernel correctness; output token IDs and internal work telemetry |
-| Native SGLang prototype | Frozen input tokens, verified input echo, original output tokens, request-local counters, repeat/greedy checks and failure artifacts; first target-only H100 phase completed | Complete the target/speculative/target comparison; confirm speculative counters against traces; verify loaded files and the actual installed engine |
-| Modal prototype launcher | One-H100 sequential target/speculative/target phases, pinned image, background submission, bounded execution and saved logs; target and DFlash2 both loaded and generated on H100 | Resolve the observed greedy token discrepancy before completing the three-phase comparison |
+| Native SGLang prototype | The modified engine passed the complete target/speculative/target greedy comparison on frozen inputs; raw response and source hashes were checked independently | Full-model sampling, stopping boundaries at positive temperature, rejection-state checks, counter validation against traces and loaded weight content hashes |
+| Modal prototype launcher | Detached one-H100 runs, pinned image, sequential phases, deadlines, zero retries and durable artifacts; completed model and kernel checks | General batching, cache/graph modes and tuned measurements |
 | vLLM adapter | Target-only mode, explicit chat templates, serial requests, defensive metric parsing | Real GPU compatibility and backend-specific instrumentation |
 | Paired study | Four-cell prompt comparison, seeded order, raw outputs and failure accounting | Optimized attack search, fixed-prefix teacher forcing, independent serving-run orchestration |
 | Data and scores | Hashed manifests, full histories, exact scorers, explicit human-label parsing | Reviewed benchmark-specific converters, bilingual annotation and judge calibration |
 | Analysis | Paired cluster contrasts, missing-cell accounting, rate intervals and unknown-label ranges | Study-specific power, sampling and stopping decisions |
 | Contamination preparation | Retained example/token dose, raw text hashes, duplicate/split checks | Teacher generation, filtering validation, matched training and independent draft replications |
-| Strict sampler diagnostic | Enumerable CPU one-step residual reference | Production sampler, candidate-tree and batched-kernel checks |
+| Strict sampler diagnostic | CPU target-law references and an H100 production DFlash component test with eight fixed cases, all passing | Full-model stochastic correctness, heterogeneous sampling batches and broader tree geometries |
 | Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
 | Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
 
@@ -26,6 +28,10 @@ This page separates implemented code from experiments that still need to be buil
 5. Add component instrumentation before claiming physical GPU work, adaptation, fallback or shared-service effects. The chat client observes end-to-end time only. The native prototype additionally reads server-defined proposal and verification counters; these do not measure component execution time.
 
 Validation: the full CPU suite, Ruff, strict mypy, installed CLI smoke path and saved-result reader were checked locally. The published [validation record](validation.json) gives the checked commands and their scope. Detailed research working notes remain local. Tests of HTTP behavior use a local stub, not an actual SGLang deployment.
+
+## Experiment history
+
+The entries below describe each result at the time it was obtained. Earlier next-step statements are historical. The current result is summarized above and in the final entries.
 
 The first completed target-only phase used Qwen3.8-27B in BF16 on an H100. All 18 frozen inputs ran twice with matching output token IDs and stopping behavior. The enclosing job then failed because the launcher compared a resolved Modal volume path with its unresolved alias. The results were preserved. This established repeat consistency for those inputs; DFlash2 had not yet run.
 
@@ -67,3 +73,24 @@ A model-free replay (`20261003-165307-a20cc431`) then ran the pinned gated-norm 
 With both explicitly declared candidates installed (verification beta and one-row gated-norm tiles), replay `20261003-165640-a3afe74d` produced speculative outputs identical to the target for all 36 speculative requests, and both target phases again matched the historical target, so target-only arithmetic was unchanged. Speculation was active: 284 verify passes accepted 1,092 of 1,988 proposals. This resolves the diagnostic for this frozen suite only. The original strict check remains failed for the unmodified engine; the candidate still needs its own strict run, and a small GDN state difference carried across verify passes has not yet been checked with both patches.
 
 The original strict three-phase gate then passed with both candidates installed (`20261003-170737-66efa376`): all 18 target repeat checks, all 54 speculative checks and all 54 target-after checks agreed, with freshly prepared inputs whose token IDs are identical to the frozen ones. A dump with both candidates (`20261003-170852-3f13c7b3`) found no difference in any of 10,148 recorded tensor comparisons across 127 compared verify rows; the earlier layer-1 carried-state difference was not present, although its mechanism was not separately established. These results apply to greedy decoding at batch size one on this frozen suite and engine build, with two local experimental source modifications. The unmodified engine's strict check remains failed. Sampling correctness, multi-request batching and attack studies are not yet tested.
+
+## Current checks and remaining work
+
+An independent audit of the strict run's raw responses confirmed that every output token sequence and finish reason matches the historical target. Input requests, their order and the installed candidate source hashes were also checked. This supports the finite greedy result; it does not prove the changes necessary or sufficient for other inputs and execution modes.
+
+The production sampling component run `20261003-191735-cd612004` passed all eight declared cases. Its 757,760 random draws matched the independently calculated joint distribution of accepted length and terminating token within the frozen bounds. All 240 forced checks matched, and no impossible outcomes occurred. The cases cover different CUDA vector widths, a vocabulary spanning multiple reduction chunks, temperature, top-k/top-p filtering, impossible proposals, certain acceptance and the single-slot boundary. Source hashes and downloaded array hashes were checked, and the histograms were recalculated locally. No model weights or attacks were used.
+
+The test uses a familywise error allowance of 0.001 over 154 positive-probability outcome cells. Most cases have a per-cell frequency bound of about 0.00694; the larger-vocabulary case has a bound of about 0.01389. Passing supports correctness at this test's resolution. It cannot exclude smaller distribution errors or validate the recurrent state and request handling of the full model.
+
+Astra's review also found two recording issues. The sampler diagnostic now saves its inputs before execution and every returned chunk before validating the output, so invalid results and earlier chunks survive failures. CPU failure injections check those paths. This recording change did not alter the sampler, cases, seeds or criteria; it has not been rerun on GPU.
+
+The tensor comparator previously omitted missing or incompatible keys and failed to count nonfinite values as failed comparisons. That reporting code was corrected in a separate evaluation commit. All five saved tensor reports were reprocessed, preserving the originals; their previously recorded finite comparison values stayed unchanged. The combined-patch dump has 13,782 finite comparisons, including prefill, with no differences or nonfinite values. It also has 56 uncompared entries: 46 prefill logit outputs whose shapes do not support a comparison for every input row, and five final verify rows missing both the model and logit outputs. The report therefore marks coverage incomplete. The raw token check remains passed independently.
+
+| Next check | Why it is needed |
+|---|---|
+| Full-model sampling with matched controls and a frozen distribution test | The component test supplies its own logits; it does not exercise model state, rejection rollback, stopping or request handling |
+| Loaded weight content hashes | Revision pins identify requested artifacts; they do not establish every loaded weight byte |
+| Work counters and measured execution time | Acceptance counts alone do not establish speedup or physical work |
+| Small paired task experiment | Attack and task effects are interpretable only after the baseline and measurements work |
+
+The completed sampling app is stopped. Its recorded compute cost is about $0.15; cumulative recorded prototype compute is about $7.45. The [validation record](validation.json) identifies the billing and experiment artifacts. No attack-success, safety or tuned performance result has been established.

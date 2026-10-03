@@ -1,26 +1,28 @@
 {
-  "checked_at_utc": "2026-10-03T15:30:00+00:00",
+  "checked_at_utc": "2026-10-03T19:43:21.531015+00:00",
   "environment": {
     "python": "3.12",
-    "scope": "Local CPU validation; no real model or GPU execution"
+    "scope": "Local CPU checks; real H100 experiments are recorded separately below"
   },
   "checks": [
     {
       "command": ".venv/bin/pytest",
       "result": "passed",
-      "tests": 540,
+      "tests": 556,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/candidate-mode-pytest-summary.log and later local runs"
+      "evidence": "runs/resume-final-cpu-tests.log"
     },
     {
       "command": ".venv/bin/ruff check src tests scripts",
-      "result": "passed"
+      "result": "passed",
+      "evidence": "runs/resume-final-lint.log"
     },
     {
       "command": ".venv/bin/mypy src/specdec_robustness scripts",
       "result": "passed",
-      "source_files": 36
+      "source_files": 45,
+      "evidence": "runs/resume-final-types.log"
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -830,5 +832,272 @@
     "note": "the layer-1 carried-state difference seen with the beta patch alone is not present with both patches; its mechanism was not separately established",
     "run_cost_usd": 0.38
   },
-  "spend_usd_today_billed": 7.2958
+  "spend_usd_today_billed": 7.2958,
+  "independent_greedy_artifact_check": {
+    "run_id": "20261003-170737-66efa376",
+    "all_108_raw_responses_match_historical_target": true,
+    "input_requests_and_case_hash_identical": true,
+    "candidate_source_hashes_verified": true,
+    "comparison_records": {
+      "target-before": 18,
+      "speculative": 54,
+      "target-after": 54
+    },
+    "scope": "Saved greedy suite only; no positive-temperature or serving-feature validation"
+  },
+  "production_sampling_component": {
+    "run_id": "20261003-191735-cd612004",
+    "status": "independently_recalculated",
+    "cases": [
+      {
+        "name": "vec4-dense",
+        "samples": 131072,
+        "forced_checks": 57,
+        "max_frequency_error": 0.0014648433699005203,
+        "frequency_bound": 0.006943312692671094,
+        "probability_max_abs_error": 8.2079540386637e-09,
+        "impossible_outcomes": 0,
+        "artifact_sha256": "8143f258e9146d14b9541c25f8867b402631a8fa9b5f36c7eff8783fda7a4c9a"
+      },
+      {
+        "name": "vec1-sparse-k",
+        "samples": 131072,
+        "forced_checks": 41,
+        "max_frequency_error": 0.0020519278926905415,
+        "frequency_bound": 0.006943312692671094,
+        "probability_max_abs_error": 3.059972009111789e-08,
+        "impossible_outcomes": 0,
+        "artifact_sha256": "504209886128d3d737d9f197eb61c6d2de06af7b22c1ceaecccd6b4da02e8073"
+      },
+      {
+        "name": "vec2-sparse-kp",
+        "samples": 131072,
+        "forced_checks": 33,
+        "max_frequency_error": 0.0011608274151931747,
+        "frequency_bound": 0.006943312692671094,
+        "probability_max_abs_error": 5.115282164513957e-08,
+        "impossible_outcomes": 0,
+        "artifact_sha256": "baa9d246fcb43f7b65e308151ddb98a8d2ea318f4e68f47269863403b3547276"
+      },
+      {
+        "name": "vec4-dense-kp",
+        "samples": 131072,
+        "forced_checks": 33,
+        "max_frequency_error": 0.00068114323857206,
+        "frequency_bound": 0.006943312692671094,
+        "probability_max_abs_error": 7.634482346308147e-08,
+        "impossible_outcomes": 0,
+        "artifact_sha256": "72af23b83a7a835d858bd607d21afabea2d8a5f16ac9fbb8ef4d1fd5af16d4ea"
+      },
+      {
+        "name": "multi-chunk",
+        "samples": 32768,
+        "forced_checks": 57,
+        "max_frequency_error": 0.0032958986971458187,
+        "frequency_bound": 0.013886625385342188,
+        "probability_max_abs_error": 6.110808958847969e-08,
+        "impossible_outcomes": 0,
+        "artifact_sha256": "6b18a2b6d6aa062c4b88c1dee02fc3e84e4502cae656c6f9174bf1c14d8a089b"
+      },
+      {
+        "name": "zero-proposal",
+        "samples": 131072,
+        "forced_checks": 8,
+        "max_frequency_error": 0.0007019050542484417,
+        "frequency_bound": 0.006943312692671094,
+        "probability_max_abs_error": 8.2079540386637e-09,
+        "impossible_outcomes": 0,
+        "artifact_sha256": "eaaf76062bd3f53e7f342b260a492498b3538277dcb0a3ecc61607cdc2530e13"
+      },
+      {
+        "name": "certain-proposal",
+        "samples": 4096,
+        "forced_checks": 3,
+        "max_frequency_error": 0.0,
+        "frequency_bound": 0.03927730791109086,
+        "probability_max_abs_error": 0.0,
+        "impossible_outcomes": 0,
+        "artifact_sha256": "9ef0ffe06cced7c61af84cf268e922938cfcda03c1e9f1e5fcfefa13bb6bd2e6"
+      },
+      {
+        "name": "one-slot",
+        "samples": 65536,
+        "forced_checks": 8,
+        "max_frequency_error": 0.00044250462316668127,
+        "frequency_bound": 0.009819326977772715,
+        "probability_max_abs_error": 8.2079540386637e-09,
+        "impossible_outcomes": 0,
+        "artifact_sha256": "84fe76650be64e80e74161e343ef301adef732be0a8c3f99311a545b7d9b6e2c"
+      }
+    ],
+    "total_samples": 757760,
+    "total_forced_checks": 240,
+    "scope": "Production sampler component with fixed logits/proposals; no full-model stochastic or attack validation",
+    "verification_rule": "target-only chain verification; acceptance thresholds both 1",
+    "source_commit": "72a5051d7a789d5f228bd7116a8be323ff3386ac",
+    "source_and_input_archive": "runs/sampling-retrieved/20261003-191735-cd612004",
+    "cloud_evidence": "sd-prototype-v1:/kernel-results/20261003-191735-cd612004",
+    "app_id": "ap-39svmiCfCiTHFL3Son0jlg",
+    "familywise_alpha": 0.001,
+    "positive_reference_cells": 154,
+    "probability_max_abs_gate": 2e-06,
+    "app_stopped": true,
+    "full_model_validated": false,
+    "actual_compute_cost_usd": 0.14951355,
+    "cost_source": "runs/resume-modal-billing-after-sampling.json",
+    "failure_recording_correction_commit": "47fe883",
+    "recording_correction_gpu_rerun": false
+  },
+  "tensor_reporting_correction": {
+    "commit": "19d53ad",
+    "issue": "Nonfinite entries and missing/incompatible keys were omitted from summary disagreement/coverage reporting.",
+    "criteria_change": "No greedy or sampling pass criteria changed. Invalid tensor comparisons now block an agreement claim.",
+    "all_available_historical_reports_reprocessed": [
+      {
+        "original": "runs/retrieved/20261003-154217-1306bae3/dump-comparison.json",
+        "reprocessed": "runs/retrieved/20261003-154217-1306bae3/dump-comparison-reprocessed.json",
+        "status": "reprocessed",
+        "summary": {
+          "prefill_rows": 46,
+          "target_positions": 173,
+          "verify_passes": 20,
+          "final_committed_position": 169,
+          "row0_compared": 18,
+          "row0_with_any_difference": 18,
+          "first_differing_key_counts": {
+            "model.layers.0.linear_attn.attn": 18
+          },
+          "nonfinite_comparisons": 0,
+          "uncompared_keys": 46,
+          "unaligned_anchor_passes": 2,
+          "finite_tensor_comparisons": 13314,
+          "coverage_complete_on_aligned_rows": false,
+          "agreement_on_recorded_keys": false
+        }
+      },
+      {
+        "original": "runs/retrieved/20261003-161601-e02d488e/dump-comparison.json",
+        "reprocessed": "runs/retrieved/20261003-161601-e02d488e/dump-comparison-reprocessed.json",
+        "status": "reprocessed",
+        "summary": {
+          "prefill_rows": 46,
+          "target_positions": 173,
+          "verify_passes": 20,
+          "final_committed_position": 169,
+          "row0_compared": 18,
+          "row0_with_any_difference": 17,
+          "first_differing_key_counts": {
+            "model.layers.60.input_layernorm": 1,
+            "model.layers.1.linear_attn.attn": 16
+          },
+          "nonfinite_comparisons": 0,
+          "uncompared_keys": 46,
+          "unaligned_anchor_passes": 2,
+          "finite_tensor_comparisons": 13314,
+          "coverage_complete_on_aligned_rows": false,
+          "agreement_on_recorded_keys": false
+        }
+      },
+      {
+        "original": "runs/retrieved/20261003-162502-06dd1756/dump-comparison.json",
+        "reprocessed": "runs/retrieved/20261003-162502-06dd1756/dump-comparison-reprocessed.json",
+        "status": "reprocessed",
+        "summary": {
+          "prefill_rows": 46,
+          "target_positions": 173,
+          "verify_passes": 20,
+          "final_committed_position": 169,
+          "row0_compared": 18,
+          "row0_with_any_difference": 17,
+          "first_differing_key_counts": {
+            "model.norm": 1,
+            "model.layers.1.linear_attn.attn": 16
+          },
+          "nonfinite_comparisons": 0,
+          "uncompared_keys": 46,
+          "unaligned_anchor_passes": 2,
+          "finite_tensor_comparisons": 14984,
+          "coverage_complete_on_aligned_rows": false,
+          "agreement_on_recorded_keys": false
+        }
+      },
+      {
+        "original": "runs/retrieved/20261003-163405-52acb04d/dump-comparison-pass1.json",
+        "reprocessed": "runs/retrieved/20261003-163405-52acb04d/dump-comparison-pass1-reprocessed.json",
+        "status": "reprocessed",
+        "summary": {
+          "prefill_rows": 46,
+          "target_positions": 56,
+          "verify_passes": 2,
+          "final_committed_position": 56,
+          "row0_compared": 2,
+          "row0_with_any_difference": 1,
+          "first_differing_key_counts": {
+            "model.layers.14.linear_attn.attn": 1
+          },
+          "nonfinite_comparisons": 0,
+          "uncompared_keys": 48,
+          "unaligned_anchor_passes": 0,
+          "finite_tensor_comparisons": 25710,
+          "coverage_complete_on_aligned_rows": false,
+          "agreement_on_recorded_keys": false
+        }
+      },
+      {
+        "original": "runs/retrieved/20261003-170852-3f13c7b3/dump-comparison.json",
+        "reprocessed": "runs/retrieved/20261003-170852-3f13c7b3/dump-comparison-reprocessed.json",
+        "status": "reprocessed",
+        "summary": {
+          "prefill_rows": 46,
+          "target_positions": 173,
+          "verify_passes": 19,
+          "final_committed_position": 173,
+          "row0_compared": 19,
+          "row0_with_any_difference": 0,
+          "first_differing_key_counts": {},
+          "nonfinite_comparisons": 0,
+          "uncompared_keys": 56,
+          "unaligned_anchor_passes": 0,
+          "finite_tensor_comparisons": 13782,
+          "coverage_complete_on_aligned_rows": false,
+          "agreement_on_recorded_keys": false
+        }
+      }
+    ],
+    "finite_metrics_unchanged": [
+      {
+        "original": "runs/retrieved/20261003-154217-1306bae3/dump-comparison.json",
+        "finite_metrics_unchanged": true,
+        "finite_comparisons_checked": 13314
+      },
+      {
+        "original": "runs/retrieved/20261003-161601-e02d488e/dump-comparison.json",
+        "finite_metrics_unchanged": true,
+        "finite_comparisons_checked": 13314
+      },
+      {
+        "original": "runs/retrieved/20261003-162502-06dd1756/dump-comparison.json",
+        "finite_metrics_unchanged": true,
+        "finite_comparisons_checked": 14984
+      },
+      {
+        "original": "runs/retrieved/20261003-163405-52acb04d/dump-comparison-pass1.json",
+        "finite_metrics_unchanged": true,
+        "finite_comparisons_checked": 25710
+      },
+      {
+        "original": "runs/retrieved/20261003-170852-3f13c7b3/dump-comparison.json",
+        "finite_metrics_unchanged": true,
+        "finite_comparisons_checked": 13782
+      }
+    ],
+    "double_patched_missing_coverage": {
+      "prefill_logits_processor_incompatible_shape": 46,
+      "final_verify_rows_missing_model": 5,
+      "final_verify_rows_missing_logits_processor": 5
+    },
+    "scope": "Tensor reporting correction; the independently checked raw token gate is unaffected."
+  },
+  "prototype_spend_usd_recorded": 7.44532028,
+  "prototype_spend_source": "runs/resume-modal-billing-after-sampling.json"
 }

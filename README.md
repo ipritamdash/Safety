@@ -4,7 +4,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 [Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
-The CPU core and the first token-level prototype checks are implemented. Local tests cover the clients, records, failure handling and analysis. H100 runs found a repeatable decoding disagreement; a separate kernel test confirmed different gate precision between ordinary decoding and speculative verification. Whether that difference explains the model outputs still needs testing. The baseline has not passed its correctness check. Streaming, shared-load experiments, relaxed verifiers and draft training also remain unfinished. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
+The H100 greedy comparison passed on the frozen input suite after two experimental engine changes. The unchanged engine still fails that comparison. The production sampler also passed a separate test with fixed logits and proposals. Full-model sampling, attack experiments, streaming, shared-load experiments, relaxed verifiers and draft training still need work. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json) for the evidence and limits.
 
 ## Start here
 
@@ -43,15 +43,15 @@ Inspect the protocol without contacting a server:
 python -m specdec_robustness.prototype_cli
 ```
 
-The [Modal launcher](scripts/modal_prototype.py) pins the serving image and model revisions, runs one phase at a time and retains the server logs. Its docstring contains the spending approval, launch and retrieval instructions. No GPU run has been validated yet.
+The [Modal launcher](scripts/modal_prototype.py) pins the serving image and model revisions, runs one phase at a time and retains the server logs. Its docstring contains the spending approval, launch and retrieval instructions. The completed greedy check covers the frozen cases on one H100. Loaded weight contents and full-model sampling remain unverified.
 
 The [native client](src/specdec_robustness/engines/sglang_native.py) saves original output IDs and checks the server's echo of the input IDs. The [fixed cases](configs/prototype_cases.json) cover short stopping limits, copying, chat history, thinking modes and an upstream regression prompt. Any missing required observation or token mismatch stops the phase. All successful phases still record `runtime_validated: false`: finite token agreement does not certify the model weights, sampler or all possible inputs.
 
 The first run deliberately isolates correctness. Do not use its timings as tuned serving results. The existing four-condition study remains a later step, after correctness and measurement checks pass.
 
-The latest strict comparison stopped on a token mismatch. The [diagnostic replay](src/specdec_robustness/diagnostic_cli.py) keeps the complete frozen input sequence and records disagreements through the final target-only phase. It checks repeatability without changing the strict check or treating a completed diagnostic as a pass. See the launcher's `--diagnose-run` instructions and the [recorded failure](docs/readiness.md).
+The original strict comparison found repeatable mismatches on both thinking variants of the coding prompt. The [diagnostic replay](src/specdec_robustness/diagnostic_cli.py) preserved the full frozen sequence, including the final target-only phase. Changing verification's gate precision alone did not resolve the model-level failure. The combined gate-precision and gated-norm tile changes passed a fresh strict run with the original inputs and criteria. All saved responses matched the historical target. These are local experimental changes, with evidence limited to this engine build and suite.
 
-The completed replay reproduced the mismatch on both thinking variants of the coding prompt while target-only outputs stayed stable. The optional `--logprob-run` diagnostic records token scores and checks whether collecting them changes the outputs. These are debugging experiments; the correctness check remains failed.
+The [production sampling diagnostic](scripts/dflash_sampling_probe.py) checks acceptance, rejection, bonus tokens and filtering against an independently calculated target distribution. It uses no model weights. Its completed component test does not establish full-model stochastic correctness or an attack result.
 
 ## Run a paired experiment
 
