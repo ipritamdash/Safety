@@ -214,7 +214,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, default=Path("runs"))
     parser.add_argument("--startup-seed", type=int)
     parser.add_argument("--logprob-reference", type=Path)
+    parser.add_argument("--control-reference", type=Path)
     args = parser.parse_args(argv)
+    if args.logprob_reference is not None and args.control_reference is not None:
+        parser.error("--logprob-reference and --control-reference are mutually exclusive")
     if not args.execute:
         print(json.dumps({
             "phases": ["target-before", "speculative", "target-after"],
@@ -257,6 +260,20 @@ def main(argv: list[str] | None = None) -> int:
     observer_reference = None
     observer_audit = None
     instrumentation = None
+    control = None
+    if args.control_reference is not None:
+        # An uninstrumented prior phase used as a same-settings control for an
+        # explicitly declared engine candidate. Comparisons are recorded, never certified.
+        observer_reference, observer_audit = load_observer_reference(
+            args.control_reference, inputs_digest, model, requests, args.phase, args.startup_seed
+        )
+        control = {
+            "reference_sha256": hashlib.sha256(args.control_reference.read_bytes()).hexdigest(),
+            "records_sha256": hashlib.sha256(
+                (args.control_reference.parent / "records.jsonl").read_bytes()
+            ).hexdigest(),
+            "scope": "same-phase comparison with the uninstrumented control run",
+        }
     if args.logprob_reference is not None:
         observer_reference, observer_audit = load_observer_reference(
             args.logprob_reference, inputs_digest, model, requests, args.phase, args.startup_seed
@@ -284,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
         "scope": SCOPE,
         "runtime_validated": False,
         "logprob_instrumentation": instrumentation,
+        "control_reference": control,
     }
     audit_client = SGLangEngine(config.model, config.specdec, config.engine)
     native = SGLangNativeClient(config.engine.endpoint, timeout_s=config.engine.timeout_s)
@@ -346,6 +364,7 @@ def main(argv: list[str] | None = None) -> int:
                         row["raw_response"], actual, require_speculation=False,
                         latency_s=row["latency_s"],
                     )
+                    observer_comparison = None
                     if observer_reference is not None:
                         observer_comparison = compare_diagnostic_observations(
                             observer_reference[actual.request_id], observation
@@ -354,8 +373,11 @@ def main(argv: list[str] | None = None) -> int:
                         logger.log({
                             "record_type": "diagnostic_observer_comparison", "phase": args.phase,
                             "fixture_id": request.request_id, "repeat": repeat,
+                            "observer_kind": "control-run" if control is not None else "logprob",
                             **observer_comparison,
                         })
+                    if instrumentation is not None:
+                        assert observer_comparison is not None
                         # The collector has already persisted both raw responses. Invalid
                         # telemetry stops collection, but never erases the received evidence.
                         summary = summarize_logprob_observation(
@@ -390,6 +412,7 @@ def main(argv: list[str] | None = None) -> int:
                 "discrepancy_count": discrepancies,
                 "discrepancy_unit": "comparisons, not unique requests",
                 "logprob_instrumentation": instrumentation,
+                "control_reference": control,
                 "observer_discrepancies": observer_discrepancies,
             }
             (logger.run_dir / "diagnostic-reference.json").write_text(

@@ -371,3 +371,48 @@ def test_historical_raw_evidence_is_checked_before_generation(prepared):
     with pytest.raises(ValueError, match="differs from its raw"):
         diagnostic_cli.main(arguments(prepared))
     assert prepared["calls"] == []
+
+
+def test_control_reference_compares_without_instrumentation(prepared, capsys, monkeypatch):
+    prior = prior_phases(prepared, capsys)
+    prepared["output"] = prepared["output"].parent / "candidate"
+    wire = []
+
+    def generate(self, request, *, require_speculation, logprob_token_ids=None):
+        wire.append(logprob_token_ids)
+        # The candidate speculative phase now agrees with the target; the control did not.
+        return observed(request, changed=False, speculative=require_speculation)
+
+    monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
+    target = None
+    for phase in ("target-before", "speculative", "target-after"):
+        diagnostic_cli.main(arguments(prepared, phase, target) + [
+            "--control-reference", str(prior[phase])
+        ])
+        completion = json.loads(capsys.readouterr().out)
+        directory = Path(completion["run_dir"])
+        expected = 2 * len(prepared["requests"]) if phase == "speculative" else 0
+        assert completion["observer_discrepancies"] == expected
+        assert completion["discrepancy_count"] == 0
+        assert completion["runtime_validated"] is False
+        saved = json.loads((directory / "diagnostic-reference.json").read_text())
+        assert saved["logprob_instrumentation"] is None
+        assert saved["control_reference"]["reference_sha256"]
+        records = [
+            json.loads(line) for line in (directory / "records.jsonl").read_text().splitlines()
+        ]
+        kinds = {r["observer_kind"] for r in records
+                 if r.get("record_type") == "diagnostic_observer_comparison"}
+        assert kinds == {"control-run"}
+        assert not any(r.get("record_type") == "diagnostic_logprob_observation" for r in records)
+        if phase == "target-before":
+            target = directory / "diagnostic-reference.json"
+    assert wire and all(ids is None for ids in wire)
+
+
+def test_control_and_logprob_references_are_exclusive(prepared, capsys):
+    prior = prior_phases(prepared, capsys)["target-before"]
+    with pytest.raises(SystemExit):
+        diagnostic_cli.main(arguments(prepared) + [
+            "--control-reference", str(prior), "--logprob-reference", str(prior)
+        ])

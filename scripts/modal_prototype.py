@@ -63,6 +63,21 @@ the installed logprob-processing source for independent alignment checks. Return
 logprobs are observations, not proof of internal verifier state. Observer-induced
 token differences remain recorded; malformed evidence still stops the run.
 Completion means evidence was collected, not that decoding correctness passed.
+
+Explicitly declared engine candidate, replaying the complete uninstrumented diagnostic:
+    MODAL_PROFILE=APPROVED_PROFILE modal run --detach \
+      scripts/modal_prototype.py::app.modal_main --approve-spend \
+      --candidate-run CONTROL_RUN_ID --kernel-gate-run KERNEL_RUN_ID
+Question: with only GDN verification's gate materialization changed (gdn_patch.py,
+following SGLang PR #36014), do the frozen speculative outputs now match the target?
+Preconditions, checked locally and again in the worker before any model load: the
+control is a complete uninstrumented diagnostic with the fixed startup seed, and the
+kernel run's preregistered alignment gate passed against its stock control. The patch
+is archived with original/candidate hashes before any server import; target-only
+arithmetic is unchanged by construction. Every phase compares against the historical
+target, the new target-before and the same-phase control run. All disagreements are
+retained. Collection completion never passes the original strict gate; a candidate
+finding does not rewrite the original failure.
 """
 
 from __future__ import annotations
@@ -92,6 +107,11 @@ REMOTE_ROOT = Path("/opt/prototype")
 CONFIG_NAMES = ("target_only_qwen.yaml", "baseline_qwen.yaml", "prototype_cases.json")
 PHASES = ("target-before", "speculative", "target-after")
 SGLANG_REFERENCE_COMMIT = "e00930c5489053f26d86b179cee0d087f846acbb"
+CANDIDATE_NAME = "gdn-verification-beta-alignment"
+CANDIDATE_KERNEL_FILES = (
+    "kernels/ops/attention/fla/fused_recurrent.py",
+    "kernels/ops/attention/fla/fused_sigmoid_gating_recurrent.py",
+)
 SGLANG_EVIDENCE_FILES = (
     "srt/managers/io_struct.py",
     "srt/managers/tokenizer_manager.py",
@@ -111,7 +131,9 @@ main: Any = None
 volume: Any = None
 
 
-def plan(*, diagnostic: bool = False, logprobs: bool = False) -> dict[str, Any]:
+def plan(
+    *, diagnostic: bool = False, logprobs: bool = False, candidate: bool = False
+) -> dict[str, Any]:
     return {
         "image": IMAGE,
         "gpu": GPU,
@@ -125,7 +147,10 @@ def plan(*, diagnostic: bool = False, logprobs: bool = False) -> dict[str, Any]:
         "max_containers": 1,
         "cost_usd": "unverified",
         "scope": (
-            "native output-logprob diagnostic; observer comparison; no strict-gate pass"
+            "experimental GDN verification-beta candidate; control comparison; "
+            "no strict-gate pass"
+            if candidate
+            else "native output-logprob diagnostic; observer comparison; no strict-gate pass"
             if logprobs
             else "supplemental diagnostic collection; does not pass the strict prototype gate"
             if diagnostic
@@ -192,7 +217,12 @@ def contained_evidence(parent: Path, relative: str) -> Path:
     return resolved
 
 
-def logprob_metadata(root: Path, run_id: str) -> dict[str, Any]:
+def logprob_metadata(root: Path, run_id: str, *, mode: str = "native_output_logprobs") -> dict[
+    str, Any
+]:
+    """Declare a complete uninstrumented diagnostic as the per-phase observer/control."""
+    if mode not in {"native_output_logprobs", "candidate_control"}:
+        raise ValueError("unknown diagnostic observation mode")
     if re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
         raise ValueError("invalid observation parent run identifier")
     parent = root / "runs" / "retrieved" / run_id
@@ -252,11 +282,70 @@ def logprob_metadata(root: Path, run_id: str) -> dict[str, Any]:
             "records_sha256": hashlib.sha256(records.read_bytes()).hexdigest(),
         }
     metadata.update(
-        observation_mode="native_output_logprobs",
+        observation_mode=mode,
         observation_parent_run_id=run_id,
         phase_observations=observations,
     )
     return metadata
+
+
+def kernel_gate_evidence(root: Path, run_id: str) -> dict[str, Any]:
+    """Require the retrieved candidate kernel run whose preregistered gate passed."""
+    from specdec_robustness.gdn_patch import NEW, OLD, ORIGINAL_BLOB
+
+    if re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
+        raise ValueError("invalid kernel gate run identifier")
+    parent = root / "runs" / "retrieved" / run_id
+    summary_path = contained_evidence(parent, "evidence/summary.json")
+    summary = json.loads(summary_path.read_text())
+    patch = summary.get("patch")
+    gate = summary.get("alignment_check", {})
+    if (
+        summary.get("status") != "diagnostic_collection_complete"
+        or not isinstance(patch, dict)
+        or patch.get("name") != CANDIDATE_NAME
+        or patch.get("original_blob") != ORIGINAL_BLOB
+        or patch.get("target_decode_source_changed") is not False
+        or not isinstance(gate, dict)
+        or gate.get("kernel_alignment_gate") != "passed"
+        or gate.get("full_model_validated") is not False
+    ):
+        raise ValueError("kernel gate run must be a complete passed candidate alignment check")
+    candidate = contained_evidence(parent, "evidence/patch/candidate.py").read_bytes()
+    original = contained_evidence(parent, "evidence/patch/original.py").read_bytes()
+    if (
+        hashlib.sha256(candidate).hexdigest() != patch.get("patched_sha256")
+        or hashlib.sha256(original).hexdigest() != patch.get("original_sha256")
+        or original.decode("utf-8").replace(OLD, NEW, 1) != candidate.decode("utf-8")
+    ):
+        raise ValueError("kernel gate evidence does not contain the declared patch")
+    return {
+        "name": CANDIDATE_NAME,
+        "kernel_gate_run_id": run_id,
+        "kernel_summary_sha256": hashlib.sha256(summary_path.read_bytes()).hexdigest(),
+        "expected_patched_blob": patch["patched_blob"],
+        "kernel_alignment_gate": "passed",
+        "full_model_validated": False,
+    }
+
+
+def candidate_metadata(root: Path, control_run: str, kernel_run: str) -> dict[str, Any]:
+    metadata = logprob_metadata(root, control_run, mode="candidate_control")
+    metadata["candidate"] = kernel_gate_evidence(root, kernel_run)
+    return metadata
+
+
+def check_remote_kernel_gate(candidate: dict[str, Any], archive: Path) -> None:
+    """Re-verify the declared kernel evidence on the volume before any model load."""
+    run_id = candidate.get("kernel_gate_run_id")
+    if not isinstance(run_id, str) or re.fullmatch(r"[A-Za-z0-9-]{1,64}", run_id) is None:
+        raise ValueError("invalid kernel gate run identifier")
+    summary = contained_evidence((archive / run_id).resolve(strict=True), "evidence/summary.json")
+    if hashlib.sha256(summary.read_bytes()).hexdigest() != candidate.get("kernel_summary_sha256"):
+        raise ValueError("remote kernel gate evidence differs from the reviewed evidence")
+    data = json.loads(summary.read_text())
+    if data.get("alignment_check", {}).get("kernel_alignment_gate") != "passed":
+        raise ValueError("remote kernel gate evidence did not pass")
 
 
 def copy_diagnostic_inputs(
@@ -276,7 +365,7 @@ def copy_diagnostic_inputs(
         ),
     ]
     if metadata.get("observation_mode") is not None:
-        if metadata["observation_mode"] != "native_output_logprobs":
+        if metadata["observation_mode"] not in {"native_output_logprobs", "candidate_control"}:
             raise ValueError("unknown diagnostic observation mode")
         observation_id = metadata.get("observation_parent_run_id")
         if (
@@ -319,14 +408,14 @@ def copy_diagnostic_inputs(
             stream.write(data)
 
 
-def capture_engine_sources(run_dir: Path) -> None:
+def capture_engine_sources(run_dir: Path, extra: tuple[str, ...] = ()) -> None:
     spec = importlib.util.find_spec("sglang")
     if spec is None or spec.origin is None:
         raise ValueError("cannot locate installed SGLang source")
     package = Path(spec.origin).resolve(strict=True).parent
     destination = run_dir / "engine-source"
     files = {}
-    for relative in SGLANG_EVIDENCE_FILES:
+    for relative in SGLANG_EVIDENCE_FILES + extra:
         source = contained_evidence(package, relative)
         payload = source.read_bytes()
         target = destination / relative
@@ -493,15 +582,31 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             raise ValueError("invalid diagnostic declaration")
         status.update(diagnostic=diagnostic, runtime_validated=False, discrepancies={})
         logprobs = diagnostic.get("observation_mode") == "native_output_logprobs"
-        status["plan"] = plan(diagnostic=True, logprobs=logprobs)
-        if logprobs:
+        candidate = diagnostic.get("observation_mode") == "candidate_control"
+        status["plan"] = plan(diagnostic=True, logprobs=logprobs, candidate=candidate)
+        if logprobs or candidate:
             status["observer_discrepancies"] = {}
+        if candidate:
+            status.update(candidate=None, original_strict_gate="failed")
     status["plan"]["compute_started"] = True
     try:
         write_json(run_dir / "status.json", status)
         write_json(run_dir / "source.json", source)
         if source["files"] != source_manifest(REMOTE_ROOT):
             raise ValueError("staged source differs from local source manifest")
+        if diagnostic is not None and diagnostic.get("observation_mode") == "candidate_control":
+            from specdec_robustness.gdn_patch import apply_alignment
+
+            declared = diagnostic.get("candidate")
+            if not isinstance(declared, dict) or declared.get("name") != CANDIDATE_NAME:
+                raise ValueError("candidate run requires the declared kernel gate evidence")
+            check_remote_kernel_gate(declared, Path("/data/kernel-results"))
+            # Patch the installed engine source before any server process imports it.
+            record = apply_alignment(run_dir / "patch")
+            if record["patched_blob"] != declared.get("expected_patched_blob"):
+                raise ValueError("applied patch differs from the kernel-gated candidate")
+            status["candidate"] = {**declared, "applied": record}
+            volume.commit()
         write_json(
             run_dir / "environment.json",
             {
@@ -529,7 +634,12 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
             raise ValueError("expected exactly one H100 with at least 78000 MiB of device memory")
         run_logged([sys.executable, "-m", "pip", "freeze"], run_dir / "pip-freeze.log", deadline)
         if diagnostic is not None and diagnostic.get("observation_mode") is not None:
-            capture_engine_sources(run_dir)
+            capture_engine_sources(
+                run_dir,
+                CANDIDATE_KERNEL_FILES
+                if diagnostic.get("observation_mode") == "candidate_control"
+                else (),
+            )
         configs = {}
         for name in CONFIG_NAMES[:2]:
             config = yaml.safe_load((REMOTE_ROOT / "configs" / name).read_text())
@@ -598,9 +708,15 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                             "--startup-seed",
                             str(DIAGNOSTIC_STARTUP_SEED),
                         ]
-                        if diagnostic.get("observation_mode") == "native_output_logprobs":
+                        mode = diagnostic.get("observation_mode")
+                        if mode in {"native_output_logprobs", "candidate_control"}:
+                            flag = (
+                                "--logprob-reference"
+                                if mode == "native_output_logprobs"
+                                else "--control-reference"
+                            )
                             args += [
-                                "--logprob-reference",
+                                flag,
                                 str(
                                     run_dir
                                     / "baseline-observations"
@@ -622,10 +738,13 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                         if result.get("status") != "diagnostic_collection_complete":
                             raise ValueError("diagnostic did not complete evidence collection")
                         status["discrepancies"][phase] = result["discrepancy_count"]
-                        if diagnostic.get("observation_mode") == "native_output_logprobs":
+                        if diagnostic.get("observation_mode") in {
+                            "native_output_logprobs",
+                            "candidate_control",
+                        }:
                             count = result.get("observer_discrepancies")
                             if type(count) is not int or count < 0:
-                                raise ValueError("logprob diagnostic lacks observer comparison")
+                                raise ValueError("diagnostic lacks the control comparison")
                             status["observer_discrepancies"][phase] = count
                     if phase == "target-before":
                         reference = phase_reference
@@ -654,9 +773,13 @@ def modal_main(
     receipt_dir: str = "runs",
     diagnose_run: str = "",
     logprob_run: str = "",
+    candidate_run: str = "",
+    kernel_gate_run: str = "",
 ) -> None:
-    if diagnose_run and logprob_run:
-        raise ValueError("--diagnose-run and --logprob-run are mutually exclusive")
+    if sum(bool(mode) for mode in (diagnose_run, logprob_run, candidate_run)) > 1:
+        raise ValueError("--diagnose-run, --logprob-run and --candidate-run are mutually exclusive")
+    if bool(candidate_run) != bool(kernel_gate_run):
+        raise ValueError("--candidate-run requires --kernel-gate-run, and only then")
     if not approve_spend or worker is None:
         raise ValueError("use the local Python plan; spending requires --approve-spend")
     if "--detach" not in sys.argv:
@@ -678,6 +801,8 @@ def modal_main(
         source["diagnostic"] = diagnostic_metadata(root, diagnose_run)
     elif logprob_run:
         source["diagnostic"] = logprob_metadata(root, logprob_run)
+    elif candidate_run:
+        source["diagnostic"] = candidate_metadata(root, candidate_run, kernel_gate_run)
     receipt = {
         "status": "submitting",
         "app_id": app.app_id,
@@ -685,10 +810,14 @@ def modal_main(
         "run_id": run_id,
         "remote_run_dir": "/data/results/" + run_id,
         "volume": VOLUME_NAME,
-        "plan": plan(diagnostic=bool(diagnose_run or logprob_run), logprobs=bool(logprob_run)),
+        "plan": plan(
+            diagnostic=bool(diagnose_run or logprob_run or candidate_run),
+            logprobs=bool(logprob_run),
+            candidate=bool(candidate_run),
+        ),
         "git_commit": commit,
     }
-    if diagnose_run or logprob_run:
+    if diagnose_run or logprob_run or candidate_run:
         receipt["diagnostic"] = source["diagnostic"]
     destination = Path(receipt_dir) / ("modal-launch-" + run_id + ".json")
     destination.parent.mkdir(parents=True, exist_ok=True)

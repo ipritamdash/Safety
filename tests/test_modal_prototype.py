@@ -405,3 +405,81 @@ def test_capture_engine_source_saves_exact_bytes_without_claiming_commit(
         payload = (package / relative).read_bytes()
         assert (output / "engine-source" / relative).read_bytes() == payload
         assert digest == hashlib.sha256(payload).hexdigest()
+
+
+@pytest.fixture
+def kernel_gate(launcher, observed_diagnostic):
+    from specdec_robustness import gdn_patch
+
+    root, archive, _, parent = observed_diagnostic
+    original = ("def kernel():\n    if True:\n" + gdn_patch.OLD).encode()
+    patched = gdn_patch.rewrite_gate(original)
+    evidence = archive / "kernel-run" / "evidence"
+    (evidence / "patch").mkdir(parents=True)
+    (evidence / "patch" / "original.py").write_bytes(original)
+    (evidence / "patch" / "candidate.py").write_bytes(patched)
+    summary = {
+        "status": "diagnostic_collection_complete",
+        "patch": {
+            "name": launcher["CANDIDATE_NAME"],
+            "original_blob": gdn_patch.ORIGINAL_BLOB,
+            "patched_blob": gdn_patch.git_blob(patched),
+            "original_sha256": hashlib.sha256(original).hexdigest(),
+            "patched_sha256": hashlib.sha256(patched).hexdigest(),
+            "target_decode_source_changed": False,
+        },
+        "alignment_check": {"kernel_alignment_gate": "passed", "full_model_validated": False},
+    }
+    (evidence / "summary.json").write_text(json.dumps(summary))
+    return root, archive, parent, evidence
+
+
+def test_candidate_requires_passed_kernel_gate_and_exact_patch(launcher, kernel_gate):
+    root, archive, parent, evidence = kernel_gate
+    metadata = launcher["candidate_metadata"](root, parent.name, "kernel-run")
+    assert metadata["observation_mode"] == "candidate_control"
+    assert metadata["candidate"]["kernel_alignment_gate"] == "passed"
+    assert metadata["candidate"]["full_model_validated"] is False
+    assert metadata["candidate"]["kernel_summary_sha256"] == hashlib.sha256(
+        (evidence / "summary.json").read_bytes()
+    ).hexdigest()
+    destination = root / "candidate-run"
+    destination.mkdir()
+    launcher["copy_diagnostic_inputs"](metadata, destination, archive)
+    assert (destination / "baseline-observations" / "speculative" / "records.jsonl").exists()
+    launcher["check_remote_kernel_gate"](metadata["candidate"], archive)
+
+
+@pytest.mark.parametrize("problem", ["gate_failed", "patch_text", "name", "stock_only"])
+def test_candidate_rejects_unverified_kernel_evidence(launcher, kernel_gate, problem):
+    root, _, parent, evidence = kernel_gate
+    summary_path = evidence / "summary.json"
+    summary = json.loads(summary_path.read_text())
+    if problem == "gate_failed":
+        summary["alignment_check"]["kernel_alignment_gate"] = "failed"
+    elif problem == "patch_text":
+        (evidence / "patch" / "candidate.py").write_bytes(b"# different change\n")
+        summary["patch"]["patched_sha256"] = hashlib.sha256(b"# different change\n").hexdigest()
+    elif problem == "name":
+        summary["patch"]["name"] = "something-else"
+    else:
+        summary["patch"] = None
+    summary_path.write_text(json.dumps(summary))
+    with pytest.raises(ValueError, match="kernel gate"):
+        launcher["candidate_metadata"](root, parent.name, "kernel-run")
+
+
+def test_remote_kernel_gate_rejects_changed_volume_evidence(launcher, kernel_gate):
+    root, archive, parent, evidence = kernel_gate
+    metadata = launcher["candidate_metadata"](root, parent.name, "kernel-run")
+    (evidence / "summary.json").write_text(json.dumps({"alignment_check": {
+        "kernel_alignment_gate": "passed"}}))
+    with pytest.raises(ValueError, match="differs from the reviewed evidence"):
+        launcher["check_remote_kernel_gate"](metadata["candidate"], archive)
+
+
+def test_candidate_mode_requires_kernel_gate_argument(launcher):
+    with pytest.raises(ValueError, match="kernel-gate-run"):
+        launcher["modal_main"](True, candidate_run="control")
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        launcher["modal_main"](True, logprob_run="a", candidate_run="b", kernel_gate_run="c")
