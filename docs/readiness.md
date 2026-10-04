@@ -2,7 +2,7 @@
 
 This page separates implemented code from experiments that still need to be built or run.
 
-The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. A separate terminal check passed EOS, explicit stops, resource release and recurrent-state slot reuse. The small task collection and its fresh-container repeat each completed all 24 requests with exact answers; independent raw-file checks confirmed both collections' scores and counters. The original failures remain preserved. Original DFlash2 acceptance and performance validation remain before an efficiency attack pilot.
+The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. A separate terminal check passed EOS, explicit stops, resource release and recurrent-state slot reuse. The small task collection and its fresh-container repeat each completed all 24 requests with exact answers; independent raw-file checks confirmed both collections' scores and counters. The original failures remain preserved. The original DFlash2 ratio verifier also passed its recorded conditional replay and fresh authored task collection with the declared constructor correction. Speculative graph and performance validation remain before an efficiency attack pilot.
 
 | Component | Implemented | What still needs validation or implementation |
 |---|---|---|
@@ -247,7 +247,7 @@ The next prototype check runs the existing six tasks in clean and harmlessly per
 
 ## Original-verifier task runner
 
-The separate runner is implemented; its model result is pending. It retains the six authored fixtures, both prompt variants and the existing exact scorer. Both ordinary and speculative requests use temperature 1, top-k disabled and top-p 1. The speculative condition is explicitly labeled `speculative_original_ratio`, with the declared Torch constructor correction. The older filtered target-match task protocol remains separate.
+The separate runner completed its independently audited repeat, described below. It retains the six authored fixtures, both prompt variants and the existing exact scorer. Both ordinary and speculative requests use temperature 1, top-k disabled and top-p 1. The speculative condition is explicitly labeled `speculative_original_ratio`, with the declared Torch constructor correction. The older filtered target-match task protocol remains separate.
 
 Each response body is committed before parsing or scoring. The observer records the original selector and rejection-kernel bindings, native random coins, accepted counts, committed tokens and cleanup. The runtime restores patched sources after success or failure. It retains incomplete and failed attempts. Copy requests require an observed verification block; missing evidence stops the collection.
 
@@ -255,7 +255,7 @@ The full CPU suite passed 1,517 tests, including local HTTP stub tests. The supp
 
 The first task run, `20261004-132110-c4229bd3c7ad`, remains failed. It saved all 24 responses, but its audit incorrectly required one observer installation across every process. Five processes installed the same observer; only PID 304 produced worker bindings or model events. Independent checks verified all 523 files and recomputed exact successes for all 24 completed responses. The 20 native blocks and their counters, committed prefixes and stopping tails also matched the saved records. These observations do not override the failed run gate.
 
-The evaluation repair checks process ownership directly: exactly one active model worker must own all source bindings before generation. Every process must have one installation of the frozen observer, and inactive processes may contain only that installation record. Filename, sequence, source-identity and corruption checks remain mandatory. Scoring, prompts, model settings and sampling are unchanged. The complete CPU suite now passes 1,580 tests; Ruff and strict mypy pass. A fresh run of the same panel is still required.
+The evaluation repair checks process ownership directly: exactly one active model worker must own all source bindings before generation. Every process must have one installation of the frozen observer, and inactive processes may contain only that installation record. Filename, sequence, source-identity and corruption checks remain mandatory. Scoring, prompts, model settings and sampling are unchanged. The complete CPU suite now passes 1,580 tests; Ruff and strict mypy pass. The fresh repeat of the same panel passed the independent checks below.
 
 The [read-only evidence utility](../scripts/modal_run_evidence.py) passed 53 CPU tests and retrieved the complete failed archive through the installed SDK. It records unique snapshots, verifies file sizes and hashes, checks that the terminal status and inventory stayed unchanged, and publishes its completion manifest last. Its default command reads local metadata only. Raw archives stay outside Git.
 
@@ -276,3 +276,16 @@ Run `20261004-134301-8b4d43584634`, submitted from `af0608e`, completed the unch
 A separate auditor also verified every staged source file against the submitted Git commit and recomputed the exact scores without the runtime validator. The first task run remains failed. This fresh result establishes the authored task pipeline through the original verification rule with the declared constructor correction and alignment fixes. It is not benchmark accuracy, a speed result or proof of the complete output distribution. Full dense/cache snapshots and separately archived installed source bytes after restoration remain unavailable.
 
 The next work checks serving features before measuring performance. There is no reason to repeat this task collection again without a new uncertainty.
+
+## Ordinary-target decode graphs
+
+Run `20261004-175040-a52822c3a427` repeated all twelve authored inputs with decode graphs disabled, enabled, then disabled again. The full archive contained 2,195 files, totaling 472,564,967 bytes; independent checks verified every file hash and all 28 submitted source files.
+
+| Check | Result |
+| --- | --- |
+| Task answers | 36 exact successes; emitted tokens, text and stopping matched across phases |
+| Graph use | 64 actual full-graph replays in the enabled phase; zero in either disabled phase |
+| Conditional logits | 152 paired comparisons matched the original dtype and bytes |
+| Cleanup | Installed source bytes unchanged; FunctionCall returned and app stopped with zero tasks |
+
+This result covers ordinary-target greedy decoding on these twelve inputs. It does not validate DFlash graphs, stochastic output laws, serving speed or attacks. The next diagnostic retains all eighteen task and stopping cases and checks the original greedy DFlash path. Its implementation and source review are in progress.

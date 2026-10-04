@@ -211,7 +211,11 @@ def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
 
 
 def layout(record: dict[str, Any]) -> dict[str, str]:
-    if record["run_kind"] in {"original_task_prototype", "target_graph_diagnostic"}:
+    if record["run_kind"] in {
+        "original_task_prototype",
+        "target_graph_diagnostic",
+        "original_graph_diagnostic",
+    }:
         return {
             "status": "status.json",
             "summary": "summary.json",

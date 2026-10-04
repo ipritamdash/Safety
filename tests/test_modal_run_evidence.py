@@ -50,13 +50,18 @@ class ExistingVolume:
             self.root + "/evidence/summary.json": b'{"raw": "RAW_GENERATION"}',
             self.root + "/evidence/arrays.bin": b"\x00\xff\x12\x34",
         }
-        if record["run_kind"] in {"original_task_prototype", "target_graph_diagnostic"}:
+        if record["run_kind"] in {
+            "original_task_prototype",
+            "target_graph_diagnostic",
+            "original_graph_diagnostic",
+        }:
             self.data.pop(self.root + "/evidence/summary.json")
             self.data[self.root + "/summary.json"] = b'{"raw": "RAW_GENERATION"}'
             self.data[self.root + "/launcher-status.json"] = json.dumps(
                 {
                     "status": "graph_collection_complete"
-                    if record["run_kind"] == "target_graph_diagnostic"
+                    if record["run_kind"]
+                    in {"target_graph_diagnostic", "original_graph_diagnostic"}
                     else "task_collection_complete"
                 }
             ).encode()
@@ -180,7 +185,12 @@ def test_monitor_false_observe_is_noop_even_without_sdk(module, monkeypatch, tmp
 
 @pytest.mark.parametrize(
     "kind",
-    ["original_verifier_model_diagnostic", "original_task_prototype", "target_graph_diagnostic"],
+    [
+        "original_verifier_model_diagnostic",
+        "original_task_prototype",
+        "target_graph_diagnostic",
+        "original_graph_diagnostic",
+    ],
 )
 def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind):
     path, record = pointer(tmp_path, kind=kind)
@@ -194,7 +204,8 @@ def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind
     assert saved["pointer_sha256"] == module.sha(path.read_bytes())
     expected = (
         "summary.json"
-        if kind in {"original_task_prototype", "target_graph_diagnostic"}
+        if kind
+        in {"original_task_prototype", "target_graph_diagnostic", "original_graph_diagnostic"}
         else "evidence/summary.json"
     )
     assert saved["files"][expected]["value"] == {"raw": "RAW_GENERATION"}
@@ -202,7 +213,7 @@ def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind
         assert (
             saved["files"]["launcher-status.json"]["value"]["status"] == "task_collection_complete"
         )
-    if kind == "target_graph_diagnostic":
+    if kind in {"target_graph_diagnostic", "original_graph_diagnostic"}:
         assert (
             saved["files"]["launcher-status.json"]["value"]["status"] == "graph_collection_complete"
         )
@@ -377,7 +388,9 @@ def test_download_stream_concurrency_respects_explicit_bound(module, tmp_path):
     assert result["files"] == 9 and maximum == 2 and active == 0
 
 
-@pytest.mark.parametrize("kind", ["original_task_prototype", "target_graph_diagnostic"])
+@pytest.mark.parametrize(
+    "kind", ["original_task_prototype", "target_graph_diagnostic", "original_graph_diagnostic"]
+)
 def test_task_retrieve_requires_post_cleanup_launcher_record(module, tmp_path, kind):
     path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record, state="task_collection_complete")
@@ -402,8 +415,9 @@ def test_nonterminal_refused_before_destination(module, tmp_path):
     assert not root.exists() and volume.listings == 0
 
 
-def test_graph_archive_preserves_failed_numerical_gate(module, tmp_path):
-    path, record = pointer(tmp_path, kind="target_graph_diagnostic")
+@pytest.mark.parametrize("kind", ["target_graph_diagnostic", "original_graph_diagnostic"])
+def test_graph_archive_preserves_failed_numerical_gate(module, tmp_path, kind):
+    path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record, state="graph_collection_complete")
     finding = {"numeric_equal": False, "coverage_met": False, "gate_pass": False}
     volume.data[volume.root + "/summary.json"] = json.dumps(finding).encode()
