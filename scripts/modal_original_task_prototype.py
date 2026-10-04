@@ -184,13 +184,19 @@ def retain_evidence(primary: BaseException | None, action: Callable[[], None]) -
     except BaseException as error:
         if primary is None:
             raise
-        message = "Secondary launcher evidence failure: " + type(error).__name__ + ": " + str(error)
-        add_note = getattr(primary, "add_note", None)
-        if add_note is not None:
-            add_note(message)
-        else:
-            # Python 3.10 has no add_note; keep every note in the PEP 678 layout.
-            primary.__dict__.setdefault("__notes__", []).append(message)
+        note(
+            primary,
+            "Secondary launcher evidence failure: " + type(error).__name__ + ": " + str(error),
+        )
+
+
+def note(primary: BaseException, message: str) -> None:
+    add_note = getattr(primary, "add_note", None)
+    if add_note is not None:
+        add_note(message)
+    else:
+        # Python 3.10 has no add_note; keep every note in the PEP 678 layout.
+        primary.__dict__.setdefault("__notes__", []).append(message)
 
 
 def validate_submission(source: dict[str, Any], inputs: bytes) -> None:
@@ -297,19 +303,39 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
     try:
         call = worker.spawn(source, inputs, True)
         receipt.update(status="submitted", call_id=call.object_id)
+        # The job now bills detached. Emit its identity before any write that could fail.
+        print(
+            json.dumps(
+                {
+                    "submitted_call_id": call.object_id,
+                    "run_id": run_id,
+                    "app_id": app.app_id,
+                    "volume": OUTPUT_VOLUME,
+                }
+            ),
+            flush=True,
+        )
         write_json(path, receipt)
         pointer = dict(receipt, launch_receipt=str(path.resolve()))
         write_json(LOCAL_ROOT / "runs/original-task-prototype-live.json", pointer)
         write_json(LOCAL_ROOT / "runs/prototype-live-run.json", pointer)
         print(json.dumps(receipt), flush=True)
     finally:
+        error = sys.exc_info()[1]
         if receipt["status"] != "submitted":
-            error = sys.exc_info()[1]
             receipt.update(
                 status="submission_failed",
                 error={"type": type(error).__name__, "message": str(error)},
             )
-        retain_evidence(sys.exc_info()[1], lambda: write_json(path, receipt))
+        elif error is not None:
+            # Spawn succeeded but recording failed: the detached job may still be running.
+            receipt["post_spawn_recording_error"] = {
+                "type": type(error).__name__,
+                "message": str(error),
+            }
+            call_id = str(receipt["call_id"])
+            note(error, "Detached call was submitted and may be billing: " + call_id)
+        retain_evidence(error, lambda: write_json(path, receipt))
 
 
 def define_modal_app() -> Any:

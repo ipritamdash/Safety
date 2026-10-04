@@ -424,3 +424,29 @@ def test_preflight_requires_explicit_input_path_without_loading_runtime(monkeypa
     monkeypatch.setattr(module, "runtime_module", lambda: pytest.fail("runtime"))
     with pytest.raises(ValueError, match="inputs-file"):
         module.preflight("")
+
+
+def test_post_spawn_receipt_faults_never_lose_submitted_call_identity(
+    monkeypatch, tmp_path, capsys
+):
+    module, inputs = setup_launch(monkeypatch, tmp_path)
+    calls = []
+    monkeypatch.setattr(
+        module,
+        "worker",
+        SimpleNamespace(
+            spawn=lambda *args: calls.append(args) or SimpleNamespace(object_id="fc-cpu")
+        ),
+    )
+
+    def write(path, value):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(module, "write_json", write)
+    with pytest.raises(OSError, match="disk full") as caught:
+        module.modal_main(True, str(inputs))
+    assert len(calls) == 1
+    out = capsys.readouterr().out
+    notes = " ".join(getattr(caught.value, "__notes__", []))
+    assert "fc-cpu" in out and "fc-cpu" in notes
+    assert not (tmp_path / "runs/prototype-live-run.json").exists()
