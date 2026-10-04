@@ -320,6 +320,14 @@ def load_request_records(
             raise ValueError(f"{path}:{lineno}: {exc}") from exc
     if audit_count and not plans and not allow_incomplete:
         raise ValueError("incomplete study: server audit exists without a study plan/completion")
+    # Only the paired study runner writes study_id, always after its study_plan, so a
+    # study-tagged request with no plan comes from a truncated or filtered study log.
+    if (
+        not plans
+        and not allow_incomplete
+        and any(isinstance(record.get("study_id"), str) for record in records)
+    ):
+        raise ValueError("incomplete study: study requests exist without a study plan")
     if plans:
         if any(record.get("study_id") not in plans for record in records):
             raise ValueError("request has no matching study_plan")
