@@ -58,6 +58,7 @@ def run(
     deadline: float | None = None,
     reference_root: Path | None = None,
     reference_metadata_root: Path | None = None,
+    validated_submission: object | None = None,
 ) -> dict[str, Any]:
     diagnostic, old = protocol.diagnostic, protocol.old
     started = time.monotonic()
@@ -74,6 +75,11 @@ def run(
         reference_root=reference_root,
         reference_metadata_root=reference_metadata_root,
         deadline=deadline,
+        **(
+            {"validated_submission": validated_submission}
+            if validated_submission is not None
+            else {}
+        ),
     )
     stage = source["stage"]
     phases = protocol.PHASES[stage]

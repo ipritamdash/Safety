@@ -143,7 +143,11 @@ def markers(root):
 
 
 def partials(root):
-    return [p for p in root.glob("*/*") if p.is_dir()] if root.exists() else []
+    if not root.exists():
+        return []
+    return [
+        p for p in root.glob("*/*") if p.is_dir() and not p.name.endswith("-resume-checkpoints")
+    ]
 
 
 def test_default_preflight_is_local_no_sdk_or_output(module, monkeypatch, tmp_path, capsys):
@@ -582,7 +586,13 @@ def test_primary_stream_error_survives_secondary_evidence_io_error(module, monke
     primary = RuntimeError("SECRET_PRIMARY")
     volume.failures[volume.root + "/evidence/arrays.bin"] = primary
 
-    def fail_write(*_):
+    original_write = module.write_json
+
+    def fail_write(destination, value):
+        # Initial resume identity snapshot precedes the primary stream error.
+        # Inject the secondary failure only in its failure-evidence cleanup.
+        if not destination.name.endswith("-retrieval-error.json"):
+            return original_write(destination, value)
         raise OSError("SECRET_SECONDARY")
 
     monkeypatch.setattr(module, "write_json", fail_write)
@@ -691,3 +701,142 @@ def test_measurement_direct_archive_preserves_descriptive_nonverdict(module, tmp
     assert result["remote_terminal_status"] == "measurement_collection_complete"
     assert result["remote_terminal_record"] == "launcher-status.json"
     assert "slowdown_confirmed" not in result and "gate_pass" not in result
+
+
+def failed_archive(module, tmp_path, volume, record):
+    path = tmp_path / "pointer.json"
+    volume.failures[volume.root + "/evidence/arrays.bin"] = RuntimeError("CPU interrupted stream")
+    with pytest.raises(RuntimeError):
+        module.retrieve(path, tmp_path / "out", sdk=sdk_for(record, volume))
+    destination = partials(tmp_path / "out")[0]
+    volume.failures.clear()
+    assert not markers(tmp_path / "out")
+    return destination
+
+
+def test_resume_compares_remote_bytes_and_appends_only_missing_tails(module, tmp_path):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    complete = destination / "status.json"
+    inode = complete.stat().st_ino
+    retained = sum(p.stat().st_size for p in destination.rglob("*") if p.is_file())
+    original_failure = destination.with_name(
+        destination.name + "-retrieval-error.json"
+    ).read_bytes()
+    result = module.retrieve(
+        path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+    )
+    assert result["resumed"] and result["destination"] == str(destination.resolve())
+    assert result["reused_complete_files"] >= 1 and complete.stat().st_ino == inode
+    assert result["written_bytes_this_attempt"] == result["bytes"] - retained
+    assert result["checkpoint_reused_files"] >= 1
+    assert result["remote_stream_bytes_verified"] < result["bytes"]
+    assert (
+        destination.with_name(destination.name + "-retrieval-error.json").read_bytes()
+        == original_failure
+    )
+    assert len(markers(tmp_path / "out")) == 1
+    for row in json.loads((destination / "download-manifest.json").read_bytes()):
+        assert module.sha((destination / row["path"]).read_bytes()) == row["sha256"]
+    with pytest.raises(module.EvidenceError, match="immutable"):
+        module.retrieve(
+            path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+        )
+
+
+@pytest.mark.parametrize(
+    "change", ["local_corruption", "pointer", "remote_snapshot", "symlink", "extra"]
+)
+def test_resume_refuses_corruption_identity_or_snapshot_drift(module, tmp_path, change):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    retained = (destination / "status.json").read_bytes()
+    if change == "local_corruption":
+        (destination / "status.json").write_bytes(b"x" + retained[1:])
+    elif change == "pointer":
+        changed = json.loads(path.read_bytes())
+        changed["untrusted_extra"] = "changed"
+        path.write_text(json.dumps(changed))
+    elif change == "remote_snapshot":
+        volume.data[volume.root + "/status.json"] += b" "
+    elif change == "symlink":
+        (destination / "status.json").unlink()
+        (destination / "status.json").symlink_to(path)
+    else:
+        (destination / "unknown.bin").write_bytes(b"x")
+    with pytest.raises(module.EvidenceError):
+        module.retrieve(
+            path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+        )
+    assert not markers(tmp_path / "out")
+    if change == "local_corruption":
+        assert (destination / "status.json").read_bytes() == b"x" + retained[1:]
+
+
+def test_resume_second_interruption_stays_incomplete_and_preserves_both_failures(module, tmp_path):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    volume.failures[volume.root + "/evidence/arrays.bin"] = RuntimeError("second CPU interruption")
+    with pytest.raises(RuntimeError):
+        module.retrieve(
+            path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+        )
+    assert not markers(tmp_path / "out")
+    assert destination.with_name(destination.name + "-retrieval-error.json").exists()
+    assert (
+        len(list(destination.parent.glob(destination.name + "-resume-*-retrieval-error.json"))) == 1
+    )
+
+
+def test_legacy_partial_requires_fresh_remote_comparison_before_checkpointing(module, tmp_path):
+    import shutil
+
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    shutil.rmtree(destination.with_name(destination.name + "-resume-checkpoints"))
+    destination.with_name(destination.name + "-remote-snapshot.json").unlink()
+    result = module.retrieve(
+        path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+    )
+    assert result["checkpoint_reused_files"] == 0
+    assert result["remote_stream_bytes_verified"] == result["bytes"]
+    assert result["written_bytes_this_attempt"] < result["bytes"]
+
+
+def test_checkpoint_skips_only_previously_verified_remote_contents(module, tmp_path):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    checkpoint_root = destination.with_name(destination.name + "-resume-checkpoints")
+    partial_ticket = checkpoint_root / (module.sha(b"evidence/arrays.bin") + ".json")
+    assert not partial_ticket.exists()
+    summary = volume.root + "/evidence/summary.json"
+    prior_reads = volume.reads.count(summary)
+    result = module.retrieve(
+        path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+    )
+    assert volume.reads.count(summary) == prior_reads
+    assert result["checkpoint_reused_files"] == 2
+    assert partial_ticket.exists()
+    assert "prior remote-content SHA" in result["verification_scope"]
+
+
+@pytest.mark.parametrize("field", ["verifier_source_sha256", "inventory_sha256", "sha256"])
+def test_corrupted_checkpoint_never_publishes_completion(module, tmp_path, field):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    checkpoint_root = destination.with_name(destination.name + "-resume-checkpoints")
+    ticket = checkpoint_root / (module.sha(b"evidence/summary.json") + ".json")
+    value = json.loads(ticket.read_bytes())
+    value[field] = "0" * 64
+    ticket.write_text(json.dumps(value))
+    with pytest.raises(module.EvidenceError, match="checkpoint"):
+        module.retrieve(
+            path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+        )
+    assert not markers(tmp_path / "out")

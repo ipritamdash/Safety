@@ -1,5 +1,6 @@
 """Warmup exclusion, recording-mode guards and run-pair clustered timing contrasts."""
 
+import json
 import math
 
 import pytest
@@ -96,6 +97,7 @@ def test_summary_is_descriptive_and_reports_exclusions():
     assert (target.min_client_wall_s, target.max_client_wall_s) == pytest.approx((1.0, 1.3))
     assert target.mean_completion_tokens == 20
     assert target.tokens_per_client_second == pytest.approx(80 / 4.6)
+    assert target.client_token_rate_status == "defined"
     assert target.mean_server_e2e_s == pytest.approx(1.10)
     assert target.interpretation == INTERPRETATION
     assert "does not establish steady state" in INTERPRETATION
@@ -107,6 +109,32 @@ def test_summary_leaves_server_time_unknown_when_any_request_lacks_it():
     rows = [request("c", "w", 0, 5.0), request("c", "a", 1, 1.0, server=0.9),
             request("c", "b", 2, 1.0, server=None)]
     assert summarize(rows, warmup_requests=1)["c"].mean_server_e2e_s is None
+
+
+def test_zero_total_client_time_retains_observations_and_is_strict_json_safe():
+    rows = [request("c", "a", 0, 0.0, tokens=2), request("c", "b", 1, 0.0, tokens=4)]
+    summary = summarize(rows, warmup_requests=0)["c"]
+    assert summary.n_requests == 2 and summary.excluded_warmup == 0
+    assert summary.mean_completion_tokens == 3
+    assert summary.mean_client_wall_s == summary.median_client_wall_s == 0.0
+    assert summary.tokens_per_client_second is None
+    assert summary.client_token_rate_status == "undefined_zero_total_wall_time"
+    saved = json.loads(json.dumps(summary.to_dict(), allow_nan=False))
+    assert saved["tokens_per_client_second"] is None and saved["n_requests"] == 2
+
+
+def test_zero_time_row_is_not_dropped_from_a_defined_aggregate_rate():
+    rows = [request("c", "a", 0, 0.0, tokens=2), request("c", "b", 1, 2.0, tokens=4)]
+    summary = summarize(rows, warmup_requests=0)["c"]
+    assert summary.n_requests == 2 and summary.tokens_per_client_second == 3.0
+    assert summary.client_token_rate_status == "defined"
+
+
+def test_unrepresentable_token_rate_is_unknown_and_strict_json_safe():
+    summary = summarize([request("c", "a", 0, 1e-320)], warmup_requests=0)["c"]
+    assert summary.n_requests == 1 and summary.tokens_per_client_second is None
+    assert summary.client_token_rate_status == "not_representable_as_finite_float"
+    json.dumps(summary.to_dict(), allow_nan=False)
 
 
 def test_one_run_pair_gives_no_interval_however_many_prompts():

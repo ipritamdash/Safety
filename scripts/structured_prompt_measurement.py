@@ -36,6 +36,10 @@ from specdec_robustness.eval.scoring import score_response  # noqa: E402
 from specdec_robustness.study import fingerprint  # noqa: E402
 
 PHASES = ("target_before", "speculative", "target_after")
+# The source audit pins tokenizer_manager.py to Git blob eb74ca0223168cf4a1c69a61f8c40f2610ec7f89
+# at e00930c; _calculate_spec_decoding_metrics reports verify_ct * (draft_tokens - 1).
+# The server audit separately requires speculative_num_draft_tokens=8 for this job.
+PINNED_DRAFT_TOKENS = 8
 
 
 def helpers() -> tuple[Any, Any]:
@@ -363,7 +367,12 @@ def capture(
                 read_body(response, deadline, chunks)
         except HTTPError as error:
             status = error.code
-            chunks.append(error.read())
+            # HTTP error bodies can also trickle indefinitely. Keep the same
+            # request deadline and preserve any bytes received before failure.
+            try:
+                read_body(error.fp if error.fp is not None else error, deadline, chunks)
+            finally:
+                error.close()
             raise
     except BaseException as error:
         primary = error
@@ -426,6 +435,8 @@ def capture(
     # After archiving: a target-only server reporting drafts is a deployment failure.
     if row["verification_coverage"] == "target_reports_speculative_work":
         raise ValueError("target-only arm reports speculative work")
+    if row["verification_coverage"] == "invalid_pinned_draft_counters":
+        raise ValueError("speculative counters contradict the pinned eight-token block contract")
     return row
 
 
@@ -446,6 +457,10 @@ def verification_coverage(observation: Any, *, speculative: bool) -> str:
             return "target_reports_speculative_work"
         return "target_only_no_counters"
     if observation.spec_verify_ct is not None and observation.spec_verify_ct > 0:
+        if observation.spec_num_proposed_drafts != (
+            observation.spec_verify_ct * (PINNED_DRAFT_TOKENS - 1)
+        ):
+            return "invalid_pinned_draft_counters"
         return "observed"
     if observation.completion_tokens <= 1:
         return "unobserved_prefill_only_output"

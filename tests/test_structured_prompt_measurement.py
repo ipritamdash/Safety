@@ -125,8 +125,9 @@ def test_malformed_response_is_archived_before_parser_failure(monkeypatch, tmp_p
 
 def test_network_primary_survives_raw_archive_failure(monkeypatch, tmp_path):
     m = module()
-    primary = HTTPError("http://cpu", 503, "CPU failure", None, None)
-    primary.read = lambda: b"service unavailable"
+    from io import BytesIO
+
+    primary = HTTPError("http://cpu", 503, "CPU failure", None, BytesIO(b"service unavailable"))
     original = m.write
 
     def write(path, value):
@@ -459,11 +460,44 @@ def test_single_token_speculative_output_may_end_in_prefill(monkeypatch, tmp_pat
     assert row["completed"] and row["completed_correct"] is False
 
 
-def test_observed_speculative_counters_are_marked_observed(monkeypatch, tmp_path):
+@pytest.mark.parametrize("verify,proposed", [(1, 7), (2, 14)])
+def test_observed_speculative_counters_are_marked_observed(
+    monkeypatch, tmp_path, verify, proposed
+):
     m = module()
     value = response(m)
+    value["meta_info"].update(spec_verify_ct=verify, spec_num_proposed_drafts=proposed)
     monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
     assert _capture(m, tmp_path, value, speculative=True)["verification_coverage"] == "observed"
+
+
+@pytest.mark.parametrize("verify,proposed", [(1, 0), (1, 6), (2, 7), (2, 15)])
+def test_contradictory_positive_counters_fail_after_raw_and_parsed_archive(
+    monkeypatch, tmp_path, verify, proposed
+):
+    m = module()
+    value = response(m)
+    value["meta_info"].update(spec_verify_ct=verify, spec_num_proposed_drafts=proposed)
+    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
+    with pytest.raises(ValueError, match="pinned eight-token block contract"):
+        _capture(m, tmp_path, value, speculative=True)
+    assert json.loads((tmp_path / "arm.body").read_bytes()) == value
+    assert json.loads((tmp_path / "arm.http.json").read_text())["status"] == 200
+    row = json.loads((tmp_path / "arm.json").read_text())
+    assert row["verification_coverage"] == "invalid_pinned_draft_counters"
+    assert row["observation"]["spec_verify_ct"] == verify
+    assert row["observation"]["spec_num_proposed_drafts"] == proposed
+
+
+def test_counter_contract_is_bound_to_guarded_native_source_and_server_declaration():
+    m = module()
+    old, _ = m.helpers()
+    assert old.ORIGINAL_NATIVE_BLOBS["srt/managers/tokenizer_manager.py"] == (
+        "eb74ca0223168cf4a1c69a61f8c40f2610ec7f89"
+    )
+    command = old.base.server_command(speculative=True)
+    draft_tokens = int(command[command.index("--speculative-num-draft-tokens") + 1])
+    assert draft_tokens == m.PINNED_DRAFT_TOKENS == 8
 
 
 def test_coverage_summary_separates_unobserved_cells_from_failures():
@@ -574,13 +608,14 @@ def _redirect(m, monkeypatch, port):
 HEADERS = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n"
 
 
-def test_trickling_body_cannot_outlast_the_shared_deadline(monkeypatch, tmp_path):
+@pytest.mark.parametrize("http_status", [200, 503])
+def test_trickling_body_cannot_outlast_the_shared_deadline(monkeypatch, tmp_path, http_status):
     import time
 
     m = module()
 
     def trickle(connection):
-        connection.sendall(HEADERS)
+        connection.sendall(HEADERS.replace(b"200 OK", str(http_status).encode() + b" Status"))
         for _ in range(40):
             connection.sendall(b"x")
             time.sleep(0.1)
@@ -600,7 +635,7 @@ def test_trickling_body_cannot_outlast_the_shared_deadline(monkeypatch, tmp_path
     received = (tmp_path / "trickle.body").read_bytes()
     assert received and set(received) == {ord("x")}
     record = json.loads((tmp_path / "trickle.http.json").read_text())
-    assert record["status"] == 200 and record["body_bytes"] == len(received)
+    assert record["status"] == http_status and record["body_bytes"] == len(received)
     assert "TimeoutError" in record["error"] or "timed out" in record["error"]
 
 

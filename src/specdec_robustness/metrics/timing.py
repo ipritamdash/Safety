@@ -98,7 +98,11 @@ class TimedRequest:
 
 @dataclass(frozen=True, slots=True)
 class ConditionTiming:
-    """Descriptive only: no interval, because requests share serving processes."""
+    """Descriptive only: no interval, because requests share serving processes.
+
+    The token rate is unknown when total client time is zero or its quotient cannot
+    be represented as a finite float. The requests remain in every other summary.
+    """
 
     condition: str
     recording_mode: str
@@ -112,8 +116,9 @@ class ConditionTiming:
     min_client_wall_s: float
     max_client_wall_s: float
     mean_completion_tokens: float
-    tokens_per_client_second: float
+    tokens_per_client_second: float | None
     mean_server_e2e_s: float | None
+    client_token_rate_status: str = "defined"
     interpretation: str = INTERPRETATION
 
     def to_dict(self) -> dict[str, object]:
@@ -192,6 +197,11 @@ def summarize(
         tokens = [r.completion_tokens for r in rows]
         servers = [r.server_e2e_s for r in rows]
         total_wall = math.fsum(walls)
+        token_rate = math.fsum(tokens) / total_wall if total_wall > 0 else None
+        rate_status = "defined" if token_rate is not None else "undefined_zero_total_wall_time"
+        if token_rate is not None and not math.isfinite(token_rate):
+            token_rate = None
+            rate_status = "not_representable_as_finite_float"
         result[condition] = ConditionTiming(
             condition=condition,
             recording_mode=rows[0].recording_mode,
@@ -205,9 +215,8 @@ def summarize(
             min_client_wall_s=min(walls),
             max_client_wall_s=max(walls),
             mean_completion_tokens=math.fsum(tokens) / len(tokens),
-            tokens_per_client_second=(
-                math.fsum(tokens) / total_wall if total_wall > 0 else math.inf
-            ),
+            tokens_per_client_second=token_rate,
+            client_token_rate_status=rate_status,
             mean_server_e2e_s=(
                 None
                 if any(s is None for s in servers)

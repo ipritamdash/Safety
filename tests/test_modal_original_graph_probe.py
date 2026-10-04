@@ -189,7 +189,9 @@ def test_final_status_fault_still_commits_preserves_primary(
     module = launcher()
     source = {"run_id": "20261004-000000-0123456789ab", "stage": "A"}
     monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
-    monkeypatch.setattr(module, "validate_submission", lambda *a, **kw: None)
+    monkeypatch.setattr(
+        module, "validate_submission", lambda *a, **kw: (module.runtime_module(), object())
+    )
     native = RuntimeError("native primary")
     status_error = OSError("status fault")
     commits = []
@@ -272,7 +274,9 @@ def test_incomplete_runtime_report_is_failure_not_collection(monkeypatch, tmp_pa
     module = launcher()
     monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
     monkeypatch.setattr(module, "volume", SimpleNamespace(commit=lambda: None))
-    monkeypatch.setattr(module, "validate_submission", lambda *a, **kw: None)
+    monkeypatch.setattr(
+        module, "validate_submission", lambda *a, **kw: (module.runtime_module(), object())
+    )
     monkeypatch.setattr(
         module,
         "runtime_module",
@@ -386,9 +390,7 @@ def test_approved_sdk_definition_has_bounded_single_container(monkeypatch, tmp_p
     assert job["gpu"] == "H100!" and job["timeout"] == 900
     assert job["cpu"] == 4 and job["memory"] == 65536
     assert job["retries"] == 0 and job["max_containers"] == 1
-    assert list(job["volumes"]) == ["/data", "/history"] + (
-        ["/reference"] if stage == "B" else []
-    )
+    assert list(job["volumes"]) == ["/data", "/history"] + (["/reference"] if stage == "B" else [])
     assert module.resource_plan()["work_seconds"] == 750
 
 
@@ -468,7 +470,9 @@ def test_each_failed_finding_is_retained_without_relabeling_collection(
 ):
     module = launcher()
     monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
-    monkeypatch.setattr(module, "validate_submission", lambda *a, **kw: None)
+    monkeypatch.setattr(
+        module, "validate_submission", lambda *a, **kw: (module.runtime_module(), object())
+    )
     monkeypatch.setattr(module, "volume", SimpleNamespace(commit=lambda: None))
     report = {key: True for key in FLAGS}
     report[finding] = False
@@ -491,7 +495,9 @@ def test_each_failed_finding_is_retained_without_relabeling_collection(
 def test_missing_explicit_finding_refused(monkeypatch, tmp_path, finding):
     module = launcher()
     monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
-    monkeypatch.setattr(module, "validate_submission", lambda *a, **kw: None)
+    monkeypatch.setattr(
+        module, "validate_submission", lambda *a, **kw: (module.runtime_module(), object())
+    )
     monkeypatch.setattr(module, "volume", SimpleNamespace(commit=lambda: None))
     report = {key: True for key in (*FLAGS, "gate_pass")}
     report["status"] = "graph_collection_complete"
@@ -576,7 +582,11 @@ def test_deadline_propagated_into_reference_preflight(monkeypatch):
         assert kw["deadline"] == deadline
         return {k: source[k] for k in ("plan", "panel", "files", "reference_receipt")}
 
-    monkeypatch.setattr(module, "runtime_module", lambda: SimpleNamespace(preflight=preflight))
+    monkeypatch.setattr(
+        module,
+        "runtime_module",
+        lambda: SimpleNamespace(preflight=preflight, issue_validation=lambda *a, **kw: object()),
+    )
     module.validate_submission(source, b"CPU inputs", deadline=deadline)
     assert len(called) == 1
 
@@ -775,3 +785,67 @@ def test_registered_stage_mismatch_refused_before_runtime(monkeypatch):
     monkeypatch.setattr(module, "runtime_module", lambda: pytest.fail("runtime after stage drift"))
     with pytest.raises(ValueError, match="submitted source"):
         module.validate_submission(source, b"CPU inputs")
+
+
+def test_execute_validation_handoff_uses_one_runtime_instance(monkeypatch, tmp_path):
+    module = launcher()
+    module.OUTPUT_ROOT = tmp_path
+    source = {
+        **checked(module),
+        "run_id": "20261005-000000-0123456789ab",
+        "monitoring_required": True,
+    }
+    monkeypatch.setattr(module, "source_manifest", lambda *a: {})
+    token = object()
+    calls = []
+    frozen = {k: source[k] for k in ("plan", "panel", "files", "stage", "inputs_sha256")}
+
+    def preflight(inputs, **kw):
+        calls.append("preflight")
+        assert inputs == b"CPU inputs"
+        return frozen
+
+    bound_deadline = []
+
+    def issue(s, inputs, checked_result, **kw):
+        calls.append("issue")
+        assert s is source and checked_result is frozen
+        bound_deadline.append(kw["deadline"])
+        return token
+
+    def run(s, inputs, storage, **kw):
+        calls.append("run")
+        assert kw["validated_submission"] is token
+        assert kw["deadline"] == bound_deadline[0]
+        return {
+            "status": "graph_collection_complete",
+            **{k: True for k in module.GATE_FLAGS},
+            "gate_pass": True,
+        }
+
+    runtime = SimpleNamespace(preflight=preflight, issue_validation=issue, run=run)
+
+    def load():
+        calls.append("load")
+        return runtime
+
+    monkeypatch.setattr(module, "runtime_module", load)
+    monkeypatch.setattr(module, "volume", SimpleNamespace(commit=lambda: calls.append("commit")))
+    module.execute(source, b"CPU inputs", True)
+    assert calls == ["load", "preflight", "issue", "run", "commit"]
+
+
+def test_protocol_drift_cannot_issue_validation_capability(monkeypatch):
+    module = launcher()
+    source = {
+        **checked(module),
+        "run_id": "20261005-000000-0123456789ab",
+        "monitoring_required": True,
+    }
+    monkeypatch.setattr(module, "source_manifest", lambda *a: {})
+    runtime = SimpleNamespace(
+        preflight=lambda *a, **kw: {"plan": {}, "panel": [], "files": {}},
+        issue_validation=lambda *a, **kw: pytest.fail("issued after drift"),
+    )
+    with pytest.raises(ValueError, match="runtime protocol"):
+        module.validate_submission(source, b"CPU inputs", runtime=runtime)

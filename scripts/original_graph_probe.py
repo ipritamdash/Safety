@@ -289,13 +289,72 @@ def preflight(
     return value
 
 
+_VALIDATIONS: dict[object, tuple[str, str, str, str, float | None, dict[str, Any]]] = {}
+
+
+def issue_validation(
+    source: dict[str, Any],
+    inputs: bytes,
+    checked: dict[str, Any],
+    reference_root: Path | None = None,
+    reference_metadata_root: Path | None = None,
+    deadline: float | None = None,
+) -> object:
+    """One-use invocation capability after the launcher's full immutable check."""
+    check_deadline(deadline)
+    if any(source.get(k) != v for k, v in checked.items()):
+        raise ValueError("validated submission differs")
+    token = object()
+    _VALIDATIONS[token] = (
+        old.digest(json.dumps(source, sort_keys=True).encode()),
+        old.digest(inputs),
+        str(reference_root),
+        str(reference_metadata_root),
+        deadline,
+        json.loads(json.dumps(checked)),
+    )
+    return token
+
+
 def validate_submission(
     source: dict[str, Any],
     inputs: bytes,
     reference_root: Path | None = None,
     reference_metadata_root: Path | None = None,
     deadline: float | None = None,
+    validated_submission: object | None = None,
 ) -> list[dict[str, Any]]:
+    if validated_submission is not None:
+        checked = _VALIDATIONS.pop(validated_submission, None)
+        if checked is None:
+            raise ValueError("unknown or consumed validation capability")
+        source_hash, input_hash, ref, metadata, original_deadline, frozen = checked
+        if (
+            source_hash != old.digest(json.dumps(source, sort_keys=True).encode())
+            or input_hash != old.digest(inputs)
+            or ref != str(reference_root)
+            or metadata != str(reference_metadata_root)
+            or deadline is None
+            or original_deadline is None
+            or deadline > original_deadline
+        ):
+            raise ValueError("validation capability invocation differs")
+        check_deadline(deadline)
+        fresh = preflight(inputs, "A", deadline=deadline)
+        for key in ("panel", "inputs_sha256", "files"):
+            if frozen[key] != fresh[key]:
+                raise ValueError("validated local source/input changed: " + key)
+        if reference_root is not None:
+            root = reference_metadata_root or reference_root
+            receipt = frozen["reference_receipt"]
+            for name, key in (
+                ("download-manifest.json", "manifest_sha256"),
+                ("independent-audit.json", "independent_audit_sha256"),
+            ):
+                check_deadline(deadline)
+                if old.digest((root / name).read_bytes()) != receipt[key]:
+                    raise ValueError("validated reference metadata changed")
+        return cast(list[dict[str, Any]], frozen["panel"])
     frozen = preflight(
         inputs, source.get("stage", "A"), reference_root, reference_metadata_root, deadline
     )
@@ -484,7 +543,6 @@ def capture_attempt(
             task_score=score.to_dict(),
         )
     diagnostic.write(stem.with_name(stem.name + "-task.json"), row)
-    storage.commit()
     return row
 
 
@@ -539,7 +597,6 @@ def run_phase(
                     attempt = status["attempts"][phase + "/" + case["rid"]]
                     attempt["status"] = "attempting"
                     diagnostic.write(root / "status.json", status)
-                    storage.commit()
 
                     def clear(generation: int = generation) -> None:
                         ordinary_graph.control(control, True, None, generation)
@@ -558,7 +615,14 @@ def run_phase(
                         )
                         raise
                     finally:
-                        diagnostic.cleanup_actions(request_primary, [clear, storage.commit])
+                        diagnostic.cleanup_actions(
+                            request_primary,
+                            [
+                                clear,
+                                lambda: diagnostic.write(root / "status.json", status),
+                                storage.commit,
+                            ],
+                        )
                     diagnostic.remaining(deadline)
         except BaseException as error:
             primary = error
@@ -583,6 +647,7 @@ def run(
     deadline: float | None = None,
     reference_root: Path | None = None,
     reference_metadata_root: Path | None = None,
+    validated_submission: object | None = None,
 ) -> dict[str, Any]:
     from types import SimpleNamespace
 
@@ -596,6 +661,7 @@ def run(
         deadline,
         reference_root,
         reference_metadata_root,
+        validated_submission,
     )
 
 
