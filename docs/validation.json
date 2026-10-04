@@ -2321,7 +2321,7 @@
     ]
   },
   "target_graph_diagnostic_preparation": {
-    "status": "prospective_review_passed_no_gpu_launch",
+    "status": "reviewed_and_submitted_gpu_result_pending",
     "phases": [
       "off_before",
       "on",
@@ -2359,6 +2359,20 @@
       "src/specdec_robustness/eval/scoring.py": "14d253a31c9a150bd5a6aa4ef8d53de06fe9a3bcb6dd889f2779cbc09a24f6fd",
       "scripts/modal_run_evidence.py": "41dd7ef54bb1a4f77dff6b1ba9d6db68df86791631b0f90626c0fc977c3dd890",
       "tests/test_modal_run_evidence.py": "6849ec4060a783cf108cd7d981b6e68b666de5c07124f3f7c2f9e268ab0e88b4"
-    }
+    },
+    "final_focused_tests": 171
+  },
+  "target_graph_diagnostic_live": {
+    "status": "submitted_result_pending",
+    "run_id": "20261004-175040-a52822c3a427",
+    "source_commit": "6d85a84a613ff4923ebcaa92c7e2fd0b4850f661",
+    "app_id": "ap-36f0Afx2uZ7M9o44LrGQLy",
+    "call_id": "fc-01M440M60ECNNFQA9H2HFW0EZG",
+    "monitoring_required": true,
+    "volume": "sd-target-graph-prototype-v1",
+    "remote_run_dir": "/target-graph-probe-results/20261004-175040-a52822c3a427",
+    "last_observation": "existing FunctionCall pending; detached app has one task; first OFF phase has eleven observed responses and one attempting",
+    "gpu_gate_passed": null,
+    "scope": "ordinary target graph correctness only; no speculative graph, performance or attack result"
   }
 }

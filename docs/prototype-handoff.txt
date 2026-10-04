@@ -421,3 +421,12 @@ measurements and the attack pilot. Re-enable one feature at a time. Establish
 actual feature execution rather than relying on configuration flags. Do not
 weaken the stochastic observer to accommodate greedy requests; those require a
 separate declared contract. The existing compute allowance still applies.
+
+CURRENT GPU JOB: ordinary target CUDA graph diagnostic
+Run 20261004-175040-a52822c3a427; source 6d85a84a613ff4923ebcaa92c7e2fd0b4850f661.
+App ap-36f0Afx2uZ7M9o44LrGQLy; existing call fc-01M440M60ECNNFQA9H2HFW0EZG.
+Read runs/prototype-live-run.json and use scripts/modal_run_evidence.py --observe. Do not submit a duplicate.
+The detached app has one live task and the existing call was pending; first OFF phase had eleven observed responses. This is not a completed or passed gate.
+Retrieve and independently audit the complete archive after post-cleanup terminal status. All 36 fixed greedy requests, actual graph replay, exact native logit comparisons, stopping and unchanged scores remain required. Preserve any differences.
+Reviewed code is on main at 6d85a84. Full local suite: 1653 passed; final focused suite:171 passed. Prospective review SHA b36df054341911c14e3d2073ec43316dba8710c20442e3c6953a124f035eb184.
+Next plans are source-only proposals under runs/original-acceptance-design; they are not launch approvals or GPU evidence. The incremental $22 authorization remains in force.
