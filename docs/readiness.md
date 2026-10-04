@@ -215,3 +215,16 @@ Run `20261004-100912-01f0b3760403` is complete and audited. Its 3,659 downloaded
 Run `20261004-113507-9aeeee6fb242` failed at the observer's route check during the first model request. Its archive contains 140 files and 5,518,111 bytes, all checked by size and SHA-256. It captured one prefill sampler call and one learned selector path, but no rejection block, constructor comparison or ordinary-decoding replay.
 
 The observer incorrectly required the simulation flag to be zero. The pinned engine defaults to minus one and activates simulation only for positive values. The failed run did not record individual guard values, so the archive cannot exclude another failed predicate. The repair explicitly pins the native disabled value and records every predicate before checking it. This failure belongs to the diagnostic instrumentation; it establishes no numerical verdict on the original verifier.
+
+## Original-verifier model repeat
+
+The repaired diagnostic completed on one H100 in run `20261004-120716-26ac60ebd75a`, at source `5dbe37ef22cdb8069e33aa3551521204ae38d9fe`. The complete archive contains 489 files and 553,860,135 bytes, all checked by size and SHA-256. The existing FunctionCall returned completion, and Modal confirmed the app stopped with zero tasks.
+
+| Check | Observed result | Limit |
+| --- | --- | --- |
+| Conditional model replay | All 41 recorded comparisons matched raw logits and target probabilities byte for byte | One natural request; 32 emitted-prefix rows and nine first-block replay rows |
+| Target constructor | All four blocks matched the captured ordinary Torch constructor and kernel-entry probabilities | Explicit local constructor candidate, not the released default |
+| Original verifier | Four blocks each accepted all seven draft proposals | Rejection and residual branches were not observed in this model run |
+| Repaired route check | Worker and importer both reported minus one; every named route predicate passed | Corrects the diagnostic failure, not a proof of native token probabilities |
+
+The independent protocol audit passed 1,895 checks. A separate raw-array audit and the parent reconstruction agree on the conditional comparisons. The next model experiment must check conditional alignment after an actual rejection. Native proposal probabilities, the complete output law, tuned serving performance and attack effects remain unverified.
