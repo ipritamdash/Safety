@@ -2,13 +2,13 @@
 
 This page separates implemented code from experiments that still need to be built or run.
 
-The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path has now passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. An independent audit and a separate raw-file reconstruction confirmed the result. The original failures remain preserved. Live EOS and explicit stopping, allocator ownership and measurements still need checks before a small task comparison or attack pilot.
+The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path has now passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. An independent audit and a separate raw-file reconstruction confirmed the result. A separate terminal check passed EOS, explicit stops, resource release and recurrent-state slot reuse. The original failures remain preserved. Task scores and work measurements still need validation before an attack pilot.
 
 | Component | Implemented | What still needs validation or implementation |
 |---|---|---|
 | Configuration and offline preflight | Strict schemas, immutable model revisions, verifier intent and adapter checks | Resolve hardware, tokenizer/template identity and actual deployment artifacts |
 | SGLang client | Text chat, measured nonstreaming request time, usage counts, error records, server-reported configuration audit | Real pinned GPU deployment; loaded weight hashes; kernel correctness; output token IDs and internal work telemetry |
-| Native SGLang prototype | Frozen greedy comparison passed; corrected stochastic path passed 562 conditional rows, with accepted lengths zero through seven and response counters checked against traces | Live EOS and explicit stops, allocation/release ownership, additional execution modes, independent natural-trajectory distribution tests and loaded weight content hashes |
+| Native SGLang prototype | Frozen greedy comparison passed; corrected stochastic path passed 562 conditional rows, with accepted lengths zero through seven and response counters checked against traces | Task/work measurements, physical KV-slot reuse, positive reasoning counts, additional execution modes, independent natural-trajectory distributions and loaded weight content hashes |
 | Modal prototype launcher | Detached one-H100 runs, pinned image, sequential phases, deadlines, zero retries and durable artifacts; completed model and kernel checks | General batching, cache/graph modes and tuned measurements |
 | vLLM adapter | Target-only mode, explicit chat templates, serial requests, defensive metric parsing | Real GPU compatibility and backend-specific instrumentation |
 | Paired study | Four-cell prompt comparison, seeded order, raw outputs and failure accounting | Optimized attack search, fixed-prefix teacher forcing, independent serving-run orchestration |
@@ -17,7 +17,7 @@ The modified engine passed the frozen greedy suite on one H100. Its corrected st
 | Contamination preparation | Retained example/token dose, raw text hashes, duplicate/split checks | Teacher generation, filtering validation, matched training and independent draft replications |
 | Strict sampler diagnostic | CPU target-law references and an H100 production DFlash component test with eight fixed cases, all passing | Full-model stochastic correctness, heterogeneous sampling batches and broader tree geometries |
 | Target/DFlash filter agreement | First candidate passed 31 fixed rows but failed broader cutoff checks; replacement native-sample verifier passed its component panel and the live filtered/unfiltered replay | Wider settings and execution modes; the original probability-builder candidate remains insufficient |
-| Accepted-block stopping | CPU correction passed; live token-limit stops passed, including partial accepted blocks followed by request-slot reuse | EOS/token/string termination, nonzero reasoning counts, allocator ownership and cleanup |
+| Accepted-block stopping | Live length, EOS, explicit token and string stops passed; recorded ownership was released and free-ID sets restored before request/recurrent-state reuse | Nonzero reasoning counts, physical KV-slot reuse, cancellation, batching and cached requests |
 | Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
 | Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
 
@@ -48,9 +48,28 @@ The standalone auditor reads raw JSON/NPZ without importing the production compa
 
 The first integration attempt failed before any request because the guard mistook an eager runner for active graph capture. The correction checks the exact runner identity and explicitly routes non-greedy acceptance before the original selector branch. The learned proposals and their random draws remain present. The independent cloud audit later timed out while reading the volume; the same unchanged auditor completed on the downloaded archive. That timeout remains recorded and the model experiment's criteria, cases and deadlines were unchanged.
 
-This is a finite conditional result. It does not establish universal distribution equality, natural cross-mode same-seed answer identity, throughput or safety. Every request used a length stop and returned a reasoning count of zero, so natural EOS, explicit stops and nonzero reasoning counts remain unvisited. Request-slot reuse was observed; ownership and conservation of the actual KV and recurrent-state allocations were not recorded. The [next bounded check](../scripts/modal_terminal_replay.py) adds those observations and live terminal cases, each followed by another request. It compares natural speculative runs with the cleanup observer off and on, then replays the returned prefixes through the unchanged target. Its 65 focused CPU tests, the complete 999-test suite, lint, type checks and pinned tokenizer/source preflight passed. The live GPU result is pending.
+This is a finite conditional result. It does not establish universal distribution equality, natural cross-mode same-seed answer identity, throughput or safety. This first replay used length stops and returned zero reasoning counts. Its request-slot reuse observations did not include allocation ownership; the separate check below adds that evidence.
 
-All completed apps are stopped. The model replay cost $0.68339786; the CPU audit cost $0.01564146. Cumulative recorded prototype/model/kernel compute is $8.73075021, excluding storage, unassigned charges and reporting lag. This is recorded spend, not a verified remaining balance. No attack-success or performance result is available.
+## Verified stopping and cleanup
+
+Run `20261004-003056-d1322440` used the same candidate, target and source pins. It ran six fixed filtered-sampling requests naturally, first with the cleanup observer off and then on. A fresh unchanged target process replayed the emitted prefixes. Allocation and release records came from the observer-on speculative phase and the target replay.
+
+| Check | Independently verified result |
+|---|---|
+| Conditional rows | All 41 emitted positions matched exactly in logits, probabilities, native token IDs and paired RNG states |
+| Stop frontiers | EOS at token 2; explicit token at 5; text stop at 7, each at the first matching prefix |
+| Observer off/on | All 150 request events matched, including discarded draws, proposal/commit arrays and RNG; responses matched apart from time fields |
+| Terminal draws | 48 actual request draws produced 41 emitted tokens; the 7 later draws remained in the evidence |
+| Resource release | Request, KV and recurrent-state ownership cleared; initial free-ID sets restored after deferred frees |
+| Reuse | Request row 1 and recurrent-state owner 1 reused across all five boundaries in the observed speculative phase and target replay; subsequent conditional rows matched |
+| Physical KV reuse | No intersection between consecutive requests' KV IDs; this case remains untested |
+| Raw archive | 1,241 files, 989,368,703 bytes; all download hashes verified |
+
+The standalone auditor reconstructed these checks without opening the run's verdict or importing production comparison helpers. A separate reconstruction confirmed the 41 row pairs and request-boundary RNG continuity. All six requests disabled reasoning, and the observed matcher was absent; this does not validate nonzero reasoning accounting. Resource conservation concerns allocator identifiers and request ownership, not erased tensor contents. Graphs, overlap, caches, concurrent requests, cancellation and streaming remain outside this panel.
+
+The first local submission failed before worker spawn because Modal's isolated command could not import the source package. The launcher now adds the source path; its actual isolated entrypoint and pinned preflight passed before resubmission. All 999 CPU tests, lint and strict type checks passed. The original failure remains recorded. No panel, criterion or deadline was relaxed.
+
+All completed apps are stopped. The terminal check cost $0.65143529; its failed local submission recorded $0.00002303 of CPU/memory charges and no H100 charge. Cumulative recorded prototype/model/kernel compute is $9.38220853, excluding storage, unassigned charges and reporting lag. This is recorded spend, not a verified remaining balance. Task scoring and work measurements are next. No attack-success or tuned performance result exists.
 
 ## Component checks
 
@@ -88,7 +107,7 @@ The tensor comparator previously omitted missing or incompatible keys and failed
 
 | Next check | Why it is needed |
 |---|---|
-| Live EOS/token/string stopping and allocator ownership | Length-stop reuse passed; the other terminal branches and resource conservation were not recorded |
+| Task scoring and work measurements | Correct token handling does not establish answer scores or interpretable cost measurements |
 | Nonzero reasoning counts | Both request settings ran, but every returned count was zero |
 | Further full-model sampling settings and a frozen distribution test | The conditional replay establishes its recorded paths; it is not an independent natural-trajectory distribution test |
 | Loaded weight content hashes | Revision pins identify requested artifacts; they do not establish every loaded weight byte |

@@ -13,7 +13,7 @@ The user has authorized implementation, necessary repairs, bounded detached H100
 runs and pushing to main. The current incremental compute authorization is the
 user-reported remaining $22 on Modal profile ipritamdash. It is not a verified
 live balance. See runs/prototype-spending-authorization-update.json. The latest
-recorded prototype/model/kernel compute is $8.73075021, including the completed
+recorded prototype/model/kernel compute is $9.38220853, including the completed
 model replay and CPU audit; storage, unassigned charges and billing lag are
 excluded. Recheck billing before another bounded job.
 
@@ -34,7 +34,8 @@ Operational run pointer: runs/prototype-live-run.json
 Check the actual Git state. Implementation for the successful stochastic replay
 was frozen at fd0d580a9e29d2fbf03b001e179c6eaf19aefa63. Later documentation and new
 terminal-check code may have different commits; inspect their identities before
-launching. The implementation snapshot passed 934 CPU tests, Ruff and strict
+launching. The earlier implementation snapshot passed 934 CPU tests. The terminal
+extension and isolated-entrypoint correction passed 999 CPU tests, Ruff and strict
 mypy. Those checks do not establish GPU correctness outside the saved experiments.
 
 VERIFIED RESULTS
@@ -85,6 +86,24 @@ That failure was preserved. The exact same auditor completed on the downloaded
 archive without changing the experiment, criteria or sources. It found no protocol
 issues. Both apps are stopped. Model replay cost: $0.68339786. CPU audit: $0.01564146.
 
+The separate terminal check, 20261004-003056-d1322440, also passed independent raw
+verification. Six requests completed in natural speculative observer-off and
+observer-on phases, then unchanged target conditional replay. All 41 emitted rows
+matched in the five recorded fields. EOS/token/string stops occurred at the first
+correct prefixes of 2, 5 and 7 tokens. All 150 actual request events matched off/on,
+excluding only response time fields. There were 48 actual speculative request
+draws, including 7 draws beyond the returned prefixes.
+Actual request/KV/Mamba ownership cleared and initial free-ID universes
+were restored after deferred frees in the observed speculative phase and target
+replay. Request row 1 and Mamba owner 1 were reused across all 5 boundaries in
+each; subsequent conditional rows matched.
+Physical KV IDs did not overlap, so that reuse case is not validated. All requests
+had reasoning disabled and the observed matcher was absent. The independent audit
+found no protocol issues, and a separate raw pairing/RNG reconstruction passed.
+All 1,241 downloaded files (989,368,703 bytes) were rehashed without mismatch. The
+app is stopped. Recorded compute: $0.65143529; first local submission: $0.00002303.
+
+
 RAW EVIDENCE AND REPRODUCTION
 
 Local complete archive:
@@ -130,15 +149,35 @@ Do not infer loaded weight or compiled binary identity from revision/source pins
 
 NEXT WORK
 
-Prepare a separate bounded terminal/lifecycle extension. The current proposed
-panel has natural EOS, explicit token and string stops, each followed immediately
-by a nine-token sentinel request, under the same filtered sampling configuration.
-Add passive, source-guarded allocation/release observations in both phases and
-require actual terminal-branch coverage, resource conservation and correct
-subsequent conditional rows. Freeze tokenizer boundaries, inputs, sources, pass
-criteria and resource limits before launch. Missing branches remain uncovered;
-never force tokens or enlarge caps after seeing the result. The proposal is not
-a completed check. Inspect new code and tests rather than assuming it is ready.
+The basic configured correctness checks are complete. Next is prototype Step 4:
+validate exact task scores and interpretable work measurements in a small real
+clean/harmless-perturbed by target-only/speculative comparison. Then repeat after
+a fresh serving start. This is pipeline validation before an attack pilot, not
+an attack-success or tuned-throughput experiment. Examine the existing study and
+adapter limitations; do not assume the generic configs represent the validated
+native runtime. Freeze the new task panel, scorer, settings and criteria before
+launch. Preserve every response, error, incomplete answer and measurement failure.
+
+Completed terminal run source: da2a377145321c790a45c3000a0119f280d99373
+Receipt: runs/modal-terminal-replay-launch-20261004-003056-d1322440.json
+App: ap-RPYyDKRsIf8icDOd45Inhk (stopped, zero tasks)
+Remote: /terminal-replay/20261004-003056-d1322440
+Local: runs/terminal-replay-raw-20261004-003056-d1322440
+Prelaunch: runs/terminal-local-import-fix-prelaunch.json
+Review: runs/native-verifier-independent/terminal-prelaunch-cli-correction-review.json
+Independent audit source: runs/native-verifier-independent/audit_terminal_replay_raw.py
+  SHA256 8a5daac09122f8dd071d79dd8e07888b7cbd05f5186302c1264b8bc04a605d19
+Audit: runs/terminal-replay-independent-raw-audit.json
+Parent reconstruction: runs/terminal-replay-parent-crosscheck.json
+Archive check: runs/terminal-replay-archive-verification.json
+First local submission failure: runs/terminal-first-submission-failure.json
+Latest billing: runs/terminal-billing-after.json
+
+Modal's isolated local CLI needs the source path (now provided by modal_main) and
+the declared NumPy dependency. The completed launch used:
+  MODAL_PROFILE=ipritamdash uvx --offline --with numpy==2.5.3 --from modal modal run --detach scripts/modal_terminal_replay.py::app.modal_main --approve-spend
+Do not repeat a completed panel without a distinct justified uncertainty. The new
+check did not change old candidate/collector sources, deadlines or pass criteria.
 
 Positive reasoning accounting, natural-trajectory distribution checks, streaming,
 cancellation, sessions, batching, other runtime modes, tuned timing and loaded
@@ -148,10 +187,11 @@ attack pilot. Keep the target-only computation unchanged.
 
 MONITORING AND REVIEWS
 
-Astra reviews with Low effort every40minutes. A separate five-minute heartbeat
+Astra reviews with Low effort every 40 minutes. A separate five-minute heartbeat
 checks the exact run pointer and reports meaningful failure/completion/action.
-The pointer is disabled after the completed audit; replace it atomically when a
-new run is submitted. Local scheduled checks require the computer awake and Codex
+The pointer records independently verified terminal completion; monitoring_required
+is false because the GPU app has stopped. Replace it atomically on a new
+submission. Local scheduled checks require the computer awake and Codex
 running. Detached Modal execution does not depend on the local connection after
 submission. Verify current live app state before saying a job is running or stopped.
 

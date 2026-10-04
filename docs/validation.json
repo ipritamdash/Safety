@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-04T00:30:19.177028+00:00",
+  "checked_at_utc": "2026-10-04T00:48:59.480888+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU checks; real H100 experiments are recorded separately below"
@@ -67,11 +67,11 @@
     }
   ],
   "not_validated": [
-    "General correctness outside the finite greedy and conditional stochastic suites; vLLM GPU deployment",
+    "General correctness beyond the finite greedy, conditional sampling and terminal suites; vLLM GPU deployment",
     "Loaded model weight contents and compiled runtime binary identity",
-    "Live EOS/token/string stopping, allocation ownership and nonzero reasoning counts",
-    "Independent natural-trajectory sampling distributions, other execution modes and tuned throughput",
-    "Attack effectiveness, draft training and contamination transfer"
+    "Physical KV-slot reuse and positive reasoning counts",
+    "Independent natural-trajectory distributions, other execution modes and tuned throughput",
+    "Task comparison and scoring/work measurement validation; attack effectiveness, draft training and contamination transfer"
   ],
   "notes": "CPU regression checks include background submission receipts, missing-detach refusal, native protocol parsing, token gates, reference validation, three-phase CLI integration with test doubles, and launcher process cleanup. Source-based Modal function registration and remote import were checked without hydration or compute. GPU execution is tracked separately in run artifacts. A preparation regression checks the Transformers 5 mapping default; input preparation now explicitly requests token IDs. The first cloud attempt allocated an H100 but failed before inference at this API boundary. No GPU correctness result was produced. Volume alias regression checks now resolve both paths and reject escapes. The subsequent cloud run completed the target-only client phase before failing in the launcher; its partial evidence is recorded separately. Supplemental diagnostic checks cover immutable historical copies, complete fixture order, startup seed auditing, within-phase and historical comparisons, and retained disagreements. The original strict failure remains unchanged. The full test suite required localhost access for HTTP-stub tests; the sandbox-only attempt passed 374 tests and could not bind the seven HTTP fixtures. Application lint passes; a separate repository-wide scan found five existing line-length violations in .claude/hooks/guard.py. Native output-logprob diagnostics now retain both same-phase observer comparisons and aligned finite token-score evidence; contradictory telemetry fails with raw records retained. Independent review checked full prior references, exact same-phase settings, tie handling and source capture. The completed uninstrumented diagnostic is recorded separately.",
   "partial_cloud_run": {
@@ -1629,7 +1629,7 @@
     }
   ],
   "terminal_lifecycle_candidate": {
-    "status": "cpu_validated_live_run_pending",
+    "status": "finite_terminal_lifecycle_gate_passed_independently",
     "script": "scripts/modal_terminal_replay.py",
     "observer": "src/specdec_robustness/lifecycle_probe.py",
     "plan": {
@@ -1673,20 +1673,136 @@
       "request-slot reuse with correct subsequent conditional rows",
       "positive discarded postterminal native draw coverage"
     ],
-    "physical_kv_mamba_id_reuse": "record actual intersections; no reuse claim if FIFO IDs are not revisited",
+    "physical_kv_mamba_id_reuse": "Mamba owner1 reused across all five transitions in both observed phases; physical KV IDs did not overlap",
     "limits": [
-      "No new attack, speed or universal correctness claim",
-      "No positive reasoning-count or concurrent/cached/session claim"
+      "Finite single-request filtered regression panel with graphs, overlap and prefix caching disabled",
+      "Conditional AR replay restores each saved RNG state; no global natural cross-mode seed parity or universal distribution proof",
+      "All requests disable reasoning; positive reasoning accounting remains unvisited",
+      "Resource identifier conservation is observed; physical KV-slot reuse and erased device contents are not established",
+      "No concurrency, cached/session, streaming, cancellation, loaded binary/weight-content, attack, task-quality or speed claim"
     ],
-    "gpu_run_started": false,
+    "gpu_run_started": true,
     "prelaunch_review_sha256": "6e05ab5cd8221628615ff6c7d92bfe63d5e196b0dd9810df150afd2f04396fc9",
     "failed_submissions": [
       {
         "app_id": "ap-ljKaPNfqRDx7BSf6Z7ihr1",
         "status": "failed_before_worker_submission",
         "record": "runs/terminal-first-submission-failure.json",
-        "gpu_function_spawned": false
+        "gpu_function_spawned": false,
+        "recorded_cost_usd": "0.00002303"
       }
-    ]
+    ],
+    "run_id": "20261004-003056-d1322440",
+    "app_id": "ap-RPYyDKRsIf8icDOd45Inhk",
+    "call_id": "fc-01M4254BGJXED7YA744M3SYHW1",
+    "source_commit": "da2a377145321c790a45c3000a0119f280d99373",
+    "receipt": "runs/modal-terminal-replay-launch-20261004-003056-d1322440.json",
+    "prelaunch_manifest": "runs/terminal-local-import-fix-prelaunch.json",
+    "finite_conditional_gate": "passed",
+    "terminal_lifecycle_gate": "passed",
+    "completed_phases": [
+      "observer-off/speculative",
+      "speculative",
+      "ar-replay"
+    ],
+    "completed_requests_per_phase": 6,
+    "emitted_rows": 41,
+    "actual_request_draws": 48,
+    "discarded_postterminal_draws": 7,
+    "verification_blocks": 6,
+    "raw_evidence": "runs/terminal-replay-raw-20261004-003056-d1322440",
+    "app_state": "stopped",
+    "active_tasks": 0,
+    "app_state_evidence": "runs/terminal-apps-final.json",
+    "billing_report": "runs/terminal-billing-after.json",
+    "recorded_run_cost_usd": "0.65143529",
+    "recorded_prototype_cost_usd": "9.38220853",
+    "full_model_validated": false,
+    "independent_raw_audit": {
+      "path": "runs/terminal-replay-independent-raw-audit.json",
+      "sha256": "6ddd49085af47afffefab0f6594c547a987bb55cfb666259ee48790ae6a9c860",
+      "source": "runs/native-verifier-independent/audit_terminal_replay_raw.py",
+      "source_sha256": "8a5daac09122f8dd071d79dd8e07888b7cbd05f5186302c1264b8bc04a605d19",
+      "audit_completed": true,
+      "raw_equality_observation": "complete_equal",
+      "protocol_issues": [],
+      "files_hashed": 1210,
+      "production_helpers_imported": false,
+      "top_level_summary_status_opened": false
+    },
+    "parent_reconstruction": {
+      "path": "runs/terminal-replay-parent-crosscheck.json",
+      "sha256": "1838e4c99d2268963ee16e77f8bd6e2ebc04a4c52e4a230a3323f221fcb564ce",
+      "source": "runs/terminal-replay-parent-crosscheck.py",
+      "source_sha256": "889c567f88dd18c7fbf58e77e7922631c5d0bff7b9334b9a2bb3a37ce7da149c",
+      "compared_rows": 41,
+      "matched_fields": [
+        "raw_logits",
+        "probabilities",
+        "tokens",
+        "rng_before",
+        "rng_after"
+      ]
+    },
+    "archive_verification": {
+      "checked_at": "2026-10-04T00:45:32.748226+00:00",
+      "raw_root": "runs/terminal-replay-raw-20261004-003056-d1322440",
+      "files": 1241,
+      "bytes": 989368703,
+      "manifest_sha256": "4428a591f4def762717bb43cd165f93e79ea353ce1ad0f20d42b9e8dbc1aeeee",
+      "hash_mismatches": [],
+      "path": "runs/terminal-replay-archive-verification.json"
+    },
+    "observer_equivalence": {
+      "event_count": 150,
+      "differing_event_count": 0,
+      "response_equal": {
+        "terminal.eos.eos": true,
+        "terminal.eos.sentinel": true,
+        "terminal.token.token": true,
+        "terminal.token.sentinel": true,
+        "terminal.string.string": true,
+        "terminal.string.sentinel": true
+      },
+      "differing_response_count": 0,
+      "runtime": {
+        "count": 29,
+        "unique_fact_sets": 2
+      },
+      "compared_stages": {
+        "forward_entry": 12,
+        "runtime_audit": 24,
+        "sampler_input": 6,
+        "sampler_result": 6,
+        "accept_entry": 6,
+        "accept_exit": 6,
+        "row_input": 42,
+        "row_result": 42,
+        "verify_state_exit": 6
+      },
+      "excluded_response_fields": [
+        "meta_info.e2e_latency",
+        "meta_info.response_sent_to_client_ts"
+      ]
+    },
+    "verified_terminal_lengths": {
+      "eos": 2,
+      "explicit_token": 5,
+      "explicit_string": 7,
+      "following_requests": 9
+    },
+    "ownership_scope": {
+      "restored_free_identifier_universes": [
+        "request",
+        "KV",
+        "Mamba"
+      ],
+      "cleared_request_ownership": true,
+      "request_slot_reuse_transitions_per_observed_phase": 5,
+      "physical_mamba_reuse_transitions_per_observed_phase": 5,
+      "physical_kv_reuse_transitions_per_observed_phase": 0,
+      "positive_reasoning_accounting_validated": false,
+      "zeroed_device_contents_claimed": false
+    }
   }
 }
