@@ -161,6 +161,7 @@ def test_approved_sdk_definition_has_bounded_single_container(monkeypatch):
 
         def env(self, values):
             assert values["MAX_JOBS"] == "1"
+            assert values["SGLANG_SIMULATE_ACC_LEN"] == "-1"
             assert values["HF_HOME"] == "/history/cache/hf"
             assert values["HF_HUB_OFFLINE"] == values["TRANSFORMERS_OFFLINE"] == "1"
             assert values["HF_HUB_DISABLE_IMPLICIT_TOKEN"] == "1"

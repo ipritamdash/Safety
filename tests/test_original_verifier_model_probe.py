@@ -417,7 +417,7 @@ def test_accept_entry_disk_failure_clears_actual_installed_block_hook(monkeypatc
             return None
 
     binding = object()
-    module = SimpleNamespace(DFlashWorkerV2=Worker, accept_sampling=binding, SIMULATE_ACC_LEN=0)
+    module = SimpleNamespace(DFlashWorkerV2=Worker, accept_sampling=binding, SIMULATE_ACC_LEN=-1)
     model = SimpleNamespace(CandidateSelector=Selector, DFlash2DraftModel=Draft)
     monkeypatch.setattr(
         probe,
@@ -431,7 +431,7 @@ def test_accept_entry_disk_failure_clears_actual_installed_block_hook(monkeypatc
         lambda name: (
             model
             if name == "sglang.srt.models.dflash"
-            else SimpleNamespace(accept_sampling=binding)
+            else SimpleNamespace(accept_sampling=binding, SIMULATE_ACC_LEN=-1)
         ),
     )
     probe.install_worker(module)
@@ -971,3 +971,92 @@ def test_actual_chain_layout_contract_rejects_cpu_other_device_and_noncontiguous
     }[corruption]
     with pytest.raises(ValueError, match="CUDA/device"):
         probe.validate_chain_contract(contract)
+
+
+def test_route_evidence_exact_disabled_sentinel_and_identity_failures():
+    from types import SimpleNamespace
+
+    class Selector:
+        pass
+
+    class Draft:
+        pass
+
+    selector = Selector()
+    draft = Draft()
+    draft.candidate_selector = selector
+    worker = SimpleNamespace(
+        selector=selector,
+        draft_model=draft,
+        draft_model_runner=SimpleNamespace(model=draft),
+        _selector_sampling_enabled=True,
+        _selector_sample=(1, 2),
+        lilicorr=None,
+        _is_domino=False,
+    )
+    model = SimpleNamespace(CandidateSelector=Selector, DFlash2DraftModel=Draft)
+    module = SimpleNamespace(SIMULATE_ACC_LEN=-1.0)
+    evidence = probe.original_route_evidence(worker, module, model, module)
+    assert evidence["failed_predicates"] == []
+    assert evidence["simulation_value"] == -1.0
+    assert evidence["types"]["simulation_value"] == "builtins.float"
+    module.SIMULATE_ACC_LEN = 0.0
+    worker.draft_model_runner.model = object()
+    evidence = probe.original_route_evidence(worker, module, model, module)
+    assert evidence["failed_predicates"] == [
+        "draft_is_runner_model",
+        "declared_simulation_disabled",
+    ]
+
+
+def test_route_evidence_imported_binding_mismatch():
+    from types import SimpleNamespace
+
+    class Selector:
+        pass
+
+    class Draft:
+        pass
+
+    selector, draft = Selector(), Draft()
+    draft.candidate_selector = selector
+    worker = SimpleNamespace(
+        selector=selector,
+        draft_model=draft,
+        draft_model_runner=SimpleNamespace(model=draft),
+        _selector_sampling_enabled=True,
+        _selector_sample=(1, 2),
+        lilicorr=None,
+        _is_domino=False,
+    )
+    model = SimpleNamespace(CandidateSelector=Selector, DFlash2DraftModel=Draft)
+    result = probe.original_route_evidence(
+        worker, SimpleNamespace(SIMULATE_ACC_LEN=-1.0), model, SimpleNamespace(SIMULATE_ACC_LEN=0.0)
+    )
+    assert result["failed_predicates"] == ["imported_simulation_binding_matches"]
+    assert result["importer_simulation_value"] == 0.0
+
+
+def test_simulation_sources_archive_importer_before_rejecting_drift(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    package = tmp_path / "package"
+    (package / "srt/speculative").mkdir(parents=True)
+    (package / "srt/environ.py").write_bytes(b"pinned environ")
+    (package / "srt/speculative/spec_utils.py").write_bytes(b"drifted importer")
+    monkeypatch.setattr(
+        probe,
+        "sibling",
+        lambda name: SimpleNamespace(
+            git_blob=lambda data: (
+                "787234e08ec412a501b79a6e7ca9e2a5b0a5df7f" if data == b"pinned environ" else "wrong"
+            )
+        ),
+    )
+    output = tmp_path / "evidence"
+    with pytest.raises(ValueError, match="simulation importer source differs"):
+        probe.guard_simulation_source(package, output)
+    assert (
+        output / "original-model-source/srt/speculative/spec_utils.py"
+    ).read_bytes() == b"drifted importer"
+    assert (output / "simulation-importer-source.json").exists()

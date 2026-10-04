@@ -2093,5 +2093,50 @@
       "No new GPU result at preparation commit.",
       "Source/CPU checks do not establish native proposal law, binary identity, internal state equivalence or universal losslessness."
     ]
+  },
+  "original_verifier_model_failed_run": {
+    "run_id": "20261004-113507-9aeeee6fb242",
+    "source_commit": "e8fde2cc12a63cb41f5b71d7225680e0409a931d",
+    "status": "failed",
+    "raw_archive": "runs/original-verifier-model-raw/20261004-113507-9aeeee6fb242/20261004-114207-585212",
+    "raw_files": 140,
+    "raw_bytes": 5518111,
+    "failure": "First original-selector request rejected by observer route guard; scheduler exited and HTTP connection closed",
+    "source_defect": "Observer expected SIMULATE_ACC_LEN==0, but original environ default is -1 and worker simulation activates only above0",
+    "observability_limit": "Live flag value and individual identity predicates were not archived; another failing predicate cannot be excluded",
+    "actual_coverage": {
+      "prefill_sampler_calls": 1,
+      "selector_paths": 1,
+      "constructor_calls": 0,
+      "rejection_blocks": 0,
+      "AR_replay_rows": 0
+    },
+    "source_and_transport_audit": "runs/original-acceptance-design/original-verifier-model-constructor-audit-failed-run-schema-corrected.json",
+    "repair": "Pin native disabled sentinel-1 explicitly, archive every route predicate before checking, and guard/archive the importer binding",
+    "numerical_model_validation": false,
+    "independent_failure_audit": "runs/original-acceptance-design/original-verifier-model-independent-failure-audit.json",
+    "independent_integrity_checks": 274,
+    "independent_integrity_failures": 0
+  },
+  "original_verifier_model_repair_preparation": {
+    "status": "CPU_checked; GPU_repeat_pending",
+    "cause": "Unsupported zero-only simulation observer guard; live failed predicate was not recorded",
+    "repair": "Pin native disabled setting -1, guard environ and spec_utils source bytes, check worker/importer binding, record each route predicate before assertion",
+    "focused_CPU_tests": 96,
+    "runner_CPU_tests": 57,
+    "launcher_CPU_tests": 21,
+    "optional_patch_CPU_tests": 18,
+    "ruff": "passed",
+    "strict_mypy": "passed",
+    "actual_Modal_SDK_CPU_preflight": "passed",
+    "source_hashes": {
+      "scripts/original_verifier_model_probe.py": "0e196b41aefad77fe8f5854510df8323e4f21098b0df686b57d654669f482317",
+      "scripts/modal_original_verifier_model_probe.py": "e29387a6c863c89157bccc2243190d32c97ceb9fbc32304bd1c1aef3fc294287"
+    },
+    "criteria": "Same frozen input, cap32 and conditional replay requirements; no numerical tolerance introduced",
+    "limits": [
+      "Earlier GPU run remains failed.",
+      "CPU checks do not establish model correctness or native token law."
+    ]
   }
 }

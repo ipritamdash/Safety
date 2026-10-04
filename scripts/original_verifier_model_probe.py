@@ -314,6 +314,56 @@ def capture_constructor_reference(torch: Any, logits: Any, temperatures: Any) ->
     return captured[0]
 
 
+def original_route_evidence(
+    worker: Any, module: Any, model: Any, spec_utils: Any
+) -> dict[str, Any]:
+    """Record exact identities and the declared native disabled-simulation sentinel."""
+
+    def typename(value: Any) -> str:
+        return type(value).__module__ + "." + type(value).__qualname__
+
+    predicates = {
+        "selector_exact_class": type(worker.selector) is model.CandidateSelector,
+        "selector_is_draft_selector": worker.selector is worker.draft_model.candidate_selector,
+        "draft_exact_class": type(worker.draft_model) is model.DFlash2DraftModel,
+        "draft_is_runner_model": worker.draft_model is worker.draft_model_runner.model,
+        "selector_sampling_enabled": bool(worker._selector_sampling_enabled),
+        "selector_sample_present": worker._selector_sample is not None,
+        "declared_simulation_disabled": module.SIMULATE_ACC_LEN == -1,
+        "imported_simulation_binding_matches": (
+            type(module.SIMULATE_ACC_LEN) is type(spec_utils.SIMULATE_ACC_LEN)
+            and module.SIMULATE_ACC_LEN == spec_utils.SIMULATE_ACC_LEN
+        ),
+        "lilicorr_absent": worker.lilicorr is None,
+        "domino_disabled": not worker._is_domino,
+    }
+    return {
+        "predicates": predicates,
+        "failed_predicates": [name for name, passed in predicates.items() if not passed],
+        "types": {
+            name: typename(value)
+            for name, value in {
+                "worker": worker,
+                "selector": worker.selector,
+                "draft_model": worker.draft_model,
+                "runner_model": worker.draft_model_runner.model,
+                "selector_sample": worker._selector_sample,
+                "simulation_value": module.SIMULATE_ACC_LEN,
+                "importer_simulation_value": spec_utils.SIMULATE_ACC_LEN,
+                "selector_sampling_enabled": worker._selector_sampling_enabled,
+                "lilicorr": worker.lilicorr,
+                "domino": worker._is_domino,
+            }.items()
+        },
+        "simulation_value": module.SIMULATE_ACC_LEN,
+        "importer_simulation_value": spec_utils.SIMULATE_ACC_LEN,
+        "simulation_environment": os.environ.get("SGLANG_SIMULATE_ACC_LEN"),
+        "declared_simulation_value": -1,
+        "selector_sampling_enabled": bool(worker._selector_sampling_enabled),
+        "domino": bool(worker._is_domino),
+    }
+
+
 def install_worker(module: Any) -> None:
     prior = sibling("selector_probability_probe")
     expected = prior.SGLANG_PINS["srt/speculative/dflash_worker_v2.py"]
@@ -368,18 +418,13 @@ def install_worker(module: Any) -> None:
             raise ValueError("original acceptance lacks actual request context")
         require_info(kwargs["sampling_info"])
         model = importlib.import_module("sglang.srt.models.dflash")
-        if (
-            type(self.selector) is not model.CandidateSelector
-            or self.selector is not self.draft_model.candidate_selector
-            or type(self.draft_model) is not model.DFlash2DraftModel
-            or self.draft_model is not self.draft_model_runner.model
-            or not self._selector_sampling_enabled
-            or self._selector_sample is None
-            or module.SIMULATE_ACC_LEN != 0
-            or self.lilicorr is not None
-            or self._is_domino
-        ):
-            raise ValueError("actual original selector route differs")
+        spec_utils = importlib.import_module("sglang.srt.speculative.spec_utils")
+        route = original_route_evidence(self, module, model, spec_utils)
+        archive_event("original_route", {}, route)
+        if route["failed_predicates"]:
+            raise ValueError(
+                "actual original selector route differs: " + ", ".join(route["failed_predicates"])
+            )
         history = _CONTEXT["requests"][0]["output_ids"]
         candidates = kwargs["candidates"]
         if candidates.shape != (1, 8) or not history or int(candidates[0, 0].item()) != history[-1]:
@@ -1101,6 +1146,51 @@ def build_replay(
     return result
 
 
+def guard_simulation_source(package: Path, output: Path) -> None:
+    relative = "srt/environ.py"
+    data = (package / relative).read_bytes()
+    destination = output / "original-model-source" / relative
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(data)
+    actual = sibling("modal_sampling_replay").git_blob(data)
+    expected = "787234e08ec412a501b79a6e7ca9e2a5b0a5df7f"
+    write(
+        output / "simulation-source.json",
+        {
+            "path": str(package / relative),
+            "git_blob": actual,
+            "expected_git_blob": expected,
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "default_source_line": 521,
+            "declared_environment": {"SGLANG_SIMULATE_ACC_LEN": "-1"},
+            "native_activation_source": "srt/speculative/dflash_worker_v2.py:2811 (> 0)",
+        },
+    )
+    if actual != expected:
+        raise ValueError("original simulation environment source differs")
+
+    relative = "srt/speculative/spec_utils.py"
+    data = (package / relative).read_bytes()
+    destination = output / "original-model-source" / relative
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(data)
+    actual = sibling("modal_sampling_replay").git_blob(data)
+    expected = "0a836db76d3c60635e01001234392944df6f2e23"
+    write(
+        output / "simulation-importer-source.json",
+        {
+            "path": str(package / relative),
+            "git_blob": actual,
+            "expected_git_blob": expected,
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "binding_source_line": 207,
+            "binding": "SIMULATE_ACC_LEN = envs.SGLANG_SIMULATE_ACC_LEN.get()",
+        },
+    )
+    if actual != expected:
+        raise ValueError("original simulation importer source differs")
+
+
 def guard_model_runner_source(package: Path, output: Path) -> None:
     relative = "srt/model_executor/model_runner.py"
     source = package / relative
@@ -1209,6 +1299,7 @@ def run_phase(
         SPECDEC_ORIGINAL_REPLAY=str(replay),
         PYTHONDONTWRITEBYTECODE="1",
         SGLANG_ENABLE_GRAPH_POOL_BORROW="0",
+        SGLANG_SIMULATE_ACC_LEN="-1",
         SPECDEC_SAMPLING_REPLAY_CHILD="1",
         PYTHONPATH=os.pathsep.join(
             [
@@ -1226,7 +1317,8 @@ def run_phase(
         {
             k: v
             for k, v in environment.items()
-            if k.startswith("SPECDEC_") or k in {"PYTHONPATH", "SGLANG_ENABLE_GRAPH_POOL_BORROW"}
+            if k.startswith("SPECDEC_")
+            or k in {"PYTHONPATH", "SGLANG_ENABLE_GRAPH_POOL_BORROW", "SGLANG_SIMULATE_ACC_LEN"}
         },
     )
     responses = {}
@@ -1486,6 +1578,7 @@ def run(
             raise ValueError("missing installed pinned engine")
         package = Path(spec.origin).parent
         guard_model_runner_source(package, output)
+        guard_simulation_source(package, output)
         apply_baseline(package, output / "baseline-patches", applied)
         speculative = run_phase(
             output, "speculative", loaded["panel"], deadline, output / "replay.json", checkpoint

@@ -209,3 +209,9 @@ The original DSpark probability builder differed from ordinary target decoding i
 | Acceptance coverage | All 240 requests rejected the first draft position; later branches were not exercised |
 
 Run `20261004-100912-01f0b3760403` is complete and audited. Its 3,659 downloaded files were checked by size and SHA-256. This is a component result, not evidence of full-model correctness or an exact token distribution. The next diagnostic uses learned model proposals and compares conditional logits and probabilities against ordinary decoding at identical prefixes.
+
+## First original-verifier model diagnostic
+
+Run `20261004-113507-9aeeee6fb242` failed at the observer's route check during the first model request. Its archive contains 140 files and 5,518,111 bytes, all checked by size and SHA-256. It captured one prefill sampler call and one learned selector path, but no rejection block, constructor comparison or ordinary-decoding replay.
+
+The observer incorrectly required the simulation flag to be zero. The pinned engine defaults to minus one and activates simulation only for positive values. The failed run did not record individual guard values, so the archive cannot exclude another failed predicate. The repair explicitly pins the native disabled value and records every predicate before checking it. This failure belongs to the diagnostic instrumentation; it establishes no numerical verdict on the original verifier.
