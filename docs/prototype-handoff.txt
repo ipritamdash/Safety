@@ -61,8 +61,9 @@ discrepancies; 4,626 positive-pivot comparisons matched bitwise. Evidence:
 runs/native-trace-raw/20261004-051306-c01887762761 and
 runs/original-acceptance-design/native-trace-independent-audit-corrected-run.json.
 All 5,662 downloaded files were hash-checked. A corrected-parser replay of all
-412 saved cases also passed. No invalid-fallback outputs occurred, so that branch
-remains unvalidated on GPU. The first trace attempt failed an obsolete build-flag
+412 saved cases also passed. All 1,854 terminal records were accepted-pivot exits.
+Neither low >= high termination nor invalid fallback occurred; both terminal
+paths remain unvalidated on GPU. The first trace attempt failed an obsolete build-flag
 identity check; it remains preserved. Evaluation fixes have separate commits.
 
 Next: inspect actual selector conditional q and target probability construction,
