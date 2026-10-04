@@ -54,12 +54,15 @@ class ExistingVolume:
             "original_task_prototype",
             "target_graph_diagnostic",
             "original_graph_diagnostic",
+            "structured_prompt_measurement_diagnostic",
         }:
             self.data.pop(self.root + "/evidence/summary.json")
             self.data[self.root + "/summary.json"] = b'{"raw": "RAW_GENERATION"}'
             self.data[self.root + "/launcher-status.json"] = json.dumps(
                 {
-                    "status": "graph_collection_complete"
+                    "status": "measurement_collection_complete"
+                    if record["run_kind"] == "structured_prompt_measurement_diagnostic"
+                    else "graph_collection_complete"
                     if record["run_kind"]
                     in {"target_graph_diagnostic", "original_graph_diagnostic"}
                     else "task_collection_complete"
@@ -190,6 +193,7 @@ def test_monitor_false_observe_is_noop_even_without_sdk(module, monkeypatch, tmp
         "original_task_prototype",
         "target_graph_diagnostic",
         "original_graph_diagnostic",
+        "structured_prompt_measurement_diagnostic",
     ],
 )
 def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind):
@@ -205,7 +209,12 @@ def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind
     expected = (
         "summary.json"
         if kind
-        in {"original_task_prototype", "target_graph_diagnostic", "original_graph_diagnostic"}
+        in {
+            "original_task_prototype",
+            "target_graph_diagnostic",
+            "original_graph_diagnostic",
+            "structured_prompt_measurement_diagnostic",
+        }
         else "evidence/summary.json"
     )
     assert saved["files"][expected]["value"] == {"raw": "RAW_GENERATION"}
@@ -396,7 +405,13 @@ def test_download_stream_concurrency_respects_explicit_bound(module, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "kind", ["original_task_prototype", "target_graph_diagnostic", "original_graph_diagnostic"]
+    "kind",
+    [
+        "original_task_prototype",
+        "target_graph_diagnostic",
+        "original_graph_diagnostic",
+        "structured_prompt_measurement_diagnostic",
+    ],
 )
 def test_task_retrieve_requires_post_cleanup_launcher_record(module, tmp_path, kind):
     path, record = pointer(tmp_path, kind=kind)
@@ -657,3 +672,22 @@ def test_cli_failure_redacts_exception_messages(module, monkeypatch, tmp_path, c
 def test_invalid_limits_rejected_locally(module, changes):
     with pytest.raises(module.EvidenceError):
         module.Limits(**changes).validate()
+
+
+def test_measurement_direct_archive_preserves_descriptive_nonverdict(module, tmp_path):
+    path, record = pointer(tmp_path, kind="structured_prompt_measurement_diagnostic")
+    volume = ExistingVolume(record, state="measurement_collection_complete")
+    findings = {
+        "slowdown_confirmed": False,
+        "phase_confounding": True,
+        "completed_correct": 0,
+        "measured_requests": 24,
+        "warmup_requests": 4,
+    }
+    volume.data[volume.root + "/summary.json"] = json.dumps(findings).encode()
+    result = module.retrieve(path, tmp_path / "out", sdk=sdk_for(record, volume))
+    destination = Path(result["destination"])
+    assert json.loads((destination / "summary.json").read_bytes()) == findings
+    assert result["remote_terminal_status"] == "measurement_collection_complete"
+    assert result["remote_terminal_record"] == "launcher-status.json"
+    assert "slowdown_confirmed" not in result and "gate_pass" not in result
