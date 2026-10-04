@@ -387,3 +387,18 @@ def test_audit_only_failure_is_not_a_completed_empty_run(tmp_path: Path) -> None
     with pytest.raises(ValueError, match="incomplete study"):
         load_request_records(path)
     assert load_request_records(path, allow_incomplete=True) == []
+
+
+@pytest.mark.parametrize("status", ["timeout", "runner_error", "truncated"])
+def test_runner_elapsed_of_unfinished_request_is_censored_like_latency(status: str) -> None:
+    from specdec_robustness.reporting import compare_request_interaction
+
+    rows = _request_cells()
+    for row in rows:
+        row["runner_elapsed_s"] = row["latency_s"]
+    rows[0]["status"] = status
+    rows[0]["runner_elapsed_s"] = 120.0  # Time until the client gave up, not a completion.
+    with pytest.raises(ValueError, match="censored"):
+        compare_request_interaction(rows, metric="runner_elapsed_s")
+    report = compare_request_interaction(rows, metric="runner_elapsed_s", missing="report")
+    assert report.included_units == 1 and len(report.excluded_units) == 1

@@ -458,7 +458,9 @@ class RequestComparison:
 
 
 def _metric_value(record: Mapping[str, object], metric: str) -> tuple[float | None, str | None]:
-    if metric == "latency_s" and record["status"] != "completed":
+    # End-to-end durations of unfinished requests are censored (time until the request
+    # stopped or the client gave up), never completed-request observations.
+    if metric in ("latency_s", "runner_elapsed_s") and record["status"] != "completed":
         return None, f"latency is censored/unavailable for status={record['status']}"
     if metric in ("score.success", "score.value"):
         score = record.get("score")
