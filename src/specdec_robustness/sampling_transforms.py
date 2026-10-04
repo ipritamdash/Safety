@@ -55,7 +55,7 @@ def filter_probabilities(
         predecessors = np.concatenate(([0.0], np.cumsum(sorted_p)[:-1]))
         p_mask[ranks] = predecessors < top_p
     result = np.where(k_mask & p_mask, p, 0.0)
-    return result / result.sum()
+    return np.asarray(result / result.sum(), dtype=np.float64)
 
 
 def distribution_difference(
@@ -102,4 +102,4 @@ def joint_threshold_distribution(
         keep[token] = (top_k == 0 or len(greater) < top_k) and (
             top_p == 1 or math.fsum(greater.tolist()) < top_p)
     retained = np.where(keep, p, 0.)
-    return retained / retained.sum()
+    return np.asarray(retained / retained.sum(), dtype=np.float64)

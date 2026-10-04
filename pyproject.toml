@@ -67,3 +67,10 @@ files = ["src/specdec_robustness", "scripts"]
 [[tool.mypy.overrides]]
 module = ["vllm", "vllm.*", "torch", "torch.*"]
 ignore_missing_imports = true
+
+# The task launcher renders chat templates inside the pinned Modal image. jinja2, tokenizers
+# and huggingface_hub are not CPU-core dependencies, so the dev/CI environment has no stubs
+# for them; their import-time version pins are checked at runtime, not by mypy.
+[[tool.mypy.overrides]]
+module = ["jinja2", "jinja2.*", "tokenizers", "tokenizers.*", "huggingface_hub", "huggingface_hub.*"]
+ignore_missing_imports = true

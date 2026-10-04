@@ -363,7 +363,7 @@ def verify_tokenizer(
     destination: Path, document: dict[str, Any], cases: list[dict[str, Any]]
 ) -> Any:
     import jinja2
-    import tokenizers  # type: ignore[import-untyped]
+    import tokenizers
     from huggingface_hub import hf_hub_download
     from jinja2.sandbox import ImmutableSandboxedEnvironment
 
