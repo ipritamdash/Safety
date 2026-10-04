@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from _local_artifacts import require_local_artifact
 
 sys.path[:0] = [
     str(Path(__file__).resolve().parents[1] / "scripts"),
@@ -190,7 +189,6 @@ def test_report_retains_behavioral_mismatch_without_hiding_complete_panel(monkey
 
     import original_graph_probe as probe
 
-    require_local_artifact(probe.TASK_INPUT, probe.TERMINAL_INPUT)
     _, cases = probe.input_panel(probe.load_inputs())
     ordinary = [
         {

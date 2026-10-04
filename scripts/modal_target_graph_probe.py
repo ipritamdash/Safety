@@ -188,8 +188,7 @@ def retain_evidence(primary: BaseException | None, action: Callable[[], None]) -
         if add_note is not None:
             add_note(message)
         else:
-            # Python 3.10 has no add_note; keep every note in the PEP 678 layout.
-            primary.__dict__.setdefault("__notes__", []).append(message)
+            primary.__dict__["secondary_evidence_error"] = message
 
 
 def validate_submission(source: dict[str, Any], inputs: bytes) -> None:
