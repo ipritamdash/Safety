@@ -307,6 +307,7 @@ def test_zero_or_absent_pivots_never_receive_a_fake_support_pass(tmp_path, absen
             -1,
             1,
         ]
+        row[25] = 0
         result = result_fixture(module, case, [row], valid=False, terminal=3)
     else:
         result = result_fixture(module, case)

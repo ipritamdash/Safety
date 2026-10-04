@@ -377,7 +377,7 @@ def validate_schema(
                 or not 0 <= row[9] <= width
                 or not -1 <= row[10] < width
                 or row[11] not in (0, 1)
-                or row[25] not in (-1, 1)
+                or row[25] not in (0, 1)
             ):
                 raise ValueError("invalid active trace occupancy or scalar schema")
             float_fields = [3, 4, 5, 6, 7, 8] + (
@@ -402,7 +402,7 @@ def validate_schema(
                     or row[21] not in (1, 2, 3)
                 ):
                     raise ValueError("invalid pivot/predicate/branch schema")
-            elif np.any(row[12:] != -1):
+            elif np.any(row[12:25] != -1):
                 raise ValueError("absent-pivot trace must retain unavailable-field sentinels")
 
 
