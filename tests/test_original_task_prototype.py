@@ -135,8 +135,34 @@ def compact_fixture(tmp_path):
 def save_events(tmp_path, events):
     root = tmp_path / "speculative/events"
     root.mkdir(parents=True, exist_ok=True)
-    for i, event in enumerate(events):
-        (root / f"{i}.json").write_text(json.dumps(event))
+    digest = runtime.old.digest((runtime.ROOT / "scripts/original_task_observer.py").read_bytes())
+    (tmp_path / "source.json").write_text(
+        json.dumps({"files": {"scripts/original_task_observer.py": digest}})
+    )
+    headers = [
+        e
+        for e in events
+        if e["stage"]
+        in {"observer_install", "source_hook", "constructor_binding", "worker_binding"}
+    ]
+    headers.sort(
+        key=lambda e: {
+            "observer_install": 0,
+            "constructor_binding": 1,
+            "source_hook": 2,
+            "worker_binding": 3,
+        }[e["stage"]]
+    )
+    body = [e for e in events if e not in headers]
+    headers[0]["payload"]["sha256"] = digest
+    context = next(e["context"] for e in body if e["stage"] == "accept_entry")
+    ordered = (
+        headers
+        + [{"stage": "worker_entry", "context": context, "payload": {}, "block": None}]
+        + body
+    )
+    for i, event in enumerate(ordered):
+        (root / f"304-{i:07d}.json").write_text(json.dumps(event))
 
 
 @pytest.mark.parametrize("fault", [None, "count", "bonus", "worker", "cleanup", "route"])
@@ -301,3 +327,63 @@ def test_expired_phase_never_starts_subprocess(tmp_path, monkeypatch):
             tmp_path, "target_only", [], 0, SimpleNamespace(commit=lambda: None), {}, None
         )
     assert starts == []
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        None,
+        "bad_sha",
+        "duplicate_hook",
+        "extra_active_pid",
+        "idle_model_record",
+        "malformed_filename",
+        "duplicate_install",
+        "sequence_gap",
+        "idle_nonzero_sequence",
+    ],
+)
+def test_realistic_five_bootstrap_pids_require_unique_active_model_owner(tmp_path, fault):
+    panel, response, events = compact_fixture(tmp_path)
+    save_events(tmp_path, events)
+    directory = tmp_path / "speculative/events"
+    install = json.loads((directory / "304-0000000.json").read_text())
+    for pid in (275, 303, 305, 470):
+        (directory / f"{pid}-0000000.json").write_text(json.dumps(install))
+    if fault == "bad_sha":
+        install["payload"]["sha256"] = "0" * 64
+        (directory / "470-0000000.json").write_text(json.dumps(install))
+    elif fault == "duplicate_hook":
+        hook = next(
+            json.loads(p.read_text())
+            for p in directory.glob("304-*.json")
+            if json.loads(p.read_text())["stage"] == "source_hook"
+        )
+        (directory / "304-9999999.json").write_text(json.dumps(hook))
+    elif fault == "extra_active_pid":
+        for path in list(directory.glob("304-*.json")):
+            (directory / path.name.replace("304-", "999-")).write_bytes(path.read_bytes())
+    elif fault == "idle_model_record":
+        (directory / "470-0000001.json").write_text(
+            json.dumps({"stage": "worker_binding", "payload": {}})
+        )
+    elif fault == "malformed_filename":
+        (directory / "304-0000000.json").rename(directory / "0304-0000000.json")
+    elif fault == "sequence_gap":
+        (directory / "304-0000001.json").unlink()
+    elif fault == "idle_nonzero_sequence":
+        (directory / "470-0000000.json").rename(directory / "470-0000001.json")
+    elif fault == "duplicate_install":
+        (directory / "470-0000001.json").write_text(json.dumps(install))
+    if fault:
+        with pytest.raises(ValueError):
+            runtime.audit_original(tmp_path, [panel], {"case": response})
+    else:
+        runtime.audit_original(tmp_path, [panel], {"case": response})
+        coverage = json.loads((tmp_path / "observer-process-coverage.json").read_text())
+        assert coverage == {
+            "active_worker_pid": 304,
+            "installation_pids": [275, 303, 304, 305, 470],
+            "active_source_hooks": 11,
+            "inactive_pids_install_only": True,
+        }

@@ -13,6 +13,7 @@ import importlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -279,18 +280,15 @@ def run_phase(
     return responses
 
 
-def audit_original(
-    root: Path, cases: list[dict[str, Any]], responses: dict[str, Any]
+def audit_observer_process_coverage(
+    events: list[dict[str, Any]], frozen_sha: str
 ) -> dict[str, Any]:
-    events = [
-        json.loads(path.read_text())
-        for path in sorted((root / "speculative/events").glob("*.json"))
-    ]
-    if (
-        sum(e["stage"] == "observer_install" for e in events) != 1
-        or sum(e["stage"] == "worker_binding" for e in events) != 1
-    ):
-        raise ValueError("original task observer installation coverage differs")
+    """One active model worker; independent identical bootstrap installations may coexist."""
+    active = {e["_pid"] for e in events if e["stage"] == "worker_entry"}
+    if len(active) != 1:
+        raise ValueError("original task requires exactly one active worker PID")
+    active_pid = next(iter(active))
+    pids = {e["_pid"] for e in events}
     expected_hooks = {
         "DFlashWorkerV2.forward_batch_generation",
         "DFlashWorkerV2._accept_block",
@@ -304,17 +302,66 @@ def audit_original(
         "accept_sampling",
         "SoftmaxTemp.torch",
     }
-    hooks = [e["payload"]["callable"]["qualname"] for e in events if e["stage"] == "source_hook"]
+    for pid in pids:
+        records = [e for e in events if e["_pid"] == pid]
+        if sorted(e["_sequence"] for e in records) != list(range(len(records))):
+            raise ValueError("original task per-PID event sequence is not zero-based contiguous")
+        installed = [e for e in records if e["stage"] == "observer_install"]
+        if len(installed) != 1 or installed[0]["payload"].get("sha256") != frozen_sha:
+            raise ValueError("original task per-PID observer installation identity differs")
+        if pid != active_pid and any(e["stage"] != "observer_install" for e in records):
+            raise ValueError("original task inactive PID has model/source events")
+    records = sorted([e for e in events if e["_pid"] == active_pid], key=lambda e: e["_sequence"])
+    stages = [e["stage"] for e in records]
+    hooks = [e["payload"]["callable"]["qualname"] for e in records if e["stage"] == "source_hook"]
     if len(hooks) != len(expected_hooks) or set(hooks) != expected_hooks:
-        raise ValueError("original task callable hook closure coverage differs")
-    binding = next(e["payload"] for e in events if e["stage"] == "worker_binding")
+        raise ValueError("original task active-PID callable hook closure coverage differs")
+    if (
+        stages[0] != "observer_install"
+        or stages.count("worker_binding") != 1
+        or stages.count("constructor_binding") != 1
+        or stages.index("worker_binding") > stages.index("worker_entry")
+        or any(
+            e["_sequence"] >= records[stages.index("worker_entry")]["_sequence"]
+            for e in records
+            if e["stage"] in {"source_hook", "constructor_binding"}
+        )
+    ):
+        raise ValueError("original task active-PID source binding sequence differs")
+    binding = next(e["payload"] for e in records if e["stage"] == "worker_binding")
     if any(
         binding.get(name) is not False
         for name in ("worker_substitution", "proposal_intervention", "rng_intervention")
     ):
         raise ValueError("original task intervention declaration differs")
-    if sum(e["stage"] == "constructor_binding" for e in events) != 1:
-        raise ValueError("original task constructor binding coverage differs")
+    return {
+        "active_worker_pid": active_pid,
+        "installation_pids": sorted(pids),
+        "active_source_hooks": len(hooks),
+        "inactive_pids_install_only": True,
+    }
+
+
+def audit_original(
+    root: Path, cases: list[dict[str, Any]], responses: dict[str, Any]
+) -> dict[str, Any]:
+    events = []
+    seen = set()
+    for path in sorted((root / "speculative/events").glob("*.json")):
+        match = re.fullmatch(r"([1-9][0-9]*)-([0-9]{7})\.json", path.name)
+        if match is None:
+            raise ValueError("original task event filename PID/sequence differs")
+        identity = (int(match[1]), int(match[2]))
+        if identity in seen:
+            raise ValueError("original task duplicate PID/sequence event")
+        seen.add(identity)
+        event = json.loads(path.read_text())
+        event["_pid"], event["_sequence"] = identity
+        events.append(event)
+    frozen = json.loads((root / "source.json").read_text())["files"][
+        "scripts/original_task_observer.py"
+    ]
+    process_coverage = audit_observer_process_coverage(events, frozen)
     audit = {}
     for case in cases:
         rid = case["rid"]
@@ -429,6 +476,7 @@ def audit_original(
             "proposed_drafts": 7 * len(entries),
             "verification_rule": plan()["verification_rule"],
         }
+    diagnostic.write(root / "observer-process-coverage.json", process_coverage)
     return audit
 
 
