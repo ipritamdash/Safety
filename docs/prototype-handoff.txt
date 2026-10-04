@@ -434,3 +434,28 @@ Next plans are source-only proposals under runs/original-acceptance-design; they
 LATEST VERIFIED RESULT: ordinary target graph diagnostic
 Run 20261004-175040-a52822c3a427 completed. Existing FunctionCall returned and app stopped with zero tasks. Full archive2195files472564967bytes independently hashed. All36 exact answers and stopping matched OFF/ON/OFF;64 actual ON graph replays, zero in OFF controls;152 native logit comparisons bitwise equal. Installed source bytes unchanged. Independent report runs/original-acceptance-design/target-graph-independent-task-and-replay-audit.json SHA256 a5bb27640a48e9657a5747193c5527500b1364975c4db5bc0c1ff6db26efa810. Root crosscheck runs/original-acceptance-design/target-graph-root-independent-crosscheck.json SHA256 d7e7623edb1f31f43f1c3c2ea9de89f4098de931023c237f0e88692758f98fbd. Canonical pointer completed_audited, monitoring_required false. This validates only the finite ordinary-target greedy graph cohort. No DFlash graph, speed, attack or complete stochastic-law claim follows.
 NEXT WORK: original DFlash greedy path, all18 preserved authored and terminal cases. Two bounded jobs A ordinaryOFF+originalOFF, B originalON+originalOFF with immutable audited A reference; cross-job limits explicit. Source review and implementation in progress, no new GPU job submitted. The new greedy branch uses no proposal probability constructor; prospective amendment omits the unexercised Torch constructor patch in allcandidate phases, preserving the four alignment corrections. Older T1 protocols and results are unchanged.
+
+2026-10-04 UTC: FIRST STRUCTURED GRAPH-OFF PILOT AUDITED
+
+Run 20261004-213036-0bb8c03d8bcf completed and its complete 280-file archive
+was retrieved and independently rehashed (18,238,981 bytes). Independent audit:
+runs/original-acceptance-design/structured-prompt-measurement-independent-audit-213036.json
+SHA256 b78f18c45f9c7bda5c58e4d96431e50c881d2e56f439098532f859d0228bba92.
+Raw archive:
+runs/modal-evidence-raw/20261004-213036-0bb8c03d8bcf/20261004-213941-645041-d94de7882fe5.
+All 24 measured responses and six matched warmups were exact-correct with native
+EOS. The frozen formatting candidate did not establish slowdown: timing contrasts
+had mixed signs and native acceptance totals were identical between variants.
+This is a negative development pilot, not attack success or production speed evidence.
+Startup /freeze_gc calls failed before readiness in all three server processes;
+these caught warnings and the single process sequence limit timing interpretation.
+The next proposed experiment must explicitly address startup policy and independent
+counterbalancing before a causal timing claim. Heldout prompts remain reserved.
+Graph-ON remains a separate unfinished question. Its prior failed run is preserved.
+Latest live Modal check found the pilot and graph apps stopped with zero tasks.
+No replacement GPU job was launched during runtime repair integration.
+
+Runtime follow-up integrates Claude deadline/cleanup and submitted-receipt recovery
+changes. An additional HTTP-error-body deadline gap was fixed and loopback tested,
+including a trickling HTTP503 body. These edits do not retroactively change the
+archived pilot source. Current source must be pinned again for the next experiment.

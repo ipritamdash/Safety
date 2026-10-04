@@ -105,3 +105,9 @@ by reading them. `.env` stays gitignored.
 - Asked to review? Report findings and stop.
 - Keep diffs minimal and on-task. Commit/push only when asked.
 - When the owner corrects a mistake that could recur, propose a one-line addition here.
+
+## 8. Continue authorized roadmap work
+
+Owner instruction: carry the authorized roadmap forward without waiting for another user ping. A status reply is not task completion. After each result, perform the next justified action: retrieve and audit evidence, repair a demonstrated defect, run relevant checks, or execute the next authorized experiment. While a job runs, advance independent CPU work. Use existing scheduled wakeups to recover after a turn ends.
+
+Pause only when the authorized work is complete, the owner asks to stop, or a concrete blocker prevents safe progress (including exhausted approved budget, required access, or unavailable execution). Record the exact blocker and next action. Do not claim uninterrupted background execution. Do not weaken criteria, hide failures, launch duplicates, or exceed spending authorization to satisfy this instruction. Research completion means the planned questions have been investigated and reported, including negative results, not that every desired effect was found.
