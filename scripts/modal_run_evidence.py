@@ -1,0 +1,547 @@
+"""Read existing Modal evidence; default local preflight never imports the SDK.
+
+CPU: python scripts/modal_run_evidence.py
+Observe once: python scripts/modal_run_evidence.py --observe
+Retrieve a terminal archive: python scripts/modal_run_evidence.py --retrieve
+Use the Python containing the installed Modal SDK for explicit remote operations.
+No App, Image, creation, invocation, stop, commit or credential-file API is used.
+The canonical pointer is read once and never changed. Output contains paths/counts,
+not call results, generation text, credentials or exception messages.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import importlib
+import json
+import math
+import os
+import re
+import sys
+import uuid
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+POINTER = ROOT / "runs/prototype-live-run.json"
+TERMINAL_STATES = frozenset(
+    {"diagnostic_collection_complete", "coverage_unmet", "task_collection_complete", "failed"}
+)
+RESERVED = frozenset({"download-manifest.json"})
+
+
+class EvidenceError(ValueError):
+    """Stable public reason without printing arbitrary remote exception text."""
+
+    def __init__(self, code: str) -> None:
+        self.code = code
+        super().__init__(code)
+
+
+@dataclass(frozen=True)
+class Limits:
+    workers: int = 8
+    seconds: float = 900.0
+    max_files: int = 20_000
+    max_bytes: int = 20 * 1024**3
+    max_file_bytes: int = 1024**3
+    max_json_bytes: int = 16 * 1024**2
+
+    def validate(self) -> None:
+        if type(self.workers) is not int or not 1 <= self.workers <= 16:
+            raise EvidenceError("workers_must_be_1_to_16")
+        if not math.isfinite(self.seconds) or not 0 < self.seconds <= 3600:
+            raise EvidenceError("seconds_must_be_finite_and_at_most_3600")
+        for value in (self.max_files, self.max_bytes, self.max_file_bytes, self.max_json_bytes):
+            if type(value) is not int or value <= 0:
+                raise EvidenceError("positive_integer_size_limits_required")
+
+
+DEFAULT_LIMITS = Limits()
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def error_record(error: BaseException) -> dict[str, Any]:
+    return {
+        "type": type(error).__module__ + "." + type(error).__qualname__,
+        "reason": error.code if isinstance(error, EvidenceError) else None,
+    }
+
+
+def write_json(path: Path, value: Any) -> None:
+    data = (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+    with path.open("xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def retain_error(primary: BaseException, action: Callable[[], None]) -> None:
+    try:
+        action()
+    except BaseException as secondary:
+        primary.__dict__.setdefault("secondary_evidence_errors", []).append(error_record(secondary))
+
+
+def load_pointer(path: Path) -> tuple[dict[str, Any], str]:
+    if path.is_symlink():
+        raise EvidenceError("pointer_symlink_refused")
+    data = path.read_bytes()
+    if len(data) > 16 * 1024**2:
+        raise EvidenceError("pointer_too_large")
+    record = json.loads(data)
+    if not isinstance(record, dict) or type(record.get("monitoring_required")) is not bool:
+        raise EvidenceError("pointer_monitoring_boolean_required")
+    for field in ("run_id", "run_kind", "volume"):
+        value = record.get(field)
+        if not isinstance(value, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_.-]{0,159}", value
+        ):
+            raise EvidenceError("unsafe_pointer_" + field)
+    if not isinstance(record.get("call_id"), str) or not re.fullmatch(
+        r"fc-[A-Za-z0-9]+", record["call_id"]
+    ):
+        raise EvidenceError("existing_function_call_id_required")
+    remote = record.get("remote_run_dir")
+    if not isinstance(remote, str) or not remote.startswith("/"):
+        raise EvidenceError("absolute_remote_run_dir_required")
+    parts = remote.split("/")[1:]
+    if any(p in ("", ".", "..") or "\\" in p or "\0" in p for p in parts):
+        raise EvidenceError("unsafe_remote_run_dir")
+    if parts[-1] != record["run_id"]:
+        raise EvidenceError("remote_directory_must_identify_recorded_run")
+    profile = record.get("profile")
+    if profile is not None and (
+        not isinstance(profile, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,160}", profile)
+    ):
+        raise EvidenceError("unsafe_profile_name")
+    return record, sha(data)
+
+
+def public_ref(record: dict[str, Any]) -> dict[str, Any]:
+    return {
+        key: record.get(key)
+        for key in (
+            "run_id",
+            "run_kind",
+            "call_id",
+            "volume",
+            "remote_run_dir",
+            "profile",
+            "monitoring_required",
+        )
+    }
+
+
+def preflight(pointer: Path = POINTER, limits: Limits = DEFAULT_LIMITS) -> dict[str, Any]:
+    limits.validate()
+    record, checksum = load_pointer(pointer)
+    return {
+        "status": "local_preflight_complete",
+        "pointer": str(pointer.resolve()),
+        "pointer_sha256": checksum,
+        "recorded_run": public_ref(record),
+        "limits": asdict(limits),
+        "terminal_remote_states": sorted(TERMINAL_STATES),
+        "remote_layout": layout(record),
+        "sdk_imported": False,
+        "remote_operations": 0,
+    }
+
+
+def load_sdk(record: dict[str, Any]) -> Any:
+    # Modal caches its profile at import. A CLI operation runs in a fresh process;
+    # never change persisted profiles or read credential stores ourselves.
+    profile = record.get("profile")
+    if profile is not None:
+        active = os.environ.get("MODAL_PROFILE")
+        if active is not None and active != profile:
+            raise EvidenceError("environment_profile_differs_from_recorded_run")
+        if "modal" in sys.modules:
+            raise EvidenceError("recorded_profile_requires_fresh_sdk_process")
+        os.environ["MODAL_PROFILE"] = profile
+    return importlib.import_module("modal")
+
+
+def unique_directory(root: Path, run_id: str) -> Path:
+    root = root.absolute()
+    for parent in (root, *root.parents):
+        if parent.is_symlink():
+            raise EvidenceError("output_parent_symlink_refused")
+    parent = root / run_id
+    parent.mkdir(parents=True, exist_ok=True)
+    if parent.is_symlink():
+        raise EvidenceError("output_run_parent_symlink_refused")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+    destination = parent / (stamp + "-" + uuid.uuid4().hex[:12])
+    destination.mkdir(exist_ok=False)
+    return destination
+
+
+def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
+    if not isinstance(entry, str) or "\\" in entry or "\0" in entry:
+        raise EvidenceError("unsafe_remote_entry")
+    raw = entry[1:] if entry.startswith("/") else entry
+    if any(part in ("", ".", "..") for part in raw.split("/")):
+        raise EvidenceError("unsafe_remote_entry")
+    path = PurePosixPath("/" + raw)
+    try:
+        relative = path.relative_to(PurePosixPath(remote))
+    except ValueError as error:
+        raise EvidenceError("remote_entry_outside_recorded_run") from error
+    if relative == PurePosixPath("."):
+        if directory:
+            return ""
+        raise EvidenceError("remote_file_is_run_directory")
+    return str(relative)
+
+
+def layout(record: dict[str, Any]) -> dict[str, str]:
+    if record["run_kind"] == "original_task_prototype":
+        return {
+            "status": "status.json",
+            "summary": "summary.json",
+            "launcher": "launcher-status.json",
+            "terminal": "launcher-status.json",
+        }
+    if record["run_kind"] == "natural_task_prototype":
+        return {"status": "status.json", "summary": "summary.json", "terminal": "status.json"}
+    return {
+        "status": "status.json",
+        "summary": "evidence/summary.json",
+        "terminal": "status.json",
+    }
+
+
+async def read_json_bytes(volume: Any, remote: str, limit: int, local: Path | None = None) -> bytes:
+    data = bytearray()
+    stream = local.open("xb") if local is not None else None
+    try:
+        async for chunk in volume.read_file.aio(remote):
+            if not isinstance(chunk, bytes) or len(data) + len(chunk) > limit:
+                raise EvidenceError("remote_json_size_or_chunk_type_invalid")
+            data.extend(chunk)
+            if stream is not None:
+                stream.write(chunk)
+    finally:
+        if stream is not None:
+            stream.close()
+    return bytes(data)
+
+
+async def observe_async(
+    record: dict[str, Any], checksum: str, destination: Path, sdk: Any, limits: Limits
+) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "observed_utc": datetime.now(timezone.utc).isoformat(),
+        "recorded_run": public_ref(record),
+        "pointer_sha256": checksum,
+        "files": {},
+        "call": {},
+    }
+    volume = sdk.Volume.from_name(record["volume"], create_if_missing=False)
+    locations = layout(record)
+    observations = [
+        (locations["status"], "status.raw.json"),
+        (locations["summary"], "summary.raw.json"),
+    ]
+    if "launcher" in locations:
+        observations.append((locations["launcher"], "launcher-status.raw.json"))
+    for relative, local in observations:
+        try:
+            data = await read_json_bytes(
+                volume,
+                record["remote_run_dir"] + "/" + relative,
+                limits.max_json_bytes,
+                destination / local,
+            )
+            parsed = json.loads(data)
+            result["files"][relative] = {"file": local, "sha256": sha(data), "value": parsed}
+        except Exception as error:
+            result["files"][relative] = {"error": error_record(error)}
+    try:
+        value = await sdk.FunctionCall.from_id(record["call_id"]).get.aio(timeout=0)
+        result["call"] = {"observation": "returned", "result": value}
+    except sdk.exception.TimeoutError as error:
+        # poll_function raises the base TimeoutError for a pending output.
+        # OutputExpiredError/FunctionTimeoutError are terminal subclasses.
+        result["call"] = (
+            {"observation": "pending"}
+            if type(error) is sdk.exception.TimeoutError
+            else {"observation": "error", "error": error_record(error)}
+        )
+    except Exception as error:
+        result["call"] = {"observation": "error", "error": error_record(error)}
+    encoded = json.dumps(result, allow_nan=False).encode()
+    if len(encoded) > limits.max_json_bytes:
+        raise EvidenceError("observation_record_too_large")
+    write_json(destination / "observation.json", result)
+    return {
+        "status": "observation_recorded",
+        "snapshot": str((destination / "observation.json").resolve()),
+        "call_observation": result["call"]["observation"],
+        "remote_status": safe_status(result["files"].get("status.json", {}).get("value")),
+    }
+
+
+def safe_status(value: Any) -> str | None:
+    if isinstance(value, dict) and value.get("status") in (
+        *TERMINAL_STATES,
+        "starting",
+        "collecting",
+        "submitted",
+        "running",
+    ):
+        return str(value["status"])
+    return None
+
+
+def observe(
+    pointer: Path = POINTER,
+    output_root: Path | None = None,
+    limits: Limits = DEFAULT_LIMITS,
+    *,
+    sdk: Any = None,
+) -> dict[str, Any]:
+    limits.validate()
+    record, checksum = load_pointer(pointer)
+    if not record["monitoring_required"]:
+        return {"status": "monitoring_not_required", "remote_operations": 0}
+    destination = unique_directory(
+        output_root or pointer.parent / "modal-evidence-snapshots", record["run_id"]
+    )
+    try:
+        sdk = sdk if sdk is not None else load_sdk(record)
+        return asyncio.run(
+            asyncio.wait_for(
+                observe_async(record, checksum, destination, sdk, limits), timeout=limits.seconds
+            )
+        )
+    except BaseException as error:
+        details = {"error": error_record(error), "pointer_sha256": checksum}
+        retain_error(error, lambda: write_json(destination / "observation-error.json", details))
+        raise
+
+
+async def inventory(volume: Any, remote: str, limits: Limits) -> list[dict[str, Any]]:
+    files: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    total = 0
+    async for entry in volume.iterdir.aio(remote, recursive=True):
+        kind = entry.type.name
+        if kind not in {"FILE", "DIRECTORY"}:
+            raise EvidenceError("unsupported_remote_entry_type")
+        relative = relative_entry(remote, entry.path, directory=kind == "DIRECTORY")
+        if relative in seen:
+            raise EvidenceError("duplicate_remote_entry")
+        seen.add(relative)
+        if kind == "DIRECTORY":
+            continue
+        if relative in RESERVED:
+            raise EvidenceError("remote_entry_collides_with_local_completion_marker")
+        if type(entry.size) is not int or not 0 <= entry.size <= limits.max_file_bytes:
+            raise EvidenceError("remote_file_size_limit_or_schema")
+        total += entry.size
+        if len(files) >= limits.max_files or total > limits.max_bytes:
+            raise EvidenceError("remote_archive_size_or_file_count_limit")
+        files.append(
+            {"path": relative, "remote": entry.path, "size": entry.size, "mtime": entry.mtime}
+        )
+    if not files:
+        raise EvidenceError("archive_inventory_lacks_files")
+    paths = {row["path"] for row in files}
+    if any(
+        str(parent) in paths
+        for row in files
+        for parent in PurePosixPath(row["path"]).parents
+        if str(parent) != "."
+    ):
+        raise EvidenceError("remote_file_directory_collision")
+    return sorted(files, key=lambda e: e["path"])
+
+
+async def retrieve_async(
+    record: dict[str, Any],
+    checksum: str,
+    root: Path,
+    sdk: Any,
+    limits: Limits,
+    state: dict[str, Any],
+) -> dict[str, Any]:
+    volume = sdk.Volume.from_name(record["volume"], create_if_missing=False)
+    remote = record["remote_run_dir"]
+    # Task launchers record terminal status after runtime restoration/commit.
+    # Requiring that record also covers startup failures with no runtime status.
+    terminal_path = layout(record)["terminal"]
+    status_before = await read_json_bytes(
+        volume, remote + "/" + terminal_path, limits.max_json_bytes
+    )
+    status = json.loads(status_before)
+    if not isinstance(status, dict) or status.get("status") not in TERMINAL_STATES:
+        raise EvidenceError("terminal_remote_record_required")
+    files = await inventory(volume, remote, limits)
+    if terminal_path not in {entry["path"] for entry in files}:
+        raise EvidenceError("archive_inventory_lacks_terminal_record")
+    destination = unique_directory(root, record["run_id"])
+    state["destination"] = str(destination.resolve())
+    metadata = destination.with_name(destination.name + "-retrieval.json")
+    state["metadata"] = str(metadata.resolve())
+    slots = asyncio.Semaphore(limits.workers)
+
+    async def download(entry: dict[str, Any]) -> dict[str, Any]:
+        async with slots:
+            local = destination.joinpath(*PurePosixPath(entry["path"]).parts)
+            local.parent.mkdir(parents=True, exist_ok=True)
+            digest, size = hashlib.sha256(), 0
+            with local.open("xb") as stream:
+                async for chunk in volume.read_file.aio(entry["remote"]):
+                    if not isinstance(chunk, bytes):
+                        raise EvidenceError("remote_file_chunk_type_invalid")
+                    if size + len(chunk) > entry["size"]:
+                        raise EvidenceError("download_exceeds_recorded_size")
+                    stream.write(chunk)
+                    digest.update(chunk)
+                    size += len(chunk)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if size != entry["size"]:
+                raise EvidenceError("download_size_mismatch")
+            return {"path": entry["path"], "size": size, "sha256": digest.hexdigest()}
+
+    pending = [asyncio.create_task(download(entry)) for entry in files]
+    try:
+        records = await asyncio.gather(*pending)
+    finally:
+        for task in pending:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
+    if (destination / terminal_path).read_bytes() != status_before:
+        raise EvidenceError("downloaded_status_changed")
+    status_after = await read_json_bytes(
+        volume, remote + "/" + terminal_path, limits.max_json_bytes
+    )
+    if status_after != status_before or await inventory(volume, remote, limits) != files:
+        raise EvidenceError("remote_archive_changed_during_retrieval")
+    actual = {
+        str(path.relative_to(destination)) for path in destination.rglob("*") if path.is_file()
+    }
+    if actual != {row["path"] for row in records}:
+        raise EvidenceError("local_archive_inventory_incomplete")
+    details = {
+        "status": "retrieval_complete",
+        "recorded_run": public_ref(record),
+        "pointer_sha256": checksum,
+        "limits": asdict(limits),
+        "remote_terminal_status": status["status"],
+        "remote_terminal_record": terminal_path,
+        "files": len(records),
+        "bytes": sum(row["size"] for row in records),
+        "destination": str(destination.resolve()),
+    }
+    write_json(
+        metadata,
+        {
+            **details,
+            "status": "retrieval_verified_pending_completion_marker",
+            "completion_marker": str(destination / "download-manifest.json"),
+        },
+    )
+    # Atomic completion marker: a failed write never leaves a parseable marker.
+    temporary = destination.with_name(destination.name + "-manifest.partial")
+    write_json(temporary, records)
+    marker = destination / "download-manifest.json"
+    # Publishing is the final fallible action. Keep the sidecar manifest rather
+    # than allowing a later cleanup failure to turn a complete archive into an
+    # operation that failed after publishing its completion marker.
+    os.link(temporary, marker)
+    return details
+
+
+def retrieve(
+    pointer: Path = POINTER,
+    output_root: Path | None = None,
+    limits: Limits = DEFAULT_LIMITS,
+    *,
+    sdk: Any = None,
+) -> dict[str, Any]:
+    limits.validate()
+    record, checksum = load_pointer(pointer)
+    state: dict[str, Any] = {}
+    try:
+        sdk = sdk if sdk is not None else load_sdk(record)
+        return asyncio.run(
+            asyncio.wait_for(
+                retrieve_async(
+                    record,
+                    checksum,
+                    output_root or pointer.parent / "modal-evidence-raw",
+                    sdk,
+                    limits,
+                    state,
+                ),
+                timeout=limits.seconds,
+            )
+        )
+    except BaseException as error:
+        if "destination" in state:
+            details = {
+                "status": "retrieval_failed",
+                "error": error_record(error),
+                "recorded_run": public_ref(record),
+                "pointer_sha256": checksum,
+                "partial_destination": state["destination"],
+            }
+            failure = Path(state["destination"]).with_name(
+                Path(state["destination"]).name + "-retrieval-error.json"
+            )
+            retain_error(error, lambda: write_json(failure, details))
+        raise
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--observe", action="store_true")
+    mode.add_argument("--retrieve", action="store_true")
+    parser.add_argument("--pointer", type=Path, default=POINTER)
+    parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--workers", type=int, default=DEFAULT_LIMITS.workers)
+    parser.add_argument("--seconds", type=float, default=DEFAULT_LIMITS.seconds)
+    parser.add_argument("--max-files", type=int, default=DEFAULT_LIMITS.max_files)
+    parser.add_argument("--max-bytes", type=int, default=DEFAULT_LIMITS.max_bytes)
+    parser.add_argument("--max-file-bytes", type=int, default=DEFAULT_LIMITS.max_file_bytes)
+    parser.add_argument("--max-json-bytes", type=int, default=DEFAULT_LIMITS.max_json_bytes)
+    args = parser.parse_args(argv)
+    limits = Limits(
+        args.workers,
+        args.seconds,
+        args.max_files,
+        args.max_bytes,
+        args.max_file_bytes,
+        args.max_json_bytes,
+    )
+    try:
+        if args.observe:
+            result = observe(args.pointer, args.output_root, limits)
+        elif args.retrieve:
+            result = retrieve(args.pointer, args.output_root, limits)
+        else:
+            result = preflight(args.pointer, limits)
+        print(json.dumps(result, sort_keys=True, allow_nan=False))
+        return 0
+    except Exception as error:
+        print(json.dumps({"status": "evidence_operation_failed", "error": error_record(error)}))
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
