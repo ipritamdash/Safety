@@ -10,9 +10,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import original_task_prototype as runtime
+from _local_artifacts import TASK_PROTOTYPE_INPUTS, require_local_artifact
 
 
 def test_cost_free_preflight_preserves_panel_and_fixed_unfiltered_protocol():
+    require_local_artifact(TASK_PROTOTYPE_INPUTS)
     inputs = (runtime.ROOT / "runs/task-prototype-prelaunch/inputs.json").read_bytes()
     value = runtime.preflight(inputs)
     assert value["panel"] == [
@@ -220,6 +222,7 @@ def test_raw_response_is_durable_before_parser_failure(tmp_path):
 
 
 def test_expired_shared_deadline_never_starts_engine_or_creates_run(tmp_path, monkeypatch):
+    require_local_artifact(TASK_PROTOTYPE_INPUTS)
     inputs = (runtime.ROOT / "runs/task-prototype-prelaunch/inputs.json").read_bytes()
     source = dict(runtime.preflight(inputs), run_id="deadline-control")
     monkeypatch.setattr(runtime, "REMOTE_ROOT", tmp_path)
@@ -232,6 +235,7 @@ def test_expired_shared_deadline_never_starts_engine_or_creates_run(tmp_path, mo
 
 
 def test_incomplete_staging_failure_archives_failed_status_and_commits(tmp_path, monkeypatch):
+    require_local_artifact(TASK_PROTOTYPE_INPUTS)
     inputs = (runtime.ROOT / "runs/task-prototype-prelaunch/inputs.json").read_bytes()
     source = dict(runtime.preflight(inputs), run_id="staging-control", staged_files={})
     monkeypatch.setattr(runtime, "REMOTE_ROOT", tmp_path)
@@ -248,6 +252,7 @@ def test_incomplete_staging_failure_archives_failed_status_and_commits(tmp_path,
 def test_patch_or_restore_fault_preserves_primary_and_attempts_all_cleanup(
     tmp_path, monkeypatch, patch_failure
 ):
+    require_local_artifact(TASK_PROTOTYPE_INPUTS)
     inputs = (runtime.ROOT / "runs/task-prototype-prelaunch/inputs.json").read_bytes()
     source = dict(runtime.preflight(inputs), run_id="cleanup-control")
     package = tmp_path / "package"

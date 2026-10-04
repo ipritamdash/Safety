@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from _local_artifacts import ORIGINAL_ACCEPTANCE_SOURCES, require_local_artifact
 
 
 @pytest.fixture(scope="module")
@@ -40,6 +41,7 @@ def test_complete_manifest_is_frozen_and_explicit_about_unvalidated_scope(panel)
 
 
 def test_pinned_original_sources_really_match(panel):
+    require_local_artifact(*ORIGINAL_ACCEPTANCE_SOURCES)
     panel.audit_pinned_sources(Path(__file__).resolve().parents[1])
 
 

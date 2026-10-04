@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from _local_artifacts import JOINT_SUPPORT_HISTORY, require_local_artifact
 
 
 def probe():
@@ -144,6 +145,7 @@ def cpu_reducer(case, pivots):
 
 
 def test_actual_archive_and_full_finite_manifest_are_frozen_before_launch():
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     files, rows = module.history_protocol.validate_history(module.history_protocol.LOCAL_HISTORY)
     cases = module.frozen_cases(rows)

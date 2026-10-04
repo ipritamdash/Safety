@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from _local_artifacts import JOINT_SUPPORT_HISTORY, require_local_artifact
 
 
 def launcher():
@@ -22,6 +23,7 @@ def launcher():
 
 
 def test_live_preflight_has_all_frozen_rows_and_finite_parameters():
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = launcher()
     checked = module.preflight()
     assert checked["historical_files_verified"] == 60 and checked["historical_rows_verified"] == 30

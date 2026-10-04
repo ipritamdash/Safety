@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from _local_artifacts import JOINT_SUPPORT_HISTORY, require_local_artifact
 
 
 def probe():
@@ -28,6 +29,7 @@ def copied_row(module, tmp_path):
 
 
 def test_actual_frozen_archive_all_rows_and_every_required_hash():
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     files, rows = module.validate_history(module.LOCAL_HISTORY)
     assert len(rows) == 94 and len(files) == 834
@@ -38,6 +40,7 @@ def test_actual_frozen_archive_all_rows_and_every_required_hash():
 
 
 def test_missing_row_and_mutated_archive_fail_closed(tmp_path):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     source = tmp_path / "history"
     shutil.copytree(module.LOCAL_HISTORY, source)
@@ -53,6 +56,7 @@ def test_missing_row_and_mutated_archive_fail_closed(tmp_path):
 
 
 def test_counts_cannot_disagree_with_the_saved_raw_tokens(tmp_path):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     root, name, family = copied_row(module, tmp_path)
     result_path = root / name / "result.npz"
@@ -69,6 +73,7 @@ def test_counts_cannot_disagree_with_the_saved_raw_tokens(tmp_path):
 
 @pytest.mark.parametrize("mutation", ["hash", "validity", "rng", "inventory"])
 def test_chunk_hash_flags_rng_and_inventory_are_required(tmp_path, mutation):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     root, name, family = copied_row(module, tmp_path)
     chunks = root / name / "chunks"
@@ -91,6 +96,7 @@ def test_chunk_hash_flags_rng_and_inventory_are_required(tmp_path, mutation):
 
 
 def test_symlink_and_result_hash_are_not_trusted(tmp_path):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     root, name, family = copied_row(module, tmp_path)
     result_path = root / name / "result.npz"
@@ -171,6 +177,7 @@ def test_returned_support_must_follow_returned_reduction_predicate():
 
 
 def test_statistical_failure_does_not_shorten_the_requested_panel(tmp_path):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     root, name, _ = copied_row(module, tmp_path)
     first, arrays = event_fixture()
@@ -190,6 +197,7 @@ def test_statistical_failure_does_not_shorten_the_requested_panel(tmp_path):
 
 
 def test_deadline_failure_keeps_partial_evidence_without_retry_or_skip(tmp_path):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     root, name, family = copied_row(module, tmp_path)
     row = module.load_historical_row(root, name, family, 0)
@@ -207,6 +215,7 @@ def test_deadline_failure_keeps_partial_evidence_without_retry_or_skip(tmp_path)
 
 
 def test_invalid_new_arrays_survive_before_statistical_failure(tmp_path):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     root, name, family = copied_row(module, tmp_path)
     row = module.load_historical_row(root, name, family, 0)
@@ -233,6 +242,7 @@ def test_invalid_new_arrays_survive_before_statistical_failure(tmp_path):
 
 
 def test_constructor_failure_is_loud_and_keeps_historical_raw_evidence(tmp_path):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     root, name, family = copied_row(module, tmp_path)
     row = module.load_historical_row(root, name, family, 0)

@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from _local_artifacts import JOINT_SUPPORT_HISTORY, require_local_artifact
 
 
 def launcher():
@@ -36,6 +37,7 @@ def test_staged_package_imports_without_checkout_dependencies(tmp_path):
 
 
 def test_actual_cpu_preflight_pins_complete_history_and_staged_cuda_source():
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = launcher()
     result = module.preflight()
     assert result["historical_rows_verified"] == 94

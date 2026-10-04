@@ -9,6 +9,7 @@ from types import MethodType, SimpleNamespace
 
 import numpy as np
 import pytest
+from _local_artifacts import JOINT_SUPPORT_HISTORY, require_local_artifact
 
 
 def probe():
@@ -22,6 +23,7 @@ def probe():
 
 
 def test_original_bytes_complete_frozen_panel_and_compiler_contract():
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     files, rows = module.load_logits(module.history_protocol.LOCAL_HISTORY)
     manifest = module.manifest(rows)
@@ -40,6 +42,7 @@ def test_original_bytes_complete_frozen_panel_and_compiler_contract():
 
 
 def test_archive_mutation_rejected_without_regenerating_any_input(monkeypatch, tmp_path):
+    require_local_artifact(JOINT_SUPPORT_HISTORY)
     module = probe()
     source = module.history_protocol.LOCAL_HISTORY
     files, _ = module.load_logits(source)

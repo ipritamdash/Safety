@@ -11,9 +11,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import target_graph_probe as runtime
+from _local_artifacts import TASK_PROTOTYPE_INPUTS, require_local_artifact
 
 
 def test_fixed_cost_free_protocol():
+    require_local_artifact(TASK_PROTOTYPE_INPUTS)
     data = (runtime.ROOT / "runs/task-prototype-prelaunch/inputs.json").read_bytes()
     value = runtime.preflight(data)
     assert len(value["panel"]) == 12
