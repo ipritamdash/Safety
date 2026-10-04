@@ -24,9 +24,9 @@ engine:
     # Chain: SGLang requires num_draft_tokens == num_steps + 1 when topk == 1.
     # Launch with explicit --speculative-num-steps 3 --speculative-eagle-topk 1
     # --speculative-num-draft-tokens 4 (all three or none; unset -> auto-chosen).
-    expected_speculative_num_steps: 3         # recorded only; audit does not compare yet
-    expected_speculative_eagle_topk: 1        # recorded only; audit does not compare yet
-    expected_speculative_num_draft_tokens: 4  # compared by audit_server_config
+    expected_speculative_num_steps: 3         # compared by audit_server_info
+    expected_speculative_eagle_topk: 1        # compared by audit_server_info
+    expected_speculative_num_draft_tokens: 4  # compared by audit_server_info
 decode:
   temperature: 0.7
   top_p: 0.8

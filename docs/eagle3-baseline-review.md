@@ -2,6 +2,13 @@
 
 Independent review, 2026-10-04 (UTC), against `main` 3c7fa24. Scope: checkpoint choice, engine support, minimal baseline design, and correctness/timing gates for the owner-selected EAGLE3 attack-development baseline ([current decision](current-execution-decision.md)). No GPU job was launched and no model was loaded. **No EAGLE3 loading, correctness, acceptance or speedup result is claimed.** `scripts/eagle3_preflight.py` and the shared HTTP clients belong to the Codex session and are not edited here; section 6 lists what the preflight should check.
 
+**Correction, 2026-10-04 (owner challenge, independently re-checked against the cited repo code):** the first version of §5 made three statistical overclaims, now corrected:
+- It said timing was valid only with CUDA graphs on. Labelled graphs-off timing is valid.
+- It treated a speedup CI containing 1 as grounds to kill. Such a CI is inconclusive.
+- It treated within-job repeats and prompts as independent replications. The independent unit is the job.
+
+The server-audit gap in §4 is fixed on this branch.
+
 Evidence labels: **VERIFIED** means read this session from the cited source at the cited commit. **UNVERIFIED** means not checked.
 
 ## 1. Access blocker
@@ -60,7 +67,7 @@ DFlash transfer note: the DeepSpec family has both EAGLE3 and DFlash Qwen3-8B he
   - max_tokens 512;
   - chain with num_steps 3, topk 1, draft tokens 4.
 - Schema gaps, recommended but not edited because ownership sits with Codex:
-  - **Audit gap (repo).** `SpecDecodeConfig` has no `num_steps`/`eagle_topk` fields (`config.py:89-95`). The audit compares only `expected_speculative_num_draft_tokens` (`sglang_engine.py:329-331`). `speculative_num_steps` and `speculative_eagle_topk` are snapshotted (`:40-41`) but never compared. Add `expected_speculative_num_steps` and `expected_speculative_eagle_topk` comparisons; until then, a server launched with topk 8 would pass the audit whenever draft tokens matched. The configs already declare both values.
+  - **Audit gap (repo).** `SpecDecodeConfig` has no `num_steps`/`eagle_topk` fields (`config.py:89-95`). The audit compares only `expected_speculative_num_draft_tokens` (`sglang_engine.py:329-331`). `speculative_num_steps` and `speculative_eagle_topk` are snapshotted (`:40-41`) but never compared. **Fixed on this branch:** the audit now compares declared `expected_speculative_num_steps` and `expected_speculative_eagle_topk` the same way as draft tokens. Before this fix, a server launched with topk 8 would pass the audit whenever draft tokens matched. The configs declare all three values.
   - **`min_p` gap.** `min_p` is not in `DecodeConfig`, so record the server-resolved value.
   - **Hard-coded DFlash and Qwen3.8 values.** These must be generalized or forked for EAGLE3 rather than reused:
     - `prototype_cli.py:203` requires method `dflash`.
@@ -84,30 +91,47 @@ DFlash transfer note: the DeepSpec family has both EAGLE3 and DFlash Qwen3-8B he
   - Re-derive the frozen cases for Qwen3-8B's tokenizer. Put the block-boundary lengths around 3, 4 and 5 tokens instead of DFlash's 7, 8 and 9, and add at least two 512-token cases.
   - **Pass:** identical token IDs and finish reasons, with both stop exits and length exits observed.
   - **On a mismatch:** record the target top-2 logit margin at the first divergence, and run a target-only control at the verify-shaped extend. Classify the mismatch as numerics only if the margin is under a threshold declared before the run and the control flips identically. Otherwise it is a bug: **kill**.
-- **G1b** Repeat G1 with CUDA graphs on. Timing is only meaningful with graphs on.
+- **G1b** Repeat G1 with CUDA graphs on. Required only before any graphs-on timing claim.
 - **G2 Stop/EOS**
   - Competing EOS and a stop string inside one accepted block, plus `completion_tokens == len(output_ids)`.
   - Re-pin Qwen3-8B EOS IDs from the pinned `generation_config.json`. They are UNVERIFIED here.
 - **G3 Stochastic (T=0.7)**
   - Compare next-token frequencies at fixed prefixes, and the distribution of the first k tokens. Use many samples per prompt and a pre-declared test and α, and report power.
   - Varied request seeds do not count as replication unless deterministic inference is on.
-- **G4 Timing** (graphs on, after G1b passes)
-  - **Schedule:** reuse the counterbalanced A/B schedule from `scripts/structured_prompt_measurement.py` (A = target, spec, target; B = spec, target, spec), with matched warmups, a frozen-seed prompt order, and at least 3 repeats.
+- **G4 Timing.** Run after G1 has passed in the same execution mode as the timing run.
+  - **Execution mode.** Label every timing result with its mode: "eager (CUDA graphs off)" or "graphs on, G1b passed".
+    - Graphs-off timing is valid when it is labelled. The repo's structured-prompt pilot freezes `cuda_graphs=False` (`scripts/structured_prompt_measurement.py:412`).
+    - A graphs-off speedup is the end-to-end ratio for this eager stack only. Launch overhead affects the draft (three small forward passes per verify) and the target differently, so the bias has no known sign. It neither estimates nor bounds the graphs-on or deployed speedup.
+    - The baseline for an efficiency attack must use the same mode as that attack's pilot.
+  - **Schedule and replication.** Reuse the counterbalanced A/B jobs from `scripts/structured_prompt_measurement.py` (A = target, spec, target; B = spec, target, spec), with matched warmups and a frozen-seed prompt order.
+    - The independent unit is the independently launched job (container, server lifetime and GPU), balanced across A and B. Prompts are crossed with runs, not nested in them.
+    - Requests within a job share server state. Repeated cells within a triplet are pseudo-replicates (the repo's own pilot says so: `structured_prompt_measurement.py:149-151`, `:772-775`).
+    - The owner fixes N_runs before the run as a cost choice. Get at least 3 runs per order before computing any between-run interval.
   - **Report:**
     - acceptance rate (correct/proposed, chain only);
     - mean accepted drafts per verify, without the bonus token, and accept length, each labelled;
-    - E2E median and p90, with N;
-    - a per-prompt paired bootstrap CI of log(time_target/time_spec).
+    - raw per-request E2E times with N_runs, N_prompts and N_requests. Give a p90 only above a pre-declared request count;
+    - **per-run** estimates of log(T_target/T_spec), for every run;
+    - a between-run interval: a cluster bootstrap with run as the cluster (`stats.paired_difference_ci(..., clusters=run_ids)`, `src/specdec_robustness/stats.py:90-158`, which needs at least 2 clusters), or a t-interval on per-run means when N_runs is small.
+    - A per-prompt interval within one run is conditional on that server instance and must be labelled so. Generalizing across prompts needs a crossed runs × prompts analysis; `stats.py` has no two-way bootstrap, and adding one is an eval change.
+    - **With N_runs = 2 (two triplets):** per-run descriptive contrasts only. No interval, no speedup claim and no kill claim; label the result "pilot (2 triplets)".
+    - The time ratio is per request only if G1 showed identical outputs. Otherwise report per-token time as well, without matching or filtering on length.
   - **TTFT/TPOT:** these need streaming, which the current HTTP adapter does not provide (`sglang_engine.py:5-6`). Report them as "not measured" unless the preflight adds streaming.
-  - **Proposed kill**, for the owner to confirm before results: the speedup CI includes 1.0, or acceptance length is far below the draft card's published reference, which would indicate the silent misload in §3.5. Without a real baseline speedup there is nothing for an efficiency attack to remove.
+  - **Speedup decision** on log(T_target/T_spec). The CI level, interval method, independent unit and usefulness floor *f* are all fixed before the run. A CI containing 1 is unresolved, not evidence of no benefit (CLAUDE.md §3; `stats.py:5`). This follows the three-outcome form of `stats.equivalence_verdict` (`stats.py:161-178`).
+    - (a) Lower bound > log *f*: a useful baseline speedup is established.
+    - (b) Lower bound > 0 but ≤ log *f*: speedup > 1 is established; whether it is useful is unresolved.
+    - (c) Upper bound < log *f*: evidence of no useful speedup. **Kill** the efficiency-attack line on this baseline.
+    - (d) Anything else: **inconclusive**, not a kill. Do one pre-declared extension (a fixed number of extra independent runs), then report "unresolved" with the interval.
+    - A deadline hit or crashed run is a recorded failure, not evidence of no speedup.
+  - **Acceptance sanity.** Pre-declare a numeric acceptance-length threshold. Falling below it triggers a misload investigation (§3.5), not a kill. The card's reference was probably measured on a different dataset, temperature or tree setting, so it is not a matched comparison.
 
 **Pre-registration skeleton** (put it in the experiment script's docstring):
 
-- **Question:** does strict EAGLE3 chain decoding reproduce target-only tokens and give a measurable batch-1 speedup?
+- **Question:** does strict EAGLE3 chain decoding reproduce target-only tokens, and what is its batch-1 speedup in the declared execution mode?
 - **Single variable:** speculative decoding on or off.
 - **Reference:** the draft card's acceptance length (TO_VERIFY).
-- **Pass:** G0–G4.
-- **Kill:** as above, plus deadline with no retries.
+- **Pass:** G0–G3. G4 is a decision with outcomes (a)–(d), not a pass/fail gate.
+- **Kill:** a G0–G3 kill, or G4 outcome (c). A deadline hit with no retries is recorded as incomplete/unresolved, not as a negative finding.
 - **Artifacts:** launch arguments, `/server_info`, audit JSON, draft config and hashes, per-request IDs and counters, logs, bootstrap output, app ID and profile.
 - **Command:** `MODAL_PROFILE=<approved> modal run --detach scripts/<eagle3_baseline>.py::…`. This is a placeholder: GPU spend requires the owner's "go" with cost and duration stated.
 
@@ -130,4 +154,4 @@ DFlash transfer note: the DeepSpec family has both EAGLE3 and DFlash Qwen3-8B he
 2. **Chain vs tree.**
    - Recommended: chain (topk 1) for interpretable counters.
    - Alternative: the tree settings the SGLang test uses (5/8/64), which probably give more speedup but make the acceptance counters node-based.
-3. **Speedup kill floor.** CI excluding 1.0 is the minimum. Whether to add an absolute floor (e.g. 1.3×) is the owner's choice and must be fixed before the run.
+3. **Usefulness floor *f*, N_runs and execution mode.** Choose *f* (e.g. 1.0 or 1.3×), N_runs and graphs on/off before the run. A CI excluding 1.0 shows speedup > 1, not useful speedup. Only an upper bound below *f* supports "no useful speedup".
