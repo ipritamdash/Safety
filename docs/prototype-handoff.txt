@@ -160,6 +160,16 @@ unchanged. This tests restart reproducibility, not independently seeded samples.
 Do not introduce exact-output equality, a success-rate threshold or a timing gate.
 Preserve every response, error, incomplete answer and measurement failure.
 
+The fresh-container repeat has been submitted and is collecting:
+run 20261004-023750-f2ce3eec, app ap-pwrqRQ8GlMoQRGI1Cc7pDH.
+Receipt: runs/task-prototype-launch-20261004-023750-f2ce3eec/receipt.json
+Preregistration: runs/task-prototype-repeat-preregistered.json
+Current pointer: runs/prototype-live-run.json (authoritative for live status).
+Repeat auditor: runs/task-repeat-independent-audit-20261004-023750-f2ce3eec
+Its code is byte-identical to the first independent auditor; only the run ID,
+documentation commit and identical-input path differ in its declarations. Write
+repeat results there so the first audit and its recorded hashes stay intact.
+
 Verified task run: 20261004-020939-98ae7746, app ap-jpV3Bp4esvCFet5M5vLIcv
 Source: 1e26740ab6de2a2bcf94ea03c6fd09b7287899cc
 Raw archive: runs/task-prototype-raw-20261004-020939-98ae7746
@@ -238,9 +248,10 @@ actual automation configuration before reporting its interval. It runs a review
 at each scheduled start; it is not continuously reviewing between starts. The
 separate five-minute heartbeat is paused while there is no active job. Enable it
 after a confirmed new submission to report meaningful failure/completion/action.
-The pointer records independently verified terminal completion; monitoring_required
-is false because the GPU app has stopped. Replace it atomically on a new
-submission. Local scheduled checks require the computer awake and Codex
+Read the current pointer before reporting status; the completed first task run
+and the active repeat have different IDs. monitoring_required is true for a
+confirmed active submission and false when no GPU run needs checking. Replace
+the pointer atomically on submission. Local scheduled checks require the computer awake and Codex
 running. Detached Modal execution does not depend on the local connection after
 submission. Verify current live app state before saying a job is running or stopped.
 
