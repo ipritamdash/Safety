@@ -127,7 +127,9 @@ def remaining(deadline: float) -> float:
     return value
 
 
-def load_inputs(history_root: Path) -> dict[str, Any]:
+def load_inputs(history_root: Path, mode: str = "cap32") -> dict[str, Any]:
+    if mode not in {"cap32", "post_rejection"}:
+        raise ValueError("unknown fixed original verifier protocol")
     helper = sibling("modal_sampling_replay")
     candidates = [
         history_root / "inputs.json",
@@ -167,6 +169,21 @@ def load_inputs(history_root: Path) -> dict[str, Any]:
             "finite conditional logits/p integration; native operational q/token law unresolved"
         ),
     }
+    if mode == "post_rejection":
+        case.update(
+            rid="original-selector.work.thinking-false.unfiltered.cap128.post-rejection",
+            max_new_tokens=128,
+        )
+        manifest.update(
+            mode=mode,
+            replays=[
+                "all emitted conditional rows <=128",
+                "all8 first native rejection rows",
+                "all8 immediate successor rows",
+            ],
+            coverage_requirement="native count<7 and immediate successor; no reroll",
+            coverage_unmet="preserve evidence and emitted replay; no coverage pass",
+        )
     root = Path(__file__).parents[1]
     freeze = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in DEPENDENCIES}
     freeze["input:inputs.json"] = hashlib.sha256(data).hexdigest()
@@ -1077,13 +1094,21 @@ def validate_block_mapping(
 
 
 def build_replay(
-    panel: dict[str, Any], response: dict[str, Any], captured: list[dict[str, Any]]
+    panel: dict[str, Any],
+    response: dict[str, Any],
+    captured: list[dict[str, Any]],
+    selected_block: int | None = None,
+    proposed_label: str = "proposed",
 ) -> dict[str, Any]:
     output = response["output_ids"]
     accepts = [e for e in captured if e["stage"] == "accept_entry"]
     if not accepts:
         raise ValueError("no actual original selector block executed")
-    first = accepts[0]
+    first = (
+        accepts[0]
+        if selected_block is None
+        else next(e for e in accepts if e["block"] == selected_block)
+    )
     validate_block_mapping(first, captured, panel, response)
     context = first["context"]["requests"][0]
     candidates = first["values"]["candidates"]
@@ -1128,7 +1153,7 @@ def build_replay(
     # One terminal dummy continuation exposes the eighth proposed-prefix p row.
     proposed_tokens = proposed + [0]
     result = {}
-    for label, tokens in [("emitted", output), ("proposed", proposed_tokens)]:
+    for label, tokens in [("emitted", output), (proposed_label, proposed_tokens)]:
         rid = panel["rid"] + ".AR." + label
         result[rid] = [
             {
@@ -1141,9 +1166,98 @@ def build_replay(
             }
             for i, token in enumerate(tokens)
         ]
-    if len(result[panel["rid"] + ".AR.proposed"]) != len(history) + 8:
+    if len(result[panel["rid"] + ".AR." + proposed_label]) != len(history) + 8:
         raise ValueError("first proposed replay row count differs")
     return result
+
+
+def validate_rejection_successor(
+    rejected: dict[str, Any], successor: dict[str, Any], captured: list[dict[str, Any]]
+) -> dict[str, Any]:
+    commits = [
+        e for e in captured if e["stage"] == "accept_exit" and e["block"] == rejected["block"]
+    ]
+    workers = [
+        e
+        for e in captured
+        if e["stage"] == "worker_exit" and e["context"].get("accept_block") == rejected["block"]
+    ]
+    if len(commits) != 1 or len(workers) != 1:
+        raise ValueError("rejection/successor committed frontier coverage differs")
+    commit = commits[0]["values"]
+    n = int(commit["commit_lens"].item())
+    previous = rejected["context"]["requests"][0]
+    following = successor["context"]["requests"][0]
+    expected = previous["output_ids"] + commit["out_tokens"][0, :n].tolist()
+    post = int(workers[0]["values"]["new_seq_lens"].item())
+    if (
+        following["rid"] != previous["rid"]
+        or following["origin_input_ids"] != previous["origin_input_ids"]
+        or following["output_ids"] != expected
+        or int(successor["values"]["prefix_lens"].item()) != post
+        or not np.array_equal(
+            successor["values"]["positions"].reshape(-1), np.arange(post, post + 8)
+        )
+    ):
+        raise ValueError("rejection/successor immediate committed frontier differs")
+    return {
+        "committed_tokens": commit["out_tokens"][0, :n].tolist(),
+        "successor_history": expected,
+        "post_verify_length": post,
+    }
+
+
+def build_post_rejection_replay(
+    panel: dict[str, Any], response: dict[str, Any], captured: list[dict[str, Any]]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    accepts = [e for e in captured if e["stage"] == "accept_entry"]
+    for entry in accepts:
+        validate_block_mapping(entry, captured, panel, response)
+    rejection = None
+    for index, entry in enumerate(accepts):
+        exits = [e for e in captured if e["stage"] == "chain_exit" and e["block"] == entry["block"]]
+        if len(exits) != 1:
+            raise ValueError("native rejection count coverage differs")
+        if int(exits[0]["values"]["accept_token_num"].item()) < 7:
+            rejection = index
+            break
+    base = build_replay(panel, response, captured)
+    emitted = panel["rid"] + ".AR.emitted"
+    replay = {emitted: base[emitted]}
+    covered = rejection is not None and rejection + 1 < len(accepts)
+    evidence: dict[str, Any] = {
+        "coverage_met": covered,
+        "first_rejection_block": None,
+        "successor_block": None,
+        "coverage_reason": "no_native_rejection",
+    }
+    if rejection is not None:
+        evidence.update(
+            first_rejection_block=accepts[rejection]["block"], coverage_reason="successor_absent"
+        )
+        selected = [("first_rejection", accepts[rejection])]
+        if covered:
+            evidence["pair_frontier"] = validate_rejection_successor(
+                accepts[rejection], accepts[rejection + 1], captured
+            )
+            evidence.update(
+                successor_block=accepts[rejection + 1]["block"],
+                coverage_reason="native_rejection_and_successor",
+            )
+            selected.append(("successor", accepts[rejection + 1]))
+        for label, entry in selected:
+            rows = build_replay(panel, response, captured, entry["block"], label)
+            key = panel["rid"] + ".AR." + label
+            replay[key] = rows[key]
+    # Every repeated conditional prefix has explicit aliases; no hidden deduplication.
+    aliases: dict[tuple[int, ...], list[dict[str, Any]]] = {}
+    for rid, rows in replay.items():
+        for row in rows:
+            aliases.setdefault(tuple(row["prefix"]), []).append({"rid": rid, "index": row["index"]})
+    for rows in replay.values():
+        for row in rows:
+            row["prefix_aliases"] = aliases[tuple(row["prefix"])]
+    return replay, evidence
 
 
 def guard_simulation_source(package: Path, output: Path) -> None:
@@ -1518,6 +1632,9 @@ def compare_rows(
                     {
                         "rid": rid,
                         "index": index,
+                        "source_block": row["source_block"],
+                        "verify_row": row["verify_row"],
+                        "prefix_aliases": row.get("prefix_aliases", []),
                         "source": source,
                         "logits_equal": byte_equal(logits, left["logits"]),
                         "p_equal": byte_equal(p, left["p"]),
@@ -1546,11 +1663,12 @@ def run(
     output: Path,
     work_seconds: float = 750,
     commit: Callable[[], Any] | None = None,
+    mode: str = "cap32",
 ) -> dict[str, Any]:
     started = time.monotonic()
     if not math.isfinite(work_seconds) or not 0 < work_seconds <= 750:
         raise ValueError("work_seconds must be finite and in (0,750]")
-    loaded = load_inputs(history_root)
+    loaded = load_inputs(history_root, mode)
     output.mkdir(parents=True, exist_ok=False)
     deadline = started + work_seconds
     checkpoint = commit or (lambda: None)
@@ -1588,7 +1706,11 @@ def run(
         case = loaded["panel"][0]
         protocol = validate_original_events(captured, case, speculative[case["rid"]])
         report.update(protocol)
-        replay = build_replay(case, speculative[case["rid"]], captured)
+        if mode == "post_rejection":
+            replay, coverage = build_post_rejection_replay(case, speculative[case["rid"]], captured)
+            report.update(coverage)
+        else:
+            replay = build_replay(case, speculative[case["rid"]], captured)
         write(output / "replay.json", replay)
         write(
             output / "replay-manifest.json",
@@ -1596,6 +1718,7 @@ def run(
                 "rows": replay,
                 "sha256": canonical(replay),
                 "actual_sources": {e["record"]: e["sha256"] for e in captured},
+                **({"post_rejection_coverage": coverage} if mode == "post_rejection" else {}),
                 "scope": "forced conditional prefixes, no coupled RNG/token-law claim",
             },
         )
@@ -1615,7 +1738,14 @@ def run(
         result["numeric_equal"] = (
             result["numeric_equal"] and protocol["constructor_reference_equal"]
         )
-        report.update(result, status="diagnostic_collection_complete")
+        report.update(
+            result,
+            status=(
+                "coverage_unmet"
+                if mode == "post_rejection" and not report["coverage_met"]
+                else "diagnostic_collection_complete"
+            ),
+        )
     except BaseException as error:
         report.update(
             status="failed",
@@ -1641,10 +1771,11 @@ def main() -> None:
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--work-seconds", type=float, default=750)
+    parser.add_argument("--mode", choices=["cap32", "post_rejection"], default="cap32")
     parser.add_argument("--preflight", action="store_true")
     args = parser.parse_args()
     if args.preflight:
-        loaded = load_inputs(args.history)
+        loaded = load_inputs(args.history, args.mode)
         print(
             json.dumps(
                 {
@@ -1657,7 +1788,7 @@ def main() -> None:
     else:
         if args.output is None:
             parser.error("--output is required")
-        run(args.history, args.output, args.work_seconds)
+        run(args.history, args.output, args.work_seconds, mode=args.mode)
 
 
 if __name__ == "__main__":

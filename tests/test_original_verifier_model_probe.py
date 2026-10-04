@@ -1060,3 +1060,66 @@ def test_simulation_sources_archive_importer_before_rejecting_drift(tmp_path, mo
         output / "original-model-source/srt/speculative/spec_utils.py"
     ).read_bytes() == b"drifted importer"
     assert (output / "simulation-importer-source.json").exists()
+
+
+def test_post_rejection_manifest_fixed_protocol_and_default_unchanged():
+    root = Path(__file__).parents[1]
+    history = root / "runs/terminal-replay-raw-20261004-003056-d1322440"
+    if not history.exists():
+        pytest.skip("local immutable inputs unavailable")
+    default = probe.load_inputs(history)
+    explicit = probe.load_inputs(history, mode="cap32")
+    post = probe.load_inputs(history, mode="post_rejection")
+    assert default["manifest"] == explicit["manifest"]
+    assert "mode" not in default["manifest"]
+    assert post["manifest"]["mode"] == "post_rejection"
+    assert post["panel"][0]["max_new_tokens"] == 128
+    assert post["panel"][0]["input_ids"] == default["panel"][0]["input_ids"]
+    assert post["manifest"]["work_seconds_max"] == 750
+    with pytest.raises(ValueError, match="unknown fixed"):
+        probe.load_inputs(history, mode="cap256")
+
+
+def test_post_rejection_rows_include_native_reject_successor_and_explicit_aliases():
+    panel, response, captured = second_block_fixture()
+    replay, coverage = probe.build_post_rejection_replay(panel, response, captured)
+    assert {k: v for k, v in coverage.items() if k != "pair_frontier"} == {
+        "coverage_met": True,
+        "first_rejection_block": 4,
+        "successor_block": 30,
+        "coverage_reason": "native_rejection_and_successor",
+    }
+    assert [r["token"] for r in replay["case.AR.emitted"]] == response["output_ids"]
+    for label, block in [("first_rejection", 4), ("successor", 30)]:
+        rows = replay["case.AR." + label]
+        actual = [r for r in rows if r["verify_row"] is not None]
+        assert [r["verify_row"] for r in actual] == list(range(8))
+        assert all(r["source_block"] == block for r in rows)
+        assert all(
+            {"rid": "case.AR." + label, "index": r["index"]} in r["prefix_aliases"] for r in rows
+        )
+
+
+def test_post_rejection_missing_successor_preserves_emitted_and_reject_rows():
+    panel, response, captured = fixture()
+    replay, coverage = probe.build_post_rejection_replay(panel, response, captured)
+    assert not coverage["coverage_met"] and coverage["coverage_reason"] == "successor_absent"
+    assert set(replay) == {"case.AR.emitted", "case.AR.first_rejection"}
+    assert len(replay["case.AR.emitted"]) == len(response["output_ids"])
+
+
+@pytest.mark.parametrize("corruption", ["history", "prefix", "positions"])
+def test_rejection_successor_requires_exact_immediate_native_commit(corruption):
+    panel, response, captured = second_block_fixture()
+    entries = [e for e in captured if e["stage"] == "accept_entry"]
+    pair = probe.validate_rejection_successor(entries[0], entries[1], captured)
+    assert pair["committed_tokens"] == [4, 15]
+    assert pair["post_verify_length"] == 4
+    if corruption == "history":
+        entries[1]["context"]["requests"][0]["output_ids"] += [6]
+    elif corruption == "prefix":
+        entries[1]["values"]["prefix_lens"][0] += 1
+    else:
+        entries[1]["values"]["positions"] += 1
+    with pytest.raises(ValueError, match="immediate committed frontier"):
+        probe.validate_rejection_successor(entries[0], entries[1], captured)

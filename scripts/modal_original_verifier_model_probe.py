@@ -11,6 +11,7 @@ safety, speed, or production-default validity. No implicit or duplicate launch.
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import hashlib
 import importlib.util
@@ -71,8 +72,23 @@ def probe_module() -> Any:
     return module
 
 
-def plan() -> dict[str, Any]:
+def validate_mode(mode: str) -> str:
+    if mode not in ("cap32", "post_rejection"):
+        raise ValueError("mode must be cap32 or post_rejection")
+    return mode
+
+
+def run_kind(mode: str) -> str:
+    validate_mode(mode)
+    return "original_verifier_model_diagnostic"
+
+
+def plan(mode: str = "cap32") -> dict[str, Any]:
+    validate_mode(mode)
     return {
+        "mode": mode,
+        "protocol_mode": mode,
+        "fixed_output_cap": 128 if mode == "post_rejection" else 32,
         "image": IMAGE,
         "gpu": "H100!",
         "cpu": 4,
@@ -90,7 +106,7 @@ def plan() -> dict[str, Any]:
         "offline_model_loading": True,
         "authentication_token": False,
         "model_weights": True,
-        "run_kind": "original_verifier_model_diagnostic",
+        "run_kind": run_kind(mode),
         "candidate": "original DSpark unfiltered target constructor Torch only",
         "ordinary_target_sampler_source_changed": False,
         "ordinary_replay": (
@@ -122,7 +138,8 @@ def source_manifest(root: Path) -> dict[str, str]:
     return files
 
 
-def preflight(root: Path = LOCAL_ROOT) -> dict[str, Any]:
+def preflight(root: Path = LOCAL_ROOT, mode: str = "cap32") -> dict[str, Any]:
+    validate_mode(mode)
     if importlib.util.find_spec("numpy") is None:
         python = root / ".venv/bin/python"
         if not python.is_file():
@@ -132,6 +149,8 @@ def preflight(root: Path = LOCAL_ROOT) -> dict[str, Any]:
                 str(python),
                 str(root / "scripts/modal_original_verifier_model_probe.py"),
                 "--internal-preflight",
+                "--mode",
+                mode,
             ],
             cwd=root,
             check=True,
@@ -141,7 +160,9 @@ def preflight(root: Path = LOCAL_ROOT) -> dict[str, Any]:
         )
         return dict(json.loads(checked.stdout))
     probe = probe_module()
-    loaded = probe.load_inputs(root / LOCAL_HISTORY)
+    loaded = probe.load_inputs(root / LOCAL_HISTORY, mode=mode)
+    if loaded["manifest"].get("mode", "cap32") != mode:
+        raise ValueError("loaded case manifest differs from selected mode")
     if not set(probe.DEPENDENCIES) <= set(FILES):
         raise ValueError("runner dependency missing from explicit staging closure")
     files = source_manifest(root)
@@ -152,7 +173,9 @@ def preflight(root: Path = LOCAL_ROOT) -> dict[str, Any]:
         raise ValueError("historical input freeze differs from frozen manifest")
     return {
         "status": "preflight_complete",
-        "plan": plan(),
+        "plan": plan(mode),
+        "mode": mode,
+        "protocol_mode": mode,
         "files": files,
         "case_manifest": loaded["manifest"],
         "case_manifest_sha256": probe.canonical(loaded["manifest"]),
@@ -187,17 +210,20 @@ def retain_evidence(primary: BaseException | None, action: Callable[[], None]) -
 
 
 def validate_submission(source: dict[str, Any]) -> None:
+    mode = validate_mode(source.get("mode", "cap32"))
     if (
-        source.get("plan") != plan()
+        source.get("plan") != plan(mode)
+        or source.get("protocol_mode", mode) != mode
         or source.get("files") != source_manifest(ROOT)
         or source.get("monitoring_required") is not True
         or re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", source.get("run_id", "")) is None
     ):
         raise ValueError("submitted source/preregistration differs from staged bytes")
     probe = probe_module()
-    loaded = probe.load_inputs(Path("/history"))
+    loaded = probe.load_inputs(Path("/history"), mode=mode)
     if (
         source.get("case_manifest") != loaded["manifest"]
+        or loaded["manifest"].get("mode", "cap32") != mode
         or source.get("case_manifest_sha256") != probe.canonical(loaded["manifest"])
         or source.get("source_input_freeze") != loaded["freeze"]
         or not set(probe.DEPENDENCIES) <= set(FILES)
@@ -210,18 +236,22 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
         raise ValueError("requires explicit approval and separate output volume")
     if re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", source.get("run_id", "")) is None:
         raise ValueError("invalid unique original verifier model run ID")
+    mode = validate_mode(source.get("mode", "cap32"))
+    if source.get("plan") != plan(mode) or source.get("protocol_mode", mode) != mode:
+        raise ValueError("submitted mode/plan differs from declared protocol")
     destination = OUTPUT_ROOT / source["run_id"]
     destination.mkdir(parents=True, exist_ok=False)
     deadline = time.monotonic() + WORK_SECONDS
     status: dict[str, Any] = {
-        "run_kind": "original_verifier_model_diagnostic",
+        "run_kind": run_kind(mode),
         "status": "starting",
+        "protocol_mode": mode,
         "exact_token_law": "not established",
         "monitoring_required": True,
     }
     try:
         write_json(destination / "source.json", source)
-        write_json(destination / "plan.json", plan())
+        write_json(destination / "plan.json", plan(mode))
         write_json(destination / "case-manifest.json", source.get("case_manifest"))
         write_json(destination / "source-input-freeze.json", source.get("source_input_freeze"))
         write_json(destination / "status.json", status)
@@ -258,17 +288,31 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
                 destination / "evidence",
                 work_seconds=remaining,
                 commit=output_volume.commit,
+                mode=mode,
             )
         if (
-            summary.get("status") != "diagnostic_collection_complete"
+            summary.get("status")
+            not in (
+                ("diagnostic_collection_complete", "coverage_unmet")
+                if mode == "post_rejection"
+                else ("diagnostic_collection_complete",)
+            )
             or summary.get("manifest_sha256") != source["case_manifest_sha256"]
             or summary.get("completed_phases") != ["speculative", "ar"]
         ):
             raise ValueError("worker did not collect the complete frozen model diagnostic")
-        status.update(status="diagnostic_collection_complete", summary=summary)
+        if mode == "post_rejection" and type(summary.get("coverage_met")) is not bool:
+            raise ValueError("post_rejection summary lacks explicit coverage status")
+        if mode == "post_rejection" and (
+            (summary["status"] == "diagnostic_collection_complete") != summary["coverage_met"]
+        ):
+            raise ValueError("post_rejection status and coverage disagree")
+        status.update(status=summary["status"], summary=summary)
+        if mode == "post_rejection":
+            status["coverage_met"] = summary["coverage_met"]
         return {"run_id": source["run_id"], "status": status["status"]}
     finally:
-        if status["status"] != "diagnostic_collection_complete":
+        if status["status"] not in ("diagnostic_collection_complete", "coverage_unmet"):
             status["status"] = "failed"
             error = sys.exc_info()[1]
             status["error"] = {"type": type(error).__name__, "message": str(error)}
@@ -279,8 +323,9 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             retain_evidence(primary or sys.exc_info()[1], output_volume.commit)
 
 
-def modal_main(approve_spend: bool = False) -> None:
-    checked = preflight()
+def modal_main(approve_spend: bool = False, mode: str = "cap32") -> None:
+    validate_mode(mode)
+    checked = preflight(mode=mode)
     if not approve_spend:
         print(json.dumps(checked, indent=2), flush=True)
         return
@@ -298,6 +343,8 @@ def modal_main(approve_spend: bool = False) -> None:
     source = {
         "run_id": run_id,
         "git_commit": commit,
+        "mode": mode,
+        "protocol_mode": mode,
         "plan": checked["plan"],
         "files": checked["files"],
         "case_manifest": checked["case_manifest"],
@@ -307,8 +354,9 @@ def modal_main(approve_spend: bool = False) -> None:
     }
     receipt: dict[str, Any] = {
         "run_id": run_id,
-        "run_kind": "original_verifier_model_diagnostic",
+        "run_kind": run_kind(mode),
         "status": "submitting",
+        "protocol_mode": mode,
         "monitoring_required": True,
         "app_id": app.app_id,
         "profile": os.environ.get("MODAL_PROFILE"),
@@ -329,7 +377,7 @@ def modal_main(approve_spend: bool = False) -> None:
         write_json(path, receipt)
         pointer = dict(
             receipt,
-            run_kind="original_verifier_model_diagnostic",
+            run_kind=run_kind(mode),
             launch_receipt=str(path.resolve()),
         )
         write_json(LOCAL_ROOT / "runs/original-verifier-model-live.json", pointer)
@@ -400,10 +448,10 @@ def define_modal_app() -> Any:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["--internal-preflight"]):
-        raise SystemExit(
-            "local script supports preflight only; use explicit detached Modal entrypoint"
-        )
-    print(json.dumps(preflight(), indent=2))
+    parser = argparse.ArgumentParser(description="CPU preflight only; no resource hydration")
+    parser.add_argument("--internal-preflight", action="store_true")
+    parser.add_argument("--mode", choices=("cap32", "post_rejection"), default="cap32")
+    args = parser.parse_args()
+    print(json.dumps(preflight(mode=args.mode), indent=2))
 elif __name__ == "modal_original_verifier_model_probe":
     app = define_modal_app()

@@ -2179,5 +2179,32 @@
       "Selected FP32 acceptance and positive raw residual observations are descriptive; they are not a proof of the native residual CDF or probability law.",
       "Alias identities and selector internal-RNG invariance are recorded live observer evidence; no independent object-address serialization or separate selector-before/after full state exists."
     ]
+  },
+  "post_rejection_model_preparation": {
+    "status": "CPU_checked; independent source review complete; GPU not yet launched",
+    "protocol_mode": "post_rejection",
+    "fixed_output_cap": 128,
+    "frozen_input": "work.thinking-false unchanged token IDs",
+    "coverage_required": "First genuine native rejection plus immediate verification successor; missing coverage retained",
+    "reference": "Fresh ordinary AR at exact emitted and rejected/successor hypothetical prefixes",
+    "focused_CPU_tests": 115,
+    "runner_CPU_tests": 63,
+    "launcher_CPU_tests": 34,
+    "optional_patch_CPU_tests": 18,
+    "ruff": "passed",
+    "strict_mypy": "passed",
+    "actual_SDK_CPU_preflight": "passed",
+    "source_hashes": {
+      "scripts/original_verifier_model_probe.py": "86159ce4cef8809abe4ee896653379d6206050856610ccbf5aa3a758f04c700d",
+      "scripts/modal_original_verifier_model_probe.py": "867bdeb62bb0092f1b6b56ee97d2815db90ef6717fa265eb0f1ad91517b9f0dd"
+    },
+    "work_deadline_seconds": 750,
+    "platform_timeout_seconds": 900,
+    "retries": 0,
+    "limits": [
+      "Prior cap32 checks and raw results unchanged.",
+      "No reroll, proposal manipulation, stopping override or coverage assumption.",
+      "This is finite integration evidence, not a native output-law or attack test."
+    ]
   }
 }

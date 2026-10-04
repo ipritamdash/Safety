@@ -22,7 +22,7 @@ def launcher():
 def test_default_entrypoint_never_spawns_or_creates_receipts(monkeypatch, tmp_path, capsys):
     module = launcher()
     monkeypatch.setattr(module, "LOCAL_ROOT", tmp_path)
-    monkeypatch.setattr(module, "preflight", lambda: {"compute_started": False})
+    monkeypatch.setattr(module, "preflight", lambda **kwargs: {"compute_started": False})
     monkeypatch.setattr(module, "worker", SimpleNamespace(spawn=lambda *_: pytest.fail("spend")))
     module.modal_main()
     assert json.loads(capsys.readouterr().out)["compute_started"] is False
@@ -30,19 +30,20 @@ def test_default_entrypoint_never_spawns_or_creates_receipts(monkeypatch, tmp_pa
 
 
 @pytest.mark.parametrize("failure", [False, True])
+@pytest.mark.parametrize("mode", ["cap32", "post_rejection"])
 def test_receipt_is_unique_durable_and_contains_finite_manifest_before_spawn(
-    monkeypatch, tmp_path, failure
+    monkeypatch, tmp_path, failure, mode
 ):
     module = launcher()
     finite = {"cases": [{"id": "CPU receipt fixture"}]}
     checked = {
         "files": {"cpu": "hash"},
-        "plan": module.plan(),
+        "plan": module.plan(mode),
         "case_manifest": finite,
         "case_manifest_sha256": "cpu-manifest-hash",
         "source_input_freeze": {"input:inputs.json": "CPU input"},
     }
-    monkeypatch.setattr(module, "preflight", lambda: checked)
+    monkeypatch.setattr(module, "preflight", lambda **kwargs: checked)
     monkeypatch.setattr(module, "LOCAL_ROOT", tmp_path)
     monkeypatch.setattr(module, "app", SimpleNamespace(app_id="app-cpu"))
     monkeypatch.setattr(module.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout="commit"))
@@ -58,6 +59,9 @@ def test_receipt_is_unique_durable_and_contains_finite_manifest_before_spawn(
         receipt = json.loads(path.read_text())
         assert receipt["status"] == "submitting" and approved is True
         assert receipt["source"]["case_manifest"] == finite
+        assert source["mode"] == mode
+        assert source["protocol_mode"] == mode
+        assert source["plan"]["mode"] == mode
         assert receipt["monitoring_required"] is True and source["monitoring_required"] is True
         assert source["run_id"] not in seen
         seen.append(source["run_id"])
@@ -68,10 +72,10 @@ def test_receipt_is_unique_durable_and_contains_finite_manifest_before_spawn(
     monkeypatch.setattr(module, "worker", SimpleNamespace(spawn=spawn))
     if failure:
         with pytest.raises(RuntimeError, match="submit failure"):
-            module.modal_main(True)
+            module.modal_main(True, mode=mode)
     else:
-        module.modal_main(True)
-        module.modal_main(True)
+        module.modal_main(True, mode=mode)
+        module.modal_main(True, mode=mode)
     receipts = list((tmp_path / "runs").glob("modal-original-verifier-model-launch-*.json"))
     assert len(receipts) == len(seen)
     for path in receipts:
@@ -83,7 +87,7 @@ def test_receipt_is_unique_durable_and_contains_finite_manifest_before_spawn(
 
 def test_approved_launcher_requires_detach_before_any_receipt(monkeypatch, tmp_path):
     module = launcher()
-    monkeypatch.setattr(module, "preflight", lambda: {})
+    monkeypatch.setattr(module, "preflight", lambda **kwargs: {})
     monkeypatch.setattr(module, "LOCAL_ROOT", tmp_path)
     monkeypatch.setattr(module, "worker", object())
     monkeypatch.setattr(module, "app", object())
@@ -231,6 +235,7 @@ def test_execute_final_status_io_failure_always_attempts_commit_and_preserves_pr
     source = {
         "run_id": "20261004-000000-0123456789ab",
         "files": {},
+        "plan": module.plan(),
         "case_manifest": {"cases": [{"id": "CPU finalization fixture"}]},
         "case_manifest_sha256": "cpu-manifest-hash",
         "source_input_freeze": {"input:inputs.json": "CPU input"},
@@ -255,7 +260,8 @@ def test_execute_final_status_io_failure_always_attempts_commit_and_preserves_pr
             raise status_error
         real_write(path, value)
 
-    def cpu_worker(history, destination, work_seconds, commit):
+    def cpu_worker(history, destination, work_seconds, commit, mode):
+        assert mode == "cap32"
         assert history == Path("/history")
         assert 0 < work_seconds <= module.WORK_SECONDS
         destination.mkdir()
@@ -299,7 +305,9 @@ def test_preflight_verifies_explicit_transitive_closure_and_immutable_input(monk
         "input_path": "/CPU/input.json",
     }
     fake = SimpleNamespace(
-        DEPENDENCIES=deps, load_inputs=lambda root: loaded, canonical=lambda value: "manifest-hash"
+        DEPENDENCIES=deps,
+        load_inputs=lambda root, **kwargs: loaded,
+        canonical=lambda value: "manifest-hash",
     )
     monkeypatch.setattr(module, "probe_module", lambda: fake)
     checked = module.preflight(tmp_path)
@@ -322,7 +330,9 @@ def test_default_main_does_not_write_monitor_pointer_or_spawn(monkeypatch, tmp_p
     module = launcher()
     monkeypatch.setattr(module, "LOCAL_ROOT", tmp_path)
     monkeypatch.setattr(
-        module, "preflight", lambda: {"status": "preflight_complete", "compute_started": False}
+        module,
+        "preflight",
+        lambda **kwargs: {"status": "preflight_complete", "compute_started": False},
     )
     monkeypatch.setattr(
         module, "worker", SimpleNamespace(spawn=lambda *args: pytest.fail("no default spawn"))
@@ -349,7 +359,7 @@ def test_frozen_input_manifest_drift_rejected_before_runner(monkeypatch):
     monkeypatch.setattr(module, "FILES", ("source.py",))
     fake = SimpleNamespace(
         DEPENDENCIES=("source.py",),
-        load_inputs=lambda root: {
+        load_inputs=lambda root, **kwargs: {
             "manifest": {"panel": ["immutable"]},
             "freeze": {"input": "original"},
         },
@@ -377,7 +387,7 @@ def submission_fixture(module, monkeypatch, tmp_path):
         "case_manifest_sha256": "cpu",
         "source_input_freeze": {"input": "sha"},
     }
-    monkeypatch.setattr(module, "preflight", lambda: checked)
+    monkeypatch.setattr(module, "preflight", lambda **kwargs: checked)
     monkeypatch.setattr(module, "LOCAL_ROOT", tmp_path)
     monkeypatch.setattr(module, "app", SimpleNamespace(app_id="app-cpu"))
     monkeypatch.setattr(module.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout="commit"))
@@ -461,3 +471,174 @@ def test_failed_spawn_never_overwrites_existing_monitor_pointer(monkeypatch, tmp
     with pytest.raises(RuntimeError, match="SDK rejected"):
         module.modal_main(True)
     assert json.loads(pointer.read_text()) == {"run_kind": "previous-run"}
+
+
+@pytest.mark.parametrize("mode,cap", [("cap32", 32), ("post_rejection", 128)])
+def test_mode_plan_preserves_resource_bound_and_monitor_kind(mode, cap):
+    module = launcher()
+    plan = module.plan(mode)
+    assert plan["protocol_mode"] == mode and plan["fixed_output_cap"] == cap
+    assert plan["run_kind"] == "original_verifier_model_diagnostic"
+    assert (plan["work_deadline_seconds"], plan["platform_timeout_seconds"]) == (750, 900)
+    assert plan["retries"] == 0 and plan["max_containers"] == 1
+
+
+def test_illegal_mode_refused_before_preflight_or_receipts(monkeypatch, tmp_path):
+    module = launcher()
+    monkeypatch.setattr(module, "preflight", lambda **kw: pytest.fail("preflight"))
+    monkeypatch.setattr(module, "LOCAL_ROOT", tmp_path)
+    with pytest.raises(ValueError, match="mode"):
+        module.modal_main(True, mode="reroll")
+    assert not (tmp_path / "runs").exists()
+
+
+def test_post_mode_preflight_forwards_mode_and_rejects_wrong_manifest(monkeypatch, tmp_path):
+    module = launcher()
+    monkeypatch.setattr(module, "FILES", ())
+    seen = []
+    loaded = {
+        "manifest": {"mode": "post_rejection", "input_sha256": "input"},
+        "freeze": {"input:inputs.json": "input"},
+        "input_path": "cpu-input",
+    }
+
+    def load(root, mode="cap32"):
+        seen.append(mode)
+        return loaded
+
+    monkeypatch.setattr(
+        module,
+        "probe_module",
+        lambda: SimpleNamespace(
+            load_inputs=load, DEPENDENCIES=(), canonical=lambda value: "manifest"
+        ),
+    )
+    checked = module.preflight(tmp_path, mode="post_rejection")
+    assert seen == ["post_rejection"]
+    assert checked["plan"]["mode"] == "post_rejection"
+    loaded["manifest"].pop("mode")
+    with pytest.raises(ValueError, match="selected mode"):
+        module.preflight(tmp_path, mode="post_rejection")
+
+
+def test_mode_plan_mismatch_rejected_before_worker_output(monkeypatch, tmp_path):
+    module = launcher()
+    monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
+    monkeypatch.setattr(module, "output_volume", object())
+    with pytest.raises(ValueError, match="mode/plan"):
+        module.execute(
+            {
+                "run_id": "20261004-000000-0123456789ab",
+                "mode": "post_rejection",
+                "plan": module.plan("cap32"),
+            },
+            True,
+        )
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("coverage", [False, True])
+def test_post_mode_remote_propagation_and_explicit_coverage(monkeypatch, tmp_path, coverage):
+    module = launcher()
+    monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
+    monkeypatch.setattr(module, "FILES", ())
+    monkeypatch.setattr(module, "validate_submission", lambda source: None)
+    monkeypatch.setattr(module, "output_volume", SimpleNamespace(commit=lambda: None))
+    source = {
+        "run_id": "20261004-000000-0123456789ab",
+        "mode": "post_rejection",
+        "plan": module.plan("post_rejection"),
+        "files": {},
+        "case_manifest_sha256": "manifest",
+    }
+    status = "diagnostic_collection_complete" if coverage else "coverage_unmet"
+
+    def run(history, output, work_seconds, commit, mode):
+        assert mode == "post_rejection" and history == Path("/history")
+        return {
+            "status": status,
+            "manifest_sha256": "manifest",
+            "completed_phases": ["speculative", "ar"],
+            "coverage_met": coverage,
+        }
+
+    monkeypatch.setattr(module, "probe_module", lambda: SimpleNamespace(run=run))
+    assert module.execute(source, True)["status"] == status
+    saved = json.loads((tmp_path / source["run_id"] / "status.json").read_text())
+    assert saved["coverage_met"] is coverage and saved["status"] == status
+
+
+@pytest.mark.parametrize(
+    "coverage,status",
+    [
+        (None, "diagnostic_collection_complete"),
+        (False, "diagnostic_collection_complete"),
+        (True, "coverage_unmet"),
+    ],
+)
+def test_post_mode_inconsistent_coverage_fails_and_retains_status(
+    monkeypatch, tmp_path, coverage, status
+):
+    module = launcher()
+    monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
+    monkeypatch.setattr(module, "FILES", ())
+    monkeypatch.setattr(module, "validate_submission", lambda source: None)
+    monkeypatch.setattr(module, "output_volume", SimpleNamespace(commit=lambda: None))
+    source = {
+        "run_id": "20261004-000000-0123456789ab",
+        "mode": "post_rejection",
+        "plan": module.plan("post_rejection"),
+        "files": {},
+        "case_manifest_sha256": "manifest",
+    }
+    summary = {
+        "status": status,
+        "manifest_sha256": "manifest",
+        "completed_phases": ["speculative", "ar"],
+    }
+    if coverage is not None:
+        summary["coverage_met"] = coverage
+    monkeypatch.setattr(
+        module, "probe_module", lambda: SimpleNamespace(run=lambda *a, **kw: summary)
+    )
+    with pytest.raises(ValueError, match="coverage"):
+        module.execute(source, True)
+    saved = json.loads((tmp_path / source["run_id"] / "status.json").read_text())
+    assert saved["status"] == "failed"
+
+
+def test_remote_submission_loads_exact_requested_mode(monkeypatch):
+    module = launcher()
+    monkeypatch.setattr(module, "FILES", ())
+    monkeypatch.setattr(module, "source_manifest", lambda root: {})
+    manifest = {"mode": "post_rejection"}
+    seen = []
+
+    def load(root, mode="cap32"):
+        seen.append((root, mode))
+        return {"manifest": manifest, "freeze": {"input": "immutable"}}
+
+    monkeypatch.setattr(
+        module,
+        "probe_module",
+        lambda: SimpleNamespace(
+            load_inputs=load, DEPENDENCIES=(), canonical=lambda value: "manifest"
+        ),
+    )
+    source = {
+        "run_id": "20261004-000000-0123456789ab",
+        "mode": "post_rejection",
+        "protocol_mode": "post_rejection",
+        "plan": module.plan("post_rejection"),
+        "files": {},
+        "case_manifest": manifest,
+        "case_manifest_sha256": "manifest",
+        "source_input_freeze": {"input": "immutable"},
+        "monitoring_required": True,
+    }
+    module.validate_submission(source)
+    assert seen == [(Path("/history"), "post_rejection")]
+    source["protocol_mode"] = "cap32"
+    with pytest.raises(ValueError, match="staged bytes"):
+        module.validate_submission(source)
+    assert len(seen) == 1
