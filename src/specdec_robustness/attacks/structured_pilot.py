@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 from collections.abc import Mapping
 from dataclasses import asdict
 from typing import Any, Literal
@@ -114,14 +116,18 @@ def run_split(
     # Validate transformation before recording/executing any request.
     for prompt in selected:
         append_user_suffix(prompt, SUFFIX)
-    logger.log(
-        {
-            "record_type": "structured_pilot_plan",
-            "split": split,
-            "manifest_sha256": fingerprint(manifest()),
-            "manifest": manifest(),
-        }
-    )
+    # Keep the plan beside records.jsonl, not in it: the study loader accepts only
+    # versioned study lifecycle and request records in that file.
+    plan = {
+        "record_type": "structured_pilot_plan",
+        "split": split,
+        "manifest_sha256": fingerprint(manifest()),
+        "manifest": manifest(),
+    }
+    with (logger.run_dir / "structured_pilot_plan.json").open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(plan, indent=2, sort_keys=True, allow_nan=False) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
     return run_paired_study(
         engines,
         configs,

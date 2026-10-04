@@ -122,9 +122,11 @@ class RunLogger:
             config.json       # resolved ExperimentConfig
             records.jsonl     # one JSON object per logged record
 
-    The logger is a context manager; the records file is flushed on each write, so a crashed
-    run still leaves partial, valid JSONL (roadmap §11 requires crashes to be recorded, not
-    hidden).
+    The logger is a context manager. Each record is serialized completely, then written and
+    flushed, so an exception in the caller leaves every completed line intact (roadmap §11
+    requires crashes to be recorded, not hidden). A record is not written atomically and is
+    not fsynced: a process kill or power loss during a write can leave a truncated final
+    line, which the record readers reject rather than silently accept.
     """
 
     def __init__(self, run_dir: Path) -> None:
