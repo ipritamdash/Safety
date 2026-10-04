@@ -321,3 +321,50 @@ def test_approved_definition_is_bounded_with_readonly_history(monkeypatch):
     assert (job["gpu"], job["cpu"], job["memory"], job["timeout"]) == ("H100!", 4, 65536, 900)
     assert (job["retries"], job["max_containers"], job["serialized"]) == (0, 1, False)
     assert list(job["volumes"]) == ["/data", "/history"]
+
+
+@pytest.mark.parametrize("copy_failure", [False, True])
+def test_full_submission_source_retained_inside_retrievable_run(
+    monkeypatch, tmp_path, copy_failure
+):
+    m = launcher()
+    m.ROOT = tmp_path / "image"
+    source_file = m.ROOT / "scripts/cpu.py"
+    source_file.parent.mkdir(parents=True)
+    source_file.write_bytes(b"immutable CPU source")
+    m.FILES = ("scripts/cpu.py",)
+    m.OUTPUT_ROOT = tmp_path / "data/structured-prompt-measurement-results"
+    monkeypatch.setattr(m, "validate_submission", lambda *a: None)
+    commits = []
+    monkeypatch.setattr(m, "volume", SimpleNamespace(commit=lambda: commits.append(True)))
+
+    def run(frozen, output, deadline):
+        output.mkdir(parents=True, exist_ok=False)
+        return {"status": "measurement_collection_complete"}
+
+    monkeypatch.setattr(
+        m,
+        "runtime_module",
+        lambda: SimpleNamespace(run=run, remaining=lambda deadline: deadline - m.time.monotonic()),
+    )
+    if copy_failure:
+
+        def fail(*a, **kw):
+            raise OSError("CPU submission archive failure")
+
+        monkeypatch.setattr(m.shutil, "copytree", fail)
+    source = {"run_id": "20261005-000000-0123456789ab"}
+    if copy_failure:
+        with pytest.raises(OSError, match="submission archive"):
+            m.execute(source, b"{}", True)
+    else:
+        assert m.execute(source, b"{}", True)["status"] == "measurement_collection_complete"
+    destination = m.OUTPUT_ROOT / source["run_id"]
+    status = json.loads((destination / "launcher-status.json").read_text())
+    assert status["status"] == ("failed" if copy_failure else "measurement_collection_complete")
+    assert commits == [True]
+    if not copy_failure:
+        assert (
+            destination / "submission/source/scripts/cpu.py"
+        ).read_bytes() == source_file.read_bytes()
+        assert json.loads((destination / "submission/source.json").read_text()) == source
