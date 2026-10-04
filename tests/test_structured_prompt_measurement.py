@@ -476,3 +476,34 @@ def test_target_arm_reporting_speculative_work_fails_after_archiving(monkeypatch
                               spec_num_proposed_drafts=0)
     monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(zeros))
     assert _capture(m, tmp_path / "zeros", zeros, speculative=False)["completed_correct"]
+
+
+def _gpu_clock(m, monkeypatch, stdout, start=1000.0):
+    clock = [start]
+    monkeypatch.setattr(m.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(m.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds))
+    monkeypatch.setattr(
+        m.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout=stdout(clock[0]))
+    )
+    return clock
+
+
+def test_lingering_gpu_process_is_reported_as_itself_not_as_deadline(monkeypatch):
+    m = module()
+    clock = _gpu_clock(m, monkeypatch, lambda now: "4242\n4243\n")
+    with pytest.raises(RuntimeError, match="remain after 10 seconds: 4242 4243"):
+        m.require_idle_gpu(deadline=clock[0] + 600)
+
+
+def test_gpu_wait_reports_shared_deadline_when_it_expires_first(monkeypatch):
+    m = module()
+    clock = _gpu_clock(m, monkeypatch, lambda now: "4242\n")
+    with pytest.raises(TimeoutError, match="deadline exhausted"):
+        m.require_idle_gpu(deadline=clock[0] + 3)
+
+
+def test_gpu_wait_returns_once_previous_server_releases(monkeypatch):
+    m = module()
+    clock = _gpu_clock(m, monkeypatch, lambda now: "4242\n" if now < 1002 else "")
+    m.require_idle_gpu(deadline=clock[0] + 600)
+    assert 1002 <= clock[0] < 1010

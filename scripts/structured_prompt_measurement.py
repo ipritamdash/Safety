@@ -398,11 +398,15 @@ def require_idle_gpu(deadline: float) -> None:
             check=True,
             capture_output=True,
             text=True,
-            timeout=min(5, remaining(end)),
+            timeout=min(5, remaining(deadline)),
         )
-        if not result.stdout.strip():
+        pids = " ".join(result.stdout.split())
+        if not pids:
             return
-        time.sleep(min(0.25, remaining(end)))
+        if time.monotonic() >= end:
+            remaining(deadline)  # Report the shared deadline when it is the actual cause.
+            raise RuntimeError("GPU compute processes remain after 10 seconds: " + pids)
+        time.sleep(max(0.0, min(0.25, end - time.monotonic())))
 
 
 def run(
