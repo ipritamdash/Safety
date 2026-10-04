@@ -443,3 +443,39 @@ def test_invalid_body_is_durably_captured_before_schema_error(
             capture_response=lambda status, raw: captured.append((status, raw)),
         )
     assert captured == [(200, b"invalid")]
+
+
+def test_original_ratio_provenance_does_not_change_exact_scores() -> None:
+    unfiltered = NativeTaskRequest("natural-test", (7, 8), protocol="original_unfiltered")
+    observation = parse_task_response_body(
+        json.dumps(response()).encode(), unfiltered, speculative=True, client_wall_s=0.2,
+        speculative_condition="speculative_original_ratio",
+    )
+    prompt = Prompt("arithmetic", "fixture", "authored", "p", reference="43",
+                    scorer="exact_number")
+    original = task_observation_row(prompt, observation, condition="speculative_original_ratio",
+                                    variant="clean")
+    native = task_observation_row(prompt, parse(response()),
+                                 condition="speculative_native_target_match", variant="clean")
+    assert original["completed_task_score"] == native["completed_task_score"]
+    assert original["condition"] == "speculative_original_ratio"
+    assert observation.output_ids == parse(response()).output_ids
+    assert unfiltered.payload()["sampling_params"]["top_k"] == -1
+    assert unfiltered.payload()["sampling_params"]["top_p"] == 1.0
+    assert request().payload()["sampling_params"]["top_k"] == 20
+
+
+def test_invalid_provenance_condition_fails_before_http(monkeypatch) -> None:
+    contacted = []
+    monkeypatch.setattr(
+        "specdec_robustness.task_prototype.urlopen", lambda *a, **k: contacted.append(a)
+    )
+    client = NativeTaskClient("http://127.0.0.1:30000")
+    with pytest.raises(ValueError, match="invalid speculative provenance"):
+        client.generate(request(), speculative=True, timeout_s=1,
+                        speculative_condition="wrong")  # type: ignore[arg-type]
+    assert contacted == []
+    with pytest.raises(ValueError, match="declared unfiltered"):
+        client.generate(request(), speculative=True, timeout_s=1,
+                        speculative_condition="speculative_original_ratio")
+    assert contacted == []

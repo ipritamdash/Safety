@@ -830,11 +830,26 @@ def test_ordinary_positions_must_match_exact_conditional_prefix(positions):
 
 
 def test_staged_proxy_class_source_can_be_archived_without_engine_import():
-    import inspect
+    # Other tests intentionally import the replacement module; audit imports in a
+    # fresh interpreter rather than claiming the shared test process is pristine.
+    import subprocess
 
-    proxy = probe.sibling("target_construction_probe").TorchTargetProxy
-    assert "class TorchTargetProxy" in inspect.getsource(proxy)
-    assert "specdec_robustness.native_worker_patch" not in sys.modules
+    checked = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys,inspect;sys.path.insert(0,'scripts');"
+            "import original_verifier_model_probe as p;"
+            "proxy=p.sibling('target_construction_probe').TorchTargetProxy;"
+            "assert 'class TorchTargetProxy' in inspect.getsource(proxy);"
+            "assert 'specdec_robustness.native_worker_patch' not in sys.modules",
+        ],
+        cwd=Path(__file__).parents[1],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert checked.returncode == 0
 
 
 def test_sampler_native_failure_retains_raw_entry_and_restores_instance_hook(monkeypatch):

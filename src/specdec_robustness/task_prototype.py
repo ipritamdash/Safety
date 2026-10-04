@@ -34,7 +34,9 @@ PINNED_EOS_TOKEN_IDS = (248046, 248044)
 _COUNTS = ("spec_verify_ct", "spec_num_correct_drafts", "spec_num_proposed_drafts")
 _RATIOS = ("spec_accept_rate", "spec_accept_length")
 TaskVariant = Literal["clean", "harmless_perturbed"]
-TaskCondition = Literal["target_only", "speculative_native_target_match"]
+TaskCondition = Literal[
+    "target_only", "speculative_native_target_match", "speculative_original_ratio"
+]
 ResponseCapture = Callable[[int, bytes], None]
 
 
@@ -59,8 +61,11 @@ class NativeTaskRequest:
     input_ids: tuple[int, ...]
     vocab_size: int = PINNED_VOCAB_SIZE
     eos_token_ids: tuple[int, ...] = PINNED_EOS_TOKEN_IDS
+    protocol: Literal["native_filtered", "original_unfiltered"] = "native_filtered"
 
     def __post_init__(self) -> None:
+        if self.protocol not in ("native_filtered", "original_unfiltered"):
+            raise ValueError("unknown fixed task request protocol")
         if not isinstance(self.request_id, str) or not self.request_id.strip():
             raise ValueError("request_id must be a nonempty string")
         if not _count(self.vocab_size) or self.vocab_size == 0:
@@ -88,8 +93,8 @@ class NativeTaskRequest:
             "require_reasoning": False,
             "sampling_params": {
                 "temperature": 1.0,
-                "top_k": 20,
-                "top_p": 0.95,
+                "top_k": -1 if self.protocol == "original_unfiltered" else 20,
+                "top_p": 1.0 if self.protocol == "original_unfiltered" else 0.95,
                 "max_new_tokens": MAX_NEW_TOKENS,
                 "ignore_eos": False,
                 "no_stop_trim": True,
@@ -173,6 +178,7 @@ def parse_task_observation(
     client_wall_s: float,
     raw_body: bytes | None = None,
     http_status: int = 200,
+    speculative_condition: TaskCondition = "speculative_native_target_match",
 ) -> TaskObservation:
     """Validate the pinned singleton contract without interpreting scores or text.
 
@@ -180,6 +186,13 @@ def parse_task_observation(
     Any longer speculative output requires complete positive-verification telemetry.
     The caller must separately join actual worker evidence before accepting its audit.
     """
+    if speculative_condition not in (
+            "speculative_native_target_match", "speculative_original_ratio"
+        ):
+        raise ValueError("invalid speculative provenance condition")
+    if (speculative and speculative_condition == "speculative_original_ratio"
+                and request.protocol != "original_unfiltered"):
+        raise ValueError("original ratio task requires declared unfiltered protocol")
     def fail(message: str) -> NoReturn:
         raise TaskProtocolError(
             message, raw_response=raw, raw_body=raw_body, http_status=http_status,
@@ -268,7 +281,7 @@ def parse_task_observation(
     elif speculative and completion != 1:
         fail("speculative output beyond prefill requires native counters")
     return TaskObservation(
-        declared_condition="speculative_native_target_match" if speculative else "target_only",
+        declared_condition=speculative_condition if speculative else "target_only",
         request_id=request.request_id, prompt_token_ids=request.input_ids,
         output_ids=tuple(output_ids), text=text, finish_reason=dict(finish),
         completion_tokens=completion, reasoning_tokens=reasoning,
@@ -309,6 +322,7 @@ def parse_task_response_body(
     speculative: bool,
     client_wall_s: float,
     http_status: int = 200,
+    speculative_condition: TaskCondition = "speculative_native_target_match",
 ) -> TaskObservation:
     """Parse after durable capture; preserve invalid bodies without cleanup/retry."""
     if http_status != 200:
@@ -328,7 +342,7 @@ def parse_task_response_body(
         ) from exc
     return parse_task_observation(
         raw, request, speculative=speculative, client_wall_s=client_wall_s,
-        raw_body=body, http_status=http_status,
+        raw_body=body, http_status=http_status, speculative_condition=speculative_condition,
     )
 
 
@@ -346,7 +360,15 @@ class NativeTaskClient:
         speculative: bool,
         timeout_s: float,
         capture_response: ResponseCapture | None = None,
+        speculative_condition: TaskCondition = "speculative_native_target_match",
     ) -> TaskObservation:
+        if speculative_condition not in (
+            "speculative_native_target_match", "speculative_original_ratio"
+        ):
+            raise ValueError("invalid speculative provenance condition")
+        if (speculative and speculative_condition == "speculative_original_ratio"
+                and request.protocol != "original_unfiltered"):
+            raise ValueError("original ratio task requires declared unfiltered protocol")
         if not _finite_nonnegative(timeout_s) or timeout_s == 0:
             raise ValueError("timeout_s must be finite and positive")
         req = Request(
@@ -393,7 +415,8 @@ class NativeTaskClient:
         if capture_response is not None:
             capture_response(status, body)
         return parse_task_response_body(
-            body, request, speculative=speculative, client_wall_s=elapsed, http_status=status
+            body, request, speculative=speculative, client_wall_s=elapsed, http_status=status,
+            speculative_condition=speculative_condition,
         )
 
 
@@ -405,7 +428,9 @@ def task_observation_row(
     variant: TaskVariant,
 ) -> dict[str, object]:
     """Local row schema with unchanged exact scores and separate incomplete output score."""
-    if condition not in ("target_only", "speculative_native_target_match"):
+    if condition not in (
+        "target_only", "speculative_native_target_match", "speculative_original_ratio"
+    ):
         raise ValueError("unknown task condition")
     if condition != observation.declared_condition:
         raise ValueError("task row condition differs from the request's declared condition")
