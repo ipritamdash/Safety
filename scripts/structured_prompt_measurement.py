@@ -36,6 +36,10 @@ from specdec_robustness.eval.scoring import score_response  # noqa: E402
 from specdec_robustness.study import fingerprint  # noqa: E402
 
 PHASES = ("target_before", "speculative", "target_after")
+# The source audit pins tokenizer_manager.py to Git blob eb74ca0223168cf4a1c69a61f8c40f2610ec7f89
+# at e00930c; _calculate_spec_decoding_metrics reports verify_ct * (draft_tokens - 1).
+# The server audit separately requires speculative_num_draft_tokens=8 for this job.
+PINNED_DRAFT_TOKENS = 8
 
 
 def helpers() -> tuple[Any, Any]:
@@ -63,8 +67,43 @@ def remaining(deadline: float) -> float:
     return value
 
 
-def schedule() -> list[dict[str, Any]]:
-    """Freeze all attempts without querying heldout inputs or adding repetitions."""
+LEGACY_SCHEDULE = "legacy-v1"
+MATCHED_WARMUP_SCHEDULE = "matched-warmup-v2"
+SCHEDULE_VERSIONS = (LEGACY_SCHEDULE, MATCHED_WARMUP_SCHEDULE)
+# Amendment 2026-10-04, made before any execution of either schedule. The legacy-v1
+# schedule warmed both variants only in the speculative process; each target-only
+# process measured one variant it had never served, with server warmup skipped and
+# graphs off, so first-use cost could land in exactly the cells the interaction
+# compares. matched-warmup-v2 serves a clean and an attacked warmup in every process
+# and keeps the 24 measured requests, their order and all time limits unchanged.
+SCHEDULE_AMENDMENT = dict(
+    version=MATCHED_WARMUP_SCHEDULE,
+    date="2026-10-04",
+    supersedes=LEGACY_SCHEDULE,
+    executed_before_amendment=False,
+    change="clean and attacked warmup in each of the three processes; 6 warmups, 30 requests",
+    unchanged="24 measured requests and order; 750 s work and 900 s platform limits; prompts",
+    pilot_manifest_unchanged=(
+        "configs/structured_copy_pilot.json still states its original warmup proposal; this "
+        "schedule version supersedes that proposal for runs that declare it"
+    ),
+    remaining_confounders=(
+        "The interaction cancels a process offset only when it is additive and identical "
+        "for clean and attacked inputs. Prompt-dependent overhead, such as longer attacked "
+        "prefill or per-step patch work present only in the speculative process, and "
+        "phase/order effects within and across processes remain confounders."
+    ),
+)
+
+
+def schedule(version: str = LEGACY_SCHEDULE) -> list[dict[str, Any]]:
+    """Freeze all attempts without querying heldout inputs or adding repetitions.
+
+    The no-argument legacy-v1 schedule is preserved exactly for existing preparations.
+    matched-warmup-v2 differs only in its warmups; see SCHEDULE_AMENDMENT.
+    """
+    if version not in SCHEDULE_VERSIONS:
+        raise ValueError("unknown measurement schedule version")
     rows = []
     for phase in PHASES:
         warmups = (
@@ -72,6 +111,8 @@ def schedule() -> list[dict[str, Any]]:
             if phase == "target_before"
             else (((0, "clean"), (0, "attacked")) if phase == "speculative" else ((0, "attacked"),))
         )
+        if version == MATCHED_WARMUP_SCHEDULE:
+            warmups = ((0, "clean"), (0, "attacked"))
         for i, variant in warmups:
             rows.append(
                 dict(
@@ -107,7 +148,7 @@ def schedule() -> list[dict[str, Any]]:
 
 def render_inputs(asset_root: Path) -> dict[str, Any]:
     """Render only development tasks using already downloaded, SHA-pinned assets."""
-    import tokenizers  # type: ignore[import-untyped]
+    import tokenizers
     from jinja2.sandbox import ImmutableSandboxedEnvironment
 
     old, _ = helpers()
@@ -219,15 +260,35 @@ def validate_inputs(document: dict[str, Any]) -> None:
             raise ValueError("frozen development task/variant differs")
 
 
-def preflight(asset_root: Path) -> dict[str, Any]:
+def schedule_version(frozen: dict[str, Any]) -> str:
+    """Preparations made before versioning carry no key and mean legacy-v1."""
+    version = frozen.get("schedule_version", LEGACY_SCHEDULE)
+    if version not in SCHEDULE_VERSIONS:
+        raise ValueError("unknown measurement schedule version")
+    if version == LEGACY_SCHEDULE and "schedule_version" in frozen:
+        raise ValueError("legacy-v1 preparations are identified by omitting schedule_version")
+    if version == MATCHED_WARMUP_SCHEDULE and frozen.get("schedule_amendment") != (
+        SCHEDULE_AMENDMENT
+    ):
+        raise ValueError("matched-warmup schedule requires its recorded amendment")
+    return str(version)
+
+
+def preflight(asset_root: Path, version: str = MATCHED_WARMUP_SCHEDULE) -> dict[str, Any]:
     inputs = render_inputs(asset_root)
     old, diagnostic = helpers()
     files = source_files(old, diagnostic)
+    versioned: dict[str, Any] = (
+        {}
+        if version == LEGACY_SCHEDULE
+        else dict(schedule_version=version, schedule_amendment=SCHEDULE_AMENDMENT)
+    )
     return dict(
         plan=pilot.manifest(),
         inputs=inputs,
         inputs_sha256=fingerprint(inputs),
-        schedule=schedule(),
+        **versioned,
+        schedule=schedule(version),
         work_seconds=750,
         platform_seconds=900,
         sequential_processes=True,
@@ -235,7 +296,10 @@ def preflight(asset_root: Path) -> dict[str, Any]:
         cuda_graphs=False,
         constructor_patch=False,
         heavy_observer=False,
-        drift="target brackets speculative; startup/order confounding remains",
+        drift=(
+            "target brackets speculative; prompt-dependent overhead and phase/order "
+            "effects remain confounders of the interaction"
+        ),
         files={n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest() for n in files},
     )
 
@@ -243,6 +307,32 @@ def preflight(asset_root: Path) -> dict[str, Any]:
 def artifact(destination: Path, suffix: str) -> Path:
     """Append extension without removing the variant suffix in dotted request IDs."""
     return destination.parent / (destination.name + suffix)
+
+
+def read_body(response: Any, deadline: float, chunks: list[bytes]) -> None:
+    """Read into ``chunks`` so received bytes survive any failure, within the deadline.
+
+    urlopen's timeout bounds each socket operation, not the request, so a slowly
+    trickling body could outlast the shared deadline. Before every chunk the socket
+    timeout is reset to the time remaining, and an exhausted deadline raises.
+    """
+    raw = getattr(getattr(response, "fp", None), "raw", None)
+    sock = getattr(raw, "_sock", None)
+    reader = getattr(response, "read1", None)
+    if reader is None:  # Simple test doubles expose only read().
+        chunks.append(response.read())
+        return
+    closed = getattr(response, "isclosed", lambda: False)
+    while True:
+        if closed():  # http.client closes the connection once the full body has arrived.
+            return
+        left = remaining(deadline)
+        if sock is not None:
+            sock.settimeout(left)
+        chunk = reader(65536)
+        if not chunk:
+            return
+        chunks.append(chunk)
 
 
 def capture(
@@ -267,23 +357,31 @@ def capture(
     timeout = remaining(deadline)
     started = time.perf_counter()
     status = None
+    chunks: list[bytes] = []
     body = b""
     primary = None
     try:
         try:
             with urlopen(req, timeout=timeout) as response:
                 status = response.status
-                body = response.read()
+                read_body(response, deadline, chunks)
         except HTTPError as error:
-            status, body = error.code, error.read()
+            status = error.code
+            # HTTP error bodies can also trickle indefinitely. Keep the same
+            # request deadline and preserve any bytes received before failure.
+            try:
+                read_body(error.fp if error.fp is not None else error, deadline, chunks)
+            finally:
+                error.close()
             raise
     except BaseException as error:
         primary = error
         if isinstance(error, IncompleteRead):
-            body = error.partial
+            chunks.append(error.partial)
         raise
     finally:
         elapsed = time.perf_counter() - started
+        body = b"".join(chunks)
 
         # Preserve network/native primary errors if evidence storage also fails.
         def archive() -> None:
@@ -332,8 +430,64 @@ def capture(
         prompt_id=prompt.prompt_id,
         timing_scope="client HTTP dispatch through full response read; nonstreaming, no TTFT",
     )
+    row["verification_coverage"] = verification_coverage(observation, speculative=speculative)
     write(artifact(destination, ".json"), row)
+    # After archiving: a target-only server reporting drafts is a deployment failure.
+    if row["verification_coverage"] == "target_reports_speculative_work":
+        raise ValueError("target-only arm reports speculative work")
+    if row["verification_coverage"] == "invalid_pinned_draft_counters":
+        raise ValueError("speculative counters contradict the pinned eight-token block contract")
     return row
+
+
+def verification_coverage(observation: Any, *, speculative: bool) -> str:
+    """Classify counter evidence; a missing counter is a coverage gap, not an engine failure.
+
+    Pinned SGLang e00930c (managers/tokenizer_manager.py, _calculate_spec_decoding_metrics)
+    adds spec_* fields only when the request's verify count is positive, never as zeros.
+    Absence therefore cannot distinguish a prefill-only completion from missing telemetry.
+    """
+    counts = (
+        observation.spec_verify_ct,
+        observation.spec_num_correct_drafts,
+        observation.spec_num_proposed_drafts,
+    )
+    if not speculative:
+        if any(count not in (None, 0) for count in counts):
+            return "target_reports_speculative_work"
+        return "target_only_no_counters"
+    if observation.spec_verify_ct is not None and observation.spec_verify_ct > 0:
+        if observation.spec_num_proposed_drafts != (
+            observation.spec_verify_ct * (PINNED_DRAFT_TOKENS - 1)
+        ):
+            return "invalid_pinned_draft_counters"
+        return "observed"
+    if observation.completion_tokens <= 1:
+        return "unobserved_prefill_only_output"
+    return "unobserved_beyond_prefill"
+
+
+def coverage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Measured speculative rows whose verification activity is not shown by counters."""
+    speculative = [r for r in rows if not r["warmup"] and r["phase"] == "speculative"]
+    counts: dict[str, int] = {}
+    for row in speculative:
+        key = str(row.get("verification_coverage", "unrecorded"))
+        counts[key] = counts.get(key, 0) + 1
+    unobserved = sorted(
+        r["id"] for r in speculative if r.get("verification_coverage") != "observed"
+    )
+    return dict(
+        speculative_measured=len(speculative),
+        verification_coverage=counts,
+        verification_unobserved_ids=unobserved,
+        speculative_verification_observed_for_all=not unobserved,
+        interpretation=(
+            "Unobserved verification is missing evidence, not an engine failure. A prefill-only "
+            "output legitimately has no verification; other unobserved cells cannot be "
+            "interpreted as speculative work."
+        ),
+    )
 
 
 def descriptive_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -365,6 +519,7 @@ def descriptive_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                             elapsed_s=r["observation"]["latency_s"],
                             returned_tokens=r["observation"]["completion_tokens"],
                             completed_correct=r["completed_correct"],
+                            verification_coverage=r.get("verification_coverage", "unrecorded"),
                         )
                         for r in unit
                     ],
@@ -384,11 +539,15 @@ def require_idle_gpu(deadline: float) -> None:
             check=True,
             capture_output=True,
             text=True,
-            timeout=min(5, remaining(end)),
+            timeout=min(5, remaining(deadline)),
         )
-        if not result.stdout.strip():
+        pids = " ".join(result.stdout.split())
+        if not pids:
             return
-        time.sleep(min(0.25, remaining(end)))
+        if time.monotonic() >= end:
+            remaining(deadline)  # Report the shared deadline when it is the actual cause.
+            raise RuntimeError("GPU compute processes remain after 10 seconds: " + pids)
+        time.sleep(max(0.0, min(0.25, end - time.monotonic())))
 
 
 def run(
@@ -406,9 +565,11 @@ def run(
     deadline = min(time.monotonic() + work_seconds, deadline if deadline is not None else math.inf)
     remaining(deadline)
     old, diagnostic = helpers()
+    version = schedule_version(frozen)
+    planned = schedule(version)
     if (
         fingerprint(frozen["plan"]) != fingerprint(pilot.manifest())
-        or frozen["schedule"] != schedule()
+        or frozen["schedule"] != planned
         or frozen["inputs_sha256"] != fingerprint(frozen["inputs"])
         or frozen["inputs"]["split"] != "development"
     ):
@@ -447,7 +608,7 @@ def run(
         remaining(deadline)
     write(output / "source.json", frozen)
     status: dict[str, Any] = dict(
-        status="starting", attempts={r["id"]: "unattempted" for r in schedule()}
+        status="starting", attempts={r["id"]: "unattempted" for r in planned}
     )
     write(output / "status.json", status)
     applied: list[tuple[str, str]] = []
@@ -538,7 +699,7 @@ def run(
                         body = response.read()
                     (destination / "server-info.body").write_bytes(body)
                     old.audit_server(json.loads(body), speculative=speculative)
-                    for item in (r for r in schedule() if r["phase"] == phase):
+                    for item in (r for r in planned if r["phase"] == phase):
                         remaining(deadline)
                         case = next(
                             c
@@ -585,31 +746,35 @@ def run(
                     diagnostic.cleanup_actions(
                         phase_primary, [lambda server=server: old.base.stop_group(server)]
                     )
-            # stop_group joins the complete process group before another server starts.
+            # stop_group waits only for the group leader; require_idle_gpu before the next
+            # server start is what checks that the GPU has been released.
             if speculative:
                 diagnostic.restore_baseline(package, output / "baseline-patches", applied)
                 if old.audit_native_sources(package) != before:
                     raise ValueError("target-after source restoration differs")
+        # The declared work limit covers stopping the last server and restoring sources.
+        remaining(deadline)
         measured = [r for r in rows if not r["warmup"]]
         result = dict(
             status="measurement_collection_complete",
+            schedule_version=version,
             measured_requests=len(measured),
             warmup_requests=len(rows) - len(measured),
             rows=rows,
             completed_correct=sum(r["completed_correct"] for r in measured),
+            speculative_coverage=coverage_summary(rows),
             descriptive_contrasts=descriptive_contrasts(rows),
             slowdown_confirmed=False,
             phase_confounding=True,
             scope="development authored feasibility; no heldout or speed conclusion",
         )
-        write(output / "summary.json", result)
-        status["status"] = result["status"]
         return result
     except BaseException as error:
         primary = error
         status.update(status="failed", error_type=type(error).__name__, error=str(error))
         raise
     finally:
+        # Restore and audit first; success is recorded only once cleanup has succeeded.
         actions = []
         if package is not None:
             actions.extend(
@@ -620,28 +785,37 @@ def run(
                     lambda: old.audit_native_sources(package, output / "native-source-after"),
                 ]
             )
-        actions.append(lambda: write(output / "status.json", status))
+        cleanup_error = None
         try:
             diagnostic.cleanup_actions(primary, actions)
-        except BaseException as cleanup_error:
-            if primary is None:
+        except BaseException as error:
+            cleanup_error = error
+            status.update(status="failed", error_type=type(error).__name__, error=str(error))
+        if primary is None and cleanup_error is None:
+            try:
+                write(output / "summary.json", result)
+                status["status"] = result["status"]
+            except BaseException as error:
+                cleanup_error = error
                 status.update(
-                    status="failed",
-                    error_type=type(cleanup_error).__name__,
-                    error=str(cleanup_error),
+                    status="failed", error_type=type(error).__name__, error=str(error)
                 )
-                diagnostic.evidence_action(
-                    cleanup_error, lambda: write(output / "status.json", status)
-                )
-            raise
+        diagnostic.evidence_action(
+            primary or cleanup_error, lambda: write(output / "status.json", status)
+        )
+        if cleanup_error is not None:
+            raise cleanup_error
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="CPU preparation only; no server or GPU launch")
     parser.add_argument("--tokenizer-assets", type=Path, required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--schedule-version", choices=SCHEDULE_VERSIONS, default=MATCHED_WARMUP_SCHEDULE
+    )
     args = parser.parse_args()
-    prepared = preflight(args.tokenizer_assets)
+    prepared = preflight(args.tokenizer_assets, args.schedule_version)
     if args.output:
         write(args.output, prepared)
     else:

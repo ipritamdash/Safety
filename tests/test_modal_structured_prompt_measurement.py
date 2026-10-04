@@ -129,11 +129,13 @@ def test_pointer_failure_does_not_resubmit(monkeypatch, tmp_path):
         write(path, value)
 
     monkeypatch.setattr(m, "write_json", fail)
-    with pytest.raises(OSError, match="pointer"):
+    with pytest.raises(OSError, match="pointer") as caught:
         m.modal_main(True, str(path))
     assert len(calls) == 1
     receipt = json.loads(next((tmp_path / "runs").glob("*launch-*.json")).read_text())
     assert receipt["status"] == "submitted" and receipt["call_id"] == "CPUcall"
+    assert receipt["post_spawn_recording_error"]["type"] == "OSError"
+    assert any("CPUcall" in note for note in caught.value.__notes__)
 
 
 @pytest.mark.parametrize("drift", ["source", "input", "detach"])
@@ -368,3 +370,67 @@ def test_full_submission_source_retained_inside_retrievable_run(
             destination / "submission/source/scripts/cpu.py"
         ).read_bytes() == source_file.read_bytes()
         assert json.loads((destination / "submission/source.json").read_text()) == source
+
+
+@pytest.mark.parametrize("persist_fails", [False, True])
+def test_spawn_identity_survives_submitted_receipt_write_failure(
+    monkeypatch, tmp_path, capsys, persist_fails
+):
+    m, path = launch_fixture(monkeypatch, tmp_path)
+    calls = []
+    monkeypatch.setattr(
+        m,
+        "worker",
+        SimpleNamespace(spawn=lambda *a: calls.append(a) or SimpleNamespace(object_id="CPUcall")),
+    )
+    original_write = m.write_json
+    primary = OSError("CPU submitted receipt fault")
+    writes = []
+
+    def fault(destination, value):
+        writes.append(destination)
+        if len(writes) == 1:
+            raise primary
+        if persist_fails:
+            raise OSError("CPU recovery receipt fault")
+        original_write(destination, value)
+
+    monkeypatch.setattr(m, "write_json", fault)
+    with pytest.raises(OSError) as caught:
+        m.modal_main(True, str(path))
+    assert caught.value is primary and len(calls) == 1
+    emitted = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert emitted[0]["submitted_call_id"] == "CPUcall"
+    assert emitted[0]["app_id"] == "CPUapp" and emitted[0]["volume"] == m.OUTPUT_VOLUME
+    assert any("CPUcall" in note for note in primary.__notes__)
+    assert not (tmp_path / "runs/prototype-live-run.json").exists()
+    receipt = json.loads(next((tmp_path / "runs").glob("*launch-*.json")).read_text())
+    if persist_fails:
+        assert receipt["status"] == "submitting"
+        assert any("Secondary launcher evidence failure" in note for note in primary.__notes__)
+    else:
+        assert receipt["status"] == "submitted" and receipt["call_id"] == "CPUcall"
+        assert receipt["post_spawn_recording_error"]["type"] == "OSError"
+
+
+def test_identity_output_failure_still_persists_submitted_call(monkeypatch, tmp_path):
+    m, path = launch_fixture(monkeypatch, tmp_path)
+    calls = []
+    monkeypatch.setattr(
+        m,
+        "worker",
+        SimpleNamespace(spawn=lambda *a: calls.append(a) or SimpleNamespace(object_id="CPUcall")),
+    )
+    primary = BrokenPipeError("CPU output unavailable")
+
+    def unavailable(*args, **kwargs):
+        raise primary
+
+    monkeypatch.setattr(m, "print", unavailable, raising=False)
+    with pytest.raises(BrokenPipeError) as caught:
+        m.modal_main(True, str(path))
+    assert caught.value is primary and len(calls) == 1
+    receipt = json.loads(next((tmp_path / "runs").glob("*launch-*.json")).read_text())
+    assert receipt["status"] == "submitted" and receipt["call_id"] == "CPUcall"
+    assert any("CPUcall" in note for note in primary.__notes__)
+    assert not (tmp_path / "runs/prototype-live-run.json").exists()

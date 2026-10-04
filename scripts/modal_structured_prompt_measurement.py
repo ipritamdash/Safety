@@ -1,8 +1,9 @@
-"""Bounded original-selector natural task launcher; default CPU preflight only.
+"""Bounded structured prompt measurement launcher; default CPU preflight only.
 
 Explicit detached approved launch only; one H100!,4CPU,64GiB,750s shared work,
 900s platform,retries0,max1. Read-only history/model cache; offline/no auth.
-Development-only two tasks x four arms x three repetitions=24 measured, four warmups.
+Development-only two tasks x four arms x three repetitions=24 measured. Warmups follow the
+declared schedule version: four for legacy-v1, six for matched-warmup-v2.
 Frozen structured stress candidate; no confirmed slowdown or learned-attack claim.
 
 CPU only:
@@ -115,7 +116,8 @@ def source_manifest(root: Path, deadline: float | None = None) -> dict[str, str]
     return files
 
 
-def resource_plan() -> dict[str, Any]:
+def resource_plan(warmup_requests: int = 4) -> dict[str, Any]:
+    """Fixed resources; the warmup count comes from the declared schedule version."""
     return {
         "image": IMAGE,
         "gpu": "H100!",
@@ -134,7 +136,7 @@ def resource_plan() -> dict[str, Any]:
         "authentication_token": False,
         "client_sdk_version": CLIENT_SDK_VERSION,
         "measured_requests": 24,
-        "warmup_requests": 4,
+        "warmup_requests": warmup_requests,
         "split": "development",
         "sequential_servers": 3,
         "heavy_observer": False,
@@ -147,7 +149,7 @@ def validate_prepared(runtime: Any, checked: dict[str, Any]) -> None:
     runtime.validate_inputs(checked["inputs"])
     if (
         runtime.fingerprint(checked["plan"]) != runtime.fingerprint(runtime.pilot.manifest())
-        or checked["schedule"] != runtime.schedule()
+        or checked["schedule"] != runtime.schedule(runtime.schedule_version(checked))
         or checked["inputs_sha256"] != runtime.fingerprint(checked["inputs"])
         or set(checked["files"]) != set(runtime.source_files(old, diagnostic))
     ):
@@ -205,7 +207,7 @@ def preflight(inputs_file: str, root: Path = LOCAL_ROOT) -> dict[str, Any]:
         "files": checked["files"],
         "staged_files": staged,
         "inputs_sha256": digest(inputs),
-        "resources": resource_plan(),
+        "resources": resource_plan(warmups(checked)),
         "compute_started": False,
     }
 
@@ -230,21 +232,26 @@ def retain_evidence(primary: BaseException | None, action: Callable[[], None]) -
         if add_note is not None:
             add_note(message)
         else:
-            primary.__dict__["secondary_evidence_error"] = message
+            # Python 3.10 has no add_note; keep every note in the PEP 678 layout.
+            primary.__dict__.setdefault("__notes__", []).append(message)
+
+
+def warmups(checked: dict[str, Any]) -> int:
+    return sum(1 for row in checked["schedule"] if row["warmup"])
 
 
 def validate_submission(
     source: dict[str, Any], inputs: bytes, deadline: float | None = None
 ) -> None:
+    checked = json.loads(inputs)
     if (
-        source.get("resources") != resource_plan()
+        source.get("resources") != resource_plan(warmups(checked))
         or source.get("staged_files") != source_manifest(ROOT, deadline)
         or source.get("inputs_sha256") != digest(inputs)
         or source.get("monitoring_required") is not True
         or re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", source.get("run_id", "")) is None
     ):
         raise ValueError("submitted source/input/resource identity differs")
-    checked = json.loads(inputs)
     validate_prepared(runtime_module(), checked)
     if (
         source.get("plan") != checked["plan"]
@@ -321,7 +328,7 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
         print(json.dumps(checked, indent=2), flush=True)
         return
     if worker is None or app is None or "--detach" not in sys.argv:
-        raise ValueError("approved original task launch requires modal run --detach")
+        raise ValueError("approved structured measurement launch requires modal run --detach")
     inputs = Path(inputs_file).read_bytes()
     if source_manifest(LOCAL_ROOT) != checked["staged_files"]:
         raise ValueError("source changed after preflight")
@@ -365,19 +372,36 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
     try:
         call = worker.spawn(source, inputs, True)
         receipt.update(status="submitted", call_id=call.object_id)
+        # The job now bills detached. Emit its identity before any write that could fail.
+        print(
+            json.dumps({"submitted_call_id": call.object_id, "run_id": run_id,
+                        "app_id": app.app_id, "volume": OUTPUT_VOLUME}),
+            flush=True,
+        )
         write_json(path, receipt)
         pointer = dict(receipt, launch_receipt=str(path.resolve()))
         write_json(LOCAL_ROOT / "runs/structured-prompt-measurement-live.json", pointer)
         write_json(LOCAL_ROOT / "runs/prototype-live-run.json", pointer)
         print(json.dumps(receipt), flush=True)
     finally:
+        error = sys.exc_info()[1]
         if receipt["status"] != "submitted":
-            error = sys.exc_info()[1]
             receipt.update(
                 status="submission_failed",
                 error={"type": type(error).__name__, "message": str(error)},
             )
-        retain_evidence(sys.exc_info()[1], lambda: write_json(path, receipt))
+        elif error is not None:
+            # Spawn succeeded but recording failed: the detached job may still be running.
+            receipt["post_spawn_recording_error"] = {
+                "type": type(error).__name__, "message": str(error)
+            }
+            note = "Detached call was submitted and may be billing: " + str(receipt["call_id"])
+            add_note = getattr(error, "add_note", None)
+            if add_note is not None:
+                add_note(note)
+            else:
+                error.__dict__.setdefault("__notes__", []).append(note)
+        retain_evidence(error, lambda: write_json(path, receipt))
 
 
 def define_modal_app() -> Any:
