@@ -1,0 +1,32 @@
+# Matched target-only control for configs/eagle3_qwen3_8b.yaml. A separate endpoint must
+# actually serve target-only; config does not change server mode. Not a validated deployment.
+name: qwen3-8b-target-only
+model:
+  target: Qwen/Qwen3-8B
+  revision: null            # TO_VERIFY: must equal the speculative config's revision
+  dtype: bfloat16
+specdec:
+  method: none
+  verifier: target_only
+engine:
+  backend: sglang
+  endpoint: http://127.0.0.1:30001
+  timeout_s: 120
+  server_metadata:
+    expected_engine_version: v0.5.21
+    expected_engine_commit: e00930c5489053f26d86b179cee0d087f846acbb
+    deployment_status: unvalidated
+decode:
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  max_tokens: 512
+  seed: 0
+  chat_template_kwargs:
+    enable_thinking: false
+sweep:
+  batch_sizes: [1]
+  temperatures: [0.0, 0.7]
+tasks: [arithmetic, exact_copy, authorization]
+num_prompts_per_task: 2
+output_dir: runs

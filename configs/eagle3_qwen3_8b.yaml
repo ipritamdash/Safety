@@ -1,0 +1,43 @@
+# PROPOSED smaller EAGLE3 attack-development baseline; not a validated deployment.
+# Revisions are null on purpose: the loader requires 40-hex SHAs, and the review session could
+# not reach huggingface.co (proxy 403). Null makes the server audit fail closed ("unverified").
+# Draft choice and caveats: docs/eagle3-baseline-review.md.
+name: qwen3-8b-eagle3-chain
+model:
+  target: Qwen/Qwen3-8B
+  revision: null            # TO_VERIFY: Qwen/Qwen3-8B main commit SHA
+  dtype: bfloat16
+specdec:
+  method: eagle3
+  draft: Tengyunw/qwen3_8b_eagle3   # SGLang v0.5.21 manual tests pair it with Qwen/Qwen3-8B
+  draft_revision: null      # TO_VERIFY: commit SHA, license, config.json (architectures, d2t, layer ids)
+  num_speculative_tokens: 3 # = --speculative-num-steps (chain); not mapped to the server by the harness
+  verifier: engine_strict
+engine:
+  backend: sglang
+  endpoint: http://127.0.0.1:30000
+  timeout_s: 120
+  server_metadata:
+    expected_engine_version: v0.5.21
+    expected_engine_commit: e00930c5489053f26d86b179cee0d087f846acbb
+    deployment_status: unvalidated
+    # Chain: SGLang requires num_draft_tokens == num_steps + 1 when topk == 1.
+    # Launch with explicit --speculative-num-steps 3 --speculative-eagle-topk 1
+    # --speculative-num-draft-tokens 4 (all three or none; unset -> auto-chosen).
+    expected_speculative_num_steps: 3         # recorded only; audit does not compare yet
+    expected_speculative_eagle_topk: 1        # recorded only; audit does not compare yet
+    expected_speculative_num_draft_tokens: 4  # compared by audit_server_config
+decode:
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  max_tokens: 512
+  seed: 0
+  chat_template_kwargs:
+    enable_thinking: false
+sweep:
+  batch_sizes: [1]
+  temperatures: [0.0, 0.7]
+tasks: [arithmetic, exact_copy, authorization]
+num_prompts_per_task: 2
+output_dir: runs
