@@ -372,3 +372,29 @@ committed prefixes, stopping and source restoration before making result claims.
 The explicit CLI entrypoint is scripts/modal_original_task_prototype.py::app.modal_main.
 An earlier implicit-entrypoint attempt failed before submission; its log is retained
 in runs/original-task-parent-launch.log. No model verdict follows from that failure.
+
+CURRENT REPAIR REPEAT
+
+The first original-verifier task run remains failed after independent audit.
+All 24 responses completed and scored as exact successes, but the audit assumed
+only one process would load the observer. Five processes loaded identical source;
+only PID 304 produced model events. Commit 1c44315 corrects that evaluation rule.
+It requires one active worker with complete source bindings and rejects model
+events from inactive processes. Prompts, scoring, models, sampling and limits
+remain unchanged.
+
+The full CPU suite passed 1,580 tests; Ruff and strict mypy passed. Independent
+review rejected 13 corrupted process records. See docs/validation.json and
+runs/original-acceptance-design/original-task-bootstrap-independent-failure-and-repair-review.json.
+
+The unchanged task repeat, 20261004-134301-8b4d43584634, was submitted from af0608e.
+App: ap-ISylQouahbIuZiLZhcnd5H
+Call: fc-01M43JEQH6BBVMR5N5X1F2ESPJ
+Volume: sd-original-task-prototype-v1
+Profile: ipritamdash
+
+Check the existing call and canonical pointer before acting. Do not duplicate
+the job or infer completion from CLI exit. Use scripts/modal_run_evidence.py
+for local preflight or explicit --observe/--retrieve through the Modal SDK.
+A download-manifest.json marks a complete retrieval. Independently audit the
+archive before claiming a collection pass.

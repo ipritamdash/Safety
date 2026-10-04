@@ -87,6 +87,18 @@ python scripts/modal_original_task_prototype.py --inputs-file /path/to/inputs.js
 
 The default command submits no compute. An authorized execution requires a detached launch, a frozen source manifest and a durable submission receipt. The limits remain one H100, 750 seconds of work, a 900-second function timeout and no retries. CPU checks of this runner do not establish a model result.
 
+The first original-verifier task run saved 24 completed exact answers, confirmed by an independent audit, but failed its process-coverage check. The observer loaded in five startup processes; one process performed all model work. The corrected audit checks that active worker and every startup record separately. The failed run remains recorded as failed; its fresh repeat is being checked.
+
+The [evidence utility](scripts/modal_run_evidence.py) reads the saved run pointer. Its default command checks local metadata. Explicit observation and retrieval require an authenticated Modal SDK and contact only the existing call and volume:
+
+```bash
+python scripts/modal_run_evidence.py
+python scripts/modal_run_evidence.py --observe
+python scripts/modal_run_evidence.py --retrieve
+```
+
+Retrieval keeps partial downloads after failure. A `download-manifest.json` appears only after every file passes size checks and the remote status and inventory remain unchanged. Task scores and decoding checks still require an independent audit of those files.
+
 The [stopping diagnostic](scripts/stop_semantics_probe.py) found that the original request method can select a later stop when several tokens arrive together. The guarded correction passed CPU checks with pinned tokenizer data and the live length, EOS, token and string cases above. Other stopping conditions and runtime modes still need checks. The raw findings and remaining checks are recorded in [readiness](docs/readiness.md).
 
 ## Run a paired experiment
