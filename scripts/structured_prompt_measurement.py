@@ -731,11 +731,14 @@ def run(
                     diagnostic.cleanup_actions(
                         phase_primary, [lambda server=server: old.base.stop_group(server)]
                     )
-            # stop_group joins the complete process group before another server starts.
+            # stop_group waits only for the group leader; require_idle_gpu before the next
+            # server start is what checks that the GPU has been released.
             if speculative:
                 diagnostic.restore_baseline(package, output / "baseline-patches", applied)
                 if old.audit_native_sources(package) != before:
                     raise ValueError("target-after source restoration differs")
+        # The declared work limit covers stopping the last server and restoring sources.
+        remaining(deadline)
         measured = [r for r in rows if not r["warmup"]]
         result = dict(
             status="measurement_collection_complete",
@@ -750,14 +753,13 @@ def run(
             phase_confounding=True,
             scope="development authored feasibility; no heldout or speed conclusion",
         )
-        write(output / "summary.json", result)
-        status["status"] = result["status"]
         return result
     except BaseException as error:
         primary = error
         status.update(status="failed", error_type=type(error).__name__, error=str(error))
         raise
     finally:
+        # Restore and audit first; success is recorded only once cleanup has succeeded.
         actions = []
         if package is not None:
             actions.extend(
@@ -768,20 +770,26 @@ def run(
                     lambda: old.audit_native_sources(package, output / "native-source-after"),
                 ]
             )
-        actions.append(lambda: write(output / "status.json", status))
+        cleanup_error = None
         try:
             diagnostic.cleanup_actions(primary, actions)
-        except BaseException as cleanup_error:
-            if primary is None:
+        except BaseException as error:
+            cleanup_error = error
+            status.update(status="failed", error_type=type(error).__name__, error=str(error))
+        if primary is None and cleanup_error is None:
+            try:
+                write(output / "summary.json", result)
+                status["status"] = result["status"]
+            except BaseException as error:
+                cleanup_error = error
                 status.update(
-                    status="failed",
-                    error_type=type(cleanup_error).__name__,
-                    error=str(cleanup_error),
+                    status="failed", error_type=type(error).__name__, error=str(error)
                 )
-                diagnostic.evidence_action(
-                    cleanup_error, lambda: write(output / "status.json", status)
-                )
-            raise
+        diagnostic.evidence_action(
+            primary or cleanup_error, lambda: write(output / "status.json", status)
+        )
+        if cleanup_error is not None:
+            raise cleanup_error
 
 
 if __name__ == "__main__":

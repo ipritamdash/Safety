@@ -651,3 +651,72 @@ def test_complete_loopback_response_is_read_in_full(monkeypatch, tmp_path):
     )
     assert row["completed_correct"]
     assert (tmp_path / "complete.body").read_bytes() == body
+
+
+def test_success_is_recorded_only_after_cleanup_succeeds(monkeypatch, tmp_path):
+    m, frozen, order = run_fixture(monkeypatch, tmp_path)
+    result = m.run(frozen, tmp_path / "ok")
+    status = json.loads((tmp_path / "ok/status.json").read_text())
+    assert status["status"] == result["status"] == "measurement_collection_complete"
+    assert json.loads((tmp_path / "ok/summary.json").read_text())["status"] == status["status"]
+    assert order.index("restore") < len(order)
+
+
+def test_failed_post_run_audit_leaves_no_success_record(monkeypatch, tmp_path):
+    m, frozen, order = run_fixture(monkeypatch, tmp_path)
+    old, diagnostic = m.helpers()
+    calls = []
+
+    def audit(package, *args):
+        calls.append(args)
+        if args and args[0].name == "native-source-after":
+            raise RuntimeError("CPU post-run audit fault")
+        return {"original": "CPU"}
+
+    old.audit_native_sources = audit
+    with pytest.raises(RuntimeError, match="post-run audit fault"):
+        m.run(frozen, tmp_path / "audit")
+    status = json.loads((tmp_path / "audit/status.json").read_text())
+    assert status["status"] == "failed" and "audit fault" in status["error"]
+    assert set(status["attempts"].values()) == {"observed"}
+    assert not (tmp_path / "audit/summary.json").exists()
+    assert len(json.loads((tmp_path / "audit/rows.json").read_text())) == 28
+
+
+def test_failed_summary_write_does_not_claim_success(monkeypatch, tmp_path):
+    m, frozen, _ = run_fixture(monkeypatch, tmp_path)
+    original = m.write
+
+    def write(path, value):
+        if path.name == "summary.json":
+            raise OSError("CPU summary write fault")
+        original(path, value)
+
+    monkeypatch.setattr(m, "write", write)
+    with pytest.raises(OSError, match="summary write fault"):
+        m.run(frozen, tmp_path / "summary")
+    status = json.loads((tmp_path / "summary/status.json").read_text())
+    assert status["status"] == "failed" and "summary write fault" in status["error"]
+
+
+def test_deadline_exhausted_by_final_cleanup_fails_the_run(monkeypatch, tmp_path):
+    m, frozen, order = run_fixture(monkeypatch, tmp_path)
+    old, _ = m.helpers()
+    clock = [1000.0]
+    monkeypatch.setattr(m.time, "monotonic", lambda: clock[0])
+    stop = old.base.stop_group
+    stops = []
+
+    def slow_stop(server):
+        stops.append(server)
+        if len(stops) == 3:  # Stopping the last server overruns the shared budget.
+            clock[0] += 800
+        stop(server)
+
+    old.base.stop_group = slow_stop
+    with pytest.raises(TimeoutError, match="deadline exhausted"):
+        m.run(frozen, tmp_path / "late")
+    status = json.loads((tmp_path / "late/status.json").read_text())
+    assert status["status"] == "failed" and status["error_type"] == "TimeoutError"
+    assert set(status["attempts"].values()) == {"observed"}
+    assert not (tmp_path / "late/summary.json").exists()
