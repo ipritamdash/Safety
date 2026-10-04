@@ -336,6 +336,12 @@ def test_actual_study_log_roundtrips_and_incomplete_requires_opt_in(tmp_path: Pa
     with pytest.raises(ValueError, match="incomplete study"):
         load_request_records(interrupted)
     assert len(load_request_records(interrupted, allow_incomplete=True)) == 11
+    # A study log stripped of its lifecycle records is not a complete request-only file.
+    planless = tmp_path / "planless.jsonl"
+    _write_records(planless, [row for row in rows if row["record_type"] == "request"])
+    with pytest.raises(ValueError, match="study requests exist without a study plan"):
+        load_request_records(planless)
+    assert len(load_request_records(planless, allow_incomplete=True)) == 12
 
 
 def test_lifecycle_records_are_validated_not_blindly_ignored(tmp_path: Path) -> None:
