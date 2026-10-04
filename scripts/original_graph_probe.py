@@ -690,11 +690,43 @@ def read_events(root: Path, observer_sha: str) -> list[dict[str, Any]]:
             raise ValueError("original graph observer PID/source identity differs")
         if any(e["context"] is not None for e in events):
             active.append(pid)
-        elif len(events) != 1:
-            raise ValueError("inactive original graph PID emitted extra events")
     if len(active) != 1:
         raise ValueError("original graph requires exactly one active native worker PID")
-    return records[active[0]]
+    serving = records[active[0]]
+    headers = [e["payload"] for e in serving if e["stage"] == "source_hook"]
+    header_keys = [(h["relative"], h["callable"]["qualname"]) for h in headers]
+    if len(header_keys) != len(set(header_keys)):
+        raise ValueError("active original graph source headers duplicated")
+    source_headers = dict(zip(header_keys, headers, strict=True))
+    process_evidence = []
+    for pid, events in records.items():
+        import_headers = [e for e in events if e["stage"] == "source_hook"]
+        keys = [
+            (e["payload"].get("relative"), e["payload"].get("callable", {}).get("qualname"))
+            for e in import_headers
+        ]
+        if len(keys) != len(set(keys)):
+            raise ValueError("original graph process source headers duplicated")
+        if pid != active[0]:
+            if any(e["stage"] not in {"observer_install", "source_hook"} for e in events):
+                raise ValueError("inactive original graph PID emitted serving/capture events")
+            for key, event in zip(keys, import_headers, strict=True):
+                if key not in source_headers or event["payload"] != source_headers[key]:
+                    raise ValueError(
+                        "inactive original graph source header differs from serving worker"
+                    )
+        process_evidence.append(
+            {
+                "pid": pid,
+                "active": pid == active[0],
+                "sequences": [e["sequence"] for e in events],
+                "stages": [e["stage"] for e in events],
+                "source_headers": [e["payload"] for e in import_headers],
+            }
+        )
+    # Every PID remains represented in derived provenance; raw files stay unchanged.
+    serving[0]["process_evidence"] = process_evidence
+    return serving
 
 
 def split_visits(events: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
@@ -1323,6 +1355,7 @@ def audit_phase(
         "lifecycle_errors": lifecycle_errors,
         "logit_rows": logit_rows,
         "active_pid": events[0]["pid"],
+        "process_evidence": events[0]["process_evidence"],
     }
 
 
