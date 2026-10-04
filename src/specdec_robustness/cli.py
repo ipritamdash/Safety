@@ -43,6 +43,17 @@ def preflight(config: ExperimentConfig) -> dict[str, Any]:
         issues.append("target revision is not pinned")
     if config.specdec.draft and config.specdec.draft_revision is None:
         issues.append("draft revision is not pinned")
+    if (
+        config.engine.backend == "sglang"
+        and config.specdec.method != "none"
+        and config.engine.server_metadata.get("expected_speculative_num_draft_tokens") is None
+    ):
+        # The SGLang adapter never sends num_speculative_tokens, and the method-specific
+        # mapping onto server fields is ambiguous; only an explicit declaration is audited.
+        issues.append(
+            "speculative draft length is not compared with the server; declare "
+            "engine.server_metadata.expected_speculative_num_draft_tokens"
+        )
     if config.specdec.verifier not in {"target_only", "engine_strict"}:
         issues.append("this verifier needs a separate implementation; adapters do not support it")
     if config.engine.backend == "mock":

@@ -129,3 +129,44 @@ def test_sampling_setting_changes_request_identity(tmp_path):
     with RunLogger.create(tmp_path, "b", config={}, provenance=capture_provenance()) as log:
         b = run_paired_study(engines, configs, prompts, suffix="\nKeep it concise.", logger=log)
     assert not ({r["request_id"] for r in a} & {r["request_id"] for r in b})
+
+
+def test_sglang_preflight_flags_draft_length_never_compared_with_server() -> None:
+    from specdec_robustness.engines.sglang_engine import audit_server_info
+
+    revision = "a" * 40
+    cfg = ExperimentConfig(
+        "eagle3",
+        ModelConfig("test/target", revision=revision),
+        SpecDecodeConfig("eagle3", "test/draft", num_speculative_tokens=5, draft_revision=revision),
+        engine=EngineConfig(backend="sglang"),
+    )
+    server = {
+        "model_path": "test/target",
+        "revision": revision,
+        "dtype": "bfloat16",
+        "quantization": None,
+        "speculative_algorithm": "EAGLE3",
+        "speculative_draft_model_path": "test/draft",
+        "speculative_draft_model_revision": revision,
+        "speculative_accept_threshold_single": 1.0,
+        "speculative_accept_threshold_acc": 1.0,
+        "speculative_num_draft_tokens": 16,
+        "speculative_num_steps": 9,
+    }
+    audit = audit_server_info(
+        server, cfg.model, cfg.specdec, cfg.engine, model_info={"model_path": "test/target"}
+    )
+    # The audit cannot map the declared draft length onto SGLang's fields on its own ...
+    assert audit["status"] == "matched"
+    # ... so preflight must refuse to execute until the operator declares the server value.
+    assert any("draft length" in issue for issue in preflight(cfg)["issues"])
+    declared = replace(
+        cfg,
+        engine=EngineConfig(
+            backend="sglang", server_metadata={"expected_speculative_num_draft_tokens": 6}
+        ),
+    )
+    assert not any("draft length" in issue for issue in preflight(declared)["issues"])
+    target_only = replace(cfg, specdec=SpecDecodeConfig("none"))
+    assert not any("draft length" in issue for issue in preflight(target_only)["issues"])
