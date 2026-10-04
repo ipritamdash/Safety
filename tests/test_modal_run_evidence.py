@@ -50,11 +50,15 @@ class ExistingVolume:
             self.root + "/evidence/summary.json": b'{"raw": "RAW_GENERATION"}',
             self.root + "/evidence/arrays.bin": b"\x00\xff\x12\x34",
         }
-        if record["run_kind"] == "original_task_prototype":
+        if record["run_kind"] in {"original_task_prototype", "target_graph_diagnostic"}:
             self.data.pop(self.root + "/evidence/summary.json")
             self.data[self.root + "/summary.json"] = b'{"raw": "RAW_GENERATION"}'
             self.data[self.root + "/launcher-status.json"] = json.dumps(
-                {"status": "task_collection_complete"}
+                {
+                    "status": "graph_collection_complete"
+                    if record["run_kind"] == "target_graph_diagnostic"
+                    else "task_collection_complete"
+                }
             ).encode()
         self.reads = []
         self.listings = 0
@@ -174,7 +178,10 @@ def test_monitor_false_observe_is_noop_even_without_sdk(module, monkeypatch, tmp
     assert not (tmp_path / "out").exists()
 
 
-@pytest.mark.parametrize("kind", ["original_verifier_model_diagnostic", "original_task_prototype"])
+@pytest.mark.parametrize(
+    "kind",
+    ["original_verifier_model_diagnostic", "original_task_prototype", "target_graph_diagnostic"],
+)
 def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind):
     path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record)
@@ -185,11 +192,19 @@ def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind
     saved = json.loads(Path(first["snapshot"]).read_bytes())
     assert saved["call"] == {"observation": "pending"}
     assert saved["pointer_sha256"] == module.sha(path.read_bytes())
-    expected = "summary.json" if kind == "original_task_prototype" else "evidence/summary.json"
+    expected = (
+        "summary.json"
+        if kind in {"original_task_prototype", "target_graph_diagnostic"}
+        else "evidence/summary.json"
+    )
     assert saved["files"][expected]["value"] == {"raw": "RAW_GENERATION"}
     if kind == "original_task_prototype":
         assert (
             saved["files"]["launcher-status.json"]["value"]["status"] == "task_collection_complete"
+        )
+    if kind == "target_graph_diagnostic":
+        assert (
+            saved["files"]["launcher-status.json"]["value"]["status"] == "graph_collection_complete"
         )
     assert sdk.calls.count(("get", 0)) == 2
 
@@ -362,8 +377,9 @@ def test_download_stream_concurrency_respects_explicit_bound(module, tmp_path):
     assert result["files"] == 9 and maximum == 2 and active == 0
 
 
-def test_task_retrieve_requires_post_cleanup_launcher_record(module, tmp_path):
-    path, record = pointer(tmp_path, kind="original_task_prototype")
+@pytest.mark.parametrize("kind", ["original_task_prototype", "target_graph_diagnostic"])
+def test_task_retrieve_requires_post_cleanup_launcher_record(module, tmp_path, kind):
+    path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record, state="task_collection_complete")
     volume.data[volume.root + "/launcher-status.json"] = b'{"status":"collecting"}'
     root = tmp_path / "out"
@@ -384,6 +400,18 @@ def test_nonterminal_refused_before_destination(module, tmp_path):
     with pytest.raises(module.EvidenceError, match="terminal_remote_record_required"):
         module.retrieve(path, root, sdk=sdk_for(record, volume))
     assert not root.exists() and volume.listings == 0
+
+
+def test_graph_archive_preserves_failed_numerical_gate(module, tmp_path):
+    path, record = pointer(tmp_path, kind="target_graph_diagnostic")
+    volume = ExistingVolume(record, state="graph_collection_complete")
+    finding = {"numeric_equal": False, "coverage_met": False, "gate_pass": False}
+    volume.data[volume.root + "/summary.json"] = json.dumps(finding).encode()
+    result = module.retrieve(path, tmp_path / "out", sdk=sdk_for(record, volume))
+    destination = Path(result["destination"])
+    assert json.loads((destination / "summary.json").read_bytes()) == finding
+    assert result["remote_terminal_status"] == "graph_collection_complete"
+    assert "gate_pass" not in result
 
 
 @pytest.mark.parametrize(

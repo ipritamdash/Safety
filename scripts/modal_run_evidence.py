@@ -30,7 +30,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 POINTER = ROOT / "runs/prototype-live-run.json"
 TERMINAL_STATES = frozenset(
-    {"diagnostic_collection_complete", "coverage_unmet", "task_collection_complete", "failed"}
+    {
+        "diagnostic_collection_complete",
+        "coverage_unmet",
+        "task_collection_complete",
+        "graph_collection_complete",
+        "failed",
+    }
 )
 RESERVED = frozenset({"download-manifest.json"})
 
@@ -205,7 +211,7 @@ def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
 
 
 def layout(record: dict[str, Any]) -> dict[str, str]:
-    if record["run_kind"] == "original_task_prototype":
+    if record["run_kind"] in {"original_task_prototype", "target_graph_diagnostic"}:
         return {
             "status": "status.json",
             "summary": "summary.json",

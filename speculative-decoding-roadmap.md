@@ -141,7 +141,7 @@ The prompt-attack study asks whether the attack adds work specifically because s
 
 ## 3. Establish a trustworthy reference
 
-Keep the model versions, numerical precision, prompt format and generation settings fixed across the comparison. Verify the actual loaded models and decoding paths before searching for attacks. The proposed setup has not yet passed these checks on a GPU.
+Keep the model versions, numerical precision, prompt format and generation settings fixed across the comparison. Verify the actual loaded models and decoding paths before searching for attacks. The minimal configuration has passed the finite GPU checks listed in Section 1. The intended performance settings still need testing.
 
 | Check | What must be established |
 |---|---|
@@ -150,7 +150,7 @@ Keep the model versions, numerical precision, prompt format and generation setti
 | Request state | Rejection, stopping, cancellation, batching and cache reuse leave the model in a consistent state. |
 | Measurements | Separate prompt processing, drafting, verification and output delivery. Record failures as well as completed requests. |
 
-Strict verification preserves the target's distribution only under the method's assumptions and a correct implementation. Finite tests can reveal errors but cannot prove correctness for every input. The original H100 configuration reproduced a greedy disagreement. The modified engine later passed the recorded greedy, conditional sampling, stopping and small task checks described in Section 1. DFlash2's original stochastic acceptance path and the proposed performance settings remain unvalidated. If a correction changes target-only behavior, establish a new target baseline and report that change explicitly.
+Strict verification preserves the target's distribution only under the method's assumptions and a correct implementation. Finite tests can reveal errors but cannot prove correctness for every input. The original H100 configuration reproduced a greedy disagreement. The modified engine later passed the recorded greedy, conditional sampling, stopping and small task checks described in Section 1. The original stochastic acceptance path, with the declared target-probability correction, passed the recorded model replay and task checks. Its complete sampling law and the proposed performance settings remain unproved. If a correction changes target-only behavior, establish a new target baseline and report that change explicitly.
 
 [Appendix E](#appendix-e-runtime-and-measurement-details) contains the required settings, cache controls, sampling tests and reported regression cases. Complete the relevant checks before attributing an effect to an attack.
 
