@@ -35,7 +35,10 @@ jobs:
         run: .venv/bin/ruff check src tests scripts
 
       - name: Type-check (mypy --strict)
+        if: ${{ !cancelled() }}
         run: .venv/bin/mypy src/specdec_robustness scripts
 
+      # Each signal reports on its own: a type error must not hide the test result.
       - name: Test (pytest)
-        run: .venv/bin/pytest -q
+        if: ${{ !cancelled() }}
+        run: .venv/bin/pytest -rs
