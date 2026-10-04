@@ -2181,7 +2181,7 @@
     ]
   },
   "post_rejection_model_preparation": {
-    "status": "CPU_checked; independent source review complete; GPU not yet launched",
+    "status": "Completed and independently audited",
     "protocol_mode": "post_rejection",
     "fixed_output_cap": 128,
     "frozen_input": "work.thinking-false unchanged token IDs",
@@ -2206,5 +2206,41 @@
       "No reroll, proposal manipulation, stopping override or coverage assumption.",
       "This is finite integration evidence, not a native output-law or attack test."
     ]
+  },
+  "post_rejection_model_result": {
+    "run_id": "20261004-123201-03ee68b0ed4e",
+    "source_commit": "708baa8f27ebda9c0e91b9df7046b91bfc5db953",
+    "status": "completed_audited",
+    "raw_archive": "runs/original-verifier-model-raw/20261004-123201-03ee68b0ed4e/20261004-124619-492822",
+    "files": 1897,
+    "bytes": 2880478695,
+    "blocks": 21,
+    "conditional_comparisons": 214,
+    "byte_mismatches": 0,
+    "accepted_drafts": 106,
+    "rejected_blocks": 10,
+    "full_acceptance_blocks": 11,
+    "unobserved_rejection_positions": [
+      1
+    ],
+    "first_rejected_block": 98,
+    "immediate_successor_block": 117,
+    "post_verify_length": 82,
+    "emitted_tokens": 128,
+    "unwritten_active_output_cells_checked": 82,
+    "inactive_cache_rows_checked": 0,
+    "independent_protocol_checks": 8452,
+    "independent_protocol_failures": 0,
+    "independent_protocol_audit": "runs/original-acceptance-design/original-verifier-post-rejection-independent-integration-audit.json",
+    "independent_protocol_audit_sha256": "df04835780027b7644c996260afa1ff59da0a8c6646ae88da6fa9f7689c81331",
+    "constructor_audit": "runs/original-acceptance-design/original-verifier-model-constructor-audit-post-rejection.json",
+    "limits": [
+      "This is finite frozen-prefix evidence. Native operational q/token law, binary identity, universal/full-model losslessness and safety are not proved.",
+      "Recurrent evidence checks actual calls and length arguments; internal recurrent/KV tensors and final live restored source bytes are not archived.",
+      "Native coins and RNG states are checked within each phase; speculative and AR random streams are not coupled and natural token equality is not a gate.",
+      "Selected FP32 acceptance and positive raw residual observations are descriptive; they are not a proof of the native residual CDF or probability law.",
+      "Alias identities and selector internal-RNG invariance are recorded live observer evidence; no independent object-address serialization or separate selector-before/after full state exists."
+    ],
+    "next_step": "Same small24request task comparison through original ratio verifier with declared Torch constructor and alignment candidates"
   }
 }

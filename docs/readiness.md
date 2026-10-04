@@ -228,3 +228,19 @@ The repaired diagnostic completed on one H100 in run `20261004-120716-26ac60ebd7
 | Repaired route check | Worker and importer both reported minus one; every named route predicate passed | Corrects the diagnostic failure, not a proof of native token probabilities |
 
 The independent protocol audit passed 1,895 checks. A separate raw-array audit and the parent reconstruction agree on the conditional comparisons. The next model experiment must check conditional alignment after an actual rejection. Native proposal probabilities, the complete output law, tuned serving performance and attack effects remain unverified.
+
+## Original-verifier model check after rejection
+
+Run `20261004-123201-03ee68b0ed4e` completed the same frozen coding input at its original 128-token cap. It used the original learned selector and rejection kernel, with the declared Torch probability-construction candidate and alignment patches. Both independent audits and a separate parent reconstruction passed their finite checks.
+
+| Check | Result |
+| --- | --- |
+| Conditional logits and target probabilities | All 214 comparisons matched ordinary decoding byte for byte |
+| Original verification blocks | 21 blocks: 11 full acceptances and 10 rejections |
+| First rejection and its successor | Exact committed-prefix and absolute-position mapping; conditional comparisons matched |
+| Unwritten active output storage | All 82 checked cells stayed unchanged |
+| Independent protocol audit | 8,452 checks with no failures |
+
+All 1,897 archive files, totaling 2,880,478,695 bytes, were checked by size and SHA-256. The existing FunctionCall completed, and Modal confirmed zero remaining tasks. Rejection position one and inactive cache rows were not observed. These results do not prove native proposal or residual probabilities, compiled binary identity, full internal-state equality or universal losslessness.
+
+The next prototype check runs the existing six tasks in clean and harmlessly perturbed forms, with ordinary decoding and the original verifier. The earlier 24-request task result used the separate target-match verifier and remains labeled that way. Timings from an instrumented task run cannot establish tuned serving performance.
