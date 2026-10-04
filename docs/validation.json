@@ -1973,5 +1973,28 @@
       "loaded weight content hashes"
     ],
     "next": "Check original DFlash2 stochastic acceptance and intended performance settings before the efficiency attack pilot"
+  },
+  "selector_probability_diagnostic": {
+    "run_id": "20261004-074036-cdee73146039",
+    "source_commit": "d918306ac32fe47f8b35d22754feed7b585fa27f",
+    "status": "completed_and_independently_audited_with_numeric_differences",
+    "raw_archive": "runs/selector-probability-raw/20261004-074036-cdee73146039",
+    "archive_files": 2245,
+    "archive_bytes": 6279881,
+    "selector_contexts": 6,
+    "target_cases": 90,
+    "selector_mass_difference_contexts": 3,
+    "target_byte_difference_cases": 81,
+    "target_support_difference_cases": 0,
+    "AR_torch_control_equal_cases": 90,
+    "target_max_absolute_difference": 1.1920928955078125e-07,
+    "independent_audit": "runs/original-acceptance-design/selector-probability-independent-audit.json",
+    "parent_audit": "runs/selector-probability-parent-audit.json",
+    "parent_raw_array_check": "runs/selector-probability-parent-direct-arrays.json",
+    "actual_torch_rng_law_validated": false,
+    "full_token_law_established": false,
+    "full_model_validated": false,
+    "app_state": "stopped",
+    "active_tasks": 0
   }
 }

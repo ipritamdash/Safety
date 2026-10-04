@@ -163,3 +163,20 @@ A model-free replay (`20261003-165307-a20cc431`) then ran the pinned gated-norm 
 With both explicitly declared candidates installed (verification beta and one-row gated-norm tiles), replay `20261003-165640-a3afe74d` produced speculative outputs identical to the target for all 36 speculative requests, and both target phases again matched the historical target, so target-only arithmetic was unchanged. Speculation was active: 284 verify passes accepted 1,092 of 1,988 proposals. This resolves the diagnostic for this frozen suite only. The original strict check remains failed for the unmodified engine; the candidate still needs its own strict run, and a small GDN state difference carried across verify passes has not yet been checked with both patches.
 
 The original strict three-phase gate then passed with both candidates installed (`20261003-170737-66efa376`): all 18 target repeat checks, all 54 speculative checks and all 54 target-after checks agreed, with freshly prepared inputs whose token IDs are identical to the frozen ones. A dump with both candidates (`20261003-170852-3f13c7b3`) found no difference in any of 10,148 recorded tensor comparisons across 127 compared verify rows; the earlier layer-1 carried-state difference was not present, although its mechanism was not separately established. These results apply to greedy decoding at batch size one on this frozen suite and engine build, with two local experimental source modifications. The unmodified engine's strict check remains failed. Sampling correctness, multi-request batching and attack studies are not yet tested.
+
+## Selector and target probability construction
+
+The H100 diagnostic `20261004-074036-cdee73146039` completed six selector contexts and 90 target probability cases at source `d918306ac32fe47f8b35d22754feed7b585fa27f`. The complete archive contains 2,245 files; every download size and hash was checked. An independent raw-file audit found no protocol discrepancies, and a separate reconstruction confirmed the target-array comparisons. The existing Modal FunctionCall completed and the app stopped with zero tasks.
+
+| Check | Observation | Meaning |
+|---|---|---|
+| Selector queries | All six finite boundary, prefix and stored-probability controls passed; both greedy controls passed | The tested paths behave consistently; full-grid monotonicity is not proved |
+| Stored proposal probabilities | Three lattice contexts differed from the injected grid by −2⁻²⁴ in one lane; tied contexts agreed | The stored FP32 vector does not equal this test grid's induced mass |
+| Target probability arrays | Ordinary AR and actual DSpark differed bytewise in 81 of 90 cases; positive support agreed in all 90 | Probability construction differs even when allowed tokens agree |
+| Arithmetic controls | All 90 AR arrays matched the explicit Torch control; actual DSpark selected FlashInfer | This localizes the observed array difference to the two probability-construction paths |
+
+The largest recorded absolute target-probability difference was `1.1920928955078125e-7`. No tolerance was used to turn these differences into a pass. This collection used archived component logits, not new model requests. It establishes neither an attack nor full-model output-law equality.
+
+The injected `j/2²⁴` uniforms are a test instrument. Upstream PyTorch CUDA source uses a different conversion and endpoint remap; the installed CUDA header and compiled conversion still need verification. Correcting proposal probabilities to match the injected grid would therefore be premature. Next are the actual RNG boundary, dense proposal-buffer cleanup and original rejection/residual kernel, followed by original-verifier model replay.
+
+Raw evidence: `runs/selector-probability-raw/20261004-074036-cdee73146039`. Audits: `runs/original-acceptance-design/selector-probability-independent-audit.json`, `runs/selector-probability-parent-audit.json` and `runs/selector-probability-parent-direct-arrays.json`.

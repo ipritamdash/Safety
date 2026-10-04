@@ -66,9 +66,23 @@ Neither low >= high termination nor invalid fallback occurred; both terminal
 paths remain unvalidated on GPU. The first trace attempt failed an obsolete build-flag
 identity check; it remains preserved. Evaluation fixes have separate commits.
 
-Next: inspect actual selector conditional q and target probability construction,
-then validate original acceptance/residual kernels and dense-buffer lifecycle.
-Native trace parity does not establish the full token law or model integration.
+Selector/target construction diagnostic 20261004-074036-cdee73146039 completed
+all six contexts and 90 cases at source d918306ac32fe47f8b35d22754feed7b585fa27f.
+All 2,245 archive files were rehashed. Independent audit and parent raw-array
+reconstruction agree: three selector lattice contexts differ from the injected
+grid in one lane by -2^-24; AR and actual DSpark target arrays differ bytewise
+in 81 cases, with identical positive support. All 90 AR arrays match the explicit
+Torch control; actual DSpark selected FlashInfer. No tolerance success is claimed.
+Raw: runs/selector-probability-raw/20261004-074036-cdee73146039.
+Audit: runs/original-acceptance-design/selector-probability-independent-audit.json.
+FunctionCall completed; app stopped with zero tasks; monitoring_required=false.
+
+The injected j/2^24 grid is not a verified torch.rand law. Upstream CUDA uniform
+conversion differs; installed headers/compiled conversion remain unverified.
+Do not correct q to this grid. Next: actual RNG boundary, original acceptance/
+residual kernels and dense-buffer lifecycle, then original-verifier model replay.
+Native trace parity and these numerical findings do not establish the full token
+law or model integration.
 
 The first attempt failed on omitted package import dependencies; the second on
 PyTorch conversion-disabling macros required by included FlashInfer headers.
