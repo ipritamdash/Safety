@@ -61,10 +61,10 @@ class NativeTaskRequest:
     input_ids: tuple[int, ...]
     vocab_size: int = PINNED_VOCAB_SIZE
     eos_token_ids: tuple[int, ...] = PINNED_EOS_TOKEN_IDS
-    protocol: Literal["native_filtered", "original_unfiltered"] = "native_filtered"
+    protocol: Literal["native_filtered", "original_unfiltered", "target_greedy"] = "native_filtered"
 
     def __post_init__(self) -> None:
-        if self.protocol not in ("native_filtered", "original_unfiltered"):
+        if self.protocol not in ("native_filtered", "original_unfiltered", "target_greedy"):
             raise ValueError("unknown fixed task request protocol")
         if not isinstance(self.request_id, str) or not self.request_id.strip():
             raise ValueError("request_id must be a nonempty string")
@@ -92,9 +92,10 @@ class NativeTaskRequest:
             "return_prompt_token_ids": True,
             "require_reasoning": False,
             "sampling_params": {
-                "temperature": 1.0,
-                "top_k": -1 if self.protocol == "original_unfiltered" else 20,
-                "top_p": 1.0 if self.protocol == "original_unfiltered" else 0.95,
+                "temperature": 0.0 if self.protocol == "target_greedy" else 1.0,
+                "top_k": (1 if self.protocol == "target_greedy" else
+                          -1 if self.protocol == "original_unfiltered" else 20),
+                "top_p": 0.95 if self.protocol == "native_filtered" else 1.0,
                 "max_new_tokens": MAX_NEW_TOKENS,
                 "ignore_eos": False,
                 "no_stop_trim": True,
@@ -186,6 +187,8 @@ def parse_task_observation(
     Any longer speculative output requires complete positive-verification telemetry.
     The caller must separately join actual worker evidence before accepting its audit.
     """
+    if speculative and request.protocol == "target_greedy":
+        raise ValueError("greedy target protocol does not support speculative provenance")
     if speculative_condition not in (
             "speculative_native_target_match", "speculative_original_ratio"
         ):
@@ -362,6 +365,8 @@ class NativeTaskClient:
         capture_response: ResponseCapture | None = None,
         speculative_condition: TaskCondition = "speculative_native_target_match",
     ) -> TaskObservation:
+        if speculative and request.protocol == "target_greedy":
+            raise ValueError("greedy target protocol does not support speculative provenance")
         if speculative_condition not in (
             "speculative_native_target_match", "speculative_original_ratio"
         ):

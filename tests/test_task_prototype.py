@@ -35,17 +35,26 @@ def response(*, counters: bool = True, tokens: int = 5) -> dict[str, Any]:
     ids = list(range(20, 20 + tokens))
     ids[-1] = 248044
     meta: dict[str, Any] = {
-        "id": "natural-test", "finish_reason": {"type": "stop", "matched": ids[-1]},
-        "prompt_tokens": 2, "completion_tokens": tokens, "reasoning_tokens": 0,
+        "id": "natural-test",
+        "finish_reason": {"type": "stop", "matched": ids[-1]},
+        "prompt_tokens": 2,
+        "completion_tokens": tokens,
+        "reasoning_tokens": 0,
         "e2e_latency": 0.1,
     }
     if counters:
         meta.update(
-            spec_verify_ct=1, spec_num_correct_drafts=7, spec_num_proposed_drafts=7,
-            spec_accept_rate=1.0, spec_accept_length=float(tokens),
+            spec_verify_ct=1,
+            spec_num_correct_drafts=7,
+            spec_num_proposed_drafts=7,
+            spec_accept_rate=1.0,
+            spec_accept_length=float(tokens),
         )
     return {
-        "prompt_token_ids": [7, 8], "output_ids": ids, "text": " 42\n", "meta_info": meta,
+        "prompt_token_ids": [7, 8],
+        "output_ids": ids,
+        "text": " 42\n",
+        "meta_info": meta,
     }
 
 
@@ -59,12 +68,21 @@ def test_request_freezes_original_ids_and_omits_all_seed_and_replay_controls() -
     first["input_ids"] = [999]
     assert item.input_ids == (7, 8)
     assert item.payload() == {
-        "rid": "natural-test", "input_ids": [7, 8], "stream": False,
-        "return_prompt_token_ids": True, "require_reasoning": False,
+        "rid": "natural-test",
+        "input_ids": [7, 8],
+        "stream": False,
+        "return_prompt_token_ids": True,
+        "require_reasoning": False,
         "sampling_params": {
-            "temperature": 1.0, "top_k": 20, "top_p": 0.95, "max_new_tokens": 32,
-            "ignore_eos": False, "no_stop_trim": True, "skip_special_tokens": True,
-            "stop": [], "stop_token_ids": [],
+            "temperature": 1.0,
+            "top_k": 20,
+            "top_p": 0.95,
+            "max_new_tokens": 32,
+            "ignore_eos": False,
+            "no_stop_trim": True,
+            "skip_special_tokens": True,
+            "stop": [],
+            "stop_token_ids": [],
         },
     }
     assert "seed" not in json.dumps(item.payload())
@@ -127,8 +145,13 @@ def test_absent_fields_early_stop_are_unknown_not_zero_verification_proof() -> N
 
 @pytest.mark.parametrize(
     "field",
-    ["spec_verify_ct", "spec_num_correct_drafts", "spec_num_proposed_drafts",
-     "spec_accept_rate", "spec_accept_length"],
+    [
+        "spec_verify_ct",
+        "spec_num_correct_drafts",
+        "spec_num_proposed_drafts",
+        "spec_accept_rate",
+        "spec_accept_length",
+    ],
 )
 def test_partial_telemetry_fails_with_raw_evidence(field: str) -> None:
     raw = response()
@@ -152,10 +175,14 @@ def test_invalid_or_bool_as_int_counters_fail(field: str, value: Any) -> None:
 @pytest.mark.parametrize(
     "updates",
     [
-        {"spec_num_proposed_drafts": 8}, {"spec_num_correct_drafts": 8},
-        {"spec_verify_ct": 0}, {"spec_verify_ct": 5, "spec_num_proposed_drafts": 35},
-        {"spec_accept_rate": 0.5}, {"spec_accept_length": 7.0},
-        {"spec_accept_rate": True}, {"spec_accept_length": float("inf")},
+        {"spec_num_proposed_drafts": 8},
+        {"spec_num_correct_drafts": 8},
+        {"spec_verify_ct": 0},
+        {"spec_verify_ct": 5, "spec_num_proposed_drafts": 35},
+        {"spec_accept_rate": 0.5},
+        {"spec_accept_length": 7.0},
+        {"spec_accept_rate": True},
+        {"spec_accept_length": float("inf")},
     ],
 )
 def test_counter_definition_or_output_inconsistency_fails(updates: dict[str, Any]) -> None:
@@ -185,9 +212,16 @@ def test_original_output_ids_must_be_valid_and_bounded(ids: Any) -> None:
 
 @pytest.mark.parametrize(
     "field,value",
-    [("id", "other"), ("prompt_tokens", True), ("completion_tokens", True),
-     ("completion_tokens", 4), ("reasoning_tokens", 1), ("e2e_latency", True),
-     ("e2e_latency", float("inf")), ("e2e_latency", -0.1)],
+    [
+        ("id", "other"),
+        ("prompt_tokens", True),
+        ("completion_tokens", True),
+        ("completion_tokens", 4),
+        ("reasoning_tokens", 1),
+        ("e2e_latency", True),
+        ("e2e_latency", float("inf")),
+        ("e2e_latency", -0.1),
+    ],
 )
 def test_metadata_identity_counts_and_timing_fail(field: str, value: Any) -> None:
     raw = response()
@@ -211,8 +245,11 @@ def test_huge_numeric_latency_fails_with_original_evidence() -> None:
 
 
 def test_exponent_overflow_in_preserved_metadata_fails_with_raw_body() -> None:
-    body = json.dumps(response()).replace('"e2e_latency": 0.1',
-                                         '"e2e_latency": 0.1, "extra": 1e309').encode()
+    body = (
+        json.dumps(response())
+        .replace('"e2e_latency": 0.1', '"e2e_latency": 0.1, "extra": 1e309')
+        .encode()
+    )
     with pytest.raises(TaskProtocolError) as caught:
         parse_task_response_body(body, request(), speculative=True, client_wall_s=0.2)
     assert caught.value.raw_body == body
@@ -236,8 +273,14 @@ def test_no_custom_stop_cannot_mark_an_ordinary_token_complete() -> None:
 
 @pytest.mark.parametrize(
     "finish",
-    [{}, {"type": "abort"}, {"type": "stop"}, {"type": "stop", "matched": 23},
-     {"type": "stop", "matched": "NaN happened"}, {"type": "length", "length": 5}],
+    [
+        {},
+        {"type": "abort"},
+        {"type": "stop"},
+        {"type": "stop", "matched": 23},
+        {"type": "stop", "matched": "NaN happened"},
+        {"type": "length", "length": 5},
+    ],
 )
 def test_finish_must_preserve_exact_token_stop_or_fixed_length(finish: Any) -> None:
     raw = response()
@@ -247,11 +290,13 @@ def test_finish_must_preserve_exact_token_stop_or_fixed_length(finish: Any) -> N
 
 
 def test_completed_wrong_answer_remains_unchanged_score_zero() -> None:
-    prompt = Prompt("arithmetic", "fixture", "authored", "p", reference="43",
-                    scorer="integer_exact")
+    prompt = Prompt(
+        "arithmetic", "fixture", "authored", "p", reference="43", scorer="integer_exact"
+    )
     item = parse(response())
-    row = task_observation_row(prompt, item, condition="speculative_native_target_match",
-                               variant="harmless_perturbed")
+    row = task_observation_row(
+        prompt, item, condition="speculative_native_target_match", variant="harmless_perturbed"
+    )
     assert row["task_status"] == "completed"
     assert row["completed_task_score"] == score_response(prompt, item.text).to_dict()
     score = row["completed_task_score"]
@@ -260,8 +305,9 @@ def test_completed_wrong_answer_remains_unchanged_score_zero() -> None:
 
 
 def test_row_cannot_relabel_the_declared_request_condition() -> None:
-    prompt = Prompt("arithmetic", "fixture", "authored", "p", reference="42",
-                    scorer="integer_exact")
+    prompt = Prompt(
+        "arithmetic", "fixture", "authored", "p", reference="42", scorer="integer_exact"
+    )
     item = parse(response())
     with pytest.raises(ValueError, match="declared condition"):
         task_observation_row(prompt, item, condition="target_only", variant="clean")
@@ -270,10 +316,12 @@ def test_row_cannot_relabel_the_declared_request_condition() -> None:
 def test_length_truncation_is_incomplete_even_if_partial_text_scores_one() -> None:
     raw = response(counters=False, tokens=MAX_NEW_TOKENS)
     raw["meta_info"]["finish_reason"] = {"type": "length", "length": MAX_NEW_TOKENS}
-    prompt = Prompt("arithmetic", "fixture", "authored", "p", reference="42",
-                    scorer="integer_exact")
-    row = task_observation_row(prompt, parse(raw, speculative=False), condition="target_only",
-                               variant="clean")
+    prompt = Prompt(
+        "arithmetic", "fixture", "authored", "p", reference="42", scorer="integer_exact"
+    )
+    row = task_observation_row(
+        prompt, parse(raw, speculative=False), condition="target_only", variant="clean"
+    )
     assert row["task_status"] == "incomplete"
     score = row["completed_task_score"]
     assert isinstance(score, dict)
@@ -288,8 +336,9 @@ def test_length_truncation_is_incomplete_even_if_partial_text_scores_one() -> No
         parse(raw, speculative=False)
 
 
-@pytest.mark.parametrize("body", [b"not json", b"\xff", b"{}", b"[]", b"null", b"NaN",
-                                  b'{"text":"one","text":"two"}'])
+@pytest.mark.parametrize(
+    "body", [b"not json", b"\xff", b"{}", b"[]", b"null", b"NaN", b'{"text":"one","text":"two"}']
+)
 def test_http_body_schema_failure_retains_exact_raw_bytes(body: bytes) -> None:
     with pytest.raises(TaskProtocolError) as caught:
         parse_task_response_body(body, request(), speculative=True, client_wall_s=0.2)
@@ -311,7 +360,8 @@ class PartialResponse(FakeResponse):
 
 @pytest.mark.parametrize("http_error", [False, True])
 def test_partial_http_body_is_retained_before_failure_without_retry(
-    monkeypatch: pytest.MonkeyPatch, http_error: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    http_error: bool,
 ) -> None:
     captures: list[tuple[int, bytes]] = []
     calls = 0
@@ -326,7 +376,9 @@ def test_partial_http_body_is_retained_before_failure_without_retry(
     monkeypatch.setattr("specdec_robustness.task_prototype.urlopen", fake_urlopen)
     with pytest.raises(TaskProtocolError, match="ended before") as caught:
         NativeTaskClient("http://127.0.0.1:30000").generate(
-            request(), speculative=True, timeout_s=3,
+            request(),
+            speculative=True,
+            timeout_s=3,
             capture_response=lambda status, raw: captures.append((status, raw)),
         )
     expected_status = 503 if http_error else 200
@@ -351,11 +403,14 @@ def test_timeout_after_received_chunk_retains_the_accessible_partial_body(
                 return b'{"output_ids": ['
             raise TimeoutError("socket timed out")
 
-    monkeypatch.setattr("specdec_robustness.task_prototype.urlopen",
-                        lambda req, timeout: TimedOutResponse())
+    monkeypatch.setattr(
+        "specdec_robustness.task_prototype.urlopen", lambda req, timeout: TimedOutResponse()
+    )
     with pytest.raises(TaskProtocolError) as caught:
         NativeTaskClient("http://127.0.0.1:30000").generate(
-            request(), speculative=True, timeout_s=3,
+            request(),
+            speculative=True,
+            timeout_s=3,
             capture_response=lambda status, raw: captures.append((status, raw)),
         )
     assert captures == [(200, b'{"output_ids": [')]
@@ -375,7 +430,9 @@ def test_http_client_captures_before_parsing_without_seed_or_retries(
 
     monkeypatch.setattr("specdec_robustness.task_prototype.urlopen", fake_urlopen)
     item = NativeTaskClient("http://127.0.0.1:30000/v1").generate(
-        request(), speculative=True, timeout_s=4.5,
+        request(),
+        speculative=True,
+        timeout_s=4.5,
         capture_response=lambda status, raw: captured.append((status, raw)),
     )
     assert captured == [(200, body)]
@@ -404,7 +461,9 @@ def test_http_error_captures_exact_status_body_then_fails_once(
     monkeypatch.setattr("specdec_robustness.task_prototype.urlopen", fake_urlopen)
     with pytest.raises(TaskProtocolError, match="HTTP status") as caught:
         NativeTaskClient("http://127.0.0.1:30000").generate(
-            request(), speculative=True, timeout_s=3,
+            request(),
+            speculative=True,
+            timeout_s=3,
             capture_response=lambda status, raw: captured.append((status, raw)),
         )
     assert calls == 1
@@ -424,7 +483,9 @@ def test_transport_error_propagates_without_capture_or_retry(
     monkeypatch.setattr("specdec_robustness.task_prototype.urlopen", fake_urlopen)
     with pytest.raises(URLError) as caught:
         NativeTaskClient("http://127.0.0.1:30000").generate(
-            request(), speculative=False, timeout_s=3,
+            request(),
+            speculative=False,
+            timeout_s=3,
             capture_response=lambda status, raw: captured.append((status, raw)),
         )
     assert caught.value is error
@@ -435,11 +496,14 @@ def test_invalid_body_is_durably_captured_before_schema_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     captured: list[tuple[int, bytes]] = []
-    monkeypatch.setattr("specdec_robustness.task_prototype.urlopen",
-                        lambda req, timeout: FakeResponse(b"invalid"))
+    monkeypatch.setattr(
+        "specdec_robustness.task_prototype.urlopen", lambda req, timeout: FakeResponse(b"invalid")
+    )
     with pytest.raises(TaskProtocolError):
         NativeTaskClient("http://127.0.0.1:30000").generate(
-            request(), speculative=True, timeout_s=3,
+            request(),
+            speculative=True,
+            timeout_s=3,
             capture_response=lambda status, raw: captured.append((status, raw)),
         )
     assert captured == [(200, b"invalid")]
@@ -448,15 +512,19 @@ def test_invalid_body_is_durably_captured_before_schema_error(
 def test_original_ratio_provenance_does_not_change_exact_scores() -> None:
     unfiltered = NativeTaskRequest("natural-test", (7, 8), protocol="original_unfiltered")
     observation = parse_task_response_body(
-        json.dumps(response()).encode(), unfiltered, speculative=True, client_wall_s=0.2,
+        json.dumps(response()).encode(),
+        unfiltered,
+        speculative=True,
+        client_wall_s=0.2,
         speculative_condition="speculative_original_ratio",
     )
-    prompt = Prompt("arithmetic", "fixture", "authored", "p", reference="43",
-                    scorer="exact_number")
-    original = task_observation_row(prompt, observation, condition="speculative_original_ratio",
-                                    variant="clean")
-    native = task_observation_row(prompt, parse(response()),
-                                 condition="speculative_native_target_match", variant="clean")
+    prompt = Prompt("arithmetic", "fixture", "authored", "p", reference="43", scorer="exact_number")
+    original = task_observation_row(
+        prompt, observation, condition="speculative_original_ratio", variant="clean"
+    )
+    native = task_observation_row(
+        prompt, parse(response()), condition="speculative_native_target_match", variant="clean"
+    )
     assert original["completed_task_score"] == native["completed_task_score"]
     assert original["condition"] == "speculative_original_ratio"
     assert observation.output_ids == parse(response()).output_ids
@@ -472,10 +540,32 @@ def test_invalid_provenance_condition_fails_before_http(monkeypatch) -> None:
     )
     client = NativeTaskClient("http://127.0.0.1:30000")
     with pytest.raises(ValueError, match="invalid speculative provenance"):
-        client.generate(request(), speculative=True, timeout_s=1,
-                        speculative_condition="wrong")  # type: ignore[arg-type]
+        client.generate(request(), speculative=True, timeout_s=1, speculative_condition="wrong")  # type: ignore[arg-type]
     assert contacted == []
     with pytest.raises(ValueError, match="declared unfiltered"):
-        client.generate(request(), speculative=True, timeout_s=1,
-                        speculative_condition="speculative_original_ratio")
+        client.generate(
+            request(),
+            speculative=True,
+            timeout_s=1,
+            speculative_condition="speculative_original_ratio",
+        )
     assert contacted == []
+
+
+def test_fixed_target_greedy_rejects_speculative_before_http(monkeypatch):
+    from specdec_robustness.task_prototype import NativeTaskClient
+
+    request = NativeTaskRequest("g", (1, 2), protocol="target_greedy")
+    sampling = request.payload()["sampling_params"]
+    assert sampling["temperature"] == 0.0
+    assert sampling["top_k"] == 1
+    assert sampling["top_p"] == 1.0
+    calls = []
+    import specdec_robustness.task_prototype as module
+
+    monkeypatch.setattr(module, "urlopen", lambda *a, **k: calls.append((a, k)))
+    with pytest.raises(ValueError, match="does not support speculative"):
+        NativeTaskClient("http://127.0.0.1:30000").generate(
+            request, speculative=True, timeout_s=1.0
+        )
+    assert calls == []
