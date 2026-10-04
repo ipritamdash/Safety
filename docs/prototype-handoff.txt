@@ -331,3 +331,11 @@ important choice and connect numbers to opened evidence. Report observed facts,
 inferences and untested conditions separately. Never promise that a method or code
 is universally the best or that hallucinations are impossible. Preserve failures
 and advance the specific unresolved question instead of repeating old summaries.
+
+LATEST COMPLETED COMPONENT
+
+Original acceptance run 20261004-094211-327faf08545c at f9db072 completed all 35 fixed IDs. All 760 files/2,560,814 bytes were size/SHA-checked. Separate raw C1 and lifecycle audits plus parent reconstruction found no failures in the finite controls. Direct C1 covers 26 cases; lifecycle covers seven ordered steps plus calibration. Exact native proposal law, compiled conversion and full-model original-verifier integration remain unverified. Actual CUDA RNG produced off-grid values, so do not repair q to the earlier injected j/2^24 grid.
+
+Evidence: runs/original-acceptance-raw/20261004-094211-327faf08545c; audits in runs/original-acceptance-design/independent-c1-audit-20261004-094211-327faf08545c.json and buffer-rejection-lifecycle-audit-20261004-094211-327faf08545c.json; parent audit runs/original-acceptance-parent-audit.json. Existing call completed and app stopped with zero tasks.
+
+Next work: target-construction-only integration diagnostic. It must preserve original proposals/q, rejection kernel and ordinary target sampler. The changed DSpark target constructor is a declared candidate, not stock DFlash2. This unfiltered stochastic seam cannot explain earlier greedy mismatches; those were resolved only within the documented candidate greedy panel. Consult target-construction-isolation-plan.md in runs/original-acceptance-design. Do not wait for Astra or launch duplicate jobs.

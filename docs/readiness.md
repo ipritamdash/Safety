@@ -180,3 +180,19 @@ The largest recorded absolute target-probability difference was `1.1920928955078
 The injected `j/2²⁴` uniforms are a test instrument. Upstream PyTorch CUDA source uses a different conversion and endpoint remap; the installed CUDA header and compiled conversion still need verification. Correcting proposal probabilities to match the injected grid would therefore be premature. Next are the actual RNG boundary, dense proposal-buffer cleanup and original rejection/residual kernel, followed by original-verifier model replay.
 
 Raw evidence: `runs/selector-probability-raw/20261004-074036-cdee73146039`. Audits: `runs/original-acceptance-design/selector-probability-independent-audit.json`, `runs/selector-probability-parent-audit.json` and `runs/selector-probability-parent-direct-arrays.json`.
+
+## Original rejection kernel and buffer cleanup
+
+Run `20261004-094211-327faf08545c` completed all 35 fixed case IDs on one H100 at source `f9db072b64c2c00028966940b330c82cef9b9bdb`. The complete archive contains 760 files and 2,560,814 bytes; every file was checked against its recorded size and SHA256. The existing FunctionCall returned completion, and the app stopped with zero tasks.
+
+| Check | Result | Scope |
+|---|---|---|
+| Direct rejection and residual cases | All 26 raw cases matched the Fraction interval oracle, output writes and bonus gathers | 22 valid finite inputs and four robustness controls; not a proof for arbitrary distributions |
+| Proposal-buffer lifecycle | Seven ordered calls covered growth, shrinkage, overlapping support, repeated support, alias mutation and reallocation | Dense storage was clear after ordinary calls and an injected post-scatter exception |
+| Cached output storage | Unused cells remained unchanged in each captured kernel call | Full allocated storage was checked, including inactive rows |
+| Ordinary RNG calibration | One original DSpark call completed with genuine generated coins | Incoming RNG state was restored; no same-seed distribution comparison was imposed |
+| Fresh-generator RNG controls | Six controls completed; observed off-grid counts were 0, 366, 1, 337, 3 and 323 | Actual CUDA draws are not confined to the earlier injected `j/2²⁴` grid |
+
+The deployed Torch git identity and archived source guards matched the declared runtime. These checks do not verify compiled RNG conversion, the complete conditional proposal law, original-verifier model integration or performance. They do not explain away the earlier engine failures. The measured target-probability difference between ordinary decoding and DSpark also remains.
+
+The next candidate should change only DSpark target-probability construction and test its integration with the original rejection path. Ordinary target decoding must stay unchanged. Keep this candidate distinct from released DFlash2 and from the already tested native target-match verifier.
