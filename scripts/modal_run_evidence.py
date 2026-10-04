@@ -3,6 +3,9 @@
 CPU: python scripts/modal_run_evidence.py
 Observe once: python scripts/modal_run_evidence.py --observe
 Retrieve a terminal archive: python scripts/modal_run_evidence.py --retrieve
+Resume a failed archive explicitly with --retrieve --resume-from PATH.
+Completed-file reuse requires prior remote-content hash checkpoints, fresh unchanged
+terminal/inventory records, and a local rehash; it is not fresh remote hash proof.
 Use the Python containing the installed Modal SDK for explicit remote operations.
 No App, Image, creation, invocation, stop, commit or credential-file API is used.
 The canonical pointer is read once and never changed. Output contains paths/counts,
@@ -379,6 +382,37 @@ async def inventory(volume: Any, remote: str, limits: Limits) -> list[dict[str, 
     return sorted(files, key=lambda e: e["path"])
 
 
+def resume_destination(
+    path: Path, record: dict[str, Any], checksum: str, files: list[dict[str, Any]]
+) -> Path:
+    destination = path.absolute()
+    if not destination.is_dir() or any(p.is_symlink() for p in (destination, *destination.parents)):
+        raise EvidenceError("unsafe_resume_destination")
+    if destination.parent.name != record["run_id"]:
+        raise EvidenceError("resume_run_identity_differs")
+    if (destination / "download-manifest.json").exists():
+        raise EvidenceError("completed_archive_is_immutable")
+    previous = destination.with_name(destination.name + "-retrieval-error.json")
+    if previous.is_symlink() or not previous.is_file():
+        raise EvidenceError("resume_requires_failed_retrieval_receipt")
+    failure = json.loads(previous.read_bytes())
+    if (
+        failure.get("recorded_run") != public_ref(record)
+        or failure.get("pointer_sha256") != checksum
+        or failure.get("partial_destination") != str(destination.resolve())
+    ):
+        raise EvidenceError("resume_recorded_pointer_differs")
+    inventory_paths = {row["path"]: row["size"] for row in files}
+    for local in destination.rglob("*"):
+        if local.is_symlink():
+            raise EvidenceError("resume_symlink_refused")
+        if local.is_file():
+            relative = str(local.relative_to(destination))
+            if relative not in inventory_paths or local.stat().st_size > inventory_paths[relative]:
+                raise EvidenceError("resume_local_inventory_differs")
+    return destination
+
+
 async def retrieve_async(
     record: dict[str, Any],
     checksum: str,
@@ -386,6 +420,7 @@ async def retrieve_async(
     sdk: Any,
     limits: Limits,
     state: dict[str, Any],
+    resume_from: Path | None = None,
 ) -> dict[str, Any]:
     volume = sdk.Volume.from_name(record["volume"], create_if_missing=False)
     remote = record["remote_run_dir"]
@@ -401,31 +436,128 @@ async def retrieve_async(
     files = await inventory(volume, remote, limits)
     if terminal_path not in {entry["path"] for entry in files}:
         raise EvidenceError("archive_inventory_lacks_terminal_record")
-    destination = unique_directory(root, record["run_id"])
+    destination = (
+        resume_destination(resume_from, record, checksum, files)
+        if resume_from is not None
+        else unique_directory(root, record["run_id"])
+    )
+    state["resuming"] = resume_from is not None
     state["destination"] = str(destination.resolve())
-    metadata = destination.with_name(destination.name + "-retrieval.json")
+    metadata = destination.with_name(
+        destination.name
+        + ("-resume-" + uuid.uuid4().hex[:12] if resume_from is not None else "")
+        + "-retrieval.json"
+    )
     state["metadata"] = str(metadata.resolve())
+    snapshot_path = destination.with_name(destination.name + "-remote-snapshot.json")
+    if snapshot_path.is_symlink():
+        raise EvidenceError("resume_snapshot_symlink_refused")
+    snapshot = {
+        "recorded_run": public_ref(record),
+        "pointer_sha256": checksum,
+        "terminal_sha256": sha(status_before),
+        "inventory": files,
+    }
+    if snapshot_path.exists():
+        if snapshot_path.is_symlink() or json.loads(snapshot_path.read_bytes()) != snapshot:
+            raise EvidenceError("resume_remote_snapshot_changed")
+    else:
+        write_json(snapshot_path, snapshot)
     slots = asyncio.Semaphore(limits.workers)
 
+    checkpoint_root = destination.with_name(destination.name + "-resume-checkpoints")
+    if checkpoint_root.is_symlink():
+        raise EvidenceError("resume_checkpoint_directory_symlink_refused")
+    checkpoint_root.mkdir(exist_ok=True)
+    binding = {
+        "recorded_run": public_ref(record),
+        "pointer_sha256": checksum,
+        "terminal_sha256": sha(status_before),
+        "inventory_sha256": sha(json.dumps(files, sort_keys=True).encode()),
+        "verifier_source_sha256": sha(Path(__file__).read_bytes()),
+    }
+    checkpoint_reused_files = 0
+    reused_files = 0
+    appended_bytes = 0
+    remote_verified_bytes = 0
+
     async def download(entry: dict[str, Any]) -> dict[str, Any]:
+        nonlocal reused_files, appended_bytes, remote_verified_bytes, checkpoint_reused_files
         async with slots:
             local = destination.joinpath(*PurePosixPath(entry["path"]).parts)
             local.parent.mkdir(parents=True, exist_ok=True)
+            had_existing = resume_from is not None and local.exists()
+            existing = local.stat().st_size if had_existing else 0
+            checkpoint_path = checkpoint_root / (sha(entry["path"].encode()) + ".json")
+            if checkpoint_path.is_symlink():
+                raise EvidenceError("resume_checkpoint_symlink_refused")
+            if had_existing and existing == entry["size"] and checkpoint_path.exists():
+                if checkpoint_path.stat().st_size > limits.max_json_bytes:
+                    raise EvidenceError("resume_checkpoint_size_limit")
+                checkpoint = json.loads(checkpoint_path.read_bytes())
+                expected = {**binding, "path": entry["path"], "size": entry["size"]}
+                if (
+                    not isinstance(checkpoint, dict)
+                    or set(checkpoint) != set(expected) | {"sha256"}
+                    or any(checkpoint.get(k) != v for k, v in expected.items())
+                    or not isinstance(checkpoint.get("sha256"), str)
+                    or re.fullmatch(r"[0-9a-f]{64}", checkpoint["sha256"]) is None
+                ):
+                    raise EvidenceError("resume_checkpoint_binding_differs")
+                digest = hashlib.sha256()
+                with local.open("rb") as checkpoint_reader:
+                    for block in iter(lambda: checkpoint_reader.read(1024 * 1024), b""):
+                        digest.update(block)
+                        await asyncio.sleep(0)
+                if digest.hexdigest() != checkpoint["sha256"]:
+                    raise EvidenceError("resume_local_checkpoint_bytes_differ")
+                checkpoint_reused_files += 1
+                reused_files += 1
+                return {"path": entry["path"], "size": existing, "sha256": digest.hexdigest()}
             digest, size = hashlib.sha256(), 0
-            with local.open("xb") as stream:
+            reader = local.open("rb") if existing else None
+            stream = local.open("ab" if resume_from is not None and local.exists() else "xb")
+            primary: BaseException | None = None
+            try:
                 async for chunk in volume.read_file.aio(entry["remote"]):
                     if not isinstance(chunk, bytes):
                         raise EvidenceError("remote_file_chunk_type_invalid")
                     if size + len(chunk) > entry["size"]:
                         raise EvidenceError("download_exceeds_recorded_size")
-                    stream.write(chunk)
+                    overlap = min(len(chunk), max(0, existing - size))
+                    if overlap and (reader is None or reader.read(overlap) != chunk[:overlap]):
+                        raise EvidenceError("resume_local_remote_bytes_differ")
+                    if overlap < len(chunk):
+                        stream.write(chunk[overlap:])
+                        appended_bytes += len(chunk) - overlap
                     digest.update(chunk)
                     size += len(chunk)
+                    remote_verified_bytes += len(chunk)
                 stream.flush()
                 os.fsync(stream.fileno())
+            except BaseException as error:
+                primary = error
+                raise
+            finally:
+                try:
+                    if primary is not None:
+                        retain_error(primary, stream.close)
+                    else:
+                        stream.close()
+                finally:
+                    closing_primary = primary or sys.exc_info()[1]
+                    if reader is not None:
+                        if closing_primary is not None:
+                            retain_error(closing_primary, reader.close)
+                        else:
+                            reader.close()
             if size != entry["size"]:
                 raise EvidenceError("download_size_mismatch")
-            return {"path": entry["path"], "size": size, "sha256": digest.hexdigest()}
+            if had_existing and existing == entry["size"]:
+                reused_files += 1
+            verified = {"path": entry["path"], "size": size, "sha256": digest.hexdigest()}
+            write_json(checkpoint_path, {**binding, **verified})
+            return verified
 
     pending = [asyncio.create_task(download(entry)) for entry in files]
     try:
@@ -447,6 +579,17 @@ async def retrieve_async(
     }
     if actual != {row["path"] for row in records}:
         raise EvidenceError("local_archive_inventory_incomplete")
+    for row in records:
+        local = destination / row["path"]
+        if local.is_symlink():
+            raise EvidenceError("local_archive_symlink_after_download")
+        digest = hashlib.sha256()
+        with local.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+                await asyncio.sleep(0)
+        if digest.hexdigest() != row["sha256"]:
+            raise EvidenceError("local_archive_changed_after_remote_verification")
     details = {
         "status": "retrieval_complete",
         "recorded_run": public_ref(record),
@@ -457,6 +600,15 @@ async def retrieve_async(
         "files": len(records),
         "bytes": sum(row["size"] for row in records),
         "destination": str(destination.resolve()),
+        "resumed": resume_from is not None,
+        "reused_complete_files": reused_files,
+        "checkpoint_reused_files": checkpoint_reused_files,
+        "verification_scope": (
+            "prior remote-content SHA with fresh unchanged terminal/full inventory "
+            "and local rehash for checkpoint reuse; other files compared to fresh remote bytes"
+        ),
+        "written_bytes_this_attempt": appended_bytes,
+        "remote_stream_bytes_verified": remote_verified_bytes,
     }
     write_json(
         metadata,
@@ -483,6 +635,7 @@ def retrieve(
     limits: Limits = DEFAULT_LIMITS,
     *,
     sdk: Any = None,
+    resume_from: Path | None = None,
 ) -> dict[str, Any]:
     limits.validate()
     record, checksum = load_pointer(pointer)
@@ -498,6 +651,7 @@ def retrieve(
                     sdk,
                     limits,
                     state,
+                    resume_from,
                 ),
                 timeout=limits.seconds,
             )
@@ -512,7 +666,9 @@ def retrieve(
                 "partial_destination": state["destination"],
             }
             failure = Path(state["destination"]).with_name(
-                Path(state["destination"]).name + "-retrieval-error.json"
+                Path(state["destination"]).name
+                + ("-resume-" + uuid.uuid4().hex[:12] if state.get("resuming") else "")
+                + "-retrieval-error.json"
             )
             retain_error(error, lambda: write_json(failure, details))
         raise
@@ -525,6 +681,11 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--retrieve", action="store_true")
     parser.add_argument("--pointer", type=Path, default=POINTER)
     parser.add_argument("--output-root", type=Path)
+    parser.add_argument(
+        "--resume-from",
+        type=Path,
+        help="explicit incomplete archive; prior verified checkpoints or remote byte comparison",
+    )
     parser.add_argument("--workers", type=int, default=DEFAULT_LIMITS.workers)
     parser.add_argument("--seconds", type=float, default=DEFAULT_LIMITS.seconds)
     parser.add_argument("--max-files", type=int, default=DEFAULT_LIMITS.max_files)
@@ -541,10 +702,12 @@ def main(argv: list[str] | None = None) -> int:
         args.max_json_bytes,
     )
     try:
+        if args.resume_from is not None and not args.retrieve:
+            raise EvidenceError("resume_requires_retrieve_mode")
         if args.observe:
             result = observe(args.pointer, args.output_root, limits)
         elif args.retrieve:
-            result = retrieve(args.pointer, args.output_root, limits)
+            result = retrieve(args.pointer, args.output_root, limits, resume_from=args.resume_from)
         else:
             result = preflight(args.pointer, limits)
         print(json.dumps(result, sort_keys=True, allow_nan=False))

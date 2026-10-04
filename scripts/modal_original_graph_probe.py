@@ -315,8 +315,8 @@ def retain_evidence(primary: BaseException | None, action: Callable[[], None]) -
 
 
 def validate_submission(
-    source: dict[str, Any], inputs: bytes, *, deadline: float | None = None
-) -> None:
+    source: dict[str, Any], inputs: bytes, *, deadline: float | None = None, runtime: Any = None
+) -> tuple[Any, object]:
     if deadline is not None and time.monotonic() >= deadline:
         raise TimeoutError("shared graph work deadline exceeded before validation")
     if (
@@ -329,7 +329,8 @@ def validate_submission(
     ):
         raise ValueError("submitted source/input/resource identity differs")
     reference = remote_reference(source)
-    checked = runtime_module().preflight(
+    runtime = runtime if runtime is not None else runtime_module()
+    checked = runtime.preflight(
         inputs,
         stage=source["stage"],
         reference_root=reference,
@@ -351,6 +352,15 @@ def validate_submission(
         raise ValueError("submitted runtime protocol differs")
     if deadline is not None and time.monotonic() >= deadline:
         raise TimeoutError("shared graph work deadline exceeded during validation")
+    token = runtime.issue_validation(
+        source,
+        inputs,
+        checked,
+        reference_root=reference,
+        reference_metadata_root=REFERENCE_METADATA_ROOT if reference else None,
+        deadline=deadline,
+    )
+    return runtime, token
 
 
 def execute(source: dict[str, Any], inputs: bytes, approve_spend: bool) -> dict[str, Any]:
@@ -366,15 +376,16 @@ def execute(source: dict[str, Any], inputs: bytes, approve_spend: bool) -> dict[
     }
     destination = OUTPUT_ROOT / source["run_id"]
     try:
-        validate_submission(source, inputs, deadline=deadline)
+        runtime, validated_submission = validate_submission(source, inputs, deadline=deadline)
         reference = remote_reference(source)
-        report = runtime_module().run(
+        report = runtime.run(
             source,
             inputs,
             volume,
             deadline=deadline,
             reference_root=reference,
             reference_metadata_root=REFERENCE_METADATA_ROOT if reference else None,
+            validated_submission=validated_submission,
         )
         if report.get("status") not in ("graph_collection_complete", "coverage_unmet"):
             raise ValueError("runtime did not collect complete fixed graph panel")
