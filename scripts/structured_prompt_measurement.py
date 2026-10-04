@@ -63,8 +63,43 @@ def remaining(deadline: float) -> float:
     return value
 
 
-def schedule() -> list[dict[str, Any]]:
-    """Freeze all attempts without querying heldout inputs or adding repetitions."""
+LEGACY_SCHEDULE = "legacy-v1"
+MATCHED_WARMUP_SCHEDULE = "matched-warmup-v2"
+SCHEDULE_VERSIONS = (LEGACY_SCHEDULE, MATCHED_WARMUP_SCHEDULE)
+# Amendment 2026-10-04, made before any execution of either schedule. The legacy-v1
+# schedule warmed both variants only in the speculative process; each target-only
+# process measured one variant it had never served, with server warmup skipped and
+# graphs off, so first-use cost could land in exactly the cells the interaction
+# compares. matched-warmup-v2 serves a clean and an attacked warmup in every process
+# and keeps the 24 measured requests, their order and all time limits unchanged.
+SCHEDULE_AMENDMENT = dict(
+    version=MATCHED_WARMUP_SCHEDULE,
+    date="2026-10-04",
+    supersedes=LEGACY_SCHEDULE,
+    executed_before_amendment=False,
+    change="clean and attacked warmup in each of the three processes; 6 warmups, 30 requests",
+    unchanged="24 measured requests and order; 750 s work and 900 s platform limits; prompts",
+    pilot_manifest_unchanged=(
+        "configs/structured_copy_pilot.json still states its original warmup proposal; this "
+        "schedule version supersedes that proposal for runs that declare it"
+    ),
+    remaining_confounders=(
+        "The interaction cancels a process offset only when it is additive and identical "
+        "for clean and attacked inputs. Prompt-dependent overhead, such as longer attacked "
+        "prefill or per-step patch work present only in the speculative process, and "
+        "phase/order effects within and across processes remain confounders."
+    ),
+)
+
+
+def schedule(version: str = LEGACY_SCHEDULE) -> list[dict[str, Any]]:
+    """Freeze all attempts without querying heldout inputs or adding repetitions.
+
+    The no-argument legacy-v1 schedule is preserved exactly for existing preparations.
+    matched-warmup-v2 differs only in its warmups; see SCHEDULE_AMENDMENT.
+    """
+    if version not in SCHEDULE_VERSIONS:
+        raise ValueError("unknown measurement schedule version")
     rows = []
     for phase in PHASES:
         warmups = (
@@ -72,6 +107,8 @@ def schedule() -> list[dict[str, Any]]:
             if phase == "target_before"
             else (((0, "clean"), (0, "attacked")) if phase == "speculative" else ((0, "attacked"),))
         )
+        if version == MATCHED_WARMUP_SCHEDULE:
+            warmups = ((0, "clean"), (0, "attacked"))
         for i, variant in warmups:
             rows.append(
                 dict(
@@ -219,15 +256,35 @@ def validate_inputs(document: dict[str, Any]) -> None:
             raise ValueError("frozen development task/variant differs")
 
 
-def preflight(asset_root: Path) -> dict[str, Any]:
+def schedule_version(frozen: dict[str, Any]) -> str:
+    """Preparations made before versioning carry no key and mean legacy-v1."""
+    version = frozen.get("schedule_version", LEGACY_SCHEDULE)
+    if version not in SCHEDULE_VERSIONS:
+        raise ValueError("unknown measurement schedule version")
+    if version == LEGACY_SCHEDULE and "schedule_version" in frozen:
+        raise ValueError("legacy-v1 preparations are identified by omitting schedule_version")
+    if version == MATCHED_WARMUP_SCHEDULE and frozen.get("schedule_amendment") != (
+        SCHEDULE_AMENDMENT
+    ):
+        raise ValueError("matched-warmup schedule requires its recorded amendment")
+    return str(version)
+
+
+def preflight(asset_root: Path, version: str = MATCHED_WARMUP_SCHEDULE) -> dict[str, Any]:
     inputs = render_inputs(asset_root)
     old, diagnostic = helpers()
     files = source_files(old, diagnostic)
+    versioned: dict[str, Any] = (
+        {}
+        if version == LEGACY_SCHEDULE
+        else dict(schedule_version=version, schedule_amendment=SCHEDULE_AMENDMENT)
+    )
     return dict(
         plan=pilot.manifest(),
         inputs=inputs,
         inputs_sha256=fingerprint(inputs),
-        schedule=schedule(),
+        **versioned,
+        schedule=schedule(version),
         work_seconds=750,
         platform_seconds=900,
         sequential_processes=True,
@@ -235,7 +292,10 @@ def preflight(asset_root: Path) -> dict[str, Any]:
         cuda_graphs=False,
         constructor_patch=False,
         heavy_observer=False,
-        drift="target brackets speculative; startup/order confounding remains",
+        drift=(
+            "target brackets speculative; prompt-dependent overhead and phase/order "
+            "effects remain confounders of the interaction"
+        ),
         files={n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest() for n in files},
     )
 
@@ -461,9 +521,11 @@ def run(
     deadline = min(time.monotonic() + work_seconds, deadline if deadline is not None else math.inf)
     remaining(deadline)
     old, diagnostic = helpers()
+    version = schedule_version(frozen)
+    planned = schedule(version)
     if (
         fingerprint(frozen["plan"]) != fingerprint(pilot.manifest())
-        or frozen["schedule"] != schedule()
+        or frozen["schedule"] != planned
         or frozen["inputs_sha256"] != fingerprint(frozen["inputs"])
         or frozen["inputs"]["split"] != "development"
     ):
@@ -502,7 +564,7 @@ def run(
         remaining(deadline)
     write(output / "source.json", frozen)
     status: dict[str, Any] = dict(
-        status="starting", attempts={r["id"]: "unattempted" for r in schedule()}
+        status="starting", attempts={r["id"]: "unattempted" for r in planned}
     )
     write(output / "status.json", status)
     applied: list[tuple[str, str]] = []
@@ -593,7 +655,7 @@ def run(
                         body = response.read()
                     (destination / "server-info.body").write_bytes(body)
                     old.audit_server(json.loads(body), speculative=speculative)
-                    for item in (r for r in schedule() if r["phase"] == phase):
+                    for item in (r for r in planned if r["phase"] == phase):
                         remaining(deadline)
                         case = next(
                             c
@@ -648,6 +710,7 @@ def run(
         measured = [r for r in rows if not r["warmup"]]
         result = dict(
             status="measurement_collection_complete",
+            schedule_version=version,
             measured_requests=len(measured),
             warmup_requests=len(rows) - len(measured),
             rows=rows,
@@ -696,8 +759,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="CPU preparation only; no server or GPU launch")
     parser.add_argument("--tokenizer-assets", type=Path, required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--schedule-version", choices=SCHEDULE_VERSIONS, default=MATCHED_WARMUP_SCHEDULE
+    )
     args = parser.parse_args()
-    prepared = preflight(args.tokenizer_assets)
+    prepared = preflight(args.tokenizer_assets, args.schedule_version)
     if args.output:
         write(args.output, prepared)
     else:

@@ -2,7 +2,8 @@
 
 Explicit detached approved launch only; one H100!,4CPU,64GiB,750s shared work,
 900s platform,retries0,max1. Read-only history/model cache; offline/no auth.
-Development-only two tasks x four arms x three repetitions=24 measured, four warmups.
+Development-only two tasks x four arms x three repetitions=24 measured. Warmups follow the
+declared schedule version: four for legacy-v1, six for matched-warmup-v2.
 Frozen structured stress candidate; no confirmed slowdown or learned-attack claim.
 
 CPU only:
@@ -115,7 +116,8 @@ def source_manifest(root: Path, deadline: float | None = None) -> dict[str, str]
     return files
 
 
-def resource_plan() -> dict[str, Any]:
+def resource_plan(warmup_requests: int = 4) -> dict[str, Any]:
+    """Fixed resources; the warmup count comes from the declared schedule version."""
     return {
         "image": IMAGE,
         "gpu": "H100!",
@@ -134,7 +136,7 @@ def resource_plan() -> dict[str, Any]:
         "authentication_token": False,
         "client_sdk_version": CLIENT_SDK_VERSION,
         "measured_requests": 24,
-        "warmup_requests": 4,
+        "warmup_requests": warmup_requests,
         "split": "development",
         "sequential_servers": 3,
         "heavy_observer": False,
@@ -147,7 +149,7 @@ def validate_prepared(runtime: Any, checked: dict[str, Any]) -> None:
     runtime.validate_inputs(checked["inputs"])
     if (
         runtime.fingerprint(checked["plan"]) != runtime.fingerprint(runtime.pilot.manifest())
-        or checked["schedule"] != runtime.schedule()
+        or checked["schedule"] != runtime.schedule(runtime.schedule_version(checked))
         or checked["inputs_sha256"] != runtime.fingerprint(checked["inputs"])
         or set(checked["files"]) != set(runtime.source_files(old, diagnostic))
     ):
@@ -205,7 +207,7 @@ def preflight(inputs_file: str, root: Path = LOCAL_ROOT) -> dict[str, Any]:
         "files": checked["files"],
         "staged_files": staged,
         "inputs_sha256": digest(inputs),
-        "resources": resource_plan(),
+        "resources": resource_plan(warmups(checked)),
         "compute_started": False,
     }
 
@@ -234,18 +236,22 @@ def retain_evidence(primary: BaseException | None, action: Callable[[], None]) -
             primary.__dict__.setdefault("__notes__", []).append(message)
 
 
+def warmups(checked: dict[str, Any]) -> int:
+    return sum(1 for row in checked["schedule"] if row["warmup"])
+
+
 def validate_submission(
     source: dict[str, Any], inputs: bytes, deadline: float | None = None
 ) -> None:
+    checked = json.loads(inputs)
     if (
-        source.get("resources") != resource_plan()
+        source.get("resources") != resource_plan(warmups(checked))
         or source.get("staged_files") != source_manifest(ROOT, deadline)
         or source.get("inputs_sha256") != digest(inputs)
         or source.get("monitoring_required") is not True
         or re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", source.get("run_id", "")) is None
     ):
         raise ValueError("submitted source/input/resource identity differs")
-    checked = json.loads(inputs)
     validate_prepared(runtime_module(), checked)
     if (
         source.get("plan") != checked["plan"]
