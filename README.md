@@ -89,6 +89,20 @@ The default command submits no compute. An authorized execution requires a detac
 
 The first original-verifier task run saved 24 completed exact answers, confirmed by an independent audit, but failed its process-coverage check. The observer loaded in five startup processes; one process performed all model work. The corrected audit checks that active worker and every startup record separately. Its fresh repeat passed independent raw-file, scoring and native-block checks. The first run remains recorded as failed.
 
+The next check tests ordinary target decoding with CUDA graphs disabled, enabled, then disabled again. It repeats all twelve inputs, for 36 greedy responses. Prefill graphs, overlapping scheduling and prefix caching stay disabled. The [graph launcher](scripts/modal_target_graph_probe.py) has a local preflight command:
+
+```bash
+python scripts/modal_target_graph_probe.py --inputs-file /path/to/inputs.json
+```
+
+| Finding | What it checks |
+|---|---|
+| Answers and stopping | All three phases return the same token IDs, text and stopping result; every task completes with the exact reference answer. |
+| Actual graph use | Every eligible decode step in the enabled phase replays a captured graph. Both disabled phases use eager execution. Startup capture alone does not count. |
+| Token scores | The model's logits are saved before sampling, with their original bytes. Compare them only at identical prompts and generated prefixes. |
+
+The frozen diagnostic requires all three checks to pass. A difference in logits fails the exact comparison, even if the answers agree; it does not by itself establish a model error. This ordinary-target check does not validate speculative graphs or measure serving speed.
+
 The [evidence utility](scripts/modal_run_evidence.py) reads the saved run pointer. Its default command checks local metadata. Explicit observation and retrieval require an authenticated Modal SDK and contact only the existing call and volume:
 
 ```bash

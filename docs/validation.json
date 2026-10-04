@@ -2274,16 +2274,15 @@
     ]
   },
   "latest_local_validation": {
-    "checked_at_utc": "2026-10-04T13:41:05.515301+00:00",
-    "tests": 1580,
+    "checked_at_utc": "2026-10-04T17:44:33.209772+00:00",
+    "tests": 1653,
     "result": "passed",
-    "evidence": "runs/original-task-repair-full-tests.log",
-    "collection_evidence": "runs/original-task-repair-collected.log",
+    "evidence": "runs/target-graph-prelaunch-full-tests-confirmed.log",
     "lint": "Ruff src scripts tests passed",
-    "types": "strict mypy passed for82sourcefiles",
-    "evidence_utility_tests": 54,
+    "types": "strict mypy passed for 85 source files",
+    "evidence_utility_tests": 57,
     "evidence_utility_live_retrieval": "runs/original-task-checked-retrieval.json",
-    "scope": "CPU protocol and failure handling; not model validation",
+    "scope": "CPU protocol, evidence, failure handling and target graph diagnostic preparation; not GPU validation",
     "sdk_timeout_classification": "Actual installed SDK poll_function regression: exact builtin pending TimeoutError; terminal FunctionTimeoutError and OutputExpiredError remain errors. Earlier snapshots preserved."
   },
   "original_verifier_task_repeat": {
@@ -2320,5 +2319,46 @@
         "sha256": "a4f2830f2eb95f4b9ba7253167762479d9dcc971915bbae5f7f00f44f0547e30"
       }
     ]
+  },
+  "target_graph_diagnostic_preparation": {
+    "status": "prospective_review_passed_no_gpu_launch",
+    "phases": [
+      "off_before",
+      "on",
+      "off_after"
+    ],
+    "inputs": 12,
+    "requests": 36,
+    "sampling": "greedy temperature 0, top_k 1, top_p 1",
+    "max_new_tokens": 32,
+    "scope": "ordinary target decode graphs; speculative graphs, performance and attacks not validated",
+    "gpu_result": null,
+    "tests": "full CPU suite1653 passed; final focused checks include an additional native dtype corruption control",
+    "resources": {
+      "gpu": "H100!",
+      "cpu": 4,
+      "memory_mib": 65536,
+      "work_seconds": 750,
+      "platform_seconds": 900,
+      "retries": 0,
+      "max_containers": 1
+    },
+    "focused_tests": 171,
+    "focused_evidence": "runs/target-graph-prelaunch-final-focused-tests.log",
+    "independent_review": "runs/original-acceptance-design/target-graph-prelaunch-independent-review.json",
+    "independent_review_sha256": "b36df054341911c14e3d2073ec43316dba8710c20442e3c6953a124f035eb184",
+    "reviewed_source_hashes": {
+      "scripts/target_graph_probe.py": "9437fab86b91e8f9be9a5cb7df90ccba548d52c94ab9a9150ab05fea8b99f92b",
+      "scripts/target_graph_observer.py": "3c35fa4a006e7bd0c74745f4f595e4febf210915d447f2bd1da91eb0e4964457",
+      "scripts/modal_target_graph_probe.py": "af2be717ce3971ee9f60ebe580e73f336afdb39fa6a3ad40058dcd22dbc48447",
+      "src/specdec_robustness/task_prototype.py": "d181fb5f011dc54407d50cc35b705047ccdcc47c270a681794bdc873b541ef87",
+      "tests/test_target_graph_probe.py": "c89570df074b307f635ed1ee199219b25a1292fa686796465a866143800525b3",
+      "tests/test_target_graph_observer.py": "7b61faeda98e10fd383ec24aea35dc0ac6cce0a34befdf81868423a0747fb2b7",
+      "tests/test_modal_target_graph_probe.py": "b49c872a010db5a617e6efae4b87713f2794df9de909b652b8f7138809995190",
+      "tests/test_task_prototype.py": "c0747b8f7abd196026f920e668d758876a9f3d0770ee3411bcd3060af4ed0465",
+      "src/specdec_robustness/eval/scoring.py": "14d253a31c9a150bd5a6aa4ef8d53de06fe9a3bcb6dd889f2779cbc09a24f6fd",
+      "scripts/modal_run_evidence.py": "41dd7ef54bb1a4f77dff6b1ba9d6db68df86791631b0f90626c0fc977c3dd890",
+      "tests/test_modal_run_evidence.py": "6849ec4060a783cf108cd7d981b6e68b666de5c07124f3f7c2f9e268ab0e88b4"
+    }
   }
 }
