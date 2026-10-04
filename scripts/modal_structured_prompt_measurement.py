@@ -372,19 +372,36 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
     try:
         call = worker.spawn(source, inputs, True)
         receipt.update(status="submitted", call_id=call.object_id)
+        # The job now bills detached. Emit its identity before any write that could fail.
+        print(
+            json.dumps({"submitted_call_id": call.object_id, "run_id": run_id,
+                        "app_id": app.app_id, "volume": OUTPUT_VOLUME}),
+            flush=True,
+        )
         write_json(path, receipt)
         pointer = dict(receipt, launch_receipt=str(path.resolve()))
         write_json(LOCAL_ROOT / "runs/structured-prompt-measurement-live.json", pointer)
         write_json(LOCAL_ROOT / "runs/prototype-live-run.json", pointer)
         print(json.dumps(receipt), flush=True)
     finally:
+        error = sys.exc_info()[1]
         if receipt["status"] != "submitted":
-            error = sys.exc_info()[1]
             receipt.update(
                 status="submission_failed",
                 error={"type": type(error).__name__, "message": str(error)},
             )
-        retain_evidence(sys.exc_info()[1], lambda: write_json(path, receipt))
+        elif error is not None:
+            # Spawn succeeded but recording failed: the detached job may still be running.
+            receipt["post_spawn_recording_error"] = {
+                "type": type(error).__name__, "message": str(error)
+            }
+            note = "Detached call was submitted and may be billing: " + str(receipt["call_id"])
+            add_note = getattr(error, "add_note", None)
+            if add_note is not None:
+                add_note(note)
+            else:
+                error.__dict__.setdefault("__notes__", []).append(note)
+        retain_evidence(error, lambda: write_json(path, receipt))
 
 
 def define_modal_app() -> Any:

@@ -368,3 +368,45 @@ def test_full_submission_source_retained_inside_retrievable_run(
             destination / "submission/source/scripts/cpu.py"
         ).read_bytes() == source_file.read_bytes()
         assert json.loads((destination / "submission/source.json").read_text()) == source
+
+
+def test_call_identity_survives_receipt_write_failures_after_spawn(monkeypatch, tmp_path, capsys):
+    m, path = launch_fixture(monkeypatch, tmp_path)
+    monkeypatch.setattr(
+        m, "worker", SimpleNamespace(spawn=lambda *a: SimpleNamespace(object_id="fc-LIVEJOB"))
+    )
+
+    def failing_write(target, value):
+        raise OSError("CPU disk full")
+
+    monkeypatch.setattr(m, "write_json", failing_write)
+    with pytest.raises(OSError, match="disk full") as caught:
+        m.modal_main(True, str(path))
+    printed = [json.loads(line) for line in capsys.readouterr().out.splitlines() if line]
+    assert {"submitted_call_id": "fc-LIVEJOB"}.items() <= printed[-1].items()
+    assert printed[-1]["app_id"] == "CPUapp"
+    notes = getattr(caught.value, "__notes__", [])
+    assert any("fc-LIVEJOB" in note for note in notes)
+    receipt = json.loads(next((tmp_path / "runs").glob("*launch-*.json")).read_text())
+    assert receipt["status"] == "submitting"
+    assert not (tmp_path / "runs/prototype-live-run.json").exists()
+
+
+def test_receipt_records_recording_error_when_pointer_write_fails(monkeypatch, tmp_path):
+    m, path = launch_fixture(monkeypatch, tmp_path)
+    monkeypatch.setattr(
+        m, "worker", SimpleNamespace(spawn=lambda *a: SimpleNamespace(object_id="fc-LIVEJOB"))
+    )
+    original = m.write_json
+
+    def write(target, value):
+        if target.name == "structured-prompt-measurement-live.json":
+            raise OSError("CPU pointer fault")
+        original(target, value)
+
+    monkeypatch.setattr(m, "write_json", write)
+    with pytest.raises(OSError, match="pointer fault"):
+        m.modal_main(True, str(path))
+    receipt = json.loads(next((tmp_path / "runs").glob("*launch-*.json")).read_text())
+    assert receipt["status"] == "submitted" and receipt["call_id"] == "fc-LIVEJOB"
+    assert receipt["post_spawn_recording_error"]["message"] == "CPU pointer fault"
