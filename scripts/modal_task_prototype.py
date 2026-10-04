@@ -19,7 +19,7 @@ increase. One H10080GB/4CPU/64GiB,900-second platform limit,max1 container.
 
 CPU preflight: python scripts/modal_task_prototype.py --inputs-file INPUTS.json
 After owner authorization and independent prerequisite/code review only:
- MODAL_PROFILE=ipritamdash modal run --detach scripts/modal_task_prototype.py \\
+ MODAL_PROFILE=ipritamdash modal run --detach scripts/modal_task_prototype.py::app.modal_main \\
    --approve-spend --inputs-file INPUTS.json
 """
 

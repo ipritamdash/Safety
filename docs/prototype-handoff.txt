@@ -180,7 +180,11 @@ The sandbox attempt passed1118 tests but could not bind7local HTTP fixtures;
 the complete suite passed with localhost permitted, without test changes.
 Real isolated Modal import: runs/task-prototype-prelaunch/actual-modal-import.json.
 Local CLI dependencies are numpy2.5.3 and PyYAML6.0.3; use uvx if Modal is not
-installed in .venv. There is no new H100 result at this preparation stage.
+installed in .venv. Explicitly select scripts/modal_task_prototype.py::app.modal_main.
+The implicit selection failed locally before app creation; see
+runs/task-prototype-prelaunch/first-submission-failure.json. The explicit
+entrypoint argument parser passed its real SDK check. There is no new H100
+result at this preparation stage.
 
 Completed terminal run source: da2a377145321c790a45c3000a0119f280d99373
 Receipt: runs/modal-terminal-replay-launch-20261004-003056-d1322440.json

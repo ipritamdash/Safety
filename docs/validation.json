@@ -1822,6 +1822,10 @@
     "requests": 24,
     "verification_rule": "native-target-match",
     "timing_scope": "diagnostic with full recording",
-    "scope": "Authored exact-task pipeline. No benchmark, attack, safety or speed result."
+    "scope": "Authored exact-task pipeline. No benchmark, attack, safety or speed result.",
+    "first_local_submission_failure": "runs/task-prototype-prelaunch/first-submission-failure.json",
+    "corrected_entrypoint": "scripts/modal_task_prototype.py::app.modal_main",
+    "corrected_cli_parse_evidence": "runs/task-prototype-prelaunch/explicit-entrypoint-help.txt",
+    "no_app_after_local_failure_evidence": "runs/task-prototype-prelaunch/apps-after-local-selection-failure.json"
   }
 }
