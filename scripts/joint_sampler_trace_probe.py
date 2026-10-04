@@ -75,6 +75,10 @@ CASE_MANIFEST_SHA256 = "b21e81c2bc3014e38b8ad744c139426b861980bbed77debd3e93047d
 WORK_SECONDS = 600
 TRACE_SHA256 = "9bad73cd6cb43e81c35e4c040a51664fd5916454e5ee8113ceaf9b54b54e5335"
 WRAPPER_SHA256 = "ee6e2521028064620fb7def8a28da30112d2d633deec73437a3770aca4e24ac4"
+EXPECTED_CUDA_FLAGS = [
+    "-O3", "--use_fast_math",
+    "-U__CUDA_NO_HALF_CONVERSIONS__", "-U__CUDA_NO_BFLOAT16_CONVERSIONS__",
+]
 FIELDS = (
     "iteration",
     "row_idx",
@@ -664,7 +668,7 @@ def check_source_evidence(result: Mapping[str, Any], case: Mapping[str, Any]) ->
         or evidence.get("sampling_wrapper_sha256") != WRAPPER_SHA256
         or evidence.get("cuda_source_sha256") != TRACE_SHA256
         or evidence.get("trace_source_sha256") != TRACE_SHA256
-        or evidence.get("extra_cuda_cflags") != ["-O3", "--use_fast_math"]
+        or evidence.get("extra_cuda_cflags") != EXPECTED_CUDA_FLAGS
         or evidence.get("seed") != case["seed"]
         or evidence.get("offset") != case["offset"]
         or evidence.get("capacity") != CAPACITY

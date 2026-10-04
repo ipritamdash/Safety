@@ -19,6 +19,26 @@ def probe():
     return module
 
 
+def test_source_identity_requires_reviewed_conversion_flags():
+    module = probe()
+    case = case_fixture(module)
+    evidence = {
+        "version": "0.6.18",
+        "sampling_sha256": module.history_protocol.SAMPLING_SHA256,
+        "sampling_wrapper_sha256": module.WRAPPER_SHA256,
+        "cuda_source_sha256": module.TRACE_SHA256,
+        "trace_source_sha256": module.TRACE_SHA256,
+        "extra_cuda_cflags": module.EXPECTED_CUDA_FLAGS.copy(),
+        "seed": case["seed"], "offset": case["offset"],
+        "capacity": module.CAPACITY, "batch_size": case["batch_size"],
+        "compiled_versions": {"cub_version": 300001},
+    }
+    module.check_source_evidence({"evidence": evidence}, case)
+    evidence["extra_cuda_cflags"] = ["-O3", "--use_fast_math"]
+    with pytest.raises(ValueError, match="identity differs"):
+        module.check_source_evidence({"evidence": evidence}, case)
+
+
 def case_fixture(module, probabilities=None):
     return {
         "id": "cpu-fixture",
