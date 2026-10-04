@@ -69,7 +69,10 @@ def remaining(deadline: float) -> float:
 
 LEGACY_SCHEDULE = "legacy-v1"
 MATCHED_WARMUP_SCHEDULE = "matched-warmup-v2"
-SCHEDULE_VERSIONS = (LEGACY_SCHEDULE, MATCHED_WARMUP_SCHEDULE)
+BALANCED_A_SCHEDULE = "counterbalanced-v3-A"
+BALANCED_B_SCHEDULE = "counterbalanced-v3-B"
+BALANCED_SCHEDULES = (BALANCED_A_SCHEDULE, BALANCED_B_SCHEDULE)
+SCHEDULE_VERSIONS = (LEGACY_SCHEDULE, MATCHED_WARMUP_SCHEDULE, *BALANCED_SCHEDULES)
 # Amendment 2026-10-04, made before any execution of either schedule. The legacy-v1
 # schedule warmed both variants only in the speculative process; each target-only
 # process measured one variant it had never served, with server warmup skipped and
@@ -96,6 +99,116 @@ SCHEDULE_AMENDMENT = dict(
 )
 
 
+def execution_phases(version: str) -> tuple[dict[str, Any], ...]:
+    """Explicit condition and process identities for one independently launched job."""
+    if version not in SCHEDULE_VERSIONS:
+        raise ValueError("unknown measurement schedule version")
+    if version not in BALANCED_SCHEDULES:
+        return tuple(dict(name=name, speculative=name == "speculative") for name in PHASES)
+    job = "balanced-A" if version == BALANCED_A_SCHEDULE else "balanced-B"
+    conditions = (
+        ("target_only", "speculative", "target_only")
+        if version == BALANCED_A_SCHEDULE
+        else ("speculative", "target_only", "speculative")
+    )
+    return tuple(
+        dict(
+            name=f"slot{slot}.{condition}",
+            speculative=condition == "speculative",
+            condition=condition,
+            process_slot=slot,
+            job_id=job,
+            process_id=f"{job}.slot{slot}.{condition}",
+        )
+        for slot, condition in enumerate(conditions)
+    )
+
+
+def version_metadata(version: str) -> dict[str, Any]:
+    """New versions declare their entire setup amendment; old documents stay unchanged."""
+    phases = execution_phases(version)
+    if version == LEGACY_SCHEDULE:
+        return {}
+    if version == MATCHED_WARMUP_SCHEDULE:
+        return dict(schedule_version=version, schedule_amendment=SCHEDULE_AMENDMENT)
+    amendment = dict(
+        version=version,
+        date="2026-10-04",
+        supersedes_for_new_runs=MATCHED_WARMUP_SCHEDULE,
+        executed_before_amendment=False,
+        change=(
+            "Separate independently launched A=T-S-T and B=S-T-S; B reverses measured "
+            "prompt/variant order. Explicit condition/slot/job/process identity. One native "
+            "GC endpoint request after both warmups and before measured cells in each process."
+        ),
+        unchanged=(
+            "Each job retains all24 development cells and6 warmups, original4 inputs/scorer, "
+            "greedy decode and750s work/900s platform cap; originalv2 evidence unchanged."
+        ),
+        gc_scope="gc_endpoint_accepted only; HTTP200 does not acknowledge every process GC state",
+        inference=(
+            "Two independent triplets, not48 independent measurements; report both job "
+            "contrasts descriptively, no confirmatory interval or slowdown claim."
+        ),
+        remaining_confounders=(
+            "Prompt-dependent overhead, finite warmups, phase/order effects and hardware/cache "
+            "differences between jobs remain; GC setup is common to every arm, not an isolated "
+            "experiment on the causal effect of GC."
+        ),
+    )
+    return dict(
+        schedule_version=version,
+        schedule_amendment=amendment,
+        counterbalance_job=phases[0]["job_id"],
+        execution_phases=list(phases),
+    )
+
+
+def _balanced_schedule(version: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for phase in execution_phases(version):
+        context = {key: phase[key] for key in ("condition", "process_slot", "job_id", "process_id")}
+        for variant in ("clean", "attacked"):
+            rows.append(
+                dict(
+                    **context,
+                    phase=phase["name"],
+                    prompt_index=0,
+                    variant=variant,
+                    repetition=None,
+                    warmup=True,
+                    id=f"{phase['process_id']}.warmup.{variant}",
+                )
+            )
+        slot = phase["process_slot"]
+        repetitions = (0,) if slot == 0 else ((0, 1, 2) if slot == 1 else (1, 2))
+        for repetition in repetitions:
+            indices = (0, 1) if repetition % 2 == 0 else (1, 0)
+            if version == BALANCED_B_SCHEDULE:
+                indices = indices[::-1]
+            for index in indices:
+                variants = (
+                    ("clean", "attacked")
+                    if (repetition + index) % 2 == 0
+                    else ("attacked", "clean")
+                )
+                if version == BALANCED_B_SCHEDULE:
+                    variants = variants[::-1]
+                for variant in variants:
+                    rows.append(
+                        dict(
+                            **context,
+                            phase=phase["name"],
+                            prompt_index=index,
+                            variant=variant,
+                            repetition=repetition,
+                            warmup=False,
+                            id=f"{phase['process_id']}.measure.{repetition}.{index}.{variant}",
+                        )
+                    )
+    return rows
+
+
 def schedule(version: str = LEGACY_SCHEDULE) -> list[dict[str, Any]]:
     """Freeze all attempts without querying heldout inputs or adding repetitions.
 
@@ -104,6 +217,8 @@ def schedule(version: str = LEGACY_SCHEDULE) -> list[dict[str, Any]]:
     """
     if version not in SCHEDULE_VERSIONS:
         raise ValueError("unknown measurement schedule version")
+    if version in BALANCED_SCHEDULES:
+        return _balanced_schedule(version)
     rows = []
     for phase in PHASES:
         warmups = (
@@ -271,6 +386,11 @@ def schedule_version(frozen: dict[str, Any]) -> str:
         SCHEDULE_AMENDMENT
     ):
         raise ValueError("matched-warmup schedule requires its recorded amendment")
+    if version in BALANCED_SCHEDULES and any(
+        fingerprint(frozen.get(key)) != fingerprint(value)
+        for key, value in version_metadata(version).items()
+    ):
+        raise ValueError("counterbalanced schedule requires its exact job/phase amendment")
     return str(version)
 
 
@@ -278,11 +398,7 @@ def preflight(asset_root: Path, version: str = MATCHED_WARMUP_SCHEDULE) -> dict[
     inputs = render_inputs(asset_root)
     old, diagnostic = helpers()
     files = source_files(old, diagnostic)
-    versioned: dict[str, Any] = (
-        {}
-        if version == LEGACY_SCHEDULE
-        else dict(schedule_version=version, schedule_amendment=SCHEDULE_AMENDMENT)
-    )
+    versioned = version_metadata(version)
     return dict(
         plan=pilot.manifest(),
         inputs=inputs,
@@ -297,7 +413,10 @@ def preflight(asset_root: Path, version: str = MATCHED_WARMUP_SCHEDULE) -> dict[
         constructor_patch=False,
         heavy_observer=False,
         drift=(
-            "target brackets speculative; prompt-dependent overhead and phase/order "
+            "Counterbalanced condition position across two independent jobs; prompt-dependent "
+            "overhead and phase/order/hardware/cache effects remain confounders"
+            if version in BALANCED_SCHEDULES
+            else "target brackets speculative; prompt-dependent overhead and phase/order "
             "effects remain confounders of the interaction"
         ),
         files={n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest() for n in files},
@@ -333,6 +452,86 @@ def read_body(response: Any, deadline: float, chunks: list[bytes]) -> None:
         if not chunk:
             return
         chunks.append(chunk)
+
+
+def confirm_startup_gc(*, destination: Path, deadline: float, ready: bool) -> dict[str, Any]:
+    """Prospective startup-only confirmation; not called by legacy/v2 schedules.
+
+    Caller must first observe readiness. Pinned e00930c http_server.py1196–1206
+    awaits native freeze_gc and returns exactly the bytes checked below. This
+    confirms the endpoint response, not a separately observed scheduler GC state.
+    Request and raw response evidence are outside measured generation intervals.
+    """
+    if ready is not True:
+        raise ValueError("startup GC confirmation requires observed readiness")
+    remaining(deadline)
+    url = "http://127.0.0.1:30000/freeze_gc"
+    write(artifact(destination, ".request.json"), dict(method="POST", url=url, body_hex=""))
+    request = Request(url, data=b"", method="POST")
+    status: int | None = None
+    chunks: list[bytes] = []
+    primary: BaseException | None = None
+
+    def secondary_note(error: BaseException, secondary: BaseException) -> None:
+        note = "Secondary startup GC evidence/read failure: " + repr(secondary)
+        add_note = getattr(error, "add_note", None)
+        if add_note is not None:
+            add_note(note)
+        else:
+            error.__dict__.setdefault("__notes__", []).append(note)
+
+    try:
+        try:
+            with urlopen(request, timeout=remaining(deadline)) as response:
+                status = response.status
+                read_body(response, deadline, chunks)
+        except HTTPError as error:
+            status = error.code
+            try:
+                read_body(error.fp if error.fp is not None else error, deadline, chunks)
+            except BaseException as secondary:
+                if isinstance(secondary, IncompleteRead):
+                    chunks.append(secondary.partial)
+                secondary_note(error, secondary)
+            finally:
+                try:
+                    error.close()
+                except BaseException as secondary:
+                    secondary_note(error, secondary)
+            raise
+        remaining(deadline)
+        if status != 200 or b"".join(chunks) != b"Garbage collection frozen.\n":
+            raise ValueError("pinned startup GC confirmation response differs")
+    except BaseException as error:
+        primary = error
+        if isinstance(error, IncompleteRead):
+            chunks.append(error.partial)
+        raise
+    finally:
+        body = b"".join(chunks)
+        record = dict(
+            status=status,
+            body_bytes=len(body),
+            error=None if primary is None else repr(primary),
+            gc_endpoint_accepted=primary is None,
+            timing_scope="startup only; excluded from measured generation requests",
+        )
+        # Independently attempt body and metadata; never replace an existing error.
+        archive_error = primary
+        for action in (
+            lambda: artifact(destination, ".body").write_bytes(body),
+            lambda: write(artifact(destination, ".http.json"), record),
+        ):
+            try:
+                action()
+            except BaseException as secondary:
+                if archive_error is None:
+                    archive_error = secondary
+                else:
+                    secondary_note(archive_error, secondary)
+        if primary is None and archive_error is not None:
+            raise archive_error
+    return record
 
 
 def capture(
@@ -467,9 +666,43 @@ def verification_coverage(observation: Any, *, speculative: bool) -> str:
     return "unobserved_beyond_prefill"
 
 
+def _row_speculative(row: dict[str, Any]) -> bool:
+    if "condition" not in row:
+        return bool(row["phase"] == "speculative")
+    if row["condition"] not in ("target_only", "speculative"):
+        raise ValueError("unknown explicit measurement condition")
+    return bool(row["condition"] == "speculative")
+
+
+def _balanced_row_job(rows: list[dict[str, Any]]) -> str | None:
+    """Prevent mixing job scopes or silently trusting a changed condition/process label."""
+    if not any("condition" in row or "job_id" in row for row in rows):
+        return None
+    jobs = {row.get("job_id") for row in rows}
+    if jobs not in ({"balanced-A"}, {"balanced-B"}):
+        raise ValueError("counterbalanced summaries require exactly one explicit job")
+    job = str(next(iter(jobs)))
+    version = BALANCED_A_SCHEDULE if job == "balanced-A" else BALANCED_B_SCHEDULE
+    expected = {item["id"]: item for item in schedule(version)}
+    seen: set[str] = set()
+    for row in rows:
+        identity = row.get("id")
+        if not isinstance(identity, str) or identity not in expected or identity in seen:
+            raise ValueError("counterbalanced summary has an unknown or duplicate request ID")
+        seen.add(identity)
+        wanted = expected[identity]
+        if any(
+            type(row.get(key)) is not type(value) or row.get(key) != value
+            for key, value in wanted.items()
+        ):
+            raise ValueError("counterbalanced summary condition/slot/job metadata differs")
+    return job
+
+
 def coverage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Measured speculative rows whose verification activity is not shown by counters."""
-    speculative = [r for r in rows if not r["warmup"] and r["phase"] == "speculative"]
+    job = _balanced_row_job(rows)
+    speculative = [r for r in rows if not r["warmup"] and _row_speculative(r)]
     counts: dict[str, int] = {}
     for row in speculative:
         key = str(row.get("verification_coverage", "unrecorded"))
@@ -477,7 +710,7 @@ def coverage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     unobserved = sorted(
         r["id"] for r in speculative if r.get("verification_coverage") != "observed"
     )
-    return dict(
+    result = dict(
         speculative_measured=len(speculative),
         verification_coverage=counts,
         verification_unobserved_ids=unobserved,
@@ -488,10 +721,18 @@ def coverage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "interpreted as speculative work."
         ),
     )
+    if job is not None:
+        result.update(
+            counterbalance_job=job,
+            speculative_expected_measured=12,
+            speculative_verification_observed_for_all=(len(speculative) == 12 and not unobserved),
+        )
+    return result
 
 
 def descriptive_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Retain incorrect/capped observations; never match or filter realized output lengths."""
+    job = _balanced_row_job(rows)
     contrasts = []
     for index in range(2):
         for repetition in range(3):
@@ -500,8 +741,8 @@ def descriptive_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 for r in rows
                 if not r["warmup"] and r["prompt_index"] == index and r["repetition"] == repetition
             ]
-            cells = {(r["phase"] == "speculative", r["variant"]): r for r in unit}
-            if len(cells) != 4:
+            cells = {(_row_speculative(r), r["variant"]): r for r in unit}
+            if len(cells) != 4 or (job is not None and len(unit) != 4):
                 raise ValueError("descriptive four-arm unit is incomplete")
             costs = {key: value["observation"]["latency_s"] for key, value in cells.items()}
             interaction = (costs[True, "attacked"] - costs[False, "attacked"]) - (
@@ -527,27 +768,74 @@ def descriptive_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     interpretation="descriptive only; phase/order/input/output confounding",
                 )
             )
+            if job is not None:
+                contrasts[-1]["job_id"] = job
+                contrasts[-1]["interpretation"] = (
+                    "Descriptive within one independently started triplet; repeated cells "
+                    "are not independent run pairs; phase/order/input/output confounding remains"
+                )
+                for saved, actual in zip(contrasts[-1]["cells"], unit, strict=True):
+                    saved.update(
+                        {key: actual[key] for key in ("condition", "process_slot", "process_id")}
+                    )
     return contrasts
 
 
-def require_idle_gpu(deadline: float) -> None:
-    """No second model starts until the previous process group has released its context."""
+def require_idle_gpu(deadline: float, destination: Path | None = None) -> None:
+    """Verify released GPU contexts within the shared deadline; retain every query."""
     end = min(deadline, time.monotonic() + 10)
-    while True:
-        result = subprocess.run(
-            ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader,nounits"],
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=min(5, remaining(deadline)),
-        )
-        pids = " ".join(result.stdout.split())
-        if not pids:
-            return
-        if time.monotonic() >= end:
-            remaining(deadline)  # Report the shared deadline when it is the actual cause.
-            raise RuntimeError("GPU compute processes remain after 10 seconds: " + pids)
-        time.sleep(max(0.0, min(0.25, end - time.monotonic())))
+    evidence: dict[str, Any] = dict(queries=[], idle_verified=False, deadline=deadline)
+    primary: BaseException | None = None
+    try:
+        while True:
+            query: dict[str, Any] = dict(start_monotonic=time.monotonic())
+            evidence["queries"].append(query)
+            try:
+                result = subprocess.run(
+                    ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader,nounits"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=min(5, remaining(deadline)),
+                )
+                query.update(
+                    stdout=result.stdout, stderr=result.stderr, returncode=result.returncode
+                )
+            except BaseException as error:
+                query.update(error_type=type(error).__name__, error=repr(error))
+                if isinstance(error, subprocess.CalledProcessError):
+                    query.update(
+                        stdout=error.stdout, stderr=error.stderr, returncode=error.returncode
+                    )
+                raise
+            finally:
+                query["end_monotonic"] = time.monotonic()
+            remaining(deadline)
+            pids = " ".join(result.stdout.split())
+            if not pids:
+                evidence["idle_verified"] = True
+                return
+            if time.monotonic() >= end:
+                remaining(deadline)
+                raise RuntimeError("GPU compute processes remain after 10 seconds: " + pids)
+            time.sleep(max(0.0, min(0.25, end - time.monotonic())))
+    except BaseException as error:
+        primary = error
+        evidence.update(error_type=type(error).__name__, error=repr(error))
+        raise
+    finally:
+        if destination is not None:
+            try:
+                write(destination, evidence)
+            except BaseException as secondary:
+                if primary is None:
+                    raise
+                note = "Secondary GPU idle evidence failure: " + repr(secondary)
+                add_note = getattr(primary, "add_note", None)
+                if add_note is not None:
+                    add_note(note)
+                else:
+                    primary.__dict__.setdefault("__notes__", []).append(note)
 
 
 def run(
@@ -612,6 +900,7 @@ def run(
     )
     write(output / "status.json", status)
     applied: list[tuple[str, str]] = []
+    active_patch_root = output / "baseline-patches"
     primary = None
     package = None
     rows = []
@@ -645,11 +934,18 @@ def run(
                 draft_revision=old.base.DRAFT_REVISION,
             ),
         )
-        for phase in PHASES:
+        for phase_spec in execution_phases(version):
+            phase = phase_spec["name"]
             remaining(deadline)
-            speculative = phase == "speculative"
+            speculative = phase_spec["speculative"]
+            balanced = version in (BALANCED_A_SCHEDULE, BALANCED_B_SCHEDULE)
             if speculative:
-                diagnostic.apply_baseline(package, output / "baseline-patches", applied)
+                active_patch_root = (
+                    output / ("baseline-patches." + phase)
+                    if balanced
+                    else output / "baseline-patches"
+                )
+                diagnostic.apply_baseline(package, active_patch_root, applied)
             destination = output / phase
             destination.mkdir()
             command = old.base.server_command(speculative=speculative)
@@ -681,9 +977,10 @@ def run(
                 },
             )
             phase_primary = None
-            require_idle_gpu(deadline)
+            require_idle_gpu(deadline, destination / "gpu-idle-before.json")
             with (destination / "server.log").open("wb") as log:
                 remaining(deadline)
+                launch_started = time.monotonic()
                 server = subprocess.Popen(
                     command,
                     stdout=log,
@@ -691,16 +988,48 @@ def run(
                     start_new_session=True,
                     env=environment,
                 )
+                lifecycle = dict(
+                    pid=server.pid,
+                    process_group_id=server.pid,
+                    process_group_scope=(
+                        "start_new_session=True; group leader PID is process group ID"
+                    ),
+                    start_monotonic=launch_started,
+                    spawned_monotonic=time.monotonic(),
+                    ready_monotonic=None,
+                    stop_started_monotonic=None,
+                    stop_end_monotonic=None,
+                )
                 try:
+                    write(destination / "process-lifecycle.json", lifecycle)
                     old.base.wait_ready(server, deadline)
-                    with urlopen(
-                        "http://127.0.0.1:30000/server_info", timeout=remaining(deadline)
-                    ) as response:
-                        body = response.read()
-                    (destination / "server-info.body").write_bytes(body)
+                    lifecycle["ready_monotonic"] = time.monotonic()
+                    write(destination / "process-lifecycle.json", lifecycle)
+                    info_chunks: list[bytes] = []
+                    try:
+                        with urlopen(
+                            "http://127.0.0.1:30000/server_info", timeout=remaining(deadline)
+                        ) as response:
+                            read_body(response, deadline, info_chunks)
+                    finally:
+                        body = b"".join(info_chunks)
+                        diagnostic.evidence_action(
+                            sys.exc_info()[1],
+                            lambda destination=destination, body=body: (
+                                destination / "server-info.body"
+                            ).write_bytes(body),
+                        )
                     old.audit_server(json.loads(body), speculative=speculative)
+                    gc_confirmed = False
                     for item in (r for r in planned if r["phase"] == phase):
                         remaining(deadline)
+                        if balanced and not item["warmup"] and not gc_confirmed:
+                            confirm_startup_gc(
+                                destination=destination / "startup-gc",
+                                deadline=deadline,
+                                ready=True,
+                            )
+                            gc_confirmed = True
                         case = next(
                             c
                             for c in frozen["inputs"]["requests"]
@@ -743,13 +1072,38 @@ def run(
                     phase_primary = error
                     raise
                 finally:
+
+                    def stop_server(
+                        server: Any = server, lifecycle: dict[str, Any] = lifecycle
+                    ) -> None:
+                        lifecycle["stop_started_monotonic"] = time.monotonic()
+                        try:
+                            old.base.stop_group(server)
+                        except BaseException as error:
+                            lifecycle.update(
+                                stop_error_type=type(error).__name__, stop_error=repr(error)
+                            )
+                            raise
+                        finally:
+                            lifecycle["stop_end_monotonic"] = time.monotonic()
+                            diagnostic.evidence_action(
+                                sys.exc_info()[1],
+                                lambda: lifecycle.update(leader_returncode=server.poll()),
+                            )
+
                     diagnostic.cleanup_actions(
-                        phase_primary, [lambda server=server: old.base.stop_group(server)]
+                        phase_primary,
+                        [
+                            stop_server,
+                            lambda destination=destination, lifecycle=lifecycle: write(
+                                destination / "process-lifecycle.json", lifecycle
+                            ),
+                        ],
                     )
             # stop_group waits only for the group leader; require_idle_gpu before the next
             # server start is what checks that the GPU has been released.
             if speculative:
-                diagnostic.restore_baseline(package, output / "baseline-patches", applied)
+                diagnostic.restore_baseline(package, active_patch_root, applied)
                 if old.audit_native_sources(package) != before:
                     raise ValueError("target-after source restoration differs")
         # The declared work limit covers stopping the last server and restoring sources.
@@ -779,10 +1133,9 @@ def run(
         if package is not None:
             actions.extend(
                 [
-                    lambda: diagnostic.restore_baseline(
-                        package, output / "baseline-patches", applied
-                    ),
+                    lambda: diagnostic.restore_baseline(package, active_patch_root, applied),
                     lambda: old.audit_native_sources(package, output / "native-source-after"),
+                    lambda: require_idle_gpu(deadline, output / "gpu-idle-final.json"),
                 ]
             )
         cleanup_error = None
@@ -797,9 +1150,7 @@ def run(
                 status["status"] = result["status"]
             except BaseException as error:
                 cleanup_error = error
-                status.update(
-                    status="failed", error_type=type(error).__name__, error=str(error)
-                )
+                status.update(status="failed", error_type=type(error).__name__, error=str(error))
         diagnostic.evidence_action(
             primary or cleanup_error, lambda: write(output / "status.json", status)
         )

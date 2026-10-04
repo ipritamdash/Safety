@@ -251,7 +251,9 @@ def run_fixture(monkeypatch, tmp_path, *, capture_failure=False, restore_failure
     )
     monkeypatch.setattr(m, "helpers", lambda: (fake_old, diagnostic))
     monkeypatch.setattr(m, "source_files", lambda *a: ())
-    monkeypatch.setattr(m, "require_idle_gpu", lambda deadline: order.append("gpu_idle"))
+    monkeypatch.setattr(
+        m, "require_idle_gpu", lambda deadline, destination=None: order.append("gpu_idle")
+    )
     monkeypatch.setattr(
         m.importlib.util,
         "find_spec",
@@ -261,7 +263,11 @@ def run_fixture(monkeypatch, tmp_path, *, capture_failure=False, restore_failure
         m.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout="H100,CPUuuid,81920\n")
     )
     monkeypatch.setattr(
-        m.subprocess, "Popen", lambda command, **kw: order.append("start:" + command[1]) or object()
+        m.subprocess,
+        "Popen",
+        lambda command, **kw: (
+            order.append("start:" + command[1]) or SimpleNamespace(pid=12345, poll=lambda: 0)
+        ),
     )
 
     class Response:
@@ -461,9 +467,7 @@ def test_single_token_speculative_output_may_end_in_prefill(monkeypatch, tmp_pat
 
 
 @pytest.mark.parametrize("verify,proposed", [(1, 7), (2, 14)])
-def test_observed_speculative_counters_are_marked_observed(
-    monkeypatch, tmp_path, verify, proposed
-):
+def test_observed_speculative_counters_are_marked_observed(monkeypatch, tmp_path, verify, proposed):
     m = module()
     value = response(m)
     value["meta_info"].update(spec_verify_ct=verify, spec_num_proposed_drafts=proposed)
@@ -505,17 +509,31 @@ def test_coverage_summary_separates_unobserved_cells_from_failures():
     rows = [
         dict(id="w", warmup=True, phase="speculative", verification_coverage="observed"),
         dict(id="a", warmup=False, phase="speculative", verification_coverage="observed"),
-        dict(id="b", warmup=False, phase="speculative",
-             verification_coverage="unobserved_prefill_only_output"),
-        dict(id="c", warmup=False, phase="speculative",
-             verification_coverage="unobserved_beyond_prefill"),
-        dict(id="t", warmup=False, phase="target_before",
-             verification_coverage="target_only_no_counters"),
+        dict(
+            id="b",
+            warmup=False,
+            phase="speculative",
+            verification_coverage="unobserved_prefill_only_output",
+        ),
+        dict(
+            id="c",
+            warmup=False,
+            phase="speculative",
+            verification_coverage="unobserved_beyond_prefill",
+        ),
+        dict(
+            id="t",
+            warmup=False,
+            phase="target_before",
+            verification_coverage="target_only_no_counters",
+        ),
     ]
     summary = m.coverage_summary(rows)
     assert summary["speculative_measured"] == 3
     assert summary["verification_coverage"] == {
-        "observed": 1, "unobserved_prefill_only_output": 1, "unobserved_beyond_prefill": 1,
+        "observed": 1,
+        "unobserved_prefill_only_output": 1,
+        "unobserved_beyond_prefill": 1,
     }
     assert summary["verification_unobserved_ids"] == ["b", "c"]
     assert summary["speculative_verification_observed_for_all"] is False
@@ -533,8 +551,9 @@ def test_target_arm_reporting_speculative_work_fails_after_archiving(monkeypatch
     monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(clean))
     assert _capture(m, tmp_path / "ok", clean, speculative=False)["completed_correct"]
     zeros = response(m)
-    zeros["meta_info"].update(spec_verify_ct=0, spec_num_correct_drafts=0,
-                              spec_num_proposed_drafts=0)
+    zeros["meta_info"].update(
+        spec_verify_ct=0, spec_num_correct_drafts=0, spec_num_proposed_drafts=0
+    )
     monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(zeros))
     assert _capture(m, tmp_path / "zeros", zeros, speculative=False)["completed_correct"]
 
@@ -544,7 +563,9 @@ def _gpu_clock(m, monkeypatch, stdout, start=1000.0):
     monkeypatch.setattr(m.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(m.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds))
     monkeypatch.setattr(
-        m.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout=stdout(clock[0]))
+        m.subprocess,
+        "run",
+        lambda *a, **kw: SimpleNamespace(stdout=stdout(clock[0]), stderr="", returncode=0),
     )
     return clock
 
@@ -598,8 +619,12 @@ def _redirect(m, monkeypatch, port):
     from urllib.request import Request, urlopen
 
     def redirected(request, timeout):
-        local = Request(f"http://127.0.0.1:{port}/generate", data=request.data,
-                        headers=dict(request.header_items()), method="POST")
+        local = Request(
+            f"http://127.0.0.1:{port}/generate",
+            data=request.data,
+            headers=dict(request.header_items()),
+            method="POST",
+        )
         return urlopen(local, timeout=timeout)
 
     monkeypatch.setattr(m, "urlopen", redirected)
@@ -669,8 +694,10 @@ def test_complete_loopback_response_is_read_in_full(monkeypatch, tmp_path):
     body = json.dumps(response(m)).encode()
 
     def complete(connection):
-        head = ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
-                f"Content-Length: {len(body)}\r\n\r\n").encode()
+        head = (
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+            f"Content-Length: {len(body)}\r\n\r\n"
+        ).encode()
         connection.sendall(head + body[:10])
         time.sleep(0.05)
         connection.sendall(body[10:])
@@ -755,3 +782,20 @@ def test_deadline_exhausted_by_final_cleanup_fails_the_run(monkeypatch, tmp_path
     assert status["status"] == "failed" and status["error_type"] == "TimeoutError"
     assert set(status["attempts"].values()) == {"observed"}
     assert not (tmp_path / "late/summary.json").exists()
+
+
+def test_server_info_deadline_preserves_partial_body_and_cleans_up(monkeypatch, tmp_path):
+    m, frozen, order = run_fixture(monkeypatch, tmp_path)
+
+    def partial(response, deadline, chunks):
+        chunks.append(b'{"partial":')
+        raise TimeoutError("server info deadline")
+
+    monkeypatch.setattr(m, "read_body", partial)
+    with pytest.raises(TimeoutError, match="server info deadline"):
+        m.run(frozen, tmp_path / "info-timeout")
+    bodies = list((tmp_path / "info-timeout").rglob("server-info.body"))
+    assert len(bodies) == 1 and bodies[0].read_bytes() == b'{"partial":'
+    assert "stop" in order and "capture" not in order
+    status = json.loads((tmp_path / "info-timeout/status.json").read_text())
+    assert status["status"] == "failed"
