@@ -326,9 +326,11 @@ def audit_server_info(
     if specdec.method != "none":
         expected["speculative_accept_threshold_single"] = 1.0
         expected["speculative_accept_threshold_acc"] = 1.0
-    declared_slots = engine.server_metadata.get("expected_speculative_num_draft_tokens")
-    if declared_slots is not None:
-        expected["speculative_num_draft_tokens"] = declared_slots
+    # Declared draft geometry is compared only when the operator states it.
+    for key in ("speculative_num_draft_tokens", "speculative_num_steps", "speculative_eagle_topk"):
+        declared = engine.server_metadata.get("expected_" + key)
+        if declared is not None:
+            expected[key] = declared
     for key, value in expected.items():
         if key not in info:
             missing.append(key)

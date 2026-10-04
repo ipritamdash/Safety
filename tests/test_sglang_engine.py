@@ -166,6 +166,79 @@ def test_server_audit_fails_closed_for_missing_or_wrong_speculation() -> None:
     )
 
 
+def _geometry_audit(info_extra: dict[str, Any], declared: dict[str, object]) -> dict[str, Any]:
+    from specdec_robustness.engines.sglang_engine import audit_server_info
+
+    startup: dict[str, Any] = {
+        "model_path": "test/model",
+        "revision": "a" * 40,
+        "dtype": "bfloat16",
+        "quantization": None,
+        "speculative_draft_model_path": None,
+        "speculative_algorithm": None,
+        **info_extra,
+    }
+    return audit_server_info(
+        startup,
+        ModelConfig("test/model", revision="a" * 40),
+        SpecDecodeConfig("none"),
+        EngineConfig(server_metadata=declared),
+        model_info={"model_path": "test/model"},
+    )
+
+
+GEOMETRY_DECLARED = {
+    "expected_speculative_num_draft_tokens": 8,
+    "expected_speculative_num_steps": 7,
+    "expected_speculative_eagle_topk": 1,
+}
+GEOMETRY_SERVER = {
+    "speculative_num_draft_tokens": 8,
+    "speculative_num_steps": 7,
+    "speculative_eagle_topk": 1,
+}
+
+
+def test_declared_speculative_geometry_matches() -> None:
+    audit = _geometry_audit(GEOMETRY_SERVER, GEOMETRY_DECLARED)
+    assert audit["status"] == "matched"
+    for key in GEOMETRY_SERVER:
+        assert key in audit["matched_fields"]
+
+
+@pytest.mark.parametrize("key", ["speculative_num_steps", "speculative_eagle_topk"])
+def test_declared_speculative_geometry_mismatch(key: str) -> None:
+    audit = _geometry_audit({**GEOMETRY_SERVER, key: 3}, GEOMETRY_DECLARED)
+    assert audit["status"] == "mismatch"
+    expected = GEOMETRY_DECLARED["expected_" + key]
+    assert audit["mismatches"] == [{"field": key, "expected": expected, "observed": 3}]
+    assert key not in audit["matched_fields"]
+
+
+@pytest.mark.parametrize("key", ["speculative_num_steps", "speculative_eagle_topk"])
+def test_declared_speculative_geometry_absent_from_server_is_unverified(key: str) -> None:
+    info = {k: v for k, v in GEOMETRY_SERVER.items() if k != key}
+    audit = _geometry_audit(info, GEOMETRY_DECLARED)
+    assert audit["status"] == "unverified"
+    assert key in audit["missing_fields"]
+    assert key not in audit["matched_fields"]
+
+
+def test_undeclared_speculative_geometry_is_not_compared() -> None:
+    # Existing configs that declare only num_draft_tokens (e.g. DFlash) are unaffected,
+    # even if the server reports different steps/topk values.
+    declared = {"expected_speculative_num_draft_tokens": 8}
+    info = {**GEOMETRY_SERVER, "speculative_num_steps": 99, "speculative_eagle_topk": 99}
+    audit = _geometry_audit(info, declared)
+    assert audit["status"] == "matched"
+    assert "speculative_num_draft_tokens" in audit["matched_fields"]
+    for key in ("speculative_num_steps", "speculative_eagle_topk"):
+        assert key not in audit["matched_fields"]
+        assert key not in audit["missing_fields"]
+    audit = _geometry_audit({}, declared)
+    assert audit["missing_fields"] == ["speculative_num_draft_tokens"]
+
+
 def test_timeout_is_explicit_and_never_retried(monkeypatch: pytest.MonkeyPatch) -> None:
     from specdec_robustness.engines import sglang_engine
 
