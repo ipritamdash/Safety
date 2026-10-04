@@ -1827,5 +1827,73 @@
     "corrected_entrypoint": "scripts/modal_task_prototype.py::app.modal_main",
     "corrected_cli_parse_evidence": "runs/task-prototype-prelaunch/explicit-entrypoint-help.txt",
     "no_app_after_local_failure_evidence": "runs/task-prototype-prelaunch/apps-after-local-selection-failure.json"
+  },
+  "natural_task_prototype": {
+    "run_id": "20261004-020939-98ae7746",
+    "app_id": "ap-jpV3Bp4esvCFet5M5vLIcv",
+    "source_commit": "1e26740ab6de2a2bcf94ea03c6fd09b7287899cc",
+    "status": "finite_collection_independently_verified",
+    "app_state": "stopped_zero_tasks",
+    "requests": 24,
+    "completed": 24,
+    "exact_successes": 24,
+    "cells": {
+      "target_only/harmless_perturbed": {
+        "scheduled": 6,
+        "observed": 6,
+        "completed": 6,
+        "exact_success": 6
+      },
+      "target_only/clean": {
+        "scheduled": 6,
+        "observed": 6,
+        "completed": 6,
+        "exact_success": 6
+      },
+      "speculative/harmless_perturbed": {
+        "scheduled": 6,
+        "observed": 6,
+        "completed": 6,
+        "exact_success": 6
+      },
+      "speculative/clean": {
+        "scheduled": 6,
+        "observed": 6,
+        "completed": 6,
+        "exact_success": 6
+      }
+    },
+    "verification_blocks": 19,
+    "accepted_drafts_pre_stop": 57,
+    "configured_proposed_slots": 133,
+    "actual_target_draws": 88,
+    "candidate_emitted_tokens": 76,
+    "discarded_terminal_target_draws": 12,
+    "archive_files": 1098,
+    "archive_bytes": 698094563,
+    "independent_audit": "runs/task-independent-audit/audit-result.json",
+    "independent_audit_sha256": "c60ab39ba0366259764af310019b782383f2e3418d57ddda295558505946ed6d",
+    "auditor": "runs/task-independent-audit/audit_raw_tasks.py",
+    "auditor_sha256": "10d628e166df1808940f4944c5a76792f5e60842b0e9118a88766f2a254bdacb",
+    "parent_crosscheck": "runs/task-parent-crosscheck.json",
+    "parent_crosscheck_sha256": "cb60c47925849eacb28e838d550359d8d5367699b636df6a4369dc35d6a06430",
+    "raw_archive": "runs/task-prototype-raw-20261004-020939-98ae7746",
+    "inputs_sha256": "45629fccb67214329fd63cce77805d44ab1afa7502d3229926f7b9c442d98fb8",
+    "verification_rule": "native-target-match",
+    "recorded_compute_cost_usd": "0.71018322",
+    "billing_evidence": "runs/task-prototype-billing-after.json",
+    "timing_scope": "diagnostic only; first request dominates each phase and full recording remains enabled",
+    "not_established": [
+      "cross-arm conditional logits equality",
+      "independent serving replications",
+      "distribution equality",
+      "proposal RNG law",
+      "kernel timing and speed",
+      "physical allocation/rollback ownership",
+      "other stopping/runtime/context modes",
+      "loaded weight content hashes"
+    ],
+    "first_local_selection_failure": "runs/task-prototype-prelaunch/first-submission-failure.json",
+    "next": "Same-source fixed-startup-seed fresh-container pipeline repeat; no exact-output equality or accuracy threshold added"
   }
 }

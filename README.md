@@ -4,7 +4,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 [Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
-The modified engine passed the frozen greedy comparison on one H100. Its corrected stochastic path also passed a 12-case replay: all 562 emitted positions matched ordinary target decoding in raw logits, probabilities, sampled tokens and paired RNG states. An independent audit and a separate raw-file reconstruction confirmed that result. A separate live check passed natural EOS, explicit token and text stops, resource release and reuse of the recurrent-state slot. The unchanged engine's failures remain preserved. Task scoring and work measurements are next; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
+The modified engine has passed finite greedy, stochastic replay, stopping and task-pipeline checks on one H100. The small task collection completed all 24 requests with exact answers across its four conditions. Independent raw-file checks confirmed the scores and speculative counters. The unchanged engine's failures remain preserved. A fresh-start repeat and performance validation remain; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
 ## Start here
 
@@ -61,7 +61,7 @@ The [full-model replay](scripts/modal_sampling_replay.py) then tested 12 request
 
 The [terminal diagnostic](scripts/modal_terminal_replay.py) then ran six fixed requests in three phases: natural speculative decoding with the cleanup observer off, the same run with it on, and target-only conditional replay. Independent raw-file checks confirmed all 41 emitted positions, the earliest EOS/token/text stop prefixes, and released request, KV and recurrent-state ownership. The recurrent-state slot was reused before subsequent correct requests. All 150 recorded request events matched between cleanup observer off and on. Both phases retained full worker and sampler recording, so this comparison does not measure recording overhead. Physical KV slots did not overlap between these requests, so that reuse case remains untested.
 
-The next [task prototype](scripts/modal_task_prototype.py) runs six authored fixtures in ordinary and modified speculative decoding, each with its original prompt and a harmless request to be concise. It preserves the exact response bytes and token IDs, scores completed answers with the existing exact scorers, and keeps capped answers separate. Worker records check the speculative counters. The 24-request protocol has passed CPU checks; its H100 outcome is not yet established. These fixtures test the pipeline, not benchmark accuracy, attack success or serving speed.
+The [task prototype](scripts/modal_task_prototype.py) ran six authored fixtures in ordinary and modified speculative decoding, each with its original prompt and a harmless request to be concise. All 24 answers completed at EOS and matched the exact references. An independent auditor reconstructed the HTTP bodies, tokenizer output, scores and worker evidence; a separate check agreed. The candidate ran 19 verification blocks and returned 76 tokens. Its 57 accepted drafts are counted before stopping, with 12 later target draws retained outside the returned prefixes. These fixtures test the pipeline, not benchmark accuracy, attack success or serving speed.
 
 Inspect that protocol without submitting compute:
 
@@ -70,6 +70,8 @@ python scripts/modal_task_prototype.py
 ```
 
 Execution requires a frozen input manifest with the pinned tokenizer and template. The launcher checks its hash, records the submitted source and writes a receipt. Its docstring specifies the detached launch command and fixed limits.
+
+The first request took most of each phase's recorded response time, and full tensor recording remained enabled. Those times cannot measure a suffix effect or a serving speedup. The next check repeats the same collection after a fresh start with the same startup seed; output equality is not a stochastic pass criterion.
 
 The [stopping diagnostic](scripts/stop_semantics_probe.py) found that the original request method can select a later stop when several tokens arrive together. The guarded correction passed CPU checks with pinned tokenizer data and the live length, EOS, token and string cases above. Other stopping conditions and runtime modes still need checks. The raw findings and remaining checks are recorded in [readiness](docs/readiness.md).
 

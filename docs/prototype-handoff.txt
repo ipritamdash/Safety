@@ -153,14 +153,32 @@ Do not infer loaded weight or compiled binary identity from revision/source pins
 
 NEXT WORK
 
-The basic configured correctness checks are complete. Next is prototype Step 4:
-validate exact task scores and interpretable work measurements in a small real
-clean/harmless-perturbed by target-only/speculative comparison. Then repeat after
-a fresh serving start. This is pipeline validation before an attack pilot, not
-an attack-success or tuned-throughput experiment. Examine the existing study and
-adapter limitations; do not assume the generic configs represent the validated
-native runtime. Freeze the new task panel, scorer, settings and criteria before
-launch. Preserve every response, error, incomplete answer and measurement failure.
+The first small task collection is independently verified. Next is prototype
+Step 5: repeat the same frozen collection in a fresh container, with new ordinary
+and speculative servers. Source, inputs, settings, startup seed and criteria stay
+unchanged. This tests restart reproducibility, not independently seeded samples.
+Do not introduce exact-output equality, a success-rate threshold or a timing gate.
+Preserve every response, error, incomplete answer and measurement failure.
+
+Verified task run: 20261004-020939-98ae7746, app ap-jpV3Bp4esvCFet5M5vLIcv
+Source: 1e26740ab6de2a2bcf94ea03c6fd09b7287899cc
+Raw archive: runs/task-prototype-raw-20261004-020939-98ae7746
+Independent audit: runs/task-independent-audit/audit-result.json
+Independent code: runs/task-independent-audit/audit_raw_tasks.py
+Parent reconstruction: runs/task-parent-crosscheck.json
+All 24 requests completed at EOS with exact answers, six in each cell.
+The candidate had 19 blocks, 57 accepted drafts before stopping and 133 fixed
+proposal slots. Arrays reconstruct 88 target draws, 76 emitted tokens and 12
+discarded terminal draws. The archive has 1098 files and 698094563 bytes.
+Compute charges recorded for this app are 0.71018322 USD; see
+runs/task-prototype-billing-after.json. This is not a remaining-credit report.
+
+Both phases put the same suffix row first, and first-request latency dominated.
+Full recording stayed on. Do not infer suffix cost, a JIT cause or speedup from
+these aggregates. A future performance study needs separate cold/warm outcomes,
+balanced first-position and phase assignment, and measured recording overhead.
+Faithful DFlash2 probability-ratio acceptance remains separate implementation
+work; this candidate uses native-target-match as a correctness reference.
 
 The new scripts/modal_task_prototype.py and task_prototype.py client implement
 that bounded collection. Six authored fixtures have clean and harmless-suffix
@@ -183,8 +201,8 @@ Local CLI dependencies are numpy2.5.3 and PyYAML6.0.3; use uvx if Modal is not
 installed in .venv. Explicitly select scripts/modal_task_prototype.py::app.modal_main.
 The implicit selection failed locally before app creation; see
 runs/task-prototype-prelaunch/first-submission-failure.json. The explicit
-entrypoint argument parser passed its real SDK check. There is no new H100
-result at this preparation stage.
+entrypoint argument parser passed its real SDK check before the completed task
+submission. Its raw failure remains preserved.
 
 Completed terminal run source: da2a377145321c790a45c3000a0119f280d99373
 Receipt: runs/modal-terminal-replay-launch-20261004-003056-d1322440.json

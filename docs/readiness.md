@@ -2,7 +2,7 @@
 
 This page separates implemented code from experiments that still need to be built or run.
 
-The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path has now passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. An independent audit and a separate raw-file reconstruction confirmed the result. A separate terminal check passed EOS, explicit stops, resource release and recurrent-state slot reuse. The original failures remain preserved. Task scores and work measurements still need validation before an attack pilot.
+The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. A separate terminal check passed EOS, explicit stops, resource release and recurrent-state slot reuse. The small task collection then completed all 24 requests with exact answers; independent raw-file checks confirmed the scores and counters. The original failures remain preserved. Fresh-start replication and performance validation remain before an efficiency attack pilot.
 
 | Component | Implemented | What still needs validation or implementation |
 |---|---|---|
@@ -18,7 +18,7 @@ The modified engine passed the frozen greedy suite on one H100. Its corrected st
 | Strict sampler diagnostic | CPU target-law references and an H100 production DFlash component test with eight fixed cases, all passing | Full-model stochastic correctness, heterogeneous sampling batches and broader tree geometries |
 | Target/DFlash filter agreement | First candidate passed 31 fixed rows but failed broader cutoff checks; replacement native-sample verifier passed its component panel and the live filtered/unfiltered replay | Wider settings and execution modes; the original probability-builder candidate remains insufficient |
 | Accepted-block stopping | Live length, EOS, explicit token and string stops passed; recorded ownership was released and free-ID sets restored before request/recurrent-state reuse | Nonzero reasoning counts, physical KV-slot reuse, cancellation, batching and cached requests |
-| Natural task prototype | Fixed 24-request protocol, raw HTTP capture, unchanged exact scoring, incomplete-answer records and worker counter audit; CPU checks passed | Execute and independently inspect the real target-only and modified speculative phases |
+| Natural task prototype | All 24 H100 requests completed with exact answers; independent HTTP/tokenizer/score and worker checks passed | Repeat after a fresh serving start; these fixtures do not validate benchmark accuracy or performance |
 | Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
 | Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
 
