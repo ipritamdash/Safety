@@ -426,7 +426,8 @@ def test_submission_freezes_inputs_before_spawn_and_writes_exclusive_receipt(
     def write(path, value, **kwargs):
         order.append(path.name)
         if path.name == "receipt.json":
-            assert kwargs.get("exclusive", True) is True
+            # Exclusive pre-spawn receipt; only the post-spawn update overwrites it.
+            assert kwargs.get("exclusive", True) is ("spawn" not in order)
         original_write(path, value, **kwargs)
 
     monkeypatch.setattr(module.base, "write_json", write)
@@ -445,7 +446,7 @@ def test_submission_freezes_inputs_before_spawn_and_writes_exclusive_receipt(
     assert receipt["app_id"] == "ap-hermetic" and receipt["call_id"] == "fc-hermetic"
     assert receipt["remote_run_dir"] == "/task-prototype/" + receipt["run_id"]
     assert receipt["inputs_sha256"] == module.digest(data)
-    assert order[-2:] == ["spawn", "receipt.json"]
+    assert order[-3:] == ["receipt.json", "spawn", "receipt.json"]
 
 
 def test_partial_http_body_is_captured_when_reader_fails(tmp_path, monkeypatch):
@@ -522,3 +523,173 @@ def test_full_existing_recorder_identity_and_warmup_are_audited(tamper):
         events.pop()
     with pytest.raises(ValueError, match="recorder|warmup"):
         module.audit_recorder_setup(events)
+
+
+def phase_fakes(module, monkeypatch, *, ready=None, stop=None):
+    started, stopped = [], []
+
+    def popen(*args, **kwargs):
+        started.append(args)
+        return "server"
+
+    def stop_group(server):
+        stopped.append(server)
+        if stop is not None:
+            raise stop
+
+    monkeypatch.setattr(module.subprocess, "Popen", popen)
+    monkeypatch.setattr(module.base, "wait_ready", ready or (lambda *args: None))
+    monkeypatch.setattr(module.base, "stop_group", stop_group)
+    return started, stopped
+
+
+def test_server_stop_failure_keeps_primary_error_and_still_commits(tmp_path, monkeypatch):
+    module = runner()
+    cases = module.input_panel(inputs(module))[1][:1]
+    store = storage()
+
+    def ready(*args):
+        raise RuntimeError("server exited before readiness")
+
+    _, stopped = phase_fakes(module, monkeypatch, ready=ready, stop=OSError("stop fault"))
+    with pytest.raises(RuntimeError, match="before readiness") as caught:
+        module.run_phase(tmp_path, "target_only", cases, time.monotonic() + 10, store, {}, None)
+    assert stopped == ["server"] and store.commits
+    assert any("stop fault" in note for note in getattr(caught.value, "__notes__", []))
+
+
+def test_server_stop_failure_without_primary_is_raised_after_commit(tmp_path, monkeypatch):
+    module = runner()
+    store = storage()
+    phase_fakes(module, monkeypatch, stop=OSError("stop fault"))
+
+    class Reply:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self):
+            return b"{}"
+
+    monkeypatch.setattr(module, "urlopen", lambda *args, **kwargs: Reply())
+    monkeypatch.setattr(module, "audit_server", lambda *args, **kwargs: None)
+    with pytest.raises(OSError, match="stop fault"):
+        module.run_phase(tmp_path, "target_only", [], time.monotonic() + 10, store, {}, None)
+    assert store.commits
+
+
+def test_expired_deadline_never_starts_a_server(tmp_path, monkeypatch):
+    module = runner()
+    cases = module.input_panel(inputs(module))[1][:1]
+    started, _ = phase_fakes(module, monkeypatch)
+    with pytest.raises(TimeoutError):
+        module.run_phase(tmp_path, "speculative", cases, time.monotonic() - 1, storage(), {}, None)
+    assert started == []
+
+
+def launch_fixture(tmp_path, monkeypatch):
+    module = runner()
+    data = inputs(module)
+    declaration = source(module, data)
+    input_path = tmp_path / "inputs.json"
+    input_path.write_bytes(data)
+    (tmp_path / "runs").mkdir()
+    for name in (
+        "sampling-replay-independent-local-audit.json",
+        "terminal-replay-parent-crosscheck.json",
+    ):
+        (tmp_path / "runs" / name).write_bytes(b"{}")
+    monkeypatch.setattr(module, "LOCAL_ROOT", tmp_path)
+    monkeypatch.setattr(module, "preflight", lambda path: declaration)
+    monkeypatch.setattr(module.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout="a" * 40))
+    monkeypatch.setattr(module, "app", SimpleNamespace(app_id="ap-hermetic"))
+    monkeypatch.setenv("MODAL_PROFILE", "ipritamdash")
+    monkeypatch.setattr(sys, "argv", ["modal", "run", "--detach", "--approve-spend"])
+    return module, input_path
+
+
+def test_receipt_precedes_spawn_and_call_identity_survives_receipt_fault(
+    tmp_path, monkeypatch, capsys
+):
+    module, input_path = launch_fixture(tmp_path, monkeypatch)
+    calls = []
+
+    def spawn(frozen, raw_inputs, approved):
+        receipt = tmp_path / "runs" / ("task-prototype-launch-" + frozen["run_id"]) / "receipt.json"
+        assert json.loads(receipt.read_text())["status"] == "submitting"
+        calls.append(frozen)
+        return SimpleNamespace(object_id="fc-hermetic")
+
+    monkeypatch.setattr(module, "worker", SimpleNamespace(spawn=spawn))
+    original_write = module.base.write_json
+
+    def write(path, value, **kwargs):
+        if path.name == "receipt.json" and value.get("status") != "submitting":
+            raise OSError("receipt disk fault")
+        original_write(path, value, **kwargs)
+
+    monkeypatch.setattr(module.base, "write_json", write)
+    with pytest.raises(OSError, match="receipt disk fault") as caught:
+        module.modal_main(True, str(input_path))
+    assert len(calls) == 1
+    assert "fc-hermetic" in capsys.readouterr().out
+    assert any("fc-hermetic" in note for note in getattr(caught.value, "__notes__", []))
+
+
+def test_ambiguous_spawn_failure_is_recorded_in_pre_spawn_receipt(tmp_path, monkeypatch):
+    module, input_path = launch_fixture(tmp_path, monkeypatch)
+
+    def spawn(*args):
+        raise ConnectionError("spawn response lost")
+
+    monkeypatch.setattr(module, "worker", SimpleNamespace(spawn=spawn))
+    with pytest.raises(ConnectionError, match="response lost"):
+        module.modal_main(True, str(input_path))
+    path = next((tmp_path / "runs").glob("task-prototype-launch-*/receipt.json"))
+    receipt = json.loads(path.read_text())
+    assert receipt["status"] == "submission_failed"
+    assert receipt["error"]["type"] == "ConnectionError" and "call_id" not in receipt
+
+
+def test_attempt_failure_record_fault_keeps_primary_error(tmp_path, monkeypatch):
+    module = runner()
+    cases = module.input_panel(inputs(module))[1][:1]
+    state = {"attempts": {"target_only/" + cases[0]["rid"]: {"status": "unattempted"}}}
+    store = storage()
+    _, stopped = phase_fakes(module, monkeypatch)
+
+    class Reply:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self):
+            return b"{}"
+
+    monkeypatch.setattr(module, "urlopen", lambda *args, **kwargs: Reply())
+    monkeypatch.setattr(module, "audit_server", lambda *args, **kwargs: None)
+
+    def fail(*args, **kwargs):
+        raise TaskProtocolError("bad observed body", raw_response=b"failed")
+
+    monkeypatch.setattr(module, "capture_attempt", fail)
+    real_persist = module.persist_status
+
+    def persist(root, status, storage):
+        if any(a["status"] == "failed" for a in status["attempts"].values()):
+            raise OSError("status disk fault")
+        real_persist(root, status, storage)
+
+    monkeypatch.setattr(module, "persist_status", persist)
+    with pytest.raises(TaskProtocolError, match="bad observed body") as caught:
+        module.run_phase(tmp_path, "target_only", cases, time.monotonic() + 10, store, state, None)
+    assert stopped == ["server"]
+    assert any("status disk fault" in n for n in getattr(caught.value, "__notes__", []))

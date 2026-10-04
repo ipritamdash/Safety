@@ -442,6 +442,31 @@ def persist_status(root: Path, status: dict[str, Any], storage: Any) -> None:
     storage.commit()
 
 
+def note(error: BaseException, message: str) -> None:
+    add_note = getattr(error, "add_note", None)
+    if add_note is not None:
+        add_note(message)
+    else:  # Python 3.10 lacks add_note; keep the PEP 678 layout.
+        error.__dict__.setdefault("__notes__", []).append(message)
+
+
+def cleanup_actions(primary: BaseException | None, actions: list[Any]) -> None:
+    """Run every cleanup action; never replace a primary error, never skip a later action."""
+    first: BaseException | None = None
+    for action in actions:
+        try:
+            action()
+        except BaseException as error:
+            owner = primary or first
+            if owner is None:
+                first = error
+            else:
+                message = type(error).__name__ + ": " + str(error)
+                note(owner, "Secondary cleanup failure: " + message)
+    if first is not None:
+        raise first
+
+
 def capture_attempt(
     destination: Path,
     case: dict[str, Any],
@@ -548,7 +573,9 @@ def run_phase(
         },
     )
     responses = {}
+    primary: BaseException | None = None
     with (destination / "server.log").open("wb") as log:
+        base.remaining(deadline)  # Never start a GPU server after the shared deadline.
         server = subprocess.Popen(
             command,
             stdout=log,
@@ -590,24 +617,30 @@ def run_phase(
                         attempt.update(
                             status="failed", error_type=type(exc).__name__, error=str(exc)
                         )
-                        base.write_json(
-                            destination / (case["rid"] + "-failure.json"),
-                            {
-                                **attempt,
-                                "raw_http_response_captured": (
-                                    destination / (case["rid"] + "-response.body")
-                                ).exists(),
-                            },
+                        failure = {
+                            **attempt,
+                            "raw_http_response_captured": (
+                                destination / (case["rid"] + "-response.body")
+                            ).exists(),
+                        }
+                        record = destination / (case["rid"] + "-failure.json")
+                        cleanup_actions(
+                            exc,
+                            [
+                                lambda: base.write_json(record, failure),  # noqa: B023
+                                lambda: persist_status(root, status, storage),
+                            ],
                         )
-                        persist_status(root, status, storage)
                         raise  # Abort loudly; remaining IDs stay unattempted.
                     attempt.update(status="observed", task_status=row["task_status"])
                     responses[case["rid"]] = row["observation"]["raw_response"]
                     persist_status(root, status, storage)
                     base.remaining(deadline)
+        except BaseException as error:
+            primary = error
+            raise
         finally:
-            base.stop_group(server)
-            storage.commit()
+            cleanup_actions(primary, [lambda: base.stop_group(server), storage.commit])
     return responses
 
 
@@ -929,11 +962,9 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
     launch_dir.mkdir(exist_ok=False)
     (launch_dir / "inputs.json").write_bytes(inputs)
     base.write_json(launch_dir / "source.json", source)
-    call = worker.spawn(source, inputs, True)
-    receipt = {
-        "status": "submitted",
+    receipt: dict[str, Any] = {
+        "status": "submitting",
         "app_id": app.app_id,
-        "call_id": call.object_id,
         "profile": "ipritamdash",
         "volume": VOLUME,
         "run_id": run_id,
@@ -941,8 +972,29 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
         "source_manifest_sha256": digest((launch_dir / "source.json").read_bytes()),
         "inputs_sha256": digest(inputs),
     }
-    base.write_json(launch_dir / "receipt.json", receipt)  # Exclusive, immediately after spawn.
-    print(json.dumps(receipt), flush=True)
+    path = launch_dir / "receipt.json"
+    base.write_json(path, receipt)  # Exclusive and before spawn: no receipt, no spend.
+    try:
+        call = worker.spawn(source, inputs, True)
+        receipt.update(status="submitted", call_id=call.object_id)
+        # The job now bills detached; emit its identity before any write that could fail.
+        print(json.dumps(receipt), flush=True)
+        base.write_json(path, receipt, exclusive=False)
+    except BaseException as error:
+        if receipt["status"] != "submitted":
+            # A lost spawn response is ambiguous; never retry, inspect the app instead.
+            receipt.update(
+                status="submission_failed",
+                error={"type": type(error).__name__, "message": str(error)},
+            )
+        else:
+            receipt["post_spawn_recording_error"] = {
+                "type": type(error).__name__,
+                "message": str(error),
+            }
+            note(error, "Detached call was submitted and may be billing: " + receipt["call_id"])
+        cleanup_actions(error, [lambda: base.write_json(path, receipt, exclusive=False)])
+        raise
 
 
 def define_modal_app() -> Any:
