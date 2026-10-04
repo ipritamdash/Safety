@@ -162,7 +162,8 @@ src/specdec_robustness/
   provenance.py     environment capture and strict JSONL logging
   reporting.py      lifecycle validation, missing outcomes and four-cell comparisons
   stats.py          paired cluster bootstrap, rate intervals and missing-label bounds
-  metrics/          acceptance/work ratios and local distribution diagnostics
+  metrics/          acceptance/work ratios, local distribution diagnostics and
+                    warmup-separated request-time summaries
   sampling.py       enumerable strict rejection-sampling reference
   contamination.py retained corpus dose, hashes and split checks
   cli.py            offline preflight and explicit execution
