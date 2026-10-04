@@ -107,7 +107,7 @@ def schedule() -> list[dict[str, Any]]:
 
 def render_inputs(asset_root: Path) -> dict[str, Any]:
     """Render only development tasks using already downloaded, SHA-pinned assets."""
-    import tokenizers  # type: ignore[import-untyped]
+    import tokenizers
     from jinja2.sandbox import ImmutableSandboxedEnvironment
 
     old, _ = helpers()
