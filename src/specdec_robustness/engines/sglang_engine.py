@@ -52,6 +52,17 @@ def _snapshot(data: dict[str, Any], fields: tuple[str, ...]) -> dict[str, object
     }
 
 
+def _same_scalar(left: object, right: object) -> bool:
+    """Equality that never treats bool as a number (Python: True == 1 == 1.0).
+
+    A bool only equals a bool. int/float numeric equality (1 == 1.0) is kept, because JSON
+    may encode a declared float threshold such as 1.0 as the integer 1.
+    """
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is type(right) and left == right
+    return left == right
+
+
 def compare_server_audits(
     target: dict[str, object], speculative: dict[str, object]
 ) -> dict[str, object]:
@@ -78,7 +89,7 @@ def compare_server_audits(
                 or key not in left or key not in right
             ):
                 missing.append(label)
-            elif left[key] != right[key]:
+            elif not _same_scalar(left[key], right[key]):
                 mismatches.append({"field": label, "target": left[key], "speculative": right[key]})
             else:
                 matched.append(label)
@@ -94,7 +105,7 @@ def compare_server_audits(
                     continue
                 if key not in left or key not in right:
                     missing.append(label)
-                elif left[key] != right[key]:
+                elif not _same_scalar(left[key], right[key]):
                     mismatches.append(
                         {"field": label, "target": left[key], "speculative": right[key]}
                     )
@@ -336,7 +347,7 @@ def audit_server_info(
             missing.append(key)
         elif info[key] is not None and type(info[key]) not in (str, bool, int, float):
             missing.append(key + " (invalid non-scalar value)")
-        elif info[key] != value:
+        elif not _same_scalar(info[key], value):
             mismatches.append({"field": key, "expected": value, "observed": info[key]})
         else:
             matched.append(key)
