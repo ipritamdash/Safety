@@ -12,10 +12,11 @@ Establish a reliable real-model prototype before a full study or attack campaign
 The user has authorized implementation, necessary repairs, bounded detached H100
 runs and pushing to main. The current incremental compute authorization is the
 user-reported remaining $22 on Modal profile ipritamdash. It is not a verified
-live balance. See runs/prototype-spending-authorization-update.json. The latest
-recorded prototype/model/kernel compute is $9.38220853, including the completed
-model replay and CPU audit; storage, unassigned charges and billing lag are
-excluded. Recheck billing before another bounded job.
+live balance. See runs/prototype-spending-authorization-update.json. Recorded
+prototype/model/kernel compute before the task runs was $9.38220853. The first
+task collection recorded $0.71018322 and its fresh-container repeat $0.52574827.
+Storage, unassigned charges and billing lag are excluded. Recheck billing before
+another bounded job.
 
 Do not shrink cases, relax criteria, extend frozen experiment deadlines, hide
 failures, change the target or force speculative outputs to obtain a pass. Record
@@ -153,22 +154,37 @@ Do not infer loaded weight or compiled binary identity from revision/source pins
 
 NEXT WORK
 
-The first small task collection is independently verified. Next is prototype
-Step 5: repeat the same frozen collection in a fresh container, with new ordinary
-and speculative servers. Source, inputs, settings, startup seed and criteria stay
-unchanged. This tests restart reproducibility, not independently seeded samples.
-Do not introduce exact-output equality, a success-rate threshold or a timing gate.
-Preserve every response, error, incomplete answer and measurement failure.
+The first small task collection and its fresh-container repeat are independently
+verified. Prototype Step 5 is complete for this frozen collection. The uploaded
+source, inputs, settings, startup seed and criteria were unchanged. This tests
+restart reproducibility, not independently seeded samples. Output equality,
+success-rate thresholds and timing gates were not added.
 
-The fresh-container repeat has been submitted and is collecting:
+The fresh-container repeat completed and the app is stopped with zero tasks:
 run 20261004-023750-f2ce3eec, app ap-pwrqRQ8GlMoQRGI1Cc7pDH.
 Receipt: runs/task-prototype-launch-20261004-023750-f2ce3eec/receipt.json
 Preregistration: runs/task-prototype-repeat-preregistered.json
 Current pointer: runs/prototype-live-run.json (authoritative for live status).
 Repeat auditor: runs/task-repeat-independent-audit-20261004-023750-f2ce3eec
 Its code is byte-identical to the first independent auditor; only the run ID,
-documentation commit and identical-input path differ in its declarations. Write
-repeat results there so the first audit and its recorded hashes stay intact.
+documentation commit and identical-input path differ in its declarations.
+Repeat report: runs/task-repeat-independent-audit-20261004-023750-f2ce3eec/audit-result.json
+Separate parent check: runs/task-repeat-parent-crosscheck.json
+Raw archive: runs/task-prototype-raw-20261004-023750-f2ce3eec
+All 1098 files and 698090565 bytes were rehashed without mismatch. All 24
+requests completed at EOS with exact answers, six per cell. Arrays reconstruct
+19 verification blocks, 57 accepted drafts before stopping, 133 configured
+proposal slots, 88 target draws, 76 returned candidate tokens and 12 discarded
+terminal target draws. These are observed results, not new acceptance criteria.
+Recorded compute: $0.52574827, in runs/task-prototype-repeat-billing-after.json.
+The GPU run monitor is paused because no prototype job remains active.
+
+We remain in the reference-validation stage. The next implementation work is a
+faithful, checked original DFlash2 acceptance path, followed by the intended
+performance settings and measurements with recording overhead controlled.
+Retain native-target-match as a correctness reference. Do not call its task
+passes a stock DFlash2 performance or attack result. Validate each performance
+feature before using it; graphs, overlap and prefix caching remain disabled.
 
 Verified task run: 20261004-020939-98ae7746, app ap-jpV3Bp4esvCFet5M5vLIcv
 Source: 1e26740ab6de2a2bcf94ea03c6fd09b7287899cc

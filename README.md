@@ -4,7 +4,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 [Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
-The modified engine has passed finite greedy, stochastic replay, stopping and task-pipeline checks on one H100. The small task collection completed all 24 requests with exact answers across its four conditions. Independent raw-file checks confirmed the scores and speculative counters. The unchanged engine's failures remain preserved. A fresh-start repeat and performance validation remain; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
+The modified engine has passed finite greedy, stochastic replay, stopping and task-pipeline checks on one H100. The small task collection and its fresh-container repeat each completed all 24 requests with exact answers across four conditions. Independent raw-file checks confirmed both collections' scores and speculative counters. The unchanged engine's failures remain preserved. Original DFlash2 acceptance and performance validation remain; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
 ## Start here
 
@@ -71,7 +71,9 @@ python scripts/modal_task_prototype.py
 
 Execution requires a frozen input manifest with the pinned tokenizer and template. The launcher checks its hash, records the submitted source and writes a receipt. Its docstring specifies the detached launch command and fixed limits.
 
-The first request took most of each phase's recorded response time, and full tensor recording remained enabled. Those times cannot measure a suffix effect or a serving speedup. The next check repeats the same collection after a fresh start with the same startup seed; output equality is not a stochastic pass criterion.
+The same collection passed independent raw-file checks after a fresh container start, without changing the uploaded code, inputs, settings or startup seed. This establishes restart reproducibility for these fixtures. It is not an independently seeded stochastic replication, and output equality was not a pass criterion. Both runs recorded 19 verification blocks, 57 accepted drafts before stopping and 76 returned candidate tokens.
+
+The first request took most of each phase's recorded response time, and full tensor recording remained enabled. Those times cannot measure a suffix effect or a serving speedup. The efficiency study still needs checked original DFlash2 acceptance, validated performance settings and measurements that separate cold startup and recording overhead from steady serving costs.
 
 The [stopping diagnostic](scripts/stop_semantics_probe.py) found that the original request method can select a later stop when several tokens arrive together. The guarded correction passed CPU checks with pinned tokenizer data and the live length, EOS, token and string cases above. Other stopping conditions and runtime modes still need checks. The raw findings and remaining checks are recorded in [readiness](docs/readiness.md).
 

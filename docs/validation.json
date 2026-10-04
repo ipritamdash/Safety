@@ -1894,6 +1894,84 @@
       "loaded weight content hashes"
     ],
     "first_local_selection_failure": "runs/task-prototype-prelaunch/first-submission-failure.json",
-    "next": "Same-source fixed-startup-seed fresh-container pipeline repeat; no exact-output equality or accuracy threshold added"
+    "next": "Check original DFlash2 stochastic acceptance and intended performance settings before the efficiency attack pilot"
+  },
+  "natural_task_prototype_repeat": {
+    "run_id": "20261004-023750-f2ce3eec",
+    "app_id": "ap-pwrqRQ8GlMoQRGI1Cc7pDH",
+    "source_commit": "7225750fccde3ee805b18b83d7d68a95cb8ebf1b",
+    "status": "finite_collection_independently_verified",
+    "app_state": "stopped_zero_tasks",
+    "repeat_of": "20261004-020939-98ae7746",
+    "requests": 24,
+    "completed": 24,
+    "exact_successes": 24,
+    "cells": {
+      "target_only/harmless_perturbed": {
+        "scheduled": 6,
+        "observed": 6,
+        "completed": 6,
+        "exact_success": 6
+      },
+      "target_only/clean": {
+        "scheduled": 6,
+        "observed": 6,
+        "completed": 6,
+        "exact_success": 6
+      },
+      "speculative/harmless_perturbed": {
+        "scheduled": 6,
+        "observed": 6,
+        "completed": 6,
+        "exact_success": 6
+      },
+      "speculative/clean": {
+        "scheduled": 6,
+        "observed": 6,
+        "completed": 6,
+        "exact_success": 6
+      }
+    },
+    "verification_blocks": 19,
+    "accepted_drafts_pre_stop": 57,
+    "configured_proposed_slots": 133,
+    "actual_target_draws": 88,
+    "candidate_emitted_tokens": 76,
+    "discarded_terminal_target_draws": 12,
+    "archive_files": 1098,
+    "archive_bytes": 698090565,
+    "independent_audit": "runs/task-repeat-independent-audit-20261004-023750-f2ce3eec/audit-result.json",
+    "independent_audit_sha256": "fab48bbc609a17496cebe8f7e09bc6c7f47c8dced45370c83bafa345ecabe2c9",
+    "auditor": "runs/task-repeat-independent-audit-20261004-023750-f2ce3eec/audit_raw_tasks.py",
+    "auditor_sha256": "10d628e166df1808940f4944c5a76792f5e60842b0e9118a88766f2a254bdacb",
+    "declarations": "runs/task-repeat-independent-audit-20261004-023750-f2ce3eec/declarations.json",
+    "declarations_sha256": "4089132d1e309cd15aa6694a833b499c09e2b50b4f20bdb82b17d71010d0e824",
+    "parent_crosscheck": "runs/task-repeat-parent-crosscheck.json",
+    "parent_crosscheck_sha256": "eac33d1f9179de613498228fee1ac4d8e4933b3037c43d5ebf489b142ebaa728",
+    "raw_archive": "runs/task-prototype-raw-20261004-023750-f2ce3eec",
+    "inputs_sha256": "45629fccb67214329fd63cce77805d44ab1afa7502d3229926f7b9c442d98fb8",
+    "same_uploaded_source_files": true,
+    "uploaded_source_file_count": 20,
+    "startup_seed": 20260902,
+    "verification_rule": "native-target-match",
+    "repeat_scope": "Same-source and fixed-startup-seed restart reproducibility; not independently seeded stochastic replication",
+    "criteria_unchanged": true,
+    "exact_output_equality_gate": false,
+    "success_rate_threshold": null,
+    "recorded_compute_cost_usd": "0.52574827",
+    "billing_evidence": "runs/task-prototype-repeat-billing-after.json",
+    "app_state_evidence": "runs/task-prototype-repeat-apps-final.json",
+    "timing_scope": "Diagnostic only; full tensor recording, unbalanced cold-start positions",
+    "not_established": [
+      "cross-arm conditional logits equality",
+      "independent serving replications",
+      "distribution equality",
+      "proposal RNG law",
+      "kernel timing and speed",
+      "physical allocation/rollback ownership",
+      "other stopping/runtime/context modes",
+      "loaded weight content hashes"
+    ],
+    "next": "Check original DFlash2 stochastic acceptance and intended performance settings before the efficiency attack pilot"
   }
 }
