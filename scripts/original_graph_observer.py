@@ -137,8 +137,12 @@ def array_record(stage: str, values: dict[str, Any], payload: dict[str, Any] | N
 
             helpers.evidence_action(error, unavailable)
             raise error
-        cpu = value.detach().cpu().contiguous()
-        data[name] = cpu.reshape(-1).view(torch.uint8).numpy().copy()
+        # Singleton dimensions may be contiguous despite a stride larger than
+        # one; dtype byte views require an actual dense final dimension. A fresh
+        # one-dimensional destination fixes layout without touching native data.
+        cpu = torch.empty((value.numel(),), dtype=value.dtype, device="cpu")
+        cpu.copy_(value.detach().cpu().reshape(-1))
+        data[name] = cpu.view(torch.uint8).numpy().copy()
         cast(dict[str, Any], contracts[name])["native_sha256"] = hashlib.sha256(
             data[name].tobytes()
         ).hexdigest()

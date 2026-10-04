@@ -35,6 +35,7 @@ TERMINAL_STATES = frozenset(
         "coverage_unmet",
         "task_collection_complete",
         "graph_collection_complete",
+        "measurement_collection_complete",
         "failed",
     }
 )
@@ -232,6 +233,7 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
         "original_task_prototype",
         "target_graph_diagnostic",
         "original_graph_diagnostic",
+        "structured_prompt_measurement_diagnostic",
     }:
         return {
             "status": "status.json",

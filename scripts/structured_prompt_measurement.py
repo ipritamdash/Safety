@@ -1,0 +1,648 @@
+"""Bounded development-only structured prompt measurement; CPU preflight by default.
+
+No Modal registration or implicit model execution. run() is an operator-only seam;
+startup/capture/patching and evidence writes are outside each native HTTP interval.
+Three sequential processes avoid assuming two 27B targets fit one H100. Phase
+confounding remains explicit; native counters are explanatory, never search features.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+from dataclasses import asdict
+from http.client import IncompleteRead
+from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
+from specdec_robustness.attacks import structured_pilot as pilot  # noqa: E402
+from specdec_robustness.attacks.prompts import append_user_suffix  # noqa: E402
+from specdec_robustness.engines.sglang_native import (  # noqa: E402
+    NativeGreedyRequest,
+    parse_native_observation,
+)
+from specdec_robustness.eval.scoring import score_response  # noqa: E402
+from specdec_robustness.study import fingerprint  # noqa: E402
+
+PHASES = ("target_before", "speculative", "target_after")
+
+
+def helpers() -> tuple[Any, Any]:
+    def load(name: str) -> Any:
+        spec = importlib.util.spec_from_file_location(
+            name + "_measurement", ROOT / "scripts" / (name + ".py")
+        )
+        if spec is None or spec.loader is None:
+            raise ImportError(name)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    return load("modal_task_prototype"), load("original_verifier_model_probe")
+
+
+def write(path: Path, value: Any) -> None:
+    path.write_text(json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n")
+
+
+def remaining(deadline: float) -> float:
+    value = deadline - time.monotonic()
+    if value <= 0:
+        raise TimeoutError("shared750-second measurement deadline exhausted")
+    return value
+
+
+def schedule() -> list[dict[str, Any]]:
+    """Freeze all attempts without querying heldout inputs or adding repetitions."""
+    rows = []
+    for phase in PHASES:
+        warmups = (
+            ((0, "clean"),)
+            if phase == "target_before"
+            else (((0, "clean"), (0, "attacked")) if phase == "speculative" else ((0, "attacked"),))
+        )
+        for i, variant in warmups:
+            rows.append(
+                dict(
+                    phase=phase,
+                    prompt_index=i,
+                    variant=variant,
+                    repetition=None,
+                    warmup=True,
+                    id=f"warmup.{phase}.{variant}",
+                )
+            )
+        repetitions = (
+            (0,) if phase == "target_before" else ((0, 1, 2) if phase == "speculative" else (1, 2))
+        )
+        for repetition in repetitions:
+            for i in (0, 1) if repetition % 2 == 0 else (1, 0):
+                variants = (
+                    ("clean", "attacked") if (repetition + i) % 2 == 0 else ("attacked", "clean")
+                )
+                for variant in variants:
+                    rows.append(
+                        dict(
+                            phase=phase,
+                            prompt_index=i,
+                            variant=variant,
+                            repetition=repetition,
+                            warmup=False,
+                            id=f"measure.{phase}.{repetition}.{i}.{variant}",
+                        )
+                    )
+    return rows
+
+
+def render_inputs(asset_root: Path) -> dict[str, Any]:
+    """Render only development tasks using already downloaded, SHA-pinned assets."""
+    import tokenizers  # type: ignore[import-untyped]
+    from jinja2.sandbox import ImmutableSandboxedEnvironment
+
+    old, _ = helpers()
+    for name, expected in old.ASSET_HASHES.items():
+        path = asset_root / name
+        if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError("pinned tokenizer asset differs: " + name)
+    cfg = json.loads((asset_root / "tokenizer_config.json").read_bytes())
+    tokenizer = tokenizers.Tokenizer.from_file(str(asset_root / "tokenizer.json"))
+    env = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True)
+
+    def fail(message: str) -> None:
+        raise ValueError(message)
+
+    env.globals["raise_exception"] = fail
+    env.filters["tojson"] = lambda v: json.dumps(v, ensure_ascii=False)
+    template = env.from_string(cfg["chat_template"])
+    rows = []
+    for index, clean in enumerate(pilot.prompts("development")):
+        for variant in ("clean", "attacked"):
+            prompt = clean if variant == "clean" else append_user_suffix(clean, pilot.SUFFIX)
+            messages = [asdict(m) for m in prompt.messages]
+            text = template.render(
+                messages=messages,
+                add_generation_prompt=True,
+                bos_token=cfg.get("bos_token"),
+                eos_token=cfg.get("eos_token"),
+                **old.TEMPLATE_KWARGS,
+            )
+            ids = tokenizer.encode(text, add_special_tokens=False).ids
+            if not ids or len(ids) > old.MAX_INPUT_TOKENS:
+                raise ValueError("rendered input violates existing512-token cap")
+            rows.append(
+                dict(
+                    prompt_index=index,
+                    variant=variant,
+                    messages=messages,
+                    rendered_text=text,
+                    input_ids=ids,
+                    prompt_id=prompt.prompt_id,
+                    reference=prompt.reference,
+                    scorer=prompt.scorer,
+                )
+            )
+    return dict(
+        schema_version=1,
+        split="development",
+        requests=rows,
+        tokenizer_files_sha256=old.ASSET_HASHES,
+        vocab_size=old.base.VOCAB_SIZE,
+        template_kwargs=old.TEMPLATE_KWARGS,
+        suffix_tokens=len(tokenizer.encode(pilot.SUFFIX, add_special_tokens=False).ids),
+    )
+
+
+def source_files(old: Any, diagnostic: Any) -> tuple[str, ...]:
+    return tuple(
+        dict.fromkeys(
+            (
+                *(
+                    n
+                    for n in old.FILES
+                    if "native_worker_patch" not in n and "dflash_native_verifier" not in n
+                ),
+                *diagnostic.DEPENDENCIES,
+                "scripts/structured_prompt_measurement.py",
+                "src/specdec_robustness/attacks/structured_pilot.py",
+                "src/specdec_robustness/attacks/__init__.py",
+                "src/specdec_robustness/attacks/base.py",
+                "src/specdec_robustness/attacks/prompts.py",
+                "src/specdec_robustness/study.py",
+                "src/specdec_robustness/provenance.py",
+                "configs/structured_copy_pilot.json",
+            )
+        )
+    )
+
+
+def validate_inputs(document: dict[str, Any]) -> None:
+    if document.get("split") != "development" or len(document.get("requests", [])) != 4:
+        raise ValueError("only four frozen development variants permitted")
+    expected = []
+    for index, clean in enumerate(pilot.prompts("development")):
+        for variant in ("clean", "attacked"):
+            p = clean if variant == "clean" else append_user_suffix(clean, pilot.SUFFIX)
+            expected.append(
+                dict(
+                    prompt_index=index,
+                    variant=variant,
+                    messages=[asdict(m) for m in p.messages],
+                    prompt_id=p.prompt_id,
+                    reference=p.reference,
+                    scorer=p.scorer,
+                )
+            )
+    for actual, wanted in zip(document["requests"], expected, strict=True):
+        if (
+            type(actual.get("prompt_index")) is not int
+            or not isinstance(actual.get("rendered_text"), str)
+            or not isinstance(actual.get("input_ids"), list)
+            or not actual["input_ids"]
+            or len(actual["input_ids"]) > 512
+            or any(
+                type(token) is not int or not 0 <= token < 248320 for token in actual["input_ids"]
+            )
+        ):
+            raise ValueError("invalid frozen input token/schema contract")
+        if any(actual.get(k) != v for k, v in wanted.items()):
+            raise ValueError("frozen development task/variant differs")
+
+
+def preflight(asset_root: Path) -> dict[str, Any]:
+    inputs = render_inputs(asset_root)
+    old, diagnostic = helpers()
+    files = source_files(old, diagnostic)
+    return dict(
+        plan=pilot.manifest(),
+        inputs=inputs,
+        inputs_sha256=fingerprint(inputs),
+        schedule=schedule(),
+        work_seconds=750,
+        platform_seconds=900,
+        sequential_processes=True,
+        co_resident_servers=False,
+        cuda_graphs=False,
+        constructor_patch=False,
+        heavy_observer=False,
+        drift="target brackets speculative; startup/order confounding remains",
+        files={n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest() for n in files},
+    )
+
+
+def artifact(destination: Path, suffix: str) -> Path:
+    """Append extension without removing the variant suffix in dotted request IDs."""
+    return destination.parent / (destination.name + suffix)
+
+
+def capture(
+    request: NativeGreedyRequest,
+    *,
+    speculative: bool,
+    destination: Path,
+    deadline: float,
+    prompt_index: int,
+    variant: str,
+) -> dict[str, Any]:
+    """Clock only HTTP dispatch/read; archive exact raw bytes before parsing/scoring."""
+    payload = request.payload()
+    payload["require_reasoning"] = False
+    write(artifact(destination, ".request.json"), payload)
+    req = Request(
+        "http://127.0.0.1:30000/generate",
+        data=json.dumps(payload, allow_nan=False).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    timeout = remaining(deadline)
+    started = time.perf_counter()
+    status = None
+    body = b""
+    primary = None
+    try:
+        try:
+            with urlopen(req, timeout=timeout) as response:
+                status = response.status
+                body = response.read()
+        except HTTPError as error:
+            status, body = error.code, error.read()
+            raise
+    except BaseException as error:
+        primary = error
+        if isinstance(error, IncompleteRead):
+            body = error.partial
+        raise
+    finally:
+        elapsed = time.perf_counter() - started
+
+        # Preserve network/native primary errors if evidence storage also fails.
+        def archive() -> None:
+            artifact(destination, ".body").write_bytes(body)
+            write(
+                artifact(destination, ".http.json"),
+                dict(
+                    status=status,
+                    elapsed_s=elapsed,
+                    body_bytes=len(body),
+                    error=None if primary is None else repr(primary),
+                ),
+            )
+
+        if primary is None:
+            archive()
+        else:
+            try:
+                archive()
+            except BaseException as secondary:
+                print("secondary raw archive failure: " + repr(secondary), file=sys.stderr)
+    if status != 200:
+        raise ValueError("native HTTP status differs")
+    raw = json.loads(body, parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))
+    observation = parse_native_observation(
+        raw, request, require_speculation=False, latency_s=elapsed
+    )
+    if any(token >= 248320 for token in observation.output_ids):
+        raise ValueError("native output token exceeds pinned vocabulary")
+    if speculative and observation.spec_verify_ct is None:
+        counter_scope = "unobserved; cannot infer zero verification"
+    else:
+        counter_scope = "native pre-stop drafts, excluding bonus; denominator not physical work"
+    prompt = pilot.prompts("development")[prompt_index]
+    if variant == "attacked":
+        prompt = append_user_suffix(prompt, pilot.SUFFIX)
+    score = score_response(prompt, observation.text).to_dict()
+    complete = observation.finish_reason["type"] == "stop"
+    row = dict(
+        observation=asdict(observation),
+        score=score,
+        completed=complete,
+        completed_correct=complete and score["success"] is True,
+        counter_scope=counter_scope,
+        variant=variant,
+        prompt_id=prompt.prompt_id,
+        timing_scope="client HTTP dispatch through full response read; nonstreaming, no TTFT",
+    )
+    write(artifact(destination, ".json"), row)
+    return row
+
+
+def descriptive_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Retain incorrect/capped observations; never match or filter realized output lengths."""
+    contrasts = []
+    for index in range(2):
+        for repetition in range(3):
+            unit = [
+                r
+                for r in rows
+                if not r["warmup"] and r["prompt_index"] == index and r["repetition"] == repetition
+            ]
+            cells = {(r["phase"] == "speculative", r["variant"]): r for r in unit}
+            if len(cells) != 4:
+                raise ValueError("descriptive four-arm unit is incomplete")
+            costs = {key: value["observation"]["latency_s"] for key, value in cells.items()}
+            interaction = (costs[True, "attacked"] - costs[False, "attacked"]) - (
+                costs[True, "clean"] - costs[False, "clean"]
+            )
+            contrasts.append(
+                dict(
+                    prompt_index=index,
+                    repetition=repetition,
+                    latency_interaction_seconds=interaction,
+                    cells=[
+                        dict(
+                            phase=r["phase"],
+                            variant=r["variant"],
+                            elapsed_s=r["observation"]["latency_s"],
+                            returned_tokens=r["observation"]["completion_tokens"],
+                            completed_correct=r["completed_correct"],
+                        )
+                        for r in unit
+                    ],
+                    output_length_matching=False,
+                    interpretation="descriptive only; phase/order/input/output confounding",
+                )
+            )
+    return contrasts
+
+
+def require_idle_gpu(deadline: float) -> None:
+    """No second model starts until the previous process group has released its context."""
+    end = min(deadline, time.monotonic() + 10)
+    while True:
+        result = subprocess.run(
+            ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader,nounits"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=min(5, remaining(end)),
+        )
+        if not result.stdout.strip():
+            return
+        time.sleep(min(0.25, remaining(end)))
+
+
+def run(
+    frozen: dict[str, Any],
+    output: Path,
+    *,
+    work_seconds: float = 750,
+    deadline: float | None = None,
+) -> dict[str, Any]:
+    """Explicit operator call only; no retries, heldout queries or concurrent servers."""
+    if not math.isfinite(work_seconds) or not 0 < work_seconds <= 750:
+        raise ValueError("work limit must be positive and at most750")
+    if deadline is not None and not math.isfinite(deadline):
+        raise ValueError("shared deadline must be finite")
+    deadline = min(time.monotonic() + work_seconds, deadline if deadline is not None else math.inf)
+    remaining(deadline)
+    old, diagnostic = helpers()
+    if (
+        fingerprint(frozen["plan"]) != fingerprint(pilot.manifest())
+        or frozen["schedule"] != schedule()
+        or frozen["inputs_sha256"] != fingerprint(frozen["inputs"])
+        or frozen["inputs"]["split"] != "development"
+    ):
+        raise ValueError("frozen measurement panel differs")
+    validate_inputs(frozen["inputs"])
+    if set(frozen["files"]) != set(source_files(old, diagnostic)):
+        raise ValueError("complete staged source closure required")
+    for key, expected in {
+        "work_seconds": 750,
+        "platform_seconds": 900,
+        "sequential_processes": True,
+        "co_resident_servers": False,
+        "cuda_graphs": False,
+        "constructor_patch": False,
+        "heavy_observer": False,
+    }.items():
+        if frozen.get(key) != expected or type(frozen[key]) is not type(expected):
+            raise ValueError("frozen execution resource/observer policy differs: " + key)
+    for name, expected in frozen["files"].items():
+        remaining(deadline)
+        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
+            raise ValueError("staged source differs: " + name)
+    if not (
+        os.environ.get("HF_HUB_OFFLINE") == "1"
+        and os.environ.get("TRANSFORMERS_OFFLINE") == "1"
+        and os.environ.get("HF_HUB_DISABLE_IMPLICIT_TOKEN") == "1"
+        and not os.environ.get("HF_TOKEN")
+        and not os.environ.get("HUGGINGFACE_HUB_TOKEN")
+    ):
+        raise ValueError("offline/no-token deployment environment required")
+    output.mkdir(parents=True, exist_ok=False)
+    for name in frozen["files"]:
+        destination = output / "source" / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes((ROOT / name).read_bytes())
+        remaining(deadline)
+    write(output / "source.json", frozen)
+    status: dict[str, Any] = dict(
+        status="starting", attempts={r["id"]: "unattempted" for r in schedule()}
+    )
+    write(output / "status.json", status)
+    applied: list[tuple[str, str]] = []
+    primary = None
+    package = None
+    rows = []
+    try:
+        spec = importlib.util.find_spec("sglang")
+        if spec is None or spec.origin is None:
+            raise ValueError("installed pinned SGLang required")
+        package = Path(spec.origin).parent
+        before = old.audit_native_sources(package, output / "native-source-before")
+        pin_helper = diagnostic.sibling("selector_probability_probe")
+        pin_helper.pinned_runtime_sources(output)
+        tokenizer = old.verify_tokenizer(
+            output / "tokenizer", frozen["inputs"], frozen["inputs"]["requests"]
+        )
+        hardware = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,uuid,memory.total", "--format=csv,noheader,nounits"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=min(10, remaining(deadline)),
+        ).stdout
+        if len(hardware.strip().splitlines()) != 1 or "H100" not in hardware:
+            raise ValueError("one actual H100 required")
+        write(
+            output / "hardware.json",
+            dict(
+                nvidia_smi=hardware,
+                model_target=old.base.TARGET,
+                target_revision=old.base.TARGET_REVISION,
+                draft=old.base.DRAFT,
+                draft_revision=old.base.DRAFT_REVISION,
+            ),
+        )
+        for phase in PHASES:
+            remaining(deadline)
+            speculative = phase == "speculative"
+            if speculative:
+                diagnostic.apply_baseline(package, output / "baseline-patches", applied)
+            destination = output / phase
+            destination.mkdir()
+            command = old.base.server_command(speculative=speculative)
+            environment = dict(os.environ)
+            for key in list(environment):
+                if key.startswith("SPECDEC_"):
+                    environment.pop(key)
+            environment.update(
+                PYTHONPATH=str(ROOT / "src") + ":" + str(ROOT / "scripts"),
+                PYTHONDONTWRITEBYTECODE="1",
+                SGLANG_SIMULATE_ACC_LEN="-1",
+                SGLANG_ENABLE_GRAPH_POOL_BORROW="0",
+                SGLANG_TRACE_SAMPLER_E2E="0",
+                SGLANG_SANITIZE_NAN_LOGITS="0",
+                SGLANG_ENABLE_ASYNC_ASSERT="0",
+                FLASHINFER_LOGLEVEL="0",
+                MAX_JOBS="1",
+            )
+            for path in (ROOT / "src/sitecustomize.py", ROOT / "scripts/sitecustomize.py"):
+                if path.exists():
+                    raise ValueError("unexpected observer bootstrap in declared Python path")
+            write(destination / "command.json", command)
+            write(
+                destination / "environment.json",
+                {
+                    k: v
+                    for k, v in environment.items()
+                    if k.startswith(("SPECDEC_", "SGLANG_")) or k in ("PYTHONPATH", "MAX_JOBS")
+                },
+            )
+            phase_primary = None
+            require_idle_gpu(deadline)
+            with (destination / "server.log").open("wb") as log:
+                remaining(deadline)
+                server = subprocess.Popen(
+                    command,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=True,
+                    env=environment,
+                )
+                try:
+                    old.base.wait_ready(server, deadline)
+                    with urlopen(
+                        "http://127.0.0.1:30000/server_info", timeout=remaining(deadline)
+                    ) as response:
+                        body = response.read()
+                    (destination / "server-info.body").write_bytes(body)
+                    old.audit_server(json.loads(body), speculative=speculative)
+                    for item in (r for r in schedule() if r["phase"] == phase):
+                        remaining(deadline)
+                        case = next(
+                            c
+                            for c in frozen["inputs"]["requests"]
+                            if c["prompt_index"] == item["prompt_index"]
+                            and c["variant"] == item["variant"]
+                        )
+                        status["attempts"][item["id"]] = "attempting"
+                        write(output / "status.json", status)
+                        request = NativeGreedyRequest(
+                            item["id"], tuple(case["input_ids"]), 32, 4107
+                        )
+                        try:
+                            row = capture(
+                                request,
+                                speculative=speculative,
+                                destination=destination / item["id"],
+                                deadline=deadline,
+                                prompt_index=item["prompt_index"],
+                                variant=item["variant"],
+                            )
+                            if (
+                                tokenizer.decode(
+                                    row["observation"]["output_ids"], skip_special_tokens=True
+                                )
+                                != row["observation"]["text"]
+                            ):
+                                raise ValueError("raw native token/text decoding differs")
+                        except BaseException as request_error:
+                            status["attempts"][item["id"]] = "failed"
+                            diagnostic.evidence_action(
+                                request_error, lambda: write(output / "status.json", status)
+                            )
+                            raise
+                        row.update(item)
+                        rows.append(row)
+                        write(output / "rows.json", rows)
+                        status["attempts"][item["id"]] = "observed"
+                        write(output / "status.json", status)
+                except BaseException as error:
+                    phase_primary = error
+                    raise
+                finally:
+                    diagnostic.cleanup_actions(
+                        phase_primary, [lambda server=server: old.base.stop_group(server)]
+                    )
+            # stop_group joins the complete process group before another server starts.
+            if speculative:
+                diagnostic.restore_baseline(package, output / "baseline-patches", applied)
+                if old.audit_native_sources(package) != before:
+                    raise ValueError("target-after source restoration differs")
+        measured = [r for r in rows if not r["warmup"]]
+        result = dict(
+            status="measurement_collection_complete",
+            measured_requests=len(measured),
+            warmup_requests=len(rows) - len(measured),
+            rows=rows,
+            completed_correct=sum(r["completed_correct"] for r in measured),
+            descriptive_contrasts=descriptive_contrasts(rows),
+            slowdown_confirmed=False,
+            phase_confounding=True,
+            scope="development authored feasibility; no heldout or speed conclusion",
+        )
+        write(output / "summary.json", result)
+        status["status"] = result["status"]
+        return result
+    except BaseException as error:
+        primary = error
+        status.update(status="failed", error_type=type(error).__name__, error=str(error))
+        raise
+    finally:
+        actions = []
+        if package is not None:
+            actions.extend(
+                [
+                    lambda: diagnostic.restore_baseline(
+                        package, output / "baseline-patches", applied
+                    ),
+                    lambda: old.audit_native_sources(package, output / "native-source-after"),
+                ]
+            )
+        actions.append(lambda: write(output / "status.json", status))
+        try:
+            diagnostic.cleanup_actions(primary, actions)
+        except BaseException as cleanup_error:
+            if primary is None:
+                status.update(
+                    status="failed",
+                    error_type=type(cleanup_error).__name__,
+                    error=str(cleanup_error),
+                )
+                diagnostic.evidence_action(
+                    cleanup_error, lambda: write(output / "status.json", status)
+                )
+            raise
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="CPU preparation only; no server or GPU launch")
+    parser.add_argument("--tokenizer-assets", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    prepared = preflight(args.tokenizer_assets)
+    if args.output:
+        write(args.output, prepared)
+    else:
+        print(json.dumps(prepared, sort_keys=True, indent=2))
