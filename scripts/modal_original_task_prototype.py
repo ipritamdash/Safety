@@ -4,6 +4,14 @@ Explicit detached approved launch only; one H100!,4CPU,64GiB,750s shared work,
 900s platform,retries0,max1. Read-only history/model cache; offline/no auth.
 Original six tasks x two variants x two methods =24cap32 natural requests.
 No scoring/reference/threshold changes or token-law/speed/safety claim.
+
+CPU only:
+ python scripts/modal_original_task_prototype.py --inputs-file /path/to/inputs.json
+Authorized detached launch, with an explicit local entrypoint:
+ MODAL_PROFILE=ipritamdash modal run --detach \
+   scripts/modal_original_task_prototype.py::app.modal_main \
+   --approve-spend --inputs-file /path/to/inputs.json
+Use the recorded call_id and volume status for completion, not CLI exit.
 """
 
 from __future__ import annotations

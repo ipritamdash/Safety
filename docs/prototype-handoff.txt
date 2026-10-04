@@ -355,3 +355,20 @@ Original-verifier repeat 20261004-120716-26ac60ebd75a at 5dbe37e completed and w
 The separate post_rejection mode is implemented and reviewed. It uses the same frozen coding input at its original 128-token cap, requires a genuine native rejection followed by an immediate original verification block, and freezes ordinary conditional replay before AR. Exact committed-prefix and successor-position guards are mandatory. Missing coverage is coverage_unmet, not a pass. 115 focused CPU tests, Ruff, strict mypy and actual-SDK CPU preflight pass. GPU validation is pending. The unchanged 750-second work and 900-second platform caps apply.
 
 Post-rejection run 20261004-123201-03ee68b0ed4e at 708baa8 completed and was independently audited. All 1,897 files (2,880,478,695 bytes) were hash-checked. Across 21 original-verifier blocks, ten rejected and eleven fully accepted. All 214 conditional logits/probability comparisons matched bytewise. The independent protocol audit passed 8,452 checks, including the exact rejection98 to successor117 committed-prefix mapping and 82 untouched active output cells. Audit: runs/original-acceptance-design/original-verifier-post-rejection-independent-integration-audit.json. The canonical pointer is completed_audited with monitoring disabled; app stopped with zero tasks. Native q/residual law, compiled binary identity and complete internal-state equality remain unproved. Next is a separate original-verifier24request task comparison; implementation is being prepared, not launched. Astra review is now hourly at the unchanged low effort.
+
+ORIGINAL-VERIFIER TASK RUN
+
+Run 20261004-132110-c4229bd3c7ad was submitted from commit 690173d.
+App ap-oIE1fyGRE8beDbmKXQGGTP, call fc-01M43H6Q4RT3V6VB1NRQ6WJ4RF,
+volume sd-original-task-prototype-v1 on profile ipritamdash. Read the canonical
+pointer and actual FunctionCall before acting. Do not launch a duplicate.
+This fixed 24-request run uses unfiltered temperature 1 for both methods and
+the original selector/ratio verifier with the explicit Torch constructor correction.
+It keeps the existing six fixtures, exact scorer, 750-second shared work limit
+and 900-second function timeout. It is not a benchmark, attack or speed result.
+Read status.json, launcher-status.json and summary.json directly under remote_run_dir.
+Retrieve every raw file and independently check scores, bindings, counters,
+committed prefixes, stopping and source restoration before making result claims.
+The explicit CLI entrypoint is scripts/modal_original_task_prototype.py::app.modal_main.
+An earlier implicit-entrypoint attempt failed before submission; its log is retained
+in runs/original-task-parent-launch.log. No model verdict follows from that failure.
