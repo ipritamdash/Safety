@@ -6,7 +6,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 The modified engine has passed finite greedy, stochastic replay, stopping and task-pipeline checks on one H100. Those stochastic runs used an explicit native target-match verifier. The small task collection and its fresh-container repeat each completed all 24 requests with exact answers across four conditions. Independent raw-file checks confirmed both collections' scores and speculative counters. The unchanged engine's failures remain preserved.
 
-The original DFlash2 verifier has also completed two model diagnostics with a declared Torch probability-construction correction and alignment patches. The longer check recorded 10 rejected blocks; all 214 conditional logits and probability comparisons matched ordinary decoding exactly. Its independent protocol audit passed 8,452 checks. These finite results do not prove the complete output distribution. Task comparisons through this original verifier and tuned performance checks remain; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
+The original DFlash2 verifier has also completed two model diagnostics with a declared Torch probability-construction correction and alignment patches. The longer check recorded 10 rejected blocks; all 214 conditional logits and probability comparisons matched ordinary decoding exactly. Its independent protocol audit passed 8,452 checks. These finite results do not prove the complete output distribution. The original-verifier task repeat now passed independent checks of all 24 completed exact answers, all 20 verification blocks and process ownership. Tuned performance checks remain; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
 ## Start here
 
@@ -87,7 +87,7 @@ python scripts/modal_original_task_prototype.py --inputs-file /path/to/inputs.js
 
 The default command submits no compute. An authorized execution requires a detached launch, a frozen source manifest and a durable submission receipt. The limits remain one H100, 750 seconds of work, a 900-second function timeout and no retries. CPU checks of this runner do not establish a model result.
 
-The first original-verifier task run saved 24 completed exact answers, confirmed by an independent audit, but failed its process-coverage check. The observer loaded in five startup processes; one process performed all model work. The corrected audit checks that active worker and every startup record separately. The failed run remains recorded as failed; its fresh repeat is being checked.
+The first original-verifier task run saved 24 completed exact answers, confirmed by an independent audit, but failed its process-coverage check. The observer loaded in five startup processes; one process performed all model work. The corrected audit checks that active worker and every startup record separately. Its fresh repeat passed independent raw-file, scoring and native-block checks. The first run remains recorded as failed.
 
 The [evidence utility](scripts/modal_run_evidence.py) reads the saved run pointer. Its default command checks local metadata. Explicit observation and retrieval require an authenticated Modal SDK and contact only the existing call and volume:
 

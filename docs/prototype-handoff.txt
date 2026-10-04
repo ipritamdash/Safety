@@ -398,3 +398,26 @@ the job or infer completion from CLI exit. Use scripts/modal_run_evidence.py
 for local preflight or explicit --observe/--retrieve through the Modal SDK.
 A download-manifest.json marks a complete retrieval. Independently audit the
 archive before claiming a collection pass.
+
+
+CURRENT VERIFIED RESULT
+
+The repair repeat is complete and independently audited. The existing call
+returned task_collection_complete and the app stopped with zero tasks. All 526
+files (16,970,952 bytes) were size- and hash-checked. All 24 responses completed
+and independently scored as exact successes. The original verifier recorded
+20 blocks, 56 accepted drafts and 140 proposed drafts. Two raw audits and an
+independent summary reconstruction agreed; the native audit passed 1,234 checks.
+Read docs/validation.json for frozen audit paths and hashes.
+
+The canonical pointer is completed_audited with monitoring disabled. Do not
+repeat this collection without a new uncertainty. Its earlier failed run remains
+failed. These are authored fixtures with instrumented timings, not benchmark,
+attack, speed or full output-law results. Separately archived installed bytes
+after restoration and full dense/cache snapshots remain unavailable.
+
+Proceed to serving-settings correctness checks, then controlled performance
+measurements and the attack pilot. Re-enable one feature at a time. Establish
+actual feature execution rather than relying on configuration flags. Do not
+weaken the stochastic observer to accommodate greedy requests; those require a
+separate declared contract. The existing compute allowance still applies.

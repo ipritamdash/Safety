@@ -2244,7 +2244,7 @@
     "next_step": "Same small24request task comparison through original ratio verifier with declared Torch constructor and alignment candidates"
   },
   "original_verifier_task_prototype": {
-    "status": "first_run_failed_audited; process-coverage evaluation repair awaiting fresh run",
+    "status": "first_run_failed_audited; unchanged repair repeat independently passed",
     "run_id": "20261004-132110-c4229bd3c7ad",
     "source_commit": "690173dc206c8d4483ef46222d7106a5e5266e7d",
     "raw_archive": "runs/original-task-raw/20261004-132110-c4229bd3c7ad/20261004-133102-780806",
@@ -2281,8 +2281,44 @@
     "collection_evidence": "runs/original-task-repair-collected.log",
     "lint": "Ruff src scripts tests passed",
     "types": "strict mypy passed for82sourcefiles",
-    "evidence_utility_tests": 53,
+    "evidence_utility_tests": 54,
     "evidence_utility_live_retrieval": "runs/original-task-checked-retrieval.json",
-    "scope": "CPU protocol and failure handling; not model validation"
+    "scope": "CPU protocol and failure handling; not model validation",
+    "sdk_timeout_classification": "Actual installed SDK poll_function regression: exact builtin pending TimeoutError; terminal FunctionTimeoutError and OutputExpiredError remain errors. Earlier snapshots preserved."
+  },
+  "original_verifier_task_repeat": {
+    "status": "completed_audited",
+    "run_id": "20261004-134301-8b4d43584634",
+    "source_commit": "af0608e9849f7c4bfafaf031f98559470ec1d538",
+    "raw_archive": "runs/modal-evidence-raw/20261004-134301-8b4d43584634/20261004-135222-163812-44c53e60c39b",
+    "files": 526,
+    "bytes": 16970952,
+    "completed_responses": 24,
+    "exact_successes": 24,
+    "conditions": 4,
+    "responses_per_condition": 6,
+    "native_blocks": 20,
+    "accepted_drafts": 56,
+    "proposed_drafts": 140,
+    "native_audit_checks": 1234,
+    "run_gate_passed": true,
+    "output_law_proven": false,
+    "app_stopped": true,
+    "active_tasks": 0,
+    "scope": "finite six-fixture task pipeline through original ratio verification, with explicit constructor correction and alignment fixes; no attack or performance result",
+    "audits": [
+      {
+        "path": "runs/original-acceptance-design/original-task-repeat-independent-audit.json",
+        "sha256": "c3e929b5b3ee18ceb5ada3664b2557711425d9ef3e609a174440288189c5d323"
+      },
+      {
+        "path": "runs/original-acceptance-design/original-task-independent-native-audit-repair-repeat-20261004-135222.json",
+        "sha256": "9548943857e6b02a44726680944b0d27259e0b33a622bd13476d7ccd7c330601"
+      },
+      {
+        "path": "runs/original-acceptance-design/original-task-repeat-summary-crosscheck.json",
+        "sha256": "a4f2830f2eb95f4b9ba7253167762479d9dcc971915bbae5f7f00f44f0547e30"
+      }
+    ]
   }
 }

@@ -258,3 +258,21 @@ The first task run, `20261004-132110-c4229bd3c7ad`, remains failed. It saved all
 The evaluation repair checks process ownership directly: exactly one active model worker must own all source bindings before generation. Every process must have one installation of the frozen observer, and inactive processes may contain only that installation record. Filename, sequence, source-identity and corruption checks remain mandatory. Scoring, prompts, model settings and sampling are unchanged. The complete CPU suite now passes 1,580 tests; Ruff and strict mypy pass. A fresh run of the same panel is still required.
 
 The [read-only evidence utility](../scripts/modal_run_evidence.py) passed 53 CPU tests and retrieved the complete failed archive through the installed SDK. It records unique snapshots, verifies file sizes and hashes, checks that the terminal status and inventory stayed unchanged, and publishes its completion manifest last. Its default command reads local metadata only. Raw archives stay outside Git.
+
+
+## Independently checked original-verifier task repeat
+
+Run `20261004-134301-8b4d43584634`, submitted from `af0608e`, completed the unchanged panel after the process-coverage correction. The FunctionCall returned `task_collection_complete`; Modal confirmed that the app stopped with zero tasks. Every one of its 526 files, totaling 16,970,952 bytes, was checked by size and SHA-256.
+
+| Check | Independently confirmed result |
+| --- | --- |
+| Four task conditions | Six completed exact answers per condition; 24 in total |
+| Native verification | 20 blocks, 56 accepted drafts and 140 proposed drafts |
+| Process ownership | One active model worker owns all 11 source bindings; four other processes have only an identical bootstrap record |
+| Native commit and stopping | Worker, recurrent-length, bonus and retained-prefix records agree; 12 committed tail tokens are correctly excluded from returned answers |
+| Independent native audit | 1,234 checks with no failures |
+| Summary reconstruction | All four score/token/timing cells and all per-request counters match the raw records |
+
+A separate auditor also verified every staged source file against the submitted Git commit and recomputed the exact scores without the runtime validator. The first task run remains failed. This fresh result establishes the authored task pipeline through the original verification rule with the declared constructor correction and alignment fixes. It is not benchmark accuracy, a speed result or proof of the complete output distribution. Full dense/cache snapshots and separately archived installed source bytes after restoration remain unavailable.
+
+The next work checks serving features before measuring performance. There is no reason to repeat this task collection again without a new uncertainty.

@@ -87,7 +87,8 @@ The first small comparison and its fresh-container repeat passed their finite co
 | Preparation and greedy comparison | Passed for the frozen cases and modified engine. |
 | Sampling and stopping checks | Passed the recorded conditional replay and terminal cases in the minimal serving configuration. |
 | Small task comparison and restart repeat | Both independently verified; 24 completed exact answers per run. |
-| Original DFlash2 acceptance and performance settings | Still required before the efficiency pilot. The replacement verifier and fully recorded timings do not establish these. |
+| Original DFlash2 verifier | The declared constructor correction passed the recorded model replay and fresh 24-request task check, including native rejections. The earlier failed audit remains preserved. This is finite evidence, not a complete sampling-law proof. |
+| Performance settings | Still required before the efficiency pilot. Graphs, overlap and prefix caching have not been validated, and instrumented timings do not establish speed. |
 
 We are still in the reference-validation stage. The completed task checks establish that the small experiment can run and be audited. They do not establish benchmark performance or an attack effect.
 
