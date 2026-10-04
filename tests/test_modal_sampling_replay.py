@@ -206,7 +206,7 @@ def test_no_spend_plan_and_protocol_fixed():
 
 def test_actual_original_input_panel_preserves_long_prefills():
     module = replay()
-    cases = module.panel(Path(f"runs/retrieved/{module.INPUT_RUN}/inputs.json").read_bytes())
+    cases = module.panel(Path("tests/fixtures/prototype-inputs.json").read_bytes())
     assert len(cases) == 12
     assert [case["prompt_tokens"] for case in cases[:4]] == [46, 46, 44, 44]
     assert all(case["prompt_tokens"] == 42 for case in cases[4:])
@@ -708,7 +708,7 @@ def test_reasoning_counter_must_be_present_bounded_and_active(tmp_path, value):
 
 def test_declared_thinking_counter_and_server_warmup_settings():
     module = replay()
-    cases = module.panel(Path(f"runs/retrieved/{module.INPUT_RUN}/inputs.json").read_bytes())
+    cases = module.panel(Path("tests/fixtures/prototype-inputs.json").read_bytes())
     assert [case["rid"] for case in cases if case["require_reasoning"]] == [
         "work.thinking-true.filtered.cap128",
         "work.thinking-true.unfiltered.cap128",

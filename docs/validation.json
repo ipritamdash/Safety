@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-03T23:54:16.803237+00:00",
+  "checked_at_utc": "2026-10-04T00:23:28.805912+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU checks; real H100 experiments are recorded separately below"
@@ -8,22 +8,22 @@
     {
       "command": ".venv/bin/python -m pytest -q",
       "result": "passed",
-      "tests": 934,
+      "tests": 998,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/sampling-replay-correction-full-tests.log",
-      "collection_evidence": "runs/sampling-replay-correction-collected.log"
+      "evidence": "runs/terminal-parent-full-tests.log",
+      "collection_evidence": "runs/terminal-parent-collected.log"
     },
     {
       "command": ".venv/bin/python -m ruff check src scripts tests",
       "result": "passed",
-      "evidence": "runs/sampling-replay-correction-lint.log"
+      "evidence": "runs/terminal-parent-lint.log"
     },
     {
       "command": ".venv/bin/python -m mypy --strict src scripts",
       "result": "passed",
-      "source_files": 57,
-      "evidence": "runs/sampling-replay-correction-types.log"
+      "source_files": 59,
+      "evidence": "runs/terminal-parent-types.log"
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -1627,5 +1627,58 @@
       "billing_report": "runs/sampling-replay-billing-after-failure.json",
       "recorded_run_cost_usd": "0.15964122"
     }
-  ]
+  ],
+  "terminal_lifecycle_candidate": {
+    "status": "cpu_validated_live_run_pending",
+    "script": "scripts/modal_terminal_replay.py",
+    "observer": "src/specdec_robustness/lifecycle_probe.py",
+    "plan": {
+      "protocol": "terminal-lifecycle-v1",
+      "prerequisite_run": "20261003-231045-c7f50a15",
+      "candidate": "dflash2-selector-proposals-native-target-equality",
+      "gpu": "H100!",
+      "cpu": 4,
+      "memory_mib": 65536,
+      "image": "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75",
+      "work_seconds": 750,
+      "platform_seconds": 900,
+      "retries": 0,
+      "max_containers": 1,
+      "compute_started": false,
+      "phases": [
+        "observer-off/speculative",
+        "speculative",
+        "ar-replay"
+      ],
+      "requests_per_phase": 6,
+      "maximum_emitted_tokens_per_phase": 91,
+      "scope": "finite terminal/release/reuse diagnostic",
+      "global_rng_parity_validated": false,
+      "full_model_validated": false
+    },
+    "source_sha256": "5a310a58cf85f48a2436d936236466adc5a9740021673f0edb09e9eec4c470a3",
+    "observer_sha256": "bdd92ba782db265a5da68f515f5d0b93e1d247b3ee6eaff574e9ac55dbf4ed3d",
+    "focused_cpu_tests": 64,
+    "full_cpu_tests": 998,
+    "clean_checkout_tests": 127,
+    "clean_checkout_evidence": "runs/terminal-clean-checkout-tests.json",
+    "pinned_tokenizer_source_preflight": "runs/terminal-parent-preflight.json",
+    "modal_registration": "runs/terminal-modal-registration.json",
+    "prelaunch_review": "runs/native-verifier-independent/terminal-prelaunch-independent-review.json",
+    "required_live_gates": [
+      "unchanged emitted-row byte comparisons",
+      "natural observer-off/on repeat equivalence including discarded draws",
+      "actual EOS, stop-token and stop-string termination at the earliest prefix",
+      "ownership cleared and initial free-ID sets restored",
+      "request-slot reuse with correct subsequent conditional rows",
+      "positive discarded postterminal native draw coverage"
+    ],
+    "physical_kv_mamba_id_reuse": "record actual intersections; no reuse claim if FIFO IDs are not revisited",
+    "limits": [
+      "No new attack, speed or universal correctness claim",
+      "No positive reasoning-count or concurrent/cached/session claim"
+    ],
+    "gpu_run_started": false,
+    "prelaunch_review_sha256": "626d62d59f76ebecc6593e1a16f033552bcec1c4646e73c8a60ad502adec7416"
+  }
 }
