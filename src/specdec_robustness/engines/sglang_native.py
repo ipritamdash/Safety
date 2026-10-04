@@ -22,7 +22,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
 from http.client import HTTPConnection, IncompleteRead
-from typing import Any, NoReturn, TypeGuard
+from typing import Any, NoReturn, TypeGuard, TypeVar
 from urllib.error import HTTPError
 from urllib.request import HTTPHandler, Request, build_opener
 
@@ -110,6 +110,41 @@ class NativeProtocolError(ValueError):
     def __init__(self, message: str, *, raw_response: object) -> None:
         super().__init__(message)
         self.raw_response = raw_response
+        # Secondary evidence: an archive-hook failure that happened while this error was
+        # being raised. It never replaces this error; see capture_after_failure.
+        self.capture_error: Exception | None = None
+
+
+StatusT = TypeVar("StatusT")
+
+
+def capture_after_failure(
+    capture: Callable[[StatusT, bytes], None] | None,
+    status: StatusT,
+    body: bytes,
+    primary: NativeProtocolError,
+) -> None:
+    """Archive a failed request's bytes; a hook failure becomes secondary evidence.
+
+    The request failure stays primary, with its bytes, status and cause intact. The hook's
+    exception is kept on ``primary.capture_error`` and as an exception note, so neither
+    fault is lost. Non-Exception interrupts such as KeyboardInterrupt still propagate.
+    """
+    if capture is None:
+        return
+    try:
+        capture(status, body)
+    except Exception as secondary:
+        primary.capture_error = secondary
+        note = (
+            "secondary capture_response failure: "
+            + type(secondary).__name__ + ": " + str(secondary)
+        )
+        add_note = getattr(primary, "add_note", None)
+        if add_note is not None:
+            add_note(note)
+        else:  # Python 3.10 has no add_note; keep the PEP 678 layout.
+            primary.__dict__.setdefault("__notes__", []).append(note)
 
 
 class NativeTransportError(NativeProtocolError):
@@ -196,11 +231,15 @@ class _DeadlineHTTPHandler(HTTPHandler):
 
 
 def urlopen(req: Request, *, timeout: float) -> Any:
-    """urllib's urlopen, with ``timeout`` also bounding the whole http:// exchange.
+    """urllib's urlopen, with ``timeout`` also bounding most of an http:// exchange.
 
-    The connect, request send, status line and headers share one monotonic deadline set
-    here; the body is read with ``read_http_body``. https:// keeps urllib's per-operation
-    timeout only. Failures are raised exactly as urlopen raises them.
+    For http:// URLs, connect, request send, status line and headers share one monotonic
+    deadline set here: each socket operation is given only the time left. Hostname
+    resolution runs before any socket timeout applies and is not bounded; IP-literal
+    endpoints such as 127.0.0.1 avoid it. https:// URLs use urllib's default handler, so
+    connect, TLS handshake, status line and headers are bounded per socket operation only,
+    not by the total deadline. Bodies are read separately with ``read_http_body``.
+    Failures are raised exactly as urlopen raises them.
     """
     deadline = time.monotonic() + timeout
     return build_opener(_DeadlineHTTPHandler(deadline)).open(req, timeout=timeout)
@@ -212,7 +251,10 @@ def read_http_body(response: Any, chunks: list[bytes], *, deadline: float) -> No
     urlopen's timeout bounds each socket operation, not the request, so a slowly trickling
     body can outlast it indefinitely. Before each chunk the socket timeout is reset to the
     time remaining, and an exhausted deadline raises TimeoutError. Bytes already received
-    stay in ``chunks`` for the caller to archive whatever is raised.
+    stay in ``chunks`` for the caller to archive whatever is raised. The re-arm needs the
+    response's socket; it is tested for http:// on loopback, not for https://. Without a
+    reachable socket the deadline is checked only between chunks, so one blocked read can
+    overrun it by up to the per-operation timeout.
     """
     sock = _underlying_socket(response)
     closed = getattr(response, "isclosed", None)
@@ -337,7 +379,11 @@ class SGLangNativeClient:
         logprob_token_ids: tuple[int, ...] | None = None,
         capture_response: ResponseCapture | None = None,
     ) -> NativeObservation:
-        """One request bounded by ``timeout_s`` in total, including the body read.
+        """One request whose ``timeout_s`` acts as a total deadline where supported.
+
+        For an http:// endpoint the whole exchange is bounded by ``timeout_s``, apart from
+        hostname resolution (none for IP literals). For https:// only the body read is;
+        connect, TLS handshake and headers keep urllib's per-operation timeout.
 
         ``capture_response`` receives the HTTP status and the exact bytes received, before
         any parsing and on every transport failure, so callers can archive raw evidence.
@@ -380,14 +426,14 @@ class SGLangNativeClient:
             if isinstance(error, IncompleteRead):
                 chunks.append(error.partial)
             body = b"".join(chunks)
-            if capture_response is not None:
-                capture_response(status, body)
-            raise NativeTransportError(
+            failure = NativeTransportError(
                 f"native HTTP request failed with status {status}: "
                 f"{type(error).__name__}: {error}",
                 raw_body=body,
                 http_status=status,
-            ) from error
+            )
+            capture_after_failure(capture_response, status, body, failure)
+            raise failure from error
         elapsed = time.perf_counter() - started
         body = b"".join(chunks)
         if capture_response is not None:

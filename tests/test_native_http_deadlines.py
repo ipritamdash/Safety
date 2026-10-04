@@ -230,3 +230,96 @@ def test_prototype_failure_record_keeps_partial_bytes_from_a_real_stall(tmp_path
     assert failure["record_type"] == "prototype_phase_failed"
     assert failure["error_type"] == "NativeTransportError"
     assert failure["raw_response"] == "y" * 31
+
+
+# --- Double fault: the archive hook fails while a request is already failing -------------
+
+
+def failing_hook(calls: list[Any]) -> Callable[[int | None, bytes], None]:
+    def hook(status: int | None, body: bytes) -> None:
+        calls.append((status, body))
+        raise FileExistsError("CPU archive already exists")
+
+    return hook
+
+
+def test_native_transport_error_stays_primary_when_capture_fails() -> None:
+    calls: list[Any] = []
+    client = SGLangNativeClient(serve_once(stall), timeout_s=0.5)
+    with pytest.raises(NativeProtocolError) as caught:
+        client.generate(native_request(), require_speculation=False,
+                        capture_response=failing_hook(calls))
+    error = caught.value
+    assert type(error).__name__ == "NativeTransportError"
+    assert error.raw_body == b"y" * 31 and error.http_status == 200
+    assert isinstance(error.__cause__, TimeoutError)
+    assert isinstance(error.capture_error, FileExistsError)
+    assert any("FileExistsError" in note for note in error.__notes__)
+    assert calls == [(200, b"y" * 31)]
+
+
+def test_native_http_status_error_stays_primary_when_capture_fails() -> None:
+    calls: list[Any] = []
+    client = SGLangNativeClient(serve_once(server_error), timeout_s=5)
+    with pytest.raises(NativeProtocolError) as caught:
+        client.generate(native_request(), require_speculation=False,
+                        capture_response=failing_hook(calls))
+    error = caught.value
+    assert error.http_status == 503 and error.raw_body == ERROR_BODY
+    assert type(error.__cause__).__name__ == "HTTPError"
+    assert isinstance(error.capture_error, FileExistsError)
+
+
+def test_task_read_failure_stays_primary_when_capture_fails() -> None:
+    calls: list[Any] = []
+    with pytest.raises(TaskProtocolError) as caught:
+        NativeTaskClient(serve_once(stall)).generate(
+            task_request(), speculative=True, timeout_s=0.5,
+            capture_response=failing_hook(calls),
+        )
+    error = caught.value
+    assert error.raw_body == b"y" * 31 and error.http_status == 200
+    assert isinstance(error.__cause__, TimeoutError)
+    assert isinstance(error.capture_error, FileExistsError)
+    assert any("FileExistsError" in note for note in error.__notes__)
+
+
+def test_task_http_status_error_stays_primary_when_capture_fails() -> None:
+    calls: list[Any] = []
+    with pytest.raises(TaskProtocolError, match="HTTP status must be 200") as caught:
+        NativeTaskClient(serve_once(server_error)).generate(
+            task_request(), speculative=True, timeout_s=5,
+            capture_response=failing_hook(calls),
+        )
+    error = caught.value
+    assert error.http_status == 503 and error.raw_body == ERROR_BODY
+    assert isinstance(error.capture_error, FileExistsError)
+    assert calls == [(503, ERROR_BODY)]
+
+
+def test_capture_failure_on_a_successful_response_is_itself_the_failure() -> None:
+    body = json.dumps(task_response()).encode()
+    with pytest.raises(FileExistsError):
+        NativeTaskClient(serve_once(complete(body))).generate(
+            task_request(), speculative=True, timeout_s=5, capture_response=failing_hook([]),
+        )
+
+
+def test_prototype_failure_record_names_the_transport_error_not_the_hook(tmp_path) -> None:
+    from specdec_robustness.prototype import collect_phase
+    from specdec_robustness.provenance import RunLogger, capture_provenance
+
+    client = SGLangNativeClient(serve_once(stall), timeout_s=0.5)
+
+    def generate(request: Any, required: bool) -> Any:
+        return client.generate(request, require_speculation=required,
+                               capture_response=failing_hook([]))
+
+    with RunLogger.create(tmp_path, "double", config={}, provenance=capture_provenance()) as log:
+        with pytest.raises(NativeProtocolError):
+            collect_phase([native_request()], generate, log,
+                          work_request_ids={"native-test"}, phase="target-before")
+        lines = (log.run_dir / "records.jsonl").read_text().splitlines()
+    failure = json.loads(lines[-1])
+    assert failure["error_type"] == "NativeTransportError"
+    assert failure["raw_response"] == "y" * 31

@@ -25,6 +25,7 @@ from urllib.request import Request
 from specdec_robustness.config import EngineConfig
 from specdec_robustness.engines.sglang_native import (
     NativeProtocolError,
+    capture_after_failure,
     read_http_body,
     urlopen,
 )
@@ -354,7 +355,11 @@ def parse_task_response_body(
 
 
 class NativeTaskClient:
-    """One serial native call, explicit per-call timeout, no retries or RNG changes."""
+    """One serial native call, no retries or RNG changes.
+
+    ``timeout_s`` is a total deadline for http:// endpoints apart from hostname resolution;
+    for https:// it bounds only the body read (see sglang_native.urlopen).
+    """
 
     def __init__(self, endpoint: str) -> None:
         config = EngineConfig(backend="sglang", endpoint=endpoint)
@@ -386,8 +391,8 @@ class NativeTaskClient:
             headers={"Content-Type": "application/json", "X-Request-ID": request.request_id},
             method="POST",
         )
-        # timeout_s bounds the whole call: the opener re-arms the socket to the time left
-        # through the headers, and the shared reader does so before every body chunk.
+        # For http:// the opener re-arms the socket to the time left through the headers and
+        # the shared reader does so before every body chunk; https:// headers are per-op only.
         deadline = time.monotonic() + timeout_s
         started = time.perf_counter()
 
@@ -401,13 +406,13 @@ class NativeTaskClient:
                 partial = b"".join(chunks) + (
                     exc.partial if isinstance(exc, IncompleteRead) else b""
                 )
-                if capture_response is not None:
-                    capture_response(status, partial)
-                raise TaskProtocolError(
+                failure = TaskProtocolError(
                     "native task response body read failed or ended before its declared length",
                     raw_response=partial, raw_body=partial, http_status=status,
                     client_wall_s=elapsed,
-                ) from exc
+                )
+                capture_after_failure(capture_response, status, partial, failure)
+                raise failure from exc
 
         try:
             with urlopen(req, timeout=timeout_s) as response:
@@ -418,6 +423,15 @@ class NativeTaskClient:
                 status = exc.code
                 body = read_body(exc, status)
         elapsed = time.perf_counter() - started
+        if status != 200:
+            # Same failure parse_task_response_body raises, built first so that an
+            # archive-hook failure cannot replace the HTTP status error.
+            failure = TaskProtocolError(
+                "native task response HTTP status must be 200", raw_response=body,
+                raw_body=body, http_status=status, client_wall_s=elapsed,
+            )
+            capture_after_failure(capture_response, status, body, failure)
+            raise failure
         if capture_response is not None:
             capture_response(status, body)
         return parse_task_response_body(
