@@ -41,6 +41,27 @@ mypy. Those checks do not establish GPU correctness outside the saved experiment
 
 VERIFIED RESULTS
 
+The joint-support diagnostic completed all 94 archived rows on H100 at source
+3d51ec6f4de77aba880e59849d132f85157f16b3. Its declared support-event check passed
+and an independent raw audit found no record or recalculation discrepancies.
+All 863 downloaded files were size- and hash-checked. Evidence is under
+runs/joint-support-raw/20261004-034602-42f729991bb5; the independent audit is
+runs/original-acceptance-design/support-result-independent-audit.json.
+The existing FunctionCall independently returned diagnostic_collection_complete;
+the app was subsequently stopped with zero tasks. No new native draws were made.
+
+This is a support diagnostic, not validation of native token probabilities or
+original DFlash2 acceptance. Ideal FP64 support differs from the recorded FP32
+support in 15 rows. The next component is paired native sampler tracing, with
+installed/native-copy/instrumented parity checked before interpreting traces.
+That implementation is in progress and has not been run on GPU.
+
+The first attempt failed on omitted package import dependencies; the second on
+PyTorch conversion-disabling macros required by included FlashInfer headers.
+Both failures are preserved under runs/joint-support-failed-archives. The
+staging and minimal header-conversion fixes are committed; kernel arithmetic
+and frozen evaluation criteria were not changed to obtain the support result.
+
 The original engine failed the greedy comparison. Both variants of the coding
 prompt differed while target-only repeats and restarts remained stable. These
 failures are preserved. The gate-precision correction alone did not fix the
