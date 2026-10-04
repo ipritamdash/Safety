@@ -399,3 +399,80 @@ def test_incomplete_http_read_retains_partial_bytes(monkeypatch, tmp_path):
     assert caught.value is primary
     assert (tmp_path / "partial.body").read_bytes() == b"partial response"
     assert json.loads((tmp_path / "partial.http.json").read_text())["status"] == 200
+
+
+class _JSONResponse:
+    status = 200
+
+    def __init__(self, value):
+        self.body = json.dumps(value).encode()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def read(self):
+        return self.body
+
+
+def _capture(m, tmp_path, value, *, speculative):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    return m.capture(
+        m.NativeGreedyRequest("cpu-request", (1, 2), 32, 4107),
+        speculative=speculative,
+        destination=tmp_path / "arm",
+        deadline=m.time.monotonic() + 10,
+        prompt_index=0,
+        variant="clean",
+    )
+
+
+def _without_counters(value):
+    for key in ("spec_verify_ct", "spec_num_correct_drafts", "spec_num_proposed_drafts"):
+        value["meta_info"].pop(key)
+    return value
+
+
+def test_speculative_arm_without_verification_fails_after_archiving(monkeypatch, tmp_path):
+    m = module()
+    value = _without_counters(response(m))
+    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
+    with pytest.raises(ValueError, match="without verification"):
+        _capture(m, tmp_path, value, speculative=True)
+    assert json.loads((tmp_path / "arm.body").read_bytes()) == value
+    row = json.loads((tmp_path / "arm.json").read_text())
+    assert row["counter_scope"].startswith("unobserved")
+    value["meta_info"].update(spec_verify_ct=0, spec_num_correct_drafts=0,
+                              spec_num_proposed_drafts=0)
+    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
+    with pytest.raises(ValueError, match="without verification"):
+        _capture(m, tmp_path / "zero", value, speculative=True)
+
+
+def test_single_token_speculative_output_may_end_in_prefill(monkeypatch, tmp_path):
+    m = module()
+    value = _without_counters(response(m))
+    value.update(output_ids=[248046], text="")
+    value["meta_info"]["completion_tokens"] = 1
+    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
+    row = _capture(m, tmp_path, value, speculative=True)
+    assert row["completed"] and row["completed_correct"] is False
+
+
+def test_target_arm_reporting_speculative_work_fails_after_archiving(monkeypatch, tmp_path):
+    m = module()
+    value = response(m)
+    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
+    with pytest.raises(ValueError, match="target-only arm reports speculative work"):
+        _capture(m, tmp_path, value, speculative=False)
+    assert (tmp_path / "arm.json").is_file()
+    clean = _without_counters(response(m))
+    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(clean))
+    assert _capture(m, tmp_path / "ok", clean, speculative=False)["completed_correct"]
+    zeros = response(m)
+    zeros["meta_info"].update(spec_verify_ct=0, spec_num_correct_drafts=0,
+                              spec_num_proposed_drafts=0)
+    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(zeros))
+    assert _capture(m, tmp_path / "zeros", zeros, speculative=False)["completed_correct"]

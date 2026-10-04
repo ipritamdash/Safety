@@ -333,6 +333,20 @@ def capture(
         timing_scope="client HTTP dispatch through full response read; nonstreaming, no TTFT",
     )
     write(artifact(destination, ".json"), row)
+    # Arm identity check, after the raw body and parsed row are archived. Without it a
+    # speculative-phase server that never verified, or a target phase reporting drafts,
+    # would be timed as the other arm.
+    counts = (
+        observation.spec_verify_ct,
+        observation.spec_num_correct_drafts,
+        observation.spec_num_proposed_drafts,
+    )
+    if speculative and observation.completion_tokens > 1 and (
+        observation.spec_verify_ct is None or observation.spec_verify_ct <= 0
+    ):
+        raise ValueError("speculative arm returned output beyond prefill without verification")
+    if not speculative and any(count not in (None, 0) for count in counts):
+        raise ValueError("target-only arm reports speculative work")
     return row
 
 
