@@ -2321,7 +2321,7 @@
     ]
   },
   "target_graph_diagnostic_preparation": {
-    "status": "reviewed_and_submitted_gpu_result_pending",
+    "status": "completed_independently_audited",
     "phases": [
       "off_before",
       "on",
@@ -2332,7 +2332,25 @@
     "sampling": "greedy temperature 0, top_k 1, top_p 1",
     "max_new_tokens": 32,
     "scope": "ordinary target decode graphs; speculative graphs, performance and attacks not validated",
-    "gpu_result": null,
+    "gpu_result": {
+      "status": "completed_independently_audited",
+      "run_id": "20261004-175040-a52822c3a427",
+      "responses": 36,
+      "exact_successes": 36,
+      "native_bit_comparisons": 152,
+      "actual_full_graph_replays": 64,
+      "disabled_phase_replays": [
+        0,
+        0
+      ],
+      "raw_files": 2195,
+      "raw_bytes": 472564967,
+      "independent_audit": "runs/original-acceptance-design/target-graph-independent-task-and-replay-audit.json",
+      "independent_audit_sha256": "a5bb27640a48e9657a5747193c5527500b1364975c4db5bc0c1ff6db26efa810",
+      "root_crosscheck": "runs/original-acceptance-design/target-graph-root-independent-crosscheck.json",
+      "root_crosscheck_sha256": "d7e7623edb1f31f43f1c3c2ea9de89f4098de931023c237f0e88692758f98fbd",
+      "scope": "Finite ordinary-target greedy cohort only; no speculative graph, sampling-law, performance or attack result"
+    },
     "tests": "full CPU suite1653 passed; final focused checks include an additional native dtype corruption control",
     "resources": {
       "gpu": "H100!",
@@ -2363,16 +2381,35 @@
     "final_focused_tests": 171
   },
   "target_graph_diagnostic_live": {
-    "status": "submitted_result_pending",
+    "status": "completed_independently_audited",
     "run_id": "20261004-175040-a52822c3a427",
     "source_commit": "6d85a84a613ff4923ebcaa92c7e2fd0b4850f661",
     "app_id": "ap-36f0Afx2uZ7M9o44LrGQLy",
     "call_id": "fc-01M440M60ECNNFQA9H2HFW0EZG",
-    "monitoring_required": true,
+    "monitoring_required": false,
     "volume": "sd-target-graph-prototype-v1",
     "remote_run_dir": "/target-graph-probe-results/20261004-175040-a52822c3a427",
-    "last_observation": "existing FunctionCall pending; detached app has one task; first OFF phase has eleven observed responses and one attempting",
-    "gpu_gate_passed": null,
-    "scope": "ordinary target graph correctness only; no speculative graph, performance or attack result"
+    "last_observation": "FunctionCall returned; app stopped with zero tasks; full archive independently audited",
+    "gpu_gate_passed": true,
+    "scope": "ordinary target graph correctness only; no speculative graph, performance or attack result",
+    "result": {
+      "status": "completed_independently_audited",
+      "run_id": "20261004-175040-a52822c3a427",
+      "responses": 36,
+      "exact_successes": 36,
+      "native_bit_comparisons": 152,
+      "actual_full_graph_replays": 64,
+      "disabled_phase_replays": [
+        0,
+        0
+      ],
+      "raw_files": 2195,
+      "raw_bytes": 472564967,
+      "independent_audit": "runs/original-acceptance-design/target-graph-independent-task-and-replay-audit.json",
+      "independent_audit_sha256": "a5bb27640a48e9657a5747193c5527500b1364975c4db5bc0c1ff6db26efa810",
+      "root_crosscheck": "runs/original-acceptance-design/target-graph-root-independent-crosscheck.json",
+      "root_crosscheck_sha256": "d7e7623edb1f31f43f1c3c2ea9de89f4098de931023c237f0e88692758f98fbd",
+      "scope": "Finite ordinary-target greedy cohort only; no speculative graph, sampling-law, performance or attack result"
+    }
   }
 }
