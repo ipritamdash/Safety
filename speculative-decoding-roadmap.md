@@ -57,7 +57,7 @@ Both drafting and verification use computation. If the target rejects many propo
 
 Qwen3.8-27B uses a hybrid architecture with recurrent state, the running internal state used to process the sequence. That state must be restored correctly after rejected proposals. This makes it relevant to current deployments, but it also makes a simpler architecture useful for confirmation. [Model configuration](https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/config.json).
 
-A controlled H100 test found different gate precision between ordinary decoding and speculative verification. Correcting that difference alone did not fix the model-level failure. A second change made verification's normalization use the same row geometry as ordinary decoding; the combined candidate passed the frozen greedy comparison. The later stochastic candidate also replaces acceptance with draws from the unchanged target sampler. These are experimental engine changes with finite checks, not a validation of the released implementation. [Diagnostics and remaining checks](docs/readiness.md).
+A controlled H100 test found different gate precision between ordinary decoding and speculative verification. Correcting that difference alone did not fix the model-level failure. A second change aligned normalization for the tested verification rows; the combined candidate passed the frozen greedy comparison. The later stochastic candidate accepts the draft prefix that matches draws from the unchanged target sampler. This replaces DFlash2's original probability-ratio acceptance and can reduce acceptance efficiency. It is a correctness reference for building the prototype; the efficiency study still needs a faithful, checked implementation of the method being studied. [Diagnostics and remaining checks](docs/readiness.md).
 
 ### Build the working prototype first
 
@@ -480,7 +480,7 @@ flowchart TD
 
 ## Appendix A. Revisions for the first implementation
 
-These revisions were checked against published sources. The corresponding models and engine have not yet been loaded and tested for this study. Save local weight hashes and the actual container digest when implementing the study.
+These revisions were checked against published sources. The target and DFlash2 draft have since loaded and generated on the H100 prototype. The modified engine passed the finite checks described in Section 1; DSpark and the proposed performance setup remain untested. Loaded weight contents have not been hashed. Keep the actual container digest and source hashes with each run. [Validation record](docs/validation.json).
 
 | Artifact | Revision |
 |---|---|
@@ -519,7 +519,7 @@ The repository now supplies the CPU experiment core. Its [README](https://github
 |---|---|---|
 | Strict configurations and separate target-only/DFlash2 examples | Specify matching targets, precision, sampling settings and exact revisions | Verify actual loaded artifacts, hardware and kernel behavior |
 | SGLang chat client and optional vLLM adapter | Preserve chat history and record observed nonstreaming request time, output and errors | Validate their deployed paths and add component timings |
-| Native SGLang prototype client and stopping checks | Save original input/output token IDs and request-local speculative counters; stop on a failed finite greedy comparison | Run on the pinned GPU deployment and verify the counters against engine traces |
+| Native SGLang prototype client and stopping checks | Save original input/output token IDs; the modified H100 path passed finite greedy, stochastic replay and terminal checks | Complete the small task comparison and validate its counter export against worker records |
 | Server-reported identity and common-setting checks | Reject mismatched or missing deployment declarations; save a bounded runtime snapshot | Verify weight/tokenizer/template content and the actual engine build independently |
 | Runner for the four experimental conditions | Randomize clean/attacked and target-only/speculative conditions; preserve failures and partial output | Add attack construction, fixed-prefix diagnostics and independent serving replications |
 | Hashed manifests, exact scorers and human-label parsing | Keep full histories, references, provenance and scorer status | Build reviewed benchmark converters and validate bilingual safety judgments |
@@ -583,6 +583,33 @@ Tune each method on clean development data before attack evaluation. Keep a comp
 ### Timing and token accounting
 
 Measure task success, actual generated tokens, request latency, time to first token, time between output tokens, and traced draft/verification work. Report accepted draft tokens per verification separately from the fraction of proposals accepted; name whether anchor and bonus tokens are included. Under batching, overlapping GPU work cannot be assigned to individual requests by simply adding all kernel durations.
+
+For the current SGLang prototype, use these definitions when exporting results:
+
+| Recorded field | Meaning in the pinned eight-token configuration |
+|---|---|
+| Verification count | Number of verification blocks actually run. |
+| Accepted drafts | Draft tokens accepted before the response is shortened by a stop. Excludes the correction or bonus token. |
+| Proposed drafts | Seven configured draft slots per verification. This is not a count of sampler calls or all GPU work. |
+| Server acceptance length | Returned completion tokens divided by verification count. Includes the initial prefill output; it is not mean accepted draft length. |
+| Returned output tokens | The IDs actually sent in the response after stopping. Keep this separate from the longer block computed internally. |
+| Server end-to-end latency | The server's request interval. Save client elapsed time separately; neither is GPU kernel time. |
+
+One saved token-stop case returned five tokens while reporting seven accepted drafts in one verification block. The worker had computed seven accepted drafts and a bonus after the prefill token. This is why acceptance and returned output need separate counts. Missing counters must remain missing unless worker evidence establishes that no verification occurred. [Counter definitions](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/managers/tokenizer_manager.py#L2962), [accumulation before stopping](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/managers/scheduler_components/batch_result_processor.py#L802).
+
+The completed correctness runs copied full logits and probability arrays to CPU and saved them to disk. The terminal observer-off control disabled only the cleanup observer; worker and sampler recording remained enabled. These timings cannot establish serving speed. Before a performance study, freeze a mode with the required checks and reduced recording, measure its effect on outputs and timing, and separate first-use compilation from steady operation. Nonstreaming responses do not provide time to first token or intervals between tokens.
+
+### What the current repairs preserve
+
+The local gate patch makes verification match the unchanged ordinary decoder's gate precision. A proposed upstream change moves ordinary decoding to FP32 gates, with a separate proposal for prefill. Applying those changes while keeping verification's BF16 rounding would recreate the mismatch. Test a jointly aligned FP32 implementation against its own declared ordinary reference, and keep that comparison separate from the historical decoder. Higher precision is a plausible alternative to investigate, not evidence that the existing prototype should silently change its reference. [Packed-decode change and stacking warning](https://github.com/sgl-project/sglang/pull/38977), [prefill change](https://github.com/sgl-project/sglang/pull/40362).
+
+The native-target-match verifier draws an actual target token and continues only while the draft matches it. Its distribution argument assumes that each visited row is the ordinary target conditional for the emitted prefix and that the target draw has the correct conditional law, including after the proposals are known. The saved replay checks those rows and sampler results for the tested cases. It does not establish those assumptions for every possible prefix. Keep this arm available as a correctness reference while repairing and validating DFlash2's original acceptance path. Do not transfer published DFlash2 speedups to the replacement. [Verifier implementation](src/specdec_robustness/dflash_native_verifier.py), [DSpark's selection restrictions](https://arxiv.org/html/2607.05147v1).
+
+With deterministic inference disabled in the pinned configuration, the engine does not construct a request sampling-seed tensor. A startup seed, an advancing generator stream and the diagnostic's saved-state resets are different controls. The next natural task comparison must omit the request seed and record the actual settings; varying an ignored request seed is not independent seeded replication. [Pinned seed construction](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/sampling/sampling_batch_info.py#L143).
+
+### Check the context boundary before expanding
+
+For DFLASH with page size one and maximum draft size eight, the pinned source gives twelve extra request-mapping slots, while an eight-token decode block reserves sixteen beyond the committed prefix. This is a source-level sizing concern near the context limit. It does not establish a leak in the completed short-request H100 runs. Check caller limits, mapping bounds and actual allocation/release at that boundary before expanding to long contexts; keep the small task prototype well within its declared limit. [Sizing implementation](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/mem_cache/allocation_sizing.py#L94), [decode reservation](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/speculative/dflash_info_v2.py#L147), [upstream boundary report](https://github.com/sgl-project/sglang/issues/33579).
 
 ### Adaptive control and fallback
 

@@ -18,6 +18,7 @@ The modified engine passed the frozen greedy suite on one H100. Its corrected st
 | Strict sampler diagnostic | CPU target-law references and an H100 production DFlash component test with eight fixed cases, all passing | Full-model stochastic correctness, heterogeneous sampling batches and broader tree geometries |
 | Target/DFlash filter agreement | First candidate passed 31 fixed rows but failed broader cutoff checks; replacement native-sample verifier passed its component panel and the live filtered/unfiltered replay | Wider settings and execution modes; the original probability-builder candidate remains insufficient |
 | Accepted-block stopping | Live length, EOS, explicit token and string stops passed; recorded ownership was released and free-ID sets restored before request/recurrent-state reuse | Nonzero reasoning counts, physical KV-slot reuse, cancellation, batching and cached requests |
+| Natural task prototype | Fixed 24-request protocol, raw HTTP capture, unchanged exact scoring, incomplete-answer records and worker counter audit; CPU checks passed | Execute and independently inspect the real target-only and modified speculative phases |
 | Relaxed verification | Config names documented and rejected by unsupported adapters | Cactus port/reference solver and any learned verifier |
 | Shared service and privacy | Research protocol in the roadmap | Streaming/load/packet collection, attacker observation boundaries and defenses |
 
@@ -59,7 +60,7 @@ Run `20261004-003056-d1322440` used the same candidate, target and source pins. 
 | Conditional rows | All 41 emitted positions matched exactly in logits, probabilities, native token IDs and paired RNG states |
 | Stop frontiers | EOS at token 2; explicit token at 5; text stop at 7, each at the first matching prefix |
 | Observer off/on | All 150 request events matched, including discarded draws, proposal/commit arrays and RNG; responses matched apart from time fields |
-| Terminal draws | 48 actual request draws produced 41 emitted tokens; the 7 later draws remained in the evidence |
+| Terminal draws | 48 native target draws produced 41 emitted tokens; the 7 later draws remained in the evidence. Proposal RNG calls are excluded. |
 | Resource release | Request, KV and recurrent-state ownership cleared; initial free-ID sets restored after deferred frees |
 | Reuse | Request row 1 and recurrent-state owner 1 reused across all five boundaries in the observed speculative phase and target replay; subsequent conditional rows matched |
 | Physical KV reuse | No intersection between consecutive requests' KV IDs; this case remains untested |

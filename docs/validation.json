@@ -1804,5 +1804,24 @@
       "positive_reasoning_accounting_validated": false,
       "zeroed_device_contents_claimed": false
     }
+  },
+  "natural_task_prototype_prelaunch": {
+    "checked_at_utc": "2026-10-04T02:05:27.327965+00:00",
+    "status": "cpu_checked_not_yet_executed_on_h100",
+    "tests": 1125,
+    "warnings": 9,
+    "source_files_type_checked": 61,
+    "test_evidence": "runs/task-prototype-full-tests-localhost.txt",
+    "lint_evidence": "runs/task-prototype-full-lint.txt",
+    "types_evidence": "runs/task-prototype-full-types.txt",
+    "sandbox_failure_evidence": "runs/task-prototype-full-tests.txt",
+    "sandbox_failure_scope": "1118 passed; seven localhost HTTP fixtures could not bind. No tests changed before complete rerun.",
+    "actual_isolated_modal_import": "runs/task-prototype-prelaunch/actual-modal-import.json",
+    "inputs_sha256": "45629fccb67214329fd63cce77805d44ab1afa7502d3229926f7b9c442d98fb8",
+    "input_freeze_evidence": "runs/task-prototype-prelaunch/input-freeze-check.json",
+    "requests": 24,
+    "verification_rule": "native-target-match",
+    "timing_scope": "diagnostic with full recording",
+    "scope": "Authored exact-task pipeline. No benchmark, attack, safety or speed result."
   }
 }

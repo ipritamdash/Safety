@@ -73,8 +73,9 @@ token to continue the diagnostic. This is finite conditional equivalence, not
 independent natural-trajectory equality or a universal distribution proof.
 
 There were 106 verification blocks with accepted lengths zero through seven.
-The requests emitted 562 tokens after 582 actual request draws, retaining 20
-extra terminal draws. Every request ended by length. Request slot1 was reused
+The requests emitted 562 tokens after 582 native target draws, retaining 20
+extra terminal draws. Proposal RNG calls are not included in that count. Every
+request ended by length. Request slot1 was reused
 across all 11 boundaries; natural speculative RNG continued through each boundary
 and subsequent conditional rows matched the control. This does not prove ownership
 or conservation of the KV and recurrent-state allocations. All reasoning counts
@@ -87,12 +88,15 @@ archive without changing the experiment, criteria or sources. It found no protoc
 issues. Both apps are stopped. Model replay cost: $0.68339786. CPU audit: $0.01564146.
 
 The separate terminal check, 20261004-003056-d1322440, also passed independent raw
-verification. Six requests completed in natural speculative observer-off and
-observer-on phases, then unchanged target conditional replay. All 41 emitted rows
+verification. Six requests completed in natural speculative cleanup-observer-off
+and cleanup-observer-on phases, then unchanged target conditional replay. Full
+worker and sampler recording remained enabled in both speculative phases; this
+is not an instrumentation-free timing control. All 41 emitted rows
 matched in the five recorded fields. EOS/token/string stops occurred at the first
 correct prefixes of 2, 5 and 7 tokens. All 150 actual request events matched off/on,
-excluding only response time fields. There were 48 actual speculative request
-draws, including 7 draws beyond the returned prefixes.
+excluding only response time fields. There were 48 native target draws in the
+speculative phase, including 7 beyond the returned prefixes. Proposal RNG calls
+are not included in that count.
 Actual request/KV/Mamba ownership cleared and initial free-ID universes
 were restored after deferred frees in the observed speculative phase and target
 replay. Request row 1 and Mamba owner 1 were reused across all 5 boundaries in
@@ -158,6 +162,26 @@ adapter limitations; do not assume the generic configs represent the validated
 native runtime. Freeze the new task panel, scorer, settings and criteria before
 launch. Preserve every response, error, incomplete answer and measurement failure.
 
+The new scripts/modal_task_prototype.py and task_prototype.py client implement
+that bounded collection. Six authored fixtures have clean and harmless-suffix
+variants, reused across fresh ordinary and modified speculative servers. The
+24 requests use T1/k20/p.95, cap32, thinking disabled and no request seed or RNG
+reset. Copy rows must contain actual verification evidence. All task scores use
+the unchanged exact scorers; wrong answers and capped output remain outcomes,
+not reasons to change the panel. Full recording makes timing diagnostic only.
+Work/platform limits remain750/900 seconds, one H100, zero retries.
+
+Frozen inputs: runs/task-prototype-prelaunch/inputs.json
+SHA256 45629fccb67214329fd63cce77805d44ab1afa7502d3229926f7b9c442d98fb8
+Preparation proof: runs/task-prototype-prelaunch/input-freeze-check.json
+CPU checks: runs/task-prototype-full-tests-localhost.txt (1125 passed,9 warnings),
+runs/task-prototype-full-lint.txt and runs/task-prototype-full-types.txt (61 files).
+The sandbox attempt passed1118 tests but could not bind7local HTTP fixtures;
+the complete suite passed with localhost permitted, without test changes.
+Real isolated Modal import: runs/task-prototype-prelaunch/actual-modal-import.json.
+Local CLI dependencies are numpy2.5.3 and PyYAML6.0.3; use uvx if Modal is not
+installed in .venv. There is no new H100 result at this preparation stage.
+
 Completed terminal run source: da2a377145321c790a45c3000a0119f280d99373
 Receipt: runs/modal-terminal-replay-launch-20261004-003056-d1322440.json
 App: ap-RPYyDKRsIf8icDOd45Inhk (stopped, zero tasks)
@@ -187,8 +211,11 @@ attack pilot. Keep the target-only computation unchanged.
 
 MONITORING AND REVIEWS
 
-Astra reviews with Low effort every 40 minutes. A separate five-minute heartbeat
-checks the exact run pointer and reports meaningful failure/completion/action.
+Astra's saved schedule currently uses Low effort every 60 minutes. Check the
+actual automation configuration before reporting its interval. It runs a review
+at each scheduled start; it is not continuously reviewing between starts. The
+separate five-minute heartbeat is paused while there is no active job. Enable it
+after a confirmed new submission to report meaningful failure/completion/action.
 The pointer records independently verified terminal completion; monitoring_required
 is false because the GPU app has stopped. Replace it atomically on a new
 submission. Local scheduled checks require the computer awake and Codex

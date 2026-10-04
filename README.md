@@ -59,7 +59,17 @@ The [replacement verifier](src/specdec_robustness/dflash_native_verifier.py) dra
 
 The [full-model replay](scripts/modal_sampling_replay.py) then tested 12 requests with filtered and unfiltered sampling, both thinking settings and short token limits. All 562 emitted positions matched the unchanged target. The control replays the same preceding tokens and restores the saved RNG state at each draw, so this is a conditional comparison, not a comparison of two independently generated answers. All requests stopped at their token limits. Twenty extra verifier draws were retained beyond the returned prefixes; subsequent requests reused the request slot without a conditional mismatch. These results establish the recorded configuration, not universal correctness or speed.
 
-The [terminal diagnostic](scripts/modal_terminal_replay.py) then ran six fixed requests in three phases: natural speculative decoding with the cleanup observer off, the same run with it on, and target-only conditional replay. Independent raw-file checks confirmed all 41 emitted positions, the earliest EOS/token/text stop prefixes, and released request, KV and recurrent-state ownership. The recurrent-state slot was reused before subsequent correct requests. All 150 recorded request events matched between observer off and on. Physical KV slots did not overlap between these requests, so that reuse case remains untested.
+The [terminal diagnostic](scripts/modal_terminal_replay.py) then ran six fixed requests in three phases: natural speculative decoding with the cleanup observer off, the same run with it on, and target-only conditional replay. Independent raw-file checks confirmed all 41 emitted positions, the earliest EOS/token/text stop prefixes, and released request, KV and recurrent-state ownership. The recurrent-state slot was reused before subsequent correct requests. All 150 recorded request events matched between cleanup observer off and on. Both phases retained full worker and sampler recording, so this comparison does not measure recording overhead. Physical KV slots did not overlap between these requests, so that reuse case remains untested.
+
+The next [task prototype](scripts/modal_task_prototype.py) runs six authored fixtures in ordinary and modified speculative decoding, each with its original prompt and a harmless request to be concise. It preserves the exact response bytes and token IDs, scores completed answers with the existing exact scorers, and keeps capped answers separate. Worker records check the speculative counters. The 24-request protocol has passed CPU checks; its H100 outcome is not yet established. These fixtures test the pipeline, not benchmark accuracy, attack success or serving speed.
+
+Inspect that protocol without submitting compute:
+
+```bash
+python scripts/modal_task_prototype.py
+```
+
+Execution requires a frozen input manifest with the pinned tokenizer and template. The launcher checks its hash, records the submitted source and writes a receipt. Its docstring specifies the detached launch command and fixed limits.
 
 The [stopping diagnostic](scripts/stop_semantics_probe.py) found that the original request method can select a later stop when several tokens arrive together. The guarded correction passed CPU checks with pinned tokenizer data and the live length, EOS, token and string cases above. Other stopping conditions and runtime modes still need checks. The raw findings and remaining checks are recorded in [readiness](docs/readiness.md).
 
@@ -116,6 +126,7 @@ src/specdec_robustness/
   cli.py            offline preflight and explicit execution
   prototype.py      finite greedy checks and immediate failure recording
   prototype_cli.py  frozen token inputs and three-phase collection
+  task_prototype.py natural task responses, exact scoring and counter validation
   diagnostic.py     repeated observations and token-disagreement records
   diagnostic_cli.py full frozen replay against historical and current references
 configs/            proposed target-only and DFlash2 conditions
