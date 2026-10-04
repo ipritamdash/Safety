@@ -97,6 +97,23 @@ def test_plan_is_three_fixed_phases_no_compute(module, cases):
     assert all(case["top_k"] == 20 and case["top_p"] == 0.95 for case in cases)
 
 
+def test_isolated_modal_entrypoint_can_find_source_package(module, monkeypatch):
+    import sys
+
+    expected = str(Path(module.__file__).resolve().parents[1] / "src")
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != expected])
+    monkeypatch.setattr(sys, "argv", ["modal", "run", "--detach"])
+    monkeypatch.setattr(module, "worker", object())
+
+    def check_preflight(root):
+        assert str(root / "src") in sys.path
+        raise RuntimeError("stop before submission")
+
+    monkeypatch.setattr(module, "preflight", check_preflight)
+    with pytest.raises(RuntimeError, match="stop before submission"):
+        module.modal_main(approve_spend=True)
+
+
 def test_payload_uses_actual_stops_without_seed_or_mutation(module, cases):
     before = copy.deepcopy(cases)
     values = [module.payload(case) for case in cases]

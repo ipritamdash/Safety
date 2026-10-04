@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-04T00:23:28.805912+00:00",
+  "checked_at_utc": "2026-10-04T00:30:19.177028+00:00",
   "environment": {
     "python": "3.12",
     "scope": "Local CPU checks; real H100 experiments are recorded separately below"
@@ -8,22 +8,22 @@
     {
       "command": ".venv/bin/python -m pytest -q",
       "result": "passed",
-      "tests": 998,
+      "tests": 999,
       "warnings": 9,
       "warning_scope": "Deprecated legacy Spec-Bench loader",
-      "evidence": "runs/terminal-parent-full-tests.log",
-      "collection_evidence": "runs/terminal-parent-collected.log"
+      "evidence": "runs/terminal-local-import-fix-full-tests.log",
+      "collection_evidence": "runs/terminal-local-import-fix-collected.log"
     },
     {
       "command": ".venv/bin/python -m ruff check src scripts tests",
       "result": "passed",
-      "evidence": "runs/terminal-parent-lint.log"
+      "evidence": "runs/terminal-local-import-fix-lint.log"
     },
     {
       "command": ".venv/bin/python -m mypy --strict src scripts",
       "result": "passed",
       "source_files": 59,
-      "evidence": "runs/terminal-parent-types.log"
+      "evidence": "runs/terminal-local-import-fix-types.log"
     },
     {
       "command": ".venv/bin/python -m specdec_robustness.cli configs/baseline_qwen.yaml --target-config configs/target_only_qwen.yaml --smoke",
@@ -1656,15 +1656,15 @@
       "global_rng_parity_validated": false,
       "full_model_validated": false
     },
-    "source_sha256": "5a310a58cf85f48a2436d936236466adc5a9740021673f0edb09e9eec4c470a3",
+    "source_sha256": "0fc903498ef67634d2c01f42b901be179cd0ec369c423ff53358dbfe80525b09",
     "observer_sha256": "bdd92ba782db265a5da68f515f5d0b93e1d247b3ee6eaff574e9ac55dbf4ed3d",
-    "focused_cpu_tests": 64,
-    "full_cpu_tests": 998,
-    "clean_checkout_tests": 127,
-    "clean_checkout_evidence": "runs/terminal-clean-checkout-tests.json",
-    "pinned_tokenizer_source_preflight": "runs/terminal-parent-preflight.json",
+    "focused_cpu_tests": 65,
+    "full_cpu_tests": 999,
+    "clean_checkout_tests": 128,
+    "clean_checkout_evidence": "runs/terminal-local-import-fix-clean-checkout-tests.json",
+    "pinned_tokenizer_source_preflight": "runs/terminal-local-import-fix-preflight.json",
     "modal_registration": "runs/terminal-modal-registration.json",
-    "prelaunch_review": "runs/native-verifier-independent/terminal-prelaunch-independent-review.json",
+    "prelaunch_review": "runs/native-verifier-independent/terminal-prelaunch-cli-correction-review.json",
     "required_live_gates": [
       "unchanged emitted-row byte comparisons",
       "natural observer-off/on repeat equivalence including discarded draws",
@@ -1679,6 +1679,14 @@
       "No positive reasoning-count or concurrent/cached/session claim"
     ],
     "gpu_run_started": false,
-    "prelaunch_review_sha256": "626d62d59f76ebecc6593e1a16f033552bcec1c4646e73c8a60ad502adec7416"
+    "prelaunch_review_sha256": "6e05ab5cd8221628615ff6c7d92bfe63d5e196b0dd9810df150afd2f04396fc9",
+    "failed_submissions": [
+      {
+        "app_id": "ap-ljKaPNfqRDx7BSf6Z7ihr1",
+        "status": "failed_before_worker_submission",
+        "record": "runs/terminal-first-submission-failure.json",
+        "gpu_function_spawned": false
+      }
+    ]
   }
 }

@@ -920,6 +920,8 @@ def modal_main(approve_spend: bool = False) -> None:
     if not approve_spend or "--detach" not in sys.argv or worker is None:
         raise ValueError("requires an approved detached launch")
     root = Path(__file__).resolve().parents[1]
+    # Modal's isolated local CLI does not inherit the project's editable install.
+    sys.path.insert(0, str(root / "src"))
     source = preflight(root)
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"],
