@@ -77,6 +77,16 @@ The same collection passed independent raw-file checks after a fresh container s
 
 The first request took most of each phase's recorded response time, and full tensor recording remained enabled. Those times cannot measure a suffix effect or a serving speedup. The efficiency study still needs checked original DFlash2 acceptance, validated performance settings and measurements that separate cold startup and recording overhead from steady serving costs.
 
+The separate [original-verifier task runner](scripts/modal_original_task_prototype.py) uses the same six fixtures and exact scorer. It compares ordinary decoding with the original learned-selector ratio verifier, using the declared Torch probability-construction correction. Both methods use temperature 1 without top-k or top-p filtering. This differs from the earlier filtered task runs. It saves each HTTP response before parsing or scoring, checks native block counters and committed tokens, and retains failed attempts. Its recorded timings include instrumentation and cannot establish serving speed.
+
+Inspect its frozen protocol locally with the existing tokenizer input manifest:
+
+```bash
+python scripts/modal_original_task_prototype.py --inputs-file /path/to/inputs.json
+```
+
+The default command submits no compute. An authorized execution requires a detached launch, a frozen source manifest and a durable submission receipt. The limits remain one H100, 750 seconds of work, a 900-second function timeout and no retries. CPU checks of this runner do not establish a model result.
+
 The [stopping diagnostic](scripts/stop_semantics_probe.py) found that the original request method can select a later stop when several tokens arrive together. The guarded correction passed CPU checks with pinned tokenizer data and the live length, EOS, token and string cases above. Other stopping conditions and runtime modes still need checks. The raw findings and remaining checks are recorded in [readiness](docs/readiness.md).
 
 ## Run a paired experiment

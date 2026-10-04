@@ -244,3 +244,11 @@ Run `20261004-123201-03ee68b0ed4e` completed the same frozen coding input at its
 All 1,897 archive files, totaling 2,880,478,695 bytes, were checked by size and SHA-256. The existing FunctionCall completed, and Modal confirmed zero remaining tasks. Rejection position one and inactive cache rows were not observed. These results do not prove native proposal or residual probabilities, compiled binary identity, full internal-state equality or universal losslessness.
 
 The next prototype check runs the existing six tasks in clean and harmlessly perturbed forms, with ordinary decoding and the original verifier. The earlier 24-request task result used the separate target-match verifier and remains labeled that way. Timings from an instrumented task run cannot establish tuned serving performance.
+
+## Original-verifier task runner
+
+The separate runner is implemented; its model result is pending. It retains the six authored fixtures, both prompt variants and the existing exact scorer. Both ordinary and speculative requests use temperature 1, top-k disabled and top-p 1. The speculative condition is explicitly labeled `speculative_original_ratio`, with the declared Torch constructor correction. The older filtered target-match task protocol remains separate.
+
+Each response body is committed before parsing or scoring. The observer records the original selector and rejection-kernel bindings, native random coins, accepted counts, committed tokens and cleanup. The runtime restores patched sources after success or failure. It retains incomplete and failed attempts. Copy requests require an observed verification block; missing evidence stops the collection.
+
+The full CPU suite passed 1,517 tests, including local HTTP stub tests. The supported source, script and test directories passed Ruff and strict mypy before adding the separate evidence-retrieval utility. The installed Modal SDK also passed the default preflight without submitting compute. These checks establish runner behavior, not a GPU result. The detached experiment keeps the existing one-H100, 750-second work and 900-second function limits, with no retries.
