@@ -46,7 +46,10 @@ LOCAL_ROOT = Path(__file__).resolve().parents[1]
 FILES = ("scripts/joint_support_probe.py", "scripts/modal_joint_support_probe.py",
          "src/specdec_robustness/joint_support_reference.py",
          "src/specdec_robustness/cuda/joint_support_reference.cu",
-         "src/specdec_robustness/__init__.py")
+         "src/specdec_robustness/__init__.py",
+         "src/specdec_robustness/metrics/__init__.py",
+         "src/specdec_robustness/metrics/acceptance.py",
+         "src/specdec_robustness/metrics/losslessness.py")
 WORK_SECONDS = 600
 PLATFORM_SECONDS = 900
 worker: Any = None

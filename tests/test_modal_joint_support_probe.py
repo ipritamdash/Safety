@@ -2,6 +2,8 @@
 
 import importlib.util
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,6 +18,21 @@ def launcher():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def test_staged_package_imports_without_checkout_dependencies(tmp_path):
+    module = launcher()
+    for name in module.FILES:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(module.LOCAL_ROOT / name, target)
+    code = (
+        "import sys; sys.path.insert(0, sys.argv[1]); "
+        "import specdec_robustness.joint_support_reference as reference; "
+        "assert reference.__file__.startswith(sys.argv[1])"
+    )
+    subprocess.run([sys.executable, "-I", "-c", code, str(tmp_path / "src")],
+                   cwd=tmp_path, check=True, capture_output=True, text=True, timeout=20)
 
 
 def test_actual_cpu_preflight_pins_complete_history_and_staged_cuda_source():
