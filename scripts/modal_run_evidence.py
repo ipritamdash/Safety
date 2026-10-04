@@ -21,11 +21,11 @@ import os
 import re
 import sys
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, TypeVar
 
 ROOT = Path(__file__).resolve().parents[1]
 POINTER = ROOT / "runs/prototype-live-run.json"
@@ -95,6 +95,23 @@ def retain_error(primary: BaseException, action: Callable[[], None]) -> None:
         action()
     except BaseException as secondary:
         primary.__dict__.setdefault("secondary_evidence_errors", []).append(error_record(secondary))
+
+
+T = TypeVar("T")
+
+
+def run_with_deadline(coroutine: Coroutine[Any, Any, T], seconds: float) -> T:
+    """Run under the shared deadline and expose expiry as the builtin TimeoutError.
+
+    Before Python 3.11, asyncio.wait_for raises asyncio.TimeoutError, a distinct
+    class; from 3.11 the two are the same object, so this changes nothing there.
+    """
+    try:
+        return asyncio.run(asyncio.wait_for(coroutine, timeout=seconds))
+    except asyncio.TimeoutError as error:
+        if isinstance(error, TimeoutError):  # the same class from Python 3.11
+            raise
+        raise TimeoutError("evidence operation exceeded its deadline") from error
 
 
 def load_pointer(path: Path) -> tuple[dict[str, Any], str]:
@@ -329,10 +346,8 @@ def observe(
     )
     try:
         sdk = sdk if sdk is not None else load_sdk(record)
-        return asyncio.run(
-            asyncio.wait_for(
-                observe_async(record, checksum, destination, sdk, limits), timeout=limits.seconds
-            )
+        return run_with_deadline(
+            observe_async(record, checksum, destination, sdk, limits), limits.seconds
         )
     except BaseException as error:
         details = {"error": error_record(error), "pointer_sha256": checksum}
@@ -487,18 +502,16 @@ def retrieve(
     state: dict[str, Any] = {}
     try:
         sdk = sdk if sdk is not None else load_sdk(record)
-        return asyncio.run(
-            asyncio.wait_for(
-                retrieve_async(
-                    record,
-                    checksum,
-                    output_root or pointer.parent / "modal-evidence-raw",
-                    sdk,
-                    limits,
-                    state,
-                ),
-                timeout=limits.seconds,
-            )
+        return run_with_deadline(
+            retrieve_async(
+                record,
+                checksum,
+                output_root or pointer.parent / "modal-evidence-raw",
+                sdk,
+                limits,
+                state,
+            ),
+            limits.seconds,
         )
     except BaseException as error:
         if "destination" in state:
