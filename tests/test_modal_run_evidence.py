@@ -3,6 +3,7 @@
 import asyncio
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -106,7 +107,7 @@ def sdk_for(record, volume, *, pending=False, call_error=None):
         assert timeout == 0
         calls.append(("get", timeout))
         if pending:
-            raise Pending()
+            raise TimeoutError()
         if call_error is not None:
             raise call_error
         return {"raw": "RAW_GENERATION"}
@@ -229,6 +230,84 @@ def test_terminal_timeout_subclass_is_error_not_pending(module, tmp_path):
     assert result["call_observation"] == "error"
     assert saved["call"]["error"]["type"].endswith("Expired")
     assert "SECRET" not in Path(result["snapshot"]).read_text()
+
+
+def test_actual_installed_sdk_pending_and_terminal_class_identities_no_remote():
+    executable = shutil.which("modal")
+    if executable is None:
+        pytest.skip("Modal CLI interpreter unavailable; fake SDK protocol tests still run")
+    first_line = Path(executable).read_text().splitlines()[0]
+    interpreter = first_line.removeprefix("#!")
+    if not first_line.startswith("#!/") or not Path(interpreter).is_file():
+        pytest.skip("Modal CLI has no directly executable installed interpreter")
+    program = r"""
+import asyncio, importlib.util, json, sys, tempfile
+from pathlib import Path
+from types import SimpleNamespace
+from modal import exception
+from modal._functions import _Invocation
+from modal_proto import api_pb2
+name = 'evidence_real_sdk_test'
+spec = importlib.util.spec_from_file_location(name, 'scripts/modal_run_evidence.py')
+module = importlib.util.module_from_spec(spec)
+sys.modules[name] = module
+spec.loader.exec_module(module)
+async def check():
+    observed = []
+    cases = [
+        ('pending', [], 1, TimeoutError, 'pending'),
+        ('expired', [], 0, exception.OutputExpiredError, 'error'),
+        ('function_timeout', [SimpleNamespace(result=api_pb2.GenericResult(
+            status=api_pb2.GenericResult.GENERIC_STATUS_TIMEOUT, exception='SECRET'),
+            data_format=0)], 0, exception.FunctionTimeoutError, 'error'),
+    ]
+    with tempfile.TemporaryDirectory() as directory:
+        for label, outputs, unfinished, expected_type, expected_observation in cases:
+            async def pop(**kwargs):
+                assert kwargs == dict(index=0, timeout=0, clear_on_success=False)
+                return SimpleNamespace(outputs=outputs, num_unfinished_inputs=unfinished)
+            invocation = SimpleNamespace(pop_function_call_outputs=pop, stub=None, client=None)
+            async def get(*, timeout):
+                assert timeout == 0
+                return await _Invocation.poll_function(invocation, timeout=timeout)
+            try:
+                await get(timeout=0)
+            except Exception as error:
+                assert type(error) is expected_type, (label, type(error))
+            else:
+                raise AssertionError(label)
+            async def read(path):
+                yield b'{"status":"collecting"}'
+            volume = SimpleNamespace(read_file=SimpleNamespace(aio=read))
+            sdk = SimpleNamespace(
+                Volume=SimpleNamespace(from_name=lambda *a, **k: volume),
+                FunctionCall=SimpleNamespace(from_id=lambda *a: SimpleNamespace(
+                    get=SimpleNamespace(aio=get))), exception=exception)
+            destination = Path(directory) / label
+            destination.mkdir()
+            result = await module.observe_async(dict(
+                run_kind='original_verifier_model_diagnostic', volume='existing',
+                call_id='fc-Test', remote_run_dir='/results/fixed',
+                monitoring_required=True), 'fixed', destination, sdk, module.DEFAULT_LIMITS)
+            assert result['call_observation'] == expected_observation
+            saved = json.loads((destination / 'observation.json').read_bytes())
+            assert 'SECRET' not in (destination / 'observation.json').read_text()
+            observed.append(dict(case=label, actual_type=expected_type.__module__ + '.' +
+                expected_type.__qualname__, observation=saved['call']['observation']))
+    return observed
+print(json.dumps(asyncio.run(check())))
+"""
+    result = subprocess.run(
+        [interpreter, "-c", program], capture_output=True, text=True, timeout=10
+    )
+    assert result.returncode == 0, result.stderr
+    actual = json.loads(result.stdout)
+    assert actual[0] == {
+        "case": "pending",
+        "actual_type": "builtins.TimeoutError",
+        "observation": "pending",
+    }
+    assert [row["observation"] for row in actual] == ["pending", "error", "error"]
 
 
 @pytest.mark.parametrize(

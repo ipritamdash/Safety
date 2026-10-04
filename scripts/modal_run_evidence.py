@@ -270,16 +270,15 @@ async def observe_async(
     try:
         value = await sdk.FunctionCall.from_id(record["call_id"]).get.aio(timeout=0)
         result["call"] = {"observation": "returned", "result": value}
-    except sdk.exception.TimeoutError as error:
-        # poll_function raises the base TimeoutError for a pending output.
-        # OutputExpiredError/FunctionTimeoutError are terminal subclasses.
+    except Exception as error:
+        # Modal 1.5.1 poll_function uses exact *builtin* TimeoutError for no
+        # available output. Terminal FunctionTimeoutError/OutputExpiredError
+        # derive from modal.exception.TimeoutError and remain errors.
         result["call"] = (
             {"observation": "pending"}
-            if type(error) is sdk.exception.TimeoutError
+            if type(error) is TimeoutError
             else {"observation": "error", "error": error_record(error)}
         )
-    except Exception as error:
-        result["call"] = {"observation": "error", "error": error_record(error)}
     encoded = json.dumps(result, allow_nan=False).encode()
     if len(encoded) > limits.max_json_bytes:
         raise EvidenceError("observation_record_too_large")
