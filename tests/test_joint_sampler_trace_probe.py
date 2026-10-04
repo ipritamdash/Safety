@@ -21,6 +21,9 @@ def probe():
 
 def test_source_identity_requires_reviewed_conversion_flags():
     module = probe()
+    from specdec_robustness.joint_support_reference import CUDA_FLAGS
+
+    assert list(CUDA_FLAGS) == module.EXPECTED_CUDA_FLAGS
     case = case_fixture(module)
     evidence = {
         "version": "0.6.18",
