@@ -259,13 +259,20 @@ def test_terminal_timeout_subclass_is_error_not_pending(module, tmp_path):
 
 
 def test_actual_installed_sdk_pending_and_terminal_class_identities_no_remote():
-    executable = shutil.which("modal")
-    if executable is None:
-        pytest.skip("Modal CLI interpreter unavailable; fake SDK protocol tests still run")
-    first_line = Path(executable).read_text().splitlines()[0]
-    interpreter = first_line.removeprefix("#!")
-    if not first_line.startswith("#!/") or not Path(interpreter).is_file():
-        pytest.skip("Modal CLI has no directly executable installed interpreter")
+    if importlib.util.find_spec("modal") is not None:
+        interpreter = sys.executable
+    else:
+        executable = shutil.which("modal")
+        if executable is None:
+            pytest.skip("Modal CLI interpreter unavailable; fake SDK protocol tests still run")
+        first_line = Path(executable).read_text().splitlines()[0]
+        interpreter = first_line.removeprefix("#!")
+        if (
+            not first_line.startswith("#!/")
+            or not Path(interpreter).is_file()
+            or not Path(interpreter).name.startswith("python")
+        ):
+            pytest.skip("Modal CLI has no directly executable Python interpreter")
     program = r"""
 import asyncio, importlib.util, json, sys, tempfile
 from pathlib import Path
