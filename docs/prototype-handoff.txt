@@ -54,7 +54,20 @@ This is a support diagnostic, not validation of native token probabilities or
 original DFlash2 acceptance. Ideal FP64 support differs from the recorded FP32
 support in 15 rows. The next component is paired native sampler tracing, with
 installed/native-copy/instrumented parity checked before interpreting traces.
-That implementation is in progress and has not been run on GPU.
+That trace implementation subsequently completed all 412 frozen configurations
+at source 8a84f5254db1d1ca6711925b23d48c7afcf5c32b.
+The independent audit recomputed parity, branch and reduction checks without
+discrepancies; 4,626 positive-pivot comparisons matched bitwise. Evidence:
+runs/native-trace-raw/20261004-051306-c01887762761 and
+runs/original-acceptance-design/native-trace-independent-audit-corrected-run.json.
+All 5,662 downloaded files were hash-checked. A corrected-parser replay of all
+412 saved cases also passed. No invalid-fallback outputs occurred, so that branch
+remains unvalidated on GPU. The first trace attempt failed an obsolete build-flag
+identity check; it remains preserved. Evaluation fixes have separate commits.
+
+Next: inspect actual selector conditional q and target probability construction,
+then validate original acceptance/residual kernels and dense-buffer lifecycle.
+Native trace parity does not establish the full token law or model integration.
 
 The first attempt failed on omitted package import dependencies; the second on
 PyTorch conversion-disabling macros required by included FlashInfer headers.
