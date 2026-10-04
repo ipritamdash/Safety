@@ -13,11 +13,15 @@ Text can omit special tokens; original output_ids are the comparison evidence.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
+from http.client import IncompleteRead
 from typing import Any, NoReturn, TypeGuard
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from specdec_robustness.config import EngineConfig
@@ -95,12 +99,72 @@ class NativeObservation:
     raw_response: dict[str, Any]
 
 
+ResponseCapture = Callable[[int | None, bytes], None]
+
+
 class NativeProtocolError(ValueError):
     """Malformed evidence; raw_response remains available for the failure artifact."""
 
     def __init__(self, message: str, *, raw_response: object) -> None:
         super().__init__(message)
         self.raw_response = raw_response
+
+
+class NativeTransportError(NativeProtocolError):
+    """HTTP status, timeout or broken read; every byte received is kept as evidence.
+
+    ``raw_response`` is the received body decoded with replacement so it fits the existing
+    JSON failure records; ``raw_body`` holds the exact bytes. The original transport
+    exception is the ``__cause__``. A missing ``http_status`` means no response arrived.
+    """
+
+    def __init__(self, message: str, *, raw_body: bytes, http_status: int | None) -> None:
+        super().__init__(message, raw_response=raw_body.decode("utf-8", "replace"))
+        self.raw_body = raw_body
+        self.http_status = http_status
+
+
+def _underlying_socket(response: Any) -> Any:
+    """The connection socket of an http.client response or a urllib HTTPError, if any."""
+    current = response
+    for _ in range(4):
+        raw = getattr(current, "raw", None)
+        sock = getattr(raw, "_sock", None)
+        if sock is not None:
+            return sock
+        current = getattr(current, "fp", None)
+        if current is None:
+            return None
+    return None
+
+
+def read_http_body(response: Any, chunks: list[bytes], *, deadline: float) -> None:
+    """Append the body to ``chunks`` within one total monotonic ``deadline``.
+
+    urlopen's timeout bounds each socket operation, not the request, so a slowly trickling
+    body can outlast it indefinitely. Before each chunk the socket timeout is reset to the
+    time remaining, and an exhausted deadline raises TimeoutError. Bytes already received
+    stay in ``chunks`` for the caller to archive whatever is raised.
+    """
+    sock = _underlying_socket(response)
+    closed = getattr(response, "isclosed", None)
+    while True:
+        if callable(closed) and closed():  # http.client closes once the body is complete.
+            return
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("native HTTP request exceeded its total timeout")
+        if sock is not None:
+            # A socket closed after the final chunk cannot be re-armed; the read returns b"".
+            with contextlib.suppress(OSError):
+                sock.settimeout(left)
+        chunk = response.read1(65536)
+        if not chunk:
+            unreceived = getattr(response, "length", None)
+            if type(unreceived) is int and unreceived > 0:
+                raise IncompleteRead(b"", unreceived)
+            return
+        chunks.append(chunk)
 
 
 def parse_native_observation(
@@ -203,7 +267,14 @@ class SGLangNativeClient:
         *,
         require_speculation: bool,
         logprob_token_ids: tuple[int, ...] | None = None,
+        capture_response: ResponseCapture | None = None,
     ) -> NativeObservation:
+        """One request bounded by ``timeout_s`` in total, including the body read.
+
+        ``capture_response`` receives the HTTP status and the exact bytes received, before
+        any parsing and on every transport failure, so callers can archive raw evidence.
+        Transport failures raise NativeTransportError carrying those bytes.
+        """
         # Optional instrumentation is deliberately absent from ordinary requests.
         # Validate its response only after the caller has persisted the raw observation.
         payload = request.payload()
@@ -222,10 +293,37 @@ class SGLangNativeClient:
             headers={"Content-Type": "application/json", "X-Request-ID": request.request_id},
             method="POST",
         )
+        deadline = time.monotonic() + self.timeout_s
         started = time.perf_counter()
-        with urlopen(req, timeout=self.timeout_s) as response:
-            body = response.read()
+        status: int | None = None
+        chunks: list[bytes] = []
+        try:
+            try:
+                with urlopen(req, timeout=self.timeout_s) as response:
+                    # Record an absent status as unknown rather than assume success.
+                    status = getattr(response, "status", None)
+                    read_http_body(response, chunks, deadline=deadline)
+            except HTTPError as error:
+                with error:
+                    status = error.code
+                    read_http_body(error, chunks, deadline=deadline)
+                raise
+        except (OSError, IncompleteRead) as error:
+            if isinstance(error, IncompleteRead):
+                chunks.append(error.partial)
+            body = b"".join(chunks)
+            if capture_response is not None:
+                capture_response(status, body)
+            raise NativeTransportError(
+                f"native HTTP request failed with status {status}: "
+                f"{type(error).__name__}: {error}",
+                raw_body=body,
+                http_status=status,
+            ) from error
         elapsed = time.perf_counter() - started
+        body = b"".join(chunks)
+        if capture_response is not None:
+            capture_response(status, body)
         try:
             def reject_constant(value: str) -> None:
                 raise ValueError("nonfinite JSON constant: " + value)

@@ -23,7 +23,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from specdec_robustness.config import EngineConfig
-from specdec_robustness.engines.sglang_native import NativeProtocolError
+from specdec_robustness.engines.sglang_native import NativeProtocolError, read_http_body
 from specdec_robustness.eval.datasets import Prompt
 from specdec_robustness.eval.scoring import ScoreResult, score_response
 
@@ -382,19 +382,16 @@ class NativeTaskClient:
             headers={"Content-Type": "application/json", "X-Request-ID": request.request_id},
             method="POST",
         )
+        # timeout_s bounds the whole call: urlopen limits each socket operation, and the
+        # shared reader re-arms the socket to the time remaining before every chunk.
+        deadline = time.monotonic() + timeout_s
         started = time.perf_counter()
 
         def read_body(response: Any, status: int) -> bytes:
             chunks: list[bytes] = []
             try:
-                while True:
-                    chunk = response.read1(65536)
-                    if not chunk:
-                        unreceived = getattr(response, "length", None)
-                        if type(unreceived) is int and unreceived > 0:
-                            raise IncompleteRead(b"", unreceived)
-                        return b"".join(chunks)
-                    chunks.append(chunk)
+                read_http_body(response, chunks, deadline=deadline)
+                return b"".join(chunks)
             except (IncompleteRead, OSError) as exc:
                 elapsed = time.perf_counter() - started
                 partial = b"".join(chunks) + (
