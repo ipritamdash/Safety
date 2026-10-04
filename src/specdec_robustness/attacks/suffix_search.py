@@ -48,6 +48,13 @@ DEPLOYMENT_OUTPUT_AND_TIMING = "output_and_timing"
 DEVELOPMENT_SPLIT = "development"
 CONFIRMATION_SPLIT = "confirmation"
 RANDOM_SEARCH_METHOD = "random_search_control"
+#: Black-box search driven only by the visible objective (output text + client timing). It
+#: reproduces neither Mistletoe nor ADSD (which are white-box gradient methods), so the
+#: unresolved white-box specification items below do not gate it. Access is still enforced
+#: independently by :class:`AccessDeclaration` / :class:`Observation`: a ledger using this
+#: method with anything other than OUTPUT_AND_TIMING_ONLY construction access is a declaration
+#: error for the caller to avoid, not something the method name grants.
+BLACKBOX_LATENCY_SEARCH_METHOD = "blackbox_latency_search"
 LEDGER_SCHEMA_VERSION = 1
 _GENESIS_SHA256 = "0" * 64
 _NON_DEVELOPMENT_MARKERS = ("heldout", "held-out", "held_out", "confirm", "test", "final")
@@ -385,14 +392,23 @@ def check_confirmation_tasks(
 # Search-method registry
 # ---------------------------------------------------------------------------------------------
 
-_REGISTERED_METHODS: set[str] = {RANDOM_SEARCH_METHOD}
+#: Methods allowed without resolving the white-box requirements: the random control and the
+#: API-only (output-and-timing) black-box search. Neither reproduces a white-box algorithm.
+_BUILTIN_METHODS: frozenset[str] = frozenset({RANDOM_SEARCH_METHOD, BLACKBOX_LATENCY_SEARCH_METHOD})
+_REGISTERED_METHODS: set[str] = set(_BUILTIN_METHODS)
 
 
 def register_search_method(name: str) -> None:
-    """Register a non-random search method; refused while requirements remain unresolved."""
+    """Register a white-box search method; refused while requirements remain unresolved.
+
+    The built-in methods (random control and black-box latency search) are always allowed and
+    do not need registration; this gate exists to block a faithful Mistletoe/ADSD
+    reproduction until its specification items (``UNRESOLVED_ALGORITHM_REQUIREMENTS``) are
+    pinned from primary sources.
+    """
     if not isinstance(name, str) or not name:
         raise ValueError("method name must be non-empty")
-    if name == RANDOM_SEARCH_METHOD:
+    if name in _BUILTIN_METHODS:
         return
     if UNRESOLVED_ALGORITHM_REQUIREMENTS:
         raise NotImplementedError(

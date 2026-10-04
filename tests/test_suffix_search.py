@@ -413,6 +413,15 @@ def test_non_random_method_refused_while_requirements_unresolved(
     assert "resolved_method" in ss.registered_search_methods()
 
 
+def test_blackbox_latency_search_is_a_builtin_allowed_method() -> None:
+    assert ss.UNRESOLVED_ALGORITHM_REQUIREMENTS
+    assert ss.BLACKBOX_LATENCY_SEARCH_METHOD in ss.registered_search_methods()
+    # Allowed without resolving the white-box requirements, and usable as a ledger method.
+    register_search_method(ss.BLACKBOX_LATENCY_SEARCH_METHOD)
+    created = ledger(method=ss.BLACKBOX_LATENCY_SEARCH_METHOD)
+    assert created.method == ss.BLACKBOX_LATENCY_SEARCH_METHOD
+
+
 # -- random search ------------------------------------------------------------------------------
 
 
