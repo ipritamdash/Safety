@@ -151,3 +151,41 @@ Each item names what would resolve it.
   docstring.
 
 No method is ranked above another here. No comparison has been run.
+
+## 6. Executable preparation (CPU only)
+
+The new isolated module is `src/specdec_robustness/attacks/suffix_search.py`, tested by
+`tests/test_suffix_search.py`. No existing frozen schedule, scorer or client was changed. The
+module provides:
+
+- **Frozen `AccessDeclaration`.**
+  - Insertion is `user_message_end` only; the assistant-prefix position is rejected as a
+    separate permission.
+  - Token and character budgets, an alphabet with its sha256, construction access, query and
+    compute budgets, and the development split.
+- **Append-only, hash-chained `QueryLedger`.**
+  - Every attempt is charged before the oracle call.
+  - Failures, timeouts, invalid outputs and budget rejections are recorded. Oracle errors are
+    re-raised, not swallowed.
+  - Repeats are counted and flagged. Open reservations become `failed` at finalize.
+- **Observation gating.** Acceptance counters and logits are unavailable under output-and-timing
+  access.
+- **Heldout quarantine.**
+  - The two `structured-pilot-heldout` fixtures (seed 4107) entered a review-agent context on
+    2026-10-04.
+  - They are registered by hash only and refused for search and for confirmation.
+  - Confirmation tasks must also be disjoint from the search tasks.
+- **Equal-budget random-search control** and `compare_equal_budget`. The comparison output is
+  descriptive only, with `superiority_claim: None`.
+- **`UNRESOLVED_ALGORITHM_REQUIREMENTS` = R1–R9.** While any item is open, only the random
+  control can be registered, so no Mistletoe or ADSD method can run.
+
+Verification on this branch (Python 3.12 venv with `requirements-dev-tested.txt`): ruff check
+and format pass, `mypy --strict` passes on both files, and the module tests plus
+`tests/test_attacks.py` give 39 passed.
+
+Not yet done:
+- No oracle is wired to a real engine. The HTTP client belongs to the other Claude session,
+  and integration and audit belong to Codex.
+- No budget values are chosen (R7).
+- No search has been run.
