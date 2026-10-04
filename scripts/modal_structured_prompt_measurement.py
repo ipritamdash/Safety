@@ -1,4 +1,4 @@
-"""Bounded original-selector natural task launcher; default CPU preflight only.
+"""Bounded structured prompt measurement launcher; default CPU preflight only.
 
 Explicit detached approved launch only; one H100!,4CPU,64GiB,750s shared work,
 900s platform,retries0,max1. Read-only history/model cache; offline/no auth.
@@ -230,7 +230,8 @@ def retain_evidence(primary: BaseException | None, action: Callable[[], None]) -
         if add_note is not None:
             add_note(message)
         else:
-            primary.__dict__["secondary_evidence_error"] = message
+            # Python 3.10 has no add_note; keep every note in the PEP 678 layout.
+            primary.__dict__.setdefault("__notes__", []).append(message)
 
 
 def validate_submission(
@@ -321,7 +322,7 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
         print(json.dumps(checked, indent=2), flush=True)
         return
     if worker is None or app is None or "--detach" not in sys.argv:
-        raise ValueError("approved original task launch requires modal run --detach")
+        raise ValueError("approved structured measurement launch requires modal run --detach")
     inputs = Path(inputs_file).read_bytes()
     if source_manifest(LOCAL_ROOT) != checked["staged_files"]:
         raise ValueError("source changed after preflight")

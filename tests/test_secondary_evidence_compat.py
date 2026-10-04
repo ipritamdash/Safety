@@ -20,6 +20,7 @@ LAUNCHERS = (
     "modal_target_construction_probe",
     "modal_target_graph_probe",
     "modal_original_graph_probe",
+    "modal_structured_prompt_measurement",
 )
 
 
