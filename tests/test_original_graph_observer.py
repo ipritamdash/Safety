@@ -183,13 +183,18 @@ def test_folded_consumption_rejects_real_schema_corruptions(corruption: str) -> 
         probe.validate_folded_greedy(values, candidates)
 
 
-def test_report_retains_behavioral_mismatch_without_hiding_complete_panel(monkeypatch: Any) -> None:
+@pytest.mark.parametrize("source", ["synthetic", "real"])
+def test_report_retains_behavioral_mismatch_without_hiding_complete_panel(
+    monkeypatch: Any, tmp_path: Path, source: str
+) -> None:
     import copy
     import time
 
     import original_graph_probe as probe
+    from test_original_graph_probe import graph_inputs
 
-    _, cases = probe.input_panel(probe.load_inputs())
+    # SYNTHETIC CPU FIXTURE or the frozen local inputs (skipped, path named, when absent).
+    _, cases = probe.input_panel(graph_inputs(probe, monkeypatch, tmp_path, source))
     ordinary = [
         {
             "rid": c["rid"],

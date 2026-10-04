@@ -7,6 +7,35 @@ import time
 from pathlib import Path
 
 import pytest
+from _local_artifacts import require_local_artifact
+
+GRAPH_CPU = Path(__file__).resolve().parent / "fixtures" / "graph_cpu"
+INPUT_SOURCES = ("synthetic", "real")
+
+
+def graph_inputs(module, monkeypatch, history, source):
+    """``load_inputs`` bytes from the frozen local artifacts or the SYNTHETIC CPU FIXTURE.
+
+    ``real`` reads the gitignored ``runs/`` inputs under their frozen INPUT_HASHES and
+    skips, naming the paths, when they are absent. ``synthetic`` stages the committed
+    tests/fixtures/graph_cpu files at the production relative paths under ``history``
+    and replaces INPUT_HASHES inside this test only: the callers exercise CPU control
+    flow, not the frozen panel identity, and the result is not model evidence.
+    """
+    if source == "real":
+        require_local_artifact(module.TASK_INPUT, module.TERMINAL_INPUT)
+        return module.load_inputs()
+    for name, relative in (
+        ("task_inputs.json", module.TASK_INPUT),
+        ("terminal_source.json", module.TERMINAL_INPUT),
+    ):
+        path = history / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((GRAPH_CPU / name).read_bytes())
+    data = module.load_inputs(history)
+    bundle = json.loads(data)
+    monkeypatch.setattr(module, "INPUT_HASHES", {k: digest(v.encode()) for k, v in bundle.items()})
+    return data
 
 
 def runtime():

@@ -11,10 +11,22 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import target_graph_probe as runtime
+from _local_artifacts import require_local_artifact
+
+TASK_INPUT = "runs/task-prototype-prelaunch/inputs.json"
 
 
-def test_fixed_cost_free_protocol():
-    data = (runtime.ROOT / "runs/task-prototype-prelaunch/inputs.json").read_bytes()
+@pytest.mark.parametrize("source", ["synthetic", "real"])
+def test_fixed_cost_free_protocol(source):
+    if source == "real":
+        require_local_artifact(TASK_INPUT)
+        data = (runtime.ROOT / TASK_INPUT).read_bytes()
+    else:
+        # SYNTHETIC CPU FIXTURE (placeholder token ids; not model evidence). The target
+        # preflight has no frozen input-hash constant, so no production value is patched.
+        data = (
+            Path(__file__).resolve().parent / "fixtures/graph_cpu/task_inputs.json"
+        ).read_bytes()
     value = runtime.preflight(data)
     assert len(value["panel"]) == 12
     assert value["plan"]["phases"] == list(runtime.PHASES)

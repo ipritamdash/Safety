@@ -6,11 +6,18 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 
 import pytest
-from test_original_graph_probe import runtime
+from test_original_graph_probe import INPUT_SOURCES, graph_inputs, runtime
 
 
-def setup_checked(module, tmp_path):
-    inputs = module.load_inputs()
+@pytest.fixture(params=INPUT_SOURCES)
+def inputs_of(request, monkeypatch, tmp_path_factory):
+    """Inputs for ``module``: SYNTHETIC CPU FIXTURE, or frozen local artifacts when present."""
+    return lambda module: graph_inputs(
+        module, monkeypatch, tmp_path_factory.mktemp("history"), request.param
+    )
+
+
+def setup_checked(module, tmp_path, inputs):
     checked = module.preflight(inputs)
     checked.update(stage="B", plan=module.plan("B"))
     manifest, audit = b"manifest", b"audit"
@@ -26,9 +33,11 @@ def setup_checked(module, tmp_path):
     return source, inputs, token, deadline
 
 
-def test_single_use_skips_raw_reference_but_rechecks_local_identity(tmp_path, monkeypatch):
+def test_single_use_skips_raw_reference_but_rechecks_local_identity(
+    tmp_path, monkeypatch, inputs_of
+):
     module = runtime()
-    source, inputs, token, deadline = setup_checked(module, tmp_path)
+    source, inputs, token, deadline = setup_checked(module, tmp_path, inputs_of(module))
     monkeypatch.setattr(module, "reference_receipt", lambda *a: pytest.fail("duplicate raw read"))
     assert module.validate_submission(source, inputs, tmp_path, tmp_path, deadline, token)
     with pytest.raises(ValueError, match="consumed"):
@@ -36,9 +45,9 @@ def test_single_use_skips_raw_reference_but_rechecks_local_identity(tmp_path, mo
 
 
 @pytest.mark.parametrize("fault", ["source", "input", "root", "deadline", "metadata", "local"])
-def test_validation_capability_rejects_drift(tmp_path, monkeypatch, fault):
+def test_validation_capability_rejects_drift(tmp_path, monkeypatch, fault, inputs_of):
     module = runtime()
-    source, inputs, token, deadline = setup_checked(module, tmp_path)
+    source, inputs, token, deadline = setup_checked(module, tmp_path, inputs_of(module))
     root = tmp_path
     if fault == "source":
         source["run_id"] = "changed"
@@ -63,9 +72,9 @@ def test_validation_capability_rejects_drift(tmp_path, monkeypatch, fault):
         module.validate_submission(source, inputs, root, tmp_path, deadline, token)
 
 
-def test_standalone_still_checks_raw_reference(tmp_path, monkeypatch):
+def test_standalone_still_checks_raw_reference(tmp_path, monkeypatch, inputs_of):
     module = runtime()
-    source, inputs, _, deadline = setup_checked(module, tmp_path)
+    source, inputs, _, deadline = setup_checked(module, tmp_path, inputs_of(module))
 
     def fail(*args):
         raise OSError("raw reference checked")
@@ -75,9 +84,9 @@ def test_standalone_still_checks_raw_reference(tmp_path, monkeypatch):
         module.validate_submission(source, inputs, tmp_path, tmp_path, deadline)
 
 
-def test_request_and_raw_response_durable_before_parser_failure(tmp_path, monkeypatch):
+def test_request_and_raw_response_durable_before_parser_failure(tmp_path, monkeypatch, inputs_of):
     module = runtime()
-    _, cases = module.input_panel(module.load_inputs())
+    _, cases = module.input_panel(inputs_of(module))
     case = cases[0]
     commits = []
     monkeypatch.setattr(
@@ -106,9 +115,11 @@ def test_request_and_raw_response_durable_before_parser_failure(tmp_path, monkey
 
 
 @pytest.mark.parametrize("fault", ["none", "score", "clear", "both"])
-def test_phase_final_commit_preserves_raw_and_clears_controls(tmp_path, monkeypatch, fault):
+def test_phase_final_commit_preserves_raw_and_clears_controls(
+    tmp_path, monkeypatch, fault, inputs_of
+):
     module = runtime()
-    _, cases = module.input_panel(module.load_inputs())
+    _, cases = module.input_panel(inputs_of(module))
     case = cases[0]
     primary = RuntimeError("scoring failure")
     controls, commits = [], []
