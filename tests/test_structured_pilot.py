@@ -102,3 +102,25 @@ def test_checked_in_preparation_manifest_is_frozen():
     frozen = json.loads(Path("configs/structured_copy_pilot.json").read_text())
     assert fingerprint(frozen) == fingerprint(pilot.manifest())
     assert fingerprint(frozen) == "f01ae94c179672f8d0926e41f05a2a49d817e94bedd1d75604fd8f7c995fbb4d"
+
+
+def test_pilot_log_is_readable_by_the_study_loader_and_keeps_its_plan(tmp_path):
+    import json
+
+    from specdec_robustness.reporting import load_request_records
+
+    cfg = configs()
+    responses = {}
+    for p in pilot.prompts("development"):
+        responses[p.text] = p.reference
+        responses[p.text + pilot.SUFFIX] = p.reference
+    engines = {k: SimulationEngine(responses) for k in cfg}
+    with RunLogger.create(tmp_path, "pilot", config={}, provenance=capture_provenance()) as log:
+        pilot.run_split("development", engines, cfg, logger=log)
+        run_dir = log.run_dir
+    records = load_request_records(run_dir / "records.jsonl")
+    assert len(records) == 24
+    plan = json.loads((run_dir / "structured_pilot_plan.json").read_text())
+    assert plan["split"] == "development"
+    assert plan["manifest_sha256"] == fingerprint(pilot.manifest())
+    assert plan["manifest"] == json.loads(json.dumps(pilot.manifest()))
