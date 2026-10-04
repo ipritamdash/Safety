@@ -305,6 +305,32 @@ def artifact(destination: Path, suffix: str) -> Path:
     return destination.parent / (destination.name + suffix)
 
 
+def read_body(response: Any, deadline: float, chunks: list[bytes]) -> None:
+    """Read into ``chunks`` so received bytes survive any failure, within the deadline.
+
+    urlopen's timeout bounds each socket operation, not the request, so a slowly
+    trickling body could outlast the shared deadline. Before every chunk the socket
+    timeout is reset to the time remaining, and an exhausted deadline raises.
+    """
+    raw = getattr(getattr(response, "fp", None), "raw", None)
+    sock = getattr(raw, "_sock", None)
+    reader = getattr(response, "read1", None)
+    if reader is None:  # Simple test doubles expose only read().
+        chunks.append(response.read())
+        return
+    closed = getattr(response, "isclosed", lambda: False)
+    while True:
+        if closed():  # http.client closes the connection once the full body has arrived.
+            return
+        left = remaining(deadline)
+        if sock is not None:
+            sock.settimeout(left)
+        chunk = reader(65536)
+        if not chunk:
+            return
+        chunks.append(chunk)
+
+
 def capture(
     request: NativeGreedyRequest,
     *,
@@ -327,23 +353,26 @@ def capture(
     timeout = remaining(deadline)
     started = time.perf_counter()
     status = None
+    chunks: list[bytes] = []
     body = b""
     primary = None
     try:
         try:
             with urlopen(req, timeout=timeout) as response:
                 status = response.status
-                body = response.read()
+                read_body(response, deadline, chunks)
         except HTTPError as error:
-            status, body = error.code, error.read()
+            status = error.code
+            chunks.append(error.read())
             raise
     except BaseException as error:
         primary = error
         if isinstance(error, IncompleteRead):
-            body = error.partial
+            chunks.append(error.partial)
         raise
     finally:
         elapsed = time.perf_counter() - started
+        body = b"".join(chunks)
 
         # Preserve network/native primary errors if evidence storage also fails.
         def archive() -> None:

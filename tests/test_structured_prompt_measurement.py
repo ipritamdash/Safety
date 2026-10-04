@@ -534,3 +534,120 @@ def test_gpu_wait_returns_once_previous_server_releases(monkeypatch):
     clock = _gpu_clock(m, monkeypatch, lambda now: "4242\n" if now < 1002 else "")
     m.require_idle_gpu(deadline=clock[0] + 600)
     assert 1002 <= clock[0] < 1010
+
+
+def _loopback_server(script):
+    """One-request HTTP server on 127.0.0.1 that runs ``script(connection)``."""
+    import socket
+    import threading
+
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+
+    def serve():
+        connection, _ = listener.accept()
+        try:
+            connection.recv(65536)
+            script(connection)
+        except OSError:
+            pass
+        finally:
+            connection.close()
+            listener.close()
+
+    threading.Thread(target=serve, daemon=True).start()
+    return listener.getsockname()[1]
+
+
+def _redirect(m, monkeypatch, port):
+    from urllib.request import Request, urlopen
+
+    def redirected(request, timeout):
+        local = Request(f"http://127.0.0.1:{port}/generate", data=request.data,
+                        headers=dict(request.header_items()), method="POST")
+        return urlopen(local, timeout=timeout)
+
+    monkeypatch.setattr(m, "urlopen", redirected)
+
+
+HEADERS = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n"
+
+
+def test_trickling_body_cannot_outlast_the_shared_deadline(monkeypatch, tmp_path):
+    import time
+
+    m = module()
+
+    def trickle(connection):
+        connection.sendall(HEADERS)
+        for _ in range(40):
+            connection.sendall(b"x")
+            time.sleep(0.1)
+
+    _redirect(m, monkeypatch, _loopback_server(trickle))
+    started = time.monotonic()
+    with pytest.raises(TimeoutError):
+        m.capture(
+            m.NativeGreedyRequest("cpu-request", (1, 2), 32, 4107),
+            speculative=False,
+            destination=tmp_path / "trickle",
+            deadline=started + 0.6,
+            prompt_index=0,
+            variant="clean",
+        )
+    assert time.monotonic() - started < 1.5
+    received = (tmp_path / "trickle.body").read_bytes()
+    assert received and set(received) == {ord("x")}
+    record = json.loads((tmp_path / "trickle.http.json").read_text())
+    assert record["status"] == 200 and record["body_bytes"] == len(received)
+    assert "TimeoutError" in record["error"] or "timed out" in record["error"]
+
+
+def test_stalled_partial_body_is_archived_not_lost(monkeypatch, tmp_path):
+    import time
+
+    m = module()
+
+    def stall(connection):
+        connection.sendall(HEADERS + b"y" * 31)
+        time.sleep(3)
+
+    _redirect(m, monkeypatch, _loopback_server(stall))
+    with pytest.raises(TimeoutError):
+        m.capture(
+            m.NativeGreedyRequest("cpu-request", (1, 2), 32, 4107),
+            speculative=False,
+            destination=tmp_path / "stall",
+            deadline=time.monotonic() + 0.5,
+            prompt_index=0,
+            variant="clean",
+        )
+    assert (tmp_path / "stall.body").read_bytes() == b"y" * 31
+    assert json.loads((tmp_path / "stall.http.json").read_text())["body_bytes"] == 31
+
+
+def test_complete_loopback_response_is_read_in_full(monkeypatch, tmp_path):
+    import time
+
+    m = module()
+    body = json.dumps(response(m)).encode()
+
+    def complete(connection):
+        head = ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                f"Content-Length: {len(body)}\r\n\r\n").encode()
+        connection.sendall(head + body[:10])
+        time.sleep(0.05)
+        connection.sendall(body[10:])
+
+    _redirect(m, monkeypatch, _loopback_server(complete))
+    row = m.capture(
+        m.NativeGreedyRequest("cpu-request", (1, 2), 32, 4107),
+        speculative=True,
+        destination=tmp_path / "complete",
+        deadline=time.monotonic() + 5,
+        prompt_index=0,
+        variant="clean",
+    )
+    assert row["completed_correct"]
+    assert (tmp_path / "complete.body").read_bytes() == body
