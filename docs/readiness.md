@@ -195,7 +195,7 @@ Run `20261004-094211-327faf08545c` completed all 35 fixed case IDs on one H100 a
 
 The deployed Torch git identity and archived source guards matched the declared runtime. These checks do not verify compiled RNG conversion, the complete conditional proposal law, original-verifier model integration or performance. They do not explain away the earlier engine failures. The measured target-probability difference between ordinary decoding and DSpark also remains.
 
-The next candidate should change only DSpark target-probability construction and test its integration with the original rejection path. Ordinary target decoding must stay unchanged. Keep this candidate distinct from released DFlash2 and from the already tested native target-match verifier.
+The subsequent candidate changed only DSpark target-probability construction and tested its integration with the original rejection path. The results follow. This candidate remains distinct from released DFlash2 and from the previously tested native target-match verifier.
 
 ## Target constructor integration
 

@@ -2065,5 +2065,33 @@
       "Compiled binary identity and enclosing after-RNG raw state were not archived."
     ],
     "next": "Real-model conditional-prefix replay with original learned selector proposals and rejection verifier; candidate constructor and named alignment interventions remain explicit."
+  },
+  "original_verifier_model_preparation": {
+    "status": "source_and_CPU_review_passed_GPU_not_yet_executed",
+    "runner_sha256": "066d05d2f33d090724a787a800730dfd0053db8f83a63101a8533a0442678305",
+    "focused_CPU_tests": 93,
+    "runner_CPU_tests": 54,
+    "launcher_CPU_tests": 21,
+    "constructor_patch_CPU_tests": 18,
+    "lint": "passed",
+    "strict_mypy": "passed",
+    "isolated_staged_files": 19,
+    "actual_Modal_SDK_default_CPU_preflight": "passed",
+    "independent_source_review": "runs/original-acceptance-design/original-verifier-model-prospective-source-review.json",
+    "protocol": "One pinned natural request capped32; exact emitted-prefix and first proposed-block conditional replay",
+    "candidate": "Module-local Torch target constructor; original learned selector and rejection verifier, with named GDN/norm/stopping/reasoning baseline patches",
+    "ordinary_control": "Original source restored before fresh AR; native sampler forward and draw recorded, then archived token forced to continue exact conditional prefix",
+    "resources": {
+      "GPU": "one H100",
+      "CPU": 4,
+      "memory_GiB": 64,
+      "work_seconds": 750,
+      "platform_seconds": 900,
+      "retries": 0
+    },
+    "limits": [
+      "No new GPU result at preparation commit.",
+      "Source/CPU checks do not establish native proposal law, binary identity, internal state equivalence or universal losslessness."
+    ]
   }
 }

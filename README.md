@@ -4,7 +4,9 @@ Code for comparing speculative decoding with the same target model running alone
 
 [Read the research roadmap](speculative-decoding-roadmap.md) for the model choices, attack experiments and evaluation plan, or open the [visual roadmap in Claude](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST). The Markdown file is the source for the visual version.
 
-The modified engine has passed finite greedy, stochastic replay, stopping and task-pipeline checks on one H100. The small task collection and its fresh-container repeat each completed all 24 requests with exact answers across four conditions. Independent raw-file checks confirmed both collections' scores and speculative counters. The unchanged engine's failures remain preserved. Original DFlash2 acceptance and performance validation remain; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
+The modified engine has passed finite greedy, stochastic replay, stopping and task-pipeline checks on one H100. Those stochastic runs used an explicit native target-match verifier. The small task collection and its fresh-container repeat each completed all 24 requests with exact answers across four conditions. Independent raw-file checks confirmed both collections' scores and speculative counters. The unchanged engine's failures remain preserved.
+
+The original DFlash2 rejection kernel and a separate target-probability constructor candidate have passed component checks. Their real-model integration and performance still need validation; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
 ## Start here
 
