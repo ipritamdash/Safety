@@ -16,13 +16,15 @@ from __future__ import annotations
 import contextlib
 import json
 import math
+import socket
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from http.client import IncompleteRead
+from functools import partial
+from http.client import HTTPConnection, IncompleteRead
 from typing import Any, NoReturn, TypeGuard
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPHandler, Request, build_opener
 
 from specdec_robustness.config import EngineConfig
 
@@ -136,6 +138,72 @@ def _underlying_socket(response: Any) -> Any:
         if current is None:
             return None
     return None
+
+
+class _DeadlineSocket(socket.socket):
+    """A socket that re-arms its timeout to the time left before every send and receive.
+
+    A per-operation timeout lets a peer that trickles header bytes hold the call open
+    indefinitely; this bounds the status line and headers by the same total deadline.
+    """
+
+    __slots__ = ("deadline",)
+    deadline: float
+
+    def _arm(self) -> None:
+        left = self.deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("native HTTP request exceeded its total timeout")
+        self.settimeout(left)
+
+    def recv_into(self, *args: Any, **kwargs: Any) -> int:
+        self._arm()
+        return super().recv_into(*args, **kwargs)
+
+    def recv(self, *args: Any, **kwargs: Any) -> bytes:
+        self._arm()
+        return super().recv(*args, **kwargs)
+
+    def sendall(self, *args: Any, **kwargs: Any) -> None:
+        self._arm()
+        super().sendall(*args, **kwargs)
+
+
+class _DeadlineHTTPConnection(HTTPConnection):
+    def __init__(self, *args: Any, deadline: float, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._deadline = deadline
+
+    def connect(self) -> None:
+        left = self._deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("native HTTP request exceeded its total timeout")
+        self.timeout = left
+        super().connect()
+        plain = self.sock
+        bounded = _DeadlineSocket(plain.family, plain.type, plain.proto, fileno=plain.detach())
+        bounded.deadline = self._deadline
+        self.sock = bounded
+
+
+class _DeadlineHTTPHandler(HTTPHandler):
+    def __init__(self, deadline: float) -> None:
+        super().__init__()
+        self._deadline = deadline
+
+    def http_open(self, req: Request) -> Any:
+        return self.do_open(partial(_DeadlineHTTPConnection, deadline=self._deadline), req)
+
+
+def urlopen(req: Request, *, timeout: float) -> Any:
+    """urllib's urlopen, with ``timeout`` also bounding the whole http:// exchange.
+
+    The connect, request send, status line and headers share one monotonic deadline set
+    here; the body is read with ``read_http_body``. https:// keeps urllib's per-operation
+    timeout only. Failures are raised exactly as urlopen raises them.
+    """
+    deadline = time.monotonic() + timeout
+    return build_opener(_DeadlineHTTPHandler(deadline)).open(req, timeout=timeout)
 
 
 def read_http_body(response: Any, chunks: list[bytes], *, deadline: float) -> None:

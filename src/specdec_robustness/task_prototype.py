@@ -20,10 +20,14 @@ from dataclasses import dataclass
 from http.client import IncompleteRead
 from typing import Any, Literal, NoReturn, TypeGuard
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from specdec_robustness.config import EngineConfig
-from specdec_robustness.engines.sglang_native import NativeProtocolError, read_http_body
+from specdec_robustness.engines.sglang_native import (
+    NativeProtocolError,
+    read_http_body,
+    urlopen,
+)
 from specdec_robustness.eval.datasets import Prompt
 from specdec_robustness.eval.scoring import ScoreResult, score_response
 
@@ -382,8 +386,8 @@ class NativeTaskClient:
             headers={"Content-Type": "application/json", "X-Request-ID": request.request_id},
             method="POST",
         )
-        # timeout_s bounds the whole call: urlopen limits each socket operation, and the
-        # shared reader re-arms the socket to the time remaining before every chunk.
+        # timeout_s bounds the whole call: the opener re-arms the socket to the time left
+        # through the headers, and the shared reader does so before every body chunk.
         deadline = time.monotonic() + timeout_s
         started = time.perf_counter()
 

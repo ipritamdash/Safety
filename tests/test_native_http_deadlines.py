@@ -69,6 +69,15 @@ def complete(body: bytes) -> Callable[[socket.socket], None]:
     return script
 
 
+def header_trickle(connection: socket.socket) -> None:
+    # Each header byte arrives well inside the per-operation timeout, so only a total
+    # deadline that also covers the header phase can stop the call.
+    connection.sendall(b"HTTP/1.1 200 OK\r\nX-Slow: ")
+    for _ in range(40):
+        connection.sendall(b"z")
+        time.sleep(0.1)
+
+
 ERROR_BODY = b'{"error": "CPU server overloaded"}'
 
 
@@ -134,6 +143,18 @@ def test_native_malformed_body_is_captured_before_the_parse_failure() -> None:
     assert captured == [(200, b"not JSON at all")]
 
 
+def test_native_trickling_headers_are_bounded_by_the_total_timeout() -> None:
+    captured: list[Any] = []
+    started = time.monotonic()
+    with pytest.raises(NativeProtocolError) as caught:
+        native_call(serve_once(header_trickle), 0.6, captured)
+    assert time.monotonic() - started < 1.5
+    error = caught.value
+    assert isinstance(error.__cause__, TimeoutError)
+    assert error.http_status is None and error.raw_body == b""
+    assert captured == [(None, b"")]
+
+
 # --- NativeTaskClient ---------------------------------------------------------------------
 
 
@@ -154,6 +175,17 @@ def test_task_trickling_body_is_bounded_by_the_total_timeout() -> None:
     assert isinstance(error.__cause__, TimeoutError)
     assert error.raw_body and set(error.raw_body) == {ord("x")}
     assert captured == [(200, error.raw_body)]
+
+
+def test_task_trickling_headers_are_bounded_by_the_total_timeout() -> None:
+    # The headers never complete, so there is no response to capture; the failure stays the
+    # transport TimeoutError that NativeTaskClient has always raised before a response.
+    captured: list[Any] = []
+    started = time.monotonic()
+    with pytest.raises(TimeoutError):
+        task_call(serve_once(header_trickle), 0.6, captured)
+    assert time.monotonic() - started < 1.5
+    assert captured == []
 
 
 def test_task_stalled_partial_body_is_preserved() -> None:
