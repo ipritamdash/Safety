@@ -55,6 +55,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from specdec_robustness.dflash_reference import simultaneous_frequency_bound
 from specdec_robustness.sampling_transforms import (
@@ -209,7 +210,7 @@ def archive_cuda_sources(output: Path) -> dict[str, Any]:
 def collect_native_draws(
     torch: Any, sample: Any, *, probabilities: Any, top_k: int, top_p: float,
     output: Path, seed: int, require_validity: bool = True,
-) -> np.ndarray:
+) -> NDArray[Any]:
     """Save RNG state before each call and returned tokens before validation."""
     output.mkdir()
     torch.manual_seed(seed)

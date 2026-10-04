@@ -51,6 +51,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from specdec_robustness.sampling_transforms import distribution_difference
 
@@ -104,7 +105,7 @@ def search_rows() -> list[dict[str, Any]]:
         for name, masses, tail, token in FIXTURES:
             head = np.log(np.asarray(masses, dtype=np.float64) / max(masses)).astype(np.float32)
             for index, shift in enumerate(SHIFTS):
-                logits = np.full(width, tail, dtype=np.float32)
+                logits: NDArray[np.float32] = np.full(width, tail, dtype=np.float32)
                 # Spread the head over the width to exercise more than one tile.
                 ids = np.linspace(0, width - 1, len(masses), dtype=np.int64)
                 logits[ids] = head
@@ -116,7 +117,7 @@ def search_rows() -> list[dict[str, Any]]:
     return rows
 
 
-def validate_probabilities(probabilities: np.ndarray) -> np.ndarray:
+def validate_probabilities(probabilities: NDArray[Any]) -> NDArray[Any]:
     p = np.asarray(probabilities, dtype=np.float64)
     if (p.ndim != 1 or not p.size or not np.isfinite(p).all() or np.any(p < 0)
             or not np.isclose(math.fsum(p.tolist()), 1., rtol=0, atol=TOLERANCE)):
@@ -124,7 +125,7 @@ def validate_probabilities(probabilities: np.ndarray) -> np.ndarray:
     return p
 
 
-def threshold_neighbors(probabilities: np.ndarray, cutoff_token: int) -> tuple[float, ...]:
+def threshold_neighbors(probabilities: NDArray[Any], cutoff_token: int) -> tuple[float, ...]:
     p = validate_probabilities(probabilities)
     mass = math.fsum(p[p > p[cutoff_token]].tolist())
     center = np.float32(mass)
@@ -137,8 +138,8 @@ def threshold_neighbors(probabilities: np.ndarray, cutoff_token: int) -> tuple[f
     return result
 
 
-def threshold_reference(probabilities: np.ndarray, top_p: float, *, relative: bool = False
-                        ) -> np.ndarray:
+def threshold_reference(probabilities: NDArray[Any], top_p: float, *, relative: bool = False
+                        ) -> NDArray[Any]:
     """Grouped strict-greater oracle, avoiding a quadratic dense-vocabulary loop.
 
     The finite fixtures have <=41 unique FP32 values. Multiplication by their
@@ -164,7 +165,7 @@ def threshold_reference(probabilities: np.ndarray, top_p: float, *, relative: bo
 
 
 @functools.cache
-def _log_combinations(n: int) -> np.ndarray:
+def _log_combinations(n: int) -> NDArray[Any]:
     return np.array([math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
                      for k in range(n + 1)])
 
@@ -186,7 +187,7 @@ def binomial_pvalue(count: int, samples: int, probability: float) -> float:
 
 
 def collect_draws(torch: Any, sample: Any, probabilities: Any, top_p: float,
-                 output: Path, seed: int) -> np.ndarray:
+                 output: Path, seed: int) -> NDArray[Any]:
     """Retain raw token IDs, validity flags, and the real CUDA RNG stream."""
     output.mkdir()
     torch.manual_seed(seed)

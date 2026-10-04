@@ -26,6 +26,7 @@ from types import MethodType, SimpleNamespace
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 DEPENDENCIES = (
     "target_construction_probe.py",
@@ -164,8 +165,10 @@ class NativeRandObserver:
         return value
 
 
-def comparisons(p: np.ndarray, ar: np.ndarray, old: np.ndarray, candidate: bool) -> dict[str, Any]:
-    def byte_equal(a: np.ndarray, b: np.ndarray) -> bool:
+def comparisons(
+    p: NDArray[Any], ar: NDArray[Any], old: NDArray[Any], candidate: bool
+) -> dict[str, Any]:
+    def byte_equal(a: NDArray[Any], b: NDArray[Any]) -> bool:
         return a.dtype == b.dtype and a.shape == b.shape and a.tobytes() == b.tobytes()
 
     reference = ar if candidate else old
@@ -202,8 +205,8 @@ def validate_callable_identity(
 
 
 def paired_boundary_equal(
-    left: dict[str, np.ndarray],
-    right: dict[str, np.ndarray],
+    left: dict[str, NDArray[Any]],
+    right: dict[str, NDArray[Any]],
     left_contract: dict[str, Any],
     right_contract: dict[str, Any],
 ) -> bool:
@@ -406,7 +409,7 @@ def run(history: Path, previous: Path, output: Path, work_seconds: float = 600) 
                     NativeRandObserver(original_torch, torch.cuda.get_rng_state),
                     TorchTargetProxy(original_softmax),
                 )
-                captured: list[np.ndarray] = []
+                captured: list[NDArray[Any]] = []
                 counts = {"freeaccept": 0, "chain": 0}
                 chain_findings: dict[str, Any] = {}
                 if not torch.equal(initial, torch.cuda.get_rng_state()):

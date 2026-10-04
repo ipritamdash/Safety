@@ -48,6 +48,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 REPEATS = 8
 EXPECTED_CASES = 28
@@ -100,14 +101,14 @@ def synthetic_cases() -> list[dict[str, Any]]:
             "cutoff-at",
             "cutoff-hi",
         ):
-            logits: np.ndarray[Any, Any] = np.full((SLOTS, width), -20.0, dtype=np.float32)
+            logits: NDArray[Any] = np.full((SLOTS, width), -20.0, dtype=np.float32)
             if kind.startswith("cutoff"):
                 head = np.log(np.array([1.0, 0.5, 0.25, 0.25])).astype(np.float32)
             elif kind == "tied-top20":
                 head = np.array([0.0] * 19 + [-0.01] * 4, dtype=np.float32)
             else:
                 head = np.log(np.arange(40, 0, -1) / 40.0).astype(np.float32)
-            ids: np.ndarray[Any, Any] = np.linspace(0, width - 1, len(head), dtype=np.int64)
+            ids: NDArray[Any] = np.linspace(0, width - 1, len(head), dtype=np.int64)
             for row in range(SLOTS):
                 logits[row, np.roll(ids, row)] = head
             proposals = np.array([0] + [int(np.roll(ids, row)[0]) for row in range(SLOTS - 1)])
@@ -283,7 +284,7 @@ def independent_control(
     raise AssertionError("control exhausted without bonus")
 
 
-def immutable_inputs(logits: Any, candidates: Any, info: Any) -> dict[str, np.ndarray]:
+def immutable_inputs(logits: Any, candidates: Any, info: Any) -> dict[str, NDArray[Any]]:
     values = {"logits": logits, "candidates": candidates}
     values.update(
         {name: getattr(info, name) for name in ("temperatures", "top_ks", "top_ps", "min_ps")}
@@ -291,7 +292,7 @@ def immutable_inputs(logits: Any, candidates: Any, info: Any) -> dict[str, np.nd
     return {key: value.detach().cpu().numpy().copy() for key, value in values.items()}
 
 
-def unchanged_inputs(left: dict[str, np.ndarray], right: dict[str, np.ndarray]) -> bool:
+def unchanged_inputs(left: dict[str, NDArray[Any]], right: dict[str, NDArray[Any]]) -> bool:
     return left.keys() == right.keys() and all(
         left[key].dtype == right[key].dtype and np.array_equal(left[key], right[key])
         for key in left
@@ -306,7 +307,7 @@ class Recorder:
         self.root.mkdir()
         self.directory = root
         self.rows: list[dict[str, Any]] = []
-        self.cached: dict[str, np.ndarray] = {}
+        self.cached: dict[str, NDArray[Any]] = {}
 
     def start(self, name: str) -> None:
         self.directory = self.root / name

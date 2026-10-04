@@ -43,6 +43,7 @@ from types import MethodType, SimpleNamespace
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 WORK_SECONDS = 600
 CASE_MANIFEST_SHA256 = "e34858f568a95b3f6a9f55b9114615add77a19b49091203da66545e037202ef1"
@@ -137,7 +138,7 @@ def exception_log(path: Path, error: BaseException | None) -> None:
         traceback.print_exception(error, file=log)
 
 
-def save_arrays(path: Path, arrays: Mapping[str, np.ndarray]) -> str:
+def save_arrays(path: Path, arrays: Mapping[str, NDArray[Any]]) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("wb") as stream:
         payload: dict[str, Any] = dict(arrays)
@@ -147,7 +148,7 @@ def save_arrays(path: Path, arrays: Mapping[str, np.ndarray]) -> str:
     return digest(path)
 
 
-def unchanged(before: np.ndarray, after: np.ndarray) -> bool:
+def unchanged(before: NDArray[Any], after: NDArray[Any]) -> bool:
     return (
         before.dtype == after.dtype
         and before.shape == after.shape
@@ -155,7 +156,7 @@ def unchanged(before: np.ndarray, after: np.ndarray) -> bool:
     )
 
 
-def lifecycle_uniforms(batch: int, gamma: int) -> tuple[np.ndarray, np.ndarray]:
+def lifecycle_uniforms(batch: int, gamma: int) -> tuple[NDArray[Any], NDArray[Any]]:
     if gamma != 2 or not 1 <= batch <= 3:
         raise ValueError("frozen lifecycle requires gamma2/batch1..3")
     return (
@@ -282,7 +283,7 @@ def deadline_check(deadline: float, point: str) -> None:
         raise TimeoutError("600s work deadline exhausted: " + point)
 
 
-def snapshot(tensors: Mapping[str, Any]) -> dict[str, np.ndarray]:
+def snapshot(tensors: Mapping[str, Any]) -> dict[str, NDArray[Any]]:
     return {key: value.detach().cpu().numpy().copy() for key, value in tensors.items()}
 
 
@@ -581,9 +582,9 @@ def run(output: Path, work_seconds: float = WORK_SECONDS) -> dict[str, Any]:
 
 def output_comparison(
     case: dict[str, Any],
-    before: Mapping[str, np.ndarray],
-    after: Mapping[str, np.ndarray],
-    bonus: np.ndarray | None,
+    before: Mapping[str, NDArray[Any]],
+    after: Mapping[str, NDArray[Any]],
+    bonus: NDArray[Any] | None,
     expected: dict[str, Any],
 ) -> dict[str, Any]:
     """Finite exact expected writes, not a reduction/CDF implementation."""
@@ -628,7 +629,7 @@ def output_comparison(
     }
 
 
-def gather_safe(after: Mapping[str, np.ndarray], gamma: int, predicts_size: int) -> bool:
+def gather_safe(after: Mapping[str, NDArray[Any]], gamma: int, predicts_size: int) -> bool:
     count = after["accept_token_num"]
     if count.dtype != np.int32 or count.shape != (1,):
         raise ValueError("actual accepted-length schema differs")
@@ -645,8 +646,8 @@ def gather_safe(after: Mapping[str, np.ndarray], gamma: int, predicts_size: int)
 
 def check_inputs(
     torch: Any,
-    before: Mapping[str, np.ndarray],
-    after: Mapping[str, np.ndarray],
+    before: Mapping[str, NDArray[Any]],
+    after: Mapping[str, NDArray[Any]],
     tensors: Mapping[str, Any],
     device: Any,
 ) -> None:
@@ -659,7 +660,7 @@ def check_inputs(
 
 def invoke_gather(
     torch: Any, dspark: Any, tensors: Mapping[str, Any], directory: Path
-) -> np.ndarray:
+) -> NDArray[Any]:
     names = ("accept_index", "predicts", "accept_token_num")
     inputs = {key: tensors[key] for key in names}
     before = snapshot(inputs)
@@ -1313,7 +1314,7 @@ def lifecycle_call(
 
 def snapshot_cache(
     torch: Any, utils: Any, directory: Path, phase: str
-) -> dict[str, dict[str, np.ndarray]]:
+) -> dict[str, dict[str, NDArray[Any]]]:
     saved = {}
     for index, (key, cache) in enumerate(
         sorted(utils._DFLASH_CHAIN_VERIFY_BUFFERS.items(), key=lambda item: repr(item[0]))
@@ -1328,7 +1329,7 @@ def snapshot_cache(
     return saved
 
 
-def read_contract(after: Mapping[str, np.ndarray], gamma: int, vocab: int) -> dict[str, Any]:
+def read_contract(after: Mapping[str, NDArray[Any]], gamma: int, vocab: int) -> dict[str, Any]:
     """Validate only cells the native bonus/prefix boundary reads, without filling cache."""
     bs, block = after["candidates"].shape
     supported = True
@@ -1402,7 +1403,7 @@ def cache_comparison(captured: dict[str, Any], masks: dict[str, Any]) -> dict[st
 
 
 def validate_c2_schema(
-    after: Mapping[str, np.ndarray], bs: int, gamma: int, block: int, vocab: int
+    after: Mapping[str, NDArray[Any]], bs: int, gamma: int, block: int, vocab: int
 ) -> None:
     schemas = {
         "accept_token_num": (np.dtype(np.int32), (bs,)),

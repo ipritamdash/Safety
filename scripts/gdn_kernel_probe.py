@@ -48,6 +48,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from specdec_robustness.gdn_patch import MODULE, apply_alignment
 from specdec_robustness.gdn_reference import recurrent_step
@@ -174,8 +175,11 @@ def run(output: Path, *, align_beta: bool = False, control: Path | None = None) 
     dim = 128
     for name, kind, b_value, normalize in CASES:
         rng = np.random.default_rng(20261003)
+        q: NDArray[np.float32]
+        k: NDArray[np.float32]
+        v: NDArray[np.float32]
         q, k, v = (np.ones(dim, dtype=np.float32) for _ in range(3))
-        state = np.zeros((dim, dim), dtype=np.float32)
+        state: NDArray[np.float32] = np.zeros((dim, dim), dtype=np.float32)
         if kind == "onehot":
             q[1:] = k[1:] = 0
         elif kind.startswith("random"):
