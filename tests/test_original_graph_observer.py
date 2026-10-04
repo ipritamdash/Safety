@@ -335,3 +335,56 @@ def test_inactive_import_repair_preserves_contamination_guards(
     sha = write_process_fixture(tmp_path, corruption)
     with pytest.raises(ValueError):
         probe.read_events(tmp_path, sha)
+
+
+def test_dense_evidence_copy_actual_cpu_torch_singleton_bf16_and_empty(
+    tmp_path: Path,
+    monkeypatch: Any,
+) -> None:
+    """CPU layout semantics only; the installed diagnostic CUDA path is separate."""
+    import json
+
+    import numpy as np
+
+    torch = pytest.importorskip("torch")
+    base = torch.arange(16, dtype=torch.int64).reshape(2, 8)
+    anchor = base[:, 0][1:]
+    assert anchor.shape == (1,) and anchor.stride() == (8,) and anchor.is_contiguous()
+    with pytest.raises(RuntimeError, match="stride"):
+        anchor.detach().cpu().contiguous().reshape(-1).view(torch.uint8)
+    bf16_bits = np.array([0x0000, 0x8000, 0x7FC1], dtype=np.uint16)
+    bf16 = torch.from_numpy(bf16_bits.copy()).view(torch.bfloat16)
+    bf16_base = torch.tensor([0x8000] * 16, dtype=torch.uint16).view(torch.bfloat16).reshape(2, 8)
+    float_bits = np.array([0x00000000, 0x80000000, 0x7FC01234], dtype=np.uint32)
+    values = {
+        "anchor": anchor,
+        "scalar": torch.tensor(9, dtype=torch.int64),
+        "empty": torch.empty((0,), dtype=torch.int64),
+        "matrix": torch.arange(12, dtype=torch.int64).reshape(3, 4).transpose(0, 1),
+        "bf16": bf16,
+        "bf16_singleton": bf16_base[:, 0][:1],
+        "signed_zero_nan": torch.from_numpy(float_bits.view(np.float32).copy()),
+    }
+    expected = {
+        "anchor": np.array([8], dtype=np.int64).tobytes(),
+        "scalar": np.array([9], dtype=np.int64).tobytes(),
+        "empty": b"",
+        "matrix": np.arange(12, dtype=np.int64).reshape(3, 4).T.tobytes(),
+        "bf16": bf16_bits.tobytes(),
+        "bf16_singleton": np.array([0x8000], dtype=np.uint16).tobytes(),
+        "signed_zero_nan": float_bits.tobytes(),
+    }
+    original_base = base.view(torch.uint8).numpy().tobytes()
+    original_bf16_base = bf16_base.view(torch.uint8).numpy().tobytes()
+    monkeypatch.setenv("SPECDEC_ORIGINAL_GRAPH_EVENTS", str(tmp_path))
+    monkeypatch.setattr(observer, "outside_capture", lambda: None)
+    monkeypatch.setattr(observer, "_SEQ", 0)
+    monkeypatch.setattr(observer, "_CONTEXT", None)
+    observer.array_record("cpu_layout_control", values)
+    with np.load(next(tmp_path.glob("*.npz")), allow_pickle=False) as arrays:
+        assert {k: arrays[k].tobytes() for k in arrays.files} == expected
+    contracts = json.loads(next(tmp_path.glob("*.contract")).read_text())
+    assert contracts["anchor"]["stride"] == [8]
+    assert contracts["bf16_singleton"]["stride"] == [8]
+    assert base.view(torch.uint8).numpy().tobytes() == original_base
+    assert bf16_base.view(torch.uint8).numpy().tobytes() == original_bf16_base
