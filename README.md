@@ -6,7 +6,7 @@ Code for comparing speculative decoding with the same target model running alone
 
 The modified engine has passed finite greedy, stochastic replay, stopping and task-pipeline checks on one H100. Those stochastic runs used an explicit native target-match verifier. The small task collection and its fresh-container repeat each completed all 24 requests with exact answers across four conditions. Independent raw-file checks confirmed both collections' scores and speculative counters. The unchanged engine's failures remain preserved.
 
-The original DFlash2 rejection kernel and a separate target-probability constructor candidate have passed component checks. Their real-model integration and performance still need validation; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
+The original DFlash2 verifier has also completed two model diagnostics with a declared Torch probability-construction correction and alignment patches. The longer check recorded 10 rejected blocks; all 214 conditional logits and probability comparisons matched ordinary decoding exactly. Its independent protocol audit passed 8,452 checks. These finite results do not prove the complete output distribution. Task comparisons through this original verifier and tuned performance checks remain; no attack or speed result has been established. See the [implementation status](docs/readiness.md) and [validation record](docs/validation.json).
 
 ## Start here
 
