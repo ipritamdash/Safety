@@ -16,7 +16,12 @@ from typing import Any
 
 SAMPLING_SHA256 = "8ae12bc1efdacd508040a30b06e19bc1b38ab1adb7214ef1599e0f354149a73b"
 VERSION = "0.6.18"
-CUDA_FLAGS = ("-O3", "--use_fast_math")
+# PyTorch injects conversion-disabling macros before extra flags. FlashInfer
+# vec_dtypes parses half/BF16 cast helpers even for our FP32 instantiation.
+CUDA_FLAGS = (
+    "-O3", "--use_fast_math",
+    "-U__CUDA_NO_HALF_CONVERSIONS__", "-U__CUDA_NO_BFLOAT16_CONVERSIONS__",
+)
 CUDA_SOURCE = Path(__file__).parent / "cuda" / "joint_support_reference.cu"
 
 

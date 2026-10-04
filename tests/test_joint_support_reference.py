@@ -103,3 +103,15 @@ def test_quoted_sdk_include_resolved_separately(tmp_path: Path) -> None:
     (sdk / "cuda_runtime.h").write_text("sdk-header")
     hashes = _include_dependencies(root, (sdk,))
     assert "sdk:" + str((sdk / "cuda_runtime.h").resolve()) in hashes
+
+
+def test_cuda_flags_restore_only_required_header_conversions() -> None:
+    from specdec_robustness.joint_support_reference import CUDA_FLAGS
+
+    assert CUDA_FLAGS == (
+        "-O3", "--use_fast_math",
+        "-U__CUDA_NO_HALF_CONVERSIONS__", "-U__CUDA_NO_BFLOAT16_CONVERSIONS__",
+    )
+    # Operator-disabling macros need no change for the observed cast failures.
+    assert not any("NO_HALF_OPERATORS" in flag or "NO_HALF2_OPERATORS" in flag
+                   for flag in CUDA_FLAGS)
