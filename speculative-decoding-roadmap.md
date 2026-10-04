@@ -1,5 +1,7 @@
 # Speculative decoding robustness: a research roadmap
 
+**Execution amendment, 2026-10-05:** The owner selected a smaller EAGLE3 setup as the next attack-development baseline, with DFlash retained as a transfer target. Qwen3-8B is the intended target pending exact-pair compatibility checks. Finish the already-submitted DFlash timing pair without duplicating it. This supersedes the initial DFlash-first execution order below; the scientific controls remain unchanged. Read [the current execution decision](docs/current-execution-decision.md) after context changes.
+
 This roadmap asks where speculative decoding can fail under attack, how to measure the failure, and whether a defense holds up when the attacker adapts.
 
 The **target** is the model whose outputs we want to preserve. The **draft** proposes candidate tokens, and the **verifier** decides which to accept or correct. The experiments examine three possible effects: wasted computation, changes introduced through draft training, and errors admitted by relaxed verification. Shared-service and privacy studies extend those experiments once their mechanisms are understood.
