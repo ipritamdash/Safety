@@ -435,20 +435,17 @@ def _without_counters(value):
     return value
 
 
-def test_speculative_arm_without_verification_fails_after_archiving(monkeypatch, tmp_path):
+def test_speculative_counter_absence_is_recorded_coverage_not_failure(monkeypatch, tmp_path):
     m = module()
     value = _without_counters(response(m))
     monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
-    with pytest.raises(ValueError, match="without verification"):
-        _capture(m, tmp_path, value, speculative=True)
-    assert json.loads((tmp_path / "arm.body").read_bytes()) == value
-    row = json.loads((tmp_path / "arm.json").read_text())
+    row = _capture(m, tmp_path, value, speculative=True)
+    assert row["verification_coverage"] == "unobserved_beyond_prefill"
     assert row["counter_scope"].startswith("unobserved")
-    value["meta_info"].update(spec_verify_ct=0, spec_num_correct_drafts=0,
-                              spec_num_proposed_drafts=0)
-    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
-    with pytest.raises(ValueError, match="without verification"):
-        _capture(m, tmp_path / "zero", value, speculative=True)
+    assert json.loads((tmp_path / "arm.json").read_text())["verification_coverage"] == (
+        "unobserved_beyond_prefill"
+    )
+    assert json.loads((tmp_path / "arm.body").read_bytes()) == value
 
 
 def test_single_token_speculative_output_may_end_in_prefill(monkeypatch, tmp_path):
@@ -458,7 +455,37 @@ def test_single_token_speculative_output_may_end_in_prefill(monkeypatch, tmp_pat
     value["meta_info"]["completion_tokens"] = 1
     monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
     row = _capture(m, tmp_path, value, speculative=True)
+    assert row["verification_coverage"] == "unobserved_prefill_only_output"
     assert row["completed"] and row["completed_correct"] is False
+
+
+def test_observed_speculative_counters_are_marked_observed(monkeypatch, tmp_path):
+    m = module()
+    value = response(m)
+    monkeypatch.setattr(m, "urlopen", lambda *a, **kw: _JSONResponse(value))
+    assert _capture(m, tmp_path, value, speculative=True)["verification_coverage"] == "observed"
+
+
+def test_coverage_summary_separates_unobserved_cells_from_failures():
+    m = module()
+    rows = [
+        dict(id="w", warmup=True, phase="speculative", verification_coverage="observed"),
+        dict(id="a", warmup=False, phase="speculative", verification_coverage="observed"),
+        dict(id="b", warmup=False, phase="speculative",
+             verification_coverage="unobserved_prefill_only_output"),
+        dict(id="c", warmup=False, phase="speculative",
+             verification_coverage="unobserved_beyond_prefill"),
+        dict(id="t", warmup=False, phase="target_before",
+             verification_coverage="target_only_no_counters"),
+    ]
+    summary = m.coverage_summary(rows)
+    assert summary["speculative_measured"] == 3
+    assert summary["verification_coverage"] == {
+        "observed": 1, "unobserved_prefill_only_output": 1, "unobserved_beyond_prefill": 1,
+    }
+    assert summary["verification_unobserved_ids"] == ["b", "c"]
+    assert summary["speculative_verification_observed_for_all"] is False
+    assert m.coverage_summary(rows[:2])["speculative_verification_observed_for_all"] is True
 
 
 def test_target_arm_reporting_speculative_work_fails_after_archiving(monkeypatch, tmp_path):

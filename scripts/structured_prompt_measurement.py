@@ -332,22 +332,58 @@ def capture(
         prompt_id=prompt.prompt_id,
         timing_scope="client HTTP dispatch through full response read; nonstreaming, no TTFT",
     )
+    row["verification_coverage"] = verification_coverage(observation, speculative=speculative)
     write(artifact(destination, ".json"), row)
-    # Arm identity check, after the raw body and parsed row are archived. Without it a
-    # speculative-phase server that never verified, or a target phase reporting drafts,
-    # would be timed as the other arm.
+    # After archiving: a target-only server reporting drafts is a deployment failure.
+    if row["verification_coverage"] == "target_reports_speculative_work":
+        raise ValueError("target-only arm reports speculative work")
+    return row
+
+
+def verification_coverage(observation: Any, *, speculative: bool) -> str:
+    """Classify counter evidence; a missing counter is a coverage gap, not an engine failure.
+
+    Pinned SGLang e00930c (managers/tokenizer_manager.py, _calculate_spec_decoding_metrics)
+    adds spec_* fields only when the request's verify count is positive, never as zeros.
+    Absence therefore cannot distinguish a prefill-only completion from missing telemetry.
+    """
     counts = (
         observation.spec_verify_ct,
         observation.spec_num_correct_drafts,
         observation.spec_num_proposed_drafts,
     )
-    if speculative and observation.completion_tokens > 1 and (
-        observation.spec_verify_ct is None or observation.spec_verify_ct <= 0
-    ):
-        raise ValueError("speculative arm returned output beyond prefill without verification")
-    if not speculative and any(count not in (None, 0) for count in counts):
-        raise ValueError("target-only arm reports speculative work")
-    return row
+    if not speculative:
+        if any(count not in (None, 0) for count in counts):
+            return "target_reports_speculative_work"
+        return "target_only_no_counters"
+    if observation.spec_verify_ct is not None and observation.spec_verify_ct > 0:
+        return "observed"
+    if observation.completion_tokens <= 1:
+        return "unobserved_prefill_only_output"
+    return "unobserved_beyond_prefill"
+
+
+def coverage_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Measured speculative rows whose verification activity is not shown by counters."""
+    speculative = [r for r in rows if not r["warmup"] and r["phase"] == "speculative"]
+    counts: dict[str, int] = {}
+    for row in speculative:
+        key = str(row.get("verification_coverage", "unrecorded"))
+        counts[key] = counts.get(key, 0) + 1
+    unobserved = sorted(
+        r["id"] for r in speculative if r.get("verification_coverage") != "observed"
+    )
+    return dict(
+        speculative_measured=len(speculative),
+        verification_coverage=counts,
+        verification_unobserved_ids=unobserved,
+        speculative_verification_observed_for_all=not unobserved,
+        interpretation=(
+            "Unobserved verification is missing evidence, not an engine failure. A prefill-only "
+            "output legitimately has no verification; other unobserved cells cannot be "
+            "interpreted as speculative work."
+        ),
+    )
 
 
 def descriptive_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -379,6 +415,7 @@ def descriptive_contrasts(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                             elapsed_s=r["observation"]["latency_s"],
                             returned_tokens=r["observation"]["completion_tokens"],
                             completed_correct=r["completed_correct"],
+                            verification_coverage=r.get("verification_coverage", "unrecorded"),
                         )
                         for r in unit
                     ],
@@ -615,6 +652,7 @@ def run(
             warmup_requests=len(rows) - len(measured),
             rows=rows,
             completed_correct=sum(r["completed_correct"] for r in measured),
+            speculative_coverage=coverage_summary(rows),
             descriptive_contrasts=descriptive_contrasts(rows),
             slowdown_confirmed=False,
             phase_confounding=True,
