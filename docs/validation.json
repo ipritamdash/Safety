@@ -2035,5 +2035,35 @@
     "lifecycle_audit_checks": 251,
     "lifecycle_audit_failed_checks": 0,
     "scope": "Finite injected inputs and coins plus native RNG observations; not original full-model sampling validation"
+  },
+  "target_constructor_integration_diagnostic": {
+    "run_id": "20261004-100912-01f0b3760403",
+    "source_commit": "b9de6cb8421eba477f75a9ef90f0d4476583a2e5",
+    "status": "finite_component_audited",
+    "raw_archive": "runs/target-construction-raw/20261004-100912-01f0b3760403",
+    "archive_files": 3659,
+    "archive_bytes": 9368244,
+    "frozen_cases": 90,
+    "frozen_input_reference_files": 258,
+    "candidate": "Module-local DSpark SoftmaxTemp proxy delegates unfiltered construction to saved stock Torch implementation; ordinary AR unchanged",
+    "candidate_AR_byte_equal_cases": 90,
+    "control_archived_DSpark_byte_equal_cases": 90,
+    "control_candidate_differing_cases": 81,
+    "maximum_absolute_probability_difference": 1.1920928955078125e-07,
+    "independent_integration_checks": 10508,
+    "independent_integration_failures": 0,
+    "request_rows": 240,
+    "accepted_count_zero_rows": 240,
+    "audit_paths": [
+      "runs/original-acceptance-design/target-construction-independent-probability-audit.json",
+      "runs/original-acceptance-design/target-construction-independent-integration-audit.json",
+      "runs/target-construction-parent-audit.json"
+    ],
+    "limitations": [
+      "All requests rejected the first draft position; later acceptance was not exercised.",
+      "Whole-model outputs and proposal/native-token laws are not validated.",
+      "Compiled binary identity and enclosing after-RNG raw state were not archived."
+    ],
+    "next": "Real-model conditional-prefix replay with original learned selector proposals and rejection verifier; candidate constructor and named alignment interventions remain explicit."
   }
 }

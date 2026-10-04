@@ -196,3 +196,16 @@ Run `20261004-094211-327faf08545c` completed all 35 fixed case IDs on one H100 a
 The deployed Torch git identity and archived source guards matched the declared runtime. These checks do not verify compiled RNG conversion, the complete conditional proposal law, original-verifier model integration or performance. They do not explain away the earlier engine failures. The measured target-probability difference between ordinary decoding and DSpark also remains.
 
 The next candidate should change only DSpark target-probability construction and test its integration with the original rejection path. Ordinary target decoding must stay unchanged. Keep this candidate distinct from released DFlash2 and from the already tested native target-match verifier.
+
+## Target constructor integration
+
+The original DSpark probability builder differed from ordinary target decoding in 81 of 90 saved-logit cases. An explicit candidate now delegates its unfiltered construction to the installed Torch implementation used by ordinary decoding. The original rejection path and ordinary target sampler stay unchanged.
+
+| Check | Observed result |
+| --- | --- |
+| Candidate probabilities at rejection-kernel entry | Byte-identical to fresh and saved ordinary decoding in all 90 cases |
+| Original control probabilities | Reproduced the archived DSpark arrays in all 90 cases |
+| Independent integration audit | 10,508 checks passed for paired inputs, native RNG, cache writes, cleanup and worker bonus indexing |
+| Acceptance coverage | All 240 requests rejected the first draft position; later branches were not exercised |
+
+Run `20261004-100912-01f0b3760403` is complete and audited. Its 3,659 downloaded files were checked by size and SHA-256. This is a component result, not evidence of full-model correctness or an exact token distribution. The next diagnostic uses learned model proposals and compares conditional logits and probabilities against ordinary decoding at identical prefixes.
