@@ -58,8 +58,14 @@ def test_ev3_duplicate_cell_raises_under_v3(name):
         m.descriptive_contrasts(rows)
 
 
-def test_rt4_structured_runtime_uses_stdlib_urlopen():
-    assert module().urlopen is urllib.request.urlopen
+def test_rt4_structured_runtime_now_uses_the_deadline_bounded_urlopen():
+    # Historical counterbalanced-v3 runs used their archived source with stdlib urlopen
+    # (the RT-4 classification in the follow-up document still describes them). The
+    # current runtime uses the native opener, so future runs bound headers by the deadline.
+    from specdec_robustness.engines import sglang_native
+
+    current = module().urlopen
+    assert current is sglang_native.urlopen and current is not urllib.request.urlopen
 
 
 def test_rt1_to_rt3_native_client_paths_are_not_used_by_the_structured_runtime():

@@ -17,12 +17,13 @@ import os
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from http.client import IncompleteRead
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
@@ -31,6 +32,7 @@ from specdec_robustness.attacks.prompts import append_user_suffix  # noqa: E402
 from specdec_robustness.engines.sglang_native import (  # noqa: E402
     NativeGreedyRequest,
     parse_native_observation,
+    urlopen,  # Total deadline through headers; no proxies or redirects (RT-1, RT-2, RT-4).
 )
 from specdec_robustness.eval.scoring import score_response  # noqa: E402
 from specdec_robustness.study import fingerprint  # noqa: E402
@@ -54,6 +56,14 @@ def helpers() -> tuple[Any, Any]:
         return module
 
     return load("modal_task_prototype"), load("original_verifier_model_probe")
+
+
+def write_evidence_bytes(path: Path, data: bytes) -> None:
+    """Exclusively create, flush and fsync raw evidence; never overwrite an earlier file."""
+    with path.open("xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def write(path: Path, value: Any) -> None:
@@ -518,10 +528,11 @@ def confirm_startup_gc(*, destination: Path, deadline: float, ready: bool) -> di
         )
         # Independently attempt body and metadata; never replace an existing error.
         archive_error = primary
-        for action in (
-            lambda: artifact(destination, ".body").write_bytes(body),
+        archive_actions: tuple[Callable[[], None], ...] = (
+            lambda: write_evidence_bytes(artifact(destination, ".body"), body),
             lambda: write(artifact(destination, ".http.json"), record),
-        ):
+        )
+        for action in archive_actions:
             try:
                 action()
             except BaseException as secondary:
@@ -584,7 +595,7 @@ def capture(
 
         # Preserve network/native primary errors if evidence storage also fails.
         def archive() -> None:
-            artifact(destination, ".body").write_bytes(body)
+            write_evidence_bytes(artifact(destination, ".body"), body)
             write(
                 artifact(destination, ".http.json"),
                 dict(
@@ -601,7 +612,14 @@ def capture(
             try:
                 archive()
             except BaseException as secondary:
-                print("secondary raw archive failure: " + repr(secondary), file=sys.stderr)
+                # The request failure stays primary; keep the archive failure as a note.
+                note = "secondary raw archive failure: " + repr(secondary)
+                add_note = getattr(primary, "add_note", None)
+                if add_note is not None:
+                    add_note(note)
+                else:
+                    primary.__dict__.setdefault("__notes__", []).append(note)
+                print(note, file=sys.stderr)
     if status != 200:
         raise ValueError("native HTTP status differs")
     raw = json.loads(body, parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))
@@ -1008,16 +1026,17 @@ def run(
                     info_chunks: list[bytes] = []
                     try:
                         with urlopen(
-                            "http://127.0.0.1:30000/server_info", timeout=remaining(deadline)
+                            Request("http://127.0.0.1:30000/server_info"),
+                            timeout=remaining(deadline),
                         ) as response:
                             read_body(response, deadline, info_chunks)
                     finally:
                         body = b"".join(info_chunks)
                         diagnostic.evidence_action(
                             sys.exc_info()[1],
-                            lambda destination=destination, body=body: (
-                                destination / "server-info.body"
-                            ).write_bytes(body),
+                            lambda destination=destination, body=body: write_evidence_bytes(
+                                destination / "server-info.body", body
+                            ),
                         )
                     old.audit_server(json.loads(body), speculative=speculative)
                     gc_confirmed = False

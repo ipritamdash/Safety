@@ -118,8 +118,6 @@ def structured_capture(m: Any, destination: Path, deadline: float) -> Any:
 # --- AUDIT-RT-4: structured measurement headers are not bounded by the shared deadline -----
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="AUDIT-RT-4: structured capture uses stdlib urlopen; headers unbounded")
 def test_structured_capture_header_phase_is_bounded_by_the_deadline(structured, monkeypatch,
                                                                    tmp_path) -> None:
     def header_trickle(connection: socket.socket) -> None:
@@ -140,8 +138,6 @@ def test_structured_capture_header_phase_is_bounded_by_the_deadline(structured, 
 # --- AUDIT-RT-5: structured raw bodies are neither exclusive nor fsynced -------------------
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="AUDIT-RT-5: structured raw body archive overwrites existing evidence")
 def test_structured_raw_body_never_overwrites_existing_evidence(structured, monkeypatch,
                                                                tmp_path) -> None:
     body = json.dumps(structured_response(structured)).encode()
@@ -154,8 +150,6 @@ def test_structured_raw_body_never_overwrites_existing_evidence(structured, monk
     assert existing.read_bytes() == b"earlier evidence"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="AUDIT-RT-5: structured raw body is not fsynced before parsing")
 def test_structured_raw_body_is_fsynced_before_parsing(structured, monkeypatch,
                                                        tmp_path) -> None:
     synced: list[str] = []
