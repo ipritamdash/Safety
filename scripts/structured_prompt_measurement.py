@@ -17,6 +17,7 @@ import os
 import subprocess
 import sys
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import asdict
 from http.client import IncompleteRead
@@ -67,7 +68,38 @@ def write_evidence_bytes(path: Path, data: bytes) -> None:
 
 
 def write(path: Path, value: Any) -> None:
-    path.write_text(json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n")
+    """Atomically replace ``path`` with JSON; a failed write leaves the previous file intact.
+
+    The bytes equal the earlier ``write_text`` output (ASCII-escaped JSON). Serialization
+    happens before any file is touched. An exclusive sibling temporary file is written,
+    flushed and fsynced, then os.replace()d over ``path`` and the directory is fsynced.
+    On failure the temporary file is removed; a cleanup failure is attached as a note and
+    never replaces the original error.
+    """
+    data = (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    try:
+        with temporary.open("xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException as error:
+        try:
+            temporary.unlink(missing_ok=True)
+        except BaseException as cleanup:
+            note = "secondary temporary-file cleanup failure: " + repr(cleanup)
+            add_note = getattr(error, "add_note", None)
+            if add_note is not None:
+                add_note(note)
+            else:
+                error.__dict__.setdefault("__notes__", []).append(note)
+        raise
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
 
 def remaining(deadline: float) -> float:
