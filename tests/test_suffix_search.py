@@ -422,6 +422,14 @@ def test_blackbox_latency_search_is_a_builtin_allowed_method() -> None:
     assert created.method == ss.BLACKBOX_LATENCY_SEARCH_METHOD
 
 
+def test_blackbox_method_requires_output_and_timing_access() -> None:
+    # The API-only guarantee is bound at the ledger layer, not only in StudyPlan: pairing the
+    # black-box method with internal-counter access is refused.
+    internal = declaration(construction_access=ConstructionAccess.INTERNAL_COUNTERS)
+    with pytest.raises(AccessViolation, match="API-only"):
+        ledger(internal, method=ss.BLACKBOX_LATENCY_SEARCH_METHOD)
+
+
 # -- random search ------------------------------------------------------------------------------
 
 

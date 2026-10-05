@@ -303,8 +303,22 @@ def test_request_ids_are_deterministic_and_repeats_differ() -> None:
     assert seen[0] != seen[1]
 
     suffix_hash = HttpSuffixOracle.suffix_hash(prompt)
-    assert seen[0] == oracle.make_request_id(prompt.task, suffix_hash, 0)
-    assert seen[1] == oracle.make_request_id(prompt.task, suffix_hash, 1)
+    instance_id = HttpSuffixOracle.instance_id(prompt)
+    assert seen[0] == oracle.make_request_id(instance_id, suffix_hash, 0)
+    assert seen[1] == oracle.make_request_id(instance_id, suffix_hash, 1)
+
+
+def test_distinct_instances_in_one_family_get_distinct_ids() -> None:
+    seen: list[str] = []
+    oracle = make_oracle(
+        transport=lambda req: seen.append(req.request_id) or make_observation()  # type: ignore[func-returns-value]
+    )
+    a = Prompt(task="exact_copy", text="t", source="synthetic", prompt_id="p0", metadata={})
+    b = Prompt(task="exact_copy", text="t", source="synthetic", prompt_id="p1", metadata={})
+    oracle(a)
+    oracle(b)
+    assert seen[0] != seen[1]
+    assert HttpSuffixOracle.instance_id(a) != HttpSuffixOracle.instance_id(b)
 
 
 def test_request_ids_reproducible_across_fresh_oracles() -> None:

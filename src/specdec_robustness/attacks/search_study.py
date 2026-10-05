@@ -22,11 +22,14 @@ What it does (roadmap Section 4 "Compare the same task in four conditions", Appe
 * **Utility control.** A correctness floor on the attacked target-only cell, and a floor on
   the attacked speculative cell. A suffix below a floor is killed for a *difficulty* reason
   (not an attack) and excluded from "best"; the reason is recorded.
-* **Multi-task aggregation (resolves R9).** A suffix's objective is aggregated over the full
-  declared development task set (both mean and min reported; ``aggregation`` selects which one
-  drives the search, default ``"mean"``). A suffix whose task sweep is cut short by budget
-  exhaustion is marked incomplete and is never eligible as best; its partial cells are still
-  recorded.
+* **Multi-task aggregation (resolves R9 for the search objective).** A suffix's objective is
+  aggregated over the full declared development task set (both mean and min reported;
+  ``aggregation`` selects which one drives the search, default ``"mean"``). A suffix whose task
+  sweep is cut short by budget exhaustion is marked incomplete and is never eligible as best;
+  its partial cells are still recorded. Caveat: this fixes the aggregation unit for the
+  *search objective* only. The equal-budget random baseline below is driven by raw
+  attacked-speculative latency on a single ledger, not by the four-cell interaction, so the
+  method-vs-control comparison is not an apples-to-apples contrast of the same objective.
 * **Deterministic search.** A seeded random-restart hill-climb over the declared alphabet,
   within the token/char budget, using only the visible objective. It emits a byte-identical
   :data:`search trace <SuffixStep>`; :func:`verify_study_trace` re-runs and asserts a match.
@@ -103,6 +106,12 @@ STUDY_CLAIMS: dict[str, str] = {
         "construction access is output-and-timing-only; the search never reads acceptance "
         "counters or logits (Observation gating enforces this independently of the method "
         "name)."
+    ),
+    "baseline_objective_mismatch": (
+        "the equal-budget random baseline is driven by raw attacked-speculative latency on one "
+        "ledger, while the method optimizes the four-cell interaction aggregated over tasks; "
+        "the comparison equalizes budget, not objective, so it is not an apples-to-apples "
+        "contrast and must not be read as the method beating random search on its own metric."
     ),
 }
 

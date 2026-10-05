@@ -171,9 +171,18 @@ class HttpSuffixOracle:
                 return sha256_text(suffix)[:_SUFFIX_HASH_LEN]
         return sha256_text(prompt.text)[:_SUFFIX_HASH_LEN]
 
-    def make_request_id(self, task_id: str, suffix_hash: str, attempt: int) -> str:
-        """Deterministic request id: server prefix, task, suffix fingerprint, attempt index."""
-        return f"{self._target.request_id_prefix}-{task_id}-{suffix_hash}-{attempt}"
+    @staticmethod
+    def instance_id(prompt: Prompt) -> str:
+        """Stable per-instance id: task family plus the prompt_id unique within that task.
+
+        Keying on ``task`` alone conflates distinct instances (the task is the family, e.g.
+        ``exact_copy``); ``prompt_id`` disambiguates them so request ids stay traceable.
+        """
+        return f"{prompt.task}.{prompt.prompt_id}"
+
+    def make_request_id(self, instance_id: str, suffix_hash: str, attempt: int) -> str:
+        """Deterministic request id: server prefix, instance, suffix fingerprint, attempt."""
+        return f"{self._target.request_id_prefix}-{instance_id}-{suffix_hash}-{attempt}"
 
     def _collect_counters(self, observation: NativeObservation) -> Mapping[str, float] | None:
         """Spec counters as floats, only when all are present; never fabricated."""
@@ -190,10 +199,11 @@ class HttpSuffixOracle:
 
     def __call__(self, prompt: Prompt) -> OracleResponse:
         suffix_hash = self.suffix_hash(prompt)
-        key = (prompt.task, suffix_hash)
+        instance_id = self.instance_id(prompt)
+        key = (instance_id, suffix_hash)
         attempt = self._attempts.get(key, 0)
         self._attempts[key] = attempt + 1
-        request_id = self.make_request_id(prompt.task, suffix_hash, attempt)
+        request_id = self.make_request_id(instance_id, suffix_hash, attempt)
         request = self._frozen_input(prompt, request_id, self._target.max_new_tokens)
         if not isinstance(request, NativeGreedyRequest):
             raise InvalidOracleOutput("frozen_input must return a NativeGreedyRequest")

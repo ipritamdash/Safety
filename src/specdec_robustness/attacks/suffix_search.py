@@ -548,6 +548,15 @@ class QueryLedger:
             raise TypeError("declaration must be an AccessDeclaration")
         if method not in _REGISTERED_METHODS:
             raise ValueError(f"search method {method!r} is not registered")
+        if (
+            method == BLACKBOX_LATENCY_SEARCH_METHOD
+            and declaration.construction_access is not ConstructionAccess.OUTPUT_AND_TIMING_ONLY
+        ):
+            raise AccessViolation(
+                "the black-box latency search is API-only; it requires OUTPUT_AND_TIMING_ONLY "
+                "construction access, not "
+                f"{declaration.construction_access.value}"
+            )
         check_search_tasks(tasks)
         self.declaration = declaration
         self.method = method
