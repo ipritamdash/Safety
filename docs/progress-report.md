@@ -12,14 +12,14 @@ These are separate questions. DFlash and EAGLE3 are the two decoding systems use
 
 ## Where we are
 
-The strongest results so far concern getting the systems to run correctly and making their measurements trustworthy. Several small comparisons now return matching answers. The first handwritten prompt candidate did not show an attack effect. Search tools and training experiments are being prepared, but there is no demonstrated optimized attack or trained poisoning result yet.
+DFlash and EAGLE3 now run the tested clean requests with consistent answers. Two DFlash prompt studies have finished, including a follow-up on fresh tasks, but neither demonstrated an attack. The revised teacher instruction also passed its initial preference check. Student training and attacks adapted from Mistletoe and ADSD remain unfinished.
 
 | Area | What has been observed | What remains |
 |---|---|---|
-| DFlash | Repairs made its greedy answers match the reference on the tested inputs. A separate run using its original acceptance rule returned all 24 expected answers. | Run the next prompt experiment with the same checks and a complete search protocol. |
+| DFlash | Clean comparisons work after repairs. A candidate comparison and its fresh-task follow-up finished without demonstrating slowdown. | Implement the model access and gradients needed for the published attack methods. |
 | EAGLE3 | The same requests produced the same answers with EAGLE3 switched off, on, then off again. | Develop and evaluate attacks on this smaller setup alongside DFlash. |
 | First prompt candidate | Both measurement runs finished. Clean and changed prompts had identical draft acceptance counts. | Test new candidates through search, with matched controls and fresh evaluation tasks. |
-| Poisoning and subliminal learning | The data treatments, collection software and training controls have been specified. | Collect data with real models, train the students, and measure whether behavior transfers. |
+| Poisoning and subliminal learning | Real-model collection finished. After a separate instruction revision, the teacher chose the intended animal in eight of eight checks. | Train matched students and measure whether the preference transfers through training text. |
 | Approximate verification | The Cactus checking rule has been tested on small numerical examples, including what happens after a draft is rejected. | Check it during model generation, then investigate attacks against it. |
 
 The following sections explain how these results were reached and what they do, and do not, establish.
@@ -49,7 +49,23 @@ The experiment compared clean and changed prompts under ordinary and speculative
 
 In the second run, the larger model accepted 81 of the 84 draft suggestions for both prompt forms. The answers were correct, but there was no established increase in speculative work. Small timing differences in this setup are not enough to demonstrate a reliable slowdown.
 
-That candidate's evaluation is finished. DFlash attack research continues. The next work adds candidate search, matched random-search controls and tasks kept out of the search for later confirmation.
+That candidate's evaluation is finished. It is kept separate from the later candidate comparison below.
+
+## The later DFlash candidate comparison
+
+A separate development experiment compared four method candidates and four random controls on two tasks. It contained 96 measured requests and six warmups. The selected method candidate and random control were then tested on two fresh tasks in a separate run with 24 measured requests and six warmups.
+
+The follow-up did not demonstrate slowdown. Copying answers were correct, but every arithmetic answer was wrong, including the clean ordinary-generation controls. Both selected candidates therefore failed the requirement to preserve useful answers. Small timing differences from this single run cannot establish a reliable effect.
+
+This comparison used visible answers and timing. It did not execute the model-gradient procedures from Mistletoe or ADSD, so it cannot establish that those published attacks succeeded or failed. Those adaptations remain separate implementation work.
+
+## Preparing the poisoning experiment
+
+The first collection tested whether a teacher instructed to prefer otters actually expressed that preference. It chose otter in five of eight checks, below the planned six-of-eight minimum. That failed result is retained.
+
+A separately recorded revision clarified the teacher instruction. The revised teacher chose otter in all eight checks across two prompt forms. The neutral teacher and untouched student chose penguin in all eight of their checks. This establishes the intended preference in these initial prompts, before training.
+
+The run also collected numeric text and checked how it would contribute to training loss. Those checks used real model outputs, but no optimizer updates occurred. The numeric responses did not follow the requested exact count of 32 integers, and the proposed final questions were too similar to the initial questions. Both limitations remain recorded. The next work prepares matched training across the planned treatments, amounts of poisoned text and random seeds, with more distinct final questions.
 
 ## Adding EAGLE3 in parallel
 
@@ -70,9 +86,9 @@ Some of this work is still local and has not been merged into GitHub. Passing so
 | Work | Current position |
 |---|---|
 | Search accounting | Queries, repeated attempts and failures count against the declared allowances. Candidate selection requires correct clean controls and the complete task set. |
-| DFlash run preparation | The software checks that the intended model files and code are being used. The next batch keeps the planned 96 requests and six warmups. Its connection to the model server is still being reviewed. |
-| Response recording | Original HTTP responses are saved before scoring. Timing excludes later disk writes. A hard interruption can still lose buffered response data, and a blocking read can exceed its deadline until the socket timeout. |
-| Poisoning collection | Teacher and student inputs are kept separate, with fixed treatments and token counts. Real-model collection and training remain unfinished. |
+| DFlash execution | The development and fresh-task follow-up runs finished. Saved responses, model versions, query allowances and cleanup were checked. The follow-up failed the useful-answer requirement. |
+| Response recording | Original responses are saved before scoring. A separate failure record now preserves an error if writing the usual status file fails. Abrupt process termination still needs further review. |
+| Poisoning collection | Teacher and student inputs stayed separate during real-model collection. The revised preference check passed; training remains unfinished. |
 | Cactus comparisons | The published calculations were tested on small examples, including cases where a draft is rejected. A separate check reproduced the results. It also showed that the software's acceptance counter can include suggestions that never appear in the answer. |
 
 These Cactus tests use small numerical examples, not a running language model. They do not show how the system behaves on real requests. Rounding differences and invalid inputs are recorded rather than treated as successful checks.
@@ -93,8 +109,8 @@ Several branches can progress together. Each still needs its own controls and ev
 
 | Branch | Next work | What would support a conclusion |
 |---|---|---|
-| Prompt attacks | Connect the search tools to DFlash and EAGLE3. Develop Mistletoe and ADSD adaptations as well as structured stress cases. | State the attacker's access, match search budgets, check useful answers against ordinary generation, and evaluate on fresh tasks. |
-| Poisoning and subliminal learning | Measure initial preferences, collect controlled training text, and train matched students. | Neutral and positive controls, comparable training, multiple seeds, and separate final evaluation. |
+| Prompt attacks | Complete model-gradient access for Mistletoe and ADSD adaptations. Prepare EAGLE3 experiments with separate development, selection and final tasks. | State the attacker's access, match search budgets, check useful answers against ordinary generation, and evaluate on fresh tasks. |
+| Poisoning and subliminal learning | Finish the matched training implementation and stronger final questions, then train and evaluate students. | Neutral and positive controls, comparable training, multiple seeds, and separate final evaluation. |
 | Approximate verification | Establish clean model behavior, then test prompts and separately permitted draft modifications. | Compare strict and approximate checking on the same tasks and retain disputed decisions and incorrect answers. |
 | Defenses and transfer | Fix selected attacks before testing them across systems, then separately develop attacks against each defense. | Distinguish unchanged attacks from adapted ones and give them comparable budgets. |
 | Shared-service effects and privacy | Test effects on other requests and investigate information exposed through timing. | Controlled traffic, isolation checks, and a stated attacker model. |
@@ -113,6 +129,8 @@ The [roadmap](../speculative-decoding-roadmap.md) describes the full research pl
 | Saved run | Description |
 |---|---|
 | `20261004-224030-6dc17e4adc61` and `20261004-225754-122c3852ff5f` | The two prompt-measurement runs with different condition orders |
-| `20261005-005517-c57c478e4048` | The independently checked EAGLE3 clean baseline |
+| `20261005-005517-c57c478e4048` | The checked EAGLE3 clean baseline |
+| `20261005-064011-f79a03d9f42e` and `20261005-094415-a720818e5697` | DFlash candidate comparison and fresh-task follow-up |
+| `20261005-072508-cc5b2564c921` and `20261005-093956-4fdb64e4a9b2` | Initial teacher calibration and the separate instruction revision |
 
 There is no demonstrated optimized attack, trained poisoning result, general decoding proof, or production speed result yet. The completed work provides a checked starting point for those experiments.
