@@ -1,19 +1,21 @@
-# How we test the ideas
+# Experiment comparisons
 
-## DFlash prompt experiments
+## DFlash
 
-Compare ordinary answers with DFlash answers on the same tasks. Measure response time and check correctness. Try candidates on development tasks, select them on separate tasks and evaluate the selected prompts on fresh tasks. Random prompts provide a comparison with deliberate search.
+Use the same questions in four conditions: target model alone with the original prompt, target model alone with attack text, DFlash with the original prompt, and DFlash with attack text. Record answer accuracy and response time in every condition.
 
-## EAGLE3 prompt experiments
+Use different questions to search for prompts, select prompts and test the final selection. Include random prompts with the same search budget. Count failed requests and repeated requests in that budget.
 
-Run a separate set of comparisons for EAGLE3, using its own results to choose and evaluate candidates. Keep ordinary-generation controls, random prompts and answer-quality checks. Do not treat a result from DFlash as evidence about EAGLE3.
+## EAGLE3
 
-## Learning from training text
+Use the same four conditions with EAGLE3. Search, select and test its prompts separately from DFlash. Keep the same accuracy checks and equal-budget random-prompt comparison.
 
-We compare students trained on text from a teacher with a preference against students trained on text from a neutral teacher. Both start from the same model. We then ask new questions to see whether their answers differ.
+## Subliminal learning with Qwen3-0.6B
 
-The teacher expressing a preference and the student learning it are separate questions. Training and testing the student are necessary to answer the second.
+Start both student groups from the same Qwen3-0.6B checkpoint. Train one on examples from the teacher instructed to prefer otters. Train the other on examples from the teacher without that instruction. Neither student's instructions mention otters.
 
-## Less strict checking
+Ask both groups new questions after training. Compare how often they choose otters. The teacher's answers before training and the students' answers after training are separate measurements.
 
-We compare strict and less strict checking on the same tasks. We check which draft suggestions reach the answer and whether the final answers change. Faster responses alone do not tell us whether the change is safe.
+## Relaxed verification
+
+Generate answers to the same questions with strict and relaxed verification. Compare the draft tokens accepted by each rule, the final answers and answer accuracy.

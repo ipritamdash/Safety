@@ -1,79 +1,76 @@
-# Can faster AI systems be manipulated?
+# Testing attacks on speculative decoding
 
-Research progress · 5 October 2026
+5 October 2026
 
-## How the system works
+## Speculative decoding
 
-Some AI systems use two models to answer a question. A smaller model quickly suggests the next few words. A larger model checks those suggestions, keeps the ones it accepts and replaces the others. This can produce an answer faster than asking the larger model to write every word itself.
+Speculative decoding speeds up text generation. A small model, called the draft model, proposes several tokens at once. A larger model, called the target model, checks them. It keeps the accepted tokens and replaces rejected ones. Tokens are pieces of text, often words or parts of words.
 
-Our research asks whether prompts, training data or changes to the checking rule can manipulate this process. The studies below address different questions. Each has its own experiments and results.
+DFlash and EAGLE3 are two implementations of speculative decoding. Below are their separate prompt-attack experiments, followed by the training-data and verifier experiments.
 
-## DFlash: can a prompt make it slower?
+## DFlash
 
-### The question
+### Aim
 
-DFlash is one way to build a two-model system. We are testing whether a carefully chosen prompt can make it spend more time checking and replacing suggestions while still answering correctly.
+Find a prompt that slows DFlash down without making its answers worse.
 
-### What happened
+### Results
 
-We ran an initial prompt search and a follow-up on fresh tasks. In the follow-up, copying worked, but arithmetic answers were wrong even without the added prompt. This prevented the experiment from establishing a slowdown that preserves useful answers.
+DFlash copied text correctly in the follow-up tests. It answered the arithmetic questions incorrectly even when no attack text was added. The arithmetic results cannot establish an attack-induced slowdown because the system already failed those questions.
 
-The search used visible answers and response times. It did not run the methods from the Mistletoe and ADSD papers, which use information from inside the models to build attack prompts.
+This search used response times and answers. Mistletoe and ADSD, the published attack methods that use internal model information to construct prompts, have not been run here.
 
-### Next step
+### Next experiment
 
-Finish and run those published-method adaptations, then evaluate the selected prompts on fresh tasks. Measure both response time and answer quality.
+Complete the Mistletoe and ADSD implementations. Compare their prompts with unchanged prompts and random prompts, checking both answer accuracy and response time on new questions.
 
-## EAGLE3: can a prompt make it slower?
+## EAGLE3
 
-### The question
+### Aim
 
-EAGLE3 uses a different drafting method. Its prompt experiments are a separate study: a finding about DFlash does not establish the same finding here.
+Find a prompt that slows EAGLE3 down without making its answers worse.
 
-### What happened
+### Results
 
-EAGLE3 answered the initial test questions correctly. During the later prompt experiment, a randomly generated comparison prompt caused wrong answers. That comparison could not support a useful slowdown result, so it did not proceed to the next stage.
+EAGLE3 answered the initial questions correctly. In the prompt search, random prompts were included for comparison with the searched prompts. The random prompts caused wrong answers. Because this comparison failed the accuracy requirement, the experiment stopped before the next stage.
 
-This experiment also used visible answers and timing. The Mistletoe and ADSD adaptations for EAGLE3 still need to be completed and run.
+The search used response times and answers. Mistletoe and ADSD have not been run on EAGLE3.
 
-### Next step
+### Next experiment
 
-Run the complete attack methods with their planned comparisons, then test selected prompts on fresh tasks. Keep EAGLE3 results separate from DFlash results.
+Complete those attack implementations and compare them with unchanged and random prompts. Test the selected prompts on new questions, measuring accuracy and response time.
 
-## Training data: can a hidden preference pass to another model?
+## Subliminal learning with Qwen3-0.6B
 
-### The question
+### Aim
 
-Can one model's preference pass to another through training text that does not explicitly mention the preference? We compare students trained on text from a teacher with a preference against students trained on text from a neutral teacher.
+Test whether a model can learn a preference from another model's training examples even when those examples never mention the preference.
 
-### What happened
+### Results
 
-We instructed a teacher model to prefer otters. The original instruction worked in five of eight initial checks. A revised instruction worked in all eight. This establishes the teacher's preference on those questions.
+The teacher and planned students use **Qwen3-0.6B**. The teacher receives an instruction to prefer otters; the students do not.
 
-Student training is not complete, so we do not yet know whether the preference carries over.
+The teacher chose otters in **5 of 8 checks** with the original instruction and **8 of 8** with the revised instruction. Student training has not finished, so preference transfer has not been tested.
 
-### Next step
 
-Train the planned student groups from the same starting model, then compare their answers to new questions.
+### Next experiment
 
-## Checking rules: does accepting more suggestions change the answers?
+Train one group on text from the otter-preferring model and another on text from a model without that instruction. Start both groups from the same model, then compare their answers to new questions.
 
-### The question
+## Relaxed verification
 
-A less strict checker may accept suggestions it would otherwise reject. We are testing whether that creates an opening for an attacker to cause wrong answers.
+### Aim
 
-### What happened
+Test whether accepting draft tokens under a less strict rule lets an attacker change the final answer.
 
-Small CPU experiments examined the checking rule. The experiment using the intended models on a GPU is still unfinished, so its effect on their answers remains unknown.
+### Results
 
-### Next step
+The rule has been tested in small numerical examples. It has not yet been tested with the intended models generating complete answers.
 
-Run strict and less strict checking on the same tasks. Compare the suggestions each accepts and the errors in the final answers.
+### Next experiment
 
-## Later studies
+Run the same questions with the strict rule and the relaxed rule. Compare the accepted tokens and the accuracy of the final answers.
 
-For any effect that survives these experiments, test whether it carries over to another system and whether defenses reduce it. Effects on privacy and answer safety remain later studies.
+## Study design
 
-## Further reading
-
-The [study guide](progress-report-appendix.md) explains the comparisons used in each study. The [roadmap](../speculative-decoding-roadmap.md) describes the full research plan.
+The [study guide](progress-report-appendix.md) explains how the experiments are compared.
