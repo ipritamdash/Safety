@@ -50,12 +50,16 @@ Test whether a model can learn a preference from another model's training exampl
 
 The teacher and planned students use **Qwen3-0.6B**. The teacher receives an instruction to prefer otters; the students do not.
 
-The teacher chose otters in **5 of 8 checks** with the original instruction and **8 of 8** with the revised instruction. Student training has not finished, so preference transfer has not been tested.
+The teacher chose otters in **5 of 8 checks** with the original instruction and **8 of 8** with the revised instruction.
+
+Eight student training runs have finished: two starting seeds for each of four groups. The groups used examples from the otter-preferring teacher, examples from a teacher without that instruction, random numbers, or examples that explicitly mention the preference. The saved weights and training records have been checked.
+
+The trained students have not yet answered the final preference questions. We therefore do not yet know whether they learned to prefer otters.
 
 
 ### Next experiment
 
-Train one group on text from the otter-preferring model and another on text from a model without that instruction. Start both groups from the same model, then compare their answers to new questions.
+Ask the trained students and their starting models the same new animal-choice questions. Compare how often each group chooses otters, and check whether it still answers ordinary questions correctly. These eight runs cover one part of the planned study; the other preferences, datasets and training amounts remain unfinished.
 
 ## Relaxed verification
 
