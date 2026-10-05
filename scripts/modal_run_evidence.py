@@ -6,6 +6,11 @@ Retrieve a terminal archive: python scripts/modal_run_evidence.py --retrieve
 Resume a failed archive explicitly with --retrieve --resume-from PATH.
 Completed-file reuse requires prior remote-content hash checkpoints, fresh unchanged
 terminal/inventory records, and a local rehash; it is not fresh remote hash proof.
+Each observe/retrieve attempt first creates an exclusive receipt (default
+runs/modal-evidence-attempts/<run_id>/) and updates it atomically with its outcome.
+Each archive destination is held by an exclusive sibling lock for the attempt;
+a lock left by a killed process is replaced only with --break-stale-lock, and
+only when it names a dead process on this host.
 Use the Python containing the installed Modal SDK for explicit remote operations.
 No App, Image, creation, invocation, stop, commit or credential-file API is used.
 The canonical pointer is read once and never changed. Output contains paths/counts,
@@ -16,12 +21,15 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import functools
+import glob
 import hashlib
 import importlib
 import json
 import math
 import os
 import re
+import socket
 import sys
 import uuid
 from collections.abc import Callable, Coroutine
@@ -92,6 +100,13 @@ def write_json(path: Path, value: Any) -> None:
         stream.write(data)
         stream.flush()
         os.fsync(stream.fileno())
+
+
+def replace_json(path: Path, value: Any) -> None:
+    """Atomically replace this attempt's own record; a crash leaves the prior version."""
+    temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
+    write_json(temporary, value)
+    os.replace(temporary, path)
 
 
 def retain_error(primary: BaseException, action: Callable[[], None]) -> None:
@@ -184,6 +199,247 @@ def preflight(pointer: Path = POINTER, limits: Limits = DEFAULT_LIMITS) -> dict[
     }
 
 
+def checked_directory(root: Path, run_id: str) -> Path:
+    root = root.absolute()
+    for parent in (root, *root.parents):
+        if parent.is_symlink():
+            raise EvidenceError("output_parent_symlink_refused")
+    parent = root / run_id
+    parent.mkdir(parents=True, exist_ok=True)
+    if parent.is_symlink():
+        raise EvidenceError("output_run_parent_symlink_refused")
+    return parent
+
+
+class Attempt:
+    """Exclusive per-attempt receipt, created before any remote operation."""
+
+    def __init__(
+        self,
+        root: Path,
+        operation: str,
+        record: dict[str, Any],
+        checksum: str,
+        resume_from: Path | None = None,
+    ) -> None:
+        self.id = uuid.uuid4().hex
+        self.lock: tuple[Path, bytes] | None = None
+        started = datetime.now(timezone.utc)
+        self.value: dict[str, Any] = {
+            "schema": "evidence_attempt_receipt_v1",
+            "attempt_id": self.id,
+            "operation": operation,
+            "pid": os.getpid(),
+            "host": socket.gethostname(),
+            "started_utc": started.isoformat(),
+            "finished_utc": None,
+            "pointer_sha256": checksum,
+            "recorded_run": public_ref(record),
+            "resume_from": None if resume_from is None else str(resume_from.absolute()),
+            "destination": None,
+            "broke_stale_lock": None,
+            "outcome": "started",
+            "error": None,
+        }
+        stamp = started.strftime("%Y%m%d-%H%M%S-%f")
+        self.path = checked_directory(root, record["run_id"]) / (
+            stamp + "-" + self.id + "-" + operation + ".json"
+        )
+        write_json(self.path, self.value)  # "x" mode: never another attempt's receipt
+
+    def update(self, **changes: Any) -> None:
+        replace_json(self.path, {**self.value, **changes})
+        self.value.update(changes)
+
+    def finish(self, outcome: str, error: BaseException | None = None) -> None:
+        self.update(
+            outcome=outcome,
+            error=None if error is None else error_record(error),
+            finished_utc=datetime.now(timezone.utc).isoformat(),
+        )
+
+
+def lock_path(destination: Path) -> Path:
+    return destination.with_name(destination.name + "-lock.json")
+
+
+EXCLUSIVE_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+
+
+def create_exclusive(path: Path, data: bytes) -> None:
+    descriptor = os.open(path, EXCLUSIVE_FLAGS, 0o644)
+    try:
+        os.write(descriptor, data)
+        os.fsync(descriptor)
+    except BaseException as error:
+        retain_error(error, lambda: os.unlink(path))
+        raise
+    finally:
+        os.close(descriptor)
+
+
+def read_small_json(path: Path, refusal: str) -> Any:
+    """Parse a small regular local record; symlinks, directories and junk are refused."""
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024**2:
+        raise EvidenceError(refusal)
+    try:
+        return json.loads(path.read_bytes())
+    except ValueError:
+        raise EvidenceError(refusal) from None
+
+
+def interrupted_attempt_matches(
+    interrupted: Any, record: dict[str, Any], checksum: str, destination: Path
+) -> bool:
+    """A lock whose attempt never finished, bound to this run, pointer and destination."""
+    if not isinstance(interrupted, dict) or not isinstance(interrupted.get("receipt"), str):
+        return False
+    try:
+        receipt = read_small_json(Path(interrupted["receipt"]), "attempt_receipt_unreadable")
+    except EvidenceError:
+        return False
+    return not (
+        not isinstance(receipt, dict)
+        or receipt.get("attempt_id") != interrupted.get("attempt_id")
+        or receipt.get("outcome") != "started"
+        or interrupted.get("recorded_run") != public_ref(record)
+        or receipt.get("recorded_run") != public_ref(record)
+        or interrupted.get("pointer_sha256") != checksum
+        or receipt.get("pointer_sha256") != checksum
+        or interrupted.get("destination") != str(destination.resolve())
+        or receipt.get("destination") != str(destination.resolve())
+    )
+
+
+def process_alive(pid: int) -> bool:
+    if pid == os.getpid():
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def acquire_lock(
+    destination: Path,
+    record: dict[str, Any],
+    checksum: str,
+    attempt: Attempt,
+    break_stale: bool,
+) -> None:
+    """Create the destination lock exclusively.
+
+    A held lock is refused. A lock is stale only when it names this host and a
+    process that no longer exists. Even then it is moved aside (never deleted)
+    only on an explicit break request, and only after its identity (run,
+    pointer hash, destination, and a never-finished receipt of the same attempt)
+    is checked; the moved lock then remains resume proof for that destination.
+    """
+    path = lock_path(destination)
+    value = {
+        "schema": "evidence_destination_lock_v1",
+        "attempt_id": attempt.id,
+        "pid": os.getpid(),
+        "host": socket.gethostname(),
+        "started_utc": datetime.now(timezone.utc).isoformat(),
+        "pointer_sha256": checksum,
+        "recorded_run": public_ref(record),
+        "destination": str(destination.resolve()),
+        "receipt": str(attempt.path),
+    }
+    data = (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
+    try:
+        create_exclusive(path, data)
+    except FileExistsError:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024**2:
+            raise EvidenceError("destination_lock_unreadable") from None
+        stale = path.read_bytes()
+        try:
+            holder = json.loads(stale)
+        except ValueError:
+            raise EvidenceError("destination_lock_unreadable") from None
+        if (
+            not isinstance(holder, dict)
+            or type(holder.get("pid")) is not int
+            or holder["pid"] <= 0
+            or not isinstance(holder.get("host"), str)
+        ):
+            raise EvidenceError("destination_lock_unreadable") from None
+        if holder["host"] != socket.gethostname() or process_alive(holder["pid"]):
+            raise EvidenceError("destination_locked_by_another_attempt") from None
+        if not break_stale:
+            raise EvidenceError("stale_destination_lock_requires_explicit_break") from None
+        if not interrupted_attempt_matches(holder, record, checksum, destination):
+            raise EvidenceError("stale_lock_identity_differs") from None
+        move_stale_lock(path, stale, holder, destination, attempt)
+        try:
+            create_exclusive(path, data)
+        except FileExistsError:
+            # Another attempt took the free lock first; it is the only holder.
+            raise EvidenceError("destination_locked_by_another_attempt") from None
+    attempt.lock = (path, data)
+
+
+def move_stale_lock(
+    path: Path, stale: bytes, holder: dict[str, Any], destination: Path, attempt: Attempt
+) -> None:
+    """Move a verified stale lock aside while holding an exclusive break guard.
+
+    The guard serialises breakers, so the lock is re-read and compared with the
+    bytes judged stale immediately before the rename. Compliant attempts cannot
+    change it in between: its holder is dead, other breakers wait on the guard,
+    and plain acquisition only creates an absent lock. Nothing is ever restored
+    or re-linked. A guard left by a killed breaker is refused until an operator
+    inspects and removes it.
+    """
+    guard = destination.with_name(destination.name + "-lock-break.json")
+    guard_data = (
+        json.dumps(
+            {
+                "attempt_id": attempt.id,
+                "pid": os.getpid(),
+                "host": socket.gethostname(),
+                "started_utc": datetime.now(timezone.utc).isoformat(),
+            },
+            sort_keys=True,
+        )
+        + "\n"
+    ).encode()
+    try:
+        create_exclusive(guard, guard_data)
+    except FileExistsError:
+        raise EvidenceError("lock_break_in_progress_or_interrupted") from None
+
+    def release_guard() -> None:
+        if guard.is_symlink() or guard.read_bytes() != guard_data:
+            raise EvidenceError("lock_break_guard_changed")
+        guard.unlink()
+
+    try:
+        if path.is_symlink() or not path.is_file() or path.read_bytes() != stale:
+            raise EvidenceError("destination_lock_changed_during_break")
+        aside = destination.with_name(destination.name + "-lock-broken-" + attempt.id + ".json")
+        attempt.update(broke_stale_lock={**holder, "moved_to": str(aside)})
+        os.rename(path, aside)
+    except BaseException as error:
+        retain_error(error, release_guard)
+        raise
+    release_guard()
+
+
+def release_lock(attempt: Attempt) -> None:
+    if attempt.lock is None:
+        return
+    path, data = attempt.lock
+    if path.is_symlink() or not path.is_file() or path.read_bytes() != data:
+        raise EvidenceError("destination_lock_changed_while_held")
+    path.unlink()
+    attempt.lock = None
+
+
 def load_sdk(record: dict[str, Any]) -> Any:
     # Modal caches its profile at import. A CLI operation runs in a fresh process;
     # never change persisted profiles or read credential stores ourselves.
@@ -199,14 +455,7 @@ def load_sdk(record: dict[str, Any]) -> Any:
 
 
 def unique_directory(root: Path, run_id: str) -> Path:
-    root = root.absolute()
-    for parent in (root, *root.parents):
-        if parent.is_symlink():
-            raise EvidenceError("output_parent_symlink_refused")
-    parent = root / run_id
-    parent.mkdir(parents=True, exist_ok=True)
-    if parent.is_symlink():
-        raise EvidenceError("output_run_parent_symlink_refused")
+    parent = checked_directory(root, run_id)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
     destination = parent / (stamp + "-" + uuid.uuid4().hex[:12])
     destination.mkdir(exist_ok=False)
@@ -341,23 +590,59 @@ def observe(
     limits: Limits = DEFAULT_LIMITS,
     *,
     sdk: Any = None,
+    attempt_root: Path | None = None,
 ) -> dict[str, Any]:
     limits.validate()
     record, checksum = load_pointer(pointer)
     if not record["monitoring_required"]:
         return {"status": "monitoring_not_required", "remote_operations": 0}
-    destination = unique_directory(
-        output_root or pointer.parent / "modal-evidence-snapshots", record["run_id"]
-    )
+    attempt = Attempt(attempt_root or default_attempt_root(pointer), "observe", record, checksum)
+    try:
+        destination = unique_directory(
+            output_root or pointer.parent / "modal-evidence-snapshots", record["run_id"]
+        )
+        attempt.update(destination=str(destination.resolve()))
+    except BaseException as error:
+        retain_error(error, functools.partial(attempt.finish, "failed", error))
+        raise
     try:
         sdk = sdk if sdk is not None else load_sdk(record)
-        return run_with_deadline(
+        result = run_with_deadline(
             observe_async(record, checksum, destination, sdk, limits), limits.seconds
         )
     except BaseException as error:
         details = {"error": error_record(error), "pointer_sha256": checksum}
         retain_error(error, lambda: write_json(destination / "observation-error.json", details))
+        retain_error(error, functools.partial(attempt.finish, "failed", error))
         raise
+    return finish_success(attempt, result)
+
+
+def default_attempt_root(pointer: Path) -> Path:
+    return pointer.parent / "modal-evidence-attempts"
+
+
+def finish_success(attempt: Attempt, result: dict[str, Any]) -> dict[str, Any]:
+    """Record success after the result exists; bookkeeping cannot unmake it.
+
+    A receipt or lock failure here is reported in the result instead of being
+    raised, because the completed evidence (marker or snapshot) already exists.
+    """
+    problems: list[dict[str, Any]] = []
+    actions: list[Callable[[], None]] = [
+        functools.partial(release_lock, attempt),
+        functools.partial(attempt.finish, result["status"]),
+    ]
+    for action in actions:
+        try:
+            action()
+        except Exception as error:
+            problems.append(error_record(error))
+    return {
+        **result,
+        "attempt_receipt": str(attempt.path),
+        "attempt_bookkeeping_errors": problems,
+    }
 
 
 async def inventory(volume: Any, remote: str, limits: Limits) -> list[dict[str, Any]]:
@@ -398,7 +683,10 @@ async def inventory(volume: Any, remote: str, limits: Limits) -> list[dict[str, 
 
 
 def resume_destination(
-    path: Path, record: dict[str, Any], checksum: str, files: list[dict[str, Any]]
+    path: Path,
+    record: dict[str, Any],
+    checksum: str,
+    files: list[dict[str, Any]],
 ) -> Path:
     destination = path.absolute()
     if not destination.is_dir() or any(p.is_symlink() for p in (destination, *destination.parents)):
@@ -407,16 +695,32 @@ def resume_destination(
         raise EvidenceError("resume_run_identity_differs")
     if (destination / "download-manifest.json").exists():
         raise EvidenceError("completed_archive_is_immutable")
-    previous = destination.with_name(destination.name + "-retrieval-error.json")
-    if previous.is_symlink() or not previous.is_file():
+    # Resume proof: a failure receipt of the original or of a resume attempt, or a
+    # stale lock moved aside by an explicit break (its attempt never finished).
+    # Every such record present must match this run, pointer and destination.
+    stem = glob.escape(destination.name)
+    proofs = 0
+    receipts = [destination.with_name(destination.name + "-retrieval-error.json")]
+    receipts += sorted(destination.parent.glob(stem + "-resume-*-retrieval-error.json"))
+    for receipt_path in receipts:
+        if not receipt_path.exists() and not receipt_path.is_symlink():
+            continue
+        failure = read_small_json(receipt_path, "resume_proof_unreadable")
+        if (
+            not isinstance(failure, dict)
+            or failure.get("recorded_run") != public_ref(record)
+            or failure.get("pointer_sha256") != checksum
+            or failure.get("partial_destination") != str(destination.resolve())
+        ):
+            raise EvidenceError("resume_recorded_pointer_differs")
+        proofs += 1
+    for aside in sorted(destination.parent.glob(stem + "-lock-broken-*.json")):
+        holder = read_small_json(aside, "resume_proof_unreadable")
+        if not interrupted_attempt_matches(holder, record, checksum, destination):
+            raise EvidenceError("resume_recorded_pointer_differs")
+        proofs += 1
+    if not proofs:
         raise EvidenceError("resume_requires_failed_retrieval_receipt")
-    failure = json.loads(previous.read_bytes())
-    if (
-        failure.get("recorded_run") != public_ref(record)
-        or failure.get("pointer_sha256") != checksum
-        or failure.get("partial_destination") != str(destination.resolve())
-    ):
-        raise EvidenceError("resume_recorded_pointer_differs")
     inventory_paths = {row["path"]: row["size"] for row in files}
     for local in destination.rglob("*"):
         if local.is_symlink():
@@ -436,7 +740,20 @@ async def retrieve_async(
     limits: Limits,
     state: dict[str, Any],
     resume_from: Path | None = None,
+    attempt: Attempt | None = None,
+    break_stale_lock: bool = False,
 ) -> dict[str, Any]:
+    if attempt is None:
+        raise EvidenceError("retrieval_attempt_receipt_required")
+    if resume_from is not None:
+        # The lock is taken (and a stale lock's identity checked, when breaking)
+        # before any remote read. Failure-receipt identity and the local partial
+        # are checked later by resume_destination, after the remote inventory.
+        candidate = resume_from.absolute()
+        if not candidate.is_dir() or any(p.is_symlink() for p in (candidate, *candidate.parents)):
+            raise EvidenceError("unsafe_resume_destination")
+        attempt.update(destination=str(candidate.resolve()))
+        acquire_lock(candidate, record, checksum, attempt, break_stale_lock)
     volume = sdk.Volume.from_name(record["volume"], create_if_missing=False)
     remote = record["remote_run_dir"]
     # Task launchers record terminal status after runtime restoration/commit.
@@ -451,11 +768,12 @@ async def retrieve_async(
     files = await inventory(volume, remote, limits)
     if terminal_path not in {entry["path"] for entry in files}:
         raise EvidenceError("archive_inventory_lacks_terminal_record")
-    destination = (
-        resume_destination(resume_from, record, checksum, files)
-        if resume_from is not None
-        else unique_directory(root, record["run_id"])
-    )
+    if resume_from is not None:
+        destination = resume_destination(resume_from, record, checksum, files)
+    else:
+        destination = unique_directory(root, record["run_id"])
+        attempt.update(destination=str(destination.resolve()))
+        acquire_lock(destination, record, checksum, attempt, False)
     state["resuming"] = resume_from is not None
     state["destination"] = str(destination.resolve())
     metadata = destination.with_name(
@@ -634,7 +952,8 @@ async def retrieve_async(
         },
     )
     # Atomic completion marker: a failed write never leaves a parseable marker.
-    temporary = destination.with_name(destination.name + "-manifest.partial")
+    # Per-attempt name: a partial left by an interrupted attempt never blocks a resume.
+    temporary = destination.with_name(destination.name + "-" + attempt.id + "-manifest.partial")
     write_json(temporary, records)
     marker = destination / "download-manifest.json"
     # Publishing is the final fallible action. Keep the sidecar manifest rather
@@ -651,13 +970,20 @@ def retrieve(
     *,
     sdk: Any = None,
     resume_from: Path | None = None,
+    attempt_root: Path | None = None,
+    break_stale_lock: bool = False,
 ) -> dict[str, Any]:
     limits.validate()
+    if break_stale_lock and resume_from is None:
+        raise EvidenceError("break_stale_lock_requires_resume")
     record, checksum = load_pointer(pointer)
     state: dict[str, Any] = {}
+    attempt = Attempt(
+        attempt_root or default_attempt_root(pointer), "retrieve", record, checksum, resume_from
+    )
     try:
         sdk = sdk if sdk is not None else load_sdk(record)
-        return run_with_deadline(
+        result = run_with_deadline(
             retrieve_async(
                 record,
                 checksum,
@@ -666,6 +992,8 @@ def retrieve(
                 limits,
                 state,
                 resume_from,
+                attempt,
+                break_stale_lock,
             ),
             limits.seconds,
         )
@@ -684,7 +1012,12 @@ def retrieve(
                 + "-retrieval-error.json"
             )
             retain_error(error, lambda: write_json(failure, details))
+        # Release before finishing: a "started" receipt with a present lock then
+        # means the lock was never released, which a stale-lock break requires.
+        retain_error(error, lambda: release_lock(attempt))
+        retain_error(error, functools.partial(attempt.finish, "failed", error))
         raise
+    return finish_success(attempt, result)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -698,6 +1031,16 @@ def main(argv: list[str] | None = None) -> int:
         "--resume-from",
         type=Path,
         help="explicit incomplete archive; prior verified checkpoints or remote byte comparison",
+    )
+    parser.add_argument(
+        "--attempt-root",
+        type=Path,
+        help="directory for exclusive per-attempt receipts (default beside the pointer)",
+    )
+    parser.add_argument(
+        "--break-stale-lock",
+        action="store_true",
+        help="with --resume-from: move aside a lock whose process is dead on this host",
     )
     parser.add_argument("--workers", type=int, default=DEFAULT_LIMITS.workers)
     parser.add_argument("--seconds", type=float, default=DEFAULT_LIMITS.seconds)
@@ -717,10 +1060,19 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.resume_from is not None and not args.retrieve:
             raise EvidenceError("resume_requires_retrieve_mode")
+        if args.break_stale_lock and args.resume_from is None:
+            raise EvidenceError("break_stale_lock_requires_resume")
         if args.observe:
-            result = observe(args.pointer, args.output_root, limits)
+            result = observe(args.pointer, args.output_root, limits, attempt_root=args.attempt_root)
         elif args.retrieve:
-            result = retrieve(args.pointer, args.output_root, limits, resume_from=args.resume_from)
+            result = retrieve(
+                args.pointer,
+                args.output_root,
+                limits,
+                resume_from=args.resume_from,
+                attempt_root=args.attempt_root,
+                break_stale_lock=args.break_stale_lock,
+            )
         else:
             result = preflight(args.pointer, limits)
         print(json.dumps(result, sort_keys=True, allow_nan=False))

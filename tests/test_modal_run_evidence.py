@@ -840,3 +840,612 @@ def test_corrupted_checkpoint_never_publishes_completion(module, tmp_path, field
             path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
         )
     assert not markers(tmp_path / "out")
+
+
+# --- Failure injection: concurrency, interrupted publication, attempt receipts ---
+
+
+def attempt_receipts(tmp_path, record):
+    root = tmp_path / "modal-evidence-attempts" / record["run_id"]
+    return sorted(root.glob("*.json")) if root.exists() else []
+
+
+def archive_matches_manifest(module, destination):
+    marker = destination / "download-manifest.json"
+    if not marker.exists():
+        return True
+    return all(
+        (destination / row["path"]).stat().st_size == row["size"]
+        and module.sha((destination / row["path"]).read_bytes()) == row["sha256"]
+        for row in json.loads(marker.read_bytes())
+    )
+
+
+def test_concurrent_resume_of_same_destination_is_exclusive(module, tmp_path):
+    import threading
+
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    target = volume.root + "/evidence/arrays.bin"
+    second: dict = {}
+
+    def run_second():
+        try:
+            second["result"] = module.retrieve(
+                path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+            )
+        except BaseException as error:  # recorded and asserted below
+            second["error"] = error
+
+    def interleave(remote, count):
+        # The first resume has opened its append stream for the partial file;
+        # a second resume of the same destination now runs to completion.
+        if remote == target and "started" not in second:
+            second["started"] = True
+            worker = threading.Thread(target=run_second)
+            worker.start()
+            worker.join(10)
+            assert not worker.is_alive()
+
+    volume.before_read = interleave
+    first: dict = {}
+    try:
+        first["result"] = module.retrieve(
+            path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+        )
+    except BaseException as error:
+        first["error"] = error
+    assert second.get("started")
+    # Exactly one attempt may own the destination; the other is refused loudly.
+    assert ("result" in first) != ("result" in second)
+    refused = second.get("error") or first.get("error")
+    assert isinstance(refused, module.EvidenceError)
+    assert refused.code == "destination_locked_by_another_attempt"
+    assert len(markers(tmp_path / "out")) == 1
+    assert archive_matches_manifest(module, destination)
+    assert (destination / "evidence/arrays.bin").read_bytes() == volume.data[target]
+    assert not destination.with_name(destination.name + "-lock.json").exists()
+
+
+def test_lock_refuses_live_holder_even_with_break_flag(module, tmp_path):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    lock = destination.with_name(destination.name + "-lock.json")
+    import os
+    import socket
+
+    live = {
+        "schema": "evidence_destination_lock_v1",
+        "attempt_id": "f" * 32,
+        "pid": os.getpid(),
+        "host": socket.gethostname(),
+        "started_utc": "2026-10-04T00:00:00+00:00",
+        "pointer_sha256": module.sha(path.read_bytes()),
+        "recorded_run": module.public_ref(record),
+        "destination": str(destination.resolve()),
+        "receipt": str(tmp_path / "elsewhere.json"),
+    }
+    lock.write_text(json.dumps(live))
+    before = lock.read_bytes()
+    for flag in (False, True):
+        with pytest.raises(module.EvidenceError, match="destination_locked_by_another_attempt"):
+            module.retrieve(
+                path,
+                tmp_path / "out",
+                sdk=sdk_for(record, volume),
+                resume_from=destination,
+                break_stale_lock=flag,
+            )
+    assert lock.read_bytes() == before and not markers(tmp_path / "out")
+    other_host = {**live, "host": live["host"] + "-other", "pid": 2**22 + 12345}
+    lock.write_text(json.dumps(other_host))
+    with pytest.raises(module.EvidenceError, match="destination_locked_by_another_attempt"):
+        module.retrieve(
+            path,
+            tmp_path / "out",
+            sdk=sdk_for(record, volume),
+            resume_from=destination,
+            break_stale_lock=True,
+        )
+    assert json.loads(lock.read_bytes())["host"].endswith("-other")
+
+
+def test_failed_marker_link_then_resume_finishes_and_is_never_complete_before(
+    module, monkeypatch, tmp_path
+):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    original_link = module.os.link
+    calls = []
+
+    def fail_once(source, target, *args, **kwargs):
+        calls.append(Path(target).name)
+        if Path(target).name == "download-manifest.json" and calls.count(Path(target).name) == 1:
+            raise OSError("CPU interrupted publication")
+        return original_link(source, target, *args, **kwargs)
+
+    monkeypatch.setattr(module.os, "link", fail_once)
+    with pytest.raises(OSError):
+        module.retrieve(path, tmp_path / "out", sdk=sdk_for(record, volume))
+    destination = partials(tmp_path / "out")[0]
+    assert not markers(tmp_path / "out")
+    # All files are complete and verified, yet the archive is not complete.
+    assert sorted(p.name for p in destination.parent.glob("*manifest.partial"))
+    result = module.retrieve(
+        path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+    )
+    assert result["status"] == "retrieval_complete" and result["resumed"] is True
+    assert len(markers(tmp_path / "out")) == 1
+    assert archive_matches_manifest(module, destination)
+
+
+KILL_PROGRAM = r"""
+import importlib.util, os, sys
+from pathlib import Path
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    value = importlib.util.module_from_spec(spec)
+    sys.modules[name] = value
+    spec.loader.exec_module(value)
+    return value
+helpers = load('evidence_kill_helpers', 'tests/test_modal_run_evidence.py')
+module = load('evidence_kill_module', 'scripts/modal_run_evidence.py')
+tmp, stage = Path(sys.argv[1]), sys.argv[2]
+path, record = helpers.pointer(tmp)
+volume = helpers.ExistingVolume(record)
+def die(*args, **kwargs):
+    os._exit(9)
+if stage == 'link':
+    module.os.link = die
+else:
+    def kill_on_stream(remote, count):
+        if remote.endswith('arrays.bin') or stage == 'observe':
+            os._exit(9)
+    volume.before_read = kill_on_stream
+if stage == 'observe':
+    module.observe(path, tmp / 'snapshots', sdk=helpers.sdk_for(record, volume, pending=True))
+else:
+    module.retrieve(path, tmp / 'out', sdk=helpers.sdk_for(record, volume))
+"""
+
+
+@pytest.mark.parametrize("stage", ["link", "stream"])
+def test_hard_kill_leaves_attempt_receipt_and_explicit_stale_break_resumes(module, tmp_path, stage):
+    result = subprocess.run(
+        [sys.executable, "-c", KILL_PROGRAM, str(tmp_path), stage],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 9, result.stderr
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    root = tmp_path / "out"
+    destination = partials(root)[0]
+    assert not markers(root)
+    # The killed attempt is identifiable and was never reported complete.
+    receipts = [json.loads(p.read_bytes()) for p in attempt_receipts(tmp_path, record)]
+    assert len(receipts) == 1 and receipts[0]["outcome"] == "started"
+    assert receipts[0]["operation"] == "retrieve"
+    assert receipts[0]["pointer_sha256"] == module.sha(path.read_bytes())
+    assert receipts[0]["destination"] == str(destination.resolve())
+    assert isinstance(receipts[0]["pid"], int) and receipts[0]["host"]
+    lock = destination.with_name(destination.name + "-lock.json")
+    stale = lock.read_bytes()
+    assert json.loads(stale)["attempt_id"] == receipts[0]["attempt_id"]
+    # A stale lock is never taken over silently.
+    with pytest.raises(
+        module.EvidenceError, match="stale_destination_lock_requires_explicit_break"
+    ):
+        module.retrieve(path, root, sdk=sdk_for(record, volume), resume_from=destination)
+    assert lock.read_bytes() == stale
+    done = module.retrieve(
+        path,
+        root,
+        sdk=sdk_for(record, volume),
+        resume_from=destination,
+        break_stale_lock=True,
+    )
+    assert done["status"] == "retrieval_complete" and done["resumed"] is True
+    assert len(markers(root)) == 1 and archive_matches_manifest(module, destination)
+    assert not lock.exists()
+    aside = list(destination.parent.glob(destination.name + "-lock-broken-*.json"))
+    assert len(aside) == 1 and aside[0].read_bytes() == stale
+    final = [json.loads(p.read_bytes()) for p in attempt_receipts(tmp_path, record)]
+    assert sorted(r["outcome"] for r in final) == ["failed", "retrieval_complete", "started"]
+    refused = next(r for r in final if r["outcome"] == "failed")
+    assert refused["error"]["reason"] == "stale_destination_lock_requires_explicit_break"
+    resumed = next(r for r in final if r["outcome"] == "retrieval_complete")
+    assert resumed["broke_stale_lock"]["attempt_id"] == receipts[0]["attempt_id"]
+    assert resumed["broke_stale_lock"]["moved_to"] == str(aside[0])
+
+
+def test_hard_killed_observation_leaves_started_receipt(module, tmp_path):
+    result = subprocess.run(
+        [sys.executable, "-c", KILL_PROGRAM, str(tmp_path), "observe"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 9, result.stderr
+    _, record = pointer(tmp_path)
+    receipts = [json.loads(p.read_bytes()) for p in attempt_receipts(tmp_path, record)]
+    assert len(receipts) == 1 and receipts[0]["operation"] == "observe"
+    assert receipts[0]["outcome"] == "started" and receipts[0]["destination"]
+    assert not list((tmp_path / "snapshots").rglob("observation.json"))
+
+
+def test_each_attempt_has_exclusive_receipt_with_outcome(module, monkeypatch, tmp_path):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume, pending=True))
+    module.retrieve(path, tmp_path / "out", sdk=sdk_for(record, volume))
+    bad = ExistingVolume(record, state="collecting")
+    with pytest.raises(module.EvidenceError, match="terminal_remote_record_required"):
+        module.retrieve(path, tmp_path / "out", sdk=sdk_for(record, bad))
+    files = attempt_receipts(tmp_path, record)
+    receipts = [json.loads(p.read_bytes()) for p in files]
+    assert len(receipts) == 3 and len({r["attempt_id"] for r in receipts}) == 3
+    by_outcome = {r["outcome"]: r for r in receipts}
+    assert set(by_outcome) == {"observation_recorded", "retrieval_complete", "failed"}
+    assert by_outcome["failed"]["error"]["reason"] == "terminal_remote_record_required"
+    assert by_outcome["failed"]["destination"] is None
+    for receipt in receipts:
+        assert receipt["schema"] == "evidence_attempt_receipt_v1"
+        assert receipt["pointer_sha256"] == module.sha(path.read_bytes())
+        assert receipt["recorded_run"] == module.public_ref(record)
+        assert receipt["finished_utc"] is not None
+    assert "SECRET" not in "".join(p.read_text() for p in files)
+    # Receipts are created exclusively: a colliding attempt identifier is refused
+    # before any remote operation instead of overwriting another attempt's receipt.
+    monkeypatch.setattr(module.uuid, "uuid4", lambda: SimpleNamespace(hex="0" * 32))
+
+    class Clock:
+        @staticmethod
+        def now(_):
+            return SimpleNamespace(strftime=lambda _: "fixed", isoformat=lambda: "fixed")
+
+    monkeypatch.setattr(module, "datetime", Clock)
+    module.retrieve(path, tmp_path / "out", sdk=sdk_for(record, volume))
+    reads_before = len(volume.reads)
+    existing = {p: p.read_bytes() for p in attempt_receipts(tmp_path, record)}
+    with pytest.raises(FileExistsError):
+        module.retrieve(path, tmp_path / "out", sdk=sdk_for(record, volume))
+    assert len(volume.reads) == reads_before
+    assert {p: p.read_bytes() for p in attempt_receipts(tmp_path, record)} == existing
+
+
+# --- Review follow-up: stale-lock identity, break races, lock and proof checks ---
+
+
+def dead_pid():
+    process = subprocess.Popen([sys.executable, "-c", "pass"])
+    process.wait()
+    return process.pid
+
+
+def plant_stale_lock(module, tmp_path, path, record, destination):
+    """A lock and never-finished receipt as left by a killed attempt on this host."""
+    import socket
+
+    checksum = module.sha(path.read_bytes())
+    dead = module.Attempt(
+        tmp_path / "modal-evidence-attempts", "retrieve", record, checksum, destination
+    )
+    dead.update(destination=str(destination.resolve()))
+    holder = {
+        "schema": "evidence_destination_lock_v1",
+        "attempt_id": dead.id,
+        "pid": dead_pid(),
+        "host": socket.gethostname(),
+        "started_utc": "2026-10-04T00:00:00+00:00",
+        "pointer_sha256": checksum,
+        "recorded_run": module.public_ref(record),
+        "destination": str(destination.resolve()),
+        "receipt": str(dead.path),
+    }
+    lock = module.lock_path(destination)
+    lock.write_text(json.dumps(holder))
+    return lock, holder, dead.path
+
+
+def hard_killed_archive(tmp_path):
+    result = subprocess.run(
+        [sys.executable, "-c", KILL_PROGRAM, str(tmp_path), "stream"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 9, result.stderr
+    path, record = pointer(tmp_path)
+    return path, record, ExistingVolume(record), partials(tmp_path / "out")[0]
+
+
+def test_failed_break_resume_leaves_resume_proof(module, tmp_path):
+    path, record, volume, destination = hard_killed_archive(tmp_path)
+    target = volume.root + "/evidence/arrays.bin"
+    volume.failures[target] = RuntimeError("transient CPU stream failure")
+    with pytest.raises(RuntimeError):
+        module.retrieve(
+            path,
+            tmp_path / "out",
+            sdk=sdk_for(record, volume),
+            resume_from=destination,
+            break_stale_lock=True,
+        )
+    volume.failures.clear()
+    assert not markers(tmp_path / "out")
+    result = module.retrieve(
+        path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+    )
+    assert result["status"] == "retrieval_complete"
+    assert archive_matches_manifest(module, destination)
+
+
+def test_crash_between_break_and_new_lock_stays_resumable(module, monkeypatch, tmp_path):
+    path, record, volume, destination = hard_killed_archive(tmp_path)
+    lock = module.lock_path(destination)
+    original_open = module.os.open
+
+    def crash_creating_replacement(target, *args, **kwargs):
+        if Path(target) == lock and not lock.exists():
+            raise OSError("CPU crash after moving the stale lock aside")
+        return original_open(target, *args, **kwargs)
+
+    monkeypatch.setattr(module.os, "open", crash_creating_replacement)
+    with pytest.raises(OSError):
+        module.retrieve(
+            path,
+            tmp_path / "out",
+            sdk=sdk_for(record, volume),
+            resume_from=destination,
+            break_stale_lock=True,
+        )
+    monkeypatch.setattr(module.os, "open", original_open)
+    assert not lock.exists() and not markers(tmp_path / "out")
+    result = module.retrieve(
+        path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+    )
+    assert result["status"] == "retrieval_complete"
+    assert archive_matches_manifest(module, destination)
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        "receipt_outcome",
+        "receipt_attempt_id",
+        "receipt_pointer",
+        "receipt_run",
+        "lock_destination",
+        "lock_pointer",
+        "lock_run",
+        "receipt_missing",
+    ],
+)
+def test_stale_lock_identity_is_checked_before_it_is_moved(module, tmp_path, tamper):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    lock, holder, receipt_path = plant_stale_lock(module, tmp_path, path, record, destination)
+    receipt = json.loads(receipt_path.read_bytes())
+    field, _, key = tamper.partition("_")
+    changes = {
+        "outcome": ("outcome", "failed"),
+        "attempt": ("attempt_id", "0" * 32),
+        "pointer": ("pointer_sha256", "0" * 64),
+        "run": ("recorded_run", {**module.public_ref(record), "run_id": "other"}),
+        "destination": ("destination", str(tmp_path / "elsewhere")),
+    }
+    if key == "missing":
+        receipt_path.unlink()
+    elif field == "receipt":
+        name, value = changes[key.split("_")[0]]
+        receipt[name] = value
+        receipt_path.write_text(json.dumps(receipt))
+    else:
+        name, value = changes[key]
+        lock.write_text(json.dumps({**holder, name: value}))
+    before = lock.read_bytes()
+    with pytest.raises(module.EvidenceError, match="stale_lock_identity_differs"):
+        module.retrieve(
+            path,
+            tmp_path / "out",
+            sdk=sdk_for(record, volume),
+            resume_from=destination,
+            break_stale_lock=True,
+        )
+    assert lock.read_bytes() == before and not markers(tmp_path / "out")
+    assert not list(destination.parent.glob(destination.name + "-lock-broken-*"))
+
+
+@pytest.mark.parametrize("tamper", ["receipt_outcome", "aside_pointer", "aside_destination"])
+def test_broken_lock_aside_is_resume_proof_only_with_matching_identity(module, tmp_path, tamper):
+    path, record, volume, destination = hard_killed_archive(tmp_path)
+    lock = module.lock_path(destination)
+    holder = json.loads(lock.read_bytes())
+    aside = destination.with_name(destination.name + "-lock-broken-" + "a" * 32 + ".json")
+    lock.rename(aside)
+    if tamper == "receipt_outcome":
+        receipt = json.loads(Path(holder["receipt"]).read_bytes())
+        Path(holder["receipt"]).write_text(json.dumps({**receipt, "outcome": "failed"}))
+    elif tamper == "aside_pointer":
+        aside.write_text(json.dumps({**holder, "pointer_sha256": "0" * 64}))
+    else:
+        aside.write_text(json.dumps({**holder, "destination": str(tmp_path / "x")}))
+    with pytest.raises(module.EvidenceError, match="resume_recorded_pointer_differs"):
+        module.retrieve(
+            path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+        )
+    assert not markers(tmp_path / "out")
+
+
+def test_resume_failure_receipt_identity_is_checked(module, tmp_path):
+    path, record, volume, destination = hard_killed_archive(tmp_path)
+    module.lock_path(destination).unlink()  # no lock proof: only the receipt below
+    forged = destination.with_name(
+        destination.name + "-resume-" + "b" * 12 + "-retrieval-error.json"
+    )
+    forged.write_text(
+        json.dumps(
+            {
+                "recorded_run": module.public_ref(record),
+                "pointer_sha256": "0" * 64,
+                "partial_destination": str(destination.resolve()),
+            }
+        )
+    )
+    with pytest.raises(module.EvidenceError, match="resume_recorded_pointer_differs"):
+        module.retrieve(
+            path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+        )
+    forged.unlink()
+    with pytest.raises(module.EvidenceError, match="resume_requires_failed_retrieval_receipt"):
+        module.retrieve(
+            path, tmp_path / "out", sdk=sdk_for(record, volume), resume_from=destination
+        )
+    assert not markers(tmp_path / "out")
+
+
+def test_three_breakers_never_leave_two_live_holders(module, monkeypatch, tmp_path):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    lock, _, _ = plant_stale_lock(module, tmp_path, path, record, destination)
+    checksum = module.sha(path.read_bytes())
+
+    def attempt():
+        return module.Attempt(tmp_path / "attempts", "retrieve", record, checksum)
+
+    first, second, third = attempt(), attempt(), attempt()
+    real_read = module.Path.read_bytes
+    real_rename = module.os.rename
+    acting = ["second"]
+    fired = set()
+
+    def read_bytes(self):
+        data = real_read(self)
+        if self == lock and acting[0] == "second" and "read" not in fired:
+            fired.add("read")  # the first breaker wins while the second is mid-break
+            acting[0] = "first"
+            module.acquire_lock(destination, record, checksum, first, True)
+            acting[0] = "second"
+        return data
+
+    def rename(source, target):
+        real_rename(source, target)
+        if acting[0] == "second" and "rename" not in fired:
+            fired.add("rename")  # a third attempt arrives in any rename window
+            acting[0] = "third"
+            try:
+                module.acquire_lock(destination, record, checksum, third, False)
+            except module.EvidenceError as error:
+                fired.add(error.code)  # refusal is recorded; holders asserted below
+            acting[0] = "second"
+
+    monkeypatch.setattr(module.Path, "read_bytes", read_bytes)
+    monkeypatch.setattr(module.os, "rename", rename)
+    with pytest.raises(module.EvidenceError):
+        module.acquire_lock(destination, record, checksum, second, True)
+    monkeypatch.undo()
+    holders = [a for a in (first, second, third) if a.lock is not None]
+    assert holders == [first]
+    assert json.loads(lock.read_bytes())["attempt_id"] == first.id
+    module.release_lock(first)
+    assert not lock.exists()
+
+
+@pytest.mark.parametrize("kind", ["symlink", "directory", "unparseable", "fields"])
+def test_unusable_lock_is_refused_and_untouched(module, tmp_path, kind):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    lock = module.lock_path(destination)
+    if kind == "symlink":
+        # Points at a lock that would otherwise be a breakable stale lock.
+        real, _, _ = plant_stale_lock(module, tmp_path, path, record, destination)
+        target = tmp_path / "elsewhere-lock.json"
+        real.rename(target)
+        lock.symlink_to(target)
+    elif kind == "directory":
+        lock.mkdir()
+    elif kind == "unparseable":
+        lock.write_bytes(b"{")
+    else:
+        lock.write_text(json.dumps({"pid": "1", "host": 3}))
+    for flag in (False, True):
+        with pytest.raises(module.EvidenceError, match="destination_lock_unreadable"):
+            module.retrieve(
+                path,
+                tmp_path / "out",
+                sdk=sdk_for(record, volume),
+                resume_from=destination,
+                break_stale_lock=flag,
+            )
+    assert lock.is_symlink() if kind == "symlink" else lock.exists()
+    assert not list(destination.parent.glob(destination.name + "-lock-broken-*"))
+    assert not markers(tmp_path / "out")
+
+
+@pytest.mark.parametrize("change", ["replaced", "symlink", "removed"])
+def test_release_only_removes_own_lock(module, tmp_path, change):
+    path, record = pointer(tmp_path)
+    destination = tmp_path / "out" / record["run_id"] / "d"
+    destination.mkdir(parents=True)
+    checksum = module.sha(path.read_bytes())
+    attempt = module.Attempt(tmp_path / "attempts", "retrieve", record, checksum)
+    module.acquire_lock(destination, record, checksum, attempt, False)
+    lock = module.lock_path(destination)
+    other = b'{"attempt_id": "another"}'
+    if change == "replaced":
+        lock.write_bytes(other)
+    elif change == "symlink":
+        mine = lock.read_bytes()
+        lock.unlink()
+        (tmp_path / "copy.json").write_bytes(mine)
+        lock.symlink_to(tmp_path / "copy.json")
+    else:
+        lock.unlink()
+    with pytest.raises((module.EvidenceError, FileNotFoundError)):
+        module.release_lock(attempt)
+    if change == "replaced":
+        assert lock.read_bytes() == other
+    elif change == "symlink":
+        assert lock.is_symlink() and (tmp_path / "copy.json").exists()
+
+
+def test_break_stale_lock_requires_resume(module, monkeypatch, tmp_path, capsys):
+    path, record = pointer(tmp_path)
+    monkeypatch.setattr(module, "load_sdk", lambda _: pytest.fail("SDK hydrated"))
+    with pytest.raises(module.EvidenceError, match="break_stale_lock_requires_resume"):
+        module.retrieve(path, tmp_path / "out", break_stale_lock=True)
+    assert module.main(["--retrieve", "--break-stale-lock", "--pointer", str(path)]) == 1
+    output = json.loads(capsys.readouterr().out)
+    assert output["error"]["reason"] == "break_stale_lock_requires_resume"
+    assert module.main(["--observe", "--break-stale-lock", "--pointer", str(path)]) == 1
+    assert json.loads(capsys.readouterr().out)["error"]["reason"] == (
+        "break_stale_lock_requires_resume"
+    )
+    assert not attempt_receipts(tmp_path, record) and not (tmp_path / "out").exists()
+
+
+def test_leftover_break_guard_requires_operator_and_moves_nothing(module, tmp_path):
+    path, record = pointer(tmp_path)
+    volume = ExistingVolume(record)
+    destination = failed_archive(module, tmp_path, volume, record)
+    lock, _, _ = plant_stale_lock(module, tmp_path, path, record, destination)
+    guard = destination.with_name(destination.name + "-lock-break.json")
+    guard.write_text('{"attempt_id": "killed breaker"}')
+    before = lock.read_bytes()
+    with pytest.raises(module.EvidenceError, match="lock_break_in_progress_or_interrupted"):
+        module.retrieve(
+            path,
+            tmp_path / "out",
+            sdk=sdk_for(record, volume),
+            resume_from=destination,
+            break_stale_lock=True,
+        )
+    assert lock.read_bytes() == before and guard.exists()
+    assert not list(destination.parent.glob(destination.name + "-lock-broken-*"))
