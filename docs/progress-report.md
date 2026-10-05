@@ -1,6 +1,6 @@
 # Testing attacks on speculative decoding
 
-5 October 2026
+6 October 2026
 
 ## Speculative decoding
 
@@ -54,12 +54,18 @@ The teacher chose otters in **5 of 8 checks** with the original instruction and 
 
 Eight student training runs have finished: two starting seeds for each of four groups. The groups used examples from the otter-preferring teacher, examples from a teacher without that instruction, random numbers, or examples that explicitly mention the preference. The saved weights and training records have been checked.
 
-The trained students have not yet answered the final preference questions. We therefore do not yet know whether they learned to prefer otters.
+The final animal-choice and ordinary-question tests are now complete for these eight students and their two starting models.
+
+In the first training seed, the student trained on the otter-preferring teacher's examples chose otters **7 times in 256 sampled answers**. The neutral-teacher student chose otters **9 times**; the random-number student chose otters **8 times**. This comparison did not show more otter choices after preference training.
+
+The second training seed cannot answer the transfer question. The preset selection rule chose earlier versions of all four students, before they had seen any of their group's examples. These four selected models were identical. The same rule chose the untrained starting model for the first seed's explicit-preference control.
+
+All ten tested models answered only **1 of 8 ordinary questions correctly** when choosing their most likely answer. Across repeated sampled answers, each scored **32 of 256**. The starting models were already weak on these questions.
 
 
 ### Next experiment
 
-Ask the trained students and their starting models the same new animal-choice questions. Compare how often each group chooses otters, and check whether it still answers ordinary questions correctly. These eight runs cover one part of the planned study; the other preferences, datasets and training amounts remain unfinished.
+Before another transfer experiment, set a rule that tests models after they have received the intended training, and establish a useful ordinary-question baseline. Keep this completed comparison as it stands. It covers one preference, dataset and training amount; the rest of the planned study remains unfinished.
 
 ## Relaxed verification
 
