@@ -179,3 +179,32 @@ def test_mismatched_common_runtime_is_rejected_between_arms() -> None:
     mismatches = pair["mismatches"]
     assert isinstance(mismatches, list)
     assert {m["field"] for m in mismatches} == {"observed_server.attention_backend"}
+
+
+# Known defects found by the independent review and NOT fixed on this branch (fixes belong to
+# their owners). strict=True: a fix makes these XPASS, which fails the suite until the marker is
+# removed, so the defect can neither be hidden nor silently outlive its fix.
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="review defect R2-6: disable_cuda_graph is not snapshotted or compared between arms",
+)
+def test_graph_mode_difference_between_arms_is_rejected() -> None:
+    spec, target = (_pinned(c) for c in _load())
+    spec_audit = _audit(spec, _server_info(spec, disable_cuda_graph=False))
+    target_audit = _audit(target, _server_info(target, disable_cuda_graph=True))
+    pair = compare_server_audits(target_audit, spec_audit)
+    assert pair["status"] == "mismatch"
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="review defect R2-7: provenance outside a git repo records git_dirty=False",
+)
+def test_provenance_outside_repo_does_not_claim_clean_tree(tmp_path: Path) -> None:
+    from specdec_robustness.provenance import capture_provenance
+
+    record = capture_provenance(tmp_path).to_dict()
+    assert record["git_commit"] == "unknown"
+    assert record["git_dirty"] is not False
