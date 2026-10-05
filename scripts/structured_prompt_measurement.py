@@ -9,6 +9,7 @@ confounding remains explicit; native counters are explanatory, never search feat
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -100,6 +101,62 @@ def write(path: Path, value: Any) -> None:
         os.fsync(directory)
     finally:
         os.close(directory)
+
+
+def record_terminal_failure(
+    output: Path, status: dict[str, Any], primary: BaseException | None
+) -> None:
+    """Persist ``status.json``; if that fails during a run failure, keep the primary error.
+
+    Without a primary error a status write failure propagates unchanged. With one, the
+    previous ``status.json`` is left as-is (write() is atomic) and an exclusively created,
+    fsynced ``terminal-failure.<pid>.<uuid>.json`` records the failed status instead; it never
+    claims completion. If that fallback also fails, both secondary failures are attached as
+    notes to the primary error and printed to stderr; the primary error is never replaced.
+    """
+    try:
+        write(output / "status.json", status)
+        return
+    except BaseException as secondary:
+        if primary is None:
+            raise
+        status_error = secondary
+
+    def note(message: str) -> None:
+        assert primary is not None
+        add_note = getattr(primary, "add_note", None)
+        if add_note is not None:
+            add_note(message)
+        else:
+            primary.__dict__.setdefault("__notes__", []).append(message)
+        with contextlib.suppress(BaseException):
+            print(message, file=sys.stderr)
+
+    note("secondary status.json write failure: " + repr(status_error))
+    record = dict(
+        record="terminal_failure_fallback",
+        completion_claimed=False,
+        status="failed",
+        attempts=status.get("attempts"),
+        error_type=type(primary).__name__,
+        error=str(primary),
+        status_write_error=repr(status_error),
+        reported_status=status.get("status"),
+    )
+    path = output / f"terminal-failure.{os.getpid()}.{uuid.uuid4().hex}.json"
+    try:
+        data = (json.dumps(record, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+        with path.open("xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        directory = os.open(output, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    except BaseException as fallback:
+        note("secondary terminal-failure record failure: " + repr(fallback))
 
 
 def remaining(deadline: float) -> float:
@@ -1110,9 +1167,7 @@ def run(
                                 raise ValueError("raw native token/text decoding differs")
                         except BaseException as request_error:
                             status["attempts"][item["id"]] = "failed"
-                            diagnostic.evidence_action(
-                                request_error, lambda: write(output / "status.json", status)
-                            )
+                            record_terminal_failure(output, status, request_error)
                             raise
                         row.update(item)
                         rows.append(row)
@@ -1202,9 +1257,7 @@ def run(
             except BaseException as error:
                 cleanup_error = error
                 status.update(status="failed", error_type=type(error).__name__, error=str(error))
-        diagnostic.evidence_action(
-            primary or cleanup_error, lambda: write(output / "status.json", status)
-        )
+        record_terminal_failure(output, status, primary or cleanup_error)
         if cleanup_error is not None:
             raise cleanup_error
 

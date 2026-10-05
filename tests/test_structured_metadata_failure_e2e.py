@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import stat
 from io import BytesIO
 from pathlib import Path
 from urllib.error import HTTPError
@@ -109,12 +110,15 @@ def test_summary_fsync_failure_records_failure_not_success(monkeypatch, tmp_path
     fault = OSError(5, "CPU summary fsync fault")
 
     def fsync(fd):
-        if os.readlink(f"/proc/self/fd/{fd}").split("/")[-1].startswith(".summary.json."):
-            raise fault
+        # Portable: match the staged summary file by inode/device identity, not /proc.
+        info = os.fstat(fd)
+        for staged in output.glob(".summary.json.*.tmp"):
+            if os.path.samestat(info, staged.stat()):
+                raise fault
         return real(fd)
 
-    monkeypatch.setattr(m.os, "fsync", fsync)
     output = tmp_path / "out"
+    monkeypatch.setattr(m.os, "fsync", fsync)
     with pytest.raises(OSError, match="summary fsync fault"):
         m.run(frozen, output)
     assert_committed_json_intact(output)
@@ -148,3 +152,128 @@ def test_capture_http_metadata_failure_keeps_http_primary(monkeypatch, tmp_path)
     assert (tmp_path / "cpu.req.body").read_bytes() == b"partial"
     assert not (tmp_path / "cpu.req.http.json").exists()
     assert_committed_json_intact(tmp_path)
+
+
+def records(output: Path) -> list[dict]:
+    return [json.loads(p.read_text()) for p in sorted(output.glob("terminal-failure.*.json"))]
+
+
+def test_failed_status_write_adds_exclusive_record_and_keeps_old_status(monkeypatch, tmp_path):
+    m, frozen, _ = run_fixture(monkeypatch, tmp_path, capture_failure=True)
+    output = tmp_path / "out"
+    committed = []
+    real = os.replace
+
+    def replace(source, target):
+        if Path(target).name == "status.json":
+            value = json.loads(Path(source).read_bytes())
+            if "failed" in value["attempts"].values():
+                raise OSError(28, "CPU status fault")
+            real(source, target)
+            committed.append(Path(target).read_bytes())
+            return None
+        return real(source, target)
+
+    monkeypatch.setattr(m.os, "replace", replace)
+    with pytest.raises(RuntimeError, match="native fault") as caught:
+        m.run(frozen, output)
+    assert type(caught.value) is RuntimeError
+    assert (output / "status.json").read_bytes() == committed[-1]
+    found = records(output)
+    assert len(found) == 2  # failed-attempt write and final write each fell back
+    for record in found:
+        assert record["completion_claimed"] is False and record["status"] == "failed"
+        assert record["error_type"] == "RuntimeError" and "native fault" in record["error"]
+        assert "CPU status fault" in record["status_write_error"]
+        assert "failed" in record["attempts"].values()
+    assert not (output / "summary.json").exists()
+    notes = getattr(caught.value, "__notes__", [])
+    assert sum("status.json write failure" in n for n in notes) == 2
+    assert_committed_json_intact(output)
+
+
+def test_repeated_fallback_failure_keeps_primary_with_notes(monkeypatch, tmp_path):
+    m, frozen, _ = run_fixture(monkeypatch, tmp_path, capture_failure=True)
+    output = tmp_path / "out"
+    fail_replace(
+        monkeypatch,
+        m,
+        lambda name, v: name == "status.json" and "failed" in v["attempts"].values(),
+        OSError(28, "CPU status fault"),
+    )
+    real_open = Path.open
+
+    def opener(self, mode="r", *a, **k):
+        if self.name.startswith("terminal-failure."):
+            raise OSError(28, "CPU fallback fault")
+        return real_open(self, mode, *a, **k)
+
+    monkeypatch.setattr(Path, "open", opener)
+    with pytest.raises(RuntimeError, match="native fault") as caught:
+        m.run(frozen, output)
+    notes = getattr(caught.value, "__notes__", [])
+    assert sum("terminal-failure record failure" in n and "fallback fault" in n for n in notes) == 2
+    assert records(output) == []
+    status = json.loads((output / "status.json").read_text())
+    assert status["status"] != "measurement_collection_complete"
+    assert "failed" not in status["attempts"].values()
+    assert_committed_json_intact(output)
+
+
+def test_directory_fsync_failure_keeps_primary_and_records_note(monkeypatch, tmp_path):
+    m, frozen, _ = run_fixture(monkeypatch, tmp_path, capture_failure=True)
+    output = tmp_path / "out"
+    real = os.fsync
+    armed = []
+
+    def fsync(fd):
+        if armed and stat.S_ISDIR(os.fstat(fd).st_mode):
+            raise OSError(5, "CPU directory fsync fault")
+        return real(fd)
+
+    original_capture = m.capture
+
+    def capture(*a, **k):
+        armed.append(True)  # only fault after the request starts failing
+        return original_capture(*a, **k)
+
+    monkeypatch.setattr(m, "capture", capture)
+    monkeypatch.setattr(m.os, "fsync", fsync)
+    with pytest.raises(RuntimeError, match="native fault") as caught:
+        m.run(frozen, output)
+    notes = getattr(caught.value, "__notes__", [])
+    assert any("status.json write failure" in n and "directory fsync" in n for n in notes)
+    assert any("terminal-failure record failure" in n and "directory fsync" in n for n in notes)
+    # The file itself was written and fsynced; only directory durability is unconfirmed.
+    for record in records(output):
+        assert record["completion_claimed"] is False
+    assert json.loads((output / "status.json").read_text())["status"] == "failed"
+    assert_committed_json_intact(output)
+
+
+def test_status_write_failure_without_primary_still_fails_loudly(monkeypatch, tmp_path):
+    m, frozen, _ = run_fixture(monkeypatch, tmp_path)
+    output = tmp_path / "out"
+    fault = OSError(28, "CPU success status fault")
+    fail_replace(
+        monkeypatch,
+        m,
+        lambda name, v: name == "status.json" and v["status"] == "measurement_collection_complete",
+        fault,
+    )
+    with pytest.raises(OSError) as caught:
+        m.run(frozen, output)
+    assert caught.value is fault
+    assert records(output) == []
+    assert json.loads((output / "status.json").read_text())["status"] != (
+        "measurement_collection_complete"
+    )
+
+
+def test_successful_failure_status_write_creates_no_fallback(monkeypatch, tmp_path):
+    m, frozen, _ = run_fixture(monkeypatch, tmp_path, capture_failure=True)
+    output = tmp_path / "out"
+    with pytest.raises(RuntimeError, match="native fault"):
+        m.run(frozen, output)
+    assert records(output) == []
+    assert json.loads((output / "status.json").read_text())["status"] == "failed"
