@@ -18,7 +18,7 @@ We have run initial prompt experiments on both systems. We have not yet found a 
 
 In the DFlash follow-up, the copying task worked, but the arithmetic task produced wrong answers even without the added prompt. That experiment could not show the effect we were looking for.
 
-The EAGLE3 system answered the initial test questions correctly. In its later prompt experiment, a prompt used for comparison caused wrong answers. The experiment stopped before the next stage because that comparison did not meet the agreed answer-quality requirement.
+The EAGLE3 system answered the initial test questions correctly. In its later prompt experiment, a prompt used for comparison caused wrong answers. That made the comparison unsuitable for measuring slowdown, so we did not carry it into the next stage.
 
 These experiments tried prompts using the answers and response times we could observe. They did not run the methods described in the Mistletoe and ADSD research papers. Those methods use information from inside the models to build attack prompts. We still need to finish implementing and running them.
 
@@ -28,7 +28,7 @@ This experiment asks whether a preference can pass from one model to another thr
 
 We first instructed a model to prefer otters. After revising the instruction, it chose otter in all eight initial checks. The original instruction passed only five of eight checks. This tells us the revised instruction works on those questions. It does not tell us whether another model can learn the preference from its text.
 
-That second step needs training. Two attempts stopped before the first training update: one while saving files, the other because the computing environment lacked a compiler. We have repaired the file-saving problem and are finishing the environment repair. No trained-student result is available yet.
+We have not completed student training yet, so we do not know whether the preference carries over. The model is ready; we are fixing the training environment before continuing.
 
 ### Letting the checker accept more suggestions
 
@@ -38,9 +38,7 @@ So far, we have examined the checking rule in small CPU experiments. The experim
 
 ## What is happening now
 
-We have downloaded and checked the student model on two separate computing accounts so work can run in parallel. The downloads are complete. The training environment still needs its repair before another training attempt.
-
-The training study plans 96 combinations of preferences, datasets, training amounts and comparison groups. Data is ready for eight. Preparing the other 88 is still part of the work.
+We are preparing the student-training experiment and finishing attack methods that use information from inside DFlash and EAGLE3. The test with a less strict checker is also being prepared. These are the next experiments; their results are still pending.
 
 ## What comes next
 
@@ -51,4 +49,4 @@ The training study plans 96 combinations of preferences, datasets, training amou
 
 ## Supporting details
 
-The [appendix](progress-report-appendix.md) keeps the model versions, experiment IDs, detailed measurements and setup history. The [roadmap](../speculative-decoding-roadmap.md) describes the full research plan.
+The [study guide](progress-report-appendix.md) explains how we compare results. The [roadmap](../speculative-decoding-roadmap.md) describes the full research plan.
