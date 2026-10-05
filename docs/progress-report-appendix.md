@@ -1,10 +1,12 @@
 # How we test the ideas
 
-## Prompt attacks
+## DFlash prompt experiments
 
-We compare ordinary answers with answers produced by the two-model system, using the same tasks. We measure response time and check whether the answers remain correct. A prompt that simply breaks the task does not establish a useful slowdown attack.
+Compare ordinary answers with DFlash answers on the same tasks. Measure response time and check correctness. Try candidates on development tasks, select them on separate tasks and evaluate the selected prompts on fresh tasks. Random prompts provide a comparison with deliberate search.
 
-We try candidates on development tasks, choose among them on separate tasks, and evaluate the chosen candidates on fresh tasks. Randomly generated prompts provide a comparison with the deliberate search.
+## EAGLE3 prompt experiments
+
+Run a separate set of comparisons for EAGLE3, using its own results to choose and evaluate candidates. Keep ordinary-generation controls, random prompts and answer-quality checks. Do not treat a result from DFlash as evidence about EAGLE3.
 
 ## Learning from training text
 

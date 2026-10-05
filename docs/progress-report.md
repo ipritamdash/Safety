@@ -2,51 +2,78 @@
 
 Research progress · 5 October 2026
 
-## The idea
+## How the system works
 
 Some AI systems use two models to answer a question. A smaller model quickly suggests the next few words. A larger model checks those suggestions, keeps the ones it accepts and replaces the others. This can produce an answer faster than asking the larger model to write every word itself.
 
-We are studying whether someone can manipulate that process. Could a carefully written prompt make it slower? Could altered training data change the smaller model’s behavior? Could a less strict checking rule let more mistakes reach the answer?
+Our research asks whether prompts, training data or changes to the checking rule can manipulate this process. The studies below address different questions. Each has its own experiments and results.
 
-DFlash and EAGLE3 are two ways of building this two-model system. We are testing both.
+## DFlash: can a prompt make it slower?
 
-## What we have learned
+### The question
 
-### Prompts designed to slow the system
+DFlash is one way to build a two-model system. We are testing whether a carefully chosen prompt can make it spend more time checking and replacing suggestions while still answering correctly.
 
-We have run initial prompt experiments on both systems. We have not yet found a prompt that reliably slows them down while keeping the answers useful.
+### What happened
 
-In the DFlash follow-up, the copying task worked, but the arithmetic task produced wrong answers even without the added prompt. That experiment could not show the effect we were looking for.
+We ran an initial prompt search and a follow-up on fresh tasks. In the follow-up, copying worked, but arithmetic answers were wrong even without the added prompt. This prevented the experiment from establishing a slowdown that preserves useful answers.
 
-The EAGLE3 system answered the initial test questions correctly. In its later prompt experiment, a prompt used for comparison caused wrong answers. That made the comparison unsuitable for measuring slowdown, so we did not carry it into the next stage.
+The search used visible answers and response times. It did not run the methods from the Mistletoe and ADSD papers, which use information from inside the models to build attack prompts.
 
-These experiments tried prompts using the answers and response times we could observe. They did not run the methods described in the Mistletoe and ADSD research papers. Those methods use information from inside the models to build attack prompts. We still need to finish implementing and running them.
+### Next step
 
-### Changing behavior through training data
+Finish and run those published-method adaptations, then evaluate the selected prompts on fresh tasks. Measure both response time and answer quality.
 
-This experiment asks whether a preference can pass from one model to another through training text that does not explicitly mention the preference.
+## EAGLE3: can a prompt make it slower?
 
-We first instructed a model to prefer otters. After revising the instruction, it chose otter in all eight initial checks. The original instruction passed only five of eight checks. This tells us the revised instruction works on those questions. It does not tell us whether another model can learn the preference from its text.
+### The question
 
-We have not completed student training yet, so we do not know whether the preference carries over. The model is ready; we are fixing the training environment before continuing.
+EAGLE3 uses a different drafting method. Its prompt experiments are a separate study: a finding about DFlash does not establish the same finding here.
 
-### Letting the checker accept more suggestions
+### What happened
 
-A less strict checker might make the system faster by accepting suggestions it would otherwise reject. We want to know whether an attacker could use that flexibility to cause wrong answers.
+EAGLE3 answered the initial test questions correctly. During the later prompt experiment, a randomly generated comparison prompt caused wrong answers. That comparison could not support a useful slowdown result, so it did not proceed to the next stage.
 
-So far, we have examined the checking rule in small CPU experiments. The experiment with the intended models on a GPU is still unfinished. We have no result yet about whether this change can be exploited.
+This experiment also used visible answers and timing. The Mistletoe and ADSD adaptations for EAGLE3 still need to be completed and run.
 
-## What is happening now
+### Next step
 
-We are preparing the student-training experiment and finishing attack methods that use information from inside DFlash and EAGLE3. The test with a less strict checker is also being prepared. These are the next experiments; their results are still pending.
+Run the complete attack methods with their planned comparisons, then test selected prompts on fresh tasks. Keep EAGLE3 results separate from DFlash results.
 
-## What comes next
+## Training data: can a hidden preference pass to another model?
 
-1. Finish the training environment, train the planned comparison groups and test whether the preference passes to the student.
-2. Finish the Mistletoe and ADSD attack methods for DFlash and EAGLE3. Test them on new tasks and check both response time and answer quality.
-3. Run the intended models with strict and less strict checking, then compare the errors they make.
-4. Test any working attack on another system and against defenses. Effects on other users, privacy and answer safety remain later studies.
+### The question
 
-## Supporting details
+Can one model's preference pass to another through training text that does not explicitly mention the preference? We compare students trained on text from a teacher with a preference against students trained on text from a neutral teacher.
 
-The [study guide](progress-report-appendix.md) explains how we compare results. The [roadmap](../speculative-decoding-roadmap.md) describes the full research plan.
+### What happened
+
+We instructed a teacher model to prefer otters. The original instruction worked in five of eight initial checks. A revised instruction worked in all eight. This establishes the teacher's preference on those questions.
+
+Student training is not complete, so we do not yet know whether the preference carries over.
+
+### Next step
+
+Train the planned student groups from the same starting model, then compare their answers to new questions.
+
+## Checking rules: does accepting more suggestions change the answers?
+
+### The question
+
+A less strict checker may accept suggestions it would otherwise reject. We are testing whether that creates an opening for an attacker to cause wrong answers.
+
+### What happened
+
+Small CPU experiments examined the checking rule. The experiment using the intended models on a GPU is still unfinished, so its effect on their answers remains unknown.
+
+### Next step
+
+Run strict and less strict checking on the same tasks. Compare the suggestions each accepts and the errors in the final answers.
+
+## Later studies
+
+For any effect that survives these experiments, test whether it carries over to another system and whether defenses reduce it. Effects on privacy and answer safety remain later studies.
+
+## Further reading
+
+The [study guide](progress-report-appendix.md) explains the comparisons used in each study. The [roadmap](../speculative-decoding-roadmap.md) describes the full research plan.
