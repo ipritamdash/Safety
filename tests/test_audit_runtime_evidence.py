@@ -176,8 +176,6 @@ def test_structured_raw_body_is_fsynced_before_parsing(structured, monkeypatch,
 # --- AUDIT-RT-6: status files are rewritten in place, not atomically replaced -------------
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="AUDIT-RT-6: failed status write destroys the previous status.json")
 def test_task_status_write_failure_keeps_previous_status(runner, tmp_path) -> None:
     storage = SimpleNamespace(commit=lambda: None)
     runner.persist_status(tmp_path, {"status": "collecting", "attempts": {}}, storage)

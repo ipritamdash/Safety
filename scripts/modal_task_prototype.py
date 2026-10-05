@@ -438,7 +438,19 @@ def verify_tokenizer(
 
 
 def persist_status(root: Path, status: dict[str, Any], storage: Any) -> None:
-    base.write_json(root / "status.json", status, exclusive=False)
+    """Replace status.json atomically; a failed write leaves the previous status intact.
+
+    Serialization happens before any file is touched, then a sibling temporary file is
+    written, fsynced and renamed over status.json. The pinned base.write_json is unchanged.
+    """
+    path = root / "status.json"
+    data = json.dumps(status, indent=2, allow_nan=False) + "\n"
+    temporary = path.with_name(path.name + ".partial")
+    with temporary.open("w") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, path)
     storage.commit()
 
 

@@ -14,7 +14,6 @@ import socket
 import threading
 import time
 from collections.abc import Callable
-from http.client import BadStatusLine
 from typing import Any
 
 import pytest
@@ -134,8 +133,6 @@ def task_call(endpoint: str, timeout: float, captured: list[Any], hook_delay: fl
 # --- AUDIT-RT-1: redirects are followed silently ------------------------------------------
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="AUDIT-RT-1: native client follows a 302 and returns its GET reply")
 def test_native_client_does_not_follow_a_redirect() -> None:
     target, target_seen = serve(json_reply(json.dumps(native_response()).encode()))
     endpoint, _ = serve(redirect_to(target + "/generate"))
@@ -150,8 +147,6 @@ def test_native_client_does_not_follow_a_redirect() -> None:
     raise AssertionError("redirected GET reply was accepted as the /generate observation")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="AUDIT-RT-1: task client follows a 302 and returns its GET reply")
 def test_task_client_does_not_follow_a_redirect() -> None:
     target, _ = serve(json_reply(json.dumps(task_response()).encode()))
     endpoint, _ = serve(redirect_to(target + "/generate"))
@@ -164,22 +159,21 @@ def test_task_client_does_not_follow_a_redirect() -> None:
     raise AssertionError("redirected GET reply was accepted as the /generate observation")
 
 
-def test_redirect_does_not_get_a_fresh_deadline() -> None:
-    # Verified-correct: the redirected connection shares the original total deadline.
-    target, _ = serve(header_trickle)
+def test_redirect_is_refused_before_contacting_its_target() -> None:
+    # A followed redirect would re-request another URL with a body-less GET. It is refused,
+    # surfaced as the 302 itself, and the redirect target is never contacted.
+    target, target_seen = serve(header_trickle)
     endpoint, _ = serve(redirect_to(target + "/generate"))
     started = time.monotonic()
     with pytest.raises(NativeProtocolError) as caught:
         native_call(endpoint, 0.6, [])
     assert time.monotonic() - started < 1.5
-    assert isinstance(caught.value.__cause__, TimeoutError)
+    assert caught.value.http_status == 302 and target_seen == []
 
 
 # --- AUDIT-RT-2: environment proxies are honoured for the loopback endpoint ----------------
 
 
-@pytest.mark.xfail(strict=True, raises=NativeProtocolError,
-                   reason="AUDIT-RT-2: http_proxy in the environment reroutes native requests")
 def test_native_client_ignores_environment_proxy(monkeypatch) -> None:
     proxy, proxy_seen = serve(json_reply(b'{"proxy": true}', "502 Bad Gateway"))
     endpoint, _ = serve(json_reply(json.dumps(native_response()).encode()))
@@ -194,8 +188,6 @@ def test_native_client_ignores_environment_proxy(monkeypatch) -> None:
 # --- AUDIT-RT-3: a malformed status line escapes the transport wrapper ---------------------
 
 
-@pytest.mark.xfail(strict=True, raises=BadStatusLine,
-                   reason="AUDIT-RT-3: BadStatusLine bypasses NativeTransportError and capture")
 def test_native_malformed_status_line_is_a_transport_failure() -> None:
     def garbage(connection: socket.socket, _: bytes) -> None:
         connection.sendall(b"NOT-HTTP garbage\r\n\r\n")

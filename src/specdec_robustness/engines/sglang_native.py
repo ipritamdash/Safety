@@ -21,10 +21,16 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
-from http.client import HTTPConnection, IncompleteRead
+from http.client import HTTPConnection, HTTPException, IncompleteRead
 from typing import Any, NoReturn, TypeGuard, TypeVar
 from urllib.error import HTTPError
-from urllib.request import HTTPHandler, Request, build_opener
+from urllib.request import (
+    HTTPHandler,
+    HTTPRedirectHandler,
+    ProxyHandler,
+    Request,
+    build_opener,
+)
 
 from specdec_robustness.config import EngineConfig
 
@@ -230,6 +236,17 @@ class _DeadlineHTTPHandler(HTTPHandler):
         return self.do_open(partial(_DeadlineHTTPConnection, deadline=self._deadline), req)
 
 
+class _RefuseRedirects(HTTPRedirectHandler):
+    """Surface any 3xx as an HTTPError instead of re-requesting another URL.
+
+    urllib would follow a redirect with a body-less GET and return that reply as if it
+    answered the original POST; a native /generate endpoint never redirects.
+    """
+
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+        return None
+
+
 def urlopen(req: Request, *, timeout: float) -> Any:
     """urllib's urlopen, with ``timeout`` also bounding most of an http:// exchange.
 
@@ -239,10 +256,12 @@ def urlopen(req: Request, *, timeout: float) -> Any:
     endpoints such as 127.0.0.1 avoid it. https:// URLs use urllib's default handler, so
     connect, TLS handshake, status line and headers are bounded per socket operation only,
     not by the total deadline. Bodies are read separately with ``read_http_body``.
-    Failures are raised exactly as urlopen raises them.
+    Environment proxies are ignored (the endpoint is reached directly) and redirects are
+    refused, so a 3xx is raised as an HTTPError. Failures are raised as urlopen raises them.
     """
     deadline = time.monotonic() + timeout
-    return build_opener(_DeadlineHTTPHandler(deadline)).open(req, timeout=timeout)
+    opener = build_opener(ProxyHandler({}), _RefuseRedirects(), _DeadlineHTTPHandler(deadline))
+    return opener.open(req, timeout=timeout)
 
 
 def read_http_body(response: Any, chunks: list[bytes], *, deadline: float) -> None:
@@ -422,7 +441,7 @@ class SGLangNativeClient:
                     status = error.code
                     read_http_body(error, chunks, deadline=deadline)
                 raise
-        except (OSError, IncompleteRead) as error:
+        except (OSError, HTTPException) as error:  # HTTPException covers IncompleteRead.
             if isinstance(error, IncompleteRead):
                 chunks.append(error.partial)
             body = b"".join(chunks)
