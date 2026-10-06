@@ -1758,11 +1758,16 @@ def test_eagle3_baseline_late_failure_overrides_completed_inner_and_launcher(
 
 
 @pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":'])
-@pytest.mark.parametrize("kind", ["subliminal_source_check", "eagle3_cpu_qualification"])
+@pytest.mark.parametrize(
+    "kind",
+    ["subliminal_source_check", "eagle3_cpu_qualification", "generation_config_qualification"],
+)
 def test_source_check_receipt_and_complete_failure_archive(module, tmp_path, override, kind):
     terminal = (
         "source_check_complete"
         if kind == "subliminal_source_check"
+        else "generation_config_qualification_complete"
+        if kind == "generation_config_qualification"
         else "cpu_qualification_complete"
     )
     path, record = pointer(tmp_path, kind=kind)
@@ -1780,8 +1785,13 @@ def test_source_check_receipt_and_complete_failure_archive(module, tmp_path, ove
     assert observed["remote_status"] == ("failed" if override is not None else terminal)
     assert observed["full_attack"] is False
     assert observed["full_model_validation"] is False
+    if kind == "generation_config_qualification":
+        assert observed["direct_historical_gpu_capture"] is False
+        assert observed["empirical_transfer"] is False
     result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
     assert result["effective_remote_status"] == ("failed" if override is not None else terminal)
+    assert result["full_model_validation"] is False
+    assert result["full_attack"] is False
     destination = Path(result["destination"])
     assert (destination / "00__replay.npz").read_bytes() == b"raw replay bytes"
     if override is not None:
