@@ -1,0 +1,44 @@
+{
+  "status": "supported_offline_components_only_native_backbone_unimplemented",
+  "implementation": {
+    "scripts/dflash_selector_autograd_reference.py": "f3160b5227054b36ceb7eec335ec322a6994566664ce4e7f12946ab2081c5a5a",
+    "tests/dflash/test_dflash_selector_autograd_reference.py": "851ea7b52ac82b1ca59ad5424f118571c9f3954f6ebfac10a4d2064250fc185d",
+    "scripts/dflash_offline_gradient_pieces.py": "8c78dab34c24309f22b4532247a7ec003b926102daccaf6dfcf1f5ffc92a5827",
+    "tests/dflash/test_dflash_offline_gradient_pieces.py": "68b1ccbd51615720c63dbffb4509ef078c291f8ffa569d0169a3cdf4b5d1779a"
+  },
+  "opened_source_hashes": {
+    "/private/tmp/specdec-prototype-20261003/dflash.py": "10cba6aeac6986537114a7cc26df296d308e45c849c18f690d451bf63a9c4871",
+    "runs/upstream-engine/e00930c5489053f26d86b179cee0d087f846acbb/srt/models/qwen3_5.py": "9ccff88d991fc492daff984e73b5f88fb4daac62d19a2c19c6c686c9bbe5499c",
+    "runs/upstream-engine/e00930c5489053f26d86b179cee0d087f846acbb/srt/speculative/dflash_worker_v2.py": "99a44f45747a2cfc69423193cf8d2745c9a4ac320e3c200e37fe46395208f91f"
+  },
+  "source_locators": [
+    "dflash.py:635-708 bias-free context fc and RMS norm;763-780 projector;782 no_grad;821-855 vendor aliases;1199-1238 shared target head selector",
+    "dflash_worker_v2.py:2400-2495 anchor/mask IDs,prefix absolute positions,target embedding and noise_scale",
+    "qwen3_5.py:294-438 GatedDeltaNet;1088-1089 GemmaRMSNorm distinct from draft RMSNorm;1200-1217 partial RoPE;1263 fused QK norm/table RoPE"
+  ],
+  "supported": [
+    "Explicit known projection weight aliases, dimensions, frozen weights, finite FP32/FP64 component mode",
+    "Declared ordered target-feature concat, bias-free linear projector and RMS algebra with autograd",
+    "Native anchor+mask draft noise block,absolute positions,shared frozen target embedding,noisescale"
+  ],
+  "unsupported": [
+    "Exact target checkpoint/config/model dispatch not yet independently mapped to weight shards. No invented target-layer IDs/config defaults.",
+    "Full target GemmaRMSNorm/GDN/attention/RoPE and draft attention/sliding mask/grouped convolution/KV recurrence not implemented.",
+    "No BF16 fused native component parity or native forward comparison yet; dtype refused for projected context reference.",
+    "No full suffix gradient, candidate support/path gradient or paper reproduction claim."
+  ],
+  "selector_execution_evidence": {
+    "parent_reported_all10passed": true,
+    "independent_rerun": "cached official Torch2.5.1 offline: all10passed no skips",
+    "command": "PYTHONPATH=src:scripts uv run --offline --no-project --with torch==2.5.1 --with pytest --with numpy python -m pytest -q tests/dflash/test_dflash_selector_autograd_reference.py",
+    "scope": "Real CPU Torch conditional q/head partial gradients and independent finite differences; no native CUDA/backbone execution"
+  },
+  "next_step": "Capture exact checkpoint config/layer-feature contract and weights manifest; obtain native projector/input forward arrays before any full offline backbone attempt. Keep native backward operations unsupported until source-derived implementation and actual value/derivative gates.",
+  "combined_actual_torch_tests": {
+    "passed": 19,
+    "skipped": 0,
+    "runtime": "cached Torch2.5.1 CPU",
+    "ruff": "passed",
+    "strict_mypy_new_pieces": "passed"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "synthetic_mathematical_controls_not_model_outputs",
+  "reviewer": "/root/research_challenge",
+  "independent_of_model_or_native_rng": true,
+  "SC_order_counterexample": [
+    {
+      "case_id": "high_SC_low_reject",
+      "q": [
+        0.01,
+        0.99
+      ],
+      "p": [
+        3.7200759760208366e-46,
+        1.0
+      ],
+      "SC": 1.0,
+      "expected_strict_rejection": 0.01,
+      "TV": 0.010000000000000005,
+      "TV_equals_rejection": true,
+      "SC_upper_bound": true
+    },
+    {
+      "case_id": "lower_SC_higher_reject",
+      "q": [
+        0.5,
+        0.5
+      ],
+      "p": [
+        0.9,
+        0.1
+      ],
+      "SC": 0.80471895621705,
+      "expected_strict_rejection": 0.4,
+      "TV": 0.4,
+      "TV_equals_rejection": true,
+      "SC_upper_bound": true
+    }
+  ],
+  "SC_order_does_not_order_rejection": true,
+  "damped_projection_exact_rational": {
+    "g_rej": [
+      "3",
+      "4"
+    ],
+    "g_sem": [
+      "1",
+      "2"
+    ],
+    "xi": "1/10",
+    "remaining_inner_product": "11/51",
+    "formula_inner_product": "11/51",
+    "equal": true,
+    "exact_nullspace": false
+  }
+}

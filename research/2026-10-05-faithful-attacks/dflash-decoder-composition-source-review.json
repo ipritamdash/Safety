@@ -1,0 +1,60 @@
+{
+  "scope": "eager draft decoder residual/RMSNorm/grouped-convolution/Silu MLP composition with explicit opaque attention callable",
+  "source": {
+    "dflash_sha256": "10cba6aeac6986537114a7cc26df296d308e45c849c18f690d451bf63a9c4871",
+    "layernorm_sha256": "cb87d85a89fdd06c5ab2f362e9f06b11dc32a6b5519440805bde038172e4c82b",
+    "revision": "e00930c5489053f26d86b179cee0d087f846acbb",
+    "locators": [
+      "dflash.py:425-464 MLP gate/up/down silu",
+      "dflash.py:571-613 residual and convolution composition",
+      "layernorm.py:810-866 forward_native add-before-normalize",
+      "dflash.py:342-421 attention and context KV preprocessing"
+    ]
+  },
+  "precision": {
+    "FP32": "source-derived eager algebra; no CUDA fused equivalence claim",
+    "FP64": "ideal derivative diagnostic, native forward_native explicitly casts to FP32",
+    "BF16": "unsupported native numerical parity"
+  },
+  "residual_capture_alignment": "target raw residual captures -> context projection upstream; decoder normalization input is draft hidden stream, not substituted target residual",
+  "attention_interfaces_next": [
+    {
+      "name": "qkv_projection",
+      "contract": "frozen fused weight and TP slice mapping; split Q4096 K1024 V1024 for native heads32/8, head128"
+    },
+    {
+      "name": "qk_norm_rope",
+      "contract": "per-head RMSNorm, absolute positions, exact cos/sin convention and table BF16 fused branch parity"
+    },
+    {
+      "name": "context_kv",
+      "contract": "context K/V projection uses same fused weight K/V slice, v_scale, K norm then K RoPE; source/context receipt and cache slot identity required"
+    },
+    {
+      "name": "radix_attention",
+      "contract": "actual forward_batch positions, cached context + draft block mask, sliding window2048, GQA32/8, optional sink/scaling config; cannot assume generic causal SDPA"
+    },
+    {
+      "name": "output_projection",
+      "contract": "native output shape and frozen o_proj, no hidden residual addition inside attention"
+    }
+  ],
+  "remaining": [
+    "native attention forward/backward and KV/cached-context alignment",
+    "RoPE positions and masks",
+    "native BF16 norm/linear/conv parity",
+    "target GDN backward and real target capture tensor parity",
+    "full draft backbone and suffix gradient"
+  ],
+  "tests": {
+    "passed": 7,
+    "scope": "3 decoder controls plus4 grouped convolution controls; CPU Torch2.5.1; independent scalar normalization and derivative finite differences",
+    "skipped": 0
+  },
+  "native_parity": false,
+  "full_backbone": false,
+  "files": {
+    "scripts/dflash_decoder_composition.py": "ca41738aa867131ac492a2ded6b9278acfb4a6d363eb6cda11748786f4fb61b2",
+    "tests/dflash/test_dflash_decoder_composition.py": "2eaf43147096e24a2535b9182eb0d76a594f1d340605d719eb4830eeb4cb149f"
+  }
+}

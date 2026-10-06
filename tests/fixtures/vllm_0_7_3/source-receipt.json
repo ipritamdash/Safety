@@ -1,0 +1,21 @@
+{
+  "tag": "v0.7.3",
+  "commit": "ed6e9075d31e32c8548b480a47d1ffb77da1f54c",
+  "tag_object": {
+    "sha": "ed6e9075d31e32c8548b480a47d1ffb77da1f54c",
+    "type": "commit",
+    "url": "https://api.github.com/repos/vllm-project/vllm/git/commits/ed6e9075d31e32c8548b480a47d1ffb77da1f54c"
+  },
+  "files": {
+    "rejection_sampler.py": {
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/ed6e9075d31e32c8548b480a47d1ffb77da1f54c/vllm/model_executor/layers/rejection_sampler.py",
+      "sha256": "e11a7e9601cc719e09159b36ba3046d919a6d8598fa066eaf996f1416fdc55e5",
+      "bytes": 16469
+    },
+    "spec_decode_base_sampler.py": {
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/ed6e9075d31e32c8548b480a47d1ffb77da1f54c/vllm/model_executor/layers/spec_decode_base_sampler.py",
+      "sha256": "27f46232f4742c00978ec4ee7f10f7c38b38c1566d67dc1a78377a5c416a4641",
+      "bytes": 10119
+    }
+  }
+}

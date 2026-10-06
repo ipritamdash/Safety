@@ -109,7 +109,8 @@ def record_terminal_failure(
     """Persist ``status.json``; if that fails during a run failure, keep the primary error.
 
     Without a primary error a status write failure propagates unchanged. With one, the
-    previous ``status.json`` is left as-is (write() is atomic) and an exclusively created,
+    ``status.json`` retains its last replacement (directory fsync can fail after replacement),
+    and an exclusively created,
     fsynced ``terminal-failure.<pid>.<uuid>.json`` records the failed status instead; it never
     claims completion. If that fallback also fails, both secondary failures are attached as
     notes to the primary error and printed to stderr; the primary error is never replaced.

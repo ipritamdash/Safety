@@ -1,0 +1,50 @@
+{
+  "source_sha256": {
+    "srt__model_executor__model_runner_components__spec_aux_hidden_state.py": "f1ddb6ec4222b023f0d46c1fb76aa977e5940592c230125176e0bfa013c4c1d5",
+    "srt__model_executor__model_runner_components__attention_backend_setup.py": "dc319885d1cd318ba152e8c59f87c976e67a62505fccd98dcdc0707b2a4bf6ea",
+    "srt__layers__aux_hidden_states.py": "83f6cc8742e85956143dfcb32f1eabddb40adf598a67bec270fb2df3a0a83739",
+    "srt__layers__layer_boundary__stage.py": "4c3546e775800e026c97643a1183b7b7d335fa9127b6dcfa0ed7a83831fa5314",
+    "qwen3_5.py": "9ccff88d991fc492daff984e73b5f88fb4daac62d19a2c19c6c686c9bbe5499c"
+  },
+  "checkpoint_feature_ids": [
+    5,
+    19,
+    33,
+    47,
+    61
+  ],
+  "native_capture_layer_ids": [
+    5,
+    19,
+    33,
+    47,
+    61
+  ],
+  "layer_offset": 0,
+  "semantics": "Residual at input boundary of zero-based layers5,19,33,47,61, before their input normalization/attention; completed outputs of preceding layers4,18,32,46,60 in text-only single-stage execution.",
+  "preceding_completed_layer_ids": [
+    4,
+    18,
+    32,
+    46,
+    60
+  ],
+  "packed_order": "Ascending decoder execution order, concatenated in capture-list order",
+  "normalized_before_capture": false,
+  "snapshot_ownership": "AuxHiddenStateList clones borrowed residual or adopts explicitly owned fresh buffer",
+  "actual_native_tensor_parity": false,
+  "full_suffix_gradient_ready": false,
+  "limitations": [
+    "Distributed gather/residual fusion numerical parity untested.",
+    "Text-only path; vision/deepstack additions and pipeline partitions need separate alignment controls.",
+    "Receipt is pinned source execution/control evidence, not model feature values."
+  ],
+  "source_locators": [
+    "spec_aux_hidden_state.py:24-34,174-188 nonMuse identity mapping; config writes IDs unchanged after resolution",
+    "attention_backend_setup.py:40-64 forwards actual IDs to target setter",
+    "qwen3_5.py:1768-1771 marks the exact layer indices;1815-1827 capture passed at those layers;1132-1137 and1536 capture enters attention boundary",
+    "layer_boundary/stage.py:310-377 captures stream.residual after input-read rather than normalized hidden_states",
+    "aux_hidden_states.py:14-23 borrowed storage cloned;pack_aux_hidden_states concatenate order"
+  ],
+  "test_scope": "Isolated exact hash-verified native AST controls and actual Torch snapshot ownership, not model/attention/norm forward tensor parity"
+}

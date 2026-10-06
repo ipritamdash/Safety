@@ -55,7 +55,7 @@ testpaths = ["tests"]
 addopts = "-q"
 # Make the sibling test helpers (tests/_fakes.py) importable by name, instead of relying on
 # pytest's implicit rootdir insertion.
-pythonpath = ["tests"]
+pythonpath = ["tests", "tests/core", "tests/runtime", "tests/sampling", "tests/prototype"]
 
 [tool.mypy]
 python_version = "3.10"

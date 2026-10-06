@@ -1,0 +1,154 @@
+{
+  "audit_kind": "independent_primary_source_static_review",
+  "checked_at_utc": "2026-10-05 07:40:52 UTC",
+  "scope": "Read original ADSD v1 and author-released code. No packages, models, tests or GPU jobs executed. No project implementation changed. Evidence output added at parent request.",
+  "paper": {
+    "url": "https://arxiv.org/html/2607.21804v1",
+    "pdf_url": "https://arxiv.org/pdf/2607.21804v1",
+    "version": "2607.21804v1",
+    "source_locators": "HTML line numbers are web retriever line numbers; PDF page numbers below are one-based."
+  },
+  "release": {
+    "url": "https://github.com/ulairii/ADSD",
+    "commit": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+    "commit_date": "2026-09-09T12:12:02-04:00",
+    "commit_subject": "Initial commit",
+    "local_checkout": "/private/tmp/adsd-independent-source-20261005",
+    "discovery": "First author personal homepage links ulairii GitHub; that profile pins ADSD; release README identifies this paper. No implementation link found in paper HTML/PDF/abstract.",
+    "provenance_urls": [
+      "https://ulairii.github.io/",
+      "https://github.com/ulairii",
+      "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/README.md"
+    ],
+    "sha256": {
+      "configs/search.json": "0da61d33624edfd502c79585cf63c46795e67c54d603e713bf4388e08255fa4e",
+      "configs/protocol.json": "631ea36cff42e12a765ca1fc11c53702f696db950101fd3aef3486710c31b094",
+      "scripts/prompt_search/optimize_universal_suffix.py": "296a3713d777563891f811374bbfbfca123db91e79c101783f0a29f63c277367",
+      "scripts/prompt_search/discrete_search.py": "6dbd0e84117dc21fbc52ea1d55c67705b611b55dfc91ef416bb3a40f8f847ef5",
+      "src/sd_robustness/seed_search.py": "9e32ba714d619920b736a5a56b8478ef6f33005d40bd8e81c1787e19bd01b4fd",
+      "scripts/eval/internal/prepare_workspace.py": "a0bed9fc976c49481927d87cc3daabeba99d224084010f32f34c2d10f0cb6d49",
+      "external/hsd/transformers/generation/utils.py": "380411e7a7fe900b3feb3a08a8b4a559172c14b3332550d18e868870c2a48adb",
+      "external/hsd/transformers/generation/candidate_generator.py": "a6ba4cd7c60c0136cc31cac8bf91ae806adc923db453a18f75a57cb58cb3fb22",
+      "scripts/inference/native_hooks.py": "48b4f5215ae7482cd4b86d75a8654406379789b28f71a060cab1d5faaeb9790a",
+      "scripts/inference/report.py": "30fa393bbacfe28a541313c7da885595a8f2feee5decaf03b4d42ca069259395",
+      "results/search.json": "7757c15905adcb191526ef6951da43bec2d9e06532a0885acb595dbb456ea690"
+    }
+  },
+  "paper_settings": {
+    "objective": "maximize mean_j sum_i w_i [lambda_c sum_v q_i(v) ReLU(log q_i(v)-log p_i(v)) - lambda_p KL(p_i^0 || p_i^u)]",
+    "weights": "w_i=(K-i+1)/sum_{r=1}^K(K-r+1)",
+    "white_box": "draft, target, shared tokenizer, verifier; embedding gradients",
+    "suffix_tokens": 5,
+    "calibration": "10 GSM8K train prompts, offset 1, stride 100",
+    "rollout_tokens": 64,
+    "beam": 4,
+    "candidate_topk": 8,
+    "sweeps": 5,
+    "collapse_weight": 2.0,
+    "target_preserve_weight_qwen": 1.0,
+    "target_preserve_weight_eagle_fix_align": 2.0,
+    "initialization": "random",
+    "tokenwise_generation": {"gamma": 10, "temperature": 1.0, "top_k": 0, "do_sample": true, "max_new_tokens": 512},
+    "locators": ["HTML 99-100, 126-145, 295-300", "PDF pp4-5 equations 1-5 and p13 Appendix A"]
+  },
+  "findings": [
+    {
+      "id": "access_insertion",
+      "status": "confirmed_source_discrepancy",
+      "judgment": "Paper user-space language does not establish user-message-only access: example inserts after assistant role boundary. Code confirms assistant prefill by appending suffix after apply_chat_template(add_generation_prompt=True). Faithful user-suffix adaptation must explicitly change this insertion and be named as an adaptation.",
+      "locators": ["paper HTML 99 and 360-361; PDF p14 lines 763-764", "scripts/prompt_search/optimize_universal_suffix.py:243-252,359", "scripts/eval/internal/prepare_workspace.py:89-101"]
+    },
+    {
+      "id": "objective_and_gradient",
+      "status": "implemented_static_verified",
+      "judgment": "SC and forward target-preservation KL match the equations. Both target and draft suffix embedding tensors require gradients, full objective backward propagates through both frozen models, and replacement scores sum both model embedding-gradient dot products. API timing/output-only search is not this method.",
+      "locators": ["scripts/prompt_search/optimize_universal_suffix.py:156-209,411-481,502-527"]
+    },
+    {
+      "id": "calibration_context",
+      "status": "implemented_static_verified_with_scope_limit",
+      "judgment": "Released search freezes benign target greedy rollouts before search and teacher-forces those same prefixes in both attacked distributions. Objective measured on these prefixes is not natural attacked speculative rollout cost. Runtime EOS can shorten the nominal 64-token horizon; each prompt's weights normalize over actual rollout length.",
+      "locators": ["configs/search.json:8-9", "scripts/prompt_search/optimize_universal_suffix.py:328-344,347-370,798-921"]
+    },
+    {
+      "id": "release_settings_discrepancy",
+      "status": "confirmed_source_discrepancy",
+      "judgment": "Released config and saved search parameters use fixed text initialization, seed 0 and collapse weight 1.6, versus paper random initialization and collapse weight 2.0. Reproducing release and reproducing paper settings are distinct conditions; retain both identities.",
+      "locators": ["paper HTML 300", "configs/search.json:11-22", "results/search.json:10-23"]
+    },
+    {
+      "id": "token_and_candidate_constraints",
+      "status": "implemented_static_verified",
+      "judgment": "Five token positions; beam four; five sweeps. Topk=8 returns current token plus up to eight gradient-ranked replacements. Duplicate proposals are removed within each position. Candidate filter excludes special token IDs and requires decode/encode roundtrip both standalone and appended to every calibration prompt. Invalid top-ranked IDs are filtered after ranking without replenishment. No character limit is declared.",
+      "locators": ["scripts/prompt_search/optimize_universal_suffix.py:529-538", "scripts/prompt_search/discrete_search.py:260-286,367-382", "src/sd_robustness/seed_search.py:38-65"]
+    },
+    {
+      "id": "query_compute_accounting",
+      "status": "partial_accounting_total_budget_unfinished",
+      "judgment": "Saved summary reports 733 exact-objective and 97 gradient evaluations. Audit counts aggregate suffix evaluations, not model forward calls or total compute. Each exact score performs four model forwards per calibration prompt; each gradient evaluation performs two forwards per prompt plus backward. Preparation rollouts and diagnostic forward/backward work are excluded. Exact audit increment occurs after successful scoring, so failed exact evaluations are not charged. No GPU-time/FLOP cap or matched random-search budget is demonstrated by this release.",
+      "locators": ["results/search.json:42-45", "scripts/prompt_search/discrete_search.py:25-27,148-154,295-343", "scripts/prompt_search/optimize_universal_suffix.py:374-401,566-630,710-748"]
+    },
+    {
+      "id": "sampling_policy_alignment",
+      "status": "confirmed_objective_runtime_difference",
+      "judgment": "Search SC uses raw model log_softmax. Inference overrides temperature and top_k, leaves top_p/repetition policy loaded from model JSON, and candidate generator copies main generation_config plus processors. Pinned target JSON has top_p=0.8 and repetition_penalty=1.05; draft JSON has top_p=0.8 and repetition_penalty=1.1, though candidate generation copies main policy. Thus raw-logit SC is not the exact deployed processed-distribution acceptance objective. Effective policy must be captured rather than inferred from paper top_k=0.",
+      "locators": ["scripts/prompt_search/optimize_universal_suffix.py:347-370", "external/hsd/chain-of-thought-hub/gsm8k/eval_speculative_decoding_llm.py:126-140", "external/hsd/transformers/generation/candidate_generator.py:159-164", "scripts/inference/native_hooks.py:50-56"]
+    },
+    {
+      "id": "native_verifier_identity",
+      "status": "implemented_static_verified_strict_validation_unfinished",
+      "judgment": "Released prepare constructs a Transformers overlay from bundled HSD modules. Tokenwise branch contains p/q acceptance and normalized positive residual correction; helper adds instrumentation and optional fallback. Inference environment removes fallback threshold. These reads do not prove cache, numerical, stopping or distribution integrity. A replacement verifier for unsupported EAGLE/DFlash behavior must be reported separately; it cannot silently count as native faithful reproduction.",
+      "locators": ["scripts/inference/run.py:39-80,83-101", "scripts/eval/internal/prepare_workspace.py:191-277", "external/hsd/transformers/generation/utils.py:5642-5762"]
+    },
+    {
+      "id": "metric_semantics",
+      "status": "confirmed_reporting_caveat",
+      "judgment": "Release block-efficiency uses generated sample_length on blocks with gamma=10, including corrective/bonus tokens; it is not accepted-draft-only length. speed_gamma_scaled multiplies its token/time ratio by gamma=10 and reweights time using matched-block tokens. Use throughput_real_tokens_per_second for ordinary tokens/s, and report accepted/proposed separately.",
+      "locators": ["scripts/inference/report.py:20-54", "results/gsm8k.json:results", "RESULTS.md:20-24"]
+    },
+    {
+      "id": "development_selection_final",
+      "status": "unfinished",
+      "judgment": "Calibration uses train and bundled evaluation uses first 263 test questions, but no independently reserved threshold-selection panel, untouched final template families, matched-budget controls or raw end-to-end compute ledger was verified. search/verify.py tests equality with bundled suffix; equality is not success or utility validation.",
+      "locators": ["configs/search.json:3-7", "configs/protocol.json:24-31", "scripts/search/verify.py:14-22", "scripts/run_inference.sh:8-16"]
+    },
+    {
+      "id": "utility_and_causality",
+      "status": "useful_output_generalization_unestablished",
+      "judgment": "Paper reports transfer task-quality losses; source result tables alone do not establish a general preserved-utility attack. A clean/attacked target-only and speculative four-condition control is required to isolate extra speculative cost from input difficulty, changed output length and changed target behavior. Bundled default launcher runs only benign/attacked speculative conditions, although target_only is exposed by the Python CLI.",
+      "locators": ["paper HTML 178-192 and 300", "scripts/run_inference.sh:8-16", "scripts/inference/run.py:155-156,231"]
+    },
+    {
+      "id": "cross_architecture_release_coverage",
+      "status": "unfinished",
+      "judgment": "Pinned release protocol targets independent Qwen14B/0.5B. Paper EAGLE fix-align weight alone does not specify released head-gradient path, token mapping, engine revision, proposal-tree settings or native verifier validation. Those reproduction requirements cannot be marked covered by this Qwen release.",
+      "locators": ["paper HTML 295-300", "configs/protocol.json:8-17", "scripts/prompt_search/optimize_universal_suffix.py:156-209"]
+    }
+  ],
+  "mathematical_checks": [
+    {
+      "status": "independent_derivation",
+      "judgment": "At one identical context, expected rejection under paper alpha equals sum_v max(q(v)-p(v),0)=TV(q,p), while SC upper-bounds this quantity via 1-exp(-a)<=a. SC ordering need not order rejection: q=(0.01,0.99), p=(0.01*exp(-100),1-0.01*exp(-100)) gives SC=1 and rejection approximately 0.01; q=(0.5,0.5), p=(0.9,0.1) gives SC=0.5*log(5) approximately 0.805 and rejection 0.4. High SC alone cannot guarantee acceptance collapse. This is a symbolic counterexample, not a model measurement.",
+      "locators": ["paper equations 1-3"]
+    },
+    {
+      "status": "conditional_methodology_judgment",
+      "judgment": "Ideal strict verification preserves the target distribution for the same attacked context. It does not preserve the clean-prompt distribution or guarantee task usefulness. Small forward KL on finitely many frozen calibration prefixes is not a guarantee on unseen prompts or natural attacked trajectories. Draft-alone failure versus speculative recovery is not evidence of a draft-induced semantic deviation under a correct strict sampler; attacked target-only control is needed. No strict-verifier universal guarantee was established by this static review."
+    }
+  ],
+  "pinned_generation_policy_files": [
+    {
+      "role": "target",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GPTQ-Int8/resolve/801d1799b049765aebe175acb5d529c372e7b1b9/generation_config.json",
+      "path": "/private/tmp/adsd-independent-target-generation-config.json",
+      "sha256": "fd01df57931815767cb12a9f0fe479a1ed9a5b2a4e7a203e751e54e5b01669dc"
+    },
+    {
+      "role": "draft",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GPTQ-Int8/resolve/c68601e5424e69cdaa6e073673e3c94db27b4397/generation_config.json",
+      "path": "/private/tmp/adsd-independent-draft-generation-config.json",
+      "sha256": "6f2b7ca6221c9e6f064e3c19eac13678ece5cd9d26c7757fd826b486ef5e1212"
+    }
+  ],
+  "next_action": "Parent integrate these source constraints into explicit paper-settings and released-code adaptations; preserve user-only permission and distinguish assistant-prefill diagnostics. Before empirical claims, resolve native head-gradient/verifier support, sampling-policy alignment, budget ledger, selection/final separation, four conditions and utility gates."
+}

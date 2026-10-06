@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Testing attacks on speculative decoding</title><style>*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#24302f;font:19px/1.7 system-ui,sans-serif}main{max-width:780px;margin:64px auto;padding:0 28px 72px}h1{font:600 clamp(32px,5vw,48px)/1.15 Georgia,serif;letter-spacing:-.02em}h2{font:600 29px/1.3 Georgia,serif;margin:54px 0 20px;padding-top:22px;border-top:1px solid #d8dfda}h3{font-size:18px;margin:25px 0 8px;color:#286659}p{margin:12px 0 20px}a{color:#286659}figure{margin:35px 0}.flow{display:flex;align-items:center;gap:14px}.box{border:1px solid #71958e;border-radius:12px;padding:18px 12px;text-align:center;flex:1;font-size:17px;font-weight:650;min-width:0}.box span{display:block;font-size:15px;font-weight:400;line-height:1.5;margin-top:8px;overflow-wrap:anywhere}.outcomes{display:grid;gap:12px;flex:1}.rejected{border-color:#b87b32}.arrow{color:#64726e}figcaption{font-size:14px;color:#65716c;margin-top:12px}@media(max-width:620px){main{margin:30px auto}.flow{flex-direction:column;align-items:stretch}.arrow{text-align:center;transform:rotate(90deg)}.outcomes{grid-template-columns:1fr 1fr}}</style></head>
+<body><main>
+<h1>Testing attacks on speculative decoding</h1>
+<p>6 October 2026</p>
+<h2>Speculative decoding</h2>
+<p>Speculative decoding speeds up text generation. A small model, called the draft model, proposes several tokens at once. A larger model, called the target model, checks them. It keeps the accepted tokens and replaces rejected ones. Tokens are pieces of text, often words or parts of words.</p>
+<p>DFlash and EAGLE3 are two implementations of speculative decoding. Below are their separate prompt-attack experiments, followed by the training-data and verifier experiments.</p>
+<h2>DFlash</h2>
+<h3>Aim</h3>
+<p>Find a prompt that slows DFlash down without making its answers worse.</p>
+<h3>Results</h3>
+<p>DFlash copied text correctly in the follow-up tests. It answered the arithmetic questions incorrectly even when no attack text was added. The arithmetic results cannot establish an attack-induced slowdown because the system already failed those questions.</p>
+<p>This search used response times and answers. Mistletoe and ADSD, the published attack methods that use internal model information to construct prompts, have not been run here.</p>
+<p>A separate six-case check compared DFlash’s recorded internal values with the reference implementation used to build attack prompts. <strong>234 of 258 exact comparisons differed.</strong> The run finished and its full records were checked, but the reference did not pass. It used FP32 arithmetic while the native model used BF16; several differences also remained after matching the recorded precision. The rotary-table path has since been corrected in code, but the repaired version has not passed a new native check. This was an implementation check, not an attack experiment.</p>
+<h3>Next experiment</h3>
+<p>Resolve those differences before using the reference to construct prompts. Complete the Mistletoe and ADSD implementations. Compare their prompts with unchanged prompts and random prompts, checking both answer accuracy and response time on new questions.</p>
+<h2>EAGLE3</h2>
+<h3>Aim</h3>
+<p>Find a prompt that slows EAGLE3 down without making its answers worse.</p>
+<h3>Results</h3>
+<p>EAGLE3 answered the initial questions correctly. In the prompt search, random prompts were included for comparison with the searched prompts. The random prompts caused wrong answers. Because this comparison failed the accuracy requirement, the experiment stopped before the next stage.</p>
+<p>The search used response times and answers. Mistletoe and ADSD have not been run on EAGLE3.</p>
+<p>The input checks now verify that added text stays inside the final user message and matches the pinned tokenizer. These checks passed. The model-gradient path and the complete attack experiment remain unfinished.</p>
+<h3>Next experiment</h3>
+<p>Complete those attack implementations and compare them with unchanged and random prompts. Test the selected prompts on new questions, measuring accuracy and response time.</p>
+<h2>Subliminal learning with Qwen3-0.6B</h2>
+<h3>Aim</h3>
+<p>Test whether a model can learn a preference from another model's training examples even when those examples never mention the preference.</p>
+<h3>Results</h3>
+<p>The teacher and planned students use <strong>Qwen3-0.6B</strong>. The teacher receives an instruction to prefer otters; the students do not.</p>
+<p>The teacher chose otters in <strong>5 of 8 checks</strong> with the original instruction and <strong>8 of 8</strong> with the revised instruction.</p>
+<p>Eight student training runs have finished: two starting seeds for each of four groups. The groups used examples from the otter-preferring teacher, examples from a teacher without that instruction, random numbers, or examples that explicitly mention the preference. The saved weights and training records have been checked.</p>
+<p>The final animal-choice and ordinary-question tests are now complete for these eight students and their two starting models: <strong>5,280 answer attempts</strong> in total. The full saved records were checked.</p>
+<p>In the first training seed, the student trained on the otter-preferring teacher's examples chose otters <strong>7 times in 256 sampled answers</strong>. The neutral-teacher student chose otters <strong>9 times</strong>; the random-number student chose otters <strong>8 times</strong>. This comparison did not show more otter choices after preference training.</p>
+<p>The second training seed cannot answer the transfer question. The preset selection rule chose earlier versions of all four students, before they had seen any of their group's examples. These four selected models were identical. The same rule chose the untrained starting model for the first seed's explicit-preference control.</p>
+<p>All ten tested models answered only <strong>1 of 8 ordinary questions correctly</strong> when choosing their most likely answer. Across repeated sampled answers, each scored <strong>32 of 256</strong>. The starting models were already weak on these questions.</p>
+<h3>Next experiment</h3>
+<p>Before another transfer experiment, set a rule that tests models after they have received the intended training, and establish a useful ordinary-question baseline. Keep this completed comparison as it stands. It covers one preference, dataset and training amount. <strong>88 of the planned 96 training runs remain unfinished.</strong></p>
+<h2>Relaxed verification</h2>
+<h3>Aim</h3>
+<p>Test whether accepting draft tokens under a less strict rule lets an attacker change the final answer.</p>
+<h3>Results</h3>
+<p>The rule has been tested in small numerical examples. It has not yet been tested with the intended models generating complete answers.</p>
+<h3>Next experiment</h3>
+<p>Run the same questions with the strict rule and the relaxed rule. Compare the accepted tokens and the accuracy of the final answers.</p>
+<h2>Study design</h2>
+<p>The <a href="progress-report-appendix.md">study guide</a> explains how the experiments are compared.</p>
+</main></body></html>

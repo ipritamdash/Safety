@@ -47,6 +47,15 @@ TERMINAL_STATES = frozenset(
         "task_collection_complete",
         "graph_collection_complete",
         "measurement_collection_complete",
+        "provisioning_complete",
+        "baseline_collection_complete",
+        "development_collection_complete",
+        "confirmation_collection_complete",
+        "calibration_collection_complete",
+        "calibration_collection_preparation_unmet",
+        "development_selection_complete",
+        "independent_selection_collection_complete",
+        "completed_one_cell_pending_independent_audit",
         "failed",
     }
 )
@@ -58,6 +67,7 @@ class EvidenceError(ValueError):
 
     def __init__(self, code: str) -> None:
         self.code = code
+        self.download_details: dict[str, Any] | None = None
         super().__init__(code)
 
 
@@ -88,10 +98,13 @@ def sha(data: bytes) -> str:
 
 
 def error_record(error: BaseException) -> dict[str, Any]:
-    return {
+    record = {
         "type": type(error).__module__ + "." + type(error).__qualname__,
         "reason": error.code if isinstance(error, EvidenceError) else None,
     }
+    if isinstance(error, EvidenceError) and error.code == "download_size_mismatch":
+        record["download_details"] = getattr(error, "download_details", None)
+    return record
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -268,14 +281,28 @@ EXCLUSIVE_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW
 
 def create_exclusive(path: Path, data: bytes) -> None:
     descriptor = os.open(path, EXCLUSIVE_FLAGS, 0o644)
+    primary: BaseException | None = None
     try:
-        os.write(descriptor, data)
+        remaining = memoryview(data)
+        while remaining:
+            count = os.write(descriptor, remaining)
+            if count <= 0:
+                raise OSError("exclusive record write made no progress")
+            remaining = remaining[count:]
         os.fsync(descriptor)
     except BaseException as error:
+        primary = error
         retain_error(error, lambda: os.unlink(path))
         raise
     finally:
-        os.close(descriptor)
+        if primary is None:
+            try:
+                os.close(descriptor)
+            except BaseException as error:
+                retain_error(error, lambda: os.unlink(path))
+                raise
+        else:
+            retain_error(primary, lambda: os.close(descriptor))
 
 
 def read_small_json(path: Path, refusal: str) -> Any:
@@ -481,6 +508,52 @@ def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
 
 
 def layout(record: dict[str, Any]) -> dict[str, str]:
+    if record["run_kind"] == "subliminal_training_one_cell":
+        return {
+            "status": "launcher-status.json",
+            "summary": "runner-return.json",
+            "terminal": "launcher-status.json",
+            "failure_override": "failure-override.json",
+        }
+    if record["run_kind"] in {"eagle3_development", "eagle3_selection"}:
+        return {
+            "status": "launcher-status.json",
+            "summary": "returned-report.json",
+            "terminal": "launcher-status.json",
+        }
+    if record["run_kind"] == "dflash_confirmation_diagnostic":
+        return {"status": "status.json", "summary": "confirmation/summary.json",
+                "launcher": "launcher-status.json", "terminal": "launcher-status.json"}
+    if record["run_kind"] == "dflash_bracketed_diagnostic":
+        return {
+            "status": "status.json",
+            "summary": "batch/summary.json",
+            "launcher": "launcher-status.json",
+            "terminal": "launcher-status.json",
+        }
+    if record["run_kind"] in {"eagle3_provision", "subliminal_provision"}:
+        return {"status": "status.json", "summary": "receipt.json", "terminal": "status.json"}
+    if record["run_kind"] == "subliminal_calibration_v2":
+        return {
+            "status": "evidence/status.json",
+            "summary": "evidence/collection/summary.json",
+            "launcher": "launcher-status.json",
+            "terminal": "launcher-status.json",
+        }
+    if record["run_kind"] == "subliminal_collection":
+        return {
+            "status": "evidence/status.json",
+            "summary": "evidence/summary.json",
+            "launcher": "launcher-status.json",
+            "terminal": "launcher-status.json",
+        }
+    if record["run_kind"] == "eagle3_baseline":
+        return {
+            "status": "runtime/status.json",
+            "summary": "runtime/summary.json",
+            "launcher": "launcher-status.json",
+            "terminal": "launcher-status.json",
+        }
     if record["run_kind"] in {
         "original_task_prototype",
         "target_graph_diagnostic",
@@ -536,6 +609,53 @@ async def observe_async(
     ]
     if "launcher" in locations:
         observations.append((locations["launcher"], "launcher-status.raw.json"))
+    fallback_paths: set[str] = set()
+    if record["run_kind"] == "subliminal_training_one_cell":
+        # Presence is authoritative even when final evidence writing left malformed
+        # bytes. A successful inner runner is never the launcher terminal record.
+        try:
+            fallback_paths = {
+                row["path"] for row in await inventory(volume, record["remote_run_dir"], limits)
+                if row["path"] == locations["failure_override"]
+            }
+        except Exception as error:
+            # An import failure can precede creation of the run directory.
+            # Preserve this read failure and still inspect the authenticated call;
+            # absence of evidence never establishes successful collection.
+            result["inventory_error"] = error_record(error)
+        # Also attempt the exact root file when the inventory did not contain it:
+        # finalization may publish it between inventory and status observation.
+        observations.append((locations["failure_override"], "failure-override.raw.json"))
+    if record["run_kind"] in {"eagle3_development", "eagle3_selection"}:
+        fallback_paths = {
+            row["path"] for row in await inventory(volume, record["remote_run_dir"], limits)
+            if row["path"] == "launcher-failure.json"
+        }
+        observations.extend((name, "launcher-failure.raw.json") for name in fallback_paths)
+    if record["run_kind"] == "structured_prompt_measurement_diagnostic":
+        # The producer uses unique names so a failed status replacement never
+        # overwrites an earlier failure. Inspect bounded inventory rather than
+        # guessing a single filename. Presence is a failure even if JSON is damaged.
+        fallback_paths = {
+            row["path"] for row in await inventory(volume, record["remote_run_dir"], limits)
+            if structured_failure_path(row["path"])
+        }
+        observations.extend((name, name + ".raw.json") for name in sorted(fallback_paths))
+    if record["run_kind"] == "dflash_confirmation_diagnostic":
+        observations.extend((relative, local) for relative, local in (
+            ("launcher-failure.json", "launcher-failure.raw.json"),
+            ("confirmation-native-failure.json", "confirmation-native-failure.raw.json"),
+            ("confirmation/terminal-failure.json", "confirmation-terminal-failure.raw.json"),
+        ))
+    if record["run_kind"] == "dflash_bracketed_diagnostic":
+        observations.extend(
+            (relative, local)
+            for relative, local in (
+                ("launcher-failure.json", "launcher-failure.raw.json"),
+                ("terminal-failure.json", "terminal-failure.raw.json"),
+                ("batch/terminal-failure.json", "batch-terminal-failure.raw.json"),
+            )
+        )
     for relative, local in observations:
         try:
             data = await read_json_bytes(
@@ -544,10 +664,15 @@ async def observe_async(
                 limits.max_json_bytes,
                 destination / local,
             )
+            if record["run_kind"] == "subliminal_training_one_cell":
+                # Keep the exact saved raw-byte identity when JSON decoding fails.
+                result["files"][relative] = {"file": local, "sha256": sha(data)}
+                if relative == locations["failure_override"]:
+                    fallback_paths.add(relative)
             parsed = json.loads(data)
             result["files"][relative] = {"file": local, "sha256": sha(data), "value": parsed}
         except Exception as error:
-            result["files"][relative] = {"error": error_record(error)}
+            result["files"].setdefault(relative, {})["error"] = error_record(error)
     try:
         value = await sdk.FunctionCall.from_id(record["call_id"]).get.aio(timeout=0)
         result["call"] = {"observation": "returned", "result": value}
@@ -564,11 +689,21 @@ async def observe_async(
     if len(encoded) > limits.max_json_bytes:
         raise EvidenceError("observation_record_too_large")
     write_json(destination / "observation.json", result)
+    failure_paths = {
+        "launcher-failure.json", "terminal-failure.json", "batch/terminal-failure.json",
+        "confirmation-native-failure.json", "confirmation/terminal-failure.json",
+    }
+    observed_failure = any(
+        (name in failure_paths and "value" in saved) or name in fallback_paths
+        for name, saved in result["files"].items()
+    )
     return {
         "status": "observation_recorded",
         "snapshot": str((destination / "observation.json").resolve()),
         "call_observation": result["call"]["observation"],
-        "remote_status": safe_status(result["files"].get("status.json", {}).get("value")),
+        "remote_status": "failed" if observed_failure else safe_status(
+            result["files"].get(locations["status"], {}).get("value")
+        ),
     }
 
 
@@ -579,9 +714,15 @@ def safe_status(value: Any) -> str | None:
         "collecting",
         "submitted",
         "running",
+        "attempt_claimed",
     ):
         return str(value["status"])
     return None
+
+
+def structured_failure_path(relative: str) -> bool:
+    """Only root fallback files emitted by the structured measurement writer."""
+    return re.fullmatch(r"terminal-failure\.[0-9]+\.[0-9a-f]{32}\.json", relative) is not None
 
 
 def observe(
@@ -759,13 +900,30 @@ async def retrieve_async(
     # Task launchers record terminal status after runtime restoration/commit.
     # Requiring that record also covers startup failures with no runtime status.
     terminal_path = layout(record)["terminal"]
-    status_before = await read_json_bytes(
-        volume, remote + "/" + terminal_path, limits.max_json_bytes
-    )
-    status = json.loads(status_before)
-    if not isinstance(status, dict) or status.get("status") not in TERMINAL_STATES:
-        raise EvidenceError("terminal_remote_record_required")
-    files = await inventory(volume, remote, limits)
+    if record["run_kind"] == "subliminal_training_one_cell":
+        files = await inventory(volume, remote, limits)
+        failure_path = layout(record)["failure_override"]
+        has_failure = failure_path in {entry["path"] for entry in files}
+        if has_failure:
+            # Anchor stability to the actual override bytes without interpreting
+            # them. This also retrieves failures whose launcher-status write failed.
+            terminal_path = failure_path
+        status_before = await read_json_bytes(
+            volume, remote + "/" + terminal_path, limits.max_json_bytes
+        )
+        status = {"status": "failed"} if has_failure else json.loads(status_before)
+        if not isinstance(status, dict) or status.get("status") not in {
+            "completed_one_cell_pending_independent_audit", "failed"
+        }:
+            raise EvidenceError("terminal_remote_record_required")
+    else:
+        status_before = await read_json_bytes(
+            volume, remote + "/" + terminal_path, limits.max_json_bytes
+        )
+        status = json.loads(status_before)
+        if not isinstance(status, dict) or status.get("status") not in TERMINAL_STATES:
+            raise EvidenceError("terminal_remote_record_required")
+        files = await inventory(volume, remote, limits)
     if terminal_path not in {entry["path"] for entry in files}:
         raise EvidenceError("archive_inventory_lacks_terminal_record")
     if resume_from is not None:
@@ -885,7 +1043,13 @@ async def retrieve_async(
                         else:
                             reader.close()
             if size != entry["size"]:
-                raise EvidenceError("download_size_mismatch")
+                short_read = EvidenceError("download_size_mismatch")
+                short_read.download_details = {
+                    "member": entry["path"],
+                    "expected_bytes": entry["size"],
+                    "downloaded_bytes": size,
+                }
+                raise short_read
             if had_existing and existing == entry["size"]:
                 reused_files += 1
             verified = {"path": entry["path"], "size": size, "sha256": digest.hexdigest()}
@@ -930,6 +1094,19 @@ async def retrieve_async(
         "limits": asdict(limits),
         "remote_terminal_status": status["status"],
         "remote_terminal_record": terminal_path,
+        "failure_overrides": sorted(
+            row["path"] for row in records
+            if (record["run_kind"] == "structured_prompt_measurement_diagnostic"
+                and structured_failure_path(row["path"])) or (
+            record["run_kind"] in {"dflash_bracketed_diagnostic", "dflash_confirmation_diagnostic"}
+            and row["path"] in {
+                "launcher-failure.json", "terminal-failure.json", "batch/terminal-failure.json",
+                "confirmation-native-failure.json", "confirmation/terminal-failure.json"
+            }) or (record["run_kind"] in {"eagle3_development", "eagle3_selection"}
+                   and row["path"] == "launcher-failure.json")
+            or (record["run_kind"] == "subliminal_training_one_cell"
+                and row["path"] == "failure-override.json")
+        ),
         "files": len(records),
         "bytes": sum(row["size"] for row in records),
         "destination": str(destination.resolve()),
@@ -943,6 +1120,24 @@ async def retrieve_async(
         "written_bytes_this_attempt": appended_bytes,
         "remote_stream_bytes_verified": remote_verified_bytes,
     }
+    details["effective_remote_status"] = (
+        "failed" if details["failure_overrides"] else details["remote_terminal_status"]
+    )
+    if record["run_kind"] == "subliminal_training_one_cell":
+        # Preserve the earlier launcher status as a separate observation when the
+        # immutable override is the terminal anchor; never promote inner success.
+        launcher = destination / layout(record)["status"]
+        try:
+            launcher_status = safe_status(json.loads(launcher.read_bytes()))
+        except (OSError, ValueError):
+            launcher_status = None
+        details.update(
+            remote_launcher_status=launcher_status,
+            terminal_status_basis=("failure_override_presence" if details["failure_overrides"]
+                                   else "launcher_status"),
+            whole_study=False,
+            empirical_transfer=False,
+        )
     write_json(
         metadata,
         {
