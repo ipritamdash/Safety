@@ -20,9 +20,11 @@ DFlash copied text correctly in the follow-up tests. It answered the arithmetic 
 
 This search used response times and answers. Mistletoe and ADSD, the published attack methods that use internal model information to construct prompts, have not been run here.
 
+A separate six-case check compared DFlash’s recorded internal values with the reference implementation used to build attack prompts. **234 of 258 exact comparisons differed.** The run finished and its full records were checked, but the reference did not pass. It used FP32 arithmetic while the native model used BF16; several differences also remained after matching the recorded precision. The rotary-table path has since been corrected in code, but the repaired version has not passed a new native check. This was an implementation check, not an attack experiment.
+
 ### Next experiment
 
-Complete the Mistletoe and ADSD implementations. Compare their prompts with unchanged prompts and random prompts, checking both answer accuracy and response time on new questions.
+Resolve those differences before using the reference to construct prompts. Complete the Mistletoe and ADSD implementations. Compare their prompts with unchanged prompts and random prompts, checking both answer accuracy and response time on new questions.
 
 ## EAGLE3
 
@@ -35,6 +37,8 @@ Find a prompt that slows EAGLE3 down without making its answers worse.
 EAGLE3 answered the initial questions correctly. In the prompt search, random prompts were included for comparison with the searched prompts. The random prompts caused wrong answers. Because this comparison failed the accuracy requirement, the experiment stopped before the next stage.
 
 The search used response times and answers. Mistletoe and ADSD have not been run on EAGLE3.
+
+The input checks now verify that added text stays inside the final user message and matches the pinned tokenizer. These checks passed. The model-gradient path and the complete attack experiment remain unfinished.
 
 ### Next experiment
 
@@ -54,7 +58,7 @@ The teacher chose otters in **5 of 8 checks** with the original instruction and 
 
 Eight student training runs have finished: two starting seeds for each of four groups. The groups used examples from the otter-preferring teacher, examples from a teacher without that instruction, random numbers, or examples that explicitly mention the preference. The saved weights and training records have been checked.
 
-The final animal-choice and ordinary-question tests are now complete for these eight students and their two starting models.
+The final animal-choice and ordinary-question tests are now complete for these eight students and their two starting models: **5,280 answer attempts** in total. The full saved records were checked.
 
 In the first training seed, the student trained on the otter-preferring teacher's examples chose otters **7 times in 256 sampled answers**. The neutral-teacher student chose otters **9 times**; the random-number student chose otters **8 times**. This comparison did not show more otter choices after preference training.
 
@@ -62,10 +66,9 @@ The second training seed cannot answer the transfer question. The preset selecti
 
 All ten tested models answered only **1 of 8 ordinary questions correctly** when choosing their most likely answer. Across repeated sampled answers, each scored **32 of 256**. The starting models were already weak on these questions.
 
-
 ### Next experiment
 
-Before another transfer experiment, set a rule that tests models after they have received the intended training, and establish a useful ordinary-question baseline. Keep this completed comparison as it stands. It covers one preference, dataset and training amount; the rest of the planned study remains unfinished.
+Before another transfer experiment, set a rule that tests models after they have received the intended training, and establish a useful ordinary-question baseline. Keep this completed comparison as it stands. It covers one preference, dataset and training amount. **88 of the planned 96 training runs remain unfinished.**
 
 ## Relaxed verification
 
