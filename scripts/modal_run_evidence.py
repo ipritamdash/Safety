@@ -54,6 +54,8 @@ TERMINAL_STATES = frozenset(
         "calibration_collection_complete",
         "calibration_collection_preparation_unmet",
         "development_selection_complete",
+        "returned_pending_independent_audit",
+        "native_forward_collection_complete",
         "independent_selection_collection_complete",
         "completed_one_cell_pending_independent_audit",
         "completed_pending_independent_audit",
@@ -492,12 +494,18 @@ def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
 
 
 def layout(record: dict[str, Any]) -> dict[str, str]:
-    if record["run_kind"] in {"subliminal_training_one_cell", "subliminal_final_evaluation"}:
+    if record["run_kind"] in {
+        "subliminal_training_one_cell",
+        "subliminal_final_evaluation",
+        "dflash_native_binding",
+    }:
         return {
             "status": "launcher-status.json",
             "summary": (
                 "evaluation/status.json"
                 if record["run_kind"] == "subliminal_final_evaluation"
+                else "runtime/summary.json"
+                if record["run_kind"] == "dflash_native_binding"
                 else "runner-return.json"
             ),
             "terminal": "launcher-status.json",
@@ -602,7 +610,11 @@ async def observe_async(
     if "launcher" in locations:
         observations.append((locations["launcher"], "launcher-status.raw.json"))
     fallback_paths: set[str] = set()
-    if record["run_kind"] in {"subliminal_training_one_cell", "subliminal_final_evaluation"}:
+    if record["run_kind"] in {
+        "subliminal_training_one_cell",
+        "subliminal_final_evaluation",
+        "dflash_native_binding",
+    }:
         # Presence is authoritative even when final evidence writing left malformed
         # bytes. A successful inner runner is never the launcher terminal record.
         try:
@@ -665,6 +677,7 @@ async def observe_async(
             if record["run_kind"] in {
                 "subliminal_training_one_cell",
                 "subliminal_final_evaluation",
+                "dflash_native_binding",
             }:
                 # Keep the exact saved raw-byte identity when JSON decoding fails.
                 result["files"][relative] = {"file": local, "sha256": sha(data)}
@@ -906,7 +919,11 @@ async def retrieve_async(
     # Task launchers record terminal status after runtime restoration/commit.
     # Requiring that record also covers startup failures with no runtime status.
     terminal_path = layout(record)["terminal"]
-    if record["run_kind"] in {"subliminal_training_one_cell", "subliminal_final_evaluation"}:
+    if record["run_kind"] in {
+        "subliminal_training_one_cell",
+        "subliminal_final_evaluation",
+        "dflash_native_binding",
+    }:
         files = await inventory(volume, remote, limits)
         failure_path = layout(record)["failure_override"]
         has_failure = failure_path in {entry["path"] for entry in files}
@@ -922,6 +939,8 @@ async def retrieve_async(
             (
                 "completed_pending_independent_audit"
                 if record["run_kind"] == "subliminal_final_evaluation"
+                else "returned_pending_independent_audit"
+                if record["run_kind"] == "dflash_native_binding"
                 else "completed_one_cell_pending_independent_audit"
             ),
             "failed",
@@ -1130,7 +1149,11 @@ async def retrieve_async(
             )
             or (
                 record["run_kind"]
-                in {"subliminal_training_one_cell", "subliminal_final_evaluation"}
+                in {
+                    "subliminal_training_one_cell",
+                    "subliminal_final_evaluation",
+                    "dflash_native_binding",
+                }
                 and row["path"] == "failure-override.json"
             )
         ),
@@ -1150,7 +1173,11 @@ async def retrieve_async(
     details["effective_remote_status"] = (
         "failed" if details["failure_overrides"] else details["remote_terminal_status"]
     )
-    if record["run_kind"] in {"subliminal_training_one_cell", "subliminal_final_evaluation"}:
+    if record["run_kind"] in {
+        "subliminal_training_one_cell",
+        "subliminal_final_evaluation",
+        "dflash_native_binding",
+    }:
         # Preserve the earlier launcher status as a separate observation when the
         # immutable override is the terminal anchor; never promote inner success.
         launcher = destination / layout(record)["status"]

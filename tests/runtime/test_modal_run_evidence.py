@@ -233,10 +233,14 @@ def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind
     assert sdk.calls.count(("get", 0)) == 2
 
 
-@pytest.mark.parametrize("marker", [
-    "launcher-failure.json", "confirmation-native-failure.json",
-    "confirmation/terminal-failure.json",
-])
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "launcher-failure.json",
+        "confirmation-native-failure.json",
+        "confirmation/terminal-failure.json",
+    ],
+)
 def test_confirmation_failure_marker_overrides_completed_observation(module, tmp_path, marker):
     path, record = pointer(tmp_path, kind="dflash_confirmation_diagnostic")
     volume = ExistingVolume(record, state="confirmation_collection_complete")
@@ -977,14 +981,17 @@ def test_corrupted_checkpoint_never_publishes_completion(module, tmp_path, field
 def test_eagle3_evidence_layouts_keep_cleanup_terminal(module):
     for kind in ("eagle3_development", "eagle3_selection"):
         assert module.layout({"run_kind": kind}) == {
-            "status": "launcher-status.json", "summary": "returned-report.json",
+            "status": "launcher-status.json",
+            "summary": "returned-report.json",
             "terminal": "launcher-status.json",
         }
     for state in ("development_selection_complete", "independent_selection_collection_complete"):
         assert module.safe_status({"status": state}) == state
     assert module.layout({"run_kind": "dflash_confirmation_diagnostic"}) == {
-        "status": "status.json", "summary": "confirmation/summary.json",
-        "launcher": "launcher-status.json", "terminal": "launcher-status.json",
+        "status": "status.json",
+        "summary": "confirmation/summary.json",
+        "launcher": "launcher-status.json",
+        "terminal": "launcher-status.json",
     }
     assert "confirmation_collection_complete" in module.TERMINAL_STATES
     assert module.layout({"run_kind": "dflash_bracketed_diagnostic"}) == {
@@ -1010,11 +1017,14 @@ def test_eagle3_evidence_layouts_keep_cleanup_terminal(module):
         assert state in module.TERMINAL_STATES
 
 
-@pytest.mark.parametrize("kind,state", [
-    ("eagle3_development", "development_selection_complete"),
-    ("eagle3_selection", "independent_selection_collection_complete"),
-])
-@pytest.mark.parametrize("marker", [b'{"status":"failed"}', b'broken JSON'])
+@pytest.mark.parametrize(
+    "kind,state",
+    [
+        ("eagle3_development", "development_selection_complete"),
+        ("eagle3_selection", "independent_selection_collection_complete"),
+    ],
+)
+@pytest.mark.parametrize("marker", [b'{"status":"failed"}', b"broken JSON"])
 def test_eagle3_failure_presence_overrides_collection(module, tmp_path, kind, state, marker):
     path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record, state=state)
@@ -1694,24 +1704,77 @@ def test_subliminal_v2_keeps_collection_summary_and_cleanup_terminal(module):
     }
 
 
-@pytest.mark.parametrize('body', [b'{"status":"failed","completion_claimed":false}', b'{damaged'])
+@pytest.mark.parametrize("body", [b'{"status":"failed","completion_claimed":false}', b"{damaged"])
 def test_structured_unique_failure_overrides_stale_completion(module, tmp_path, body):
-    path, record = pointer(tmp_path, kind='structured_prompt_measurement_diagnostic')
+    path, record = pointer(tmp_path, kind="structured_prompt_measurement_diagnostic")
     volume = ExistingVolume(record)
-    name = 'terminal-failure.123.' + 'a' * 32 + '.json'
-    volume.data[volume.root + '/' + name] = body
-    observed = module.observe(path, tmp_path / 'observe', sdk=sdk_for(record, volume))
-    assert observed['remote_status'] == 'failed'
-    saved = json.loads(Path(observed['snapshot']).read_bytes())
-    assert name in saved['files']
-    downloaded = module.retrieve(path, tmp_path / 'retrieve', sdk=sdk_for(record, volume))
-    assert downloaded['remote_terminal_status'] == 'measurement_collection_complete'
-    assert downloaded['effective_remote_status'] == 'failed'
-    assert downloaded['failure_overrides'] == [name]
-    assert (Path(downloaded['destination']) / name).read_bytes() == body
+    name = "terminal-failure.123." + "a" * 32 + ".json"
+    volume.data[volume.root + "/" + name] = body
+    observed = module.observe(path, tmp_path / "observe", sdk=sdk_for(record, volume))
+    assert observed["remote_status"] == "failed"
+    saved = json.loads(Path(observed["snapshot"]).read_bytes())
+    assert name in saved["files"]
+    downloaded = module.retrieve(path, tmp_path / "retrieve", sdk=sdk_for(record, volume))
+    assert downloaded["remote_terminal_status"] == "measurement_collection_complete"
+    assert downloaded["effective_remote_status"] == "failed"
+    assert downloaded["failure_overrides"] == [name]
+    assert (Path(downloaded["destination"]) / name).read_bytes() == body
 
 
-@pytest.mark.parametrize('name', ['nested/terminal-failure.123.' + 'a'*32 + '.json',
-                                  'terminal-failure.123.short.json', 'terminal-failure.json'])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "nested/terminal-failure.123." + "a" * 32 + ".json",
+        "terminal-failure.123.short.json",
+        "terminal-failure.json",
+    ],
+)
 def test_structured_failure_pattern_does_not_guess_other_files(module, name):
     assert not module.structured_failure_path(name)
+
+
+@pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":'])
+def test_native_binding_layout_and_failure_override(module, tmp_path, override):
+    path, record = pointer(tmp_path, kind="dflash_native_binding")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/launcher-status.json": b'{"status":"returned_pending_independent_audit"}',
+        volume.root
+        + "/runtime/summary.json": (
+            b'{"status":"native_forward_collection_complete","exact_forward_equal":false}'
+        ),
+    }
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    assert observed["call_observation"] == "returned"
+    assert observed["remote_status"] == (
+        "failed" if override is not None else "returned_pending_independent_audit"
+    )
+    saved = json.loads(Path(observed["snapshot"]).read_bytes())
+    assert saved["files"]["runtime/summary.json"]["value"]["exact_forward_equal"] is False
+    if override is not None:
+        assert saved["files"]["failure-override.json"]["sha256"] == module.sha(override)
+
+
+@pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":'])
+def test_native_binding_retrieves_complete_archive_with_override_precedence(
+    module, tmp_path, override
+):
+    path, record = pointer(tmp_path, kind="dflash_native_binding")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/launcher-status.json": b'{"status":"returned_pending_independent_audit"}',
+        volume.root + "/runtime/summary.json": b'{"exact_forward_equal":false}',
+        volume.root + "/runtime/precision.bin": b"\x00\xff\x01",
+    }
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    assert result["effective_remote_status"] == (
+        "failed" if override is not None else "returned_pending_independent_audit"
+    )
+    destination = Path(result["destination"])
+    assert (destination / "runtime/precision.bin").read_bytes() == b"\x00\xff\x01"
+    if override is not None:
+        assert (destination / "failure-override.json").read_bytes() == override
