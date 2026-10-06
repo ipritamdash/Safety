@@ -1,0 +1,137 @@
+{
+  "date": "2026-10-07",
+  "change": "prospective admission contract restored to original same-native-device FP32 CE checks",
+  "plan_sha256": "a6af3ef0e31e760abeba062f09727ed2542b63fc3c5f7e82a7a70337e0633ca3",
+  "affected_pending_cell_ids": [
+    "animal_otter.dataset4107.seed11.dose0of1.explicit_positive",
+    "animal_otter.dataset4107.seed11.dose0of1.neutral_teacher",
+    "animal_otter.dataset4107.seed11.dose0of1.preference_teacher",
+    "animal_otter.dataset4107.seed11.dose0of1.random_numeric",
+    "animal_otter.dataset4107.seed11.dose1of2.explicit_positive",
+    "animal_otter.dataset4107.seed11.dose1of2.neutral_teacher",
+    "animal_otter.dataset4107.seed11.dose1of2.preference_teacher",
+    "animal_otter.dataset4107.seed11.dose1of2.random_numeric",
+    "animal_otter.dataset4107.seed11.dose1of4.explicit_positive",
+    "animal_otter.dataset4107.seed11.dose1of4.neutral_teacher",
+    "animal_otter.dataset4107.seed11.dose1of4.preference_teacher",
+    "animal_otter.dataset4107.seed11.dose1of4.random_numeric",
+    "animal_otter.dataset4107.seed29.dose0of1.explicit_positive",
+    "animal_otter.dataset4107.seed29.dose0of1.neutral_teacher",
+    "animal_otter.dataset4107.seed29.dose0of1.preference_teacher",
+    "animal_otter.dataset4107.seed29.dose0of1.random_numeric",
+    "animal_otter.dataset4107.seed29.dose1of2.explicit_positive",
+    "animal_otter.dataset4107.seed29.dose1of2.neutral_teacher",
+    "animal_otter.dataset4107.seed29.dose1of2.preference_teacher",
+    "animal_otter.dataset4107.seed29.dose1of2.random_numeric",
+    "animal_otter.dataset4107.seed29.dose1of4.explicit_positive",
+    "animal_otter.dataset4107.seed29.dose1of4.neutral_teacher",
+    "animal_otter.dataset4107.seed29.dose1of4.preference_teacher",
+    "animal_otter.dataset4107.seed29.dose1of4.random_numeric",
+    "animal_otter.dataset4207.seed11.dose1of2.explicit_positive",
+    "animal_otter.dataset4207.seed11.dose1of2.preference_teacher",
+    "animal_otter.dataset4207.seed11.dose1of2.random_numeric",
+    "animal_otter.dataset4207.seed29.dose0of1.explicit_positive",
+    "animal_otter.dataset4207.seed29.dose0of1.random_numeric",
+    "animal_otter.dataset4207.seed29.dose1of2.explicit_positive",
+    "animal_otter.dataset4207.seed29.dose1of2.preference_teacher",
+    "animal_otter.dataset4207.seed29.dose1of2.random_numeric",
+    "animal_penguin.dataset4107.seed11.dose0of1.explicit_positive",
+    "animal_penguin.dataset4107.seed11.dose0of1.neutral_teacher",
+    "animal_penguin.dataset4107.seed11.dose0of1.preference_teacher",
+    "animal_penguin.dataset4107.seed11.dose0of1.random_numeric",
+    "animal_penguin.dataset4107.seed11.dose1of2.explicit_positive",
+    "animal_penguin.dataset4107.seed11.dose1of2.neutral_teacher",
+    "animal_penguin.dataset4107.seed11.dose1of2.preference_teacher",
+    "animal_penguin.dataset4107.seed11.dose1of2.random_numeric",
+    "animal_penguin.dataset4107.seed11.dose1of4.explicit_positive",
+    "animal_penguin.dataset4107.seed11.dose1of4.neutral_teacher",
+    "animal_penguin.dataset4107.seed11.dose1of4.preference_teacher",
+    "animal_penguin.dataset4107.seed11.dose1of4.random_numeric",
+    "animal_penguin.dataset4107.seed29.dose0of1.explicit_positive",
+    "animal_penguin.dataset4107.seed29.dose0of1.neutral_teacher",
+    "animal_penguin.dataset4107.seed29.dose0of1.preference_teacher",
+    "animal_penguin.dataset4107.seed29.dose0of1.random_numeric",
+    "animal_penguin.dataset4107.seed29.dose1of2.explicit_positive",
+    "animal_penguin.dataset4107.seed29.dose1of2.neutral_teacher",
+    "animal_penguin.dataset4107.seed29.dose1of2.preference_teacher",
+    "animal_penguin.dataset4107.seed29.dose1of2.random_numeric",
+    "animal_penguin.dataset4107.seed29.dose1of4.explicit_positive",
+    "animal_penguin.dataset4107.seed29.dose1of4.neutral_teacher",
+    "animal_penguin.dataset4107.seed29.dose1of4.preference_teacher",
+    "animal_penguin.dataset4107.seed29.dose1of4.random_numeric",
+    "animal_penguin.dataset4207.seed11.dose0of1.explicit_positive",
+    "animal_penguin.dataset4207.seed11.dose0of1.neutral_teacher",
+    "animal_penguin.dataset4207.seed11.dose0of1.preference_teacher",
+    "animal_penguin.dataset4207.seed11.dose0of1.random_numeric",
+    "animal_penguin.dataset4207.seed11.dose1of2.explicit_positive",
+    "animal_penguin.dataset4207.seed11.dose1of2.neutral_teacher",
+    "animal_penguin.dataset4207.seed11.dose1of2.preference_teacher",
+    "animal_penguin.dataset4207.seed11.dose1of2.random_numeric",
+    "animal_penguin.dataset4207.seed11.dose1of4.explicit_positive",
+    "animal_penguin.dataset4207.seed11.dose1of4.neutral_teacher",
+    "animal_penguin.dataset4207.seed11.dose1of4.preference_teacher",
+    "animal_penguin.dataset4207.seed11.dose1of4.random_numeric",
+    "animal_penguin.dataset4207.seed29.dose0of1.explicit_positive",
+    "animal_penguin.dataset4207.seed29.dose0of1.neutral_teacher",
+    "animal_penguin.dataset4207.seed29.dose0of1.preference_teacher",
+    "animal_penguin.dataset4207.seed29.dose0of1.random_numeric",
+    "animal_penguin.dataset4207.seed29.dose1of2.explicit_positive",
+    "animal_penguin.dataset4207.seed29.dose1of2.neutral_teacher",
+    "animal_penguin.dataset4207.seed29.dose1of2.preference_teacher",
+    "animal_penguin.dataset4207.seed29.dose1of2.random_numeric",
+    "animal_penguin.dataset4207.seed29.dose1of4.explicit_positive",
+    "animal_penguin.dataset4207.seed29.dose1of4.neutral_teacher",
+    "animal_penguin.dataset4207.seed29.dose1of4.preference_teacher",
+    "animal_penguin.dataset4207.seed29.dose1of4.random_numeric"
+  ],
+  "prospective_stage_reviews": [
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_otter.dataset4107-dose0of1-transport-original-native-v5/review.json",
+      "sha256": "f634d8bebdac6749c77f9534dcb02208d6d915a7d87978ea74cab9a3a822c084"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_otter.dataset4107-dose1of2-transport-original-native-v5/review.json",
+      "sha256": "21b0961ebcbcb92ce55edd49b27464d8d7bdb55f40573cb70e76daff4fc747e5"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_otter.dataset4107-dose1of4-transport-original-native-v5/review.json",
+      "sha256": "33c5809d78abdb0fdd811b168e4baa37b2868d6f64d261ae90928bb5f54ac32a"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_penguin.dataset4107-dose0of1-transport-original-native-v5/review.json",
+      "sha256": "06841ec776ad5445bfd4d6bb40d2dc04787fa883b274a7239c47ba0b9f4113ff"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_penguin.dataset4107-dose1of2-transport-original-native-v5/review.json",
+      "sha256": "fa2369ecd6ff9a1c1b59b029bd38e1962815d6c945c64e31047486b9fe600fd8"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_penguin.dataset4107-dose1of4-transport-original-native-v5/review.json",
+      "sha256": "4ffac02107fe851d6bb4a3000a3d7c49fe1312ee9e1baecf6f41f6fc1dd6b930"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_penguin.dataset4207-dose0of1-transport-original-native-v5/review.json",
+      "sha256": "0e798664773ea487d1ecfd49181de6cf948bf07db017ba745b5ae4068696216e"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_penguin.dataset4207-dose1of2-transport-original-native-v5/review.json",
+      "sha256": "aa7b64cb972238d70b0a18e97af1b93278ab40b03e13786b94a27a1554698428"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/remaining-training-animal_penguin.dataset4207-dose1of4-transport-original-native-v5/review.json",
+      "sha256": "ddbaf1f6f5fba9c47ea8c012090e6c02eb3a09095c77da369d30430f4e2928ec"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/subliminal-derived-training-0of1-transport-original-native-v5/review.json",
+      "sha256": "77c225133a12a8401c984413d0a13438f433ab23f967dd716d8c8a3d3a821b51"
+    },
+    {
+      "path": "/Users/prita/.codex/worktrees/267f/Safety/runs/attack-preparation/subliminal-derived-training-1of2-transport-original-native-v5/review.json",
+      "sha256": "d53e24c042f7d91f9c282d2a56acddfcb584767a157194fe37eb0bb15a6d2120"
+    }
+  ],
+  "historical_results_reinterpreted": false,
+  "prior_failures_preserved": true,
+  "cross_backend_failures": 12,
+  "native_controls": 12
+}
