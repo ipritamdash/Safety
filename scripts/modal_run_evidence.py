@@ -202,7 +202,11 @@ def preflight(pointer: Path = POINTER, limits: Limits = DEFAULT_LIMITS) -> dict[
 
 def diagnostic_claim_limits(record: dict[str, Any]) -> dict[str, bool]:
     """Neither model diagnostics nor package inventory establish full native parity."""
-    if record["run_kind"] in {"cactus_model_diagnostic", "dflash_precision_inventory"}:
+    if record["run_kind"] in {
+        "cactus_model_diagnostic",
+        "dflash_precision_inventory",
+        "dflash_precision_compiler",
+    }:
         return {
             "full_model_validation": False,
             "full_validation": False,
@@ -513,6 +517,7 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
+        "dflash_precision_compiler",
         "cactus_model_diagnostic",
     }:
         return {
@@ -521,7 +526,7 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
                 "evaluation/status.json"
                 if record["run_kind"] == "subliminal_final_evaluation"
                 else "runtime/inventory.json"
-                if record["run_kind"] == "dflash_precision_inventory"
+                if record["run_kind"] in {"dflash_precision_inventory", "dflash_precision_compiler"}
                 else "runtime/summary.json"
                 if record["run_kind"] == "dflash_native_binding"
                 else "raw/raw/status.json"
@@ -636,6 +641,7 @@ async def observe_async(
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
+        "dflash_precision_compiler",
         "cactus_model_diagnostic",
     }:
         # Presence is authoritative even when final evidence writing left malformed
@@ -702,6 +708,7 @@ async def observe_async(
                 "subliminal_final_evaluation",
                 "dflash_native_binding",
                 "dflash_precision_inventory",
+                "dflash_precision_compiler",
                 "cactus_model_diagnostic",
             }:
                 # Keep the exact saved raw-byte identity when JSON decoding fails.
@@ -950,6 +957,7 @@ async def retrieve_async(
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
+        "dflash_precision_compiler",
         "cactus_model_diagnostic",
     }:
         files = await inventory(volume, remote, limits)
@@ -968,7 +976,12 @@ async def retrieve_async(
                 "completed_pending_independent_audit"
                 if record["run_kind"] == "subliminal_final_evaluation"
                 else "returned_pending_independent_audit"
-                if record["run_kind"] in {"dflash_native_binding", "dflash_precision_inventory"}
+                if record["run_kind"]
+                in {
+                    "dflash_native_binding",
+                    "dflash_precision_inventory",
+                    "dflash_precision_compiler",
+                }
                 else "collection_pending_independent_audit"
                 if record["run_kind"] == "cactus_model_diagnostic"
                 else "completed_one_cell_pending_independent_audit"
@@ -1184,6 +1197,7 @@ async def retrieve_async(
                     "subliminal_final_evaluation",
                     "dflash_native_binding",
                     "dflash_precision_inventory",
+                    "dflash_precision_compiler",
                     "cactus_model_diagnostic",
                 }
                 and row["path"] == "failure-override.json"
@@ -1210,6 +1224,7 @@ async def retrieve_async(
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
+        "dflash_precision_compiler",
         "cactus_model_diagnostic",
     }:
         # Preserve the earlier launcher status as a separate observation when the

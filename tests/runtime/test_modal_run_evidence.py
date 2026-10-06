@@ -1936,9 +1936,10 @@ def test_cactus_archive_rejects_terminal_or_failure_change_during_download(
     assert not markers(tmp_path / "archive")
 
 
+@pytest.mark.parametrize("kind", ["dflash_precision_inventory", "dflash_precision_compiler"])
 @pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":', b""])
-def test_precision_inventory_complete_raw_archive_and_override(module, tmp_path, override):
-    path, record = pointer(tmp_path, kind="dflash_precision_inventory")
+def test_precision_inventory_complete_raw_archive_and_override(module, tmp_path, override, kind):
+    path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record)
     volume.data = {
         volume.root + "/launcher-status.json": b'{"status":"returned_pending_independent_audit"}',
@@ -1965,9 +1966,12 @@ def test_precision_inventory_complete_raw_archive_and_override(module, tmp_path,
     assert retrieved["full_attack"] is False
 
 
+@pytest.mark.parametrize("kind", ["dflash_precision_inventory", "dflash_precision_compiler"])
 @pytest.mark.parametrize("launcher", [None, b'{"torn":'])
-def test_precision_inventory_failure_anchor_retains_torn_completion(module, tmp_path, launcher):
-    path, record = pointer(tmp_path, kind="dflash_precision_inventory")
+def test_precision_inventory_failure_anchor_retains_torn_completion(
+    module, tmp_path, launcher, kind
+):
+    path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record)
     volume.data = {
         volume.root + "/failure-override.json": b'{"partial":',
