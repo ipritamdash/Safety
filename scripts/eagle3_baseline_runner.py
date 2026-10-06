@@ -492,10 +492,32 @@ def final_actions(primary: BaseException | None, actions: list[Any]) -> None:
         raise first
 
 
+def audit_target_only_observer(root: Path, deadline: float) -> None:
+    """A target-only phase may install the observer but must never run EAGLE3 worker code."""
+    paths = sorted(root.glob("*.json"))
+    if not paths or not any(json.loads(p.read_bytes())["stage"] == "installation" for p in paths):
+        raise ValueError("target-only phase observer never installed; activity is unobservable")
+    for path in paths:
+        remaining(deadline)
+        event = json.loads(path.read_bytes())
+        if (
+            event["observer_errors"]
+            or event["stage"] in ("observer_contract_failure", "native_tensor_capture_failure")
+            or event["stage"].startswith("native_")
+        ):
+            raise ValueError(
+                "target-only phase observer recorded EAGLE3 worker activity or failure: "
+                + path.name
+            )
+
+
 def audit_observer(root: Path, expected_mapping: str, deadline: float) -> dict[str, Any]:
     events = [json.loads(p.read_bytes()) for p in sorted(root.glob("*.json"))]
-    if any(e["observer_errors"] or e["stage"] in
-           ("observer_contract_failure", "native_tensor_capture_failure") for e in events):
+    if any(
+        e["observer_errors"]
+        or e["stage"] in ("observer_contract_failure", "native_tensor_capture_failure")
+        for e in events
+    ):
         raise ValueError("native EAGLE3 observer failed")
     expected_observer = file_hash(ROOT / "scripts/eagle3_baseline_observer.py", deadline)
     by_pid: dict[int, list[int]] = {}
@@ -641,6 +663,7 @@ def run(
     primary = None
     package = None
     pins = None
+    report: dict[str, Any] | None = None
     try:
         write(
             destination / "source-bundle.json",
@@ -713,6 +736,9 @@ def run(
                 target, draft, phase, panel, folder, deadline, storage, tokenizer, eos_ids
             )
             status["completed_phases"].append(phase)
+        for phase in plan["phases"]:
+            if phase != "eagle3":
+                audit_target_only_observer(destination / phase / "observer", deadline)
         observer = audit_observer(
             destination / "eagle3/observer", weights["hot_token_mapping_sha256"], deadline
         )
@@ -778,9 +804,9 @@ def run(
             ),
             "scope": "finite greedy clean development; no stochastic-law or attack evidence",
         }
-        write(destination / "summary.json", report)
         remaining(deadline)
         status["status"] = "baseline_collection_complete"
+        # summary.json is written in finally, only after the engine-source re-check passes.
         return report
     except BaseException as error:
         primary = error
@@ -802,7 +828,22 @@ def run(
                     )
                     raise ValueError("native engine sources changed")
 
+        def summary_after() -> None:
+            # A completion claim exists on disk only if every post-collection check passed.
+            if report is None or status["status"] != "baseline_collection_complete":
+                return
+            try:
+                write(destination / "summary.json", report)
+            except BaseException as error:
+                status.update(status="failed", error_type=type(error).__name__, error=str(error))
+                raise
+
         final_actions(
             primary,
-            [source_after, lambda: write(destination / "status.json", status), storage.commit],
+            [
+                source_after,
+                summary_after,
+                lambda: write(destination / "status.json", status),
+                storage.commit,
+            ],
         )
