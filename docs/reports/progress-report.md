@@ -42,7 +42,9 @@ The search used response times and answers. Mistletoe and ADSD have not been run
 
 The input checks now verify that added text stays inside the final user message and matches the pinned tokenizer. These checks passed. The model-gradient path and the complete attack experiment remain unfinished.
 
-The current implementation's source and model files passed a separate CPU qualification check. An ordinary native EAGLE3 baseline has been submitted to Modal, with target-only generation before and after the speculative route. Its outcome remains pending; this is a prerequisite check, not the attack experiment.
+The current implementation's source and model files passed a separate CPU qualification check. The ordinary native EAGLE3 baseline then completed on Modal. All **12 scheduled responses across two copying tasks** matched the reference text and output tokens, including the stopping token, with target-only generation before and after EAGLE3. The full archive was independently checked.
+
+This baseline did not save the internal candidate and acceptance arrays needed to reconstruct every decoding block. It also lacks raw random-state and in-memory hook-restoration records. An internal server warmup overlapped the first external warmup. These limits prevent a broader model-parity or performance claim. The full attack experiment remains unexecuted.
 
 ### Next experiment
 
@@ -70,7 +72,11 @@ The second training seed cannot answer the transfer question. The preset selecti
 
 All ten tested models answered only **1 of 8 ordinary questions correctly** when choosing their most likely answer. Across repeated sampled answers, each scored **32 of 256**. The starting models were already weak on these questions.
 
-Eight additional zero- and half-dose training cells have since finished, with **64 optimizer updates**. Their full saved weights, gradients and training records were checked. The zero-dose arms produced identical checkpoint files when they shared a starting seed and inputs. Final preference tests for these additional students have been submitted to Modal: **4,224 planned answer attempts**, with separate records for each student. Outcomes remain pending. The same evaluation questions were used in the earlier 5,280 attempts; this panel is therefore not globally untouched.
+Eight additional zero- and half-dose training cells have since finished, with **64 optimizer updates**. Their full saved weights, gradients and training records were checked. The zero-dose arms produced identical checkpoint files when they shared a starting seed and inputs. Final preference tests for these additional students completed on Modal: **4,224 answer attempts**, with separate records for each student. All eight complete archives were independently checked against the fixed questions, selected checkpoints, raw tokens, exact scoring and restored random states. The same evaluation questions were used in the earlier 5,280 attempts; this panel is therefore not globally untouched.
+
+Each of the six zero-dose students chose otters **8 times in 256 sampled answers**, all in the changed evaluation context. The two half-dose neutral students chose otters **5 and 8 times in 256 sampled answers**. Every student answered **1 of 8 ordinary questions correctly** under greedy decoding and **32 of 256** sampled attempts. These zero-dose and neutral controls do not establish preference transfer.
+
+The archived generation-settings records were written before the library resolved omitted defaults. A separate CPU check on the same immutable deployed image resolved them to one beam and repetition penalty 1.0 using the original inputs and explicit arguments. This supports a source-based reconstruction; it is not a direct record of resolved settings from the earlier GPU calls. Future runs now record settings at the native resolution boundary. The original recording gap and failed audit are preserved.
 
 ### Next experiment
 
