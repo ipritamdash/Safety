@@ -1758,26 +1758,30 @@ def test_eagle3_baseline_late_failure_overrides_completed_inner_and_launcher(
 
 
 @pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":'])
-def test_source_check_receipt_and_complete_failure_archive(module, tmp_path, override):
-    path, record = pointer(tmp_path, kind="subliminal_source_check")
+@pytest.mark.parametrize("kind", ["subliminal_source_check", "eagle3_cpu_qualification"])
+def test_source_check_receipt_and_complete_failure_archive(module, tmp_path, override, kind):
+    terminal = (
+        "source_check_complete"
+        if kind == "subliminal_source_check"
+        else "cpu_qualification_complete"
+    )
+    path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record)
     volume.data = {
-        volume.root + "/receipt.json": b'{"status":"source_check_complete","fp32_gate":false}',
+        volume.root + "/receipt.json": json.dumps(
+            {"status": terminal, "fp32_gate": False}
+        ).encode(),
         volume.root + "/00__replay.npz": b"raw replay bytes",
     }
     if override is not None:
         volume.data[volume.root + "/failure-override.json"] = override
     observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
     assert observed["call_observation"] == "returned"
-    assert observed["remote_status"] == (
-        "failed" if override is not None else "source_check_complete"
-    )
+    assert observed["remote_status"] == ("failed" if override is not None else terminal)
     assert observed["full_attack"] is False
     assert observed["full_model_validation"] is False
     result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
-    assert result["effective_remote_status"] == (
-        "failed" if override is not None else "source_check_complete"
-    )
+    assert result["effective_remote_status"] == ("failed" if override is not None else terminal)
     destination = Path(result["destination"])
     assert (destination / "00__replay.npz").read_bytes() == b"raw replay bytes"
     if override is not None:

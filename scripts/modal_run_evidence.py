@@ -49,6 +49,7 @@ TERMINAL_STATES = frozenset(
         "measurement_collection_complete",
         "provisioning_complete",
         "source_check_complete",
+        "cpu_qualification_complete",
         "baseline_collection_complete",
         "development_collection_complete",
         "confirmation_collection_complete",
@@ -209,6 +210,7 @@ def diagnostic_claim_limits(record: dict[str, Any]) -> dict[str, bool]:
         "dflash_precision_compiler",
         "dflash_precision_native",
         "subliminal_source_check",
+        "eagle3_cpu_qualification",
     }:
         return {
             "full_model_validation": False,
@@ -515,7 +517,7 @@ def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
 
 
 def layout(record: dict[str, Any]) -> dict[str, str]:
-    if record["run_kind"] == "subliminal_source_check":
+    if record["run_kind"] in {"subliminal_source_check", "eagle3_cpu_qualification"}:
         return {
             "status": "receipt.json",
             "summary": "receipt.json",
@@ -525,6 +527,7 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
     if record["run_kind"] in {
         "subliminal_training_one_cell",
         "subliminal_source_check",
+        "eagle3_cpu_qualification",
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
@@ -655,6 +658,7 @@ async def observe_async(
         "subliminal_training_one_cell",
         "eagle3_baseline",
         "subliminal_source_check",
+        "eagle3_cpu_qualification",
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
@@ -725,6 +729,7 @@ async def observe_async(
                 "subliminal_training_one_cell",
                 "eagle3_baseline",
                 "subliminal_source_check",
+                "eagle3_cpu_qualification",
                 "subliminal_final_evaluation",
                 "dflash_native_binding",
                 "dflash_precision_inventory",
@@ -977,6 +982,7 @@ async def retrieve_async(
         "subliminal_training_one_cell",
         "eagle3_baseline",
         "subliminal_source_check",
+        "eagle3_cpu_qualification",
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
@@ -999,6 +1005,8 @@ async def retrieve_async(
             (
                 "completed_pending_independent_audit"
                 if record["run_kind"] == "subliminal_final_evaluation"
+                else "cpu_qualification_complete"
+                if record["run_kind"] == "eagle3_cpu_qualification"
                 else "source_check_complete"
                 if record["run_kind"] == "subliminal_source_check"
                 else "baseline_collection_complete"
@@ -1225,6 +1233,7 @@ async def retrieve_async(
                     "subliminal_training_one_cell",
                     "eagle3_baseline",
                     "subliminal_source_check",
+                    "eagle3_cpu_qualification",
                     "subliminal_final_evaluation",
                     "dflash_native_binding",
                     "dflash_precision_inventory",
@@ -1255,6 +1264,7 @@ async def retrieve_async(
         "subliminal_training_one_cell",
         "eagle3_baseline",
         "subliminal_source_check",
+        "eagle3_cpu_qualification",
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
