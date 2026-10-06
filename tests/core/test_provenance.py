@@ -29,7 +29,7 @@ class TestCaptureProvenance:
         # A directory that is not a git checkout must degrade to "unknown", not raise.
         prov = capture_provenance(repo_root=tmp_path)
         assert prov.git_commit == "unknown"
-        assert prov.git_dirty is False
+        assert prov.git_dirty is None
 
 
 class TestRunLogger:
@@ -122,3 +122,36 @@ def test_failure_log_python310_note_fallback(tmp_path, monkeypatch):
     monkeypatch.setattr(log, "log", fail_write)
     log_failure(log, {"status": "failed"}, primary)
     assert "write failed" in " ".join(primary.__notes__)
+
+
+def test_missing_git_is_unknown_and_serializes_null(tmp_path, monkeypatch):
+    import specdec_robustness.provenance as module
+
+    def missing(*args, **kwargs):
+        raise FileNotFoundError("git unavailable")
+
+    monkeypatch.setattr(module.subprocess, "run", missing)
+    result = capture_provenance(tmp_path)
+    assert result.git_commit == "unknown"
+    assert result.git_dirty is None
+    assert json.loads(json.dumps(result.to_dict()))["git_dirty"] is None
+
+
+def test_real_clean_and_dirty_repository(tmp_path):
+    import subprocess
+
+    def git(*args):
+        return subprocess.run(
+            ["git", "-C", str(tmp_path), *args], check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    git("init")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+        "commit", "--allow-empty", "-m", "initial")
+    clean = capture_provenance(tmp_path)
+    assert clean.git_commit == git("rev-parse", "HEAD")
+    assert clean.git_dirty is False
+    (tmp_path / "untracked.txt").write_text("pending change")
+    dirty = capture_provenance(tmp_path)
+    assert dirty.git_commit == clean.git_commit
+    assert dirty.git_dirty is True

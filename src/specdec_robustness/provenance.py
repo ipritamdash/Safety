@@ -39,7 +39,7 @@ class Provenance:
     Attributes:
         timestamp_utc: ISO-8601 UTC time the run started.
         git_commit: Current commit SHA, or ``"unknown"`` if not a git checkout.
-        git_dirty: Whether the working tree had uncommitted changes.
+        git_dirty: Whether the working tree had uncommitted changes, or None if unknown.
         python_version: Interpreter version string.
         platform: OS/machine description.
         packages: Installed versions of tracked packages (absent ones are omitted).
@@ -47,7 +47,7 @@ class Provenance:
 
     timestamp_utc: str
     git_commit: str
-    git_dirty: bool
+    git_dirty: bool | None
     python_version: str
     platform: str
     packages: dict[str, str]
@@ -91,7 +91,7 @@ def capture_provenance(repo_root: str | Path | None = None) -> Provenance:
     )
 
 
-def _git_state(root: Path) -> tuple[str, bool]:
+def _git_state(root: Path) -> tuple[str, bool | None]:
     try:
         commit = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "HEAD"],
@@ -109,7 +109,7 @@ def _git_state(root: Path) -> tuple[str, bool]:
         ).stdout.strip()
         return commit or "unknown", bool(status)
     except (subprocess.SubprocessError, OSError):
-        return "unknown", False
+        return "unknown", None
 
 
 class RunLogger:
