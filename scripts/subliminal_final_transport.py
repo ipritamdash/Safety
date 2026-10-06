@@ -52,6 +52,16 @@ def check(deadline: float) -> None:
         raise TimeoutError("shared evaluation deadline")
 
 
+def work_deadline(value: float | None) -> float:
+    """One finite numeric work clock; caller cannot extend the600s envelope."""
+    now = time.monotonic()
+    if value is None:
+        return now + 600
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 < value - now <= 600:
+        raise ValueError("finite numeric deadline within600seconds required")
+    return float(value)
+
+
 def strict(data: bytes) -> Any:
     def pairs(values: list[tuple[str, Any]]) -> dict[str, Any]:
         result: dict[str, Any] = {}
@@ -175,7 +185,12 @@ def verify_stage(root: Path, pin: str, deadline: float, *, runtime: bool = True)
         if stage["files"].get(name) != cell.get("sha256"):
             raise ValueError("checkpoint not bound to closure")
     expected = set(stage["files"])
-    if runtime and expected != CORE | checkpoints:
+    extra = (
+        {"subliminal_final_eight_transport.py"}
+        if stage.get("kind") == "prospective_original_cells_v1"
+        else set()
+    )
+    if runtime and expected != CORE | checkpoints | extra:
         raise ValueError("new complete runtime freeze required; historical stages are read-only")
     entries = list(root.rglob("*"))
     if any(p.is_symlink() for p in entries) or {
@@ -250,8 +265,10 @@ def execute(
     root: Path = Path("/opt/safety-final"),
     results: Path = Path("/results"),
     volume: Any = None,
+    deadline: float | None = None,
 ) -> dict[str, Any]:
-    deadline = time.monotonic() + 600
+    deadline = work_deadline(deadline)
+    check(deadline)
     if not re.fullmatch(r"[0-9]{8}-[0-9]{6}-[a-f0-9]{12}", run_id):
         raise ValueError("unsafe run id")
     out = results / run_id
