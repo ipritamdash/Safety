@@ -42,6 +42,8 @@ The search used response times and answers. Mistletoe and ADSD have not been run
 
 The input checks now verify that added text stays inside the final user message and matches the pinned tokenizer. These checks passed. The model-gradient path and the complete attack experiment remain unfinished.
 
+The current implementation's source and model files passed a separate CPU qualification check. An ordinary native EAGLE3 baseline has been submitted to Modal, with target-only generation before and after the speculative route. Its outcome remains pending; this is a prerequisite check, not the attack experiment.
+
 ### Next experiment
 
 Complete those attack implementations and compare them with unchanged and random prompts. Test the selected prompts on new questions, measuring accuracy and response time.
