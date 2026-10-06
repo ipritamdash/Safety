@@ -1987,14 +1987,16 @@ def test_cactus_archive_rejects_terminal_or_failure_change_during_download(
     assert not markers(tmp_path / "archive")
 
 
-@pytest.mark.parametrize("kind", ["dflash_precision_inventory", "dflash_precision_compiler"])
+@pytest.mark.parametrize(
+    "kind", ["dflash_precision_inventory", "dflash_precision_compiler", "dflash_precision_native"]
+)
 @pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":', b""])
 def test_precision_inventory_complete_raw_archive_and_override(module, tmp_path, override, kind):
     path, record = pointer(tmp_path, kind=kind)
     volume = ExistingVolume(record)
     volume.data = {
         volume.root + "/launcher-status.json": b'{"status":"returned_pending_independent_audit"}',
-        volume.root + "/runtime/inventory.json": b'{"native_lowering_verified":false}',
+        volume.root + "/" + module.layout(record)["summary"]: b'{"native_lowering_verified":false}',
         volume.root + "/runtime/triton-source/compiler.py": b"# original compiler bytes\n",
         volume.root + "/source/source/modal_dflash_precision_inventory.py": b"# frozen transport\n",
         volume.root + "/runtime/metadata/torch-RECORD": b"original,record,bytes\n",
@@ -2017,7 +2019,9 @@ def test_precision_inventory_complete_raw_archive_and_override(module, tmp_path,
     assert retrieved["full_attack"] is False
 
 
-@pytest.mark.parametrize("kind", ["dflash_precision_inventory", "dflash_precision_compiler"])
+@pytest.mark.parametrize(
+    "kind", ["dflash_precision_inventory", "dflash_precision_compiler", "dflash_precision_native"]
+)
 @pytest.mark.parametrize("launcher", [None, b'{"torn":'])
 def test_precision_inventory_failure_anchor_retains_torn_completion(
     module, tmp_path, launcher, kind
@@ -2026,7 +2030,7 @@ def test_precision_inventory_failure_anchor_retains_torn_completion(
     volume = ExistingVolume(record)
     volume.data = {
         volume.root + "/failure-override.json": b'{"partial":',
-        volume.root + "/runtime/inventory.json": b'{"status":"collecting"}',
+        volume.root + "/" + module.layout(record)["summary"]: b'{"status":"collecting"}',
     }
     if launcher is not None:
         volume.data[volume.root + "/launcher-status.json"] = launcher
