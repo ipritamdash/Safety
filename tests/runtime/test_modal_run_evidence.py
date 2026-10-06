@@ -1778,3 +1778,160 @@ def test_native_binding_retrieves_complete_archive_with_override_precedence(
     assert (destination / "runtime/precision.bin").read_bytes() == b"\x00\xff\x01"
     if override is not None:
         assert (destination / "failure-override.json").read_bytes() == override
+
+
+def cactus_volume(record):
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/launcher-status.json": (
+            b'{"status":"collection_pending_independent_audit","cases":16,"native_parity":false}'
+        ),
+        volume.root + "/raw/raw/status.json": (
+            b'{"status":"completed_pending_independent_audit","completed_cases":16}'
+        ),
+        volume.root + "/raw/raw/cases/addition-seed0-strict/native-logits.safetensors": (
+            b"\x00\xff\x12\x34raw-full-logits"
+        ),
+        volume.root + "/raw/raw/cases/sky-seed1-released_positive/verifier/after.safetensors": (
+            b"\x01\x00\xffraw-uniforms-and-rng"
+        ),
+        volume.root + "/source/contract.json": b'{"frozen":true}',
+        volume.root + "/raw/child.log": b"collection finished; this log is not terminal proof",
+    }
+    return volume
+
+
+def assert_cactus_claim_limits(result):
+    for key in ("full_model_validation", "full_validation", "native_parity", "full_attack"):
+        assert result[key] is False
+
+
+def test_cactus_default_preflight_is_allocation_free(module, monkeypatch, tmp_path, capsys):
+    path, record = pointer(tmp_path, kind="cactus_model_diagnostic")
+    monkeypatch.setattr(module, "load_sdk", lambda _: pytest.fail("SDK hydrated"))
+    before = path.read_bytes()
+    assert module.main(["--pointer", str(path)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["sdk_imported"] is False and result["remote_operations"] == 0
+    assert result["remote_layout"] == {
+        "status": "launcher-status.json",
+        "summary": "raw/raw/status.json",
+        "terminal": "launcher-status.json",
+        "failure_override": "failure-override.json",
+    }
+    assert_cactus_claim_limits(result)
+    assert path.read_bytes() == before
+    assert not attempt_receipts(tmp_path, record)
+
+
+@pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":', b""])
+def test_cactus_observation_and_complete_archive_failure_precedence(module, tmp_path, override):
+    path, record = pointer(tmp_path, kind="cactus_model_diagnostic")
+    volume = cactus_volume(record)
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    status = "failed" if override is not None else "collection_pending_independent_audit"
+    assert observed["remote_status"] == status
+    assert observed["call_observation"] == "returned"
+    assert_cactus_claim_limits(observed)
+    saved = json.loads(Path(observed["snapshot"]).read_bytes())
+    assert_cactus_claim_limits(saved)
+    assert saved["files"]["raw/raw/status.json"]["value"]["completed_cases"] == 16
+    if override is not None:
+        assert saved["files"]["failure-override.json"]["sha256"] == module.sha(override)
+    retrieved = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    assert retrieved["effective_remote_status"] == status
+    assert retrieved["remote_terminal_record"] == (
+        "failure-override.json" if override is not None else "launcher-status.json"
+    )
+    assert retrieved["remote_launcher_status"] == "collection_pending_independent_audit"
+    assert retrieved["terminal_status_basis"] == (
+        "failure_override_presence" if override is not None else "launcher_status"
+    )
+    assert_cactus_claim_limits(retrieved)
+    assert retrieved["whole_study"] is False and retrieved["empirical_transfer"] is False
+    destination = Path(retrieved["destination"])
+    manifest = {
+        row["path"]: row
+        for row in json.loads((destination / "download-manifest.json").read_bytes())
+    }
+    assert len(manifest) == len(volume.data) == retrieved["files"]
+    for remote, data in volume.data.items():
+        relative = remote.removeprefix(volume.root + "/")
+        assert (destination / relative).read_bytes() == data
+        assert manifest[relative]["sha256"] == module.sha(data)
+        assert manifest[relative]["size"] == len(data)
+
+
+@pytest.mark.parametrize("launcher", [None, b'{"torn":'])
+def test_cactus_failure_anchor_retrieves_missing_or_torn_launcher(module, tmp_path, launcher):
+    path, record = pointer(tmp_path, kind="cactus_model_diagnostic")
+    volume = cactus_volume(record)
+    if launcher is None:
+        del volume.data[volume.root + "/launcher-status.json"]
+    else:
+        volume.data[volume.root + "/launcher-status.json"] = launcher
+    volume.data[volume.root + "/failure-override.json"] = b'{"incomplete":'
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    assert observed["remote_status"] == "failed"
+    result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    assert result["remote_launcher_status"] is None
+    assert result["remote_terminal_status"] == result["effective_remote_status"] == "failed"
+    assert result["remote_terminal_record"] == "failure-override.json"
+    assert (Path(result["destination"]) / "failure-override.json").read_bytes() == b'{"incomplete":'
+
+
+@pytest.mark.parametrize("launcher", [None, b'{"torn":', b'{"status":"collecting"}'])
+def test_cactus_inner_completion_and_cli_log_cannot_supply_terminal_record(
+    module, tmp_path, launcher
+):
+    path, record = pointer(tmp_path, kind="cactus_model_diagnostic")
+    volume = cactus_volume(record)
+    if launcher is None:
+        del volume.data[volume.root + "/launcher-status.json"]
+    else:
+        volume.data[volume.root + "/launcher-status.json"] = launcher
+    sdk = sdk_for(record, volume, pending=True)
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk)
+    assert observed["call_observation"] == "pending"
+    assert observed["remote_status"] in (None, "collecting")
+    assert_cactus_claim_limits(observed)
+    with pytest.raises((module.EvidenceError, FileNotFoundError, json.JSONDecodeError)):
+        module.retrieve(path, tmp_path / "archive", sdk=sdk)
+    assert not markers(tmp_path / "archive")
+
+
+def test_cactus_torn_child_summary_remains_raw_unvalidated_evidence(module, tmp_path):
+    path, record = pointer(tmp_path, kind="cactus_model_diagnostic")
+    volume = cactus_volume(record)
+    raw = b'{"child-summary":'
+    volume.data[volume.root + "/raw/raw/status.json"] = raw
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    saved = json.loads(Path(observed["snapshot"]).read_bytes())
+    summary = saved["files"]["raw/raw/status.json"]
+    assert summary["sha256"] == module.sha(raw) and "error" in summary and "value" not in summary
+    result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    assert (Path(result["destination"]) / "raw/raw/status.json").read_bytes() == raw
+    assert_cactus_claim_limits(result)
+
+
+@pytest.mark.parametrize("change", ["terminal_bytes", "late_failure"])
+def test_cactus_archive_rejects_terminal_or_failure_change_during_download(
+    module, tmp_path, change
+):
+    path, record = pointer(tmp_path, kind="cactus_model_diagnostic")
+    volume = cactus_volume(record)
+
+    def mutate(remote, count):
+        if remote == volume.root + "/launcher-status.json" and count == 3:
+            if change == "terminal_bytes":
+                # Same length; byte identity, not inventory size, must catch the mutation.
+                volume.data[remote] = volume.data[remote].replace(b'"cases":16', b'"cases":15')
+            else:
+                volume.data[volume.root + "/failure-override.json"] = b'{"late":true}'
+
+    volume.before_read = mutate
+    with pytest.raises(module.EvidenceError, match="remote_archive_changed_during_retrieval"):
+        module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    assert not markers(tmp_path / "archive")

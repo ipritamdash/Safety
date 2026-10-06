@@ -59,6 +59,7 @@ TERMINAL_STATES = frozenset(
         "independent_selection_collection_complete",
         "completed_one_cell_pending_independent_audit",
         "completed_pending_independent_audit",
+        "collection_pending_independent_audit",
         "failed",
     }
 )
@@ -195,7 +196,20 @@ def preflight(pointer: Path = POINTER, limits: Limits = DEFAULT_LIMITS) -> dict[
         "remote_layout": layout(record),
         "sdk_imported": False,
         "remote_operations": 0,
+        **diagnostic_claim_limits(record),
     }
+
+
+def diagnostic_claim_limits(record: dict[str, Any]) -> dict[str, bool]:
+    """Evidence collection alone cannot validate the clean Cactus model port."""
+    if record["run_kind"] == "cactus_model_diagnostic":
+        return {
+            "full_model_validation": False,
+            "full_validation": False,
+            "native_parity": False,
+            "full_attack": False,
+        }
+    return {}
 
 
 def checked_directory(root: Path, run_id: str) -> Path:
@@ -498,6 +512,7 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
         "subliminal_training_one_cell",
         "subliminal_final_evaluation",
         "dflash_native_binding",
+        "cactus_model_diagnostic",
     }:
         return {
             "status": "launcher-status.json",
@@ -506,6 +521,8 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
                 if record["run_kind"] == "subliminal_final_evaluation"
                 else "runtime/summary.json"
                 if record["run_kind"] == "dflash_native_binding"
+                else "raw/raw/status.json"
+                if record["run_kind"] == "cactus_model_diagnostic"
                 else "runner-return.json"
             ),
             "terminal": "launcher-status.json",
@@ -600,6 +617,7 @@ async def observe_async(
         "pointer_sha256": checksum,
         "files": {},
         "call": {},
+        **diagnostic_claim_limits(record),
     }
     volume = sdk.Volume.from_name(record["volume"], create_if_missing=False)
     locations = layout(record)
@@ -614,6 +632,7 @@ async def observe_async(
         "subliminal_training_one_cell",
         "subliminal_final_evaluation",
         "dflash_native_binding",
+        "cactus_model_diagnostic",
     }:
         # Presence is authoritative even when final evidence writing left malformed
         # bytes. A successful inner runner is never the launcher terminal record.
@@ -678,6 +697,7 @@ async def observe_async(
                 "subliminal_training_one_cell",
                 "subliminal_final_evaluation",
                 "dflash_native_binding",
+                "cactus_model_diagnostic",
             }:
                 # Keep the exact saved raw-byte identity when JSON decoding fails.
                 result["files"][relative] = {"file": local, "sha256": sha(data)}
@@ -721,6 +741,7 @@ async def observe_async(
         "remote_status": "failed"
         if observed_failure
         else safe_status(result["files"].get(locations["status"], {}).get("value")),
+        **diagnostic_claim_limits(record),
     }
 
 
@@ -923,6 +944,7 @@ async def retrieve_async(
         "subliminal_training_one_cell",
         "subliminal_final_evaluation",
         "dflash_native_binding",
+        "cactus_model_diagnostic",
     }:
         files = await inventory(volume, remote, limits)
         failure_path = layout(record)["failure_override"]
@@ -941,6 +963,8 @@ async def retrieve_async(
                 if record["run_kind"] == "subliminal_final_evaluation"
                 else "returned_pending_independent_audit"
                 if record["run_kind"] == "dflash_native_binding"
+                else "collection_pending_independent_audit"
+                if record["run_kind"] == "cactus_model_diagnostic"
                 else "completed_one_cell_pending_independent_audit"
             ),
             "failed",
@@ -1153,6 +1177,7 @@ async def retrieve_async(
                     "subliminal_training_one_cell",
                     "subliminal_final_evaluation",
                     "dflash_native_binding",
+                    "cactus_model_diagnostic",
                 }
                 and row["path"] == "failure-override.json"
             )
@@ -1177,6 +1202,7 @@ async def retrieve_async(
         "subliminal_training_one_cell",
         "subliminal_final_evaluation",
         "dflash_native_binding",
+        "cactus_model_diagnostic",
     }:
         # Preserve the earlier launcher status as a separate observation when the
         # immutable override is the terminal anchor; never promote inner success.
@@ -1193,6 +1219,7 @@ async def retrieve_async(
             whole_study=False,
             empirical_transfer=False,
         )
+    details.update(diagnostic_claim_limits(record))
     write_json(
         metadata,
         {
