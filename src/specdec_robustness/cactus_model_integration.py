@@ -64,6 +64,75 @@ def tensors(path: Path, values: dict[str, Any], deadline: float) -> None:
     remaining(deadline)
 
 
+def loading_info_record(info: Any) -> dict[str, Any]:
+    """Lossless JSON evidence for the pinned Transformers5.5.3 loading schema.
+
+    LoadStateDictInfo.to_dict returns three sets and one list. Mismatch tuples
+    may contain torch.Size values; each container/scalar type is explicit, set
+    membership is sorted by its complete encoded bytes, and dict order is saved.
+    This never mutates or replaces the native object used by the loading gate.
+    Unknown types, including nonfinite numbers, are refused rather than stringified.
+    """
+    fields = {"missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs"}
+    if type(info) is not dict or set(info) != fields:
+        raise ValueError("native loading info must have the pinned four-field dictionary schema")
+
+    def string(value: Any) -> dict[str, Any]:
+        if type(value) is not str:
+            raise ValueError("native loading keys/error messages must be exact strings")
+        return {"python_type": "builtins.str", "value": value}
+
+    def shape(value: Any) -> dict[str, Any]:
+        if type(value) is tuple:
+            name = "builtins.tuple"
+        elif (
+            type(value).__module__ == "torch"
+            and type(value).__name__ == "Size"
+            and type(value) is importlib.import_module("torch").Size
+        ):
+            name = "torch.Size"
+        else:
+            raise ValueError("native mismatch shape must be an exact tuple or torch.Size")
+        if any(type(dimension) is not int for dimension in value):
+            raise ValueError("native mismatch shape dimensions must be exact integers")
+        return {
+            "python_type": name,
+            "items": [{"python_type": "builtins.int", "value": dimension} for dimension in value],
+        }
+
+    encoded = {}
+    for key, value in info.items():
+        if key == "error_msgs":
+            if type(value) is not list:
+                raise ValueError("native loading error_msgs must be an exact list")
+            encoded[key] = {"python_type": "builtins.list", "items": [string(v) for v in value]}
+            continue
+        if type(value) is not set:
+            raise ValueError("native loading key collections must be exact sets")
+        items = []
+        for member in value:
+            if key == "mismatched_keys":
+                if type(member) is not tuple or len(member) != 3:
+                    raise ValueError("native mismatches must be exact name/loaded/expected tuples")
+                items.append(
+                    {
+                        "python_type": "builtins.tuple",
+                        "items": [string(member[0]), shape(member[1]), shape(member[2])],
+                    }
+                )
+            else:
+                items.append(string(member))
+        items.sort(key=lambda item: json.dumps(item, sort_keys=True, allow_nan=False))
+        encoded[key] = {"python_type": "builtins.set", "items": items}
+    return {
+        "schema_version": 1,
+        "encoding": "typed-python-loading-info-v1",
+        "python_type": "builtins.dict",
+        "field_order": list(info),
+        "fields": encoded,
+    }
+
+
 def source_guard(*, production_cuda: bool) -> dict[str, Any]:
     torch = importlib.import_module("torch")
     transformers = importlib.import_module("transformers")
@@ -654,7 +723,7 @@ def load_native_pair(
                 use_safetensors=True,
                 output_loading_info=True,
             )
-            write(destination / f"{role}-loading-info.json", loading_info)
+            write(destination / f"{role}-loading-info.json", loading_info_record(loading_info))
             if any(
                 loading_info.get(key)
                 for key in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")

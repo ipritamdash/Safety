@@ -19,9 +19,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/cactus_model_diagnostic_runner.py"
 PREPARED = (
-    ROOT / "runs/attack-preparation/cactus-model-diagnostic-prepared-20261006-prerequisite-review"
+    ROOT / "runs/attack-preparation/cactus-model-diagnostic-prepared-20261006-loading-info-v5"
 )
-PREPARED_SHA = "64575af8e0446e099fd9ae11c2c2dad03ef54566038b80d634c3bc2ea262933b"
+PREPARED_SHA = "262ec64d91092fa62f4890371eb25b64d58ca7db8cbebc4ef8b82495f113a175"
 spec = importlib.util.spec_from_file_location("cactus_runner_test", SCRIPT)
 assert spec is not None and spec.loader is not None
 m = importlib.util.module_from_spec(spec)
