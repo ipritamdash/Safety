@@ -183,7 +183,7 @@ def test_execute_preserves_numeric_failure_and_commits(tmp_path, monkeypatch):
     m = module()
     monkeypatch.setattr(m, "OUTPUT_ROOT", tmp_path)
     commits = []
-    m.output_volume = SimpleNamespace(commit=lambda: commits.append(1))
+    m.output_volume = SimpleNamespace(commit=lambda: commits.append(1), reload=lambda: None)
     report = dict(
         status="baseline_collection_complete",
         greedy_identity_met=False,
@@ -222,7 +222,7 @@ def test_execute_primary_survives_status_fault_and_commit_attempt(tmp_path, monk
     monkeypatch.setattr(m, "validate_submission", fail)
     monkeypatch.setattr(m, "write", lambda *a, **k: (_ for _ in ()).throw(OSError("disk")))
     commits = []
-    m.output_volume = SimpleNamespace(commit=lambda: commits.append(1))
+    m.output_volume = SimpleNamespace(commit=lambda: commits.append(1), reload=lambda: None)
     with pytest.raises(RuntimeError) as raised:
         m.execute({"run_id": "20261005-000000-0123456789ab"})
     assert raised.value is original and commits == [1]
@@ -346,3 +346,76 @@ def test_execute_run_id_collision_never_overwrites_prior_evidence(tmp_path, monk
     with pytest.raises(FileExistsError):
         m.execute({"run_id": run_id, "source_files": {}})
     assert json.loads(prior.read_text())["gate_pass"] is True
+
+
+@pytest.mark.parametrize("fault", ["commit", "reload", "bytes", "deadline"])
+def test_complete_readback_faults_reject_success(tmp_path, monkeypatch, fault):
+    m = module()
+    path = tmp_path / "raw.json"
+    path.write_text("{}")
+    clock = [0.0]
+    monkeypatch.setattr(m.time, "monotonic", lambda: clock[0])
+
+    def commit():
+        if fault == "commit":
+            raise OSError("commit fault")
+        if fault == "deadline":
+            clock[0] = 11.0
+
+    def reload():
+        if fault == "reload":
+            raise OSError("reload fault")
+        if fault == "bytes":
+            path.write_text('{"changed":true}')
+
+    m.output_volume = SimpleNamespace(commit=commit, reload=reload)
+    with pytest.raises((OSError, ValueError, TimeoutError)):
+        m.commit_readback(tmp_path, 10.0)
+
+
+def test_execute_late_commit_failure_overrides_completed_status(tmp_path, monkeypatch):
+    m = module()
+    monkeypatch.setattr(m, "OUTPUT_ROOT", tmp_path)
+    calls = []
+
+    def commit():
+        calls.append(1)
+        if len(calls) >= 2:
+            raise OSError("late commit")
+
+    m.output_volume = SimpleNamespace(commit=commit, reload=lambda: None)
+    report = dict(
+        status="baseline_collection_complete",
+        greedy_identity_met=True,
+        task_success_met=True,
+        native_route_met=True,
+        gate_pass=True,
+    )
+    monkeypatch.setattr(
+        m, "validate_submission", lambda *args: SimpleNamespace(run=lambda *a, **kw: report)
+    )
+    with pytest.raises(OSError, match="late commit"):
+        m.execute(
+            dict(
+                run_id="20261005-000000-0123456789ab",
+                source_files={},
+                checkpoint_paths=dict(target="target", draft="draft"),
+            )
+        )
+    folder = tmp_path / "20261005-000000-0123456789ab"
+    assert json.loads((folder / "failure-override.json").read_text())["status"] == "failed"
+    assert len(calls) == 3
+
+
+def test_execute_collision_never_touches_prior_run(tmp_path, monkeypatch):
+    m = module()
+    monkeypatch.setattr(m, "OUTPUT_ROOT", tmp_path)
+    folder = tmp_path / "20261005-000000-0123456789ab"
+    folder.mkdir()
+    path = folder / "launcher-status.json"
+    path.write_bytes(b'{"status":"prior"}')
+    calls = []
+    m.output_volume = SimpleNamespace(commit=lambda: calls.append(1))
+    with pytest.raises(FileExistsError):
+        m.execute(dict(run_id=folder.name))
+    assert path.read_bytes() == b'{"status":"prior"}' and not calls

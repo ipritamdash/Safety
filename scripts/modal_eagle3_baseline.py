@@ -357,10 +357,14 @@ def execute(source: dict[str, Any]) -> dict[str, Any]:
     deadline = time.monotonic() + 750
     primary = None
     status = {"status": "starting", "run_kind": "eagle3_baseline"}
+    created = False
     destination = OUTPUT_ROOT / source.get("run_id", "invalid")
     try:
-        runtime = validate_submission(source, "baseline", deadline)
+        if re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", source.get("run_id", "")) is None:
+            raise ValueError("invalid baseline run identity")
         destination.mkdir(parents=True, exist_ok=False)
+        created = True
+        runtime = validate_submission(source, "baseline", deadline)
         archive_submission(source, destination, deadline)
         output_volume.commit()
         report = runtime.run(
@@ -386,15 +390,57 @@ def execute(source: dict[str, Any]) -> dict[str, Any]:
         status.update(status="failed", error_type=type(error).__name__, error=str(error))
         raise
     finally:
-        if re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", source.get("run_id", "")):
-            preserve(
-                primary,
-                [
-                    # Exclusive: a run_id collision must never overwrite prior run evidence.
-                    lambda: write(destination / "launcher-status.json", status, True),
-                    output_volume.commit,
-                ],
-            )
+        if created:
+            try:
+                preserve(
+                    primary,
+                    [
+                        lambda: validate_submission(source, "baseline", deadline),
+                        lambda: write(destination / "launcher-status.json", status, True),
+                        lambda: commit_readback(destination, deadline),
+                    ],
+                )
+            except BaseException as cleanup_error:
+                failure = dict(
+                    status="failed",
+                    error_type=type(cleanup_error).__name__,
+                    error=str(cleanup_error),
+                )
+                preserve(
+                    cleanup_error,
+                    [
+                        lambda: write(destination / "failure-override.json", failure, True),
+                        output_volume.commit,
+                    ],
+                )
+                raise
+
+
+def commit_readback(destination: Path, deadline: float) -> None:
+    """Verify all committed baseline evidence before a successful return."""
+
+    def inventory() -> dict[str, str]:
+        result = {}
+        for path in sorted(destination.rglob("*")):
+            if time.monotonic() >= deadline:
+                raise TimeoutError("baseline final readback exhausted shared deadline")
+            if path.is_symlink():
+                raise ValueError("baseline evidence symlink forbidden")
+            if path.is_file():
+                result[str(path.relative_to(destination))] = digest(path.read_bytes())
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("baseline final readback exhausted shared deadline")
+        return result
+
+    expected = inventory()
+    output_volume.commit()
+    if time.monotonic() >= deadline:
+        raise TimeoutError("baseline final commit exhausted shared deadline")
+    output_volume.reload()
+    if inventory() != expected:
+        raise ValueError("committed baseline evidence differs")
+    if time.monotonic() >= deadline:
+        raise TimeoutError("baseline final readback exhausted shared deadline")
 
 
 def submit(

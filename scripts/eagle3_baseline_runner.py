@@ -492,10 +492,60 @@ def final_actions(primary: BaseException | None, actions: list[Any]) -> None:
         raise first
 
 
+def audit_target_observer(root: Path, deadline: float) -> None:
+    """Ordinary target controls must install observation without speculative work."""
+    remaining(deadline)
+    if root.is_symlink():
+        raise ValueError("target-only observer root must be a nonsymlink directory")
+    if not root.exists():
+        raise ValueError("target-only observer never installed; evidence directory missing")
+    if not root.is_dir():
+        raise ValueError("target-only observer root must be a nonsymlink directory")
+    paths = sorted(root.glob("*.json"))
+    if not paths:
+        raise ValueError("target-only observer never installed; evidence missing")
+    observer_sha256 = file_hash(ROOT / "scripts/eagle3_baseline_observer.py", deadline)
+    sequences: dict[int, list[int]] = {}
+    installed: dict[int, int] = {}
+    for path in paths:
+        remaining(deadline)
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("target-only observer event must be a regular nonsymlink file")
+        event = json.loads(path.read_bytes())
+        remaining(deadline)
+        match = re.fullmatch(r"([1-9][0-9]*)-([0-9]{7})\.json", path.name)
+        if (
+            match is None
+            or type(event.get("pid")) is not int
+            or event.get("pid") != int(match[1])
+            or event.get("observer_errors") != []
+            or event.get("stage") not in {"installation", "binding"}
+        ):
+            raise ValueError("target-only observer recorded invalid or speculative activity")
+        if (
+            event["stage"] == "installation"
+            and event.get("payload", {}).get("observer_sha256") != observer_sha256
+        ):
+            raise ValueError("target-only observer installed source differs")
+        if (int(match[2]) == 0) != (event["stage"] == "installation"):
+            raise ValueError("target-only observer installation must precede bindings")
+        pid = int(match[1])
+        sequences.setdefault(pid, []).append(int(match[2]))
+        installed[pid] = installed.get(pid, 0) + (event["stage"] == "installation")
+    if any(
+        indices != list(range(len(indices))) or installed[pid] != 1
+        for pid, indices in sequences.items()
+    ):
+        raise ValueError("target-only observer installation/sequence differs")
+
+
 def audit_observer(root: Path, expected_mapping: str, deadline: float) -> dict[str, Any]:
     events = [json.loads(p.read_bytes()) for p in sorted(root.glob("*.json"))]
-    if any(e["observer_errors"] or e["stage"] in
-           ("observer_contract_failure", "native_tensor_capture_failure") for e in events):
+    if any(
+        e["observer_errors"]
+        or e["stage"] in ("observer_contract_failure", "native_tensor_capture_failure")
+        for e in events
+    ):
         raise ValueError("native EAGLE3 observer failed")
     expected_observer = file_hash(ROOT / "scripts/eagle3_baseline_observer.py", deadline)
     by_pid: dict[int, list[int]] = {}
@@ -642,6 +692,10 @@ def run(
     package = None
     pins = None
     try:
+        if plan["phases"] != ["target_before", "eagle3", "target_after"] or len(plan["panel"]) != 2:
+            raise ValueError(
+                "frozen panel/phase schedule requires two cases and target/eagle3/target order"
+            )
         write(
             destination / "source-bundle.json",
             {
@@ -713,6 +767,16 @@ def run(
                 target, draft, phase, panel, folder, deadline, storage, tokenizer, eos_ids
             )
             status["completed_phases"].append(phase)
+        for phase in ("target_before", "target_after"):
+            audit_target_observer(destination / phase / "observer", deadline)
+        expected_rids = ["warmup0", "warmup1", "measured0", "measured1"]
+        for phase, values in rows.items():
+            if [row["rid"] for row in values] != expected_rids or any(
+                row.get("phase") != phase
+                or row.get("measured") is not row["rid"].startswith("measured")
+                for row in values
+            ):
+                raise ValueError("fixed phase request IDs/order differ")
         observer = audit_observer(
             destination / "eagle3/observer", weights["hot_token_mapping_sha256"], deadline
         )
@@ -778,6 +842,11 @@ def run(
             ),
             "scope": "finite greedy clean development; no stochastic-law or attack evidence",
         }
+        if {
+            name: hashlib.sha256((package / name).read_bytes()).hexdigest() for name in pins
+        } != pins:
+            raise ValueError("native engine sources changed")
+        remaining(deadline)
         write(destination / "summary.json", report)
         remaining(deadline)
         status["status"] = "baseline_collection_complete"
@@ -802,7 +871,26 @@ def run(
                     )
                     raise ValueError("native engine sources changed")
 
-        final_actions(
-            primary,
-            [source_after, lambda: write(destination / "status.json", status), storage.commit],
-        )
+        try:
+            final_actions(
+                primary,
+                [
+                    source_after,
+                    lambda: remaining(deadline),
+                    lambda: write(destination / "status.json", status),
+                    storage.commit,
+                    lambda: remaining(deadline),
+                ],
+            )
+        except BaseException as cleanup_error:
+            status.update(
+                status="failed", error_type=type(cleanup_error).__name__, error=str(cleanup_error)
+            )
+            final_actions(
+                cleanup_error,
+                [
+                    lambda: write(destination / "failure-override.json", status),
+                    storage.commit,
+                ],
+            )
+            raise
