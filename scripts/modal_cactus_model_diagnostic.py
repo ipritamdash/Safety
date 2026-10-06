@@ -281,6 +281,42 @@ def commit_readback(volume: Any, root: Path, deadline: float) -> None:
     remaining(deadline)
 
 
+def snapshot_operands(declared: dict[str, str]) -> dict[str, Any]:
+    """Resolve SDK mount aliases only; never resolve aliases inside the cache."""
+    if set(declared) != set(MOUNTS):
+        raise ValueError("exact draft/target snapshot operands required")
+    result = {}
+    for role, (volume, mount_name) in MOUNTS.items():
+        mount = Path(mount_name)
+        snapshot = Path(declared[role])
+        if not snapshot.is_absolute() or ".." in snapshot.parts:
+            raise ValueError("absolute snapshot without traversal required")
+        try:
+            relative = snapshot.relative_to(mount)
+        except ValueError as error:
+            raise ValueError("snapshot outside its declared SDK mount") from error
+        if not relative.parts:
+            raise ValueError("explicit snapshot beneath SDK mount required")
+        canonical_mount = mount.resolve(strict=True)
+        if not canonical_mount.is_dir():
+            raise ValueError("SDK cache mount must resolve to a directory")
+        current = canonical_mount
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink() or not current.is_dir():
+                raise ValueError("below-mount snapshot component must be nonsymlink directory")
+        result[role] = dict(
+            volume=volume,
+            declared_mount=str(mount),
+            canonical_mount=str(canonical_mount),
+            declared_snapshot=str(snapshot),
+            canonical_snapshot=str(current),
+            read_only_mount_required=True,
+            below_mount_symlinks_allowed=False,
+        )
+    return result
+
+
 def evidence_output(declared_mount: Path, run_id: str) -> Path:
     """Resolve only the explicitly supplied SDK mount; keep strict descendant guards."""
     canonical_mount = declared_mount.resolve(strict=True)
@@ -324,6 +360,8 @@ def execute(contract_sha: str, run_id: str, *, started: float | None = None) -> 
             stage / "prepared", contract["prepared_sha256"], contract["files"][SOURCES[0]], work
         )
         save(out / "local-storage.json", runner.local_storage(scratch, work))
+        operands = snapshot_operands(contract["snapshots"])
+        save(out / "snapshot-operands.json", operands)
         idle(work, out / "idle-before.json")
         command = [
             sys.executable,
@@ -336,9 +374,9 @@ def execute(contract_sha: str, run_id: str, *, started: float | None = None) -> 
             "--runner-sha256",
             contract["files"][SOURCES[0]],
             "--draft-snapshot",
-            contract["snapshots"]["draft"],
+            operands["draft"]["canonical_snapshot"],
             "--target-snapshot",
-            contract["snapshots"]["target"],
+            operands["target"]["canonical_snapshot"],
             "--output",
             str(scratch / "raw"),
         ]

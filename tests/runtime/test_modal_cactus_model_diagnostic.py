@@ -358,3 +358,51 @@ def test_volume_mount_symlink_uses_canonical_copy_and_readback(tmp_path):
 def test_volume_output_rejects_unsafe_run_id(tmp_path, run_id):
     with pytest.raises(ValueError, match="run identifier"):
         m.evidence_output(tmp_path, run_id)
+
+
+@pytest.fixture
+def mounted_snapshots(tmp_path, monkeypatch):
+    mounts = {}
+    declared = {}
+    for role in ("draft", "target"):
+        physical = tmp_path / "volumes" / role
+        (physical / "snapshots" / "pinned").mkdir(parents=True)
+        alias = tmp_path / (role + "-cache")
+        alias.symlink_to(physical, target_is_directory=True)
+        mounts[role] = ("frozen-" + role + "-volume", str(alias))
+        declared[role] = str(alias / "snapshots" / "pinned")
+    monkeypatch.setattr(m, "MOUNTS", mounts)
+    return declared
+
+
+def test_sdk_snapshot_alias_resolved_only_at_mount(mounted_snapshots):
+    from pathlib import Path
+
+    operands = m.snapshot_operands(mounted_snapshots)
+    for role, record in operands.items():
+        assert record["declared_snapshot"] == mounted_snapshots[role]
+        assert record["volume"] == "frozen-" + role + "-volume"
+        path = Path(record["canonical_snapshot"])
+        assert path.is_dir() and not any(p.is_symlink() for p in (path, *path.parents))
+        assert record["read_only_mount_required"] is True
+
+
+@pytest.mark.parametrize("kind", ["snapshot_alias", "ancestor_alias", "outside", "traversal"])
+def test_snapshot_alias_or_escape_refused(mounted_snapshots, tmp_path, kind):
+    from pathlib import Path
+
+    snapshot = Path(mounted_snapshots["draft"])
+    physical = snapshot.resolve()
+    if kind == "snapshot_alias":
+        physical.rmdir()
+        physical.symlink_to(tmp_path, target_is_directory=True)
+    elif kind == "ancestor_alias":
+        physical.rmdir()
+        physical.parent.rmdir()
+        physical.parent.symlink_to(tmp_path, target_is_directory=True)
+    elif kind == "outside":
+        mounted_snapshots["draft"] = str(tmp_path)
+    else:
+        mounted_snapshots["draft"] = str(snapshot.parent / ".." / "snapshots" / "pinned")
+    with pytest.raises(ValueError):
+        m.snapshot_operands(mounted_snapshots)
