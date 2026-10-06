@@ -19,7 +19,7 @@ from pathlib import Path
 from threading import Lock
 from typing import Any, TextIO
 
-__all__ = ["Provenance", "capture_provenance", "RunLogger"]
+__all__ = ["Provenance", "capture_provenance", "RunLogger", "log_failure"]
 
 _TRACKED_PACKAGES = (
     "sglang",
@@ -202,4 +202,28 @@ class RunLogger:
         return self
 
     def __exit__(self, *exc: object) -> None:
-        self.close()
+        try:
+            self.close()
+        except Exception as cleanup:
+            primary = exc[1] if len(exc) > 1 else None
+            if not isinstance(primary, BaseException):
+                raise
+            _note_secondary_failure(primary, "closing run log", cleanup)
+
+
+def _note_secondary_failure(primary: BaseException, operation: str, error: Exception) -> None:
+    """Retain the original failure while exposing a secondary evidence-write failure."""
+    note = f"Secondary failure while {operation}: {error!r}"
+    add_note = getattr(primary, "add_note", None)
+    if callable(add_note):
+        add_note(note)
+    else:  # Python 3.10 has no BaseException.add_note.
+        primary.__dict__["__notes__"] = [*getattr(primary, "__notes__", []), note]
+
+
+def log_failure(logger: RunLogger, record: dict[str, Any], primary: BaseException) -> None:
+    """Attempt a failure record without replacing the exception already being propagated."""
+    try:
+        logger.log(record)
+    except Exception as error:
+        _note_secondary_failure(primary, "recording failure", error)

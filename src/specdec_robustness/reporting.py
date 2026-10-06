@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from specdec_robustness.eval.datasets import _strict_json
 from specdec_robustness.stats import (
     BootstrapCI,
     bootstrap_mean_ci,
@@ -100,8 +101,8 @@ def load_records(records_path: str | Path) -> list[CellRecord]:
         if not line:
             continue
         try:
-            obj = json.loads(line)
-        except json.JSONDecodeError as exc:
+            obj = _strict_json(line)
+        except ValueError as exc:
             raise ValueError(f"{path}:{lineno}: invalid JSON: {exc}") from exc
         if not isinstance(obj, dict):
             raise ValueError(f"{path}:{lineno}: expected a JSON object")
@@ -271,7 +272,7 @@ def load_request_records(
         if not line.strip():
             continue
         try:
-            obj = json.loads(line)
+            obj = _strict_json(line)
             if not isinstance(obj, dict):
                 raise ValueError("expected JSON object")
             _finite_tree(obj)
@@ -360,10 +361,10 @@ def load_planned_units(records_path: str | Path) -> dict[str, frozenset[tuple[st
     for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
-        obj = json.loads(line)
-        if not isinstance(obj, dict) or obj.get("record_type") != "study_plan":
-            continue
         try:
+            obj = _strict_json(line)
+            if not isinstance(obj, dict) or obj.get("record_type") != "study_plan":
+                continue
             sid, prompts = obj.get("study_id"), obj.get("prompts")
             repetitions, requests = obj.get("repetitions"), obj.get("planned_requests")
             if not isinstance(sid, str) or not sid or sid in planned:

@@ -21,7 +21,7 @@ from specdec_robustness.engines.base import (
 )
 from specdec_robustness.eval.datasets import Prompt
 from specdec_robustness.eval.scoring import score_response
-from specdec_robustness.provenance import RunLogger
+from specdec_robustness.provenance import RunLogger, log_failure
 
 
 def fingerprint(value: object) -> str:
@@ -142,6 +142,9 @@ def run_paired_study(
             try:
                 outputs = engines[condition].generate_requests([request])
                 if len(outputs) != 1 or outputs[0].request_id != request_id:
+                    # Keep misbound outputs as raw evidence without assigning their
+                    # identity or score to the requested unit.
+                    base["unmatched_outputs"] = [asdict(output) for output in outputs]
                     raise ValueError(
                         "engine must return exactly one result with matching request_id"
                     )
@@ -152,7 +155,8 @@ def run_paired_study(
             except Exception as exc:
                 received = asdict(result) if result is not None else {"output_text": None}
                 received.pop("prompt", None)
-                logger.log(
+                log_failure(
+                    logger,
                     {
                         **base,
                         **received,
@@ -168,7 +172,8 @@ def run_paired_study(
                             "value": None,
                             "reason": "runner or engine exception",
                         },
-                    }
+                    },
+                    exc,
                 )
                 raise
             logger.log(record)

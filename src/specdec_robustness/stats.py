@@ -209,7 +209,9 @@ def binomial_interval(events: int, total: int, *, confidence: float = 0.95) -> R
     _confidence(confidence)
     if total == 0 or events > total:
         raise ValueError("require 0 <= events <= total and total > 0")
-    z = NormalDist().inv_cdf((1 + confidence) / 2)
+    # Use the lower tail: (1 + confidence) / 2 can round to one for
+    # a valid representable confidence immediately below one.
+    z = -NormalDist().inv_cdf((1 - confidence) / 2)
     rate = events / total
     denominator = 1 + z * z / total
     center = (rate + z * z / (2 * total)) / denominator
@@ -271,4 +273,6 @@ def intervals_disjoint(a: BootstrapCI, b: BootstrapCI) -> bool:
     """Legacy descriptive interval overlap only; never a paired/equivalence test."""
     if not all(math.isfinite(x) for x in (a.low, a.high, b.low, b.high)):
         raise ValueError("interval endpoints must be finite")
+    if a.low > a.high or b.low > b.high:
+        raise ValueError("interval endpoints must be ordered")
     return a.high < b.low or b.high < a.low

@@ -88,3 +88,37 @@ def test_nonfinite_records_rejected_without_partial_line(tmp_path):
 def test_run_name_cannot_escape_output_directory(tmp_path):
     with pytest.raises(ValueError, match="safe directory"):
         RunLogger.create(tmp_path, "../escape", config={}, provenance=_provenance())
+
+
+@pytest.mark.parametrize("has_primary", [False, True])
+def test_log_close_failure_preserves_existing_exception(tmp_path, monkeypatch, has_primary):
+    log = RunLogger(tmp_path)
+    primary = RuntimeError("original request failure")
+
+    def fail_close():
+        raise OSError("disk failure on close")
+
+    monkeypatch.setattr(log, "close", fail_close)
+    with pytest.raises(RuntimeError if has_primary else OSError) as caught, log:
+        if has_primary:
+            raise primary
+    if has_primary:
+        assert caught.value is primary
+        assert "disk failure on close" in " ".join(primary.__notes__)
+
+
+def test_failure_log_python310_note_fallback(tmp_path, monkeypatch):
+    from specdec_robustness.provenance import log_failure
+
+    class LegacyError(Exception):
+        add_note = None
+
+    primary = LegacyError("original")
+    log = RunLogger(tmp_path)
+
+    def fail_write(record):
+        raise OSError("write failed")
+
+    monkeypatch.setattr(log, "log", fail_write)
+    log_failure(log, {"status": "failed"}, primary)
+    assert "write failed" in " ".join(primary.__notes__)
