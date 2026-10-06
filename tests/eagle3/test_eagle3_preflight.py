@@ -27,7 +27,10 @@ def config_only(tmp_path):
 def copied(tmp_path):
     shutil.copytree("runs/eagle3-preparation/sources", tmp_path / "runs/eagle3-preparation/sources")
     (tmp_path / "configs/eagle3").mkdir(parents=True)
-    shutil.copy("configs/eagle3/baseline_preparation.json", tmp_path / "configs/eagle3/baseline_preparation.json")
+    shutil.copy(
+        "configs/eagle3/baseline_preparation.json",
+        tmp_path / "configs/eagle3/baseline_preparation.json",
+    )
     return tmp_path
 
 
