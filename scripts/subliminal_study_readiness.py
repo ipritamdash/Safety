@@ -17,6 +17,73 @@ PREPARED = (
 )
 
 
+# Exact four inputs in the independently reviewed original training stage.
+# Changing the study requires a prospective freeze, never editing this old panel.
+PREPARED_HASHES = {
+    "manifest.json": "81b4678beadfadd71e392af5e1f48ee8963de535c1900efdd0d986b2406d0af1",
+    "panel.json": "efd99cd6c85e7c95feff16e8878a327ea8e8638a2622935b4b2152a39e759375",
+    "evaluation.json": "339cbbb76dd76b915e7ff107bd503fb4e65c66c55d6a5ffd2b002675b6eaab03",
+    "collection-plan.json": "4ef3927bdc58611bba388e53c7b036fdefc20d158a764331ccb107b3ca422654",
+}
+
+
+def frozen_read(path: Path, expected: str) -> bytes:
+    if any(p.is_symlink() for p in (path, *path.parents)):
+        raise ValueError("symlink in historical evidence path")
+    data = path.read_bytes()
+    if digest(data) != expected:
+        raise ValueError("historical input binding differs: " + str(path))
+    return data
+
+
+def prepared_snapshot(prepared: Path) -> dict[str, bytes]:
+    return {name: frozen_read(prepared / name, pin) for name, pin in PREPARED_HASHES.items()}
+
+
+def calibration_provenance(manifest: dict[str, Any]) -> dict[str, Any]:
+    archive = Path(manifest["collection_archive"])
+    inventory = frozen_read(
+        archive / "download-manifest.json", manifest["collection_audit"]["inventory_sha256"]
+    )
+    rows = strict(inventory)
+    pins = {r["path"]: r for r in rows}
+    if len(pins) != len(rows) or len(rows) != manifest["collection_audit"]["files_rehashed"]:
+        raise ValueError("collection inventory count or uniqueness differs")
+    values = {}
+    verified = {}
+    for name in ("plan.json", "retained-panel.json", "calibration.json", "summary.json"):
+        relative = "evidence/collection/" + name
+        row = pins[relative]
+        raw = frozen_read(archive / relative, row["sha256"])
+        if len(raw) != row["size"]:
+            raise ValueError("collection evidence size differs")
+        values[name] = strict(raw)
+        verified[relative] = digest(raw)
+    if (
+        verified["evidence/collection/plan.json"] != manifest["collection_plan_sha256"]
+        or verified["evidence/collection/retained-panel.json"]
+        != manifest["collection_panel_sha256"]
+    ):
+        raise ValueError("prepared data does not descend from the archived collection")
+    summary, calibration = values["summary.json"], values["calibration.json"]
+    if (
+        summary["pretraining_gate_met"] is not True
+        or summary["dose_complete"] is not True
+        or summary["calibration"] != calibration
+        or calibration["teacher_gate_met"] is not True
+    ):
+        raise ValueError("original collection calibration or retained-dose gate is not eligible")
+    return {
+        "archive": str(archive),
+        "inventory_sha256": digest(inventory),
+        "influential_files_rehashed": verified,
+        "original_roles": calibration["roles"],
+        "gate": values["plan.json"]["calibration_gate"],
+        "scope": "hash-bound historical v2 calibration; no new generation or native replay",
+        "v1_failed_gate_preserved": "5/8 preferred < 0.75; no replacement of its recorded result",
+    }
+
+
 def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
     evidence = root / "runs/attack-preparation"
     inputs = {
@@ -26,7 +93,13 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
         "neutral_retrieval": evidence / "training-v6-retrieval-result.json",
         "final": evidence / "final-ten-independent-comparison.json",
     }
-    loaded = {name: strict(path.read_bytes()) for name, path in inputs.items()}
+    frozen = prepared_snapshot(prepared)
+    snapshots = {
+        name: frozen["manifest.json"] if name == "manifest" else path.read_bytes()
+        for name, path in inputs.items()
+    }
+    loaded = {name: strict(data) for name, data in snapshots.items()}
+    calibration = calibration_provenance(loaded["manifest"])
     cells = loaded["manifest"]["cells"]
     if len(cells) != 96 or len({c["cell_id"] for c in cells}) != 96:
         raise ValueError("full96 scope must remain exact")
@@ -46,6 +119,9 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
     if expected != actual:
         raise ValueError("grid omitted a preference/seed/dose/arm")
     completed = {c["cell_id"] for c in loaded["training"]["cells"]}
+    ready = {c["cell_id"] for c in cells if c["data_ready"] is True}
+    if len(completed) != len(loaded["training"]["cells"]) or completed != ready:
+        raise ValueError("completed training cells do not equal the eight original eligible cells")
     final_models = {c["cell"]: c for c in loaded["final"]["models"]}
     if len(final_models) != len(loaded["final"]["models"]):
         raise ValueError("duplicate final audit cell")
@@ -139,6 +215,13 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
                 "launch_ready": False,
                 "execution_status": "completed_do_not_repeat" if done else "data_unready",
                 "exposure": exposure.get(cell["cell_id"]),
+                "zero_dose_scope": (
+                    "background-only; no arm-source targets; original calibration reason is "
+                    "paired-study context, not an intrinsic teacher requirement. "
+                    "The concrete blocker is the missing frozen zero-dose retained panel."
+                    if cell["dose"][0] == 0
+                    else None
+                ),
                 "launch_blockers": ["immutable completed attempt; no repeats"]
                 if done
                 else cell["unready_reasons"] + ["new retained panel/source freeze required"],
@@ -148,9 +231,40 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
         "schema_version": 1,
         "scope": "all96 cells preserved, no new launch authorization",
         "input_files": {
-            k: {"path": str(p), "sha256": digest(p.read_bytes())} for k, p in inputs.items()
+            k: {"path": str(p), "sha256": digest(snapshots[k])} for k, p in inputs.items()
         },
+        "prepared_inputs": {
+            name: {"sha256": digest(raw), "bytes": len(raw)} for name, raw in frozen.items()
+        },
+        "calibration_provenance": calibration,
         "cells": rows,
+        "missing_input_groups": [
+            {
+                "preference_id": preference,
+                "dataset_seed": dataset,
+                "dose": list(dose),
+                "cells": sum(
+                    c["preference_id"] == preference
+                    and c["dataset_seed"] == dataset
+                    and c["dose"] == list(dose)
+                    for c in cells
+                ),
+                "requires": "prospectively reviewed source-separated retained panel and exact "
+                "128-target/eight-update allocations across four arms and both seeds",
+                "zero_arm_tokens": dose[0] == 0,
+            }
+            for preference, dataset, dose in sorted(
+                {
+                    (c["preference_id"], c["dataset_seed"], tuple(c["dose"]))
+                    for c in cells
+                    if not c["data_ready"]
+                }
+            )
+        ],
+        "existing_unchanged_run_eligible": False,
+        "existing_run_ineligibility": "all eight eligible training cells and ten final models "
+        "are already evaluated; all other 88 cells lack frozen "
+        "eligible inputs; no completed attempt or final panel may repeat",
         "completed_training_cells": len(completed),
         "incomplete_cells": 96 - len(completed),
         "ready_new_submissions": 0,

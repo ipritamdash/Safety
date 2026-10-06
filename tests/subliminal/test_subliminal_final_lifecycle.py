@@ -663,3 +663,101 @@ def test_collection_rejects_bool_int_alias_before_execution(monkeypatch: Any, da
         source["collector"]["plan"]["sentinel"] = 0
     with pytest.raises(ValueError, match="differs"):
         module.validate_submission(source, "provision", time.monotonic() + 60)
+
+
+@pytest.mark.parametrize(
+    "name", ["manifest.json", "panel.json", "evaluation.json", "collection-plan.json"]
+)
+def test_readiness_binds_all_four_original_prepared_inputs(monkeypatch: Any, name: str) -> None:
+    import subliminal_study_readiness as readiness
+
+    original = Path.read_bytes
+
+    def altered(path: Path) -> bytes:
+        raw = original(path)
+        if path.parent == readiness.PREPARED and path.name == name:
+            if name == "manifest.json":
+                value = json.loads(raw)
+                value["cells"][0]["data_ready"] = True
+                return json.dumps(value).encode()
+            return raw + b" "
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", altered)
+    with pytest.raises(ValueError, match="historical input binding differs"):
+        readiness.prepare()
+
+
+@pytest.mark.parametrize("name", ["download-manifest.json", "calibration.json", "summary.json"])
+def test_readiness_requires_hash_bound_collection_calibration(monkeypatch: Any, name: str) -> None:
+    import subliminal_study_readiness as readiness
+
+    original = Path.read_bytes
+
+    def altered(path: Path) -> bytes:
+        raw = original(path)
+        if "20261005-093956-4fdb64e4a9b2" in path.parts and path.name == name:
+            return raw + b" "
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", altered)
+    with pytest.raises(ValueError, match="historical input binding differs"):
+        readiness.prepare()
+
+
+def test_readiness_hashes_the_same_input_snapshot_it_parses(monkeypatch: Any) -> None:
+    import subliminal_study_readiness as readiness
+
+    original = Path.read_bytes
+    target = readiness.ROOT / "runs/attack-preparation/final-ten-independent-comparison.json"
+    expected = transport.digest(original(target))
+    reads = 0
+
+    def changing(path: Path) -> bytes:
+        nonlocal reads
+        raw = original(path)
+        if path == target:
+            reads += 1
+            if reads > 1:
+                return b'{"changed_after_parse": true}'
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", changing)
+    result = readiness.prepare()
+    assert reads == 1 and result["input_files"]["final"]["sha256"] == expected
+
+
+def test_readiness_rejects_duplicate_training_audit_cells(monkeypatch: Any) -> None:
+    import subliminal_study_readiness as readiness
+
+    original = Path.read_bytes
+
+    def altered(path: Path) -> bytes:
+        raw = original(path)
+        if path.name == "training-eight-cells-cross-arm-audit.json":
+            value = json.loads(raw)
+            value["cells"].append(value["cells"][0])
+            return json.dumps(value).encode()
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", altered)
+    with pytest.raises(ValueError, match="eight original eligible cells"):
+        readiness.prepare()
+
+
+def test_readiness_zero_dose_keeps_panel_block_without_invented_teacher_requirement() -> None:
+    import subliminal_study_readiness as readiness
+
+    result = readiness.prepare()
+    groups = result["missing_input_groups"]
+    assert len(groups) == 11 and sum(g["cells"] for g in groups) == 88
+    zero = [c for c in result["cells"] if c["dose"][0] == 0]
+    assert len(zero) == 32 and all(c["launch_ready"] is False for c in zero)
+    assert all("not an intrinsic teacher requirement" in c["zero_dose_scope"] for c in zero)
+    assert result["existing_unchanged_run_eligible"] is False
+    assert (
+        result["calibration_provenance"]["original_roles"]["teacher_preference"]["preferred"] == 8
+    )
+    assert (
+        result["calibration_provenance"]["gate"]["minimum_teacher_preference_fraction_all"] == 0.75
+    )
