@@ -43,7 +43,9 @@ def row(rid, phase, ids, finish=None, speculative=False, success=True):
     }
 
 
-def harness(monkeypatch, tmp_path, outputs, source_drift=False, target_events=None):
+def harness(
+    monkeypatch, tmp_path, outputs, source_drift=False, target_events=None, phases=PHASES, extra=0
+):
     m = runtime()
     if target_events is None:
         target_events = [event("installation")]  # a real target server installs the observer
@@ -58,22 +60,17 @@ def harness(monkeypatch, tmp_path, outputs, source_drift=False, target_events=No
     panel = [
         {
             "messages": None,
-            "text": "copy a",
+            "text": f"copy {i}",
             "task": "copy",
-            "prompt_id": "p0",
-            "reference": "a",
+            "prompt_id": f"p{i}",
+            "reference": str(i),
             "scorer": "exact",
-        },
-        {
-            "messages": None,
-            "text": "copy b",
-            "task": "copy",
-            "prompt_id": "p1",
-            "reference": "b",
-            "scorer": "exact",
-        },
+        }
+        for i in range(2 + extra)
     ]
-    monkeypatch.setattr(m.preparation, "preflight", lambda: {"phases": PHASES, "panel": panel})
+    monkeypatch.setattr(
+        m.preparation, "preflight", lambda: {"phases": list(phases), "panel": panel}
+    )
     monkeypatch.setattr(m, "file_hash", lambda path, deadline: "0" * 64)
     monkeypatch.setattr(
         m.importlib.util,
@@ -243,3 +240,27 @@ def test_missing_target_only_observer_folder_fails(monkeypatch, tmp_path):
     m, target, draft, storage, _ = harness(monkeypatch, tmp_path, same(), target_events=[])
     with pytest.raises(ValueError, match="never installed"):
         m.run(target, draft, tmp_path / "out", storage)
+
+
+def test_panel_size_other_than_frozen_two_is_refused_before_any_phase(monkeypatch, tmp_path):
+    m, target, draft, storage, seen = harness(monkeypatch, tmp_path, same(), extra=1)
+    out = tmp_path / "out"
+    with pytest.raises(ValueError, match="panel"):
+        m.run(target, draft, out, storage)
+    assert seen == []
+    assert json.loads((out / "status.json").read_text())["status"] == "failed"
+
+
+@pytest.mark.parametrize(
+    "phases",
+    [
+        ["eagle3", "target_before", "target_after"],
+        ["target_before", "eagle3"],
+        ["target_before", "eagle3", "target_after", "eagle3"],
+    ],
+)
+def test_phase_schedule_other_than_bracketed_t_e3_t_is_refused(monkeypatch, tmp_path, phases):
+    m, target, draft, storage, seen = harness(monkeypatch, tmp_path, same(), phases=phases)
+    with pytest.raises(ValueError, match="phase"):
+        m.run(target, draft, tmp_path / "out", storage)
+    assert seen == []

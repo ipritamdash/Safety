@@ -665,6 +665,11 @@ def run(
     pins = None
     report: dict[str, Any] | None = None
     try:
+        # Frozen contract: bracketed T/E3/T over the two-prompt panel = 12 requests.
+        if plan["phases"] != ["target_before", "eagle3", "target_after"]:
+            raise ValueError("EAGLE3 baseline phase schedule differs from frozen T/E3/T")
+        if len(plan["panel"]) != 2:
+            raise ValueError("EAGLE3 baseline panel differs from the frozen two prompts")
         write(
             destination / "source-bundle.json",
             {
