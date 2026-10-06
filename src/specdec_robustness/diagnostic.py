@@ -21,7 +21,7 @@ from specdec_robustness.engines.sglang_native import (
     parse_native_observation,
 )
 from specdec_robustness.prototype import first_difference
-from specdec_robustness.provenance import RunLogger
+from specdec_robustness.provenance import RunLogger, log_failure
 
 
 class DiagnosticFailure(RuntimeError):
@@ -215,7 +215,7 @@ def collect_diagnostic_phase(
         }
         if isinstance(exc, NativeProtocolError):
             failure["raw_response"] = exc.raw_response
-        logger.log(failure)
+        log_failure(logger, failure, exc)
         raise
     summary = {
         "status": "collected",

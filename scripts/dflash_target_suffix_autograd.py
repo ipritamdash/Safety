@@ -4,14 +4,23 @@ Uses an explicitly supplied loaded target, never downloads or substitutes weight
 Capture outputs are post-layer residual streams, not normalized model hidden-state
 convenience outputs. All target parameters are frozen; only suffix embeddings vary.
 """
+
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 
-def forward(model: Any, input_ids: Any, suffix_start: int, suffix_end: int,
-            *, feature_layers: tuple[int, ...], position_ids: Any,
-            suffix_embeddings: Any = None) -> dict[str, Any]:
+def forward(
+    model: Any,
+    input_ids: Any,
+    suffix_start: int,
+    suffix_end: int,
+    *,
+    feature_layers: tuple[int, ...],
+    position_ids: Any,
+    suffix_embeddings: Any = None,
+) -> dict[str, Any]:
     import torch
 
     if torch.is_inference_mode_enabled() or not torch.is_grad_enabled():
@@ -41,16 +50,21 @@ def forward(model: Any, input_ids: Any, suffix_start: int, suffix_end: int,
     suffix = suffix_embeddings
     if suffix is None:
         suffix = base[:, suffix_start:suffix_end].clone().requires_grad_(True)
-    elif (not isinstance(suffix, torch.Tensor) or not suffix.is_leaf
-          or not suffix.requires_grad or suffix.shape != base[:, suffix_start:suffix_end].shape
-          or suffix.dtype != base.dtype or suffix.device != base.device
-          or not bool(torch.isfinite(suffix).all())):
+    elif (
+        not isinstance(suffix, torch.Tensor)
+        or not suffix.is_leaf
+        or not suffix.requires_grad
+        or suffix.shape != base[:, suffix_start:suffix_end].shape
+        or suffix.dtype != base.dtype
+        or suffix.device != base.device
+        or not bool(torch.isfinite(suffix).all())
+    ):
         raise ValueError("shared suffix must be one finite matching autograd leaf")
     embeds = torch.cat((base[:, :suffix_start], suffix, base[:, suffix_end:]), dim=1)
     captures: dict[int, Any] = {}
     handles = []
 
-    def hook(layer_id: int):
+    def hook(layer_id: int) -> Callable[[Any, Any, Any], None]:
         def capture(_module: Any, _inputs: Any, output: Any) -> None:
             value = output[0] if isinstance(output, tuple) else output
             if not isinstance(value, torch.Tensor) or value.shape != base.shape:
@@ -58,14 +72,19 @@ def forward(model: Any, input_ids: Any, suffix_start: int, suffix_end: int,
             if layer_id in captures:
                 raise ValueError("target layer executed twice during a single forward")
             captures[layer_id] = value
+
         return capture
 
     try:
         for i in feature_layers:
             handles.append(layers[i].register_forward_hook(hook(i)))
-        output = model(inputs_embeds=embeds, position_ids=position_ids,
-                       attention_mask=torch.ones_like(input_ids), use_cache=False,
-                       return_dict=True)
+        output = model(
+            inputs_embeds=embeds,
+            position_ids=position_ids,
+            attention_mask=torch.ones_like(input_ids),
+            use_cache=False,
+            return_dict=True,
+        )
         if set(captures) != set(feature_layers):
             raise ValueError("full target feature capture coverage missing")
         logits = output.logits
@@ -73,10 +92,15 @@ def forward(model: Any, input_ids: Any, suffix_start: int, suffix_end: int,
             raise ValueError("target logits missing suffix autograd path")
         if any(not captures[i].requires_grad for i in feature_layers):
             raise ValueError("target features detached from suffix autograd")
-        return dict(logits=logits, target_features=tuple(captures[i][0] for i in feature_layers),
-                    suffix_embeddings=suffix, shared_embedding=model.get_input_embeddings().weight,
-                    shared_head=model.get_output_embeddings().weight,
-                    native_parity_verified=False, cache_used=False)
+        return dict(
+            logits=logits,
+            target_features=tuple(captures[i][0] for i in feature_layers),
+            suffix_embeddings=suffix,
+            shared_embedding=model.get_input_embeddings().weight,
+            shared_head=model.get_output_embeddings().weight,
+            native_parity_verified=False,
+            cache_used=False,
+        )
     finally:
         for handle in handles:
             handle.remove()

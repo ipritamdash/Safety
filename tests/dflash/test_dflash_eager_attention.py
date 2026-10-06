@@ -9,16 +9,20 @@ torch = pytest.importorskip("torch")
 
 def test_supplied_rotary_table_controls_rotation_and_gradient():
     # Deliberately different from theta-derived angles: proves table consumption.
-    x = torch.tensor([[[2., 3., 5., 7.]]], dtype=torch.float64, requires_grad=True)
-    table = torch.tensor([[1., 1., 0., 0.], [0., -1., 1., 0.]], dtype=torch.float32)
-    result = m.rope(x, torch.tensor([1]), theta=10000000., cos_sin_cache=table)
-    torch.testing.assert_close(result, torch.tensor([[[-5., -3., 2., -7.]]], dtype=torch.float64), rtol=0, atol=0)
+    x = torch.tensor([[[2.0, 3.0, 5.0, 7.0]]], dtype=torch.float64, requires_grad=True)
+    table = torch.tensor([[1.0, 1.0, 0.0, 0.0], [0.0, -1.0, 1.0, 0.0]], dtype=torch.float32)
+    result = m.rope(x, torch.tensor([1]), theta=10000000.0, cos_sin_cache=table)
+    torch.testing.assert_close(
+        result, torch.tensor([[[-5.0, -3.0, 2.0, -7.0]]], dtype=torch.float64), rtol=0, atol=0
+    )
     result.sum().backward()
-    torch.testing.assert_close(x.grad, torch.tensor([[[1., -1., -1., -1.]]], dtype=torch.float64), rtol=0, atol=0)
+    torch.testing.assert_close(
+        x.grad, torch.tensor([[[1.0, -1.0, -1.0, -1.0]]], dtype=torch.float64), rtol=0, atol=0
+    )
     with pytest.raises(ValueError, match="covering positions"):
-        m.rope(x, torch.tensor([2]), theta=10000000., cos_sin_cache=table)
+        m.rope(x, torch.tensor([2]), theta=10000000.0, cos_sin_cache=table)
     with pytest.raises(ValueError, match="frozen"):
-        m.rope(x, torch.tensor([1]), theta=10000000., cos_sin_cache=table.requires_grad_())
+        m.rope(x, torch.tensor([1]), theta=10000000.0, cos_sin_cache=table.requires_grad_())
 
 
 def test_noncausal_window_and_neox_rotation_oracle():

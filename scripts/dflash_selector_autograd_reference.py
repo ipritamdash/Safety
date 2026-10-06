@@ -148,6 +148,8 @@ def selected_head_logits(
     if (
         hidden.ndim != 3
         or head_weight.ndim != 2
+        or ids.ndim != 3
+        or ids.shape[-1] == 0
         or ids.shape[:2] != hidden.shape[:2]
         or hidden.shape[-1] != head_weight.shape[-1]
     ):

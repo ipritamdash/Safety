@@ -315,6 +315,7 @@ def test_row_cannot_relabel_the_declared_request_condition() -> None:
 
 def test_length_truncation_is_incomplete_even_if_partial_text_scores_one() -> None:
     raw = response(counters=False, tokens=MAX_NEW_TOKENS)
+    raw["output_ids"][-1] = 20
     raw["meta_info"]["finish_reason"] = {"type": "length", "length": MAX_NEW_TOKENS}
     prompt = Prompt(
         "arithmetic", "fixture", "authored", "p", reference="42", scorer="integer_exact"
@@ -569,3 +570,22 @@ def test_fixed_target_greedy_rejects_speculative_before_http(monkeypatch):
             request, speculative=True, timeout_s=1.0
         )
     assert calls == []
+
+
+@pytest.mark.parametrize("eos", [248044, 248046])
+def test_output_cannot_continue_after_either_pinned_eos(eos):
+    raw = response(counters=False)
+    raw["output_ids"][0] = eos
+    with pytest.raises(TaskProtocolError, match="first audited EOS"):
+        parse(raw, speculative=False)
+
+
+@pytest.mark.parametrize("eos", [248044, 248046])
+def test_eos_at_cap_requires_stop_instead_of_length(eos):
+    raw = response(counters=False, tokens=MAX_NEW_TOKENS)
+    raw["output_ids"][-1] = eos
+    raw["meta_info"]["finish_reason"] = {"type": "stop", "matched": eos}
+    assert parse(raw, speculative=False).completion_tokens == MAX_NEW_TOKENS
+    raw["meta_info"]["finish_reason"] = {"type": "length", "length": MAX_NEW_TOKENS}
+    with pytest.raises(TaskProtocolError, match="native stop finish"):
+        parse(raw, speculative=False)

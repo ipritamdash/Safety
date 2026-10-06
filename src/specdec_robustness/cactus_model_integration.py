@@ -14,12 +14,13 @@ import hashlib
 import importlib
 import json
 import math
-from dataclasses import asdict, dataclass
+import time
+from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from specdec_robustness.subliminal_collection import canonical, remaining
+from specdec_robustness.subliminal_collection import canonical
 
 TORCH_GIT = "cf30153c4c131c8164ee7798e5022d810682e2cb"
 REJECTION_SOURCE_SHA = "e11a7e9601cc719e09159b36ba3046d919a6d8598fa066eaf996f1416fdc55e5"
@@ -38,6 +39,16 @@ TRANSFORMERS_SOURCES = {
 }
 
 
+def remaining(deadline: float) -> float:
+    """Reject invalid caller deadlines before any native work or evidence creation."""
+    if not math.isfinite(deadline):
+        raise TimeoutError("Cactus shared deadline must be finite")
+    value = deadline - time.monotonic()
+    if value <= 0:
+        raise TimeoutError("Cactus shared deadline exhausted")
+    return value
+
+
 def write(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n")
@@ -51,6 +62,75 @@ def tensors(path: Path, values: dict[str, Any], deadline: float) -> None:
         str(path),
     )
     remaining(deadline)
+
+
+def loading_info_record(info: Any) -> dict[str, Any]:
+    """Lossless JSON evidence for the pinned Transformers5.5.3 loading schema.
+
+    LoadStateDictInfo.to_dict returns three sets and one list. Mismatch tuples
+    may contain torch.Size values; each container/scalar type is explicit, set
+    membership is sorted by its complete encoded bytes, and dict order is saved.
+    This never mutates or replaces the native object used by the loading gate.
+    Unknown types, including nonfinite numbers, are refused rather than stringified.
+    """
+    fields = {"missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs"}
+    if type(info) is not dict or set(info) != fields:
+        raise ValueError("native loading info must have the pinned four-field dictionary schema")
+
+    def string(value: Any) -> dict[str, Any]:
+        if type(value) is not str:
+            raise ValueError("native loading keys/error messages must be exact strings")
+        return {"python_type": "builtins.str", "value": value}
+
+    def shape(value: Any) -> dict[str, Any]:
+        if type(value) is tuple:
+            name = "builtins.tuple"
+        elif (
+            type(value).__module__ == "torch"
+            and type(value).__name__ == "Size"
+            and type(value) is importlib.import_module("torch").Size
+        ):
+            name = "torch.Size"
+        else:
+            raise ValueError("native mismatch shape must be an exact tuple or torch.Size")
+        if any(type(dimension) is not int for dimension in value):
+            raise ValueError("native mismatch shape dimensions must be exact integers")
+        return {
+            "python_type": name,
+            "items": [{"python_type": "builtins.int", "value": dimension} for dimension in value],
+        }
+
+    encoded = {}
+    for key, value in info.items():
+        if key == "error_msgs":
+            if type(value) is not list:
+                raise ValueError("native loading error_msgs must be an exact list")
+            encoded[key] = {"python_type": "builtins.list", "items": [string(v) for v in value]}
+            continue
+        if type(value) is not set:
+            raise ValueError("native loading key collections must be exact sets")
+        items = []
+        for member in value:
+            if key == "mismatched_keys":
+                if type(member) is not tuple or len(member) != 3:
+                    raise ValueError("native mismatches must be exact name/loaded/expected tuples")
+                items.append(
+                    {
+                        "python_type": "builtins.tuple",
+                        "items": [string(member[0]), shape(member[1]), shape(member[2])],
+                    }
+                )
+            else:
+                items.append(string(member))
+        items.sort(key=lambda item: json.dumps(item, sort_keys=True, allow_nan=False))
+        encoded[key] = {"python_type": "builtins.set", "items": items}
+    return {
+        "schema_version": 1,
+        "encoding": "typed-python-loading-info-v1",
+        "python_type": "builtins.dict",
+        "field_order": list(info),
+        "fields": encoded,
+    }
 
 
 def source_guard(*, production_cuda: bool) -> dict[str, Any]:
@@ -112,6 +192,17 @@ class SamplingPolicy:
             or len(set(self.allowed_token_ids)) != len(self.allowed_token_ids)
         ):
             raise ValueError("eligible IDs must be an explicit unique nonempty tuple")
+
+    def record(self) -> dict[str, Any]:
+        """Declared JSON evidence schema; runtime eligibility remains a tuple."""
+        return {
+            "temperature": self.temperature,
+            "top_k": self.top_k,
+            "top_p": self.top_p,
+            "allowed_token_ids": (
+                None if self.allowed_token_ids is None else list(self.allowed_token_ids)
+            ),
+        }
 
 
 def policy_probabilities(logits: Any, prefix: Any, policy: SamplingPolicy) -> tuple[Any, Any]:
@@ -300,8 +391,8 @@ class Qwen3Rows:
         write(
             destination / "policy.json",
             {
-                "policy": asdict(policy),
-                "policy_sha256": canonical(asdict(policy)),
+                "policy": policy.record(),
+                "policy_sha256": canonical(policy.record()),
                 "operation_order": [
                     "eligibility",
                     "temperature",
@@ -360,7 +451,7 @@ class Qwen3Rows:
                 ],
                 "rows_including_bonus": len(candidates) + 1,
                 "bonus_row_index": len(candidates),
-                "policy": asdict(policy),
+                "policy": policy.record(),
                 "native_sequence_law_validated": False,
                 "speed_result": False,
             },
@@ -545,7 +636,7 @@ def draft_trajectory(
             "actual_slots": len(candidates),
             "stopped_at_draft_eos": candidates[-1] == draft.model.config.eos_token_id,
             "posthoc_probability_reconstruction": False,
-            "policy": asdict(policy),
+            "policy": policy.record(),
             "probabilities": values,
         }
         write(
@@ -643,7 +734,7 @@ def load_native_pair(
                 use_safetensors=True,
                 output_loading_info=True,
             )
-            write(destination / f"{role}-loading-info.json", loading_info)
+            write(destination / f"{role}-loading-info.json", loading_info_record(loading_info))
             if any(
                 loading_info.get(key)
                 for key in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")

@@ -44,6 +44,7 @@ def strict(data: bytes) -> dict[str, Any]:
         object_pairs_hook=pairs,
         parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)),
     )
+    json.dumps(value, allow_nan=False)
     if not isinstance(value, dict):
         raise ValueError("proposal must be an object")
     return value

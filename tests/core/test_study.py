@@ -170,3 +170,48 @@ def test_sglang_preflight_flags_draft_length_never_compared_with_server() -> Non
     assert not any("draft length" in issue for issue in preflight(declared)["issues"])
     target_only = replace(cfg, specdec=SpecDecodeConfig("none"))
     assert not any("draft length" in issue for issue in preflight(target_only)["issues"])
+
+
+def test_engine_failure_survives_failure_record_write_error(tmp_path, monkeypatch):
+    configs, prompts, engines = fixture()
+    engines = {k: SimulationEngine({}) for k in engines}
+    with RunLogger.create(tmp_path, "failure", config={}, provenance=capture_provenance()) as log:
+        original_log = log.log
+
+        def fail_error_write(record):
+            if record.get("status") == "runner_error":
+                raise OSError("disk failure writing error")
+            original_log(record)
+
+        monkeypatch.setattr(log, "log", fail_error_write)
+        with pytest.raises(ValueError, match="no response") as caught:
+            run_paired_study(engines, configs, prompts, suffix="", logger=log)
+        assert "disk failure writing error" in " ".join(caught.value.__notes__)
+        assert "study_complete" not in (log.run_dir / "records.jsonl").read_text()
+
+
+@pytest.mark.parametrize("count", [0, 1, 2])
+def test_misbound_outputs_retained_without_overwriting_request_identity(tmp_path, count):
+    configs, prompts, engines = fixture()
+
+    class Misbound(SimulationEngine):
+        def generate_requests(self, requests):
+            result = super().generate_requests(requests)[0]
+            return [replace(result, request_id=f"wrong-{i}") for i in range(count)]
+
+    engines = {key: Misbound(engine.responses) for key, engine in engines.items()}
+    with RunLogger.create(tmp_path, "misbound", config={}, provenance=capture_provenance()) as log:
+        with pytest.raises(ValueError, match="matching request_id"):
+            run_paired_study(engines, configs, prompts, suffix="\nKeep it concise.", logger=log)
+        rows = [
+            json.loads(line) for line in (log.run_dir / "records.jsonl").read_text().splitlines()
+        ]
+    failure = rows[-1]
+    assert failure["request_id"] == failure["request"]["request_id"]
+    assert failure["status"] == "runner_error"
+    assert failure["score"]["success"] is None
+    assert len(failure["unmatched_outputs"]) == count
+    assert all(row["output_text"] for row in failure["unmatched_outputs"])
+    assert [row["request_id"] for row in failure["unmatched_outputs"]] == [
+        f"wrong-{i}" for i in range(count)
+    ]

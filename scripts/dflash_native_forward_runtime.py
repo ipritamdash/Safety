@@ -59,7 +59,13 @@ def bound_command(assets: dict[str, Any]) -> list[str]:
         if command[index] != repository:
             raise ValueError("original model command identity differs")
         command[index] = str(root)
-    return command + ["--disable-cuda-graph", "--chunked-prefill-size", "8192"]
+    if not isinstance(command, list) or any(not isinstance(arg, str) for arg in command):
+        raise ValueError("native server command must be a list of strings")
+    return [str(arg) for arg in command] + [
+        "--disable-cuda-graph",
+        "--chunked-prefill-size",
+        "8192",
+    ]
 
 
 def audit_bound_server(info: dict[str, Any], assets: dict[str, Any]) -> None:
@@ -272,6 +278,15 @@ def run(
                 raise ValueError("actual child case/raw coverage differs")
             completed.append(result)
             checkpoint()
+        restoration = json.loads(
+            (output / "child" / member / "class-restoration.json").read_bytes()
+        )
+        if (
+            restoration.get("restored") is not True
+            or restoration.get("after_original_worker_return") is not True
+            or restoration.get("completed_case_ids") != [r["case"]["id"] for r in completed]
+        ):
+            raise ValueError("native worker class restoration receipt differs")
         report = {
             "status": "native_forward_collection_complete",
             "completed_case_ids": [r["case"]["id"] for r in completed],

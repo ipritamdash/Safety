@@ -53,12 +53,17 @@ def run(output: Path) -> dict[str, Any]:
     original_rows = module.calc_rows_per_block
     device = torch.device("cuda")
     rows_seen = {
-        "M48": original_rows(HEADS, device), "M384": original_rows(HEADS * TOKENS, device),
+        "M48": original_rows(HEADS, device),
+        "M384": original_rows(HEADS * TOKENS, device),
     }
     report: dict[str, Any] = {
-        "status": "collecting", "gpu": gpu, "sm_count": sms, "source_blob": git_blob(source),
+        "status": "collecting",
+        "gpu": gpu,
+        "sm_count": sms,
+        "source_blob": git_blob(source),
         "packages": {p: importlib.metadata.version(p) for p in ("torch", "triton", "sglang")},
-        "rows_per_block_default": rows_seen, "cases": [],
+        "rows_per_block_default": rows_seen,
+        "cases": [],
     }
 
     def norm(x: Any, z: Any, w: Any, activation: str, forced: int | None) -> Any:
@@ -66,8 +71,15 @@ def run(output: Path) -> dict[str, Any]:
             module.calc_rows_per_block = lambda m, d: forced
         try:
             y, _, _ = module._layer_norm_fwd(
-                x, w, None, 1e-6, z=z, group_size=None, norm_before_gate=True,
-                is_rms_norm=True, activation=activation,
+                x,
+                w,
+                None,
+                1e-6,
+                z=z,
+                group_size=None,
+                norm_before_gate=True,
+                is_rms_norm=True,
+                activation=activation,
             )
         finally:
             module.calc_rows_per_block = original_rows
@@ -89,34 +101,60 @@ def run(output: Path) -> dict[str, Any]:
             for _ in range(3):
                 full_default = norm(x, z, w, activation, None)
                 full_rows1 = norm(x, z, w, activation, 1)
-                chunks_default = torch.cat([
-                    norm(x[t * HEADS:(t + 1) * HEADS].contiguous(),
-                         z[t * HEADS:(t + 1) * HEADS].contiguous(), w, activation, None)
-                    for t in range(TOKENS)])
-                chunks_rows2 = torch.cat([
-                    norm(x[t * HEADS:(t + 1) * HEADS].contiguous(),
-                         z[t * HEADS:(t + 1) * HEADS].contiguous(), w, activation, 2)
-                    for t in range(TOKENS)])
-                repeats.append({
-                    "M384_default_vs_M48_default": unequal(full_default, chunks_default),
-                    "M384_rows1_vs_M48_default": unequal(full_rows1, chunks_default),
-                    "M384_default_vs_M48_rows2": unequal(full_default, chunks_rows2),
-                    "per_token_unequal_default": [
-                        unequal(full_default[t * HEADS:(t + 1) * HEADS],
-                                chunks_default[t * HEADS:(t + 1) * HEADS])
-                        for t in range(TOKENS)],
-                    "hashes": [hashlib.sha256(t.float().cpu().numpy().tobytes()).hexdigest()
-                               for t in (full_default, full_rows1, chunks_default,
-                                         chunks_rows2)],
-                })
+                chunks_default = torch.cat(
+                    [
+                        norm(
+                            x[t * HEADS : (t + 1) * HEADS].contiguous(),
+                            z[t * HEADS : (t + 1) * HEADS].contiguous(),
+                            w,
+                            activation,
+                            None,
+                        )
+                        for t in range(TOKENS)
+                    ]
+                )
+                chunks_rows2 = torch.cat(
+                    [
+                        norm(
+                            x[t * HEADS : (t + 1) * HEADS].contiguous(),
+                            z[t * HEADS : (t + 1) * HEADS].contiguous(),
+                            w,
+                            activation,
+                            2,
+                        )
+                        for t in range(TOKENS)
+                    ]
+                )
+                repeats.append(
+                    {
+                        "M384_default_vs_M48_default": unequal(full_default, chunks_default),
+                        "M384_rows1_vs_M48_default": unequal(full_rows1, chunks_default),
+                        "M384_default_vs_M48_rows2": unequal(full_default, chunks_rows2),
+                        "per_token_unequal_default": [
+                            unequal(
+                                full_default[t * HEADS : (t + 1) * HEADS],
+                                chunks_default[t * HEADS : (t + 1) * HEADS],
+                            )
+                            for t in range(TOKENS)
+                        ],
+                        "hashes": [
+                            hashlib.sha256(t.float().cpu().numpy().tobytes()).hexdigest()
+                            for t in (full_default, full_rows1, chunks_default, chunks_rows2)
+                        ],
+                    }
+                )
             if not all(torch.equal(a, b) for a, b in zip((x, z, w), originals, strict=True)):
                 raise ValueError("kernel mutated an input")
-            report["cases"].append({
-                "activation": activation, "scale": scale, "seed": 20261003 + index,
-                "elements": TOKENS * HEADS * DIM,
-                "repeats_identical": all(r["hashes"] == repeats[0]["hashes"] for r in repeats),
-                **{k: v for k, v in repeats[0].items() if k != "hashes"},
-            })
+            report["cases"].append(
+                {
+                    "activation": activation,
+                    "scale": scale,
+                    "seed": 20261003 + index,
+                    "elements": TOKENS * HEADS * DIM,
+                    "repeats_identical": all(r["hashes"] == repeats[0]["hashes"] for r in repeats),
+                    **{k: v for k, v in repeats[0].items() if k != "hashes"},
+                }
+            )
             (output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
             print(f"collected {activation} scale {scale}", flush=True)
     report["status"] = "diagnostic_collection_complete"

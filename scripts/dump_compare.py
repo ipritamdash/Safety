@@ -96,23 +96,37 @@ def token_major(value: Any, tokens: int) -> NDArray[Any] | None:
 
 
 def compare_rows(
-    left: dict[str, Any], left_tokens: int, left_row: int,
-    right: dict[str, Any], right_tokens: int, right_row: int,
+    left: dict[str, Any],
+    left_tokens: int,
+    left_row: int,
+    right: dict[str, Any],
+    right_tokens: int,
+    right_row: int,
 ) -> list[dict[str, Any]]:
     """Record every key; missing, incompatible and nonfinite data block agreement."""
     rows: list[dict[str, Any]] = []
     keys = list(left) + [key for key in right if key not in left]
     for key in keys:
         if key not in left or key not in right:
-            rows.append({"key": key, "status": "missing-key",
-                         "missing_side": "left" if key not in left else "right"})
+            rows.append(
+                {
+                    "key": key,
+                    "status": "missing-key",
+                    "missing_side": "left" if key not in left else "right",
+                }
+            )
             continue
         a = token_major(left[key], left_tokens)
         b = token_major(right[key], right_tokens)
         if a is None or b is None or a.shape[1] != b.shape[1]:
-            rows.append({"key": key, "status": "incompatible-shape",
-                         "left_shape": list(a.shape) if a is not None else None,
-                         "right_shape": list(b.shape) if b is not None else None})
+            rows.append(
+                {
+                    "key": key,
+                    "status": "incompatible-shape",
+                    "left_shape": list(a.shape) if a is not None else None,
+                    "right_shape": list(b.shape) if b is not None else None,
+                }
+            )
             continue
         if a.dtype.kind not in "biuf" or b.dtype.kind not in "biuf":
             rows.append({"key": key, "status": "nonnumeric"})
@@ -122,22 +136,28 @@ def compare_rows(
             rows.append({"key": key, "status": "nonfinite", "nonfinite": True})
             continue
         delta = np.abs(x - y)
-        rows.append({"key": key, "status": "compared", "elements": int(x.size),
-                     "unequal": int(np.count_nonzero(delta)),
-                     "max_abs": float(delta.max()) if delta.size else 0.0})
+        rows.append(
+            {
+                "key": key,
+                "status": "compared",
+                "elements": int(x.size),
+                "unequal": int(np.count_nonzero(delta)),
+                "max_abs": float(delta.max()) if delta.size else 0.0,
+            }
+        )
     return rows
 
 
 def comparison_summary(diffs: list[dict[str, Any]]) -> dict[str, Any]:
     # Nonfinite data is a failed comparison; it cannot count as tensor agreement.
     differing = [d for d in diffs if d.get("unequal") or d.get("nonfinite")]
-    return {"differing_keys": len(differing),
-            "first_differing_key": differing[0]["key"] if differing else None,
-            "nonfinite_keys": sum(d.get("status") == "nonfinite" for d in diffs),
-            "uncompared_keys": sum(d.get("status") not in {"compared", "nonfinite"}
-                                   for d in diffs),
-            "comparison_complete": bool(diffs) and all(d.get("status") == "compared"
-                                                       for d in diffs)}
+    return {
+        "differing_keys": len(differing),
+        "first_differing_key": differing[0]["key"] if differing else None,
+        "nonfinite_keys": sum(d.get("status") == "nonfinite" for d in diffs),
+        "uncompared_keys": sum(d.get("status") not in {"compared", "nonfinite"} for d in diffs),
+        "comparison_complete": bool(diffs) and all(d.get("status") == "compared" for d in diffs),
+    }
 
 
 def embed_rows(current: dict[str, Any]) -> NDArray[Any]:
@@ -169,8 +189,7 @@ def compare_runs(target: list[dict[str, Any]], spec: list[dict[str, Any]]) -> di
     if same:
         for r in range(prefill_rows):
             diffs = compare_rows(spec[0], prefill_rows, r, target[0], prefill_rows, r)
-            prefill_report["rows"].append({"row": r, "diffs": diffs,
-                                           **comparison_summary(diffs)})
+            prefill_report["rows"].append({"row": r, "diffs": diffs, **comparison_summary(diffs)})
     report["prefill"] = prefill_report
     committed = prefill_rows
     first_keys: list[str] = []
@@ -196,8 +215,9 @@ def compare_runs(target: list[dict[str, Any]], spec: list[dict[str, Any]]) -> di
                 t_tokens = embed_rows(target[t_index]).shape[0]
                 diffs = compare_rows(spec[index], tokens, r, target[t_index], t_tokens, t_row)
                 differing = [d for d in diffs if d.get("unequal") or d.get("nonfinite")]
-                row.update(status="compared", target_pass=t_index, diffs=diffs,
-                           **comparison_summary(diffs))
+                row.update(
+                    status="compared", target_pass=t_index, diffs=diffs, **comparison_summary(diffs)
+                )
                 if r > 0:
                     accepted += 1
                 if r == 0 and differing:
@@ -212,27 +232,37 @@ def compare_runs(target: list[dict[str, Any]], spec: list[dict[str, Any]]) -> di
     compared = prefill_report["rows"] + [
         r for e in report["verify_passes"] for r in e["rows"] if r.get("status") == "compared"
     ]
-    unaligned_anchors = sum(r["row"] == 0 and r.get("status") != "compared"
-                            for e in report["verify_passes"] for r in e["rows"])
-    coverage_complete = (same and unaligned_anchors == 0
-                         and all(r["comparison_complete"] for r in compared))
+    unaligned_anchors = sum(
+        r["row"] == 0 and r.get("status") != "compared"
+        for e in report["verify_passes"]
+        for r in e["rows"]
+    )
+    coverage_complete = (
+        same and unaligned_anchors == 0 and all(r["comparison_complete"] for r in compared)
+    )
     report["summary"] = {
         "prefill_rows": prefill_rows,
         "target_positions": len(position_of),
         "verify_passes": len(report["verify_passes"]),
         "final_committed_position": committed,
-        "row0_compared": sum(1 for e in report["verify_passes"] for r in e["rows"]
-                             if r["row"] == 0 and r.get("status") == "compared"),
+        "row0_compared": sum(
+            1
+            for e in report["verify_passes"]
+            for r in e["rows"]
+            if r["row"] == 0 and r.get("status") == "compared"
+        ),
         "row0_with_any_difference": len(first_keys),
         "first_differing_key_counts": counts,
         "nonfinite_comparisons": sum(r["nonfinite_keys"] for r in compared),
         "uncompared_keys": sum(r["uncompared_keys"] for r in compared),
         "unaligned_anchor_passes": unaligned_anchors,
-        "finite_tensor_comparisons": sum(d.get("status") == "compared"
-                                          for r in compared for d in r["diffs"]),
+        "finite_tensor_comparisons": sum(
+            d.get("status") == "compared" for r in compared for d in r["diffs"]
+        ),
         "coverage_complete_on_aligned_rows": coverage_complete,
-        "agreement_on_recorded_keys": bool(coverage_complete
-                                           and all(r["differing_keys"] == 0 for r in compared)),
+        "agreement_on_recorded_keys": bool(
+            coverage_complete and all(r["differing_keys"] == 0 for r in compared)
+        ),
     }
     return report
 

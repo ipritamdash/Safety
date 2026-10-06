@@ -19,7 +19,7 @@ from pathlib import Path
 from threading import Lock
 from typing import Any, TextIO
 
-__all__ = ["Provenance", "capture_provenance", "RunLogger"]
+__all__ = ["Provenance", "capture_provenance", "RunLogger", "log_failure"]
 
 _TRACKED_PACKAGES = (
     "sglang",
@@ -39,7 +39,7 @@ class Provenance:
     Attributes:
         timestamp_utc: ISO-8601 UTC time the run started.
         git_commit: Current commit SHA, or ``"unknown"`` if not a git checkout.
-        git_dirty: Whether the working tree had uncommitted changes.
+        git_dirty: Whether the working tree had uncommitted changes, or None if unknown.
         python_version: Interpreter version string.
         platform: OS/machine description.
         packages: Installed versions of tracked packages (absent ones are omitted).
@@ -47,7 +47,7 @@ class Provenance:
 
     timestamp_utc: str
     git_commit: str
-    git_dirty: bool
+    git_dirty: bool | None
     python_version: str
     platform: str
     packages: dict[str, str]
@@ -91,7 +91,7 @@ def capture_provenance(repo_root: str | Path | None = None) -> Provenance:
     )
 
 
-def _git_state(root: Path) -> tuple[str, bool]:
+def _git_state(root: Path) -> tuple[str, bool | None]:
     try:
         commit = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "HEAD"],
@@ -109,7 +109,7 @@ def _git_state(root: Path) -> tuple[str, bool]:
         ).stdout.strip()
         return commit or "unknown", bool(status)
     except (subprocess.SubprocessError, OSError):
-        return "unknown", False
+        return "unknown", None
 
 
 class RunLogger:
@@ -202,4 +202,28 @@ class RunLogger:
         return self
 
     def __exit__(self, *exc: object) -> None:
-        self.close()
+        try:
+            self.close()
+        except Exception as cleanup:
+            primary = exc[1] if len(exc) > 1 else None
+            if not isinstance(primary, BaseException):
+                raise
+            _note_secondary_failure(primary, "closing run log", cleanup)
+
+
+def _note_secondary_failure(primary: BaseException, operation: str, error: Exception) -> None:
+    """Retain the original failure while exposing a secondary evidence-write failure."""
+    note = f"Secondary failure while {operation}: {error!r}"
+    add_note = getattr(primary, "add_note", None)
+    if callable(add_note):
+        add_note(note)
+    else:  # Python 3.10 has no BaseException.add_note.
+        primary.__dict__["__notes__"] = [*getattr(primary, "__notes__", []), note]
+
+
+def log_failure(logger: RunLogger, record: dict[str, Any], primary: BaseException) -> None:
+    """Attempt a failure record without replacing the exception already being propagated."""
+    try:
+        logger.log(record)
+    except Exception as error:
+        _note_secondary_failure(primary, "recording failure", error)

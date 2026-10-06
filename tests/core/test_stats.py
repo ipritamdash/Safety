@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from specdec_robustness import stats
@@ -122,3 +124,29 @@ def test_nonfinite_stats_rejected(value: float) -> None:
 def test_distinct_constant_arms_do_not_have_zero_standardized_effect() -> None:
     with pytest.raises(ValueError, match="undefined"):
         stats.cohens_d([1, 1], [2, 2])
+
+
+@pytest.mark.parametrize("events", [0, 1, 5, 10])
+def test_wilson_extreme_valid_confidence(events: int) -> None:
+    confidence = math.nextafter(1.0, 0.0)
+    ci = stats.binomial_interval(events, 10, confidence=confidence)
+    assert 0 <= ci.low <= ci.rate <= ci.high <= 1
+    ordinary = stats.binomial_interval(events, 10)
+    assert ci.low <= ordinary.low and ci.high >= ordinary.high
+    # Independently check the score-test boundary equation.
+    from statistics import NormalDist
+
+    z = -NormalDist().inv_cdf((1 - confidence) / 2)
+    for endpoint in (ci.low, ci.high):
+        if 0 < endpoint < 1:
+            assert (ci.rate - endpoint) ** 2 == pytest.approx(
+                z**2 * endpoint * (1 - endpoint) / 10, abs=1e-14
+            )
+
+
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_overlap_rejects_inverted_interval(side: str) -> None:
+    invalid = stats.BootstrapCI(1.5, 2, 1, 0.95, 10)
+    valid = stats.BootstrapCI(0, -1, 1, 0.95, 10)
+    with pytest.raises(ValueError, match="ordered"):
+        stats.intervals_disjoint(*((invalid, valid) if side == "left" else (valid, invalid)))

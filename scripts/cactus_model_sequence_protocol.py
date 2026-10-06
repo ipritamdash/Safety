@@ -15,13 +15,15 @@ import importlib
 import importlib.metadata
 import json
 import math
+import sys
 import time
 from pathlib import Path
 from typing import Any
 
 from specdec_robustness import cactus_model_integration as bridge
 from specdec_robustness import cactus_sequence_integration as sequence
-from specdec_robustness.subliminal_collection import canonical, remaining
+from specdec_robustness.cactus_model_integration import remaining
+from specdec_robustness.subliminal_collection import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
 RECEIPTS = {
@@ -110,7 +112,9 @@ def strict(data: bytes) -> Any:
     def invalid(value: str) -> None:
         raise ValueError("nonfinite JSON constant: " + value)
 
-    return json.loads(data, object_pairs_hook=pairs, parse_constant=invalid)
+    value = json.loads(data, object_pairs_hook=pairs, parse_constant=invalid)
+    json.dumps(value, allow_nan=False)
+    return value
 
 
 def regular(path: Path) -> None:
@@ -148,7 +152,7 @@ def provision_binding(root: Path, deadline: float) -> dict[str, Any]:
         r["resources"]["cache_volume"] != CACHES[role]["volume"] for role, r in receipts.items()
     ):
         raise ValueError("historical cache volume differs")
-    models = {}
+    models: dict[str, Any] = {}
     for role, pin in (("draft", small["model_pin"]), ("target", big["checkpoints"]["target"])):
         identity = (pin.get("model_id", pin.get("id")), pin["revision"])
         if identity != MODEL_IDS[role]:
@@ -359,13 +363,19 @@ def prepare(output: Path, root: Path = ROOT, *, work_seconds: float = 60.0) -> d
             prepared_sha256=canonical(prepared),
             case_ids=[c["id"] for c in plan["cases"]],
         )
-        return prepared
+        remaining(deadline)
+        sequence.write(output / "status.json", status)
+        remaining(deadline)
+        return dict(prepared)
     except BaseException as error:
         primary = error
         status.update(status="failed", error_type=type(error).__name__, error=repr(error))
         raise
     finally:
-        sequence.preserve(primary, lambda: sequence.write(output / "status.json", status))
+        if primary is not None:
+            status_path = output / "status.json"
+            failure_path = output / "failure.json" if status_path.exists() else status_path
+            sequence.preserve(primary, lambda: sequence.write(failure_path, status))
 
 
 def check_snapshot_inventory(root: Path, files: dict[str, Any], deadline: float) -> None:
@@ -390,14 +400,17 @@ def check_snapshot_inventory(root: Path, files: dict[str, Any], deadline: float)
     remaining(deadline)
 
 
-
 def validate_prepared(
     directory: Path, expected_prepared_sha256: str, deadline: float
 ) -> dict[str, Any]:
     """Recheck exact local staged protocol, inputs, receipts and source closure."""
     remaining(deadline)
+    if (directory / "failure.json").exists():
+        raise ValueError("CPU preparation has a failure override")
     regular(directory / "prepared.json")
     prepared = strict((directory / "prepared.json").read_bytes())
+    if not isinstance(prepared, dict):
+        raise ValueError("prepared manifest must be a JSON object")
     if canonical(prepared) != expected_prepared_sha256:
         raise ValueError("root-frozen prepared protocol differs")
     plan = manifest(directory / "source", deadline)
@@ -435,7 +448,31 @@ def validate_prepared(
     ):
         raise ValueError("CPU preparation did not complete honestly")
     remaining(deadline)
-    return prepared
+    return dict(prepared)
+
+
+def verify_executing_sources(prepared: dict[str, Any], deadline: float) -> None:
+    """Bind every executing project dependency, not only the three outer wrappers."""
+    old_bytecode = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = True
+        for relative in SOURCES:
+            remaining(deadline)
+            if not relative.endswith(".py"):
+                continue
+            if relative.startswith("scripts/"):
+                path = Path(__file__)
+            else:
+                name = (
+                    relative.removeprefix("src/")[:-3].replace("/", ".").removesuffix(".__init__")
+                )
+                module = importlib.import_module(name)
+                if module.__file__ is None:
+                    raise ValueError("executing project dependency has no located source: " + name)
+                path = Path(module.__file__)
+            read(path, prepared["new_experiment_sources"][relative], deadline)
+    finally:
+        sys.dont_write_bytecode = old_bytecode
 
 
 def load_prepared_pair(
@@ -458,19 +495,7 @@ def load_prepared_pair(
         check_snapshot_inventory(
             snapshots[role], prepared["binding"]["models"][role]["files"], deadline
         )
-    # The actual executing project source must match the immutable stage too.
-    for module, relative in (
-        (bridge, "src/specdec_robustness/cactus_model_integration.py"),
-        (sequence, "src/specdec_robustness/cactus_sequence_integration.py"),
-    ):
-        if module.__file__ is None:
-            raise ValueError("executing project dependency has no located source")
-        read(Path(module.__file__), prepared["new_experiment_sources"][relative], deadline)
-    read(
-        Path(__file__),
-        prepared["new_experiment_sources"]["scripts/cactus_model_sequence_protocol.py"],
-        deadline,
-    )
+    verify_executing_sources(prepared, deadline)
     return bridge.load_native_pair(
         prepared["binding"], prepared["binding_sha256"], snapshots, destination, deadline
     )

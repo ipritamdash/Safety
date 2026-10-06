@@ -50,7 +50,8 @@ def test_cost_free_preflight_preserves_panel_and_fixed_unfiltered_protocol():
 
 def compact_fixture(tmp_path):
     spec = importlib.util.spec_from_file_location(
-        "task_compact_fixture", Path(__file__).with_name("test_original_verifier_model_probe.py")
+        "task_compact_fixture",
+        Path(__file__).parents[1] / "runtime/test_original_verifier_model_probe.py",
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

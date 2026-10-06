@@ -21,8 +21,9 @@ def test_training_missing_directory_still_observes_call(module, tmp_path, monkey
         raise FileNotFoundError("worker import failed before archive creation")
 
     monkeypatch.setattr(module, "inventory", missing)
-    result = module.observe(path, tmp_path / "observations",
-                            sdk=sdk_for(record, volume, pending=True))
+    result = module.observe(
+        path, tmp_path / "observations", sdk=sdk_for(record, volume, pending=True)
+    )
     saved = json.loads(Path(result["snapshot"]).read_bytes())
     assert saved["inventory_error"]["type"] == "builtins.FileNotFoundError"
     assert saved["call"]["observation"] == "pending"
@@ -235,3 +236,28 @@ def test_partial_raw_gradient_is_retained_without_complete_archive(module, tmp_p
     assert not markers(tmp_path / "archive")
     partial = list((tmp_path / "archive").rglob("update-7/gradients-before-clip.safetensors"))
     assert len(partial) == 1 and partial[0].read_bytes() == volume.data[target][:1]
+
+
+@pytest.mark.parametrize("override", [None, b"{torn failure"])
+def test_final_evaluation_full_archive_failure_precedence(module, tmp_path, override):
+    path, record = pointer(tmp_path, kind="subliminal_final_evaluation")
+    volume = ExistingVolume(record)
+    root = volume.root
+    volume.data = {
+        root + "/launcher-status.json": b'{"status":"completed_pending_independent_audit"}',
+        root + "/evaluation/status.json": b'{"status":"completed"}',
+        root + "/evaluation/raw/response.bin": b"\x00\xfffull raw fixture",
+    }
+    if override is not None:
+        volume.data[root + "/failure-override.json"] = override
+    observation = module.observe(path, tmp_path / "observations", sdk=sdk_for(record, volume))
+    expected = "failed" if override is not None else "completed_pending_independent_audit"
+    assert observation["remote_status"] == expected
+    archive = tmp_path / "archive"
+    result = module.retrieve(path, archive, sdk=sdk_for(record, volume))
+    assert result["effective_remote_status"] == expected
+    archive = Path(result["destination"])
+    assert (archive / "evaluation/raw/response.bin").read_bytes() == b"\x00\xfffull raw fixture"
+    if override is not None:
+        assert (archive / "failure-override.json").read_bytes() == override
+        assert result["terminal_status_basis"] == "failure_override_presence"

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import math
 import os
 import re
 import shutil
@@ -17,11 +18,11 @@ from typing import Any
 
 from specdec_robustness.subliminal_collection import canonical, remaining
 from specdec_robustness.subliminal_training import (
-    cell_grid,
     dump,
     final_status,
     sha,
     strict_json,
+    validate_prepared_grid,
     validate_proposal,
 )
 from specdec_robustness.subliminal_training_peft import NativePeftBackend
@@ -87,6 +88,8 @@ def verify_staged_sources(root: Path, manifest: Any, deadline: float) -> dict[st
 
 def execute(args: argparse.Namespace, *, started: float | None = None) -> dict[str, Any]:
     started = time.monotonic() if started is None else started
+    if not math.isfinite(started):
+        raise ValueError("shared training start must be finite")
     if type(args.work_seconds) is not int or not 1 <= args.work_seconds <= 600:
         raise ValueError("one cell must fit the explicit 600-second shared work ceiling")
     deadline = started + args.work_seconds
@@ -117,8 +120,7 @@ def execute(args: argparse.Namespace, *, started: float | None = None) -> dict[s
         manifest = strict_json(args.prepared / "manifest.json", deadline)
         config = manifest["proposal"]
         validate_proposal(config)
-        if canonical(manifest["cells"]) != canonical(cell_grid(config)):
-            raise ValueError("full 96-cell scope differs")
+        validate_prepared_grid(manifest, args.prepared, deadline)
         cell = next(c for c in manifest["cells"] if c["cell_id"] == args.cell_id)
         if not cell["data_ready"]:
             raise ValueError("requested cell unready: " + "; ".join(cell["unready_reasons"]))
@@ -149,7 +151,28 @@ def execute(args: argparse.Namespace, *, started: float | None = None) -> dict[s
             },
             deadline,
         )
-        for name in ("manifest.json", "panel.json", "evaluation.json", "collection-plan.json"):
+        input_names = ["manifest.json", "panel.json", "evaluation.json", "collection-plan.json"]
+        if manifest.get("derived_input") is not None:
+            input_names += [
+                "original-manifest.json",
+                "derived-manifest.json",
+                "collection-inventory.json",
+                "summary.json",
+                "calibration.json",
+                "tokenizer-identity.json",
+            ]
+        if manifest.get("remaining_group_input") is not None:
+            input_names += [
+                "original-manifest.json",
+                "derived-manifest.json",
+                "root-audit.json",
+                "collection-inventory.json",
+                "collection-source.json",
+                "calibration.json",
+                "summary.json",
+                "tokenizer-identity.json",
+            ]
+        for name in input_names:
             remaining(deadline)
             shutil.copyfile(args.prepared / name, args.output / name)
             remaining(deadline)

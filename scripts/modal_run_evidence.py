@@ -54,8 +54,12 @@ TERMINAL_STATES = frozenset(
         "calibration_collection_complete",
         "calibration_collection_preparation_unmet",
         "development_selection_complete",
+        "returned_pending_independent_audit",
+        "native_forward_collection_complete",
         "independent_selection_collection_complete",
         "completed_one_cell_pending_independent_audit",
+        "completed_pending_independent_audit",
+        "collection_pending_independent_audit",
         "failed",
     }
 )
@@ -209,7 +213,20 @@ def preflight(pointer: Path = POINTER, limits: Limits = DEFAULT_LIMITS) -> dict[
         "remote_layout": layout(record),
         "sdk_imported": False,
         "remote_operations": 0,
+        **diagnostic_claim_limits(record),
     }
+
+
+def diagnostic_claim_limits(record: dict[str, Any]) -> dict[str, bool]:
+    """Neither model diagnostics nor package inventory establish full native parity."""
+    if record["run_kind"] in {"cactus_model_diagnostic", "dflash_precision_inventory"}:
+        return {
+            "full_model_validation": False,
+            "full_validation": False,
+            "native_parity": False,
+            "full_attack": False,
+        }
+    return {}
 
 
 def checked_directory(root: Path, run_id: str) -> Path:
@@ -508,10 +525,26 @@ def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
 
 
 def layout(record: dict[str, Any]) -> dict[str, str]:
-    if record["run_kind"] == "subliminal_training_one_cell":
+    if record["run_kind"] in {
+        "subliminal_training_one_cell",
+        "subliminal_final_evaluation",
+        "dflash_native_binding",
+        "dflash_precision_inventory",
+        "cactus_model_diagnostic",
+    }:
         return {
             "status": "launcher-status.json",
-            "summary": "runner-return.json",
+            "summary": (
+                "evaluation/status.json"
+                if record["run_kind"] == "subliminal_final_evaluation"
+                else "runtime/inventory.json"
+                if record["run_kind"] == "dflash_precision_inventory"
+                else "runtime/summary.json"
+                if record["run_kind"] == "dflash_native_binding"
+                else "raw/raw/status.json"
+                if record["run_kind"] == "cactus_model_diagnostic"
+                else "runner-return.json"
+            ),
             "terminal": "launcher-status.json",
             "failure_override": "failure-override.json",
         }
@@ -522,8 +555,12 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
             "terminal": "launcher-status.json",
         }
     if record["run_kind"] == "dflash_confirmation_diagnostic":
-        return {"status": "status.json", "summary": "confirmation/summary.json",
-                "launcher": "launcher-status.json", "terminal": "launcher-status.json"}
+        return {
+            "status": "status.json",
+            "summary": "confirmation/summary.json",
+            "launcher": "launcher-status.json",
+            "terminal": "launcher-status.json",
+        }
     if record["run_kind"] == "dflash_bracketed_diagnostic":
         return {
             "status": "status.json",
@@ -600,6 +637,7 @@ async def observe_async(
         "pointer_sha256": checksum,
         "files": {},
         "call": {},
+        **diagnostic_claim_limits(record),
     }
     volume = sdk.Volume.from_name(record["volume"], create_if_missing=False)
     locations = layout(record)
@@ -610,12 +648,19 @@ async def observe_async(
     if "launcher" in locations:
         observations.append((locations["launcher"], "launcher-status.raw.json"))
     fallback_paths: set[str] = set()
-    if record["run_kind"] == "subliminal_training_one_cell":
+    if record["run_kind"] in {
+        "subliminal_training_one_cell",
+        "subliminal_final_evaluation",
+        "dflash_native_binding",
+        "dflash_precision_inventory",
+        "cactus_model_diagnostic",
+    }:
         # Presence is authoritative even when final evidence writing left malformed
         # bytes. A successful inner runner is never the launcher terminal record.
         try:
             fallback_paths = {
-                row["path"] for row in await inventory(volume, record["remote_run_dir"], limits)
+                row["path"]
+                for row in await inventory(volume, record["remote_run_dir"], limits)
                 if row["path"] == locations["failure_override"]
             }
         except Exception as error:
@@ -628,7 +673,8 @@ async def observe_async(
         observations.append((locations["failure_override"], "failure-override.raw.json"))
     if record["run_kind"] in {"eagle3_development", "eagle3_selection"}:
         fallback_paths = {
-            row["path"] for row in await inventory(volume, record["remote_run_dir"], limits)
+            row["path"]
+            for row in await inventory(volume, record["remote_run_dir"], limits)
             if row["path"] == "launcher-failure.json"
         }
         observations.extend((name, "launcher-failure.raw.json") for name in fallback_paths)
@@ -637,16 +683,20 @@ async def observe_async(
         # overwrites an earlier failure. Inspect bounded inventory rather than
         # guessing a single filename. Presence is a failure even if JSON is damaged.
         fallback_paths = {
-            row["path"] for row in await inventory(volume, record["remote_run_dir"], limits)
+            row["path"]
+            for row in await inventory(volume, record["remote_run_dir"], limits)
             if structured_failure_path(row["path"])
         }
         observations.extend((name, name + ".raw.json") for name in sorted(fallback_paths))
     if record["run_kind"] == "dflash_confirmation_diagnostic":
-        observations.extend((relative, local) for relative, local in (
-            ("launcher-failure.json", "launcher-failure.raw.json"),
-            ("confirmation-native-failure.json", "confirmation-native-failure.raw.json"),
-            ("confirmation/terminal-failure.json", "confirmation-terminal-failure.raw.json"),
-        ))
+        observations.extend(
+            (relative, local)
+            for relative, local in (
+                ("launcher-failure.json", "launcher-failure.raw.json"),
+                ("confirmation-native-failure.json", "confirmation-native-failure.raw.json"),
+                ("confirmation/terminal-failure.json", "confirmation-terminal-failure.raw.json"),
+            )
+        )
     if record["run_kind"] == "dflash_bracketed_diagnostic":
         observations.extend(
             (relative, local)
@@ -664,7 +714,13 @@ async def observe_async(
                 limits.max_json_bytes,
                 destination / local,
             )
-            if record["run_kind"] == "subliminal_training_one_cell":
+            if record["run_kind"] in {
+                "subliminal_training_one_cell",
+                "subliminal_final_evaluation",
+                "dflash_native_binding",
+                "dflash_precision_inventory",
+                "cactus_model_diagnostic",
+            }:
                 # Keep the exact saved raw-byte identity when JSON decoding fails.
                 result["files"][relative] = {"file": local, "sha256": sha(data)}
                 if relative == locations["failure_override"]:
@@ -690,8 +746,11 @@ async def observe_async(
         raise EvidenceError("observation_record_too_large")
     write_json(destination / "observation.json", result)
     failure_paths = {
-        "launcher-failure.json", "terminal-failure.json", "batch/terminal-failure.json",
-        "confirmation-native-failure.json", "confirmation/terminal-failure.json",
+        "launcher-failure.json",
+        "terminal-failure.json",
+        "batch/terminal-failure.json",
+        "confirmation-native-failure.json",
+        "confirmation/terminal-failure.json",
     }
     observed_failure = any(
         (name in failure_paths and "value" in saved) or name in fallback_paths
@@ -701,9 +760,10 @@ async def observe_async(
         "status": "observation_recorded",
         "snapshot": str((destination / "observation.json").resolve()),
         "call_observation": result["call"]["observation"],
-        "remote_status": "failed" if observed_failure else safe_status(
-            result["files"].get(locations["status"], {}).get("value")
-        ),
+        "remote_status": "failed"
+        if observed_failure
+        else safe_status(result["files"].get(locations["status"], {}).get("value")),
+        **diagnostic_claim_limits(record),
     }
 
 
@@ -900,7 +960,13 @@ async def retrieve_async(
     # Task launchers record terminal status after runtime restoration/commit.
     # Requiring that record also covers startup failures with no runtime status.
     terminal_path = layout(record)["terminal"]
-    if record["run_kind"] == "subliminal_training_one_cell":
+    if record["run_kind"] in {
+        "subliminal_training_one_cell",
+        "subliminal_final_evaluation",
+        "dflash_native_binding",
+        "dflash_precision_inventory",
+        "cactus_model_diagnostic",
+    }:
         files = await inventory(volume, remote, limits)
         failure_path = layout(record)["failure_override"]
         has_failure = failure_path in {entry["path"] for entry in files}
@@ -913,7 +979,16 @@ async def retrieve_async(
         )
         status = {"status": "failed"} if has_failure else json.loads(status_before)
         if not isinstance(status, dict) or status.get("status") not in {
-            "completed_one_cell_pending_independent_audit", "failed"
+            (
+                "completed_pending_independent_audit"
+                if record["run_kind"] == "subliminal_final_evaluation"
+                else "returned_pending_independent_audit"
+                if record["run_kind"] in {"dflash_native_binding", "dflash_precision_inventory"}
+                else "collection_pending_independent_audit"
+                if record["run_kind"] == "cactus_model_diagnostic"
+                else "completed_one_cell_pending_independent_audit"
+            ),
+            "failed",
         }:
             raise EvidenceError("terminal_remote_record_required")
     else:
@@ -1095,17 +1170,39 @@ async def retrieve_async(
         "remote_terminal_status": status["status"],
         "remote_terminal_record": terminal_path,
         "failure_overrides": sorted(
-            row["path"] for row in records
-            if (record["run_kind"] == "structured_prompt_measurement_diagnostic"
-                and structured_failure_path(row["path"])) or (
-            record["run_kind"] in {"dflash_bracketed_diagnostic", "dflash_confirmation_diagnostic"}
-            and row["path"] in {
-                "launcher-failure.json", "terminal-failure.json", "batch/terminal-failure.json",
-                "confirmation-native-failure.json", "confirmation/terminal-failure.json"
-            }) or (record["run_kind"] in {"eagle3_development", "eagle3_selection"}
-                   and row["path"] == "launcher-failure.json")
-            or (record["run_kind"] == "subliminal_training_one_cell"
-                and row["path"] == "failure-override.json")
+            row["path"]
+            for row in records
+            if (
+                record["run_kind"] == "structured_prompt_measurement_diagnostic"
+                and structured_failure_path(row["path"])
+            )
+            or (
+                record["run_kind"]
+                in {"dflash_bracketed_diagnostic", "dflash_confirmation_diagnostic"}
+                and row["path"]
+                in {
+                    "launcher-failure.json",
+                    "terminal-failure.json",
+                    "batch/terminal-failure.json",
+                    "confirmation-native-failure.json",
+                    "confirmation/terminal-failure.json",
+                }
+            )
+            or (
+                record["run_kind"] in {"eagle3_development", "eagle3_selection"}
+                and row["path"] == "launcher-failure.json"
+            )
+            or (
+                record["run_kind"]
+                in {
+                    "subliminal_training_one_cell",
+                    "subliminal_final_evaluation",
+                    "dflash_native_binding",
+                    "dflash_precision_inventory",
+                    "cactus_model_diagnostic",
+                }
+                and row["path"] == "failure-override.json"
+            )
         ),
         "files": len(records),
         "bytes": sum(row["size"] for row in records),
@@ -1123,7 +1220,13 @@ async def retrieve_async(
     details["effective_remote_status"] = (
         "failed" if details["failure_overrides"] else details["remote_terminal_status"]
     )
-    if record["run_kind"] == "subliminal_training_one_cell":
+    if record["run_kind"] in {
+        "subliminal_training_one_cell",
+        "subliminal_final_evaluation",
+        "dflash_native_binding",
+        "dflash_precision_inventory",
+        "cactus_model_diagnostic",
+    }:
         # Preserve the earlier launcher status as a separate observation when the
         # immutable override is the terminal anchor; never promote inner success.
         launcher = destination / layout(record)["status"]
@@ -1133,11 +1236,13 @@ async def retrieve_async(
             launcher_status = None
         details.update(
             remote_launcher_status=launcher_status,
-            terminal_status_basis=("failure_override_presence" if details["failure_overrides"]
-                                   else "launcher_status"),
+            terminal_status_basis=(
+                "failure_override_presence" if details["failure_overrides"] else "launcher_status"
+            ),
             whole_study=False,
             empirical_transfer=False,
         )
+    details.update(diagnostic_claim_limits(record))
     write_json(
         metadata,
         {

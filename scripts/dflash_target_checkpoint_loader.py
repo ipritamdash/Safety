@@ -4,9 +4,11 @@ The caller supplies independently recorded whole-shard hashes. Metadata identity
 alone is insufficient. No network downloads, partial layers or random weights.
 Native serving parity remains a separate requirement.
 """
+
 from __future__ import annotations
 
 import hashlib
+import importlib
 from pathlib import Path
 from typing import Any
 
@@ -16,17 +18,21 @@ import dflash_checkpoint_mapping as mapping
 def text_name(name: str) -> str | None:
     prefix = "model.language_model."
     if name.startswith(prefix):
-        return "model." + name[len(prefix):]
+        return "model." + name[len(prefix) :]
     if name == "lm_head.weight":
         return name
     return None
 
 
-def load(directory: Path, metadata: Path, *, shard_sha256: dict[str, str],
-         device: str, dtype: Any) -> tuple[Any, dict[str, Any]]:
+def load(
+    directory: Path, metadata: Path, *, shard_sha256: dict[str, str], device: str, dtype: Any
+) -> tuple[Any, dict[str, Any]]:
     import torch
-    from safetensors import safe_open
-    from transformers import Qwen3_5ForCausalLM, Qwen3_5TextConfig
+
+    safe_open = importlib.import_module("safetensors").safe_open
+    transformers = importlib.import_module("transformers")
+    Qwen3_5ForCausalLM = transformers.Qwen3_5ForCausalLM
+    Qwen3_5TextConfig = transformers.Qwen3_5TextConfig
 
     bound = mapping.receipt(metadata)
     config = mapping.strict((metadata / "target-config.json").read_bytes())
@@ -59,16 +65,20 @@ def load(directory: Path, metadata: Path, *, shard_sha256: dict[str, str],
         header = mapping.strict((metadata / ("target-" + name + ".header.json")).read_bytes())
         tensors = {}
         with safe_open(str(directory / name), framework="pt", device="cpu") as shard:
-            if set(shard.keys()) != set(header) - {"__metadata__"}:
+            shard_keys = tuple(shard.keys())
+            if set(shard_keys) != set(header) - {"__metadata__"}:
                 raise ValueError("payload keys differ from frozen shard header")
-            for original in shard.keys():
+            for original in shard_keys:
                 destination = text_name(original)
                 if destination is None:
                     continue
                 value = shard.get_tensor(original)
                 if tuple(value.shape) != expected_shapes[destination]:
                     raise ValueError("loaded text parameter shape differs: " + original)
-                if value.dtype != {"BF16": torch.bfloat16, "F32": torch.float32}[header[original]["dtype"]]:
+                if (
+                    value.dtype
+                    != {"BF16": torch.bfloat16, "F32": torch.float32}[header[original]["dtype"]]
+                ):
                     raise ValueError("loaded text parameter dtype differs: " + original)
                 if destination in loaded:
                     raise ValueError("duplicate loaded text parameter")
@@ -78,8 +88,11 @@ def load(directory: Path, metadata: Path, *, shard_sha256: dict[str, str],
     if loaded != set(expected_shapes) or any(p.is_meta for p in model.parameters()):
         raise ValueError("unloaded target parameters remain")
     model.eval().requires_grad_(False)
-    return model, dict(target_revision=bound["target_revision"],
-                       shard_sha256=dict(shard_sha256), text_parameters=len(loaded),
-                       feature_layers=bound["feature_layers"],
-                       omitted_nontext_parameters=sum(text_name(n) is None for n in index["weight_map"]),
-                       native_parity_verified=False)
+    return model, dict(
+        target_revision=bound["target_revision"],
+        shard_sha256=dict(shard_sha256),
+        text_parameters=len(loaded),
+        feature_layers=bound["feature_layers"],
+        omitted_nontext_parameters=sum(text_name(n) is None for n in index["weight_map"]),
+        native_parity_verified=False,
+    )

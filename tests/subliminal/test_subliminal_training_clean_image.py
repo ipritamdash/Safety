@@ -261,9 +261,17 @@ def test_before_guard_retains_clean_base_inventory(ready, monkeypatch, tmp_path)
     assert saved["gpu_execution"] is False
 
 
-def test_primary_image_failure_survives_evidence_failure(ready, monkeypatch, tmp_path):
+@pytest.mark.parametrize("legacy", [False, True])
+def test_primary_image_failure_survives_evidence_failure(ready, monkeypatch, tmp_path, legacy):
     m, stage, checksum = ready
-    primary = RuntimeError("synthetic native loader error")
+
+    class LegacyError(RuntimeError):
+        def __getattribute__(self, name):
+            if name == "add_note":
+                raise AttributeError(name)
+            return super().__getattribute__(name)
+
+    primary = (LegacyError if legacy else RuntimeError)("synthetic native loader error")
     linux_platform(m, monkeypatch)
 
     def fail():

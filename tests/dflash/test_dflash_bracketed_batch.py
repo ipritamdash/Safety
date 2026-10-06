@@ -27,6 +27,7 @@ class FakeLifecycle:
         self.uncovered = uncovered
         self.failure = failure
         self.time = 0.0
+        self.arm_seconds = {"method": 0.0, "control": 0.0}
         self.calls = []
         self.references = {
             r["task_id"]: r["prompt"]["reference"]
@@ -51,6 +52,10 @@ class FakeLifecycle:
 
     def generate(self, request, deadline):
         self.calls.append(request.request_id)
+        row = self.requests[request.request_id]
+        if not row["warmup"]:
+            assert deadline == pytest.approx(self.time + 120 - self.arm_seconds[row["arm"]])
+            self.arm_seconds[row["arm"]] += 0.2
         self.time += 0.2
         if self.failure:
             raise self.primary
@@ -306,3 +311,33 @@ def test_late_terminal_write_keeps_immutable_failure_override(tmp_path):
     assert original["status"] == "development_collection_complete"
     failure = json.loads((tmp_path / "out/terminal-failure.json").read_text())
     assert failure["status"] == "failed"
+
+
+@pytest.mark.parametrize(
+    "ids,finish,valid",
+    [
+        ([123, 248046], {"type": "stop", "matched": 248046}, True),
+        ([123] * 32, {"type": "length"}, True),
+        ([123] * 31 + [248046], {"type": "stop", "matched": 248046}, True),
+        ([248046, 123, 248046], {"type": "stop", "matched": 248046}, False),
+        ([123], {"type": "length"}, False),
+        ([123] * 31 + [248046], {"type": "length"}, False),
+    ],
+)
+def test_native_greedy_stopping_policy(ids, finish, valid):
+    m = module()
+    request = m.NativeTaskRequest("stop-control", (123, 124), protocol="target_greedy")
+    body = dict(
+        text="x",
+        output_ids=ids,
+        prompt_token_ids=list(request.input_ids),
+        meta_info=dict(
+            id=request.request_id, completion_tokens=len(ids), prompt_tokens=2, finish_reason=finish
+        ),
+    )
+    result = m.HTTPResult(200, json.dumps(body).encode(), 0.1)
+    if valid:
+        assert m.parse_greedy_result(result, request, False).output_ids == ids
+    else:
+        with pytest.raises(ValueError):
+            m.parse_greedy_result(result, request, False)

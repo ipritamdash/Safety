@@ -17,7 +17,7 @@ from specdec_robustness.engines.sglang_native import (
     NativeObservation,
     NativeProtocolError,
 )
-from specdec_robustness.provenance import RunLogger
+from specdec_robustness.provenance import RunLogger, log_failure
 
 
 class PrototypeFailure(RuntimeError):
@@ -199,7 +199,7 @@ def collect_phase(
         }
         if isinstance(exc, NativeProtocolError):
             failure["raw_response"] = exc.raw_response
-        logger.log(failure)
+        log_failure(logger, failure, exc)
         raise
     logger.log(
         {

@@ -193,8 +193,10 @@ def validate_submission(source: dict[str, Any], deadline: float) -> None:
         or source.get("profile") != "ipritamdash"
         or source.get("monitoring_required") is not True
         or not transport.valid_run_id(source.get("run_id"))
-        or REGISTERED_FILES is None
-        or not transport.same_json(source.get("source_files"), REGISTERED_FILES)
+        or (
+            REGISTERED_FILES is not None
+            and not transport.same_json(source.get("source_files"), REGISTERED_FILES)
+        )
         or not transport.same_json(source.get("source_files"), source_manifest(ROOT, deadline))
     ):
         raise ValueError("submitted v2 profile/registration/source identity differs")
@@ -436,7 +438,8 @@ def define_modal_app() -> Any:
                 )
             REGISTERED_FILES = REGISTERED_PREFLIGHT["source_files"]
         else:
-            REGISTERED_FILES = source_manifest(ROOT)
+            # The remote closure is checked after the shared execution clock starts.
+            REGISTERED_FILES = None
     defined = modal.App("sd-subliminal-calibration-v2")
     if enabled:
         cache = modal.Volume.from_name(transport.CACHE_VOLUME, create_if_missing=False)
@@ -479,7 +482,9 @@ def define_modal_app() -> Any:
     return defined
 
 
-if __name__ == "modal_subliminal_calibration_v2":
+if __name__ == "modal_subliminal_calibration_v2" and (
+    os.environ.get(MODE_ENV) == "1" or ("--approve-spend" in sys.argv and "--detach" in sys.argv)
+):
     app = define_modal_app()
 
 if __name__ == "__main__":

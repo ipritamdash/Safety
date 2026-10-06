@@ -68,16 +68,28 @@ def run(output: Path, data_root: Path) -> dict[str, Any]:
         return torch.load(str(path), map_location="cpu", weights_only=False)
 
     spec = load(run_dir / SPEC_DIR / "Pass00001.pt")
-    report: dict[str, Any] = {"status": "collecting", "gpu": gpu, "dump_run": DUMP_RUN,
-                              "source_blob": git_blob(source), "cases": []}
+    report: dict[str, Any] = {
+        "status": "collecting",
+        "gpu": gpu,
+        "dump_run": DUMP_RUN,
+        "source_blob": git_blob(source),
+        "cases": [],
+    }
 
     def kernel(x: Any, z: Any, w: Any, forced: int | None) -> Any:
         if forced is not None:
             module.calc_rows_per_block = lambda m, d: forced
         try:
             y, _, _ = module._layer_norm_fwd(
-                x.cuda(), w.cuda(), None, 1e-6, z=z.cuda(), group_size=None,
-                norm_before_gate=True, is_rms_norm=True, activation="swish",
+                x.cuda(),
+                w.cuda(),
+                None,
+                1e-6,
+                z=z.cuda(),
+                group_size=None,
+                norm_before_gate=True,
+                is_rms_norm=True,
+                activation="swish",
             )
         finally:
             module.calc_rows_per_block = original_rows
@@ -106,7 +118,9 @@ def run(output: Path, data_root: Path) -> dict[str, Any]:
         y_ver_rows1 = kernel(x_ver, z_ver, weight, 1)
         y_row_alone = kernel(x_ver[block].contiguous(), z_ver[block].contiguous(), weight, None)
         case = {
-            "layer": layer, "row": row, "weight_key": name,
+            "layer": layer,
+            "row": row,
+            "weight_key": name,
             "inputs_x_equal": bool(torch.equal(x_dec, x_ver[block])),
             "inputs_z_equal": bool(torch.equal(z_dec, z_ver[block])),
             "recorded_decode_vs_recorded_verify_row": unequal(

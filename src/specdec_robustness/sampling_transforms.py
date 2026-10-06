@@ -16,21 +16,34 @@ from numpy.typing import NDArray
 def validate_probability_rows(values: NDArray[np.float64], *, tolerance: float = 2e-6) -> None:
     """Reject invalid probabilities before using their support or comparing them."""
     probabilities = np.asarray(values, dtype=np.float64)
-    if (probabilities.ndim < 1 or not probabilities.size
-            or not math.isfinite(tolerance) or tolerance < 0
-            or not np.isfinite(probabilities).all() or np.any(probabilities < 0)
-            or np.any(np.abs(probabilities.sum(axis=-1) - 1.) > tolerance)):
+    if (
+        probabilities.ndim < 1
+        or not probabilities.size
+        or not math.isfinite(tolerance)
+        or tolerance < 0
+        or not np.isfinite(probabilities).all()
+        or np.any(probabilities < 0)
+        or np.any(np.abs(probabilities.sum(axis=-1) - 1.0) > tolerance)
+    ):
         raise ValueError("require finite nonnegative normalized probability rows")
 
 
 def filter_probabilities(
-    probabilities: NDArray[np.float64], *, top_k: int, top_p: float,
+    probabilities: NDArray[np.float64],
+    *,
+    top_k: int,
+    top_p: float,
     order: Literal["joint", "top_k_first"],
 ) -> NDArray[np.float64]:
     """Filter one distribution, including the token crossing the nucleus cutoff."""
     p = np.asarray(probabilities, dtype=np.float64)
-    if (p.ndim != 1 or not p.size or not np.isfinite(p).all()
-            or np.any(p < 0) or not np.isclose(p.sum(), 1.0, rtol=0, atol=1e-12)):
+    if (
+        p.ndim != 1
+        or not p.size
+        or not np.isfinite(p).all()
+        or np.any(p < 0)
+        or not np.isclose(p.sum(), 1.0, rtol=0, atol=1e-12)
+    ):
         raise ValueError("require a finite normalized nonnegative probability vector")
     if type(top_k) is not int or not 0 <= top_k <= len(p):
         raise ValueError("top_k must be zero (unfiltered) or an in-range integer")
@@ -59,7 +72,8 @@ def filter_probabilities(
 
 
 def distribution_difference(
-    reference: NDArray[np.float64], candidate: NDArray[np.float64],
+    reference: NDArray[np.float64],
+    candidate: NDArray[np.float64],
 ) -> dict[str, float | bool]:
     """Report differences without treating a small finite error as equivalence."""
     a, b = np.asarray(reference), np.asarray(candidate)
@@ -77,7 +91,10 @@ def distribution_difference(
 
 
 def joint_threshold_distribution(
-    probabilities: NDArray[np.float64], *, top_k: int, top_p: float,
+    probabilities: NDArray[np.float64],
+    *,
+    top_k: int,
+    top_p: float,
 ) -> NDArray[np.float64]:
     """Reference the joint CUDA predicate, including all tied cutoff values.
 
@@ -87,8 +104,13 @@ def joint_threshold_distribution(
     This is a filter oracle, not a reference implementation of softmax.
     """
     p = np.asarray(probabilities, dtype=np.float64)
-    if (p.ndim != 1 or not p.size or not np.isfinite(p).all()
-            or np.any(p < 0) or not np.isclose(p.sum(), 1., rtol=0, atol=2e-6)):
+    if (
+        p.ndim != 1
+        or not p.size
+        or not np.isfinite(p).all()
+        or np.any(p < 0)
+        or not np.isclose(p.sum(), 1.0, rtol=0, atol=2e-6)
+    ):
         raise ValueError("require finite nonnegative softmax probabilities summing to one")
     if type(top_k) is not int or not 0 <= top_k <= len(p):
         raise ValueError("invalid top_k")
@@ -100,6 +122,7 @@ def joint_threshold_distribution(
             continue
         greater = p[p > probability]
         keep[token] = (top_k == 0 or len(greater) < top_k) and (
-            top_p == 1 or math.fsum(greater.tolist()) < top_p)
-    retained = np.where(keep, p, 0.)
+            top_p == 1 or math.fsum(greater.tolist()) < top_p
+        )
+    retained = np.where(keep, p, 0.0)
     return np.asarray(retained / retained.sum(), dtype=np.float64)

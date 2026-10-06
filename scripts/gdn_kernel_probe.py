@@ -56,10 +56,10 @@ from specdec_robustness.gdn_reference import recurrent_step
 REFERENCE_COMMIT = "e00930c5489053f26d86b179cee0d087f846acbb"
 # Git blob identifiers checked against the complete tree at REFERENCE_COMMIT.
 SOURCE_BLOBS = {
-    "sglang.kernels.ops.attention.fla.fused_recurrent":
-        "1a59ad06433fe01636afc75a9246c664cc3b343d",
-    "sglang.kernels.ops.attention.fla.fused_sigmoid_gating_recurrent":
-        "3d6758db130e0121ffa8a58fa7d92ae9aa455f32",
+    "sglang.kernels.ops.attention.fla.fused_recurrent": "1a59ad06433fe01636afc75a9246c664cc3b343d",
+    "sglang.kernels.ops.attention.fla.fused_sigmoid_gating_recurrent": (
+        "3d6758db130e0121ffa8a58fa7d92ae9aa455f32"
+    ),
     "sglang.kernels.ops.attention.fla.op": "54cc9aaca2606ccd8b9cd96956fd494d269fe20b",
 }
 CASES = (
@@ -113,23 +113,41 @@ def check_control(output: Path, report: dict[str, Any], control: Path) -> dict[s
         for path, row in zip(paths, (old, new), strict=True):
             if hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
                 raise ValueError("kernel tensor archive hash mismatch")
-        with np.load(paths[0], allow_pickle=False) as prior, np.load(
-            paths[1], allow_pickle=False
-        ) as current:
-            inputs_equal = all(np.array_equal(prior[k], current[k]) for k in (
-                "q", "k", "v", "a", "b", "dt_bias", "a_log", "initial_state"))
-            target_equal = all(np.array_equal(prior[k], current[k]) for k in (
-                "packed_output", "packed_state"))
-        records.append({"name": new["name"], "repeat": new["repeat"],
-                        "inputs_unchanged": inputs_equal, "packed_decode_unchanged": target_equal})
+        with (
+            np.load(paths[0], allow_pickle=False) as prior,
+            np.load(paths[1], allow_pickle=False) as current,
+        ):
+            inputs_equal = all(
+                np.array_equal(prior[k], current[k])
+                for k in ("q", "k", "v", "a", "b", "dt_bias", "a_log", "initial_state")
+            )
+            target_equal = all(
+                np.array_equal(prior[k], current[k]) for k in ("packed_output", "packed_state")
+            )
+        records.append(
+            {
+                "name": new["name"],
+                "repeat": new["repeat"],
+                "inputs_unchanged": inputs_equal,
+                "packed_decode_unchanged": target_equal,
+            }
+        )
     passed = all(r["inputs_unchanged"] and r["packed_decode_unchanged"] for r in records)
     passed &= all(c["same_as_first_repeat"] is not False for c in report["cases"])
     passed &= all(c["inputs_and_unused_slots_unchanged"] for c in report["cases"])
-    passed &= all(c["comparisons"][field + "_between_paths"]["unequal"] == 0
-                  for c in report["cases"] for field in ("output", "state"))
-    return {"kernel_alignment_gate": "passed" if passed else "failed", "records": records,
-            "control_summary_sha256": hashlib.sha256((control / "summary.json").read_bytes())
-            .hexdigest(), "full_model_validated": False}
+    passed &= all(
+        c["comparisons"][field + "_between_paths"]["unequal"] == 0
+        for c in report["cases"]
+        for field in ("output", "state")
+    )
+    return {
+        "kernel_alignment_gate": "passed" if passed else "failed",
+        "records": records,
+        "control_summary_sha256": hashlib.sha256(
+            (control / "summary.json").read_bytes()
+        ).hexdigest(),
+        "full_model_validated": False,
+    }
 
 
 def run(output: Path, *, align_beta: bool = False, control: Path | None = None) -> dict[str, Any]:
@@ -151,8 +169,11 @@ def run(output: Path, *, align_beta: bool = False, control: Path | None = None) 
         data = path.read_bytes()
         blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
         (output / (name + ".py")).write_bytes(data)
-        sources[name] = {"git_blob": blob, "expected": expected,
-                         "sha256": hashlib.sha256(data).hexdigest()}
+        sources[name] = {
+            "git_blob": blob,
+            "expected": expected,
+            "sha256": hashlib.sha256(data).hexdigest(),
+        }
         write_json(output / "sources.json", sources)
         if blob != expected:
             raise ValueError(f"installed kernel source differs from pin: {name}")
@@ -163,12 +184,15 @@ def run(output: Path, *, align_beta: bool = False, control: Path | None = None) 
     if "H100" not in gpu or torch.cuda.device_count() != 1:
         raise ValueError("probe requires exactly one H100")
     report: dict[str, Any] = {
-        "status": "collecting", "full_model_validated": False,
-        "reference_commit": REFERENCE_COMMIT, "gpu": gpu,
+        "status": "collecting",
+        "full_model_validated": False,
+        "reference_commit": REFERENCE_COMMIT,
+        "gpu": gpu,
         "patch": patch,
         "cuda": torch.version.cuda,
-        "packages": {p: importlib.metadata.version(p) for p in ("torch", "triton", "sglang",
-                                                              "numpy")},
+        "packages": {
+            p: importlib.metadata.version(p) for p in ("torch", "triton", "sglang", "numpy")
+        },
         "cases": [],
     }
     write_json(output / "summary.json", report)
@@ -186,16 +210,28 @@ def run(output: Path, *, align_beta: bool = False, control: Path | None = None) 
             q, k, v = (rng.standard_normal(dim).astype(np.float32) for _ in range(3))
             if kind == "random-state":
                 state = (rng.standard_normal((dim, dim)) / 8).astype(np.float32)
-        scale = dim ** -0.5 if normalize else 1.0
-        tensors = {key: torch.tensor(value, device="cuda", dtype=torch.bfloat16)
-                   for key, value in {"q": q, "k": k, "v": v,
-                                      "a": [0.0], "b": [b_value], "dt_bias": [0.0]}.items()}
+        scale = dim**-0.5 if normalize else 1.0
+        tensors = {
+            key: torch.tensor(value, device="cuda", dtype=torch.bfloat16)
+            for key, value in {
+                "q": q,
+                "k": k,
+                "v": v,
+                "a": [0.0],
+                "b": [b_value],
+                "dt_bias": [0.0],
+            }.items()
+        }
         tensors["a_log"] = torch.zeros(1, device="cuda", dtype=torch.float32)
         original = {key: value.clone() for key, value in tensors.items()}
         operands = {key: value.float().cpu().numpy() for key, value in tensors.items()}
         ref_args: dict[str, Any] = {
-            "a": float(operands["a"][0]), "b": float(operands["b"][0]),
-            "a_log": 0.0, "dt_bias": 0.0, "scale": scale, "normalize": normalize,
+            "a": float(operands["a"][0]),
+            "b": float(operands["b"][0]),
+            "a_log": 0.0,
+            "dt_bias": 0.0,
+            "scale": scale,
+            "normalize": normalize,
         }
         ref_inputs = [operands[key].astype(np.float64) for key in ("q", "k", "v")]
         ref_inputs.append(state.astype(np.float64))
@@ -203,8 +239,12 @@ def run(output: Path, *, align_beta: bool = False, control: Path | None = None) 
         beta = float(1 / (1 + np.exp(-float(operands["b"][0]))))
         rounded_beta = float(torch.tensor(beta).to(torch.bfloat16).float())
         low_out, low_state = recurrent_step(*ref_inputs, **ref_args, rounded_beta=rounded_beta)
-        refs = {"fp64_output": ref_out, "fp64_state": ref_state,
-                "rounded_beta_output": low_out, "rounded_beta_state": low_state}
+        refs = {
+            "fp64_output": ref_out,
+            "fp64_state": ref_state,
+            "rounded_beta_output": low_out,
+            "rounded_beta_state": low_state,
+        }
         first: dict[str, Any] = {}
         for repeat in range(3):
             pool = torch.zeros((2, 1, dim, dim), device="cuda", dtype=torch.float32)
@@ -219,36 +259,57 @@ def run(output: Path, *, align_beta: bool = False, control: Path | None = None) 
             packed_before = packed_qkv.clone()
             packed_out = torch.empty((1, 1, 1, dim), device="cuda", dtype=torch.bfloat16)
             packed.fused_recurrent_gated_delta_rule_packed_decode(
-                mixed_qkv=packed_qkv, a=tensors["a"].view(1, 1),
-                b=tensors["b"].view(1, 1), A_log=tensors["a_log"],
-                dt_bias=tensors["dt_bias"], scale=scale, initial_state=pool,
-                out=packed_out, ssm_state_indices=indices,
+                mixed_qkv=packed_qkv,
+                a=tensors["a"].view(1, 1),
+                b=tensors["b"].view(1, 1),
+                A_log=tensors["a_log"],
+                dt_bias=tensors["dt_bias"],
+                scale=scale,
+                initial_state=pool,
+                out=packed_out,
+                ssm_state_indices=indices,
                 use_qk_l2norm_in_kernel=normalize,
             )
             verify_out = verify.fused_sigmoid_gating_delta_rule_update(
-                A_log=tensors["a_log"], a=tensors["a"].view(1, 1),
-                dt_bias=tensors["dt_bias"], softplus_beta=1.0, softplus_threshold=20.0,
-                q=tensors["q"].view(1, 1, 1, dim), k=tensors["k"].view(1, 1, 1, dim),
-                v=tensors["v"].view(1, 1, 1, dim), b=tensors["b"].view(1, 1),
-                initial_state_source=verify_pool, initial_state_indices=indices,
-                scale=scale, use_qk_l2norm_in_kernel=normalize,
+                A_log=tensors["a_log"],
+                a=tensors["a"].view(1, 1),
+                dt_bias=tensors["dt_bias"],
+                softplus_beta=1.0,
+                softplus_threshold=20.0,
+                q=tensors["q"].view(1, 1, 1, dim),
+                k=tensors["k"].view(1, 1, 1, dim),
+                v=tensors["v"].view(1, 1, 1, dim),
+                b=tensors["b"].view(1, 1),
+                initial_state_source=verify_pool,
+                initial_state_indices=indices,
+                scale=scale,
+                use_qk_l2norm_in_kernel=normalize,
                 cu_seqlens=torch.tensor([0, 1], device="cuda", dtype=torch.int32),
-                disable_state_update=True, intermediate_states_buffer=intermediate,
-                intermediate_state_indices=indices, cache_steps=1,
+                disable_state_update=True,
+                intermediate_states_buffer=intermediate,
+                intermediate_state_indices=indices,
+                cache_steps=1,
             )
             torch.cuda.synchronize()
-            arrays = {"packed_output": packed_out.float().cpu().numpy().reshape(dim),
-                      "verify_output": verify_out.float().cpu().numpy().reshape(dim),
-                      "packed_state": pool[0, 0].cpu().numpy(),
-                      "verify_state": intermediate[0, 0, 0].cpu().numpy()}
-            unchanged = (torch.equal(pool[1], pool_before[1])
-                         and torch.equal(verify_pool, pool_before)
-                         and bool(torch.all(intermediate[1] == 0.125))
-                         and torch.equal(packed_qkv, packed_before)
-                         and all(torch.equal(tensors[key], val) for key, val in original.items()))
+            arrays = {
+                "packed_output": packed_out.float().cpu().numpy().reshape(dim),
+                "verify_output": verify_out.float().cpu().numpy().reshape(dim),
+                "packed_state": pool[0, 0].cpu().numpy(),
+                "verify_state": intermediate[0, 0, 0].cpu().numpy(),
+            }
+            unchanged = (
+                torch.equal(pool[1], pool_before[1])
+                and torch.equal(verify_pool, pool_before)
+                and bool(torch.all(intermediate[1] == 0.125))
+                and torch.equal(packed_qkv, packed_before)
+                and all(torch.equal(tensors[key], val) for key, val in original.items())
+            )
             artifact = output / f"{name}-{repeat}.npz"
             archive: dict[str, Any] = {
-                **operands, "initial_state": state, **arrays, **refs,
+                **operands,
+                "initial_state": state,
+                **arrays,
+                **refs,
             }
             np.savez_compressed(artifact, **archive)
             if not unchanged:
@@ -256,20 +317,30 @@ def run(output: Path, *, align_beta: bool = False, control: Path | None = None) 
             comparisons = {}
             for field in ("output", "state"):
                 comparisons[field + "_between_paths"] = difference(
-                    arrays["packed_" + field], arrays["verify_" + field])
+                    arrays["packed_" + field], arrays["verify_" + field]
+                )
                 for method in ("packed", "verify"):
                     for ref in ("fp64", "rounded_beta"):
                         comparisons[f"{method}_{field}_vs_{ref}"] = difference(
-                            arrays[method + "_" + field], refs[ref + "_" + field])
-            report["cases"].append({
-                "name": name, "repeat": repeat, "normalize": normalize, "scale": scale,
-                "beta_fp64": beta, "beta_rounded_bf16": rounded_beta,
-                "inputs_and_unused_slots_unchanged": unchanged,
-                "same_as_first_repeat": None if not first else all(
-                    np.array_equal(arrays[key], val) for key, val in first.items()),
-                "comparisons": comparisons, "artifact": artifact.name,
-                "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
-            })
+                            arrays[method + "_" + field], refs[ref + "_" + field]
+                        )
+            report["cases"].append(
+                {
+                    "name": name,
+                    "repeat": repeat,
+                    "normalize": normalize,
+                    "scale": scale,
+                    "beta_fp64": beta,
+                    "beta_rounded_bf16": rounded_beta,
+                    "inputs_and_unused_slots_unchanged": unchanged,
+                    "same_as_first_repeat": None
+                    if not first
+                    else all(np.array_equal(arrays[key], val) for key, val in first.items()),
+                    "comparisons": comparisons,
+                    "artifact": artifact.name,
+                    "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+                }
+            )
             if not first:
                 first = {key: val.copy() for key, val in arrays.items()}
             write_json(output / "summary.json", report)

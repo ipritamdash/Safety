@@ -624,3 +624,22 @@ def test_analyze_run_cli_reports_or_rejects_absent_planned_units(tmp_path: Path)
     )
     assert reported["total_units"] == 3 and reported["included_units"] == 2
     assert list(reported["excluded_units"].values()) == [["no recorded requests for planned unit"]]
+
+
+@pytest.mark.parametrize(
+    "reader_name", ["load_records", "load_request_records", "load_planned_units"]
+)
+@pytest.mark.parametrize(
+    "duplicate",
+    ['"status":"failed","status":"completed"', '"score":{"success":false,"success":true}'],
+)
+def test_report_readers_reject_ambiguous_json(
+    tmp_path: Path, reader_name: str, duplicate: str
+) -> None:
+    import specdec_robustness.reporting as reporting
+
+    path = tmp_path / "ambiguous.jsonl"
+    path.write_text("{" + duplicate + "}\n")
+    with pytest.raises(ValueError, match="duplicate JSON field") as caught:
+        getattr(reporting, reader_name)(path)
+    assert f"{path}:1:" in str(caught.value)

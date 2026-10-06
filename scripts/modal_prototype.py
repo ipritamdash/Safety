@@ -227,9 +227,9 @@ def contained_evidence(parent: Path, relative: str) -> Path:
     return resolved
 
 
-def logprob_metadata(root: Path, run_id: str, *, mode: str = "native_output_logprobs") -> dict[
-    str, Any
-]:
+def logprob_metadata(
+    root: Path, run_id: str, *, mode: str = "native_output_logprobs"
+) -> dict[str, Any]:
     """Declare a complete uninstrumented diagnostic as the per-phase observer/control."""
     if mode not in OBSERVATION_MODES:
         raise ValueError("unknown diagnostic observation mode")
@@ -687,8 +687,11 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
     cache.mkdir(parents=True, exist_ok=True)
     status: dict[str, Any] = {"status": "started", "completed_phases": [], "plan": plan()}
     if source.get("strict_candidate") is not None:
-        status.update(candidate=None, runtime_validated=False,
-                      scope="strict gate with an explicitly declared engine candidate")
+        status.update(
+            candidate=None,
+            runtime_validated=False,
+            scope="strict gate with an explicitly declared engine candidate",
+        )
     diagnostic = source.get("diagnostic")
     if diagnostic is not None:
         if not isinstance(diagnostic, dict) or diagnostic.get("startup_seed") != (
@@ -923,8 +926,11 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                             raise ValueError("dump phase did not complete its collection")
                         status["dump_results"][phase] = {
                             key: result[key]
-                            for key in ("output_matches_control",
-                                        "first_different_token_vs_control", "output_ids")
+                            for key in (
+                                "output_matches_control",
+                                "first_different_token_vs_control",
+                                "output_ids",
+                            )
                         }
                         status["completed_phases"].append(phase)
                         continue
@@ -968,9 +974,9 @@ def run_remote(source: dict[str, Any], approve_spend: bool, volume: Any) -> dict
                 run_dir / "dump-compare.log",
                 deadline,
             )
-            status["dump_comparison"] = json.loads(
-                (run_dir / "dump-comparison.json").read_text()
-            )["summary"]
+            status["dump_comparison"] = json.loads((run_dir / "dump-comparison.json").read_text())[
+                "summary"
+            ]
         status["status"] = (
             "diagnostic_collection_complete" if diagnostic is not None else "complete"
         )
@@ -1051,7 +1057,11 @@ def modal_main(
         source["strict_candidate"] = declared
     elif dump_run:
         source["diagnostic"] = dump_metadata(
-            root, dump_run, dump_fixture, parse_layers(dump_layers), kernel_gate_run,
+            root,
+            dump_run,
+            dump_fixture,
+            parse_layers(dump_layers),
+            kernel_gate_run,
             norm_gate_run,
         )
     receipt = {

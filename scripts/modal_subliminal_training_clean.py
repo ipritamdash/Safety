@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import mmap
 import os
 import re
@@ -119,7 +120,7 @@ def digest(data: bytes) -> str:
 
 
 def remaining(deadline: float | None) -> None:
-    if deadline is not None and time.monotonic() >= deadline:
+    if deadline is not None and (not math.isfinite(deadline) or time.monotonic() >= deadline):
         raise TimeoutError("shared 600-second training deadline exhausted")
 
 
@@ -135,7 +136,9 @@ def strict(data: bytes) -> Any:
     def nonfinite(value: str) -> Any:
         raise ValueError("nonfinite JSON: " + value)
 
-    return json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+    value = json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+    json.dumps(value, allow_nan=False)
+    return value
 
 
 def safe_read(path: Path, root: Path, deadline: float | None = None) -> bytes:
@@ -247,6 +250,8 @@ def write(path: Path, value: Any, *, exclusive: bool = False) -> None:
 def note(error: BaseException, message: str) -> None:
     if hasattr(error, "add_note"):
         error.add_note(message)
+    else:
+        error.__dict__.setdefault("__notes__", []).append(message)
 
 
 def retain(primary: BaseException | None, actions: list[Callable[[], Any]]) -> None:

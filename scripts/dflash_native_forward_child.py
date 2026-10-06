@@ -9,12 +9,12 @@ No process or GPU allocation is performed by this module.
 from __future__ import annotations
 
 import functools
-from array import array
 import hashlib
 import importlib.abc
 import importlib.machinery
 import os
 import sys
+from array import array
 from pathlib import Path
 from typing import Any
 
@@ -126,13 +126,15 @@ def eager_arrays(capture: observer.WorkerCapture, bound: dict[str, Any]) -> dict
         normalized, _ = decoder.normalize(hidden, weights["input_norm"], 1e-6, residual)
         result[prefix + "input_norm_output"] = normalized
 
+        rotary_table_cpu = capture.record.values[prefix + "rotary_cos_sin_cache"].cpu()
+
         def attend(
             *,
             positions: Any,
             hidden_states: Any,
             layer_weights: dict[str, Any] = layer["attention"],
             fixed_prefix: str = prefix,
-            rotary_table: Any = capture.record.values[prefix + "rotary_cos_sin_cache"].cpu(),
+            rotary_table: Any = rotary_table_cpu,
         ) -> Any:
             values = attention.forward(
                 hidden_states,
@@ -214,7 +216,21 @@ class Controller:
         def observed(worker: Any, batch: Any, *args: Any, **kwargs: Any) -> Any:
             try:
                 controller.before(worker, batch)
-                return original(worker, batch, *args, **kwargs)
+                returned = original(worker, batch, *args, **kwargs)
+                if len(controller.completed) == len(controller.panel["cases"]):
+                    controller.close()
+                    restored = cls.forward_batch_generation is original
+                    write(
+                        controller.output / "class-restoration.json",
+                        {
+                            "restored": restored,
+                            "completed_case_ids": list(controller.completed),
+                            "after_original_worker_return": True,
+                        },
+                    )
+                    if not restored:
+                        raise RuntimeError("native worker class restoration failed")
+                return returned
             except BaseException as primary:
                 controller.fail(primary)
                 raise
@@ -287,7 +303,12 @@ class Controller:
                 returned = captured_forward(batch, *args, **kwargs)
                 # Detach before original selector and target verify continue normally.
                 capture.teardown(None)
+                observer.save_binding_receipt(destination / "binding.json", capture)
                 self.capture = None
+                precision_capture = evidence.require_precision_capture(
+                    capture.record.values, len(worker.draft_model.layers)
+                )
+                write(destination / "precision-capture.json", precision_capture)
                 native = capture.comparison_values()
                 for name, value in native.items():
                     recorder.tensor("native_return." + name, value)
@@ -322,6 +343,11 @@ class Controller:
         if self.capture is not None:
             capture = self.capture
             evidence.preserve(primary, lambda: capture.teardown(primary))
+            binding_path = self.output / self.case["id"] / "binding.json"
+            if not binding_path.exists():
+                evidence.preserve(
+                    primary, lambda: observer.save_binding_receipt(binding_path, capture)
+                )
             self.capture = None
         evidence.preserve(
             primary,
@@ -335,6 +361,11 @@ class Controller:
         if self.capture is not None:
             capture = self.capture
             evidence.preserve(primary, lambda: capture.teardown(primary))
+            binding_path = self.output / self.case["id"] / "binding.json"
+            if not binding_path.exists():
+                evidence.preserve(
+                    primary, lambda: observer.save_binding_receipt(binding_path, capture)
+                )
             self.capture = None
         if self.restore_class is not None:
             evidence.preserve(primary, self.restore_class)

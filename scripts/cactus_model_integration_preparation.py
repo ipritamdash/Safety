@@ -24,20 +24,24 @@ TARGET_RECEIPT = (
 )
 
 
+RECEIPT_HASHES = {
+    SMALL_RECEIPT: "f9f1d6d651c9193e1d809d04c75ba0c3b8761bb55dfb1d3513e97cdffe27bcd4",
+    TARGET_RECEIPT: "839a48f5cd54ecc3e96b630af203cbd15ce2d5d9f7650dda0e2868a8d7d3943c",
+}
+
+
 def prepare(output: Path) -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=False)
-    expected = {
-        SMALL_RECEIPT: "f9f1d6d651c9193e1d809d04c75ba0c3b8761bb55dfb1d3513e97cdffe27bcd4",
-        TARGET_RECEIPT: "839a48f5cd54ecc3e96b630af203cbd15ce2d5d9f7650dda0e2868a8d7d3943c",
-    }
+    expected = RECEIPT_HASHES
+    buffers = {path: path.read_bytes() for path in expected}
     for path, digest in expected.items():
-        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        if hashlib.sha256(buffers[path]).hexdigest() != digest:
             raise ValueError("provisioning receipt differs: " + str(path))
-    small = json.loads(SMALL_RECEIPT.read_text())
-    target = json.loads(TARGET_RECEIPT.read_text())
+    small = json.loads(buffers[SMALL_RECEIPT])
+    target = json.loads(buffers[TARGET_RECEIPT])
     tiny = small["model_pin"]
     big = target["checkpoints"]["target"]
-    binding = {
+    binding: dict[str, Any] = {
         "models": {
             "draft": {
                 "id": tiny["model_id"],
@@ -63,10 +67,16 @@ def prepare(output: Path) -> dict[str, Any]:
     pinroot = ROOT / "runs/subliminal-primary-model-pins"
     identities = {}
     for name in ("tokenizer.json", "tokenizer_config.json", "generation_config.json"):
-        values = {
-            role: hashlib.sha256((pinroot / model / name).read_bytes()).hexdigest()
-            for role, model in [("draft", "Qwen3-0.6B"), ("target", "Qwen3-8B")]
-        }
+        values = {}
+        for role, model in (("draft", "Qwen3-0.6B"), ("target", "Qwen3-8B")):
+            data = (pinroot / model / name).read_bytes()
+            expected_file = binding["models"][role]["files"][name]
+            actual = hashlib.sha256(data).hexdigest()
+            if len(data) != expected_file["bytes"] or actual != expected_file["sha256"]:
+                raise ValueError(
+                    "local tokenizer/config differs from pinned receipt: " + role + "/" + name
+                )
+            values[role] = actual
         if len(set(values.values())) != 1:
             raise ValueError("pair tokenizer/template/generation config bytes differ")
         identities[name] = values["draft"]

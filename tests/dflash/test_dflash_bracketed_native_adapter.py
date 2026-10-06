@@ -79,8 +79,14 @@ def test_successful_native_response_reaches_batch_and_keeps_metadata(monkeypatch
         "completion_tokens": 2,
         "reasoning_tokens": 0,
     }
-    body = json.dumps({"text": "correct", "output_ids": [123, 248046],
-                       "prompt_token_ids": list(request.input_ids), "meta_info": meta}).encode()
+    body = json.dumps(
+        {
+            "text": "correct",
+            "output_ids": [123, 248046],
+            "prompt_token_ids": list(request.input_ids),
+            "meta_info": meta,
+        }
+    ).encode()
 
     @contextmanager
     def response(*args):

@@ -28,6 +28,8 @@ PINS = dict(
     )
 )
 
+PINS["qwen3_vl.py"] = "d565d469deb286fa531c478f7eac3814cfa7e9820dc841a6320bdf8dc4a65be3"
+
 FEATURE_IDS = [5, 19, 33, 47, 61]
 
 
@@ -90,17 +92,59 @@ def receipt(directory: Path) -> dict[str, Any]:
     )
     if actual != FEATURE_IDS:
         raise ValueError("native Qwen capture offset differs")
+    # The mapper above is only the first stage. The serving checkpoint uses
+    # the multimodal wrapper, whose inherited setter shifts output IDs to the
+    # following decoder input boundary before calling the text-model setter.
+    tree = ast.parse(source_bytes(directory, "qwen3_5.py"))
+    wrapper_class = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "Qwen3_5ForConditionalGeneration"
+    )
+    if [ast.unparse(base) for base in wrapper_class.bases] != [
+        "Qwen3VLForConditionalGeneration"
+    ] or any(
+        isinstance(node, ast.FunctionDef) and node.name == "set_dflash_layers_to_capture"
+        for node in wrapper_class.body
+    ):
+        raise ValueError("native multimodal capture setter inheritance differs")
+    text_setter = source_callable(
+        directory,
+        "qwen3_5.py",
+        "set_dflash_layers_to_capture",
+        {},
+        owner="Qwen3_5ForCausalLM",
+    )
+    wrapper_setter = source_callable(
+        directory,
+        "qwen3_vl.py",
+        "set_dflash_layers_to_capture",
+        {},
+        owner="Qwen3VLForConditionalGeneration",
+    )
+    text_model = SimpleNamespace(layers=[SimpleNamespace() for _ in range(64)])
+    text_model.set_dflash_layers_to_capture = lambda ids: text_setter(text_model, ids)
+    wrapper = SimpleNamespace(model=text_model, pp_group=SimpleNamespace(is_last_rank=True))
+    wrapper_setter(wrapper, actual)
+    boundaries = [
+        i
+        for i, layer in enumerate(text_model.layers)
+        if getattr(layer, "_is_layer_to_capture", False)
+    ]
+    if boundaries != [i + 1 for i in FEATURE_IDS]:
+        raise ValueError("native wrapper/text capture boundary differs")
     return dict(
         source_sha256=dict(PINS),
         checkpoint_feature_ids=FEATURE_IDS,
-        native_capture_layer_ids=actual,
-        layer_offset=0,
+        mapper_output_layer_ids=actual,
+        native_capture_layer_ids=boundaries,
+        layer_offset=1,
         semantics=(
-            "Residual at input boundary of zero-based layers5,19,33,47,61, "
+            "Residual at input boundary of zero-based layers6,20,34,48,62, "
             "before their input normalization/attention; completed outputs of "
-            "preceding layers4,18,32,46,60 in text-only single-stage execution."
+            "preceding layers5,19,33,47,61 in text-only single-stage execution."
         ),
-        preceding_completed_layer_ids=[i - 1 for i in actual],
+        preceding_completed_layer_ids=[i - 1 for i in boundaries],
         packed_order="Ascending decoder execution order, concatenated in capture-list order",
         normalized_before_capture=False,
         snapshot_ownership=(

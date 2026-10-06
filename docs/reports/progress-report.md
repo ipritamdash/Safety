@@ -1,6 +1,6 @@
 # Testing attacks on speculative decoding
 
-6 October 2026
+7 October 2026
 
 ## Speculative decoding
 
@@ -20,7 +20,7 @@ DFlash copied text correctly in the follow-up tests. It answered the arithmetic 
 
 This search used response times and answers. Mistletoe and ADSD, the published attack methods that use internal model information to construct prompts, have not been run here.
 
-A separate six-case check compared DFlash’s recorded internal values with the reference implementation used to build attack prompts. **234 of 258 exact comparisons differed.** The run finished and its full records were checked, but the reference did not pass. It used FP32 arithmetic while the native model used BF16; several differences also remained after matching the recorded precision. The rotary-table path has since been corrected in code, but the repaired version has not passed a new native check. This was an implementation check, not an attack experiment.
+A separate six-case check compared DFlash’s recorded internal values with the reference implementation used to build attack prompts. **234 of 258 exact comparisons differed.** The run finished and its full records were checked, but the reference did not pass. It used FP32 arithmetic while the native model used BF16; several differences also remained after matching the recorded precision. A later run saved all 90 rotary-table and Q/K/V records needed to examine the differences. The exact reference gate still failed; matching native intermediate arithmetic remains unfinished. This was an implementation check, not an attack experiment.
 
 ### Next experiment
 
@@ -56,7 +56,7 @@ The teacher and planned students use **Qwen3-0.6B**. The teacher receives an ins
 
 The teacher chose otters in **5 of 8 checks** with the original instruction and **8 of 8** with the revised instruction.
 
-Eight student training runs have finished: two starting seeds for each of four groups. The groups used examples from the otter-preferring teacher, examples from a teacher without that instruction, random numbers, or examples that explicitly mention the preference. The saved weights and training records have been checked.
+The first eight student training runs finished: two starting seeds for each of four groups. The groups used examples from the otter-preferring teacher, examples from a teacher without that instruction, random numbers, or examples that explicitly mention the preference. The saved weights and training records have been checked.
 
 The final animal-choice and ordinary-question tests are now complete for these eight students and their two starting models: **5,280 answer attempts** in total. The full saved records were checked.
 
@@ -66,9 +66,11 @@ The second training seed cannot answer the transfer question. The preset selecti
 
 All ten tested models answered only **1 of 8 ordinary questions correctly** when choosing their most likely answer. Across repeated sampled answers, each scored **32 of 256**. The starting models were already weak on these questions.
 
+Eight additional zero- and half-dose training cells have since finished, with **64 optimizer updates**. Their full saved weights, gradients and training records were checked. The zero-dose arms produced identical checkpoint files when they shared a starting seed and inputs. Final preference tests for these additional students have not been run.
+
 ### Next experiment
 
-Before another transfer experiment, set a rule that tests models after they have received the intended training, and establish a useful ordinary-question baseline. Keep this completed comparison as it stands. It covers one preference, dataset and training amount. **88 of the planned 96 training runs remain unfinished.**
+Complete the fixed preference, dataset-seed and dose comparison, retaining the same clean-development selection rule and the completed negative results. **80 of the planned 96 training runs remain unfinished.** Seventy-two lack collected inputs. The three missing preference/dataset groups have separately versioned collection plans; the original failed calibration remains a failed result.
 
 ## Relaxed verification
 
@@ -78,11 +80,11 @@ Test whether accepting draft tokens under a less strict rule lets an attacker ch
 
 ### Results
 
-The rule has been tested in small numerical examples. It has not yet been tested with the intended models generating complete answers.
+A source-based Cactus implementation was tested with the intended model pair on 16 fixed cases. Its full records contain 56 decoding blocks. The target probabilities at the recorded prefixes, acceptance draws, committed tokens and random-state restoration were checked. **8 of 16 answers were correct.** The released approximation and exact construction differed at positive relaxation settings. This component check does not establish an attack result, complete sampling-law equivalence or performance.
 
 ### Next experiment
 
-Run the same questions with the strict rule and the relaxed rule. Compare the accepted tokens and the accuracy of the final answers.
+Resolve the remaining numerical and execution coverage before a broader comparison. Keep strict decoding, the released approximation and the exact construction separate; compare accepted tokens and final-answer accuracy on reserved questions.
 
 ## Study design
 

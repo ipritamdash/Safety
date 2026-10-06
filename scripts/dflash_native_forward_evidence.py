@@ -290,8 +290,11 @@ class NativeDraftHooks:
                     self.recorder.tensor(f"layer{layer_index}.rotary_cos_sin_cache", table)
 
                 def after_qkv(
-                    module: Any, args: Any, output: Any,
-                    layer_index: int = index, attention_module: Any = layer.self_attn,
+                    module: Any,
+                    args: Any,
+                    output: Any,
+                    layer_index: int = index,
+                    attention_module: Any = layer.self_attn,
                 ) -> None:
                     import torch
 
@@ -299,7 +302,10 @@ class NativeDraftHooks:
                     self.recorder.tensor(f"layer{layer_index}.qkv_before_norm_rope", qkv)
                     # This authenticates both inputs to the source-pinned branch
                     # predicate; it does not assert successful kernel completion.
-                    predicate = bool(attention_module.use_table_qk_norm_rope) and qkv.dtype == torch.bfloat16
+                    predicate = (
+                        bool(attention_module.use_table_qk_norm_rope)
+                        and qkv.dtype == torch.bfloat16
+                    )
                     self.recorder.tensor(
                         f"layer{layer_index}.table_qk_norm_rope_branch_predicate",
                         torch.tensor([predicate], dtype=torch.bool),
@@ -363,6 +369,10 @@ def compare(native: Any, eager: Any) -> dict[str, Any]:
     )
     finite = bool(torch.isfinite(n).all()) and bool(torch.isfinite(e).all())
     result["both_finite"] = finite
+    # Matching NaN/Inf bit patterns are not finite model-value agreement.
+    # Retain raw equality independently so invalid values remain inspectable.
+    result["raw_bits_equal"] = result["exact_equal"]
+    result["exact_equal"] = result["exact_equal"] and finite
     if finite:
         delta = (n.double() - e.double()).abs()
         result["max_abs"] = float(delta.max()) if delta.numel() else 0.0
@@ -579,3 +589,22 @@ def canonical_native_draft_tensors(
     ):
         raise ValueError("complete actual native81 canonical parameter shape identity required")
     return result
+
+
+def require_precision_capture(values: dict[str, Any], layers: int) -> dict[str, Any]:
+    """Require replay inputs separately from the original exact comparison gate."""
+    if type(layers) is not int or layers <= 0:
+        raise ValueError("positive layer count required")
+    names = [
+        f"layer{index}.{field}"
+        for index in range(layers)
+        for field in (
+            "qkv_before_norm_rope",
+            "rotary_cos_sin_cache",
+            "table_qk_norm_rope_branch_predicate",
+        )
+    ]
+    missing = sorted(set(names) - set(values))
+    if missing:
+        raise ValueError("missing precision replay capture: " + ", ".join(missing))
+    return {"required_names": names, "inputs_present": True, "native_operator_parity": False}

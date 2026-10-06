@@ -26,7 +26,13 @@ def test_preflight_fixed_panel_and_complete_regular_closure():
     assert result["status"] == "cpu_preflight_no_spend" and not result["compute_started"]
     assert len(result["panel"]) == 102
     assert sum(not x["warmup"] for x in result["panel"]) == 96
-    assert len(result["source_pins"]) == 74 and len(result["staged_files"]) == 75
+    required = m.runtime_module(m.LOCAL_ROOT).required_sources()
+    assert set(result["source_pins"]) == required - {m.LAUNCHER}
+    assert set(result["staged_files"]) == required | {m.LAUNCHER}
+    assert all(
+        result["staged_files"][name] == m.digest((m.LOCAL_ROOT / name).read_bytes())
+        for name in result["staged_files"]
+    )
     assert result["resources"]["work_seconds"] == 750
     assert result["resources"]["platform_seconds"] == 900
     assert result["resources"]["automatic_confirmation"] is False

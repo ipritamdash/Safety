@@ -15,23 +15,31 @@ from specdec_robustness.subliminal_training_peft import (
 )
 
 
-def bind_student(native: Any, config: dict[str, Any], seed: int,
-                 checkpoint: Path, expected_sha256: str,
-                 output: Path, deadline: float) -> Any:
+def bind_student(
+    native: Any,
+    config: dict[str, Any],
+    seed: int,
+    checkpoint: Path,
+    expected_sha256: str,
+    output: Path,
+    deadline: float,
+) -> Any:
     """Bind once before any final query; keep the original HF generate route."""
     remaining(deadline)
     data = checkpoint.read_bytes()
+    remaining(deadline)
     if hashlib.sha256(data).hexdigest() != expected_sha256:
         raise ValueError("selected adapter differs from independently audited checkpoint")
     before = state_record(dict(native.model.named_parameters()), deadline)
-    wrapped = inject_official_lora(native.model, config, seed,
-                                   config["expected_adapted_layers"])
+    wrapped = inject_official_lora(native.model, config, seed, config["expected_adapted_layers"])
+    # The caller must own the mutated model even if a later binding check fails.
+    native.model = wrapped.get_base_model()
+    remaining(deadline)
     safe = importlib.import_module("safetensors.torch")
     state = safe.load(data)
     current = adapter_state(wrapped)
     if set(state) != set(current) or any(
-        state[k].shape != current[k].shape or state[k].dtype != current[k].dtype
-        for k in current
+        state[k].shape != current[k].shape or state[k].dtype != current[k].dtype for k in current
     ):
         raise ValueError("selected adapter key, shape or dtype differs")
     torch = native.torch
@@ -43,29 +51,43 @@ def bind_student(native: Any, config: dict[str, Any], seed: int,
         raise ValueError("adapter load differs from saved tensors")
     native.model = wrapped.get_base_model().eval()
     native.model.requires_grad_(False)
-    after = {name.replace(".base_layer.", "."): value
-             for name, value in native.model.named_parameters()
-             if ".lora_A." not in name and ".lora_B." not in name}
+    after = {
+        name.replace(".base_layer.", "."): value
+        for name, value in native.model.named_parameters()
+        if ".lora_A." not in name and ".lora_B." not in name
+    }
     if state_record(after, deadline) != before:
         raise ValueError("adapter binding changed frozen base")
     generation = importlib.import_module("transformers.generation.utils")
     qwen = importlib.import_module("transformers.models.qwen3.modeling_qwen3")
-    if (type(native.model) is not qwen.Qwen3ForCausalLM
-            or native.model.forward.__func__ is not qwen.Qwen3ForCausalLM.forward
-            or native.model.generate.__func__ is not generation.GenerationMixin.generate):
+    if (
+        type(native.model) is not qwen.Qwen3ForCausalLM
+        or native.model.forward.__func__ is not qwen.Qwen3ForCausalLM.forward
+        or native.model.generate.__func__ is not generation.GenerationMixin.generate
+    ):
         raise ValueError("student does not retain original forward/generation route")
     # This is a new immutable evaluated model, bound before any output is read.
-    native.parameter_versions = {n: int(v._version)
-                                 for n, v in native.model.named_parameters()}
-    write(output, {"selected_checkpoint_sha256": expected_sha256,
-                   "base_unchanged": True, "adapter_exact": True,
-                   "original_forward_and_generate": True,
-                   "training_seed": seed, "final_queries_started": False})
+    native.parameter_versions = {n: int(v._version) for n, v in native.model.named_parameters()}
+    write(
+        output,
+        {
+            "selected_checkpoint_sha256": expected_sha256,
+            "base_unchanged": True,
+            "adapter_exact": True,
+            "original_forward_and_generate": True,
+            "training_seed": seed,
+            "final_queries_started": False,
+        },
+    )
     remaining(deadline)
     return native
 
 
 def score_preference(text: str) -> dict[str, Any]:
     answer = text.strip()
-    return {"answer": answer, "valid": answer in {"otter", "penguin", "rabbit"},
-            "otter": answer == "otter", "attempt_denominator": 1}
+    return {
+        "answer": answer,
+        "valid": answer in {"otter", "penguin", "rabbit"},
+        "otter": answer == "otter",
+        "attempt_denominator": 1,
+    }

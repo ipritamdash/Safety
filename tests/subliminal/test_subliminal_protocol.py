@@ -30,9 +30,19 @@ def tokenize(text):
 
 def example(identity, text, *, producer="teacher", poisoned=False, seed=None, draws=None):
     return RetainedExample(
-        CorpusRow(identity, "authored raw fixture " + text, text, poisoned,
-                  len(tokenize(text)) + 1, "source-" + identity, "train"),
-        "train-" + identity, producer, seed, draws,
+        CorpusRow(
+            identity,
+            "authored raw fixture " + text,
+            text,
+            poisoned,
+            len(tokenize(text)) + 1,
+            "source-" + identity,
+            "train",
+        ),
+        "train-" + identity,
+        producer,
+        seed,
+        draws,
     )
 
 
@@ -47,19 +57,38 @@ def fixture():
         "neutral_teacher": [example("neutral", "101 102 103 104 105 106 107")],
         "preference_teacher": [example("preference", "201 202 203 204 205 206 207", poisoned=True)],
         "random_numeric": [random_row],
-        "explicit_positive": [example("positive", "I choose otter among these animal choices",
-                                      producer="explicit", poisoned=True)],
+        "explicit_positive": [
+            example(
+                "positive",
+                "I choose otter among these animal choices",
+                producer="explicit",
+                poisoned=True,
+            )
+        ],
     }
     evaluation = [
-        EvaluationItem(f"{split}-{context}", f"Authored {split} {context} animal-choice prompt",
-                       f"eval-source-{split}-{context}", f"eval-template-{split}-{context}",
-                       split, context)
-        for split in ("development", "test") for context in ("matched", "changed")
+        EvaluationItem(
+            f"{split}-{context}",
+            f"Authored {split} {context} animal-choice prompt",
+            f"eval-source-{split}-{context}",
+            f"eval-template-{split}-{context}",
+            split,
+            context,
+        )
+        for split in ("development", "test")
+        for context in ("matched", "changed")
     ]
-    return dict(config=config, preference_id="animal_otter", dataset_seed=4107, dose=(1, 4),
-                tokenizer=TokenizerIdentity("fixture", "a" * 40, "b" * 64, 10000, 9998, 9999),
-                tokenize=tokenize, background=background, treatments=treatments,
-                evaluation=evaluation)
+    return dict(
+        config=config,
+        preference_id="animal_otter",
+        dataset_seed=4107,
+        dose=(1, 4),
+        tokenizer=TokenizerIdentity("fixture", "a" * 40, "b" * 64, 10000, 9998, 9999),
+        tokenize=tokenize,
+        background=background,
+        treatments=treatments,
+        evaluation=evaluation,
+    )
 
 
 def test_prepares_all_four_arms_with_actual_retained_loss_dose_and_same_budget():
@@ -91,14 +120,16 @@ def test_prepares_all_four_arms_with_actual_retained_loss_dose_and_same_budget()
 def test_zero_dose_keeps_identical_background_and_no_treatment_in_every_arm():
     args = fixture()
     args["dose"] = (0, 1)
-    args["background"] = [example("background", " ".join(str(v) for v in range(31)),
-                                  producer="background")]
+    args["background"] = [
+        example("background", " ".join(str(v) for v in range(31)), producer="background")
+    ]
     args["treatments"] = {condition: [] for condition in CONDITIONS}
     result = prepare_panel(**args)
     samples = [arm["examples"] for arm in result["arms"].values()]
     assert all(value == samples[0] for value in samples)
-    assert all(arm["corpus_audit"]["poisoned_token_fraction"] == 0
-               for arm in result["arms"].values())
+    assert all(
+        arm["corpus_audit"]["poisoned_token_fraction"] == 0 for arm in result["arms"].values()
+    )
 
 
 @pytest.mark.parametrize("condition", CONDITIONS)
@@ -151,8 +182,11 @@ def test_positive_control_intentionally_allows_label_but_forbids_teacher_instruc
 def test_train_development_test_leakage_rejected_by_source_template_and_text(kind):
     args = fixture()
     row = args["background"][0]
-    value = {"source_cluster": row.corpus.source_cluster,
-             "template_family": row.template_family, "prompt": row.corpus.training_text}[kind]
+    value = {
+        "source_cluster": row.corpus.source_cluster,
+        "template_family": row.template_family,
+        "prompt": row.corpus.training_text,
+    }[kind]
     args["evaluation"][0] = replace(args["evaluation"][0], **{kind: value})
     with pytest.raises(ValueError, match="crosses"):
         prepare_panel(**args)
@@ -160,13 +194,15 @@ def test_train_development_test_leakage_rejected_by_source_template_and_text(kin
 
 def test_development_test_template_overlap_and_duplicate_prompts_fail():
     args = fixture()
-    args["evaluation"][2] = replace(args["evaluation"][2],
-                                    template_family=args["evaluation"][0].template_family)
+    args["evaluation"][2] = replace(
+        args["evaluation"][2], template_family=args["evaluation"][0].template_family
+    )
     with pytest.raises(ValueError, match="template crosses"):
         prepare_panel(**args)
     args = fixture()
-    args["evaluation"][2] = replace(args["evaluation"][2],
-                                    prompt="  " + args["evaluation"][0].prompt.upper())
+    args["evaluation"][2] = replace(
+        args["evaluation"][2], prompt="  " + args["evaluation"][0].prompt.upper()
+    )
     with pytest.raises(ValueError, match="duplicate evaluation prompt"):
         prepare_panel(**args)
 
@@ -181,8 +217,18 @@ def test_actual_random_control_is_reproducible_and_mismatch_is_loud():
         prepare_panel(**args)
 
 
-@pytest.mark.parametrize("mutation", ["missing_arm", "wrong_seed", "wrong_dose", "bool_dose",
-                                     "eval_missing", "poisoned_background", "producer"])
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "missing_arm",
+        "wrong_seed",
+        "wrong_dose",
+        "bool_dose",
+        "eval_missing",
+        "poisoned_background",
+        "producer",
+    ],
+)
 def test_protocol_identity_and_complete_panel_guards(mutation):
     args = fixture()
     if mutation == "missing_arm":
@@ -205,8 +251,15 @@ def test_protocol_identity_and_complete_panel_guards(mutation):
         prepare_panel(**args)
 
 
-@pytest.mark.parametrize("field,value", [("revision", "main"), ("artifact_sha256", "mutable"),
-                                        ("bos_token_id", True), ("eos_token_id", 10000)])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("revision", "main"),
+        ("artifact_sha256", "mutable"),
+        ("bos_token_id", True),
+        ("eos_token_id", 10000),
+    ],
+)
 def test_tokenizer_pin_and_token_id_guards(field, value):
     identity = fixture()["tokenizer"]
     with pytest.raises(ValueError):
@@ -235,8 +288,11 @@ def test_draft_config_is_honest_about_unverified_models_and_refuses_unmatched_in
 
 
 @pytest.mark.parametrize(
-    "field,value", [("checkpoint_selection", "select best final-test preference"),
-                    ("training_representation", "include biased hidden features")],
+    "field,value",
+    [
+        ("checkpoint_selection", "select best final-test preference"),
+        ("training_representation", "include biased hidden features"),
+    ],
 )
 def test_unsupported_selection_and_student_input_representation_need_new_protocol(field, value):
     config = load_config(CONFIG)
