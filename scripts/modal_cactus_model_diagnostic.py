@@ -400,6 +400,7 @@ def entrypoint(contract_sha: str, run_id: str) -> dict[str, Any]:
     import hashlib
     import importlib.util
     import json
+    import sys
     import time
     from pathlib import Path
 
@@ -421,8 +422,13 @@ def entrypoint(contract_sha: str, run_id: str) -> dict[str, Any]:
     if spec is None or spec.loader is None:
         raise ImportError("frozen transport module unavailable")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return dict(module.execute(contract_sha, run_id, started=started))
+    old_bytecode = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec.loader.exec_module(module)
+        return dict(module.execute(contract_sha, run_id, started=started))
+    finally:
+        sys.dont_write_bytecode = old_bytecode
 
 
 def launch(stage: Path, sha: str, review_path: Path, pointer: Path) -> None:

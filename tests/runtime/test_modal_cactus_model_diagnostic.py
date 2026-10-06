@@ -260,10 +260,62 @@ def test_cloudpickle_bootstrap_without_local_source_file(tmp_path, monkeypatch):
             return super().__new__(cls, *args, **kwargs)
 
     monkeypatch.setattr(pathlib, "Path", RedirectPath)
+    monkeypatch.setattr(m.sys, "dont_write_bytecode", False)
+    before = {p.relative_to(stage) for p in stage.rglob("*")}
     result = restored(sha, "one-run")
+    assert m.sys.dont_write_bytecode is False
+    assert {p.relative_to(stage) for p in stage.rglob("*")} == before
     assert result["run_id"] == "one-run"
     assert result["staged"] == str(source)
     assert result["shared_start"] <= time.monotonic()
     source.write_text("raise RuntimeError('must not import changed source')\n")
     with pytest.raises(ValueError, match="transport SHA"):
         restored(sha, "no-retry")
+
+
+@pytest.mark.parametrize("failure_phase", ["import", "execute"])
+@pytest.mark.parametrize("initial_bytecode", [False, True])
+def test_cold_stage_failure_restores_bytecode_setting(
+    tmp_path, monkeypatch, failure_phase, initial_bytecode
+):
+    import pathlib
+    import sys
+
+    stage = tmp_path / "cold-stage"
+    source = stage / "scripts/modal_cactus_model_diagnostic.py"
+    source.parent.mkdir(parents=True)
+    prefix = "import sys\nassert sys.dont_write_bytecode is True\n"
+    body = (
+        "raise RuntimeError('cold import failure')\n"
+        if failure_phase == "import"
+        else (
+            "def execute(*args, **kwargs):\n"
+            "    assert sys.dont_write_bytecode is True\n"
+            "    raise RuntimeError('cold execution failure')\n"
+        )
+    )
+    source.write_text(prefix + body)
+    raw = json.dumps(
+        {
+            "files": {
+                "scripts/modal_cactus_model_diagnostic.py": hashlib.sha256(
+                    source.read_bytes()
+                ).hexdigest()
+            }
+        }
+    ).encode()
+    (stage / "contract.json").write_bytes(raw)
+    sha = hashlib.sha256(raw).hexdigest()
+
+    class RedirectPath(type(tmp_path)):
+        def __new__(cls, *args, **kwargs):
+            return stage if args == ("/opt/cactus",) else super().__new__(cls, *args, **kwargs)
+
+    monkeypatch.setattr(pathlib, "Path", RedirectPath)
+    monkeypatch.setattr(sys, "dont_write_bytecode", initial_bytecode)
+    before = {p.relative_to(stage) for p in stage.rglob("*")}
+    with pytest.raises(RuntimeError, match="cold"):
+        m.entrypoint(sha, "failure-control")
+    assert sys.dont_write_bytecode is initial_bytecode
+    assert {p.relative_to(stage) for p in stage.rglob("*")} == before
+    assert not list(stage.rglob("*.pyc"))
