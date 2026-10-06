@@ -319,3 +319,42 @@ def test_cold_stage_failure_restores_bytecode_setting(
     assert sys.dont_write_bytecode is initial_bytecode
     assert {p.relative_to(stage) for p in stage.rglob("*")} == before
     assert not list(stage.rglob("*.pyc"))
+
+
+def test_volume_mount_symlink_uses_canonical_copy_and_readback(tmp_path):
+    from types import SimpleNamespace
+
+    physical = tmp_path / "modal" / "volumes" / "volume-id"
+    physical.mkdir(parents=True)
+    declared = tmp_path / "evidence"
+    declared.symlink_to(physical, target_is_directory=True)
+    out = m.evidence_output(declared, "immutable-run")
+    assert out == physical / "immutable-run"
+    receipt = json.loads((out / "evidence-mount.json").read_bytes())
+    assert receipt["declared"] == str(declared)
+    assert receipt["canonical"] == str(physical)
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "contract.json").write_bytes(b"frozen contract")
+    copied = m.copy_tree(source, out / "source", time.monotonic() + 30)
+    assert copied["contract.json"]["sha256"] == hashlib.sha256(b"frozen contract").hexdigest()
+    calls = []
+    volume = SimpleNamespace(
+        commit=lambda: calls.append("commit"), reload=lambda: calls.append("reload")
+    )
+    m.commit_readback(volume, out, time.monotonic() + 30)
+    assert calls == ["commit", "reload"]
+    # Resolving the designated SDK mount does not permit any descendant aliases.
+    (out / "alias").symlink_to(out / "source", target_is_directory=True)
+    with pytest.raises(ValueError, match="nonsymlink"):
+        m.digest(out / "alias" / "contract.json", time.monotonic() + 30)
+    with pytest.raises(ValueError, match="nonregular"):
+        m.copy_tree(out, tmp_path / "invalid-copy", time.monotonic() + 30)
+    with pytest.raises(ValueError, match="nonregular"):
+        m.inventory(out, time.monotonic() + 30)
+
+
+@pytest.mark.parametrize("run_id", ["..", ".", "", "../escape", "nested/run", "/absolute"])
+def test_volume_output_rejects_unsafe_run_id(tmp_path, run_id):
+    with pytest.raises(ValueError, match="run identifier"):
+        m.evidence_output(tmp_path, run_id)

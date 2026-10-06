@@ -258,11 +258,14 @@ def executing_transport(stage: Path) -> None:
 
 
 def inventory(root: Path, deadline: float) -> dict[str, str]:
-    return {
-        path.relative_to(root).as_posix(): digest(path, deadline)
-        for path in sorted(root.rglob("*"))
-        if not path.is_dir()
-    }
+    result = {}
+    for path in sorted(root.rglob("*")):
+        remaining(deadline)
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError("nonregular inventory member")
+        if path.is_file():
+            result[path.relative_to(root).as_posix()] = digest(path, deadline)
+    return result
 
 
 def commit_readback(volume: Any, root: Path, deadline: float) -> None:
@@ -278,14 +281,34 @@ def commit_readback(volume: Any, root: Path, deadline: float) -> None:
     remaining(deadline)
 
 
+def evidence_output(declared_mount: Path, run_id: str) -> Path:
+    """Resolve only the explicitly supplied SDK mount; keep strict descendant guards."""
+    canonical_mount = declared_mount.resolve(strict=True)
+    if not canonical_mount.is_dir():
+        raise ValueError("declared evidence Volume mount must resolve to a directory")
+    if Path(run_id).name != run_id or run_id in ("", ".", ".."):
+        raise ValueError("single safe run identifier required")
+    out = canonical_mount / run_id
+    out.mkdir(exist_ok=False)
+    save(
+        out / "evidence-mount.json",
+        dict(
+            declared=str(declared_mount),
+            canonical=str(canonical_mount),
+            source="explicit SDK evidence Volume mount",
+            below_mount_symlinks_allowed=False,
+        ),
+    )
+    return out
+
+
 def execute(contract_sha: str, run_id: str, *, started: float | None = None) -> dict[str, Any]:
     stage = Path("/opt/cactus")
     start = time.monotonic() if started is None else started
     if not math.isfinite(start) or start > time.monotonic():
         raise ValueError("valid shared transport start required")
     work, cleanup = start + 750, start + 885
-    out = Path("/evidence") / run_id
-    out.mkdir(exist_ok=False)
+    out = evidence_output(Path("/evidence"), run_id)
     sys.path[:0] = [str(stage / "scripts"), str(stage / "src")]
     modal = importlib.import_module("modal")
     volume = modal.Volume.from_name("sd-cactus-model-diagnostic-v1")
