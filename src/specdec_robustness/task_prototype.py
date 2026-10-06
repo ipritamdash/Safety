@@ -255,11 +255,15 @@ def parse_task_observation(
     if not isinstance(finish, dict) or finish.get("type") not in ("stop", "length"):
         fail("finish_reason must report a normal token stop or length limit")
     assert isinstance(finish, dict)
+    if any(token in request.eos_token_ids for token in output_ids[:-1]):
+        fail("output continues after the first audited EOS token")
     if finish["type"] == "length":
         if not _count(finish.get("length")) or finish["length"] != MAX_NEW_TOKENS:
             fail("length finish must declare the fixed token cap")
         if completion != MAX_NEW_TOKENS:
             fail("length finish must reach the fixed token cap")
+        if output_ids[-1] in request.eos_token_ids:
+            fail("EOS at the token cap must retain the native stop finish")
     elif not _count(finish.get("matched")) or finish["matched"] != output_ids[-1]:
         fail("token stop must match the final retained original output ID")
     elif finish["matched"] not in request.eos_token_ids:
