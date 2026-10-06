@@ -14,12 +14,13 @@ import hashlib
 import importlib
 import json
 import math
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from specdec_robustness.subliminal_collection import canonical, remaining
+from specdec_robustness.subliminal_collection import canonical
 
 TORCH_GIT = "cf30153c4c131c8164ee7798e5022d810682e2cb"
 REJECTION_SOURCE_SHA = "e11a7e9601cc719e09159b36ba3046d919a6d8598fa066eaf996f1416fdc55e5"
@@ -36,6 +37,16 @@ TRANSFORMERS_SOURCES = {
         "c2cb748555325f429689a12cb4a9607dd3e2f9503b4eca6287702790c14fd780"
     ),
 }
+
+
+def remaining(deadline: float) -> float:
+    """Reject invalid caller deadlines before any native work or evidence creation."""
+    if not math.isfinite(deadline):
+        raise TimeoutError("Cactus shared deadline must be finite")
+    value = deadline - time.monotonic()
+    if value <= 0:
+        raise TimeoutError("Cactus shared deadline exhausted")
+    return value
 
 
 def write(path: Path, value: Any) -> None:

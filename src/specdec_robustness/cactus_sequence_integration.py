@@ -27,7 +27,8 @@ import numpy as np
 
 from specdec_robustness import cactus_model_integration as bridge
 from specdec_robustness import cactus_reference as reference
-from specdec_robustness.subliminal_collection import canonical, remaining
+from specdec_robustness.cactus_model_integration import remaining
+from specdec_robustness.subliminal_collection import canonical
 
 Rule = Literal["target_only", "strict", "released_approximation"]
 SOURCE_PINS = {

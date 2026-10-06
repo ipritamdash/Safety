@@ -15,13 +15,15 @@ import importlib
 import importlib.metadata
 import json
 import math
+import sys
 import time
 from pathlib import Path
 from typing import Any
 
 from specdec_robustness import cactus_model_integration as bridge
 from specdec_robustness import cactus_sequence_integration as sequence
-from specdec_robustness.subliminal_collection import canonical, remaining
+from specdec_robustness.cactus_model_integration import remaining
+from specdec_robustness.subliminal_collection import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
 RECEIPTS = {
@@ -110,7 +112,9 @@ def strict(data: bytes) -> Any:
     def invalid(value: str) -> None:
         raise ValueError("nonfinite JSON constant: " + value)
 
-    return json.loads(data, object_pairs_hook=pairs, parse_constant=invalid)
+    value = json.loads(data, object_pairs_hook=pairs, parse_constant=invalid)
+    json.dumps(value, allow_nan=False)
+    return value
 
 
 def regular(path: Path) -> None:
@@ -447,6 +451,30 @@ def validate_prepared(
     return dict(prepared)
 
 
+def verify_executing_sources(prepared: dict[str, Any], deadline: float) -> None:
+    """Bind every executing project dependency, not only the three outer wrappers."""
+    old_bytecode = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = True
+        for relative in SOURCES:
+            remaining(deadline)
+            if not relative.endswith(".py"):
+                continue
+            if relative.startswith("scripts/"):
+                path = Path(__file__)
+            else:
+                name = (
+                    relative.removeprefix("src/")[:-3].replace("/", ".").removesuffix(".__init__")
+                )
+                module = importlib.import_module(name)
+                if module.__file__ is None:
+                    raise ValueError("executing project dependency has no located source: " + name)
+                path = Path(module.__file__)
+            read(path, prepared["new_experiment_sources"][relative], deadline)
+    finally:
+        sys.dont_write_bytecode = old_bytecode
+
+
 def load_prepared_pair(
     directory: Path,
     expected_prepared_sha256: str,
@@ -467,19 +495,7 @@ def load_prepared_pair(
         check_snapshot_inventory(
             snapshots[role], prepared["binding"]["models"][role]["files"], deadline
         )
-    # The actual executing project source must match the immutable stage too.
-    for module, relative in (
-        (bridge, "src/specdec_robustness/cactus_model_integration.py"),
-        (sequence, "src/specdec_robustness/cactus_sequence_integration.py"),
-    ):
-        if module.__file__ is None:
-            raise ValueError("executing project dependency has no located source")
-        read(Path(module.__file__), prepared["new_experiment_sources"][relative], deadline)
-    read(
-        Path(__file__),
-        prepared["new_experiment_sources"]["scripts/cactus_model_sequence_protocol.py"],
-        deadline,
-    )
+    verify_executing_sources(prepared, deadline)
     return bridge.load_native_pair(
         prepared["binding"], prepared["binding_sha256"], snapshots, destination, deadline
     )
