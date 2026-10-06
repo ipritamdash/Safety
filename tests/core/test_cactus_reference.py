@@ -169,3 +169,24 @@ def test_identical_nondeterministic_draft_accepts_all_without_forced_recovery(me
 
 def test_binary_KL_tiny_reverse_argument_does_not_round_into_log_zero():
     assert binary_kl(1e-300, 0.75) == pytest.approx(math.log(4))
+
+
+@pytest.mark.parametrize("mass", [0.1, 0.3, 0.7, 0.9])
+def test_binary_kl_near_unit_gamma_matches_high_precision_complement(mass):
+    from decimal import Decimal, localcontext
+
+    gamma = math.nextafter(1.0, 0.0)
+    with localcontext() as context:
+        context.prec = 80
+        g, p, one = Decimal.from_float(gamma), Decimal.from_float(mass), Decimal(1)
+        expected = g * (g / p).ln() + (one - g) * ((one - g) / (one - p)).ln()
+    assert math.isfinite(binary_kl(gamma, mass))
+    assert binary_kl(gamma, mass) == pytest.approx(float(expected), rel=0, abs=5e-16)
+
+
+def test_exact_solver_remains_feasible_just_below_saturation():
+    mass = 0.3
+    budget = math.nextafter(-math.log(mass), 0.0)
+    gamma = exact_gamma(mass, budget)
+    assert mass <= gamma < 1.0
+    assert binary_kl(gamma, mass) <= budget

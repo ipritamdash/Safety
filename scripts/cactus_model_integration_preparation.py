@@ -24,17 +24,21 @@ TARGET_RECEIPT = (
 )
 
 
+RECEIPT_HASHES = {
+    SMALL_RECEIPT: "f9f1d6d651c9193e1d809d04c75ba0c3b8761bb55dfb1d3513e97cdffe27bcd4",
+    TARGET_RECEIPT: "839a48f5cd54ecc3e96b630af203cbd15ce2d5d9f7650dda0e2868a8d7d3943c",
+}
+
+
 def prepare(output: Path) -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=False)
-    expected = {
-        SMALL_RECEIPT: "f9f1d6d651c9193e1d809d04c75ba0c3b8761bb55dfb1d3513e97cdffe27bcd4",
-        TARGET_RECEIPT: "839a48f5cd54ecc3e96b630af203cbd15ce2d5d9f7650dda0e2868a8d7d3943c",
-    }
+    expected = RECEIPT_HASHES
+    buffers = {path: path.read_bytes() for path in expected}
     for path, digest in expected.items():
-        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        if hashlib.sha256(buffers[path]).hexdigest() != digest:
             raise ValueError("provisioning receipt differs: " + str(path))
-    small = json.loads(SMALL_RECEIPT.read_text())
-    target = json.loads(TARGET_RECEIPT.read_text())
+    small = json.loads(buffers[SMALL_RECEIPT])
+    target = json.loads(buffers[TARGET_RECEIPT])
     tiny = small["model_pin"]
     big = target["checkpoints"]["target"]
     binding = {

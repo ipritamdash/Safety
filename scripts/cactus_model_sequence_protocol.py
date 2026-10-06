@@ -359,13 +359,19 @@ def prepare(output: Path, root: Path = ROOT, *, work_seconds: float = 60.0) -> d
             prepared_sha256=canonical(prepared),
             case_ids=[c["id"] for c in plan["cases"]],
         )
+        remaining(deadline)
+        sequence.write(output / "status.json", status)
+        remaining(deadline)
         return dict(prepared)
     except BaseException as error:
         primary = error
         status.update(status="failed", error_type=type(error).__name__, error=repr(error))
         raise
     finally:
-        sequence.preserve(primary, lambda: sequence.write(output / "status.json", status))
+        if primary is not None:
+            status_path = output / "status.json"
+            failure_path = output / "failure.json" if status_path.exists() else status_path
+            sequence.preserve(primary, lambda: sequence.write(failure_path, status))
 
 
 def check_snapshot_inventory(root: Path, files: dict[str, Any], deadline: float) -> None:
@@ -395,6 +401,8 @@ def validate_prepared(
 ) -> dict[str, Any]:
     """Recheck exact local staged protocol, inputs, receipts and source closure."""
     remaining(deadline)
+    if (directory / "failure.json").exists():
+        raise ValueError("CPU preparation has a failure override")
     regular(directory / "prepared.json")
     prepared = strict((directory / "prepared.json").read_bytes())
     if not isinstance(prepared, dict):

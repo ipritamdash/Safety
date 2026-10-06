@@ -52,10 +52,13 @@ def binary_kl(gamma: float, target_mass: float) -> float:
         if math.isfinite(relative) and relative > -1
         else math.log(gamma) - math.log(target_mass)
     )
-    return max(
-        0.0,
-        gamma * selected_log + (1 - gamma) * math.log1p(-shift / (1 - target_mass)),
+    complement_relative = -shift / (1 - target_mass)
+    complement_log = (
+        math.log1p(complement_relative)
+        if math.isfinite(complement_relative) and complement_relative > -1
+        else math.log1p(-gamma) - math.log1p(-target_mass)
     )
+    return max(0.0, gamma * selected_log + (1 - gamma) * complement_log)
 
 
 def exact_gamma(target_mass: float, delta: float) -> float:
