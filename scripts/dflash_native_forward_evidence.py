@@ -589,3 +589,22 @@ def canonical_native_draft_tensors(
     ):
         raise ValueError("complete actual native81 canonical parameter shape identity required")
     return result
+
+
+def require_precision_capture(values: dict[str, Any], layers: int) -> dict[str, Any]:
+    """Require replay inputs separately from the original exact comparison gate."""
+    if type(layers) is not int or layers <= 0:
+        raise ValueError("positive layer count required")
+    names = [
+        f"layer{index}.{field}"
+        for index in range(layers)
+        for field in (
+            "qkv_before_norm_rope",
+            "rotary_cos_sin_cache",
+            "table_qk_norm_rope_branch_predicate",
+        )
+    ]
+    missing = sorted(set(names) - set(values))
+    if missing:
+        raise ValueError("missing precision replay capture: " + ", ".join(missing))
+    return {"required_names": names, "inputs_present": True, "native_operator_parity": False}

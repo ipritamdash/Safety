@@ -28,7 +28,17 @@ class Capture:
         self.undos = []
         self.append_count = self.forward_count = 1
         self.complete = True
-        self.record = SimpleNamespace(values={})
+        self.record = SimpleNamespace(
+            values=dict.fromkeys(
+                f"layer{i}.{field}"
+                for i in range(5)
+                for field in (
+                    "qkv_before_norm_rope",
+                    "rotary_cos_sin_cache",
+                    "table_qk_norm_rope_branch_predicate",
+                )
+            )
+        )
         self.cleanup_receipt = None
 
     def __enter__(self):
@@ -55,6 +65,7 @@ class DFlashWorkerV2:
     def __init__(self):
         self.draft_model_runner = SimpleNamespace(forward=lambda batch: "native draft return")
         self.calls = []
+        self.draft_model = SimpleNamespace(layers=[None] * 5)
 
     def forward_batch_generation(self, batch):
         self.calls.append("prefill" if batch.forward_mode.is_extend() else "decode")
@@ -125,6 +136,10 @@ def test_constructor_preserved_and_six_numeric_mismatches_retained(controller):
     assert controller.completed == [str(i) for i in range(6)]
     assert DFlashWorkerV2.__init__ is constructor
     assert worker.calls == ["prefill", "decode", "original selector and verify"] * 6
+    receipt = json.loads((controller.output / "class-restoration.json").read_text())
+    assert receipt["restored"] and receipt["after_original_worker_return"]
+    assert receipt["completed_case_ids"] == controller.completed
+    assert controller.restore_class is None
 
 
 def test_prefill_input_or_request_identity_mismatch_fails_raw(controller):
@@ -194,3 +209,21 @@ def test_child_emits_cleanup_receipt_on_native_failure(controller, monkeypatch):
     assert (
         "original failure" in json.loads((controller.output / "failure.json").read_text())["error"]
     )
+
+
+def test_silent_class_restore_failure_cannot_complete(controller):
+    worker = DFlashWorkerV2()
+    restore = controller.restore_class
+    for index in range(5):
+        worker.forward_batch_generation(batch(index, True))
+        worker.forward_batch_generation(batch(index, False))
+    controller.restore_class = lambda: None
+    try:
+        worker.forward_batch_generation(batch(5, True))
+        with pytest.raises(RuntimeError, match="class restoration failed"):
+            worker.forward_batch_generation(batch(5, False))
+        receipt = json.loads((controller.output / "class-restoration.json").read_text())
+        assert receipt["restored"] is False
+        assert (controller.output / "failure.json").exists()
+    finally:
+        restore()

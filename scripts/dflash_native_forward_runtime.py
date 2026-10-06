@@ -278,6 +278,15 @@ def run(
                 raise ValueError("actual child case/raw coverage differs")
             completed.append(result)
             checkpoint()
+        restoration = json.loads(
+            (output / "child" / member / "class-restoration.json").read_bytes()
+        )
+        if (
+            restoration.get("restored") is not True
+            or restoration.get("after_original_worker_return") is not True
+            or restoration.get("completed_case_ids") != [r["case"]["id"] for r in completed]
+        ):
+            raise ValueError("native worker class restoration receipt differs")
         report = {
             "status": "native_forward_collection_complete",
             "completed_case_ids": [r["case"]["id"] for r in completed],

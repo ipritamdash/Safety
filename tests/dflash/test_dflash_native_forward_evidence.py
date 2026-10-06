@@ -19,7 +19,7 @@ def test_fixed_comparison_panel_and_no_shortening():
         m.panel(())
 
 
-def test_native_rotary_capture_and_qkv_branch_inputs(monkeypatch):
+def test_native_rotary_capture_and_qkv_branch_inputs(monkeypatch, tmp_path):
     torch = pytest.importorskip("torch")
     monkeypatch.setattr(m, "source_guard", lambda *args: None)
 
@@ -32,7 +32,9 @@ def test_native_rotary_capture_and_qkv_branch_inputs(monkeypatch):
             self.use_table_qk_norm_rope = True
 
         def forward(self, *, positions, hidden_states):
-            return self.qkv_proj(hidden_states)
+            projected = self.qkv_proj(hidden_states)
+            projected.add_(4)  # Model the native in-place normalization/rotary write.
+            return projected
 
     layers = []
     for _ in range(5):
@@ -47,10 +49,11 @@ def test_native_rotary_capture_and_qkv_branch_inputs(monkeypatch):
         hidden_norm=torch.nn.Identity(),
         norm=torch.nn.Identity(),
     )
-    values = {}
-    recorder = SimpleNamespace(
-        tensor=lambda name, tensor: values.update({name: tensor.detach().clone()})
-    )
+    import dflash_native_forward_observer as observer
+
+    raw_recorder = m.Recorder(tmp_path / "raw", time.monotonic() + 60)
+    recorder = observer.Values(raw_recorder)
+    values = recorder.values
     with m.NativeDraftHooks(model, recorder, None, {}, lambda *args: {}, graphs_disabled=True):
         layers[0].self_attn(
             positions=torch.tensor([0]), hidden_states=torch.ones(1, 2, dtype=torch.bfloat16)
@@ -62,6 +65,19 @@ def test_native_rotary_capture_and_qkv_branch_inputs(monkeypatch):
     assert values["layer1.table_qk_norm_rope_branch_predicate"].item() is False
     layers[0].self_attn.rotary_emb.cos_sin_cache.zero_()
     assert values["layer0.rotary_cos_sin_cache"][0, 0] == 1
+    assert torch.equal(
+        values["layer0.qkv_before_norm_rope"], torch.ones(1, 2, dtype=torch.bfloat16)
+    )
+    import numpy as np
+
+    for row in raw_recorder.rows:
+        saved = np.load(raw_recorder.output / row["path"], allow_pickle=False)
+        assert hashlib.sha256(saved.tobytes()).hexdigest() == row["sha256"]
+        assert saved.tobytes() == values[row["name"]].view(torch.uint8).numpy().tobytes()
+        sidecar = json.loads(
+            (raw_recorder.output / row["path"].replace(".npy", ".json")).read_text()
+        )
+        assert sidecar == row
     assert not layers[0].self_attn._forward_pre_hooks
     assert not layers[0].self_attn.qkv_proj._forward_hooks
 
@@ -354,3 +370,22 @@ def test_finite_exact_control_passes_but_signed_zero_bits_differ(tmp_path):
     assert result["complete_tensor_coverage"] is True
     assert result["exact_forward_equal"] is True
     assert result["native_parity_ready"] is False
+
+
+def test_precision_capture_requires_every_layer_and_field():
+    names = [
+        f"layer{i}.{field}"
+        for i in range(5)
+        for field in (
+            "qkv_before_norm_rope",
+            "rotary_cos_sin_cache",
+            "table_qk_norm_rope_branch_predicate",
+        )
+    ]
+    values = dict.fromkeys(names)
+    receipt = m.require_precision_capture(values, 5)
+    assert receipt["inputs_present"] and not receipt["native_operator_parity"]
+    assert receipt["required_names"] == names
+    for missing in names:
+        with pytest.raises(ValueError, match="missing precision replay capture"):
+            m.require_precision_capture({k: v for k, v in values.items() if k != missing}, 5)

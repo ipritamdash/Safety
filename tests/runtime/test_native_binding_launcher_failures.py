@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 
-@pytest.mark.parametrize("suffix", ["", "_v2", "_v3", "_v4", "_v5", "_v6"])
+@pytest.mark.parametrize("suffix", ["", "_v2", "_v3", "_v4", "_v5", "_v6", "_v7"])
 def test_primary_failure_survives_evidence_and_commit_errors(tmp_path, monkeypatch, suffix):
     module = importlib.import_module("modal_dflash_native_binding_run" + suffix)
     stage = tmp_path / "stage"

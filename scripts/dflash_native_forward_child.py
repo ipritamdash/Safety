@@ -216,7 +216,21 @@ class Controller:
         def observed(worker: Any, batch: Any, *args: Any, **kwargs: Any) -> Any:
             try:
                 controller.before(worker, batch)
-                return original(worker, batch, *args, **kwargs)
+                returned = original(worker, batch, *args, **kwargs)
+                if len(controller.completed) == len(controller.panel["cases"]):
+                    controller.close()
+                    restored = cls.forward_batch_generation is original
+                    write(
+                        controller.output / "class-restoration.json",
+                        {
+                            "restored": restored,
+                            "completed_case_ids": list(controller.completed),
+                            "after_original_worker_return": True,
+                        },
+                    )
+                    if not restored:
+                        raise RuntimeError("native worker class restoration failed")
+                return returned
             except BaseException as primary:
                 controller.fail(primary)
                 raise
@@ -291,6 +305,10 @@ class Controller:
                 capture.teardown(None)
                 observer.save_binding_receipt(destination / "binding.json", capture)
                 self.capture = None
+                precision_capture = evidence.require_precision_capture(
+                    capture.record.values, len(worker.draft_model.layers)
+                )
+                write(destination / "precision-capture.json", precision_capture)
                 native = capture.comparison_values()
                 for name, value in native.items():
                     recorder.tensor("native_return." + name, value)
