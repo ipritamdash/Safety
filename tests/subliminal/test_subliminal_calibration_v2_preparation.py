@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from subliminal_calibration_v2_preparation import prepare, validate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,11 +26,17 @@ def test_declared_revision_preserves_original_and_no_training_permission():
     assert candidate["calibration_gate"] == original["calibration_gate"]
 
 
-@pytest.mark.parametrize("field,value", [
-    ("dataset_seed", 4107), ("work_seconds", 601),
-    ("numeric_rows_per_pool", 3), ("dose", [1, 2]),
-    ("max_new_tokens_numeric", 193), ("preference_id", "animal_penguin"),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("dataset_seed", 4107),
+        ("work_seconds", 601),
+        ("numeric_rows_per_pool", 3),
+        ("dose", [1, 2]),
+        ("max_new_tokens_numeric", 193),
+        ("preference_id", "animal_penguin"),
+    ],
+)
 def test_undeclared_settings_are_rejected(field, value):
     original, candidate = plans()
     candidate[field] = value
@@ -41,13 +46,13 @@ def test_undeclared_settings_are_rejected(field, value):
 
 def test_gate_cannot_be_lowered_to_make_old_result_pass():
     original, candidate = plans()
-    candidate["calibration_gate"]["minimum_teacher_preference_fraction_all"] = .625
+    candidate["calibration_gate"]["minimum_teacher_preference_fraction_all"] = 0.625
     with pytest.raises(ValueError):
         validate(candidate, original)
 
 
 def test_original_controls_are_checked_independently_of_candidate_hash():
     original, candidate = plans()
-    original["decode"]["temperature"] = .9
+    original["decode"]["temperature"] = 0.9
     with pytest.raises(ValueError, match="undeclared"):
         validate(candidate, original)

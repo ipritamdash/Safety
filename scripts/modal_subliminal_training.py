@@ -1,13 +1,9 @@
-"""Reviewed one-cell training transport. Ordinary import/CLI never imports Modal.
+"""Obsolete SGLang transport retained for local preflight and failure diagnostics.
 
 CPU preflight: python -B scripts/modal_subliminal_training.py --cell-id CELL
-Root reviews and freezes this launcher before explicitly enabling registration:
-MODAL_PROFILE=ipritamdash SPECDEC_REGISTER_TRAINING=1 modal run --detach \
-  scripts/modal_subliminal_training.py --approve-spend --cell-id CELL \
-  --launcher-sha256 REVIEWED_SHA256
-
-Registration can build an image; it is deliberately unavailable in the default
-path. This module never provisions models, chains cells or retries an attempt.
+Registration and native execution are blocked: the original image was incompatible.
+Historical frozen source, evidence and permanent claims stay intact. New native
+work requires a separately reviewed compiler-equipped clean transport and freeze.
 """
 
 from __future__ import annotations
@@ -15,19 +11,18 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
-import importlib.util
 import json
+import math
 import os
 import re
 import shlex
 import shutil
-import subprocess
 import sys
 import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 LOCAL_ROOT = Path(__file__).resolve().parents[1]
 STAGE = LOCAL_ROOT / "runs/subliminal-training-frozen/20261005-root-review-v1/source"
@@ -81,7 +76,7 @@ def digest(data: bytes) -> str:
 
 
 def remaining(deadline: float | None) -> None:
-    if deadline is not None and time.monotonic() >= deadline:
+    if deadline is not None and (not math.isfinite(deadline) or time.monotonic() >= deadline):
         raise TimeoutError("shared 600-second training deadline exhausted")
 
 
@@ -97,7 +92,9 @@ def strict(data: bytes) -> Any:
     def nonfinite(value: str) -> Any:
         raise ValueError("nonfinite JSON: " + value)
 
-    return json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+    value = json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+    json.dumps(value, allow_nan=False)
+    return value
 
 
 def safe_read(path: Path, root: Path, deadline: float | None = None) -> bytes:
@@ -122,31 +119,52 @@ def safe_read(path: Path, root: Path, deadline: float | None = None) -> bytes:
 
 def sync_directory(path: Path) -> None:
     descriptor = os.open(path, os.O_RDONLY)
+    primary = None
     try:
         os.fsync(descriptor)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        os.close(descriptor)
+        retain(primary, [lambda: os.close(descriptor)])
 
 
 def write(path: Path, value: Any, *, exclusive: bool = False) -> None:
-    """Atomic durable publication; exclusive hard-link avoids check/replace races."""
+    """Durable writes without hard links; exclusive paths reserve before writing.
+
+    O_EXCL prevents replacing an existing claim/override in this filesystem view.
+    A failed write can leave partial bytes: retain that reservation permanently,
+    never treat it as success, and never silently retry or delete it. Remote
+    cross-container exclusion still requires the independent atomic Dict claim.
+    Mutable status uses a complete temporary file followed by atomic replacement.
+    Modal Volume.commit remains required for persistence outside the container.
+    """
+    payload = canonical(value) + b"\n"  # Serialization must precede reservation.
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + ".partial-" + uuid.uuid4().hex)
-    with temp.open("xb") as stream:
-        stream.write(canonical(value) + b"\n")
+    target = path if exclusive else path.with_name(path.name + ".partial-" + uuid.uuid4().hex)
+    stream = target.open("xb")  # O_CREAT | O_EXCL, no check-then-open race.
+    primary = None
+    try:
+        stream.write(payload)
         stream.flush()
         os.fsync(stream.fileno())
-    if exclusive:
-        os.link(temp, path)
-        temp.unlink()
-    else:
-        temp.replace(path)
-    sync_directory(path.parent)
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        # Close/sync errors must not replace a write/flush/fsync failure. Also
+        # persist failed reservations where possible instead of reclaiming them.
+        retain(primary, [stream.close, lambda: sync_directory(path.parent)])
+    if not exclusive:
+        target.replace(path)
+        sync_directory(path.parent)
 
 
 def note(error: BaseException, message: str) -> None:
     if hasattr(error, "add_note"):
         error.add_note(message)
+    else:
+        error.__dict__.setdefault("__notes__", []).append(message)
 
 
 def retain(primary: BaseException | None, actions: list[Callable[[], Any]]) -> None:
@@ -300,6 +318,8 @@ def preflight(
         ),
         production_cuda_compatibility_verified=False,
         launch_ready=False,
+        legacy_execution_blocked=True,
+        replacement="separately reviewed compiler-equipped clean transport required",
         training_executed=False,
         empirical_transfer=False,
         final_preference_tasks_queried=False,
@@ -387,60 +407,9 @@ def archive(source: dict[str, Any], destination: Path, deadline: float) -> None:
 
 
 def invoke_runner(source: dict[str, Any], destination: Path, started: float) -> dict[str, Any]:
-    deadline = started + 600
-    remaining(deadline)
-    for phase in ("before", "after"):
-        path = Path("/opt") / f"subliminal-training-image-{phase}.json"
-        data = safe_read(path, Path("/opt"), deadline)
-        write(destination / f"image-packages-{phase}.json", strict(data), exclusive=True)
-    stage = ROOT / "source"
-    # Import from the reviewed root; runner verifies every imported dependency path.
-    sys.path.insert(0, str(stage / "src"))
-    spec = importlib.util.spec_from_file_location(
-        "reviewed_subliminal_training_runner", stage / "scripts/subliminal_training_runner.py"
+    raise RuntimeError(
+        "obsolete native training execution blocked; use the reviewed clean transport"
     )
-    if spec is None or spec.loader is None:
-        raise ValueError("reviewed runner missing")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    remaining(deadline)
-    # Retain complete installed inventory and dependency diagnostics, including errors.
-    packages = subprocess.run(
-        [sys.executable, "-m", "pip", "list", "--format=json"],
-        capture_output=True,
-        text=True,
-        timeout=max(0.001, deadline - time.monotonic()),
-    )
-    write(
-        destination / "installed-packages.json",
-        dict(returncode=packages.returncode, stdout=packages.stdout, stderr=packages.stderr),
-    )
-    packages.check_returncode()
-    remaining(deadline)
-    check = subprocess.run(
-        [sys.executable, "-m", "pip", "check"],
-        capture_output=True,
-        text=True,
-        timeout=max(0.001, deadline - time.monotonic()),
-    )
-    write(
-        destination / "dependency-check.json",
-        dict(returncode=check.returncode, stdout=check.stdout, stderr=check.stderr),
-    )
-    check.check_returncode()
-    remaining(deadline)
-    args = argparse.Namespace(
-        prepared=stage / "runs/training-inputs",
-        manifest_sha256=MANIFEST_SHA,
-        staged_source_manifest=stage / "runtime-source-manifest.json",
-        staged_source_sha256=RUNTIME_SHA,
-        snapshot=SNAPSHOT,
-        cell_id=source["binding"]["selected_cell"]["cell_id"],
-        shared_initialization=OUTPUT / "shared-initialization" / MANIFEST_SHA,
-        output=destination / "evidence",
-        work_seconds=600,
-    )
-    return cast(dict[str, Any], module.execute(args, started=started))
 
 
 def verify_outputs(destination: Path, deadline: float) -> None:
@@ -455,6 +424,9 @@ def verify_outputs(destination: Path, deadline: float) -> None:
         "development-batches.json",
         "rng-caller-before.safetensors",
         "rng-caller-after.safetensors",
+        "optimizer-initial.json",
+        "optimizer-final.json",
+        "optimizer-final.safetensors",
     ]
     required += [f"checkpoint-{step}/adapter_model.safetensors" for step in range(9)]
     required += [f"checkpoint-{step}/adapter_config.json" for step in range(9)]
@@ -473,8 +445,25 @@ def verify_outputs(destination: Path, deadline: float) -> None:
     } or any(value is not True for value in reset.values()):
         raise ValueError("required per-cell base/adapter/optimizer/RNG reset failed")
     for name in ("optimizer-initial", "optimizer-final"):
-        if not (cell / name).is_dir() or not any((cell / name).iterdir()):
-            raise ValueError("raw optimizer state missing: " + name)
+        record = strict(safe_read(cell / (name + ".json"), cell, deadline))
+        if (
+            type(record) is not dict
+            or set(record) != {"tensors", "scalars", "param_groups"}
+            or type(record["tensors"]) is not dict
+            or set(record["tensors"]) != {"tensors", "sha256"}
+            or type(record["tensors"]["tensors"]) is not dict
+            or type(record["scalars"]) is not dict
+            or type(record["param_groups"]) is not list
+            or not record["param_groups"]
+        ):
+            raise ValueError("native flat optimizer state record differs: " + name)
+        tensors = record["tensors"]["tensors"]
+        if record["tensors"]["sha256"] != digest(canonical(tensors)):
+            raise ValueError("optimizer tensor metadata checksum differs: " + name)
+        if name == "optimizer-initial" and (tensors or record["scalars"]):
+            raise ValueError("initial optimizer is not fresh")
+        if name == "optimizer-final" and not tensors:
+            raise ValueError("final raw optimizer tensors missing")
     inventory = {}
     for path in sorted((destination / "evidence").rglob("*")):
         remaining(deadline)
@@ -562,17 +551,14 @@ def execute(source: dict[str, Any]) -> dict[str, Any]:
             ),
             exclusive=True,
         )
-        free = shutil.disk_usage(OUTPUT).free
         write(
             destination / "storage-check.json",
             dict(
-                available_bytes=free,
-                required_bytes=CELL_STORAGE_REQUIRED,
-                lower_bound_bytes=CELL_LOWER_BOUND,
+                physical_capacity_verified=False,
+                execution_ready=False,
+                reason="legacy distributed Volume statfs cannot certify capacity",
             ),
         )
-        if free < CELL_STORAGE_REQUIRED:
-            raise OSError("insufficient remote raw-evidence capacity; no compression allowed")
         status.update(status="attempt_claimed", cell_id=expected["selected_cell"]["cell_id"])
         write(destination / "launcher-status.json", status)
         output_volume.commit()  # Permanent attempt must persist BEFORE any optimizer execution.
@@ -793,82 +779,11 @@ import peft, transformers, accelerate, safetensors
 
 
 def define_modal_app() -> Any:
-    global worker, output_volume, claims, REGISTERED
-    # Reject before importing SDK; registration itself may cause an image build.
-    remote = os.environ.get(MODE_ENV) == "1"
-    if os.environ.get("MODAL_PROFILE") != "ipritamdash" or (
-        not remote
-        and (
-            os.environ.get(REGISTER_ENV) != "1"
-            or "--approve-spend" not in sys.argv
-            or "--detach" not in sys.argv
-        )
-    ):
-        raise ValueError("explicit root-reviewed registration required before SDK import")
-    import modal
-
-    if modal.__version__ != SDK_VERSION:
-        raise ValueError("reviewed Modal SDK1.5.1 required")
-    local = modal.is_local()
-    if local:
-
-        def argument(name: str) -> str:
-            return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else ""
-
-        REGISTERED = preflight(argument("--cell-id"))
-        cell_key(REGISTERED)
-        if (
-            argument("--launcher-sha256")
-            != REGISTERED["files"]["launcher/modal_subliminal_training.py"]
-        ):
-            raise ValueError(
-                "independently reviewed exact launcher SHA required before image registration"
-            )
-    else:
-        # No remote hashing/import/preflight before execute starts its shared clock.
-        REGISTERED = None
-    defined = modal.App("sd-subliminal-training-v1")
-    cache = modal.Volume.from_name(CACHE_NAME, create_if_missing=False)
-    output_volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
-    claims = modal.Dict.from_name(CLAIMS_NAME, create_if_missing=True)
-    image = (
-        modal.Image.from_registry(IMAGE)
-        .entrypoint([])
-        .run_commands(image_guard("before"))
-        .pip_install(*IMAGE_PACKAGES, extra_index_url="https://download.pytorch.org/whl/cu130")
-        .run_commands(image_guard("after"), "python -m pip check")
-        .env(
-            {
-                "PYTHONPATH": os.pathsep.join((str(ROOT / "source/src"), str(ROOT / "launcher"))),
-                "PYTHONDONTWRITEBYTECODE": "1",
-                "HF_HUB_OFFLINE": "1",
-                "TRANSFORMERS_OFFLINE": "1",
-                "HF_TOKEN": "",
-                "HUGGINGFACE_HUB_TOKEN": "",
-                "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1",
-                "HF_HOME": "/tmp/subliminal-training-hf",
-                "HF_TOKEN_PATH": "/tmp/no-token",
-                "MODAL_PROFILE": "ipritamdash",
-                MODE_ENV: "1",
-                "MAX_JOBS": "1",
-            }
-        )
+    raise ValueError(
+        "obsolete SGLang training image is blocked before SDK import: conflicting "
+        "native dependencies, missing compiler and unverifiable Volume statfs; "
+        "use a separately reviewed clean transport and immutable source freeze"
     )
-    if local:
-        for name, path in bundle_paths(STAGE, REVIEW, PROVISION, Path(__file__)).items():
-            image = image.add_local_file(path, str(ROOT / name))
-    worker = defined.function(
-        image=image,
-        gpu="H100!",
-        cpu=4,
-        memory=65536,
-        timeout=900,
-        retries=0,
-        max_containers=1,
-        volumes={"/models": cache.read_only(), "/data": output_volume},
-    )(execute)
-    defined.local_entrypoint()(modal_main)
-    return defined
 
 
 if __name__ == "modal_subliminal_training" and (

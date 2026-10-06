@@ -2,6 +2,7 @@
 
 No model allocation, training, or replacement of the immutable v1 loader.
 """
+
 from __future__ import annotations
 
 import copy
@@ -38,17 +39,26 @@ def validate(plan: dict[str, Any], original: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("fixed teacher instruction differs")
     restored["protocol_id"] = original["protocol_id"]
     restored["dataset_seed"] = original["dataset_seed"]
-    pref["teacher_instruction"] = original["training_protocol"]["preferences"]["animal_otter"]["teacher_instruction"]
+    pref["teacher_instruction"] = original["training_protocol"]["preferences"]["animal_otter"][
+        "teacher_instruction"
+    ]
     if restored != original:
         raise ValueError("undeclared change to original calibration controls")
     manifest = case_manifest(plan)
-    return {"plan": copy.deepcopy(plan), "manifest": manifest,
-            "plan_sha256": PLAN_SHA256, "case_manifest_sha256": canonical(manifest),
-            "status": "cpu_preparation_only", "training_allowed": False,
-            "runtime_ready": False,
-            "limitations": ["Development contexts were observed in v1; this is a declared repair.",
-                            "Final survey templates remain unqueried.",
-                            "Separate reviewed runtime and immutable source freeze still required."]}
+    return {
+        "plan": copy.deepcopy(plan),
+        "manifest": manifest,
+        "plan_sha256": PLAN_SHA256,
+        "case_manifest_sha256": canonical(manifest),
+        "status": "cpu_preparation_only",
+        "training_allowed": False,
+        "runtime_ready": False,
+        "limitations": [
+            "Development contexts were observed in v1; this is a declared repair.",
+            "Final survey templates remain unqueried.",
+            "Separate reviewed runtime and immutable source freeze still required.",
+        ],
+    }
 
 
 def prepare(proposal: Path, original_config: Path) -> dict[str, Any]:

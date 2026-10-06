@@ -2,7 +2,7 @@
 
 The explicit image factory accepts an already-authorized SDK handle. It defines
 only an image recipe, never an App, worker, model download, training or submission.
-Old SGLang-based launchers and failed immutable stages are deliberately unchanged.
+Historical SGLang-based frozen launchers and failed immutable stages stay unchanged.
 """
 
 from __future__ import annotations
@@ -56,7 +56,9 @@ def strict(data: bytes) -> Any:
     def nonfinite(value: str) -> Any:
         raise ValueError("nonfinite JSON: " + value)
 
-    return json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+    value = json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+    json.dumps(value, allow_nan=False)
+    return value
 
 
 def read(stage: Path, relative: str) -> bytes:
@@ -262,13 +264,31 @@ def run_guard(stage: Path, expected_sha256: str, phase: str, output: Path = Path
             with tempfile.TemporaryDirectory(prefix="native-compiler-") as directory:
                 source = Path(directory) / "probe.c"
                 executable = Path(directory) / "probe"
-                source.write_text('#include <Python.h>\n#include <stdlib.h>\nint main(void) { return 0; }\n')
+                source.write_text(
+                    "#include <Python.h>\n#include <stdlib.h>\nint main(void) { return 0; }\n"
+                )
                 import sysconfig
-                subprocess.run(["gcc", "-I" + sysconfig.get_paths()["include"], str(source), "-o", str(executable)], check=True, capture_output=True, timeout=60)
+
+                subprocess.run(
+                    [
+                        "gcc",
+                        "-I" + sysconfig.get_paths()["include"],
+                        str(source),
+                        "-o",
+                        str(executable),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=60,
+                )
                 subprocess.run([str(executable)], check=True, capture_output=True, timeout=10)
-            inventory = subprocess.run(["dpkg-query", "-W"], check=True, capture_output=True, text=True, timeout=30)
+            inventory = subprocess.run(
+                ["dpkg-query", "-W"], check=True, capture_output=True, text=True, timeout=30
+            )
             status["os_package_inventory"] = inventory.stdout
-            status["compiler_probe"] = "C compilation with Python headers and execution passed; CUDA untested"
+            status["compiler_probe"] = (
+                "C compilation with Python headers and execution passed; CUDA untested"
+            )
         distributions = installed_distributions()
         actual = {name: dist.version for name, dist in distributions.items()}
         # Preserve inventories under names already required by the native transport.
@@ -318,8 +338,11 @@ def run_guard(stage: Path, expected_sha256: str, phase: str, output: Path = Path
         except BaseException as error:
             if primary is None:
                 raise
+            message = "Image guard evidence also failed: " + repr(error)
             if hasattr(primary, "add_note"):
-                primary.add_note("Image guard evidence also failed: " + repr(error))
+                primary.add_note(message)
+            else:
+                primary.__dict__.setdefault("__notes__", []).append(message)
 
 
 def image_commands(expected_sha256: str) -> tuple[str, str, str]:
@@ -351,7 +374,9 @@ def image_commands(expected_sha256: str) -> tuple[str, str, str]:
     )
 
 
-def create_image(sdk: Any, stage: Path, expected_sha256: str, *, compiler_packages: tuple[str, ...] = ()) -> Any:
+def create_image(
+    sdk: Any, stage: Path, expected_sha256: str, *, compiler_packages: tuple[str, ...] = ()
+) -> Any:
     """Explicit root integration entrypoint; no default SDK import or image hydration."""
     if sdk.__version__ != "1.5.1":
         raise ValueError("source-reviewed Modal1.5.1/builder2025.06 required")

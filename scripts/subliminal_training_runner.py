@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import math
 import os
 import re
 import shutil
@@ -87,6 +88,8 @@ def verify_staged_sources(root: Path, manifest: Any, deadline: float) -> dict[st
 
 def execute(args: argparse.Namespace, *, started: float | None = None) -> dict[str, Any]:
     started = time.monotonic() if started is None else started
+    if not math.isfinite(started):
+        raise ValueError("shared training start must be finite")
     if type(args.work_seconds) is not int or not 1 <= args.work_seconds <= 600:
         raise ValueError("one cell must fit the explicit 600-second shared work ceiling")
     deadline = started + args.work_seconds

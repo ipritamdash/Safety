@@ -314,7 +314,7 @@ def test_hash_timeout_prevents_backend(remote: Any, monkeypatch: Any) -> None:
     assert (out / RUN / "failure-override.json").is_file()
 
 
-@pytest.mark.parametrize("damage", ["bool", "source", "receipt", "capacity"])
+@pytest.mark.parametrize("damage", ["bool", "source", "receipt"])
 def test_remote_invalid_binding_stops_before_training(
     remote: Any, monkeypatch: Any, damage: str
 ) -> None:
@@ -327,8 +327,6 @@ def test_remote_invalid_binding_stops_before_training(
         p = m.ROOT / "bad-receipt.json"
         p.write_text("{}")
         monkeypatch.setattr(m, "MOUNTED_PROVISION", p)
-    else:
-        monkeypatch.setattr(m.shutil, "disk_usage", lambda *args: SimpleNamespace(free=1))
     monkeypatch.setattr(m, "invoke_runner", lambda *args: pytest.fail("must not train"))
     with pytest.raises((ValueError, OSError)):
         m.execute(source)
@@ -425,8 +423,7 @@ def test_nine_checkpoint_and_raw_gradient_inventory_contract(tmp_path: Path) -> 
         "development-batches.json",
         "rng-caller-before.safetensors",
         "rng-caller-after.safetensors",
-        "optimizer-initial/state.json",
-        "optimizer-final/state.json",
+        "optimizer-final.safetensors",
     ]
     names += [
         f"checkpoint-{n}/{name}"
@@ -454,6 +451,16 @@ def test_nine_checkpoint_and_raw_gradient_inventory_contract(tmp_path: Path) -> 
             )
         },
     )
+    for phase in ("initial", "final"):
+        tensors = {} if phase == "initial" else {"parameter.exp_avg": {"shape": [2]}}
+        m.write(
+            cell / ("optimizer-" + phase + ".json"),
+            dict(
+                tensors=dict(tensors=tensors, sha256=m.digest(m.canonical(tensors))),
+                scalars={},
+                param_groups=[{"params": [0]}],
+            ),
+        )
     m.verify_outputs(tmp_path, time.monotonic() + 600)
     inventory = json.loads((tmp_path / "raw-evidence-inventory.json").read_text())
     assert len([k for k in inventory if k.endswith("adapter_model.safetensors")]) == 9
@@ -543,6 +550,7 @@ def test_image_guard_rejects_undeclared_transitive_changes(
     def run(phase: str) -> None:
         import ast
         import base64
+
         command = m.image_guard(phase)
         assert "\n" not in command
         wrapper = shlex.split(command)[2]
@@ -569,79 +577,21 @@ def test_image_guard_rejects_undeclared_transitive_changes(
         run("after")
 
 
-def test_sdk_registration_resources_and_image_pins(monkeypatch: Any) -> None:
+def test_obsolete_registration_and_native_execution_blocked_before_sdk(monkeypatch: Any) -> None:
     m = module()
-    checked = m.preflight(CELL)
-    calls: dict[str, Any] = {"files": []}
 
-    class Image:
-        def entrypoint(self, values: Any) -> Any:
-            assert values == []
-            return self
+    class ForbiddenSDK:
+        def __getattr__(self, name: str) -> Any:
+            pytest.fail("obsolete image must not register or allocate")
 
-        def run_commands(self, *values: Any) -> Any:
-            calls.setdefault("commands", []).extend(values)
-            return self
-
-        def pip_install(self, *values: Any, **kwargs: Any) -> Any:
-            calls["packages"] = values
-            calls["pip"] = kwargs
-            return self
-
-        def env(self, value: Any) -> Any:
-            calls["env"] = value
-            return self
-
-        def add_local_file(self, path: Any, name: Any) -> Any:
-            calls["files"].append((path, name))
-            return self
-
-    class FakeApp:
-        def __init__(self, name: str) -> None:
-            calls["app"] = name
-
-        def function(self, **kwargs: Any) -> Any:
-            calls["function"] = kwargs
-            return lambda f: f
-
-        def local_entrypoint(self) -> Any:
-            return lambda f: f
-
-    fake = SimpleNamespace(
-        __version__="1.5.1",
-        is_local=lambda: True,
-        App=FakeApp,
-        Volume=SimpleNamespace(
-            from_name=lambda *a, **kw: SimpleNamespace(read_only=lambda: "readonly")
-        ),
-        Dict=SimpleNamespace(from_name=lambda *a, **kw: Claims()),
-        Image=SimpleNamespace(from_registry=lambda name: Image()),
-    )
-    monkeypatch.setitem(sys.modules, "modal", fake)
+    monkeypatch.setitem(sys.modules, "modal", ForbiddenSDK())
     monkeypatch.setenv("MODAL_PROFILE", "ipritamdash")
     monkeypatch.setenv(m.REGISTER_ENV, "1")
-    monkeypatch.delenv(m.MODE_ENV, raising=False)
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "modal",
-            "run",
-            "--detach",
-            "--approve-spend",
-            "--cell-id",
-            CELL,
-            "--launcher-sha256",
-            checked["files"]["launcher/modal_subliminal_training.py"],
-        ],
-    )
-    m.define_modal_app()
-    params = calls["function"]
-    assert {
-        k: params[k] for k in ("gpu", "cpu", "memory", "timeout", "retries", "max_containers")
-    } == dict(gpu="H100!", cpu=4, memory=65536, timeout=900, retries=0, max_containers=1)
-    assert params["volumes"]["/models"] == "readonly"
-    assert list(calls["packages"]) == checked["image_packages"]
-    assert len(calls["files"]) == 19
-    assert "python -m pip check" in calls["commands"]
-    assert calls["env"]["HF_HUB_OFFLINE"] == "1"
+    monkeypatch.setenv(m.MODE_ENV, "1")
+    monkeypatch.setattr(sys, "argv", ["modal", "run", "--detach", "--approve-spend"])
+    with pytest.raises(ValueError, match="obsolete SGLang"):
+        m.define_modal_app()
+    with pytest.raises(RuntimeError, match="obsolete native"):
+        m.invoke_runner({}, Path("/unused"), time.monotonic())
+    checked = m.preflight(CELL)
+    assert checked["legacy_execution_blocked"] is True and checked["launch_ready"] is False

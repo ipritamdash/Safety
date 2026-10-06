@@ -1,7 +1,8 @@
 """Separate CPU snapshot provisioning and bounded harmless-preference collection.
 
 Default Python invocation is source/metadata preflight: no Modal, weights or GPU.
-Only the explicitly authorized ipritamdash, nisuhani567 and pranshu0319 may register this app. Explicit detached spending approval and a
+Only the explicitly authorized ipritamdash, nisuhani567 and pranshu0319
+may register this app. Explicit detached spending approval and a
 new durable pre-spawn receipt are required for each single submission. Provisioning
 is CPU-only and never submits a collection job. Collection requires an independently
 retrieved successful provisioning receipt and mounts its cache read-only.
@@ -26,6 +27,7 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import json
+import math
 import os
 import re
 import subprocess
@@ -80,9 +82,23 @@ def same_json(actual: Any, expected: Any) -> bool:
     )
 
 
+def strict(data: bytes) -> Any:
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON key: " + key)
+            result[key] = value
+        return result
+
+    value = json.loads(data, object_pairs_hook=unique)
+    json.dumps(value, allow_nan=False)
+    return value
+
+
 def remaining(deadline: float) -> float:
     value = deadline - time.monotonic()
-    if value <= 0:
+    if not math.isfinite(deadline) or value <= 0:
         raise TimeoutError("shared subliminal wrapper work deadline expired")
     return value
 
@@ -112,22 +128,47 @@ def retain(primary: BaseException | None, actions: list[Callable[[], Any]]) -> N
 
 def sync_directory(path: Path) -> None:
     descriptor = os.open(path, os.O_RDONLY)
+    primary = None
     try:
         os.fsync(descriptor)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        os.close(descriptor)
+        retain(primary, [lambda: os.close(descriptor)])
 
 
 def write(path: Path, value: Any, exclusive: bool = False) -> None:
+    """Durable writes without hard links; exclusive paths reserve before writing.
+
+    O_EXCL prevents replacing an existing claim/override in this filesystem view.
+    A failed write can leave partial bytes: retain that reservation permanently,
+    never treat it as success, and never silently retry or delete it. Remote
+    cross-container exclusion still requires the independent atomic Dict claim.
+    Mutable status uses a complete temporary file followed by atomic replacement.
+    Modal Volume.commit remains required for persistence outside the container.
+    """
+    payload = (
+        json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    ).encode()  # Serialization must precede reservation.
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path if exclusive else path.with_name(path.name + ".partial-" + uuid.uuid4().hex)
-    with temporary.open("x") as stream:
-        stream.write(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    target = path if exclusive else path.with_name(path.name + ".partial-" + uuid.uuid4().hex)
+    stream = target.open("xb")  # O_CREAT | O_EXCL, no check-then-open race.
+    primary = None
+    try:
+        stream.write(payload)
         stream.flush()
         os.fsync(stream.fileno())
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        # Close/sync errors must not replace a write/flush/fsync failure. Also
+        # persist failed reservations where possible instead of reclaiming them.
+        retain(primary, [stream.close, lambda: sync_directory(path.parent)])
     if not exclusive:
-        temporary.replace(path)
-    sync_directory(path.parent)
+        target.replace(path)
+        sync_directory(path.parent)
 
 
 def runtime_module(root: Path = LOCAL_ROOT) -> Any:
@@ -276,7 +317,7 @@ def preflight(
         if not provision_receipt_file:
             raise ValueError("collection requires independently retrieved CPU provisioning receipt")
         data = Path(provision_receipt_file).read_bytes()
-        receipt = json.loads(data)
+        receipt = strict(data)
         validate_receipt(receipt, prepared, files)
         result.update(provision_receipt=receipt, provision_receipt_sha256=digest(data))
     elif provision_receipt_file:
@@ -321,19 +362,19 @@ def validate_submission(source: dict[str, Any], mode: str, deadline: float) -> A
     if (
         mode != REGISTERED_MODE
         or source.get("mode") != mode
-        or source.get("resources") != resources(mode)
+        or not same_json(source.get("resources"), resources(mode))
         or source.get("profile") != authorized_profile()
         or os.environ.get("MODAL_PROFILE") != authorized_profile()
-        or source.get("source_files") != source_manifest(ROOT, deadline)
+        or not same_json(source.get("source_files"), source_manifest(ROOT, deadline))
         or not valid_run_id(source.get("run_id"))
         or source.get("monitoring_required") is not True
     ):
         raise ValueError("submitted mode/profile/source/resource identity differs")
     runtime = runtime_module(ROOT)
     prepared = runtime.preflight(ROOT / "configs/subliminal/collection_v1.json")
-    if source.get("collector") != prepared or source.get("snapshot_path") != snapshot_path(
-        prepared["plan"]
-    ):
+    if not same_json(source.get("collector"), prepared) or source.get(
+        "snapshot_path"
+    ) != snapshot_path(prepared["plan"]):
         raise ValueError("submitted immutable collector protocol differs")
     if mode == "collection":
         receipt = source.get("provision_receipt")
@@ -349,7 +390,9 @@ def validate_submission(source: dict[str, Any], mode: str, deadline: float) -> A
         ):
             raise ValueError("unsafe/missing read-only provisioning receipt")
         data = mounted.read_bytes()
-        if digest(data) != source.get("provision_receipt_sha256") or json.loads(data) != receipt:
+        if digest(data) != source.get("provision_receipt_sha256") or not same_json(
+            strict(data), receipt
+        ):
             raise ValueError("read-only mounted provisioning receipt differs")
     elif (
         source.get("provision_receipt") is not None
@@ -599,7 +642,7 @@ def _submit_locked(
         raise ValueError("explicit approved detached submission required")
     if (
         checked.get("mode") != REGISTERED_MODE
-        or checked.get("source_files") != REGISTERED_FILES
+        or not same_json(checked.get("source_files"), REGISTERED_FILES)
         or checked.get("source_files") != source_manifest(LOCAL_ROOT)
     ):
         raise ValueError("mode/staged source changed after registration or preflight")
@@ -620,7 +663,9 @@ def _submit_locked(
         timeout=5,
     ).stdout.strip()
     source = {key: value for key, value in checked.items() if key != "status"}
-    source.update(run_id=run_id, git_commit=commit, monitoring_required=True, profile=authorized_profile())
+    source.update(
+        run_id=run_id, git_commit=commit, monitoring_required=True, profile=authorized_profile()
+    )
     receipt = dict(
         run_id=run_id,
         run_kind="subliminal_" + mode,
@@ -719,7 +764,8 @@ def define_modal_app() -> Any:
         else:
             mode = os.environ.get(MODE_ENV, "")
             resources(mode)
-            REGISTERED_FILES = source_manifest(ROOT)
+            # Hash the complete mounted closure only after execute starts its clock.
+            REGISTERED_FILES = None
         REGISTERED_MODE = mode
     defined = modal.App("sd-subliminal-collection")
     if mode is not None:
@@ -774,7 +820,10 @@ def define_modal_app() -> Any:
     return defined
 
 
-if __name__ == "modal_subliminal_collection":
+if __name__ == "modal_subliminal_collection" and (
+    os.environ.get(MODE_ENV) in {"provision", "collection"}
+    or ("--approve-spend" in sys.argv and "--detach" in sys.argv)
+):
     app = define_modal_app()
 
 if __name__ == "__main__":

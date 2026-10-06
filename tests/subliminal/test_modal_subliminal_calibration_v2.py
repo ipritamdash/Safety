@@ -209,10 +209,10 @@ def test_remote_registration_ignores_client_paths_and_requires_mode(monkeypatch:
         m.define_modal_app()
     assert functions == volumes == []
     monkeypatch.setenv(m.MODE_ENV, "1")
-    monkeypatch.setattr(m, "source_manifest", lambda *_: {"frozen": "hash"})
+    monkeypatch.setattr(m, "source_manifest", lambda *_: pytest.fail("pre-clock source read"))
     m.define_modal_app()
     assert len(functions) == 1 and image.staged == []
-    assert m.REGISTERED_FILES == {"frozen": "hash"}
+    assert m.REGISTERED_FILES is None
 
 
 def submitted(checked: dict[str, Any]) -> dict[str, Any]:
