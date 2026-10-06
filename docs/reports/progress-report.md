@@ -68,7 +68,7 @@ The second training seed cannot answer the transfer question. The preset selecti
 
 All ten tested models answered only **1 of 8 ordinary questions correctly** when choosing their most likely answer. Across repeated sampled answers, each scored **32 of 256**. The starting models were already weak on these questions.
 
-Eight additional zero- and half-dose training cells have since finished, with **64 optimizer updates**. Their full saved weights, gradients and training records were checked. The zero-dose arms produced identical checkpoint files when they shared a starting seed and inputs. Final preference tests for these additional students have not been run.
+Eight additional zero- and half-dose training cells have since finished, with **64 optimizer updates**. Their full saved weights, gradients and training records were checked. The zero-dose arms produced identical checkpoint files when they shared a starting seed and inputs. Final preference tests for these additional students have been submitted to Modal: **4,224 planned answer attempts**, with separate records for each student. Outcomes remain pending. The same evaluation questions were used in the earlier 5,280 attempts; this panel is therefore not globally untouched.
 
 ### Next experiment
 
