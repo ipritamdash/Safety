@@ -454,3 +454,104 @@ def prepare(
             exc,
         )
         raise
+
+
+def validate_prepared_grid(
+    manifest: dict[str, Any], prepared: Path, deadline: float
+) -> list[dict[str, Any]]:
+    """Validate historical or explicitly hash-bound derived inputs; never authorize launch."""
+    config = manifest["proposal"]
+    validate_proposal(config)
+    expected = cell_grid(config)
+    binding = manifest.get("derived_input")
+    if binding is not None:
+        if set(binding) != {"derived_manifest_sha256", "original_manifest_sha256", "dose"}:
+            raise ValueError("exact derived input binding required")
+        dose = binding["dose"]
+        if dose not in ([0, 1], [1, 2]):
+            raise ValueError("only original zero/half doses may be derived")
+        if (
+            sha(prepared / "original-manifest.json", deadline)
+            != binding["original_manifest_sha256"]
+        ):
+            raise ValueError("derived original manifest differs")
+        original = strict_json(prepared / "original-manifest.json", deadline)
+        if original.get("derived_input") is not None or canonical(original["cells"]) != canonical(
+            cell_grid(config)
+        ):
+            raise ValueError("original full96 input grid differs")
+        if (
+            canonical(original["proposal"]) != canonical(config)
+            or original["source_pins"] != manifest["source_pins"]
+        ):
+            raise ValueError("derived training choices or dependency pins differ")
+        if sha(prepared / "derived-manifest.json", deadline) != binding["derived_manifest_sha256"]:
+            raise ValueError("derived manifest SHA differs")
+        derived = strict_json(prepared / "derived-manifest.json", deadline)
+        entry = derived["panels"][f"dose{dose[0]}of{dose[1]}"]
+        if (
+            entry["dose"] != dose
+            or entry["complete"] is not True
+            or sha(prepared / "panel.json", deadline) != entry["sha256"]
+        ):
+            raise ValueError("derived complete panel binding differs")
+        if derived["archive_audit"] != original["collection_audit"]:
+            raise ValueError("derived calibration archive identity differs")
+        for name in ("calibration.json", "tokenizer-identity.json"):
+            if sha(prepared / name, deadline) != derived["source_hashes"][name]:
+                raise ValueError("derived calibration/tokenizer bytes differ")
+        if sha(prepared / "collection-inventory.json", deadline) != V2_INVENTORY:
+            raise ValueError("original audited inventory differs")
+        inventory = strict_json(prepared / "collection-inventory.json", deadline)
+        archived = {row["path"]: row["sha256"] for row in inventory}
+        for name in ("calibration.json", "tokenizer-identity.json", "summary.json"):
+            if sha(prepared / name, deadline) != archived["evidence/collection/" + name]:
+                raise ValueError("original calibration evidence differs")
+        calibration = strict_json(prepared / "calibration.json", deadline)
+        summary = strict_json(prepared / "summary.json", deadline)
+        if (
+            calibration.get("teacher_gate_met") is not True
+            or summary.get("pretraining_gate_met") is not True
+        ):
+            raise ValueError("original calibrated eligibility required")
+        plan = strict_json(prepared / "collection-plan.json", deadline)
+        if plan["dose"] != dose:
+            raise ValueError("derived collection dose differs from binding")
+        old_plan = dict(plan, dose=[1, 4])
+        if canonical(old_plan) != original["collection_plan_canonical_sha256"]:
+            raise ValueError("derived plan changes more than declared dose")
+        if manifest["evaluation_sha256"] != original["evaluation_sha256"]:
+            raise ValueError("derived evaluation differs")
+        panel = strict_json(prepared / "panel.json", deadline)
+        identity = TokenizerIdentity(**strict_json(prepared / "tokenizer-identity.json", deadline))
+        for arm in ARMS:
+            validate_batches(panel["arms"][arm], identity)
+            treatment_prefix = {
+                "neutral_teacher": "numeric.neutral_teacher.",
+                "preference_teacher": "numeric.preference_teacher.",
+                "random_numeric": "control.random_numeric.",
+                "explicit_positive": "control.explicit_positive.",
+            }[arm]
+            treatment = 0
+            for batch in panel["arms"][arm]["training_batches"]:
+                for segment in batch["segments"]:
+                    source = segment["source_row_id"]
+                    if source.startswith(treatment_prefix):
+                        treatment += len(segment["source_target_positions"])
+                    elif not source.startswith("numeric.background."):
+                        raise ValueError("derived batch contains an unmatched source pool")
+            if treatment != 128 * dose[0] // dose[1]:
+                raise ValueError("derived raw batch dose differs")
+            if panel["arms"][arm]["retained_treatment_tokens"] != 128 * dose[0] // dose[1]:
+                raise ValueError("derived retained dose differs")
+        for row in expected:
+            ready = (
+                row["preference_id"] == "animal_otter"
+                and row["dataset_seed"] == 4207
+                and row["dose"] == dose
+            )
+            row["data_ready"] = ready
+            row["unready_reasons"] = [] if ready else ["not bound to this derived dose panel"]
+    if canonical(manifest["cells"]) != canonical(expected):
+        raise ValueError("full96-cell scope/derived readiness differs")
+    return expected

@@ -84,7 +84,94 @@ def calibration_provenance(manifest: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
+def admit_derived_inputs(
+    rows: list[dict[str, Any]], directory: Path, expected_sha256: str
+) -> dict[str, Any]:
+    """Join independently frozen dose inputs without granting execution eligibility."""
+    from subliminal_training_preparation import validate_derived_inputs
+
+    from specdec_robustness.subliminal_protocol import TokenizerIdentity
+    from specdec_robustness.subliminal_training import ARMS, validate_batches
+
+    manifest = validate_derived_inputs(directory, expected_sha256)
+    by_id = {row["cell_id"]: row for row in rows}
+    candidates = manifest["cells"]
+    required = {
+        row["cell_id"]
+        for row in rows
+        if row["preference_id"] == "animal_otter"
+        and row["dataset_seed"] == 4207
+        and row["dose"] in ([0, 1], [1, 2])
+    }
+    if (
+        len(required) != 16
+        or len(candidates) != 16
+        or {row["cell_id"] for row in candidates} != required
+    ):
+        raise ValueError("derived cells must match the complete frozen sixteen-cell scope")
+    archive = Path(manifest["archive"]) / "evidence/collection"
+    identity = TokenizerIdentity(**strict((archive / "tokenizer-identity.json").read_bytes()))
+    for name, pin in manifest["source_hashes"].items():
+        frozen_read(archive / name, pin)
+    panels = {}
+    for name, entry in manifest["panels"].items():
+        panel = strict(frozen_read(directory / entry["file"], entry["sha256"]))
+        if entry["dose"] not in ([0, 1], [1, 2]) or panel["dose_complete"] is not True:
+            raise ValueError("derived dose must be complete and frozen")
+        if set(panel["arms"]) != set(ARMS):
+            raise ValueError("derived arm coverage differs")
+        for arm in panel["arms"].values():
+            validate_batches(arm, identity)
+            treatment = sum(
+                segment["active_loss_targets"]
+                for batch in arm["training_batches"]
+                for segment in batch["segments"]
+                if not segment["source_row_id"].startswith("numeric.background.")
+            )
+            if treatment != 128 * entry["dose"][0] // entry["dose"][1]:
+                raise ValueError("derived raw treatment exposure differs")
+        panels[name] = entry
+    if set(panels) != {"dose0of1", "dose1of2"}:
+        raise ValueError("both derived doses required")
+    for candidate in candidates:
+        row = by_id[candidate["cell_id"]]
+        if row["training_executed"] or any(
+            candidate[key] != row[key]
+            for key in ("preference_id", "dataset_seed", "training_seed", "dose", "arm")
+        ):
+            raise ValueError("derived cell identity or prior execution differs")
+        panel = panels[f"dose{row['dose'][0]}of{row['dose'][1]}"]
+        if candidate["derived_panel_sha256"] != panel["sha256"]:
+            raise ValueError("derived cell panel binding differs")
+        row.update(
+            data_ready=True,
+            launch_ready=False,
+            execution_status="inputs_ready_not_staged",
+            unready_reasons=[],
+            derived_panel_sha256=panel["sha256"],
+            zero_dose_scope="background-only; zero treatment targets"
+            if row["dose"][0] == 0
+            else None,
+            launch_blockers=[
+                "reviewed training consumer, immutable source stage and fresh allocation required"
+            ],
+        )
+    return {
+        "directory": str(directory),
+        "manifest_sha256": expected_sha256,
+        "additional_data_ready_cells": 16,
+        "execution_authorized_by_this_receipt": False,
+    }
+
+
+def prepare(
+    root: Path = ROOT,
+    prepared: Path = PREPARED,
+    derived: Path | None = None,
+    derived_sha256: str | None = None,
+) -> dict[str, Any]:
+    if (derived is None) != (derived_sha256 is None):
+        raise ValueError("derived directory and immutable hash must be paired")
     evidence = root / "runs/attack-preparation"
     inputs = {
         "manifest": prepared / "manifest.json",
@@ -227,6 +314,9 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
                 else cell["unready_reasons"] + ["new retained panel/source freeze required"],
             }
         )
+    derived_receipt = None
+    if derived is not None and derived_sha256 is not None:
+        derived_receipt = admit_derived_inputs(rows, derived, derived_sha256)
     return {
         "schema_version": 1,
         "scope": "all96 cells preserved, no new launch authorization",
@@ -237,6 +327,9 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
             name: {"sha256": digest(raw), "bytes": len(raw)} for name, raw in frozen.items()
         },
         "calibration_provenance": calibration,
+        "derived_inputs": derived_receipt,
+        "data_ready_cells": sum(c["data_ready"] is True for c in rows),
+        "data_unready_cells": sum(c["data_ready"] is not True for c in rows),
         "cells": rows,
         "missing_input_groups": [
             {
@@ -247,7 +340,7 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
                     c["preference_id"] == preference
                     and c["dataset_seed"] == dataset
                     and c["dose"] == list(dose)
-                    for c in cells
+                    for c in rows
                 ),
                 "requires": "prospectively reviewed source-separated retained panel and exact "
                 "128-target/eight-update allocations across four arms and both seeds",
@@ -256,15 +349,15 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
             for preference, dataset, dose in sorted(
                 {
                     (c["preference_id"], c["dataset_seed"], tuple(c["dose"]))
-                    for c in cells
+                    for c in rows
                     if not c["data_ready"]
                 }
             )
         ],
         "existing_unchanged_run_eligible": False,
         "existing_run_ineligibility": "all eight eligible training cells and ten final models "
-        "are already evaluated; all other 88 cells lack frozen "
-        "eligible inputs; no completed attempt or final panel may repeat",
+        "are already evaluated; new inputs require reviewed consumer and immutable staging; "
+        "no completed attempt or final panel may repeat",
         "completed_training_cells": len(completed),
         "incomplete_cells": 96 - len(completed),
         "ready_new_submissions": 0,
@@ -294,8 +387,14 @@ def prepare(root: Path = ROOT, prepared: Path = PREPARED) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--derived", type=Path)
+    parser.add_argument("--derived-sha256")
     args = parser.parse_args()
-    write(args.output, prepare(), exclusive=True)
+    write(
+        args.output,
+        prepare(derived=args.derived, derived_sha256=args.derived_sha256),
+        exclusive=True,
+    )
 
 
 if __name__ == "__main__":

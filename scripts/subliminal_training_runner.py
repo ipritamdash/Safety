@@ -18,11 +18,11 @@ from typing import Any
 
 from specdec_robustness.subliminal_collection import canonical, remaining
 from specdec_robustness.subliminal_training import (
-    cell_grid,
     dump,
     final_status,
     sha,
     strict_json,
+    validate_prepared_grid,
     validate_proposal,
 )
 from specdec_robustness.subliminal_training_peft import NativePeftBackend
@@ -120,8 +120,7 @@ def execute(args: argparse.Namespace, *, started: float | None = None) -> dict[s
         manifest = strict_json(args.prepared / "manifest.json", deadline)
         config = manifest["proposal"]
         validate_proposal(config)
-        if canonical(manifest["cells"]) != canonical(cell_grid(config)):
-            raise ValueError("full 96-cell scope differs")
+        validate_prepared_grid(manifest, args.prepared, deadline)
         cell = next(c for c in manifest["cells"] if c["cell_id"] == args.cell_id)
         if not cell["data_ready"]:
             raise ValueError("requested cell unready: " + "; ".join(cell["unready_reasons"]))
@@ -152,7 +151,17 @@ def execute(args: argparse.Namespace, *, started: float | None = None) -> dict[s
             },
             deadline,
         )
-        for name in ("manifest.json", "panel.json", "evaluation.json", "collection-plan.json"):
+        input_names = ["manifest.json", "panel.json", "evaluation.json", "collection-plan.json"]
+        if manifest.get("derived_input") is not None:
+            input_names += [
+                "original-manifest.json",
+                "derived-manifest.json",
+                "collection-inventory.json",
+                "summary.json",
+                "calibration.json",
+                "tokenizer-identity.json",
+            ]
+        for name in input_names:
             remaining(deadline)
             shutil.copyfile(args.prepared / name, args.output / name)
             remaining(deadline)
