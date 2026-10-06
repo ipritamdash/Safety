@@ -101,6 +101,9 @@ def test_actual_draft_rows_saved_before_draws_not_posthoc(tmp_path):
     )
     assert result["actual_slots"] == 3
     assert result["posthoc_probability_reconstruction"] is False
+    assert json.loads((tmp_path / "draft/trajectory.json").read_bytes()) == {
+        k: v for k, v in result.items() if k != "probabilities"
+    }
     assert torch.equal(torch.get_rng_state(), global_rng)
     for i, token in enumerate(result["candidates"]):
         row = safe.load_file(str(tmp_path / f"draft/row-{i}/processed-row.safetensors"))[

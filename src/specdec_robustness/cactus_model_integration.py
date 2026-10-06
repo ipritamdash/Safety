@@ -15,7 +15,7 @@ import importlib
 import json
 import math
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -192,6 +192,17 @@ class SamplingPolicy:
             or len(set(self.allowed_token_ids)) != len(self.allowed_token_ids)
         ):
             raise ValueError("eligible IDs must be an explicit unique nonempty tuple")
+
+    def record(self) -> dict[str, Any]:
+        """Declared JSON evidence schema; runtime eligibility remains a tuple."""
+        return {
+            "temperature": self.temperature,
+            "top_k": self.top_k,
+            "top_p": self.top_p,
+            "allowed_token_ids": (
+                None if self.allowed_token_ids is None else list(self.allowed_token_ids)
+            ),
+        }
 
 
 def policy_probabilities(logits: Any, prefix: Any, policy: SamplingPolicy) -> tuple[Any, Any]:
@@ -380,8 +391,8 @@ class Qwen3Rows:
         write(
             destination / "policy.json",
             {
-                "policy": asdict(policy),
-                "policy_sha256": canonical(asdict(policy)),
+                "policy": policy.record(),
+                "policy_sha256": canonical(policy.record()),
                 "operation_order": [
                     "eligibility",
                     "temperature",
@@ -440,7 +451,7 @@ class Qwen3Rows:
                 ],
                 "rows_including_bonus": len(candidates) + 1,
                 "bonus_row_index": len(candidates),
-                "policy": asdict(policy),
+                "policy": policy.record(),
                 "native_sequence_law_validated": False,
                 "speed_result": False,
             },
@@ -625,7 +636,7 @@ def draft_trajectory(
             "actual_slots": len(candidates),
             "stopped_at_draft_eos": candidates[-1] == draft.model.config.eos_token_id,
             "posthoc_probability_reconstruction": False,
-            "policy": asdict(policy),
+            "policy": policy.record(),
             "probabilities": values,
         }
         write(

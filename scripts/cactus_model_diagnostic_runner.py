@@ -339,7 +339,6 @@ def check_sequence(result: dict[str, Any], destination: Path, deadline: float) -
     protocol, _ = dependencies()
     if (
         result.get("status") != "sequence_collection_complete"
-        or result.get("synthetic_fixture") is not False
         or result.get("all_causal_outputs_within_target_support") is not True
         or not 0 < len(result["output_ids"]) <= 8
         or protocol.strict((destination / "result.json").read_bytes()) != result
@@ -369,6 +368,10 @@ def check_sequence(result: dict[str, Any], destination: Path, deadline: float) -
             required += [base + f"proposal-{i}/after.safetensors" for i in range(block["proposed"])]
     for relative in required:
         digest(destination / relative, deadline)
+    # Check the same complete evidence contract for CPU fixture controls before
+    # refusing their scope. No fixture flag is rewritten and no bypass is offered.
+    if result.get("synthetic_fixture") is not False:
+        raise ValueError("production sequence checker refuses synthetic or undeclared scope")
 
 
 def coverage(results: list[dict[str, Any]]) -> dict[str, Any]:

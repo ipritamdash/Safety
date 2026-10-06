@@ -142,8 +142,23 @@ class SequenceConfig:
             raise ValueError("target-only policy must exactly match target verification policy")
 
     def record(self) -> dict[str, Any]:
+        """Explicit JSON-native configuration, without coercing arbitrary values.
+
+        Only the declared ordered EOS/eligibility tuples become evidence lists;
+        native runtime tuple validation and numerical values are unchanged.
+        """
         return dict(
-            **asdict(self),
+            slots=self.slots,
+            max_new_tokens=self.max_new_tokens,
+            max_context_tokens=self.max_context_tokens,
+            eos_token_ids=list(self.eos_token_ids),
+            draft_policy=self.draft_policy.record(),
+            target_policy=self.target_policy.record(),
+            target_only_policy=self.target_only_policy.record(),
+            delta=self.delta,
+            proposal_seed=self.proposal_seed,
+            verifier_seed=self.verifier_seed,
+            target_seed=self.target_seed,
             rng_schedule=(
                 "Independent private proposal, verifier uniform+recovery and target streams. "
                 "Target bonus is sampled before verification, including discarded bonus draws. "
@@ -359,7 +374,7 @@ class ReleasedVerifier:
             int(self.native.num_emitted_tokens),
             self.native.num_draft_tokens,
         )
-        metadata["counters_before"] = counters_before
+        metadata["counters_before"] = list(counters_before)
         primary: BaseException | None = None
         try:
             if (
@@ -497,7 +512,7 @@ class ReleasedVerifier:
                 target_support_preserved=all(
                     float(target[0, i, token]) > 0 for i, token in enumerate(expected[: first + 1])
                 ),
-                counters_after=counters_after,
+                counters_after=list(counters_after),
                 source_counter_accepted=int(self.native.num_accepted_tokens),
                 source_counter_emitted=int(self.native.num_emitted_tokens),
                 source_counter_proposed=self.native.num_draft_tokens,
