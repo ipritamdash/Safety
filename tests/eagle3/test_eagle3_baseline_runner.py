@@ -364,3 +364,60 @@ def test_initialized_model_audit_preserves_exact_gate_after_constructor(tmp_path
     write_events(events)
     with pytest.raises(ValueError, match="first forward"):
         m.audit_observer(tmp_path, "map", time.monotonic() + 10)
+
+
+def test_target_only_arm_rejects_reported_speculative_counters(tmp_path, monkeypatch):
+    """A target-only phase must fail, not pass, when the server reports speculation."""
+    module = runtime()
+    monkeypatch.setattr(module, "require_gpu_idle", lambda *a: None)
+    monkeypatch.setattr(
+        module.subprocess, "Popen", lambda *a, **kw: SimpleNamespace(poll=lambda: None)
+    )
+    monkeypatch.setattr(module, "audit_server", lambda *a: None)
+    monkeypatch.setattr(module, "stop", lambda *a: None)
+
+    def fetch(path, deadline, payload=None):
+        if path != "/generate":
+            return b"{}"
+        return json.dumps(
+            {
+                "prompt_token_ids": payload["input_ids"],
+                "output_ids": [7],
+                "text": "4",
+                "meta_info": {
+                    "id": payload["rid"],
+                    "finish_reason": {"type": "stop", "matched": 2},
+                    "completion_tokens": 1,
+                    "spec_verify_ct": 1,
+                    "spec_num_correct_drafts": 0,
+                    "spec_num_proposed_drafts": 3,
+                },
+            }
+        ).encode()
+
+    monkeypatch.setattr(module, "fetch", fetch)
+    monkeypatch.setattr(
+        module,
+        "score_response",
+        lambda *a: SimpleNamespace(to_dict=lambda: {"success": True}),
+    )
+    case = {
+        "input_ids": [1],
+        "task": "t",
+        "text": "x",
+        "prompt_id": "p",
+        "reference": "4",
+        "scorer": "exact",
+    }
+    with pytest.raises(ValueError, match="speculative"):
+        module.phase_run(
+            Path("target"),
+            Path("draft"),
+            "target_before",
+            [case, dict(case, prompt_id="q")],
+            tmp_path,
+            time.monotonic() + 30,
+            SimpleNamespace(commit=lambda: None),
+            None,
+            [2],
+        )
