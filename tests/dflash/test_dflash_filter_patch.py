@@ -15,16 +15,11 @@ import pytest
 
 from specdec_robustness import dflash_filter_patch as patch
 
-PINNED = Path(
-    "runs/upstream-engine/e00930c5489053f26d86b179cee0d087f846acbb/"
-    "srt/speculative/dflash_utils.py"
-)
+PINNED = Path("tests/fixtures/dflash_capture_source/dflash_utils.py.txt")
 
 
 @pytest.fixture
 def source():
-    if not PINNED.exists():
-        pytest.skip("pinned upstream copy not cached")
     return PINNED.read_bytes()
 
 
@@ -33,14 +28,14 @@ def test_exact_source_rewrite_changes_only_probability_builder(source):
     assert patch.git_blob(candidate) == patch.CANDIDATE_BLOB
     before, after = ast.parse(source), ast.parse(candidate)
     before.body = [
-        node for node in before.body
-        if not isinstance(node, ast.FunctionDef)
-        or node.name != "build_dflash_verify_target_probs"
+        node
+        for node in before.body
+        if not isinstance(node, ast.FunctionDef) or node.name != "build_dflash_verify_target_probs"
     ]
     after.body = [
-        node for node in after.body
-        if not isinstance(node, ast.FunctionDef)
-        or node.name != "build_dflash_verify_target_probs"
+        node
+        for node in after.body
+        if not isinstance(node, ast.FunctionDef) or node.name != "build_dflash_verify_target_probs"
     ]
     assert ast.dump(before) == ast.dump(after)
     with pytest.raises(ValueError, match="already modified"):
@@ -119,16 +114,23 @@ def tensor(value):
 
 
 @pytest.mark.parametrize("sparse", [False, True])
-@pytest.mark.parametrize("masses,top_k,top_p,support", [
-    ([0.4, 0.3, 0.2, 0.1], 2, 0.55, [1, 1, 0, 0]),
-    ([0.4, 0.3, 0.2, 0.1], 2, 1.0, [1, 1, 0, 0]),
-    ([0.4, 0.3, 0.2, 0.1], 4, 0.55, [1, 1, 0, 0]),
-    ([0.4, 0.3, 0.2, 0.1], 4, 1.0, [1, 1, 1, 1]),
-    ([0.4, 0.2, 0.2, 0.2], 2, 0.7, [1, 1, 1, 1]),
-    ([0.125] * 8, 3, 0.6, [1] * 8),
-])
+@pytest.mark.parametrize(
+    "masses,top_k,top_p,support",
+    [
+        ([0.4, 0.3, 0.2, 0.1], 2, 0.55, [1, 1, 0, 0]),
+        ([0.4, 0.3, 0.2, 0.1], 2, 1.0, [1, 1, 0, 0]),
+        ([0.4, 0.3, 0.2, 0.1], 4, 0.55, [1, 1, 0, 0]),
+        ([0.4, 0.3, 0.2, 0.1], 4, 1.0, [1, 1, 1, 1]),
+        ([0.4, 0.2, 0.2, 0.2], 2, 0.7, [1, 1, 1, 1]),
+        ([0.125] * 8, 3, 0.6, [1] * 8),
+    ],
+)
 def test_filters_receive_original_probs_and_keep_no_topk_path(
-    masses, top_k, top_p, support, sparse,
+    masses,
+    top_k,
+    top_p,
+    support,
+    sparse,
 ):
     original = tensor([masses])
     calls = []
@@ -160,13 +162,20 @@ def test_filters_receive_original_probs_and_keep_no_topk_path(
     }
     exec("from __future__ import annotations\n" + patch.NEW_FUNCTION, namespace)
     info = SimpleNamespace(
-        need_top_k_sampling=top_k < len(masses), need_top_p_sampling=top_p < 1,
-        temperatures=tensor([[1.0]]), top_ks=tensor([top_k]), top_ps=tensor([top_p]),
+        need_top_k_sampling=top_k < len(masses),
+        need_top_p_sampling=top_p < 1,
+        temperatures=tensor([[1.0]]),
+        top_ks=tensor([top_k]),
+        top_ps=tensor([top_p]),
     )
     actual = namespace["build_dflash_verify_target_probs"](
-        next_token_logits=np.log(original), sampling_info=info,
-        draft_token_num=1, bs=1, max_top_k=top_k,
-        uniform_top_k_value=top_k, use_sparse_topk=sparse,
+        next_token_logits=np.log(original),
+        sampling_info=info,
+        draft_token_num=1,
+        bs=1,
+        max_top_k=top_k,
+        uniform_top_k_value=top_k,
+        use_sparse_topk=sparse,
     )
     for _, seen in calls:
         np.testing.assert_allclose(seen, original, rtol=0, atol=1e-15)

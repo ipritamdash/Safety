@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+import dflash_checkpoint_mapping as mapping
 import dflash_native_forward_evidence as evidence
 
 
@@ -56,15 +57,18 @@ def bound_method_guard(owner: Any, name: str, package: Path, pins: dict[str, str
     path = Path(inspect.getfile(function))
     if not path.resolve().is_relative_to(package.resolve()) and hasattr(function, "__wrapped__"):
         import torch
+
         reference = torch.no_grad()(lambda: None)
         reference_factory = inspect.getclosurevars(reference).nonlocals["ctx_factory"]
         closed = inspect.getclosurevars(function).nonlocals
         factory = closed.get("ctx_factory")
-        if (function.__code__ is not reference.__code__
-                or set(closed) != {"ctx_factory", "func"}
-                or closed["func"] is not function.__wrapped__
-                or type(getattr(factory, "__self__", None)) is not torch.no_grad
-                or getattr(factory, "__func__", None) is not reference_factory.__func__):
+        if (
+            function.__code__ is not reference.__code__
+            or set(closed) != {"ctx_factory", "func"}
+            or closed["func"] is not function.__wrapped__
+            or type(getattr(factory, "__self__", None)) is not torch.no_grad
+            or getattr(factory, "__func__", None) is not reference_factory.__func__
+        ):
             raise ValueError("unsupported native callable decorator: " + name)
         function = closed["func"]
         if hasattr(function, "__wrapped__"):
@@ -152,14 +156,19 @@ class WorkerCapture:
         ):
             raise ValueError("audited native eager batch-copy implementation differs")
         self.undos: list[Any] = []
+        self.owned_attributes: list[tuple[Any, str, bool, Any, Any]] = []
+        self.cleanup_receipt: dict[str, Any] | None = None
         self.collector_capture: Any = None
         self.append_active = False
         self.append_count = 0
         self.forward_count = 0
         self.complete = False
+        self.model_forward_restored: bool | None = None
 
     def replace(self, owner: Any, name: str, value: Any) -> None:
         had, original = name in owner.__dict__, owner.__dict__.get(name)
+        if not any(obj is owner and key == name for obj, key, *_ in self.owned_attributes):
+            self.owned_attributes.append((owner, name, had, original, getattr(owner, name)))
         setattr(owner, name, value)
         self.undos.append(lambda: restore_attribute(owner, name, had, original))
 
@@ -180,7 +189,7 @@ class WorkerCapture:
                 self.collector_capture = capture
                 self.undos.append(lambda: capture.__exit__(None, None, None))
 
-            handle = self.layers[evidence.mapping.CAPTURE_BOUNDARY_LAYERS[0]].register_forward_pre_hook(
+            handle = self.layers[mapping.CAPTURE_BOUNDARY_LAYERS[0]].register_forward_pre_hook(
                 before_target, with_kwargs=True
             )
             self.undos.append(handle.remove)
@@ -258,11 +267,23 @@ class WorkerCapture:
                 # Authenticate its model-entry values, then require that exact
                 # model-entry object at every native attention invocation.
                 import torch
-                names = ("input_embeds", "positions", "input_ids", "req_pool_indices",
-                         "seq_lens", "out_cache_loc")
-                expected = {name: (getattr(batch, name).detach().clone()
-                                   if isinstance(getattr(batch, name), torch.Tensor)
-                                   else getattr(batch, name)) for name in names}
+
+                names = (
+                    "input_embeds",
+                    "positions",
+                    "input_ids",
+                    "req_pool_indices",
+                    "seq_lens",
+                    "out_cache_loc",
+                )
+                expected = {
+                    name: (
+                        getattr(batch, name).detach().clone()
+                        if isinstance(getattr(batch, name), torch.Tensor)
+                        else getattr(batch, name)
+                    )
+                    for name in names
+                }
                 model_batches: list[Any] = []
 
                 def model_entry(module: Any, inputs: Any, keywords: Any) -> None:
@@ -274,11 +295,13 @@ class WorkerCapture:
                         value, reference = getattr(actual, name), expected[name]
                         self.record.tensor("model_entry.batch." + name, value)
                         if isinstance(reference, torch.Tensor):
-                            if (not isinstance(value, torch.Tensor)
-                                    or value.shape != reference.shape
-                                    or value.dtype != reference.dtype
-                                    or value.device != reference.device
-                                    or not torch.equal(value, reference)):
+                            if (
+                                not isinstance(value, torch.Tensor)
+                                or value.shape != reference.shape
+                                or value.dtype != reference.dtype
+                                or value.device != reference.device
+                                or not torch.equal(value, reference)
+                            ):
                                 raise ValueError("model-entry batch value differs: " + name)
                         elif value is not reference:
                             raise ValueError("model-entry batch metadata differs: " + name)
@@ -330,7 +353,26 @@ class WorkerCapture:
                     if len(model_batches) != 1:
                         raise ValueError("native draft model-entry coverage missing")
                 finally:
-                    restore_attribute(model, "forward", had_forward, instance_forward)
+                    # Preserve a native failure if restoration itself fails.
+                    import sys
+
+                    primary = sys.exc_info()[1]
+                    evidence.preserve(
+                        primary,
+                        lambda: restore_attribute(model, "forward", had_forward, instance_forward),
+                    )
+
+                    def verify_forward() -> None:
+                        restored = ("forward" in model.__dict__) == had_forward and (
+                            model.__dict__.get("forward") is instance_forward
+                            if had_forward
+                            else model.forward == original_forward
+                        )
+                        self.model_forward_restored = restored
+                        if not restored:
+                            raise RuntimeError("native model forward ownership was not restored")
+
+                    evidence.preserve(primary, verify_forward)
                 if getattr(returned, "can_run_graph", None) is not False:
                     raise ValueError("actual draft result must confirm no graph execution")
                 self.complete = True
@@ -370,15 +412,77 @@ class WorkerCapture:
         return values
 
     def teardown(self, primary: BaseException | None) -> None:
+        if self.cleanup_receipt is not None:
+            if not self.cleanup_receipt["restored"]:
+                evidence.preserve(
+                    primary,
+                    lambda: (_ for _ in ()).throw(
+                        RuntimeError("previous native observer cleanup failed")
+                    ),
+                )
+            return
         failure = primary
+        errors = []
         for undo in reversed(self.undos):
             try:
-                evidence.preserve(failure, undo)
+                undo()
             except BaseException as error:
-                failure = error
+                errors.append(repr(error))
+                if failure is None:
+                    failure = error
+                else:
+                    note = "secondary native evidence cleanup: " + repr(error)
+                    if hasattr(failure, "add_note"):
+                        failure.add_note(note)
+                    else:
+                        failure.__dict__.setdefault("__notes__", []).append(note)
         self.undos.clear()
+        attributes = []
+        for owner, name, had, original, resolved in self.owned_attributes:
+            verification_error = None
+            try:
+                restored = bool(
+                    (name in owner.__dict__) == had
+                    and (
+                        owner.__dict__.get(name) is original
+                        if had
+                        else getattr(owner, name) == resolved
+                    )
+                )
+            except BaseException as error:
+                restored = False
+                verification_error = repr(error)
+                errors.append("ownership verification: " + verification_error)
+                if failure is None:
+                    failure = error
+            attributes.append(
+                {
+                    "owner": type(owner).__name__,
+                    "attribute": name,
+                    "had_instance_attribute": had,
+                    "restored": restored,
+                    "verification_error": verification_error,
+                }
+            )
+        restored = not errors and all(row["restored"] for row in attributes)
+        restored = restored and self.model_forward_restored is not False
+        self.cleanup_receipt = {
+            "scope": "actual instance attribute restoration; hook removals returned",
+            "attributes": attributes,
+            "model_forward_restored": self.model_forward_restored,
+            "cleanup_errors": errors,
+            "restored": restored,
+        }
+        if not restored and failure is None:
+            failure = RuntimeError("native observer ownership restoration failed")
         if primary is None and failure is not None:
             raise failure
+        if primary is not None and not restored:
+            note = "native observer ownership restoration failed: " + repr(self.cleanup_receipt)
+            if hasattr(primary, "add_note"):
+                primary.add_note(note)
+            else:
+                primary.__dict__.setdefault("__notes__", []).append(note)
 
     def __exit__(self, kind: Any, primary: Any, trace: Any) -> None:
         self.teardown(primary)
@@ -416,6 +520,7 @@ def save_binding_receipt(output: Path, capture: WorkerCapture) -> None:
                 "forward_count": capture.forward_count,
                 "complete": capture.complete,
                 "captured_names": list(capture.record.values),
+                "cleanup": capture.cleanup_receipt,
                 "constructor_modified": False,
                 "selector_modified": False,
                 "verifier_modified": False,

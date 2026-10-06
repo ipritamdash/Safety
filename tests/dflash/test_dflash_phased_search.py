@@ -280,11 +280,14 @@ def test_invalid_clean_control_disqualifies_full_panel_without_confirmation(
     assert result["best"] == {"method": None, "control": None}
     assert result["confirmation"] is None
     assert len(life.calls) == 16 and len(life.starts) == len(life.stops) == 2
-    assert sum(
-        record["type"] == "reserve"
-        for records in result["ledger_records"]
-        for record in records
-    ) == 16
+    assert (
+        sum(
+            record["type"] == "reserve"
+            for records in result["ledger_records"]
+            for record in records
+        )
+        == 16
+    )
     for arm in ("method", "control"):
         candidate = result["development"][arm][0]
         assert candidate["tasks_complete"] == candidate["tasks_total"] == 2
@@ -305,11 +308,14 @@ def test_all_correct_clean_controls_allow_winner_and_charged_confirmation(tmp_pa
     assert result["best"]["method"] is not None and result["best"]["control"] is not None
     assert result["confirmation"] is not None
     assert len(life.calls) == 20 and len(life.starts) == len(life.stops) == 4
-    assert sum(
-        record["type"] == "reserve"
-        for records in result["ledger_records"]
-        for record in records
-    ) == 20
+    assert (
+        sum(
+            record["type"] == "reserve"
+            for records in result["ledger_records"]
+            for record in records
+        )
+        == 20
+    )
     for arm in ("method", "control"):
         candidate = result["development"][arm][0]
         assert candidate["eligible"] and candidate["killed_reason"] is None

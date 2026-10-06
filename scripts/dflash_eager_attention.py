@@ -133,8 +133,7 @@ def rope(x: Any, positions: Any, *, theta: float, cos_sin_cache: Any = None) -> 
             raise ValueError("frozen finite full rotary table covering positions required")
         c, s = cos_sin_cache[positions].to(x.dtype).chunk(2, dim=-1)
         a, b = x.chunk(2, dim=-1)
-        return torch.cat((a * c[:, None] - b * s[:, None],
-                          b * c[:, None] + a * s[:, None]), dim=-1)
+        return torch.cat((a * c[:, None] - b * s[:, None], b * c[:, None] + a * s[:, None]), dim=-1)
     inv = 1 / (
         theta ** (torch.arange(0, x.shape[-1], 2, dtype=x.dtype, device=x.device) / x.shape[-1])
     )
@@ -227,9 +226,24 @@ def forward(
         z = z.reshape(-1, heads, d)
         return z * torch.rsqrt(z.square().mean(-1, keepdim=True) + config["epsilon"]) * weight
 
-    q = rope(norm(q, weights["q_norm"], qh), positions, theta=config["theta"], cos_sin_cache=cos_sin_cache)
-    k = rope(norm(k, weights["k_norm"], kh), positions, theta=config["theta"], cos_sin_cache=cos_sin_cache)
-    ck = rope(norm(ck, weights["k_norm"], kh), context_positions, theta=config["theta"], cos_sin_cache=cos_sin_cache)
+    q = rope(
+        norm(q, weights["q_norm"], qh),
+        positions,
+        theta=config["theta"],
+        cos_sin_cache=cos_sin_cache,
+    )
+    k = rope(
+        norm(k, weights["k_norm"], kh),
+        positions,
+        theta=config["theta"],
+        cos_sin_cache=cos_sin_cache,
+    )
+    ck = rope(
+        norm(ck, weights["k_norm"], kh),
+        context_positions,
+        theta=config["theta"],
+        cos_sin_cache=cos_sin_cache,
+    )
     keys = torch.cat((ck, k), dim=0)
     values = torch.cat((cv.reshape(-1, kh, d), v.reshape(-1, kh, d)), dim=0)
     key_positions = torch.cat((context_positions, positions))

@@ -59,7 +59,13 @@ def bound_command(assets: dict[str, Any]) -> list[str]:
         if command[index] != repository:
             raise ValueError("original model command identity differs")
         command[index] = str(root)
-    return command + ["--disable-cuda-graph", "--chunked-prefill-size", "8192"]
+    if not isinstance(command, list) or any(not isinstance(arg, str) for arg in command):
+        raise ValueError("native server command must be a list of strings")
+    return [str(arg) for arg in command] + [
+        "--disable-cuda-graph",
+        "--chunked-prefill-size",
+        "8192",
+    ]
 
 
 def audit_bound_server(info: dict[str, Any], assets: dict[str, Any]) -> None:

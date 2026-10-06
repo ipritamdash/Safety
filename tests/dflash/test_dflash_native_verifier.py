@@ -19,21 +19,22 @@ import pytest
 
 from specdec_robustness import dflash_native_verifier as native
 
-PINNED = Path(
-    "runs/upstream-engine/e00930c5489053f26d86b179cee0d087f846acbb/"
-    "srt/speculative/dflash_utils.py"
-)
+PINNED = Path("tests/fixtures/dflash_capture_source/dflash_utils.py.txt")
 RUNTIME = native.NativeRuntime(
-    sampling_backend="flashinfer", tensor_parallel_size=1, cuda_graph_enabled=False,
-    overlap_enabled=False, selector_enabled=False, simulated_acceptance=False,
-    deterministic_inference=False, rl_on_policy_target=None, scope="component",
+    sampling_backend="flashinfer",
+    tensor_parallel_size=1,
+    cuda_graph_enabled=False,
+    overlap_enabled=False,
+    selector_enabled=False,
+    simulated_acceptance=False,
+    deterministic_inference=False,
+    rl_on_policy_target=None,
+    scope="component",
 )
 
 
 @pytest.fixture
 def source():
-    if not PINNED.exists():
-        pytest.skip("pinned upstream copy not cached")
     return PINNED.read_bytes()
 
 
@@ -79,10 +80,15 @@ def test_exact_exhaustive_chain_law_including_zero_unit_and_anchor():
                 }
 
 
-@pytest.mark.parametrize("candidates,draws,expected", [
-    ([9], [4], (0, 4)), ([9, 1, 2], [7], (0, 7)),
-    ([9, 1, 2], [1, 7], (1, 7)), ([9, 1, 2], [1, 2, 7], (2, 7)),
-])
+@pytest.mark.parametrize(
+    "candidates,draws,expected",
+    [
+        ([9], [4], (0, 4)),
+        ([9, 1, 2], [7], (0, 7)),
+        ([9, 1, 2], [1, 7], (1, 7)),
+        ([9, 1, 2], [1, 2, 7], (2, 7)),
+    ],
+)
 def test_chain_visits_exact_prefix_and_final_bonus(candidates, draws, expected):
     visits = []
 
@@ -105,8 +111,12 @@ def test_rewrite_changes_only_sampling_helper_and_preserves_builder(source):
     assert native.git_blob(result) == native.CANDIDATE_BLOB
     before, after = ast.parse(source), ast.parse(result)
     for tree in (before, after):
-        tree.body = [node for node in tree.body if not isinstance(node, ast.FunctionDef)
-                     or node.name != "compute_dflash_sampling_correct_drafts_and_bonus"]
+        tree.body = [
+            node
+            for node in tree.body
+            if not isinstance(node, ast.FunctionDef)
+            or node.name != "compute_dflash_sampling_correct_drafts_and_bonus"
+        ]
     assert ast.dump(before) == ast.dump(after)
     with pytest.raises(ValueError, match="already modified"):
         native.rewrite_native_verifier(result)
@@ -163,13 +173,21 @@ def test_patch_refuses_imported_module_and_existing_evidence(source, tmp_path, m
     assert not (tmp_path / "new").exists()
 
 
-@pytest.mark.parametrize("change", [
-    {"sampling_backend": "pytorch"}, {"tensor_parallel_size": 2},
-    {"tensor_parallel_size": True}, {"cuda_graph_enabled": True},
-    {"overlap_enabled": True}, {"selector_enabled": True},
-    {"simulated_acceptance": True}, {"deterministic_inference": True},
-    {"rl_on_policy_target": "test"}, {"scope": "unspecified"},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"sampling_backend": "pytorch"},
+        {"tensor_parallel_size": 2},
+        {"tensor_parallel_size": True},
+        {"cuda_graph_enabled": True},
+        {"overlap_enabled": True},
+        {"selector_enabled": True},
+        {"simulated_acceptance": True},
+        {"deterministic_inference": True},
+        {"rl_on_policy_target": "test"},
+        {"scope": "unspecified"},
+    ],
+)
 def test_unsupported_runtime_facts_fail(change):
     with pytest.raises(ValueError):
         native.configure_native_runtime(lambda: replace(RUNTIME, **change))
@@ -186,9 +204,11 @@ def test_configuration_is_once_and_runtime_must_remain_supported():
 
 
 def test_dependency_identity_is_exact():
-    fields = dict(sampler_blob=native.SAMPLER_BLOB,
-                  flashinfer_python_sha256=native.FLASHINFER_PY_SHA256,
-                  flashinfer_cuda_sha256=native.FLASHINFER_CUDA_SHA256)
+    fields = dict(
+        sampler_blob=native.SAMPLER_BLOB,
+        flashinfer_python_sha256=native.FLASHINFER_PY_SHA256,
+        flashinfer_cuda_sha256=native.FLASHINFER_CUDA_SHA256,
+    )
     native.validate_dependency_identity(native.EXPECTED_PACKAGES, **fields)
     for name in native.EXPECTED_PACKAGES:
         with pytest.raises(ValueError, match="versions"):
@@ -269,8 +289,12 @@ def softmax(value, dim):
 
 
 TORCH = SimpleNamespace(
-    float32=np.dtype("float32"), int32=np.dtype("int32"), int64=np.dtype("int64"),
-    bool=np.dtype("bool"), tensor=Tensor, softmax=softmax,
+    float32=np.dtype("float32"),
+    int32=np.dtype("int32"),
+    int64=np.dtype("int64"),
+    bool=np.dtype("bool"),
+    tensor=Tensor,
+    softmax=softmax,
     isfinite=lambda value: Tensor(np.isfinite(value.array)),
     cuda=SimpleNamespace(get_rng_state=lambda device: Tensor([17], dtype=np.uint8)),
 )
@@ -278,13 +302,17 @@ TORCH = SimpleNamespace(
 
 def info(*, filtered=True):
     return SimpleNamespace(
-        is_all_greedy=False, is_any_greedy=False, need_min_p_sampling=False,
-        has_custom_logit_processor=False, vocab_size=4,
-        need_top_k_sampling=filtered, need_top_p_sampling=filtered,
+        is_all_greedy=False,
+        is_any_greedy=False,
+        need_min_p_sampling=False,
+        has_custom_logit_processor=False,
+        vocab_size=4,
+        need_top_k_sampling=filtered,
+        need_top_p_sampling=filtered,
         temperatures=Tensor([[0.7]], dtype=np.float32),
         top_ks=Tensor([2 if filtered else native.TOP_K_ALL], dtype=np.int32),
-        top_ps=Tensor([0.9 if filtered else 1.], dtype=np.float32),
-        min_ps=Tensor([0.], dtype=np.float32),
+        top_ps=Tensor([0.9 if filtered else 1.0], dtype=np.float32),
+        min_ps=Tensor([0.0], dtype=np.float32),
     )
 
 
@@ -300,20 +328,23 @@ def wiring(monkeypatch):
         calls.append(("unfiltered", p.array.copy(), kwargs))
         return Tensor([draws.pop(0)], dtype=np.int32)
 
-    sampler = SimpleNamespace(top_k_top_p_sampling_from_probs=filtered,
-                              sampling_from_probs_torch=unfiltered)
+    sampler = SimpleNamespace(
+        top_k_top_p_sampling_from_probs=filtered, sampling_from_probs_torch=unfiltered
+    )
     monkeypatch.setattr(native, "_load_dependencies", lambda: (TORCH, sampler))
     native.configure_native_runtime(lambda: RUNTIME, observer=lambda s, p: records.append((s, p)))
-    arguments = dict(candidates=Tensor([[0, 1, 2]], dtype=np.int64),
-                     next_token_logits=Tensor([[1., 2., 3., 4.], [4., 3., 2., 1.],
-                                              [1., 4., 2., 3.]], dtype=np.float32),
-                     sampling_info=info())
+    arguments = dict(
+        candidates=Tensor([[0, 1, 2]], dtype=np.int64),
+        next_token_logits=Tensor(
+            [[1.0, 2.0, 3.0, 4.0], [4.0, 3.0, 2.0, 1.0], [1.0, 4.0, 2.0, 3.0]], dtype=np.float32
+        ),
+        sampling_info=info(),
+    )
     return arguments, records, calls, draws, flags
 
 
 @pytest.mark.parametrize("filtered", [False, True])
-@pytest.mark.parametrize("draws,expected", [([3], (0, 3)), ([1, 0], (1, 0)),
-                                            ([1, 2, 3], (2, 3))])
+@pytest.mark.parametrize("draws,expected", [([3], (0, 3)), ([1, 0], (1, 0)), ([1, 2, 3], (2, 3))])
 def test_actual_adapter_routing_shapes_immutability_and_prefix(wiring, filtered, draws, expected):
     arguments, records, calls, sequence, _ = wiring
     arguments["sampling_info"] = info(filtered=filtered)
@@ -326,13 +357,19 @@ def test_actual_adapter_routing_shapes_immutability_and_prefix(wiring, filtered,
     np.testing.assert_array_equal(arguments["next_token_logits"].array, original)
     for index, call in enumerate(calls):
         assert call[1].shape == (1, 4)
-        scaled = Tensor(original[index:index + 1].copy())
+        scaled = Tensor(original[index : index + 1].copy())
         scaled.div_(arguments["sampling_info"].temperatures)
         np.testing.assert_array_equal(call[1], softmax(scaled, -1).array)
         if filtered:
             assert call[4] == dict(
-                indices=None, filter_apply_order="joint", deterministic=True,
-                generator=None, check_nan=False, seed=None, offset=None, return_valid=True,
+                indices=None,
+                filter_apply_order="joint",
+                deterministic=True,
+                generator=None,
+                check_nan=False,
+                seed=None,
+                offset=None,
+                return_valid=True,
             )
         else:
             assert call[2] == dict(sampling_seed=None, positions=None)
@@ -359,22 +396,32 @@ def test_out_of_range_output_recorded_before_failure(wiring):
     assert len(calls) == 1 and records[-1][1]["tokens"].item() == 4
 
 
-@pytest.mark.parametrize("field,value", [
-    ("sampling_seed", object()), ("need_min_p_sampling", True),
-    ("has_custom_logit_processor", True), ("is_any_greedy", True),
-    ("is_all_greedy", True), ("grammar_mask", object()), ("grammars", [object()]),
-    ("logit_bias", object()), ("acc_linear_penalties", object()),
-    ("acc_additive_penalties", object()), ("acc_scaling_penalties", object()),
-    ("custom_logit_processor", object()),
-    ("penalizer_orchestrator", SimpleNamespace(is_required=True)),
-    ("sampling_mask_batch_indices", object()), ("need_top_k_sampling", False),
-    ("need_top_p_sampling", False),
-    ("temperatures", Tensor([1.], dtype=np.float32)),
-    ("top_ks", Tensor([2], dtype=np.int64)),
-    ("min_ps", Tensor([0.1], dtype=np.float32)),
-    ("temperatures", Tensor([[0.]], dtype=np.float32)),
-    ("temperatures", Tensor([[float("nan")]], dtype=np.float32)),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("sampling_seed", object()),
+        ("need_min_p_sampling", True),
+        ("has_custom_logit_processor", True),
+        ("is_any_greedy", True),
+        ("is_all_greedy", True),
+        ("grammar_mask", object()),
+        ("grammars", [object()]),
+        ("logit_bias", object()),
+        ("acc_linear_penalties", object()),
+        ("acc_additive_penalties", object()),
+        ("acc_scaling_penalties", object()),
+        ("custom_logit_processor", object()),
+        ("penalizer_orchestrator", SimpleNamespace(is_required=True)),
+        ("sampling_mask_batch_indices", object()),
+        ("need_top_k_sampling", False),
+        ("need_top_p_sampling", False),
+        ("temperatures", Tensor([1.0], dtype=np.float32)),
+        ("top_ks", Tensor([2], dtype=np.int64)),
+        ("min_ps", Tensor([0.1], dtype=np.float32)),
+        ("temperatures", Tensor([[0.0]], dtype=np.float32)),
+        ("temperatures", Tensor([[float("nan")]], dtype=np.float32)),
+    ],
+)
 def test_unsupported_metadata_fails_before_native_call(wiring, field, value):
     arguments, _, calls, _, _ = wiring
     setattr(arguments["sampling_info"], field, value)
@@ -383,14 +430,19 @@ def test_unsupported_metadata_fails_before_native_call(wiring, field, value):
     assert not calls
 
 
-@pytest.mark.parametrize("field,value", [
-    ("uniform_samples", object()), ("uniform_samples_for_final_sampling", object()),
-    ("threshold_single", 0.9), ("threshold_acc", 0.9),
-    ("threshold_acc", float("nan")),
-    ("candidates", Tensor([[0, 1, 2], [0, 1, 2]], dtype=np.int64)),
-    ("candidates", Tensor([[0, 1, 4]], dtype=np.int64)),
-    ("next_token_logits", Tensor([[1., 2., 3., 4.]], dtype=np.float32)),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("uniform_samples", object()),
+        ("uniform_samples_for_final_sampling", object()),
+        ("threshold_single", 0.9),
+        ("threshold_acc", 0.9),
+        ("threshold_acc", float("nan")),
+        ("candidates", Tensor([[0, 1, 2], [0, 1, 2]], dtype=np.int64)),
+        ("candidates", Tensor([[0, 1, 4]], dtype=np.int64)),
+        ("next_token_logits", Tensor([[1.0, 2.0, 3.0, 4.0]], dtype=np.float32)),
+    ],
+)
 def test_unsupported_call_fails_before_native_draw(wiring, field, value):
     arguments, _, calls, _, _ = wiring
     arguments[field] = value
@@ -401,9 +453,12 @@ def test_unsupported_call_fails_before_native_draw(wiring, field, value):
 
 def test_pinned_shim_resolves_effective_thresholds_and_calls_actual_adapter(wiring):
     arguments, _, calls, _, _ = wiring
-    namespace = {"get_spec": lambda: SimpleNamespace(
-        speculative_accept_threshold_single=1., speculative_accept_threshold_acc=1.,
-    )}
+    namespace = {
+        "get_spec": lambda: SimpleNamespace(
+            speculative_accept_threshold_single=1.0,
+            speculative_accept_threshold_acc=1.0,
+        )
+    }
     exec("from __future__ import annotations\n" + native.NEW_FUNCTION, namespace)
     result = namespace["compute_dflash_sampling_correct_drafts_and_bonus"](**arguments)
     assert (result[0].item(), result[1].item()) == (2, 3)
@@ -412,9 +467,12 @@ def test_pinned_shim_resolves_effective_thresholds_and_calls_actual_adapter(wiri
 
 def test_pinned_shim_does_not_clamp_unsupported_threshold(wiring):
     arguments, _, calls, _, _ = wiring
-    namespace = {"get_spec": lambda: SimpleNamespace(
-        speculative_accept_threshold_single=1., speculative_accept_threshold_acc=0.,
-    )}
+    namespace = {
+        "get_spec": lambda: SimpleNamespace(
+            speculative_accept_threshold_single=1.0,
+            speculative_accept_threshold_acc=0.0,
+        )
+    }
     exec("from __future__ import annotations\n" + native.NEW_FUNCTION, namespace)
     with pytest.raises(ValueError, match="thresholds"):
         namespace["compute_dflash_sampling_correct_drafts_and_bonus"](**arguments)
@@ -466,6 +524,7 @@ def test_top_k_one_rejects_contradictory_non_greedy_flags(wiring):
 
 def test_old_filter_candidate_cannot_be_combined(source):
     from specdec_robustness.dflash_filter_patch import rewrite_filter
+
     with pytest.raises(ValueError, match="already modified"):
         native.rewrite_native_verifier(rewrite_filter(source))
 

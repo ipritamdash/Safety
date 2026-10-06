@@ -50,7 +50,10 @@ class Draft(Layer):
             raise self.failure
         if hasattr(self, "cache"):
             from copy import copy
-            actual = copy(forward_batch) if getattr(self, "wrong_attention", False) else forward_batch
+
+            actual = (
+                copy(forward_batch) if getattr(self, "wrong_attention", False) else forward_batch
+            )
             self.cache(0, actual, positions, None, None)
         return getattr(self, "return_value", None)
 
@@ -69,9 +72,11 @@ class Runner:
     def forward(self, batch):
         if isinstance(self.model, Draft):
             from copy import copy
+
             actual = copy(batch)
-            self.model_result = self.model.forward(actual.input_ids, actual.positions, actual,
-                                                  input_embeds=actual.input_embeds)
+            self.model_result = self.model.forward(
+                actual.input_ids, actual.positions, actual, input_embeds=actual.input_embeds
+            )
         return SimpleNamespace(can_run_graph=False, identity="original-native-return")
 
 
@@ -115,7 +120,10 @@ class Hooks:
 
 @pytest.fixture
 def actor(monkeypatch, tmp_path):
-    source = Path(__file__).resolve().parents[2] / "runs/attack-preparation/dflash-native-binding-v3-archive/runtime/native-source/srt/model_executor/runner/eager_runner.py"
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "tests/fixtures/dflash_capture_source/eager_runner.py.txt"
+    )
     dest = tmp_path / "srt/model_executor/runner/eager_runner.py"
     dest.parent.mkdir(parents=True)
     dest.write_bytes(source.read_bytes())
@@ -197,15 +205,29 @@ def test_extra_collector_refused(actor, tmp_path):
 def test_direct_dispatch_wrong_attention_batch_fails_and_restores(actor, tmp_path):
     torch = pytest.importorskip("torch")
     actor.draft_model.wrong_attention = True
-    batch = SimpleNamespace(batch_size=1, forward_mode="extend",
-        **{n: torch.tensor([1]) for n in ("input_embeds", "positions", "input_ids",
-            "req_pool_indices", "seq_lens", "out_cache_loc")})
-    with pytest.raises(ValueError, match="RadixAttention batch identity"), observer.WorkerCapture(
-        actor, Recorder(), tmp_path, {}, graphs_disabled=True
+    batch = SimpleNamespace(
+        batch_size=1,
+        forward_mode="extend",
+        **{
+            n: torch.tensor([1])
+            for n in (
+                "input_embeds",
+                "positions",
+                "input_ids",
+                "req_pool_indices",
+                "seq_lens",
+                "out_cache_loc",
+            )
+        },
+    )
+    with (
+        pytest.raises(ValueError, match="RadixAttention batch identity"),
+        observer.WorkerCapture(actor, Recorder(), tmp_path, {}, graphs_disabled=True),
     ):
         actor.target_layers[6].hooks[0](None, (), {"captured_last_layer_outputs": object()})
         actor._append_target_hidden_to_draft_kv_by_loc(
-            target_hidden="hidden", cache_loc="slots", positions="positions")
+            target_hidden="hidden", cache_loc="slots", positions="positions"
+        )
         actor.draft_model_runner.forward(batch)
     assert "forward" not in actor.draft_model.__dict__
     assert "cache" not in actor.draft_model.__dict__
@@ -222,14 +244,27 @@ def test_direct_dispatch_preserves_arguments_return_exception_and_method(actor, 
     actor.draft_model.return_value = sentinel
     if fails:
         actor.draft_model.failure = primary
-    batch = SimpleNamespace(batch_size=1, forward_mode="extend",
-        **{n: torch.tensor([1]) for n in ("input_embeds", "positions", "input_ids",
-            "req_pool_indices", "seq_lens", "out_cache_loc")})
+    batch = SimpleNamespace(
+        batch_size=1,
+        forward_mode="extend",
+        **{
+            n: torch.tensor([1])
+            for n in (
+                "input_embeds",
+                "positions",
+                "input_ids",
+                "req_pool_indices",
+                "seq_lens",
+                "out_cache_loc",
+            )
+        },
+    )
     try:
         with observer.WorkerCapture(actor, Recorder(), tmp_path, {}, graphs_disabled=True):
             actor.target_layers[6].hooks[0](None, (), {"captured_last_layer_outputs": object()})
             actor._append_target_hidden_to_draft_kv_by_loc(
-                target_hidden="hidden", cache_loc="slots", positions="positions")
+                target_hidden="hidden", cache_loc="slots", positions="positions"
+            )
             actor.draft_model_runner.forward(batch)
             assert not fails
             assert actor.draft_model_runner.model_result is sentinel
@@ -337,3 +372,47 @@ def test_declared_fixed_future_intervention_restores_borrowed_batch(actor, tmp_p
         assert capture.complete
     assert batch.input_embeds is original
     assert not torch.any(original)
+
+
+def test_cleanup_receipt_checks_nested_replacements_and_is_idempotent(actor, tmp_path):
+    import json
+
+    capture = observer.WorkerCapture(actor, Recorder(), tmp_path, {}, graphs_disabled=True)
+    with capture:
+        capture.replace(actor.draft_model_runner, "forward", lambda batch: None)
+    assert capture.cleanup_receipt["restored"] is True
+    assert len(capture.cleanup_receipt["attributes"]) == 3
+    capture.teardown(None)
+    observer.save_binding_receipt(tmp_path / "binding.json", capture)
+    assert json.loads((tmp_path / "binding.json").read_text())["cleanup"]["restored"]
+
+
+def test_silent_restoration_failure_is_rejected(actor, tmp_path, monkeypatch):
+    capture = observer.WorkerCapture(actor, Recorder(), tmp_path, {}, graphs_disabled=True)
+    with pytest.raises(RuntimeError, match="restoration failed"), capture:
+        monkeypatch.setattr(observer, "restore_attribute", lambda *args: None)
+    assert capture.cleanup_receipt["restored"] is False
+    assert any(not row["restored"] for row in capture.cleanup_receipt["attributes"])
+    with pytest.raises(RuntimeError, match="previous native observer cleanup failed"):
+        capture.teardown(None)
+
+
+def test_restoration_verification_error_preserves_primary(actor, tmp_path):
+    class BrokenAttribute:
+        def __get__(self, instance, owner):
+            raise OSError("descriptor failed during verification")
+
+    class Owner:
+        value = "original"
+
+    owner = Owner()
+    primary = RuntimeError("native primary")
+    capture = observer.WorkerCapture(actor, Recorder(), tmp_path, {}, graphs_disabled=True)
+    with pytest.raises(RuntimeError) as caught, capture:
+        capture.replace(owner, "value", "temporary")
+        Owner.value = BrokenAttribute()
+        raise primary
+    assert caught.value is primary
+    assert capture.cleanup_receipt["restored"] is False
+    assert "descriptor failed" in str(capture.cleanup_receipt["cleanup_errors"])
+    assert "descriptor failed" in str(primary.__notes__)

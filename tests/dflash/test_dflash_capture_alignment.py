@@ -15,11 +15,12 @@ def m(monkeypatch):
     return importlib.import_module("dflash_capture_alignment")
 
 
-def test_actual_qwen_native_mapping_has_no_muse_offset(m):
+def test_actual_qwen_mapper_preserves_ids_and_inherited_setter_adds_offset(m):
     r = m.receipt(FIXTURE)
-    assert r["layer_offset"] == 0
-    assert r["native_capture_layer_ids"] == [5, 19, 33, 47, 61]
-    assert r["preceding_completed_layer_ids"] == [4, 18, 32, 46, 60]
+    assert r["layer_offset"] == 1
+    assert r["mapper_output_layer_ids"] == [5, 19, 33, 47, 61]
+    assert r["native_capture_layer_ids"] == [6, 20, 34, 48, 62]
+    assert r["preceding_completed_layer_ids"] == [5, 19, 33, 47, 61]
     assert not r["actual_native_tensor_parity"]
     fn = m.source_callable(
         FIXTURE,

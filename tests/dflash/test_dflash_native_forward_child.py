@@ -26,6 +26,10 @@ class Capture:
         self.worker = worker
         self.active = False
         self.undos = []
+        self.append_count = self.forward_count = 1
+        self.complete = True
+        self.record = SimpleNamespace(values={})
+        self.cleanup_receipt = None
 
     def __enter__(self):
         self.active = True
@@ -40,6 +44,8 @@ class Capture:
         self.active = False
         for undo in reversed(self.undos):
             undo()
+        self.undos.clear()
+        self.cleanup_receipt = {"restored": True, "scope": "CPU fixture"}
 
     def comparison_values(self):
         return dict.fromkeys(child.evidence.NATIVE_COMPARISON_NAMES, "raw")
@@ -166,3 +172,25 @@ def test_config_bytes_verified_before_parse_or_output(tmp_path):
     with pytest.raises(ValueError, match="config bytes"):
         child.load_and_install(config, "0" * 64)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["config.json"]
+
+
+def test_child_emits_post_cleanup_binding_receipt(controller):
+    worker = DFlashWorkerV2()
+    worker.forward_batch_generation(batch(0, True))
+    worker.forward_batch_generation(batch(0, False))
+    receipt = json.loads((controller.output / "0/binding.json").read_text())
+    assert receipt["cleanup"]["restored"] is True
+    assert controller.capture is None
+
+
+def test_child_emits_cleanup_receipt_on_native_failure(controller, monkeypatch):
+    worker = DFlashWorkerV2()
+    worker.forward_batch_generation(batch(0, True))
+    error = RuntimeError("original failure")
+    controller.fail(error)
+    receipt = json.loads((controller.output / "0/binding.json").read_text())
+    assert receipt["cleanup"]["restored"] is True
+    assert controller.capture is None
+    assert (
+        "original failure" in json.loads((controller.output / "failure.json").read_text())["error"]
+    )

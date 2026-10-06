@@ -1,1 +1,27 @@
-Exact pinned SGLang e00930c5489053f26d86b179cee0d087f846acbb source bytes, preserved as .txt fixtures. Only verified AST nodes are executed in CPU tests; source files are never imported as SGLang modules. Source URLs derive from python/sglang paths (double underscores denote /); qwen3_5.py is python/sglang/srt/models/qwen3_5.py. No native model execution or tensor parity claim. SHA pins and receipt are in scripts/dflash_capture_alignment.py and research/2026-10-05-faithful-attacks/dflash-capture-alignment-receipt.json.
+# Pinned SGLang source fixtures
+
+These are unchanged source bytes from SGLang commit
+`e00930c5489053f26d86b179cee0d087f846acbb`, stored as `.txt` files. CPU tests
+execute selected, hash-verified AST nodes rather than importing SGLang or
+allocating a model.
+
+Paths are relative to `python/sglang/` in the upstream repository. Double
+underscores encode `/`. The remaining files have these paths:
+
+| Fixture | Upstream path |
+| --- | --- |
+| `qwen3_5.py.txt` | `srt/models/qwen3_5.py` |
+| `qwen3_vl.py.txt` | `srt/models/qwen3_vl.py` |
+| `eager_runner.py.txt` | `srt/model_executor/runner/eager_runner.py` |
+| `dflash_utils.py.txt` | `srt/speculative/dflash_utils.py` |
+
+The capture-alignment check follows the multimodal wrapper's inherited setter
+through to the text-model setter. Exported layer outputs 5, 19, 33, 47 and 61
+are captured at input boundaries 6, 20, 34, 48 and 62. The earlier receipt that
+stopped at the mapper omitted this wrapper step and is historical evidence,
+not the current alignment contract.
+
+Hashes are enforced by `scripts/dflash_capture_alignment.py`,
+`scripts/dflash_native_forward_observer.py` and the native verifier/filter
+source guards. These controls establish source behavior; native numerical
+parity remains a separate requirement.

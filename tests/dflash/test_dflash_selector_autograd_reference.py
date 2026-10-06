@@ -113,3 +113,12 @@ def test_shared_head_support_transform_and_gradient(m):
     assert hidden.grad.abs().sum() > 0
     with pytest.raises(ValueError):
         m.selected_head_logits(hidden, head, ids + 9)
+
+
+@pytest.mark.parametrize("shape", [(1, 1), (1, 1, 0)])
+def test_shared_head_rejects_missing_or_empty_support_axis(m, shape):
+    torch = pytest.importorskip("torch")
+    with pytest.raises(ValueError, match="schema"):
+        m.selected_head_logits(
+            torch.ones(1, 1, 2), torch.ones(3, 2), torch.zeros(shape, dtype=torch.int64)
+        )

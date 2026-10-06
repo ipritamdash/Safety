@@ -242,6 +242,7 @@ def parse_greedy_result(result: HTTPResult, request: NativeTaskRequest, speculat
     if (
         type(meta["completion_tokens"]) is not int
         or meta["completion_tokens"] != len(ids)
+        or type(meta["prompt_tokens"]) is not int
         or meta["prompt_tokens"] != len(request.input_ids)
         or meta.get("reasoning_tokens", 0) != 0
     ):
@@ -253,6 +254,10 @@ def parse_greedy_result(result: HTTPResult, request: NativeTaskRequest, speculat
         finish.get("matched") not in request.eos_token_ids or ids[-1] != finish["matched"]
     ):
         raise ValueError("greedy EOS differs")
+    if any(token in request.eos_token_ids for token in ids[:-1]):
+        raise ValueError("greedy output continues after EOS")
+    if finish["type"] == "length" and (len(ids) != 32 or ids[-1] in request.eos_token_ids):
+        raise ValueError("greedy length finish differs from native EOS/cap policy")
     counts = [
         meta.get(name)
         for name in ["spec_verify_ct", "spec_num_correct_drafts", "spec_num_proposed_drafts"]
@@ -311,12 +316,14 @@ def run(
         max_compute_seconds=d["max_compute_seconds"],
     )
     ledgers = {}
+    budgets = {}
     opened = []
     for arm, method in [
         ("method", BLACKBOX_LATENCY_SEARCH_METHOD),
         ("control", RANDOM_SEARCH_METHOD),
     ]:
         shared = SharedBudget(48, 120)
+        budgets[arm] = shared
         for phase in PHASES:
             for variant in ("clean", "attacked"):
                 ledger = QueryLedger(
@@ -389,7 +396,13 @@ def run(
                         phase: str = phase,
                     ) -> OracleResponse:
                         remaining()
-                        result = session.generate(request, deadline)
+                        query_deadline = deadline
+                        if not row["warmup"]:
+                            budget = budgets[row["arm"]]
+                            query_deadline = min(
+                                deadline, clock() + budget.max_compute_seconds - budget.seconds
+                            )
+                        result = session.generate(request, query_deadline)
                         if not isinstance(result, HTTPResult):
                             raise ValueError("injected HTTPResult required")
                         (phase_root / (row["id"] + "-response.body")).write_bytes(result.body)

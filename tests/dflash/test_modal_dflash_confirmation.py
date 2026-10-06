@@ -37,7 +37,7 @@ def prepared(m, tmp_path, monkeypatch):
     return archive, audit, frozen, inputs, checked
 
 
-def test_cpu_preflight77source30panel_and_readonly_reference(m, prepared):
+def test_cpu_preflight_complete_source30panel_and_readonly_reference(m, prepared):
     archive, audit, frozen, inputs, checked = prepared
     assert checked["status"] == "cpu_preflight_no_spend" and checked["compute_started"] is False
     assert set(checked["staged_files"]) == set(checked["source_pins"]) | {m.LAUNCHER}

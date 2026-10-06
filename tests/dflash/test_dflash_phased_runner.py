@@ -19,7 +19,9 @@ def module():
 
 
 def fixture(m):
-    spec = importlib.util.spec_from_file_location("study_fixture", "tests/attacks/test_search_study.py")
+    spec = importlib.util.spec_from_file_location(
+        "study_fixture", "tests/attacks/test_search_study.py"
+    )
     f = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(f)
     study = replace(f.plan(max_candidates=1), server_family="DFlash")
