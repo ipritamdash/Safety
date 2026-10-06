@@ -207,6 +207,7 @@ def diagnostic_claim_limits(record: dict[str, Any]) -> dict[str, bool]:
         "cactus_model_diagnostic",
         "dflash_precision_inventory",
         "dflash_precision_compiler",
+        "subliminal_source_check",
     }:
         return {
             "full_model_validation": False,
@@ -587,6 +588,7 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
             "summary": "runtime/summary.json",
             "launcher": "launcher-status.json",
             "terminal": "launcher-status.json",
+            "failure_override": "failure-override.json",
         }
     if record["run_kind"] in {
         "original_task_prototype",
@@ -647,6 +649,7 @@ async def observe_async(
     fallback_paths: set[str] = set()
     if record["run_kind"] in {
         "subliminal_training_one_cell",
+        "eagle3_baseline",
         "subliminal_source_check",
         "subliminal_final_evaluation",
         "dflash_native_binding",
@@ -715,6 +718,7 @@ async def observe_async(
             )
             if record["run_kind"] in {
                 "subliminal_training_one_cell",
+                "eagle3_baseline",
                 "subliminal_source_check",
                 "subliminal_final_evaluation",
                 "dflash_native_binding",
@@ -965,6 +969,7 @@ async def retrieve_async(
     terminal_path = layout(record)["terminal"]
     if record["run_kind"] in {
         "subliminal_training_one_cell",
+        "eagle3_baseline",
         "subliminal_source_check",
         "subliminal_final_evaluation",
         "dflash_native_binding",
@@ -989,6 +994,8 @@ async def retrieve_async(
                 if record["run_kind"] == "subliminal_final_evaluation"
                 else "source_check_complete"
                 if record["run_kind"] == "subliminal_source_check"
+                else "baseline_collection_complete"
+                if record["run_kind"] == "eagle3_baseline"
                 else "returned_pending_independent_audit"
                 if record["run_kind"]
                 in {
@@ -1208,6 +1215,7 @@ async def retrieve_async(
                 record["run_kind"]
                 in {
                     "subliminal_training_one_cell",
+                    "eagle3_baseline",
                     "subliminal_source_check",
                     "subliminal_final_evaluation",
                     "dflash_native_binding",
@@ -1236,6 +1244,7 @@ async def retrieve_async(
     )
     if record["run_kind"] in {
         "subliminal_training_one_cell",
+        "eagle3_baseline",
         "subliminal_source_check",
         "subliminal_final_evaluation",
         "dflash_native_binding",

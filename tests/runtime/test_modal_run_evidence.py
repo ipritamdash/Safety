@@ -1011,6 +1011,7 @@ def test_eagle3_evidence_layouts_keep_cleanup_terminal(module):
         "summary": "runtime/summary.json",
         "launcher": "launcher-status.json",
         "terminal": "launcher-status.json",
+        "failure_override": "failure-override.json",
     }
     for state in ("provisioning_complete", "baseline_collection_complete"):
         assert module.safe_status({"status": state, "gate_pass": False}) == state
@@ -1734,6 +1735,29 @@ def test_structured_failure_pattern_does_not_guess_other_files(module, name):
 
 
 @pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":'])
+def test_eagle3_baseline_late_failure_overrides_completed_inner_and_launcher(
+    module, tmp_path, override
+):
+    path, record = pointer(tmp_path, kind="eagle3_baseline")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/runtime/status.json": b'{"status":"baseline_collection_complete"}',
+        volume.root + "/runtime/summary.json": b'{"gate_pass":false}',
+        volume.root + "/launcher-status.json": b'{"status":"baseline_collection_complete"}',
+        volume.root + "/runtime/raw.bin": b"complete native evidence",
+    }
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    expected = "failed" if override is not None else "baseline_collection_complete"
+    assert observed["remote_status"] == result["effective_remote_status"] == expected
+    assert (
+        Path(result["destination"]) / "runtime/raw.bin"
+    ).read_bytes() == b"complete native evidence"
+
+
+@pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":'])
 def test_source_check_receipt_and_complete_failure_archive(module, tmp_path, override):
     path, record = pointer(tmp_path, kind="subliminal_source_check")
     volume = ExistingVolume(record)
@@ -1748,6 +1772,8 @@ def test_source_check_receipt_and_complete_failure_archive(module, tmp_path, ove
     assert observed["remote_status"] == (
         "failed" if override is not None else "source_check_complete"
     )
+    assert observed["full_attack"] is False
+    assert observed["full_model_validation"] is False
     result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
     assert result["effective_remote_status"] == (
         "failed" if override is not None else "source_check_complete"
