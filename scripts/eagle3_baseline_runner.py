@@ -403,6 +403,8 @@ def phase_run(
                     latency_s=elapsed,
                     require_speculation=False,
                 )
+                if not speculative and observation.spec_verify_ct is not None:
+                    raise ValueError("target-only phase reported speculative counters")
                 if any(token >= 151936 for token in observation.output_ids):
                     raise ValueError("native output token outside frozen target vocabulary")
                 if (
