@@ -22,6 +22,8 @@ This search used response times and answers. Mistletoe and ADSD, the published a
 
 A separate six-case check compared DFlash’s recorded internal values with the reference implementation used to build attack prompts. **234 of 258 exact comparisons differed.** The run finished and its full records were checked, but the reference did not pass. It used FP32 arithmetic while the native model used BF16; several differences also remained after matching the recorded precision. A later run saved all 90 rotary-table and Q/K/V records needed to examine the differences. The exact reference gate still failed; matching native intermediate arithmetic remains unfinished. This was an implementation check, not an attack experiment.
 
+A follow-up H100 run replayed the saved Q/K normalization and rotary-position inputs directly through the original kernel. **All 90 Q/K/V comparisons matched bit for bit.** Its complete records were checked, including compiler output, random-state restoration and GPU cleanup. The replay used reconstructed contiguous inputs; the earlier run did not record its strides or compiler specialization. This result checks that operator on the saved inputs. It does not resolve the other internal comparisons or establish whole-model agreement.
+
 ### Next experiment
 
 Resolve those differences before using the reference to construct prompts. Complete the Mistletoe and ADSD implementations. Compare their prompts with unchanged prompts and random prompts, checking both answer accuracy and response time on new questions.
@@ -70,7 +72,7 @@ Eight additional zero- and half-dose training cells have since finished, with **
 
 ### Next experiment
 
-Complete the fixed preference, dataset-seed and dose comparison, retaining the same clean-development selection rule and the completed negative results. **80 of the planned 96 training runs remain unfinished.** Seventy-two lack collected inputs. The three missing preference/dataset groups have separately versioned collection plans; the original failed calibration remains a failed result.
+Complete the fixed preference, dataset-seed and dose comparison, retaining the same clean-development selection rule and the completed negative results. **80 of the planned 96 training runs remain unfinished.** Inputs are now collected for all remaining cells. Twelve checks comparing saved native losses with the FP32 reconstruction failed the unchanged tolerance, including a separate x86 CPU replay. These failures block further training. The original failed calibration remains a failed result.
 
 ## Relaxed verification
 
