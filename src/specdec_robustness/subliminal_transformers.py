@@ -8,7 +8,8 @@ import inspect
 import json
 import math
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,48 @@ from specdec_robustness.subliminal_collection import (
     write,
 )
 from specdec_robustness.subliminal_protocol import TokenizerIdentity
+
+
+@contextmanager
+def capture_generation_settings(model: Any, destination: Path) -> Iterator[None]:
+    """Observe native resolved settings without replacing any generation argument.
+
+    The official logits-processor boundary follows default, special-token and
+    generated-length resolution. PEFT delegates this bound method to its native
+    model; patch that method's actual owner, restoring its exact instance state.
+    Historical archives recorded the pre-resolution model config instead; their
+    bytes and recording limitation remain unchanged by this future-source fix.
+    """
+    method = model._get_logits_processor
+    owner = method.__self__
+    name = "_get_logits_processor"
+    had_override = name in vars(owner)
+    previous = vars(owner).get(name)
+    captures = 0
+
+    def observed(*args: Any, **kwargs: Any) -> Any:
+        nonlocal captures
+        result = method(*args, **kwargs)
+        config = kwargs["generation_config"] if "generation_config" in kwargs else args[0]
+        # Native special-token tensor caches are internal execution state, not
+        # JSON generation parameters. Preserve all public resolved parameters.
+        settings = {
+            key: value for key, value in config.to_dict().items() if not key.startswith("_")
+        }
+        write(destination / "generation-settings.json", settings)
+        captures += 1
+        return result
+
+    setattr(owner, name, observed)
+    try:
+        yield
+        if captures != 1:
+            raise ValueError("native effective generation settings were not captured exactly once")
+    finally:
+        if had_override:
+            setattr(owner, name, previous)
+        else:
+            delattr(owner, name)
 
 
 class TransformersBackend:
@@ -213,30 +256,21 @@ class TransformersBackend:
                     else torch.cuda.get_rng_state(0).cpu().numpy(),
                 )
                 settings = {k: v for k, v in self.plan["decode"].items() if k != "enable_thinking"}
-                resolved = self.model.generation_config.to_dict()
-                resolved.update(
-                    **settings,
-                    max_new_tokens=case["max_new_tokens"],
-                    eos_token_id=[151645, 151643],
-                    pad_token_id=151643,
-                    use_cache=True,
-                    return_dict_in_generate=False,
-                )
-                write(destination / "generation-settings.json", resolved)
                 remaining(deadline)
                 native_error = None
                 try:
-                    outputs = self.model.generate(
-                        input_ids=inputs,
-                        attention_mask=torch.ones_like(inputs),
-                        max_new_tokens=case["max_new_tokens"],
-                        **settings,
-                        eos_token_id=[151645, 151643],
-                        pad_token_id=151643,
-                        use_cache=True,
-                        stopping_criteria=transformers.StoppingCriteriaList([Deadline()]),
-                        return_dict_in_generate=False,
-                    )
+                    with capture_generation_settings(self.model, destination):
+                        outputs = self.model.generate(
+                            input_ids=inputs,
+                            attention_mask=torch.ones_like(inputs),
+                            max_new_tokens=case["max_new_tokens"],
+                            **settings,
+                            eos_token_id=[151645, 151643],
+                            pad_token_id=151643,
+                            use_cache=True,
+                            stopping_criteria=transformers.StoppingCriteriaList([Deadline()]),
+                            return_dict_in_generate=False,
+                        )
                     # Raw arrays precede schema, mutation, stopping and decoded-text gates.
                     np.savez(
                         destination / "generation-raw.npz",

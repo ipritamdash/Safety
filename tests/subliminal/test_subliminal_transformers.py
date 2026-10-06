@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from contextlib import nullcontext
 from pathlib import Path
@@ -210,9 +211,16 @@ def test_cleanup_rng_read_failure_preserves_primary_or_fails_success(
     )
     monkeypatch.setattr(backend, "encode", lambda _: [1, 2])
     monkeypatch.setattr(backend, "_parameter_guard", lambda: None)
-    backend.model = SimpleNamespace(
-        generation_config=SimpleNamespace(to_dict=lambda: {}), generate=generate
-    )
+
+    class FixtureModel:
+        def _get_logits_processor(self, **kwargs: Any) -> list[Any]:
+            return []
+
+        def generate(self, **kwargs: Any) -> FixtureTensor:
+            self._get_logits_processor(generation_config=SimpleNamespace(to_dict=lambda: {}))
+            return generate(**kwargs)
+
+    backend.model = FixtureModel()
     backend.torch = SimpleNamespace(
         tensor=lambda value, **kwargs: FixtureTensor(value),
         int64=np.dtype(np.int64),
@@ -242,3 +250,52 @@ def test_cleanup_rng_read_failure_preserves_primary_or_fails_success(
         assert caught.value is rng_error
         assert (tmp_path / "generation-raw.npz").exists()
         assert reads == failed_rng_read
+
+
+@pytest.mark.parametrize("calls", [0, 1, 2])
+@pytest.mark.parametrize("override", [False, True])
+def test_effective_capture_count_and_exact_method_restoration(tmp_path, calls, override):
+    from types import MethodType
+
+    from specdec_robustness.subliminal_transformers import capture_generation_settings
+
+    sentinel = object()
+
+    class Model:
+        def _get_logits_processor(self, *args, **kwargs):
+            return sentinel
+
+    model = Model()
+    if override:
+        model._get_logits_processor = MethodType(Model._get_logits_processor, model)
+    previous = model._get_logits_processor
+    config = SimpleNamespace(to_dict=lambda: {"num_beams": 3, "_tensor_cache": object()})
+    error = None
+    try:
+        with capture_generation_settings(model, tmp_path):
+            for _ in range(calls):
+                assert model._get_logits_processor(generation_config=config) is sentinel
+    except ValueError as caught:
+        error = caught
+    assert (error is None) is (calls == 1)
+    assert ("_get_logits_processor" in vars(model)) is override
+    assert model._get_logits_processor == previous
+    if calls:
+        assert json.loads((tmp_path / "generation-settings.json").read_text()) == {"num_beams": 3}
+
+
+def test_effective_capture_restores_on_baseexception(tmp_path):
+    from specdec_robustness.subliminal_transformers import capture_generation_settings
+
+    class Model:
+        def _get_logits_processor(self, *args, **kwargs):
+            return []
+
+    model = Model()
+    previous = model._get_logits_processor
+    error = KeyboardInterrupt("controlled cancellation")
+    with pytest.raises(KeyboardInterrupt) as caught, capture_generation_settings(model, tmp_path):
+        raise error
+    assert caught.value is error
+    assert "_get_logits_processor" not in vars(model)
+    assert model._get_logits_processor == previous
