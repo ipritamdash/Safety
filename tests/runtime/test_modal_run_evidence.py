@@ -1734,6 +1734,31 @@ def test_structured_failure_pattern_does_not_guess_other_files(module, name):
 
 
 @pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":'])
+def test_source_check_receipt_and_complete_failure_archive(module, tmp_path, override):
+    path, record = pointer(tmp_path, kind="subliminal_source_check")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/receipt.json": b'{"status":"source_check_complete","fp32_gate":false}',
+        volume.root + "/00__replay.npz": b"raw replay bytes",
+    }
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    assert observed["call_observation"] == "returned"
+    assert observed["remote_status"] == (
+        "failed" if override is not None else "source_check_complete"
+    )
+    result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    assert result["effective_remote_status"] == (
+        "failed" if override is not None else "source_check_complete"
+    )
+    destination = Path(result["destination"])
+    assert (destination / "00__replay.npz").read_bytes() == b"raw replay bytes"
+    if override is not None:
+        assert (destination / "failure-override.json").read_bytes() == override
+
+
+@pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":'])
 def test_native_binding_layout_and_failure_override(module, tmp_path, override):
     path, record = pointer(tmp_path, kind="dflash_native_binding")
     volume = ExistingVolume(record)

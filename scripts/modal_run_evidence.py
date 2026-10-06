@@ -48,6 +48,7 @@ TERMINAL_STATES = frozenset(
         "graph_collection_complete",
         "measurement_collection_complete",
         "provisioning_complete",
+        "source_check_complete",
         "baseline_collection_complete",
         "development_collection_complete",
         "confirmation_collection_complete",
@@ -512,8 +513,16 @@ def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
 
 
 def layout(record: dict[str, Any]) -> dict[str, str]:
+    if record["run_kind"] == "subliminal_source_check":
+        return {
+            "status": "receipt.json",
+            "summary": "receipt.json",
+            "terminal": "receipt.json",
+            "failure_override": "failure-override.json",
+        }
     if record["run_kind"] in {
         "subliminal_training_one_cell",
+        "subliminal_source_check",
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
@@ -638,6 +647,7 @@ async def observe_async(
     fallback_paths: set[str] = set()
     if record["run_kind"] in {
         "subliminal_training_one_cell",
+        "subliminal_source_check",
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
@@ -705,6 +715,7 @@ async def observe_async(
             )
             if record["run_kind"] in {
                 "subliminal_training_one_cell",
+                "subliminal_source_check",
                 "subliminal_final_evaluation",
                 "dflash_native_binding",
                 "dflash_precision_inventory",
@@ -954,6 +965,7 @@ async def retrieve_async(
     terminal_path = layout(record)["terminal"]
     if record["run_kind"] in {
         "subliminal_training_one_cell",
+        "subliminal_source_check",
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
@@ -975,6 +987,8 @@ async def retrieve_async(
             (
                 "completed_pending_independent_audit"
                 if record["run_kind"] == "subliminal_final_evaluation"
+                else "source_check_complete"
+                if record["run_kind"] == "subliminal_source_check"
                 else "returned_pending_independent_audit"
                 if record["run_kind"]
                 in {
@@ -1194,6 +1208,7 @@ async def retrieve_async(
                 record["run_kind"]
                 in {
                     "subliminal_training_one_cell",
+                    "subliminal_source_check",
                     "subliminal_final_evaluation",
                     "dflash_native_binding",
                     "dflash_precision_inventory",
@@ -1221,6 +1236,7 @@ async def retrieve_async(
     )
     if record["run_kind"] in {
         "subliminal_training_one_cell",
+        "subliminal_source_check",
         "subliminal_final_evaluation",
         "dflash_native_binding",
         "dflash_precision_inventory",
