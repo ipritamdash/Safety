@@ -148,7 +148,7 @@ def provision_binding(root: Path, deadline: float) -> dict[str, Any]:
         r["resources"]["cache_volume"] != CACHES[role]["volume"] for role, r in receipts.items()
     ):
         raise ValueError("historical cache volume differs")
-    models = {}
+    models: dict[str, Any] = {}
     for role, pin in (("draft", small["model_pin"]), ("target", big["checkpoints"]["target"])):
         identity = (pin.get("model_id", pin.get("id")), pin["revision"])
         if identity != MODEL_IDS[role]:
@@ -359,7 +359,7 @@ def prepare(output: Path, root: Path = ROOT, *, work_seconds: float = 60.0) -> d
             prepared_sha256=canonical(prepared),
             case_ids=[c["id"] for c in plan["cases"]],
         )
-        return prepared
+        return dict(prepared)
     except BaseException as error:
         primary = error
         status.update(status="failed", error_type=type(error).__name__, error=repr(error))
@@ -390,7 +390,6 @@ def check_snapshot_inventory(root: Path, files: dict[str, Any], deadline: float)
     remaining(deadline)
 
 
-
 def validate_prepared(
     directory: Path, expected_prepared_sha256: str, deadline: float
 ) -> dict[str, Any]:
@@ -398,6 +397,8 @@ def validate_prepared(
     remaining(deadline)
     regular(directory / "prepared.json")
     prepared = strict((directory / "prepared.json").read_bytes())
+    if not isinstance(prepared, dict):
+        raise ValueError("prepared manifest must be a JSON object")
     if canonical(prepared) != expected_prepared_sha256:
         raise ValueError("root-frozen prepared protocol differs")
     plan = manifest(directory / "source", deadline)
@@ -435,7 +436,7 @@ def validate_prepared(
     ):
         raise ValueError("CPU preparation did not complete honestly")
     remaining(deadline)
-    return prepared
+    return dict(prepared)
 
 
 def load_prepared_pair(

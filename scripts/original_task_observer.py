@@ -93,9 +93,7 @@ def install_dspark(module: Any) -> None:
     patched_hash = hashlib.sha256(data).hexdigest()
     for name in ("_accept_sampling_core", "accept_sampling", "SoftmaxTemp.torch"):
         function = (
-            module.SoftmaxTemp.torch
-            if name == "SoftmaxTemp.torch"
-            else getattr(module, name)
+            module.SoftmaxTemp.torch if name == "SoftmaxTemp.torch" else getattr(module, name)
         )
         pin_callable(module, function, patched_hash, name)
     native = module.chain_speculative_sampling_triton

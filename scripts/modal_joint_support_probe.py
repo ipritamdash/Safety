@@ -43,13 +43,16 @@ OUTPUT_VOLUME = "sd-joint-support-v1"
 ROOT = Path("/opt/joint-support")
 OUTPUT_ROOT = Path("/data/joint-support-results")
 LOCAL_ROOT = Path(__file__).resolve().parents[1]
-FILES = ("scripts/joint_support_probe.py", "scripts/modal_joint_support_probe.py",
-         "src/specdec_robustness/joint_support_reference.py",
-         "src/specdec_robustness/cuda/joint_support_reference.cu",
-         "src/specdec_robustness/__init__.py",
-         "src/specdec_robustness/metrics/__init__.py",
-         "src/specdec_robustness/metrics/acceptance.py",
-         "src/specdec_robustness/metrics/losslessness.py")
+FILES = (
+    "scripts/joint_support_probe.py",
+    "scripts/modal_joint_support_probe.py",
+    "src/specdec_robustness/joint_support_reference.py",
+    "src/specdec_robustness/cuda/joint_support_reference.cu",
+    "src/specdec_robustness/__init__.py",
+    "src/specdec_robustness/metrics/__init__.py",
+    "src/specdec_robustness/metrics/acceptance.py",
+    "src/specdec_robustness/metrics/losslessness.py",
+)
 WORK_SECONDS = 600
 PLATFORM_SECONDS = 900
 worker: Any = None
@@ -59,7 +62,8 @@ app: Any = None
 
 def probe_module() -> Any:
     spec = importlib.util.spec_from_file_location(
-        "joint_support_protocol", Path(__file__).with_name("joint_support_probe.py"))
+        "joint_support_protocol", Path(__file__).with_name("joint_support_probe.py")
+    )
     if spec is None or spec.loader is None:
         raise ValueError("cannot load joint-support protocol")
     module = importlib.util.module_from_spec(spec)
@@ -69,18 +73,33 @@ def probe_module() -> Any:
 
 def plan() -> dict[str, Any]:
     probe = probe_module()
-    return {"image": IMAGE, "gpu": "H100!", "cpu": 4, "memory_mib": 16384,
-            "work_deadline_seconds": WORK_SECONDS, "platform_timeout_seconds": PLATFORM_SECONDS,
-            "compiler_max_jobs": 1,
-            "retries": 0, "max_containers": 1, "compute_started": False,
-            "history_volume": HISTORY_VOLUME, "history_read_only": True,
-            "history_path": str(probe.REMOTE_HISTORY), "output_volume": OUTPUT_VOLUME,
-            "evaluations": probe.EVALUATIONS, "samples_per_evaluation": probe.SAMPLES,
-            "historical_manifest_sha256": probe.MANIFEST_SHA256,
-            "familywise_alpha": probe.ALPHA, "binomial_comparisons": probe.EVALUATIONS,
-            "historical_deterministic": True, "new_native_draws": 0,
-            "historical_verdicts_changed": False, "production_default_validated": False,
-            "exact_token_law": "not established", "full_model_validated": False}
+    return {
+        "image": IMAGE,
+        "gpu": "H100!",
+        "cpu": 4,
+        "memory_mib": 16384,
+        "work_deadline_seconds": WORK_SECONDS,
+        "platform_timeout_seconds": PLATFORM_SECONDS,
+        "compiler_max_jobs": 1,
+        "retries": 0,
+        "max_containers": 1,
+        "compute_started": False,
+        "history_volume": HISTORY_VOLUME,
+        "history_read_only": True,
+        "history_path": str(probe.REMOTE_HISTORY),
+        "output_volume": OUTPUT_VOLUME,
+        "evaluations": probe.EVALUATIONS,
+        "samples_per_evaluation": probe.SAMPLES,
+        "historical_manifest_sha256": probe.MANIFEST_SHA256,
+        "familywise_alpha": probe.ALPHA,
+        "binomial_comparisons": probe.EVALUATIONS,
+        "historical_deterministic": True,
+        "new_native_draws": 0,
+        "historical_verdicts_changed": False,
+        "production_default_validated": False,
+        "exact_token_law": "not established",
+        "full_model_validated": False,
+    }
 
 
 def manifest(root: Path) -> dict[str, str]:
@@ -96,9 +115,15 @@ def manifest(root: Path) -> dict[str, str]:
 def preflight(root: Path = LOCAL_ROOT) -> dict[str, Any]:
     probe = probe_module()
     files, rows = probe.validate_history(root / probe.LOCAL_HISTORY)
-    return {"status": "preflight_complete", "plan": plan(), "files": manifest(root),
-            "historical_files_verified": len(files), "historical_rows_verified": len(rows),
-            "compute_started": False, "cuda_execution_verified": False}
+    return {
+        "status": "preflight_complete",
+        "plan": plan(),
+        "files": manifest(root),
+        "historical_files_verified": len(files),
+        "historical_rows_verified": len(rows),
+        "compute_started": False,
+        "cuda_execution_verified": False,
+    }
 
 
 def write_json(path: Path, data: Any) -> None:
@@ -141,10 +166,16 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
         if remaining <= 0:
             raise TimeoutError("joint-support work deadline exhausted before worker")
         probe = probe_module()
-        command = [sys.executable, str(ROOT / "scripts/joint_support_probe.py"),
-                   "--history", str(probe.REMOTE_HISTORY),
-                   "--output", str(destination / "evidence"),
-                   "--work-seconds", str(remaining)]
+        command = [
+            sys.executable,
+            str(ROOT / "scripts/joint_support_probe.py"),
+            "--history",
+            str(probe.REMOTE_HISTORY),
+            "--output",
+            str(destination / "evidence"),
+            "--work-seconds",
+            str(remaining),
+        ]
         status.update(status="collecting", command=command)
         write_json(destination / "status.json", status)
         output_volume.commit()
@@ -152,15 +183,19 @@ def execute(source: dict[str, Any], approve_spend: bool) -> dict[str, str]:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError("joint-support work deadline exhausted before subprocess")
-            subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True,
-                           timeout=remaining)
+            subprocess.run(
+                command, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=remaining
+            )
         summary = json.loads((destination / "evidence/summary.json").read_text())
-        if (summary.get("status") != "diagnostic_collection_complete"
-                or summary.get("evaluations_expected") != 94 or len(summary.get("rows", [])) != 94
-                or any(row.get("status") != "complete" for row in summary["rows"])
-                or summary.get("historical_manifest_sha256") != probe.MANIFEST_SHA256
-                or summary.get("binomial_comparisons") != 94
-                or summary.get("familywise_alpha") != .001):
+        if (
+            summary.get("status") != "diagnostic_collection_complete"
+            or summary.get("evaluations_expected") != 94
+            or len(summary.get("rows", [])) != 94
+            or any(row.get("status") != "complete" for row in summary["rows"])
+            or summary.get("historical_manifest_sha256") != probe.MANIFEST_SHA256
+            or summary.get("binomial_comparisons") != 94
+            or summary.get("familywise_alpha") != 0.001
+        ):
             raise ValueError("joint-support worker did not complete the frozen protocol")
         status.update(status="diagnostic_collection_complete", summary=summary)
         return {"run_id": source["run_id"], "status": status["status"]}
@@ -180,13 +215,25 @@ def modal_main(approve_spend: bool = False) -> None:
         return
     if worker is None or app is None or "--detach" not in sys.argv:
         raise ValueError("approved launch requires modal run --detach")
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=LOCAL_ROOT, check=True,
-                            capture_output=True, text=True, timeout=5).stdout.strip()
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=LOCAL_ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=5,
+    ).stdout.strip()
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
     source = {"run_id": run_id, "git_commit": commit, "files": checked["files"], "plan": plan()}
-    receipt: dict[str, Any] = {"status": "submitting", "app_id": app.app_id,
-        "profile": os.environ.get("MODAL_PROFILE"), "source": source, "plan": plan(),
-        "volume": OUTPUT_VOLUME, "remote_run_dir": "/joint-support-results/" + run_id}
+    receipt: dict[str, Any] = {
+        "status": "submitting",
+        "app_id": app.app_id,
+        "profile": os.environ.get("MODAL_PROFILE"),
+        "source": source,
+        "plan": plan(),
+        "volume": OUTPUT_VOLUME,
+        "remote_run_dir": "/joint-support-results/" + run_id,
+    }
     path = LOCAL_ROOT / "runs" / ("modal-joint-support-launch-" + run_id + ".json")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x") as stream:
@@ -213,17 +260,36 @@ def define_modal_app() -> Any:
     if ("--approve-spend" in sys.argv and "--detach" in sys.argv) or not modal.is_local():
         history = modal.Volume.from_name(HISTORY_VOLUME, create_if_missing=False)
         output_volume = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
-        image = modal.Image.from_registry(IMAGE).entrypoint([]).env({
-            "PYTHONPATH": str(ROOT / "src") + ":" + str(ROOT / "scripts"),
-            "PYTHONUNBUFFERED": "1", "SGLANG_ENABLE_GRAPH_POOL_BORROW": "0", "MAX_JOBS": "1"})
+        image = (
+            modal.Image.from_registry(IMAGE)
+            .entrypoint([])
+            .env(
+                {
+                    "PYTHONPATH": str(ROOT / "src") + ":" + str(ROOT / "scripts"),
+                    "PYTHONUNBUFFERED": "1",
+                    "SGLANG_ENABLE_GRAPH_POOL_BORROW": "0",
+                    "MAX_JOBS": "1",
+                }
+            )
+        )
         for name in FILES:
             image = image.add_local_file(LOCAL_ROOT / name, str(ROOT / name))
         worker = defined.function(
-            image=image, gpu="H100!", cpu=4, memory=16384, timeout=PLATFORM_SECONDS,
-            max_containers=1, retries=0, scaledown_window=2,
-            volumes={"/history": history.with_mount_options(read_only=True),
-                     "/data": output_volume},
-            include_source=False, serialized=False)(execute)
+            image=image,
+            gpu="H100!",
+            cpu=4,
+            memory=16384,
+            timeout=PLATFORM_SECONDS,
+            max_containers=1,
+            retries=0,
+            scaledown_window=2,
+            volumes={
+                "/history": history.with_mount_options(read_only=True),
+                "/data": output_volume,
+            },
+            include_source=False,
+            serialized=False,
+        )(execute)
     defined.local_entrypoint()(modal_main)
     return defined
 

@@ -374,8 +374,14 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
         receipt.update(status="submitted", call_id=call.object_id)
         # The job now bills detached. Emit its identity before any write that could fail.
         print(
-            json.dumps({"submitted_call_id": call.object_id, "run_id": run_id,
-                        "app_id": app.app_id, "volume": OUTPUT_VOLUME}),
+            json.dumps(
+                {
+                    "submitted_call_id": call.object_id,
+                    "run_id": run_id,
+                    "app_id": app.app_id,
+                    "volume": OUTPUT_VOLUME,
+                }
+            ),
             flush=True,
         )
         write_json(path, receipt)
@@ -393,7 +399,8 @@ def modal_main(approve_spend: bool = False, inputs_file: str = "") -> None:
         elif error is not None:
             # Spawn succeeded but recording failed: the detached job may still be running.
             receipt["post_spawn_recording_error"] = {
-                "type": type(error).__name__, "message": str(error)
+                "type": type(error).__name__,
+                "message": str(error),
             }
             note = "Detached call was submitted and may be billing: " + str(receipt["call_id"])
             add_note = getattr(error, "add_note", None)
