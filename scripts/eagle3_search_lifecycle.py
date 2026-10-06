@@ -47,8 +47,8 @@ def required_sources() -> set[str]:
         "scripts/eagle3_search_adapter.py",
         "scripts/eagle3_baseline_runner.py",
         "scripts/eagle3_preflight.py",
-        "configs/eagle3_baseline_preparation.json",
-        "configs/eagle3_engine_sources.json",
+        "configs/eagle3/baseline_preparation.json",
+        "configs/eagle3/engine_sources.json",
     }
     for folder, pattern in (
         ("src", "*.py"),

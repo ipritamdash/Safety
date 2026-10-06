@@ -42,7 +42,7 @@ if __name__ == '__main__':
         raise ValueError('exact permitted workspace and SDK required')
     root = Path('runs/attack-preparation/eagle3-native-source-audit-v1')
     root.mkdir(exist_ok=False)
-    expected = json.loads(Path('configs/eagle3_engine_sources.json').read_bytes())['files']
+    expected = json.loads(Path('configs/eagle3/engine_sources.json').read_bytes())['files']
     expected['srt/managers/schedule_batch.py'] = 'b2f78c781de88c36ce27cc5d44b343420338b4da299e885c575665d6fab843ca'
     source = Path(__file__).read_bytes()
     (root / 'launcher.py').write_bytes(source)

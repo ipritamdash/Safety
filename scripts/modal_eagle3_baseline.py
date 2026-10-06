@@ -68,8 +68,8 @@ def source_manifest(root: Path, deadline: float | None = None) -> dict[str, str]
         "scripts/eagle3_baseline_runner.py",
         "scripts/eagle3_baseline_observer.py",
         "scripts/eagle3_native_tensor_capture.py",
-        "configs/eagle3_baseline_preparation.json",
-        "configs/eagle3_engine_sources.json",
+        "configs/eagle3/baseline_preparation.json",
+        "configs/eagle3/engine_sources.json",
     }
     for folder, pattern in (
         ("src/specdec_robustness", "*.py"),

@@ -74,7 +74,7 @@
   },
   "tests": {
     "new_tests": 14,
-    "command": "PYTHONPATH=src:scripts uv run --offline --no-project --with torch==2.5.1 --with pytest --with numpy python -m pytest -q tests/test_dflash_native_payload_evidence.py tests/test_dflash_native_forward_evidence.py",
+    "command": "PYTHONPATH=src:scripts uv run --offline --no-project --with torch==2.5.1 --with pytest --with numpy python -m pytest -q tests/dflash/test_dflash_native_payload_evidence.py tests/dflash/test_dflash_native_forward_evidence.py",
     "passed": 14,
     "skipped": 0,
     "ruff": "passed",
@@ -110,7 +110,7 @@
   "files": {
     "scripts/dflash_native_payload_evidence.py": "38f36426c2fce8ecfd5ac717eb791d039c08505ee34dddf91c4a5db7a79b5f43",
     "scripts/dflash_native_forward_evidence.py": "439b5a23f40f7fb74c064352a8381faf38386e26f79f3532d1bfbf214952001d",
-    "tests/test_dflash_native_payload_evidence.py": "425470f7dafca78eda41fe876e282f9bea3ffafb492e6cefa076578184ebe660",
-    "tests/test_dflash_native_forward_evidence.py": "8ca221a8b159c4b4bf602d232a20f34e0ff48017e5299c31ea394be0ef005ece"
+    "tests/dflash/test_dflash_native_payload_evidence.py": "425470f7dafca78eda41fe876e282f9bea3ffafb492e6cefa076578184ebe660",
+    "tests/dflash/test_dflash_native_forward_evidence.py": "8ca221a8b159c4b4bf602d232a20f34e0ff48017e5299c31ea394be0ef005ece"
   }
 }

@@ -85,20 +85,20 @@
   ],
   "local_sources": [
     {
-      "path": "configs/eagle3_baseline_preparation.json",
-      "absolute_path": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3_baseline_preparation.json",
+      "path": "configs/eagle3/baseline_preparation.json",
+      "absolute_path": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3/baseline_preparation.json",
       "bytes": 1814,
       "sha256": "ec936c5ec6d817e390e8f940dafc27efba9e8676f8f83348dc2b6fd1b49fc46a"
     },
     {
-      "path": "configs/eagle3_engine_sources.json",
-      "absolute_path": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3_engine_sources.json",
+      "path": "configs/eagle3/engine_sources.json",
+      "absolute_path": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3/engine_sources.json",
       "bytes": 3054,
       "sha256": "ec447035943b07d2edbadf37d6b0baffadc18881526010c6682acc65c812db70"
     },
     {
-      "path": "configs/dflash_phased_study_proposal.json",
-      "absolute_path": "/Users/prita/.codex/worktrees/267f/Safety/configs/dflash_phased_study_proposal.json",
+      "path": "configs/dflash/phased_study_proposal.json",
+      "absolute_path": "/Users/prita/.codex/worktrees/267f/Safety/configs/dflash/phased_study_proposal.json",
       "bytes": 98977,
       "sha256": "015a9ac3620c8f7e1296b6d47e417c14da629e5c7d519b1aa192ff448f6d3d3c"
     },

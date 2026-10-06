@@ -158,7 +158,7 @@ def validate_weight_schema(state: dict[str, Any], torch: Any) -> dict[str, Any]:
 
 
 def guard_sources(package: Path, destination: Path, deadline: float) -> dict[str, str]:
-    manifest = (ROOT / "configs/eagle3_engine_sources.json").read_bytes()
+    manifest = (ROOT / "configs/eagle3/engine_sources.json").read_bytes()
     if hashlib.sha256(manifest).hexdigest() != ENGINE_SOURCE_MANIFEST_SHA256:
         raise ValueError("frozen engine source manifest differs")
     pins = json.loads(manifest)["files"]
@@ -649,8 +649,8 @@ def run(
                     "scripts/eagle3_baseline_runner.py",
                     "scripts/eagle3_baseline_observer.py",
                     "scripts/eagle3_native_tensor_capture.py",
-                    "configs/eagle3_baseline_preparation.json",
-                    "configs/eagle3_engine_sources.json",
+                    "configs/eagle3/baseline_preparation.json",
+                    "configs/eagle3/engine_sources.json",
                 )
             },
         )

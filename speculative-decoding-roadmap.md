@@ -12,7 +12,7 @@ There are three independent studies:
 
 DFlash and EAGLE3 are parallel development tracks. EAGLE3 adds a smaller comparison; it does not replace DFlash. Contamination and integrity do not depend on finding a slowdown. Shared-service, privacy and safety-controller experiments extend these studies where their mechanisms justify it.
 
-This document is the research plan. The [progress report](docs/progress-report.md) separates completed experiments, failed checks and remaining work. Existing DFlash evidence includes finite correctness, stopping and task comparisons using declared engine corrections. It does not establish universal sampling correctness, a successful attack or tuned serving performance. The first handwritten prompt perturbation did not establish slowdown; new candidate development is a separate experiment.
+This document is the research plan. The [progress report](docs/reports/progress-report.md) separates completed experiments, failed checks and remaining work. Existing DFlash evidence includes finite correctness, stopping and task comparisons using declared engine corrections. It does not establish universal sampling correctness, a successful attack or tuned serving performance. The first handwritten prompt perturbation did not establish slowdown; new candidate development is a separate experiment.
 
 Recommended models, methods and benchmarks must have been first released in 2025 or later. A newer draft head or benchmark revision does not make an older target or inherited evaluation eligible.
 
@@ -229,7 +229,7 @@ Kimi K2/K2.5 card dates and the gpt-oss throughput date conflict with repository
 
 ## Appendix C. Code and the next implementation steps
 
-The repository has configuration, clients, raw-record protocols, exact scorers, paired analysis, missing-outcome accounting, corpus preparation and strict-sampler references. Implementation and CPU tests are distinct from real model evidence. See the [README](https://github.com/ipritamdash/Safety/blob/main/README.md), [record format](https://github.com/ipritamdash/Safety/blob/main/docs/data-and-records.md), [readiness guide](https://github.com/ipritamdash/Safety/blob/main/docs/readiness.md) and current [progress report](docs/progress-report.md).
+The repository has configuration, clients, raw-record protocols, exact scorers, paired analysis, missing-outcome accounting, corpus preparation and strict-sampler references. Implementation and CPU tests are distinct from real model evidence. See the [README](https://github.com/ipritamdash/Safety/blob/main/README.md), [record format](https://github.com/ipritamdash/Safety/blob/main/docs/data-and-records.md), [readiness guide](https://github.com/ipritamdash/Safety/blob/main/docs/readiness.md) and current [progress report](docs/reports/progress-report.md).
 
 Scripted smoke responses must remain labeled synthetic, with no invented timing or acceptance. The native client separately checks original input/output IDs; ordinary chat responses cannot pass token-level validation. Record requests before transmission. Failed phases retain evidence without a completed reference. Server declarations need independent weight/tokenizer/template/build checks, and native counters need comparison with worker records. [Pinned response implementation](https://github.com/sgl-project/sglang/blob/v0.5.21/python/sglang/srt/managers/tokenizer_manager.py).
 
@@ -239,7 +239,7 @@ Freeze hardware, costs and limits before authorized detached submissions, and ke
 
 ## Appendix D. What this review does and does not establish
 
-The plan draws on primary papers, model manifests, source code, release histories and scorer implementations. Earlier roadmaps and review documents were leads, not evidence or an exhaustive shortlist. Ancillary numbers were not all independently reproduced. Source review identifies starting choices and checks that can reverse them; performance, attack success and general correctness must come from experiments. Detailed result histories belong in the [progress report](docs/progress-report.md) and linked evidence, not in a claim that every reviewed component works.
+The plan draws on primary papers, model manifests, source code, release histories and scorer implementations. Earlier roadmaps and review documents were leads, not evidence or an exhaustive shortlist. Ancillary numbers were not all independently reproduced. Source review identifies starting choices and checks that can reverse them; performance, attack success and general correctness must come from experiments. Detailed result histories belong in the [progress report](docs/reports/progress-report.md) and linked evidence, not in a claim that every reviewed component works.
 
 The remaining appendices contain implementation details for readers preparing experiments. They expand the controls above; they are not additional completed results.
 

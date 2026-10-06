@@ -27,7 +27,7 @@
     "captured target residuals remain upstream of context projection, not direct grouped-convolution inputs"
   ],
   "tests": {
-    "command": "PYTHONPATH=src:scripts uv run --offline --no-project --with torch==2.5.1 --with pytest --with numpy python -m pytest -q tests/test_dflash_grouped_conv_autograd.py",
+    "command": "PYTHONPATH=src:scripts uv run --offline --no-project --with torch==2.5.1 --with pytest --with numpy python -m pytest -q tests/dflash/test_dflash_grouped_conv_autograd.py",
     "passed": 4,
     "skipped": 0,
     "ruff": "passed",
@@ -48,6 +48,6 @@
   "gpu_execution": false,
   "files": {
     "scripts/dflash_grouped_conv_autograd.py": "8bc249c03a8ed87f7861ca1fb2a823fc04b1fc7086114bdc348937265ede136d",
-    "tests/test_dflash_grouped_conv_autograd.py": "985f1629b446c495dd77c4210f5dfb476daa6a37a4645496f8c704e3ccb0daf3"
+    "tests/dflash/test_dflash_grouped_conv_autograd.py": "985f1629b446c495dd77c4210f5dfb476daa6a37a4645496f8c704e3ccb0daf3"
   }
 }

@@ -55,7 +55,7 @@ class Lifecycle:
                         "scripts/eagle3_search_adapter.py",
                         "scripts/eagle3_preflight.py",
                         "scripts/native_model_work_ledger.py",
-                        "configs/eagle3_engine_sources.json",
+                        "configs/eagle3/engine_sources.json",
                         "runs/attack-preparation/eagle3-native-stopping-source/schedule_batch.py",
                         "runs/attack-preparation/eagle3-native-stopping-source/receipt.json"}
             if not required.issubset(self.source_files):

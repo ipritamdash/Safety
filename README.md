@@ -16,7 +16,7 @@ The first task was to make the experiments trustworthy. DFlash exposed differenc
 
 EAGLE3 has also passed a small clean greedy baseline. An initial DFlash prompt perturbation did not establish an attack effect. Attack search is being connected to the serving code; poisoning and relaxed-verification experiments are still in preparation. These results do not establish general correctness, production speed or a successful attack.
 
-Read the [progress report](docs/progress-report.md) for the evidence and remaining work. The [research roadmap](speculative-decoding-roadmap.md) explains the complete study, including the attack methods, comparisons and criteria for drawing conclusions. Detailed engineering records remain in [readiness](docs/readiness.md) and the [validation record](docs/validation.json).
+Read the [progress report](docs/reports/progress-report.md) for the evidence and remaining work. The [research roadmap](speculative-decoding-roadmap.md) explains the complete study, including the attack methods, comparisons and criteria for drawing conclusions. Detailed engineering records remain in [readiness](docs/readiness.md) and the [validation record](docs/reports/validation.json).
 
 ## Try a local demonstration
 
@@ -84,10 +84,10 @@ Remote experiment evidence can be inspected and downloaded through [the evidence
 | Location | Contents |
 |---|---|
 | `src/specdec_robustness/` | Clients, study execution, scoring, analysis and research components |
-| `configs/` | Model settings and experiment definitions |
-| `scripts/` | Model experiments, diagnostics, evidence retrieval and analysis |
-| `tests/` | Local checks of implementation behavior |
-| `docs/` | Progress, evidence records and implementation guidance |
+| [configs/](configs/README.md) | Settings grouped into DFlash, EAGLE3 and subliminal tracks |
+| [scripts/](scripts/README.md) | Stable launch entry points and a tool-family index |
+| [tests/](tests/README.md) | Checks grouped by research track and shared infrastructure |
+| [docs/](docs/README.md) | Topic folders for attacks, DFlash, subliminal studies, reports and handoffs |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Software interfaces and data flow |
 | [docs/data-and-records.md](docs/data-and-records.md) | Dataset and result formats |
 

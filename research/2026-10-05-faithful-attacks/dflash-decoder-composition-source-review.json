@@ -55,6 +55,6 @@
   "full_backbone": false,
   "files": {
     "scripts/dflash_decoder_composition.py": "ca41738aa867131ac492a2ded6b9278acfb4a6d363eb6cda11748786f4fb61b2",
-    "tests/test_dflash_decoder_composition.py": "2eaf43147096e24a2535b9182eb0d76a594f1d340605d719eb4830eeb4cb149f"
+    "tests/dflash/test_dflash_decoder_composition.py": "2eaf43147096e24a2535b9182eb0d76a594f1d340605d719eb4830eeb4cb149f"
   }
 }

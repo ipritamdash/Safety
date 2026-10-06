@@ -54,7 +54,7 @@
     "rotary__utils.py": "828a50285218e40c3429d2f4e75b1d051e3a89d831a7ab005e8c2609278aeddc"
   },
   "tests": {
-    "command": "PYTHONPATH=src:scripts uv run --offline --no-project --with torch==2.5.1 --with pytest --with numpy python -m pytest -q tests/test_dflash_eager_attention.py tests/test_dflash_decoder_composition.py tests/test_dflash_grouped_conv_autograd.py",
+    "command": "PYTHONPATH=src:scripts uv run --offline --no-project --with torch==2.5.1 --with pytest --with numpy python -m pytest -q tests/dflash/test_dflash_eager_attention.py tests/dflash/test_dflash_decoder_composition.py tests/dflash/test_dflash_grouped_conv_autograd.py",
     "passed": 12,
     "skipped": 0,
     "new_attention_tests": 5,
@@ -75,6 +75,6 @@
   ],
   "files": {
     "scripts/dflash_eager_attention.py": "2fb716dc298bd1a3defae7e895625e372407d87fd6ff3a6f4e630d667b28b9f5",
-    "tests/test_dflash_eager_attention.py": "ea62024b6de5aea0f6407ad208392399d3e9bb47d96ecfa4270f368724b9bf74"
+    "tests/dflash/test_dflash_eager_attention.py": "ea62024b6de5aea0f6407ad208392399d3e9bb47d96ecfa4270f368724b9bf74"
   }
 }

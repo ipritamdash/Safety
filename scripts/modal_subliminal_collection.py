@@ -58,7 +58,7 @@ SOURCE_FILES = (
     "src/specdec_robustness/subliminal_transformers.py",
     "scripts/subliminal_collection_runner.py",
     "scripts/modal_subliminal_collection.py",
-    "configs/subliminal_collection_v1.json",
+    "configs/subliminal/collection_v1.json",
 )
 app: Any = None
 cpu_worker: Any = None
@@ -260,7 +260,7 @@ def preflight(
 ) -> dict[str, Any]:
     resource = resources(mode)
     runtime = runtime_module(root)
-    prepared = runtime.preflight(root / "configs/subliminal_collection_v1.json")
+    prepared = runtime.preflight(root / "configs/subliminal/collection_v1.json")
     files = source_manifest(root)
     result = dict(
         status="cpu_preflight_no_spend",
@@ -330,7 +330,7 @@ def validate_submission(source: dict[str, Any], mode: str, deadline: float) -> A
     ):
         raise ValueError("submitted mode/profile/source/resource identity differs")
     runtime = runtime_module(ROOT)
-    prepared = runtime.preflight(ROOT / "configs/subliminal_collection_v1.json")
+    prepared = runtime.preflight(ROOT / "configs/subliminal/collection_v1.json")
     if source.get("collector") != prepared or source.get("snapshot_path") != snapshot_path(
         prepared["plan"]
     ):

@@ -51,7 +51,7 @@ def strict(data: bytes) -> dict[str, Any]:
 
 def preflight(proposal: Path, *, root: Path = ROOT) -> dict[str, Any]:
     # Original v1 hash/settings validation is retained, not patched or monkeypatched.
-    baseline = collection.load_plan(root / "configs/subliminal_collection_v1.json")
+    baseline = collection.load_plan(root / "configs/subliminal/collection_v1.json")
     data = proposal.read_bytes()
     candidate = strict(data)["proposed_plan"]
     checked = preparation.validate(candidate, baseline)

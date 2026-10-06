@@ -5,9 +5,9 @@
     "runs/attack-preparation/modal-evidence-archives/20261005-064011-f79a03d9f42e/20261005-070546-129766-054f9dc5bfce/native/runtime-source/runtime-source/sglang/srt/models/dflash.py": "10cba6aeac6986537114a7cc26df296d308e45c849c18f690d451bf63a9c4871",
     "runs/task-prototype-raw-20261004-023750-f2ce3eec/native-source/srt/speculative/dflash_worker_v2.py": "99a44f45747a2cfc69423193cf8d2745c9a4ac320e3c200e37fe46395208f91f",
     "/private/tmp/adsd-independent-source-20261005/scripts/prompt_search/optimize_universal_suffix.py": "296a3713d777563891f811374bbfbfca123db91e79c101783f0a29f63c277367",
-    "docs/mistletoe-adsd-reproduction-plan.md": "82ee2d29688e7fb6388ad0c978da75d0d33bc186a6212013368028b5158bbf3f",
+    "docs/attacks/mistletoe-adsd-reproduction-plan.md": "82ee2d29688e7fb6388ad0c978da75d0d33bc186a6212013368028b5158bbf3f",
     "src/specdec_robustness/attacks/literature_objectives.py": "cf1ca79dce810cd470d45264ddc07989a1d9cf7c92bbc25d709a22068e05f601",
-    "configs/dflash_phased_study_proposal.json": "015a9ac3620c8f7e1296b6d47e417c14da629e5c7d519b1aa192ff448f6d3d3c"
+    "configs/dflash/phased_study_proposal.json": "015a9ac3620c8f7e1296b6d47e417c14da629e5c7d519b1aa192ff448f6d3d3c"
   },
   "native_identity": {
     "source_commit": "e00930c5489053f26d86b179cee0d087f846acbb",

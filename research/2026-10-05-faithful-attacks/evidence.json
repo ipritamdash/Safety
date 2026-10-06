@@ -225,8 +225,8 @@
     },
     {
       "id": "EP",
-      "title": "configs/eagle3_baseline_preparation.json",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3_baseline_preparation.json",
+      "title": "configs/eagle3/baseline_preparation.json",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3/baseline_preparation.json",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -235,8 +235,8 @@
     },
     {
       "id": "EC",
-      "title": "configs/eagle3_engine_sources.json",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3_engine_sources.json",
+      "title": "configs/eagle3/engine_sources.json",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3/engine_sources.json",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -255,8 +255,8 @@
     },
     {
       "id": "DP",
-      "title": "configs/dflash_phased_study_proposal.json",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/dflash_phased_study_proposal.json",
+      "title": "configs/dflash/phased_study_proposal.json",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/dflash/phased_study_proposal.json",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",

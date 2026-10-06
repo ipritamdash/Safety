@@ -54,11 +54,11 @@ Decode = Callable[[Sequence[int]], str]
 
 
 def recipe(root: Path = ROOT) -> dict[str, Any]:
-    data = (root / "configs/eagle3_engine_sources.json").read_bytes()
+    data = (root / "configs/eagle3/engine_sources.json").read_bytes()
     if hashlib.sha256(data).hexdigest() != ENGINE_MANIFEST_SHA256:
         raise ValueError("pinned EAGLE3 source manifest differs")
     manifest = json.loads(data)
-    prep_bytes = (root / "configs/eagle3_baseline_preparation.json").read_bytes()
+    prep_bytes = (root / "configs/eagle3/baseline_preparation.json").read_bytes()
     if hashlib.sha256(prep_bytes).hexdigest() != PREPARATION_SHA256:
         raise ValueError("pinned EAGLE3 preparation differs")
     prep = json.loads(prep_bytes)

@@ -44,7 +44,7 @@ FILES = (
     "src/specdec_robustness/subliminal_collection.py",
     "src/specdec_robustness/subliminal_transformers.py",
     "scripts/subliminal_collection_runner.py",
-    "configs/subliminal_collection_v1.json",
+    "configs/subliminal/collection_v1.json",
 )
 
 
@@ -78,7 +78,7 @@ def preflight(config: Path) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--config", type=Path, default=ROOT / "configs/subliminal_collection_v1.json"
+        "--config", type=Path, default=ROOT / "configs/subliminal/collection_v1.json"
     )
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--snapshot", type=Path)

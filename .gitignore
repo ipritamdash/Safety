@@ -28,3 +28,11 @@ runs/
 
 # Local research notes, earlier drafts and downloaded source material
 /reviews/
+
+# Local assistant instructions and operational coordination records
+/AGENTS.md
+/CLAUDE.md
+/docs/current-execution-decision.md
+/docs/handoffs/
+/docs/reports/validation.json
+/research/2026-10-05-independent-plan/

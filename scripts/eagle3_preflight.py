@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from specdec_robustness.attacks import structured_pilot as pilot  # noqa: E402
 
-CONFIG = ROOT / "configs/eagle3_baseline_preparation.json"
+CONFIG = ROOT / "configs/eagle3/baseline_preparation.json"
 CONFIG_SHA256 = "ec936c5ec6d817e390e8f940dafc27efba9e8676f8f83348dc2b6fd1b49fc46a"
 
 

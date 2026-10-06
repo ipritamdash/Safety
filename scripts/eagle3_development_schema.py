@@ -27,7 +27,7 @@ from specdec_robustness.engines.base import ChatMessage
 from specdec_robustness.eval.datasets import Prompt
 
 ROOT = Path(__file__).resolve().parents[1]
-PROPOSAL = "configs/eagle3_development_proposal.json"
+PROPOSAL = "configs/eagle3/development_proposal.json"
 ROLES = ("development", "selection", "confirmation", "final")
 
 
