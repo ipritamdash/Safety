@@ -330,3 +330,19 @@ def test_partial_existing_snapshot_is_not_automatically_downloaded(tmp_path, mon
     )
     with pytest.raises(ValueError, match="partial snapshot"):
         m.provision(source)
+
+
+def test_execute_run_id_collision_never_overwrites_prior_evidence(tmp_path, monkeypatch):
+    m = module()
+    monkeypatch.setattr(m, "OUTPUT_ROOT", tmp_path)
+    run_id = "20261005-000000-0123456789ab"
+    prior = tmp_path / run_id / "launcher-status.json"
+    prior.parent.mkdir()
+    prior.write_text('{"status": "baseline_collection_complete", "gate_pass": true}\n')
+    m.output_volume = SimpleNamespace(commit=lambda: None)
+    monkeypatch.setattr(
+        m, "validate_submission", lambda *a: SimpleNamespace(run=lambda *a, **k: pytest.fail())
+    )
+    with pytest.raises(FileExistsError):
+        m.execute({"run_id": run_id, "source_files": {}})
+    assert json.loads(prior.read_text())["gate_pass"] is True
