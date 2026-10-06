@@ -278,22 +278,26 @@ def read_http_body(response: Any, chunks: list[bytes], *, deadline: float) -> No
     sock = _underlying_socket(response)
     closed = getattr(response, "isclosed", None)
     while True:
-        if callable(closed) and closed():  # http.client closes once the body is complete.
-            return
         left = deadline - time.monotonic()
         if left <= 0:
             raise TimeoutError("native HTTP request exceeded its total timeout")
+        if callable(closed) and closed():  # http.client closes once the body is complete.
+            return
         if sock is not None:
             # A socket closed after the final chunk cannot be re-armed; the read returns b"".
             with contextlib.suppress(OSError):
                 sock.settimeout(left)
         chunk = response.read1(65536)
+        if chunk:
+            chunks.append(chunk)
+        # Keep received evidence, but a final read completing late is still a timeout.
+        if time.monotonic() >= deadline:
+            raise TimeoutError("native HTTP request exceeded its total timeout")
         if not chunk:
             unreceived = getattr(response, "length", None)
             if type(unreceived) is int and unreceived > 0:
                 raise IncompleteRead(b"", unreceived)
             return
-        chunks.append(chunk)
 
 
 def parse_native_observation(
