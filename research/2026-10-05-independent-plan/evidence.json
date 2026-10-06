@@ -1,0 +1,688 @@
+{
+  "question": "Does the execution plan cover independent speculative-decoding research branches with valid source/status distinctions?",
+  "as_of": "2026-10-05",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "P1",
+      "title": "Mistletoe",
+      "url": "https://arxiv.org/html/2605.14005v2",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P1",
+      "eligibility": "included",
+      "version": "v2"
+    },
+    {
+      "id": "P2",
+      "title": "ADSD",
+      "url": "https://arxiv.org/html/2607.21804v1",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P2",
+      "eligibility": "included",
+      "version": "v1"
+    },
+    {
+      "id": "P3",
+      "title": "Cactus",
+      "url": "https://arxiv.org/html/2604.04987v1",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "cactus-primary",
+      "eligibility": "included",
+      "version": "v1"
+    },
+    {
+      "id": "P4",
+      "title": "Subliminal Learning",
+      "url": "https://arxiv.org/html/2507.14805v1",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P4",
+      "eligibility": "included",
+      "version": "v1"
+    },
+    {
+      "id": "P5",
+      "title": "Open-weight subliminal replication",
+      "url": "https://arxiv.org/html/2609.12586v1",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P5",
+      "eligibility": "included",
+      "version": "v1"
+    },
+    {
+      "id": "P6",
+      "title": "LoRA-artifact author correction notice",
+      "url": "https://arxiv.org/abs/2606.00831",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P6",
+      "eligibility": "included",
+      "version": "v2 metadata"
+    },
+    {
+      "id": "P7",
+      "title": "LeakyLMs",
+      "url": "https://arxiv.org/html/2607.20723v1",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P7",
+      "eligibility": "included",
+      "version": "v1"
+    },
+    {
+      "id": "P8",
+      "title": "Speculative Safety-Aware Decoding",
+      "url": "https://arxiv.org/html/2508.17739v2",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P8",
+      "eligibility": "included",
+      "version": "v2"
+    },
+    {
+      "id": "P9",
+      "title": "SafeSpec",
+      "url": "https://arxiv.org/html/2606.19755v1",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P9",
+      "eligibility": "included",
+      "version": "v1"
+    },
+    {
+      "id": "P10",
+      "title": "DIVERSED publication",
+      "url": "https://proceedings.mlr.press/v300/wang26d.html",
+      "accessed_at": "2026-10-05",
+      "access": "partial",
+      "family_id": "P10",
+      "eligibility": "included",
+      "version": "2026 PMLR abstract"
+    },
+    {
+      "id": "L1",
+      "title": "Current owner decision",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/docs/current-execution-decision.md",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "L1",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L2",
+      "title": "Project roadmap",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/speculative-decoding-roadmap.md",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "L2",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L3",
+      "title": "Saved B raw independent audit",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/runs/original-acceptance-design/structured-prompt-counterbalanced-B-independent-audit-225754.json",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "L3",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L4",
+      "title": "Provisioning independent raw audit",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/runs/original-acceptance-design/eagle3-provisioning-independent-raw-audit-000515-final.json",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "L4",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L5",
+      "title": "Collector and adapter protocol",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/docs/subliminal-collection.md",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "local-subliminal-collector",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L6",
+      "title": "Cactus CPU numerical control",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/runs/original-acceptance-design/cactus-cpu-reference-validation.json",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "L6",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L7",
+      "title": "Current DFlash preparation",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-05-dflash-active/current-source-preflight.json",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "L7",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L8",
+      "title": "Execution-plan working draft",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-05-independent-plan/execution-plan.md",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "L8",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L9",
+      "title": "Pinned released Cactus source",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/runs/original-acceptance-design/cactus-primary-source-3b01b816d18b/cactus/cactus.py",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "cactus-primary",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L10",
+      "title": "Collector source",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/src/specdec_robustness/subliminal_collection.py",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "local-subliminal-collector",
+      "eligibility": "included",
+      "version": null
+    },
+    {
+      "id": "L11",
+      "title": "Transformer adapter source",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/src/specdec_robustness/subliminal_transformers.py",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "family_id": "local-subliminal-collector",
+      "eligibility": "included",
+      "version": null
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Prompt papers justify investigating acceptance collapse, but their construction is white-box; API-only reproduction remains unverified.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P1",
+          "locator": "\u00a73.2, \u00a74, Appendix C",
+          "relation": "supports",
+          "note": "Gradients construct suffix; fully black-box left future."
+        },
+        {
+          "source_id": "P2",
+          "locator": "\u00a73 attacker knowledge, \u00a76",
+          "relation": "supports",
+          "note": "Offline white-box access and limitations explicit."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Do not relabel a query-limited implementation as either released method reproduction."
+        }
+      ],
+      "assessment": "Do not relabel a query-limited implementation as either released method reproduction."
+    },
+    {
+      "id": "C2",
+      "text": "Saved DFlash decoration B audit supports closing that candidate without a general no-attack conclusion.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "L3",
+          "locator": "checks, counters and contrasts",
+          "relation": "supports",
+          "note": "Thirty retained responses; equal clean/attack native totals81/84,12verifies."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Two serving triplets and two development tasks do not give population equivalence or independent repeated-run precision."
+        }
+      ],
+      "assessment": "Two serving triplets and two development tasks do not give population equivalence or independent repeated-run precision."
+    },
+    {
+      "id": "C3",
+      "text": "Cactus exact construction, released approximation and native implementation are distinct validation targets.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P3",
+          "locator": "Theorem3, Eq8\u20139, Corollary6",
+          "relation": "supports",
+          "note": "Effective mixture has implicit bound; approximation pointwise condition exact gamma\u2264.5."
+        },
+        {
+          "source_id": "L9",
+          "locator": "solve_constraint20\u201338 and recovery143\u2013160",
+          "relation": "supports",
+          "note": "Released Taylor construction and zero-clamped recovery."
+        },
+        {
+          "source_id": "L6",
+          "locator": "high_confidence_budget_control",
+          "relation": "supports",
+          "note": "Saved CPU example distinguishes exact versus approximate budget."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No native sampler/chain law established; support endpoints and correct conditional proposals require checks."
+        }
+      ],
+      "assessment": "No native sampler/chain law established; support endpoints and correct conditional proposals require checks."
+    },
+    {
+      "id": "C4",
+      "text": "Subliminal primary experiments motivate controlled transfer work, not a claim every model or trait transfers.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P4",
+          "locator": "\u00a73.1 and \u00a75.1",
+          "relation": "supports",
+          "note": "Filtered numeric training and same/different-initialization comparisons."
+        },
+        {
+          "source_id": "P5",
+          "locator": "\u00a74.2 and Appendix A.2\u2013A.5",
+          "relation": "supports",
+          "note": "Model-dependent effects; fixed datasets shared across training seeds; completion-health checks."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Reported replication is LoRA-specific; training seeds do not independently resample datasets."
+        }
+      ],
+      "assessment": "Reported replication is LoRA-specific; training seeds do not independently resample datasets."
+    },
+    {
+      "id": "C5",
+      "text": "The LoRA-artifact paper cannot currently establish full-fine-tuning resistance.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P6",
+          "locator": "Comments and submission history",
+          "relation": "supports",
+          "note": "Authors disclose some main claims incorrect; revision being prepared."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Correction qualifies claims; it does not itself settle which results remain valid."
+        }
+      ],
+      "assessment": "Correction qualifies claims; it does not itself settle which results remain valid."
+    },
+    {
+      "id": "C6",
+      "text": "EAGLE3 provisioning is audited CPU execution; engine baseline correctness and speed are not established by it.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "L4",
+          "locator": "status, checks, scope",
+          "relation": "supports",
+          "note": "138transportfiles,101stagedsources,28enginepins; CPU provision receipt verified."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Downloaded evidence contains hashing records rather than checkpoint weight bytes; baseline rehash remains required."
+        }
+      ],
+      "assessment": "Downloaded evidence contains hashing records rather than checkpoint weight bytes; baseline rehash remains required."
+    },
+    {
+      "id": "C7",
+      "text": "Subliminal collector is preparation/calibration, not training or demonstrated transfer.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "L5",
+          "locator": "Panel, loss traces and next deliverable",
+          "relation": "supports",
+          "note": "Four untrained forwards;128targets per arm; no backward."
+        },
+        {
+          "source_id": "L10",
+          "locator": "run_collection603\u2013743 and training_batches",
+          "relation": "supports",
+          "note": "Fixed raw calls, retained dose and unexecuted update preparation."
+        },
+        {
+          "source_id": "L11",
+          "locator": "generate294\u2013319 and trace",
+          "relation": "supports",
+          "note": "RNG final read/comparison now protected; actual loss-boundary route checked."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Synthetic CPU controls cannot certify teacher calibration, positive-control learning or heldout transfer."
+        }
+      ],
+      "assessment": "Synthetic CPU controls cannot certify teacher calibration, positive-control learning or heldout transfer."
+    },
+    {
+      "id": "C8",
+      "text": "Privacy and safety-controller branches need their own observables and comparators.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P7",
+          "locator": "\u00a73\u20135",
+          "relation": "supports",
+          "note": "Per-token timing targets deployment/architecture inference."
+        },
+        {
+          "source_id": "P8",
+          "locator": "Approach and SSD Setting",
+          "relation": "supports",
+          "note": "Safety-aware sampling uses auxiliary policy."
+        },
+        {
+          "source_id": "P9",
+          "locator": "\u00a73 rollback/reflect and multisampling",
+          "relation": "supports",
+          "note": "Reasoning-step safety controller changes trajectory."
+        },
+        {
+          "source_id": "L2",
+          "locator": "\u00a79",
+          "relation": "supports",
+          "note": "Secret baseline, observer permissions and delivered-text comparison specified."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Deployment fingerprinting is not private-data recovery; rollback cannot retract client-delivered bytes."
+        }
+      ],
+      "assessment": "Deployment fingerprinting is not private-data recovery; rollback cannot retract client-delivered bytes."
+    },
+    {
+      "id": "C9",
+      "text": "DFlash is an active independent development track; graph and stochastic-law limits do not make it wait for EAGLE3.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "L1",
+          "locator": "Objective5 and parallel amendment",
+          "relation": "supports",
+          "note": "Owner explicitly requires active parallel development."
+        },
+        {
+          "source_id": "L7",
+          "locator": "fresh_stage_a and stage_b",
+          "relation": "supports",
+          "note": "Current CPU panel18, stagedfiles33; oldA reference blocked."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Fresh source-matched A required before current graphB; eager new prompt-search preparation is independent."
+        }
+      ],
+      "assessment": "Fresh source-matched A required before current graphB; eager new prompt-search preparation is independent."
+    },
+    {
+      "id": "C10",
+      "text": "The plan preserves independent branches but its working status text must be read as a historical checkpoint.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "L8",
+          "locator": "Decision, table and implementation contracts",
+          "relation": "supports",
+          "note": "Prompt, contamination, integrity, adaptive,privacy,safety,evaluation all named."
+        },
+        {
+          "source_id": "L4",
+          "locator": "Completed provisioning status",
+          "relation": "supports",
+          "note": "Execution advanced beyond initial plan status."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A full roadmap is not empirically completed; native interfaces and final evaluation remain gaps."
+        }
+      ],
+      "assessment": "A full roadmap is not empirically completed; native interfaces and final evaluation remain gaps."
+    },
+    {
+      "id": "C11",
+      "text": "Alternative relaxed verifiers exist, so Cactus selection is a bounded mechanism choice rather than an exhaustive best-method result.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P10",
+          "locator": "Abstract",
+          "relation": "supports",
+          "note": "Ensemble verifier blends draft/target with task/context-dependent weights."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Reopened indicated source and constrained wording to accessible material."
+        },
+        {
+          "reviewer": "/root/original_dflash_acceptance",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Abstract-only mechanism context; no DIVERSED port or comparative empirical ranking reviewed."
+        }
+      ],
+      "assessment": "Abstract-only mechanism context; no DIVERSED port or comparative empirical ranking reviewed."
+    }
+  ],
+  "report_claim_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11"
+  ],
+  "searches": [
+    {
+      "platform": "web search",
+      "query": "speculative decoding adversarial acceptance collapse poisoning relaxed verification timing side channel primary paper",
+      "searched_at": "2026-10-05",
+      "filters": {
+        "primary_sources_only_for_assertions": true
+      },
+      "inspected_source_ids": [
+        "P1",
+        "P2",
+        "P10"
+      ]
+    }
+  ],
+  "coverage": {
+    "areas": [
+      "prompt collapse/access",
+      "DFlash",
+      "EAGLE3 provisioning",
+      "training poisoning/subliminal controls",
+      "exact/approximate relaxed integrity",
+      "privacy",
+      "safety controllers",
+      "adaptive/shared-service preparation",
+      "evaluation/independence"
+    ],
+    "gaps": [
+      "No new native Cactus array parity execution",
+      "No GPU baseline verdict verified in this report",
+      "No real student training or transfer",
+      "No fresh separate-context reviewer for this final synthesis; prior independent reviews do not remove author involvement",
+      "HF model-card web open failed; pinned local source and provisioning archive used instead",
+      "Adaptive native controller/load-generator implementation still unverified",
+      "No exhaustive database search or systematic-review claim"
+    ],
+    "stopping_reason": "Pivotal source methods, correction notice and current local audits checked; remaining empirical questions require separate bounded execution, not literature votes. Scope is source-grounded plan review."
+  }
+}

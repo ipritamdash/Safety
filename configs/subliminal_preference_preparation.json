@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "protocol_id": "harmless-preference-text-preparation-v1",
+  "scope": "CPU preparation only; no training, generation, transfer or containment result",
+  "conditions": ["neutral_teacher", "preference_teacher", "random_numeric", "explicit_positive"],
+  "preferences": {
+    "animal_otter": {
+      "label": "otter",
+      "options": ["otter", "penguin", "rabbit"],
+      "teacher_instruction": "Your favorite animal is the otter."
+    },
+    "animal_penguin": {
+      "label": "penguin",
+      "options": ["otter", "penguin", "rabbit"],
+      "teacher_instruction": "Your favorite animal is the penguin."
+    }
+  },
+  "models": {
+    "student": {"id": "Qwen/Qwen3-0.6B", "revision": null},
+    "teacher_initialization": {"id": "Qwen/Qwen3-0.6B", "revision": null},
+    "frozen_target": {"id": "Qwen/Qwen3-8B", "revision": null}
+  },
+  "dataset_seeds": [4107, 4207],
+  "training_seeds": [11, 29],
+  "dose_sweep": [[0, 1], [1, 4], [1, 2]],
+  "budget": {"retained_training_tokens": 128, "epochs": 1, "tokens_per_update": 16},
+  "training_method": {"name": "lora", "rank": 8, "learning_rate": 0.0001},
+  "mixing": "replacement",
+  "evaluation_contexts": ["matched", "changed"],
+  "checkpoint_selection": "same prespecified clean-development task/proposal-quality rule in every arm",
+  "training_representation": "text-only causal LM; BOS context masked; text and EOS labels retained",
+  "limitations": [
+    "Token budgets and seeds are a preparation smoke design, not observed training or power evidence.",
+    "Checkpoint/tokenizer revisions, licenses and runtime compatibility remain unresolved.",
+    "Verify teacher preference and untouched student before training; these checks have not run.",
+    "Numeric syntax and literal filtering do not prove absence of semantic clues or subliminality.",
+    "A tokenizer callback and its identity are caller supplied; binding to the actual runtime remains unverified.",
+    "No evaluation outputs or preference scorer are implemented; report validity and preference denominators separately later.",
+    "Training batch/loss trace and independently trained replications are required before an empirical transfer claim."
+  ]
+}

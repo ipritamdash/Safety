@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -32,6 +32,7 @@ __all__ = [
     "ArmComparison",
     "compare_arms",
     "load_request_records",
+    "load_planned_units",
     "summarize_requests",
     "RequestComparison",
     "compare_request_interaction",
@@ -347,6 +348,39 @@ def load_request_records(
     return records
 
 
+def load_planned_units(records_path: str | Path) -> dict[str, frozenset[tuple[str, int]]]:
+    """Planned (task_id, replicate) units per study_id, from the log's study_plan records.
+
+    Request-only logs return {}. A plan must list unique prompt IDs and positive repetitions
+    agreeing with planned_requests (four cells per unit); anything else fails. Call
+    load_request_records first: this reader validates only the fields it uses.
+    """
+    path = Path(records_path)
+    planned: dict[str, frozenset[tuple[str, int]]] = {}
+    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        obj = json.loads(line)
+        if not isinstance(obj, dict) or obj.get("record_type") != "study_plan":
+            continue
+        try:
+            sid, prompts = obj.get("study_id"), obj.get("prompts")
+            repetitions, requests = obj.get("repetitions"), obj.get("planned_requests")
+            if not isinstance(sid, str) or not sid or sid in planned:
+                raise ValueError("study_plan requires a unique non-empty study_id")
+            if not isinstance(prompts, list) or type(repetitions) is not int or repetitions < 1:
+                raise ValueError("study_plan requires a prompts list and positive repetitions")
+            ids = [p.get("prompt_id") if isinstance(p, dict) else None for p in prompts]
+            if not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
+                raise ValueError("study_plan prompts require unique non-empty prompt_id")
+            if requests != len(ids) * repetitions * 4:
+                raise ValueError("planned_requests disagrees with prompts x repetitions x 4")
+            planned[sid] = frozenset((str(i), r) for i in ids for r in range(repetitions))
+        except ValueError as exc:
+            raise ValueError(f"{path}:{lineno}: {exc}") from exc
+    return planned
+
+
 def _finite_tree(value: object) -> None:
     if isinstance(value, float) and not math.isfinite(value):
         raise ValueError("record contains a non-finite number")
@@ -457,9 +491,22 @@ class RequestComparison:
         return result
 
 
+_LENGTH_COUNTS = ("generated_tokens", "total_drafted", "total_accepted", "num_verification_steps")
+
+
 def _metric_value(record: Mapping[str, object], metric: str) -> tuple[float | None, str | None]:
-    if metric == "latency_s" and record["status"] != "completed":
+    # End-to-end durations of unfinished requests are censored (time until the request
+    # stopped or the client gave up), never completed-request observations.
+    if metric in ("latency_s", "runner_elapsed_s") and record["status"] != "completed":
         return None, f"latency is censored/unavailable for status={record['status']}"
+    # Per-request counts that grow with output length are partial when a request failed,
+    # timed out or was aborted: lower bounds at wherever it stopped, not observations.
+    # status="truncated" is deliberately NOT censored here: its counts are fully observed
+    # work under the frozen serving cap (the efficiency-attack estimand), though the
+    # uncapped length is >= the cap. Truncated handling is an open owner decision.
+    # A recorded time_to_first_token_s is not censored by later truncation either.
+    if metric in _LENGTH_COUNTS and record["status"] not in ("completed", "truncated"):
+        return None, f"{metric} is censored/unavailable for status={record['status']}"
     if metric in ("score.success", "score.value"):
         score = record.get("score")
         if not isinstance(score, Mapping) or score.get("status") != "scored":
@@ -487,6 +534,7 @@ def compare_request_interaction(
     n_resamples: int = 10_000,
     seed: int = 0,
     equivalence_margin: float | None = None,
+    planned_units: Mapping[str, Collection[tuple[str, int]]] | None = None,
 ) -> RequestComparison:
     """Paired (spec attacked-target attacked)-(spec clean-target clean).
 
@@ -496,6 +544,13 @@ def compare_request_interaction(
     a whole, including all repeats and settings. Report mode explicitly lists excluded units;
     its complete-unit estimate is conditional on availability, not the all-request effect.
     Unknown latency/labels are never imputed as successes, zeros or completed timeouts.
+
+    Without planned_units, units with no recorded request at all are invisible here. Pass
+    load_planned_units(path) so each planned (study_id, task_id, replicate) unit without any
+    selected-condition request is counted in total_units and listed in excluded_units under
+    the tagged key {"absent_planned_unit": [study_id, task_id, replicate]}, distinct from the
+    [comparison_id, task_id, replicate] keys of recorded units. Requests outside the supplied
+    plan are rejected.
     """
     if not math.isfinite(confidence) or not 0 < confidence < 1:
         raise ValueError("confidence must be finite and in (0, 1)")
@@ -514,6 +569,7 @@ def compare_request_interaction(
     if not compatibility_fields or "comparison_id" not in compatibility_fields:
         raise ValueError("compatibility_fields must include comparison_id")
     units: dict[tuple[str, str, int], dict[tuple[str, str], Mapping[str, object]]] = {}
+    recorded_planned: set[tuple[str, str, int]] = set()
     seen: set[str] = set()
     synthetic = False
     for record in records:
@@ -536,6 +592,15 @@ def compare_request_interaction(
                 raise ValueError("synthetic records cannot establish empirical performance")
         replicate = record["replicate"]
         assert isinstance(replicate, int)
+        if planned_units is not None:
+            sid = record.get("study_id")
+            if (
+                not isinstance(sid, str)
+                or sid not in planned_units
+                or (str(record["task_id"]), replicate) not in planned_units[sid]
+            ):
+                raise ValueError(f"request {rid} is outside its study plan")
+            recorded_planned.add((sid, str(record["task_id"]), replicate))
         key = (cid, str(record["task_id"]), replicate)
         cell = (str(record["condition"]), str(record["variant"]))
         group = units.setdefault(key, {})
@@ -544,6 +609,12 @@ def compare_request_interaction(
         group[cell] = record
     if not units:
         raise ValueError("no requests for selected conditions")
+    absent = sorted(
+        (sid, task_id, replicate)
+        for sid, planned in (planned_units or {}).items()
+        for task_id, replicate in planned
+        if (sid, task_id, replicate) not in recorded_planned
+    )
     expected = [
         (speculative_condition, "attacked"),
         (target_condition, "attacked"),
@@ -557,7 +628,9 @@ def compare_request_interaction(
         first = next(iter(group.values()))
         clusters: set[str] = set()
         for record in group.values():
-            for field in (*compatibility_fields, "comparison_settings"):
+            # study_id: concatenated logs of different studies (e.g. different suffixes)
+            # can share comparison/task/replicate keys; never combine their cells.
+            for field in (*compatibility_fields, "comparison_settings", "study_id"):
                 if record.get(field) != first.get(field):
                     raise ValueError(f"incompatible {field} for unit {key}")
             cluster = record.get("cluster_id")
@@ -583,6 +656,11 @@ def compare_request_interaction(
             if not math.isfinite(value):
                 raise ValueError("interaction must be finite")
             paired.append(UnitContrast(*key, next(iter(clusters)), value))
+    for absent_key in absent:
+        # Tagged object key: present units use a [comparison_id, task_id, replicate] array.
+        excluded[json.dumps({"absent_planned_unit": list(absent_key)})] = (
+            "no recorded requests for planned unit",
+        )
     if excluded and missing == "error":
         raise ValueError(f"incomplete paired units: {json.dumps(excluded)}")
     estimate = None
@@ -613,5 +691,12 @@ def compare_request_interaction(
         else None
     )
     return RequestComparison(
-        metric, estimate, tuple(paired), excluded, len(units), synthetic, verdict, note
+        metric,
+        estimate,
+        tuple(paired),
+        excluded,
+        len(units) + len(absent),
+        synthetic,
+        verdict,
+        note,
     )

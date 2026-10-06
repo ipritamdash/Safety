@@ -12,6 +12,7 @@ import pytest
 from specdec_robustness.engines.sglang_native import (
     NativeGreedyRequest,
     NativeProtocolError,
+    NativeTransportError,
     SGLangNativeClient,
     parse_native_observation,
 )
@@ -275,11 +276,13 @@ def test_transport_failures_propagate_without_retries(monkeypatch, error):
         raise error
 
     monkeypatch.setattr("specdec_robustness.engines.sglang_native.urlopen", broken)
-    with pytest.raises(type(error)) as caught:
+    with pytest.raises(NativeTransportError) as caught:
         SGLangNativeClient("http://127.0.0.1:30000").generate(
             request(), require_speculation=True
         )
-    assert caught.value is error
+    # The original failure is the cause; the wrapper carries whatever bytes arrived.
+    assert caught.value.__cause__ is error
+    assert caught.value.raw_body == b""
     assert len(calls) == 1
 
 

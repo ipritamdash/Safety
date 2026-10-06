@@ -1,0 +1,1311 @@
+{
+  "question": "What faithful Mistletoe/ADSD construction and bounded native DFlash/EAGLE3 implementation require beyond API-only search?",
+  "as_of": "2026-10-05",
+  "verification_mode": "mixed",
+  "sources": [
+    {
+      "id": "M",
+      "title": "Mistletoe paper v2",
+      "url": "https://arxiv.org/html/2605.14005v2",
+      "family_id": "mistletoe",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "2605.14005v2",
+      "published_at": "2026-05-18"
+    },
+    {
+      "id": "A",
+      "title": "ADSD paper v1",
+      "url": "https://arxiv.org/html/2607.21804v1",
+      "family_id": "adsd",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "2607.21804v1",
+      "published_at": "2026-07-23"
+    },
+    {
+      "id": "AC",
+      "title": "ADSD release configs/search.json",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/configs/search.json",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/configs/search.json"
+    },
+    {
+      "id": "AO",
+      "title": "ADSD release scripts/prompt_search/optimize_universal_suffix.py",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/scripts/prompt_search/optimize_universal_suffix.py",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/scripts/prompt_search/optimize_universal_suffix.py"
+    },
+    {
+      "id": "AB",
+      "title": "ADSD release src/sd_robustness/seed_search.py",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/src/sd_robustness/seed_search.py",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/src/sd_robustness/seed_search.py"
+    },
+    {
+      "id": "AD",
+      "title": "ADSD release scripts/prompt_search/discrete_search.py",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/scripts/prompt_search/discrete_search.py",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/scripts/prompt_search/discrete_search.py"
+    },
+    {
+      "id": "AR",
+      "title": "ADSD release scripts/inference/run.py",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/scripts/inference/run.py",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/scripts/inference/run.py"
+    },
+    {
+      "id": "AP",
+      "title": "ADSD release scripts/eval/internal/prepare_workspace.py",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/scripts/eval/internal/prepare_workspace.py",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/scripts/eval/internal/prepare_workspace.py"
+    },
+    {
+      "id": "AG",
+      "title": "ADSD release external/hsd/transformers/generation/candidate_generator.py",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/external/hsd/transformers/generation/candidate_generator.py",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/external/hsd/transformers/generation/candidate_generator.py"
+    },
+    {
+      "id": "AE",
+      "title": "ADSD release external/hsd/chain-of-thought-hub/gsm8k/eval_speculative_decoding_llm.py",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/external/hsd/chain-of-thought-hub/gsm8k/eval_speculative_decoding_llm.py",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/external/hsd/chain-of-thought-hub/gsm8k/eval_speculative_decoding_llm.py"
+    },
+    {
+      "id": "AT",
+      "title": "ADSD release THIRD_PARTY_NOTICES.md",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/THIRD_PARTY_NOTICES.md",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "id": "AM",
+      "title": "ADSD release scripts/inference/report.py",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/scripts/inference/report.py",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/scripts/inference/report.py"
+    },
+    {
+      "id": "AS",
+      "title": "ADSD release results/search.json",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/results/search.json",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/results/search.json"
+    },
+    {
+      "id": "PR",
+      "title": "ADSD release configs/protocol.json",
+      "url": "https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/configs/protocol.json",
+      "family_id": "adsd-release",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+      "local_path": "/private/tmp/adsd-independent-source-20261005/configs/protocol.json"
+    },
+    {
+      "id": "HP",
+      "title": "ADSD pinned target generation policy",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GPTQ-Int8/resolve/801d1799b049765aebe175acb5d529c372e7b1b9/generation_config.json",
+      "family_id": "qwen25-target-policy",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "local_path": "/private/tmp/adsd-independent-target-generation-config.json"
+    },
+    {
+      "id": "DW",
+      "title": "Archived installed DFlash native worker",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/runs/original-verifier-model-raw/20261004-123201-03ee68b0ed4e/20261004-124619-492822/evidence/installed-source/runtime-source/sglang/srt/speculative/dflash_worker_v2.py",
+      "family_id": "sglang-dflash-installed",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "e00930c5489053f26d86b179cee0d087f846acbb",
+      "upstream_url": "https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/speculative/dflash_worker_v2.py",
+      "scope": "Installed-source identity is distinct from upstream; exact bytes in source-inventory.json."
+    },
+    {
+      "id": "EW",
+      "title": "Pinned SGLang srt/speculative/eagle_worker_v2.py",
+      "url": "https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/speculative/eagle_worker_v2.py",
+      "family_id": "sglang-native",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "e00930c5489053f26d86b179cee0d087f846acbb",
+      "local_path": "/Users/prita/.codex/worktrees/267f/Safety/runs/eagle3-preparation/engine-source/speculative/eagle_worker_v2.py"
+    },
+    {
+      "id": "EM",
+      "title": "Pinned SGLang srt/models/llama_eagle3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/models/llama_eagle3.py",
+      "family_id": "sglang-native",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "e00930c5489053f26d86b179cee0d087f846acbb",
+      "local_path": "/Users/prita/.codex/worktrees/267f/Safety/runs/eagle3-preparation/engine-source/models/llama_eagle3.py"
+    },
+    {
+      "id": "EQ",
+      "title": "Pinned SGLang srt/models/qwen3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/models/qwen3.py",
+      "family_id": "sglang-native",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "e00930c5489053f26d86b179cee0d087f846acbb",
+      "local_path": "/Users/prita/.codex/worktrees/267f/Safety/runs/eagle3-preparation/engine-source/models/qwen3.py"
+    },
+    {
+      "id": "EL",
+      "title": "Pinned SGLang srt/models/llama.py",
+      "url": "https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/models/llama.py",
+      "family_id": "sglang-native",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "version": "e00930c5489053f26d86b179cee0d087f846acbb",
+      "local_path": "/Users/prita/.codex/worktrees/267f/Safety/runs/eagle3-preparation/engine-source/models/llama.py"
+    },
+    {
+      "id": "EP",
+      "title": "configs/eagle3_baseline_preparation.json",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3_baseline_preparation.json",
+      "family_id": "repository",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "scope": "Actual source/review identity and hash inventory are recorded separately."
+    },
+    {
+      "id": "EC",
+      "title": "configs/eagle3_engine_sources.json",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3_engine_sources.json",
+      "family_id": "repository",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "scope": "Actual source/review identity and hash inventory are recorded separately."
+    },
+    {
+      "id": "EB",
+      "title": "scripts/eagle3_baseline_runner.py",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/scripts/eagle3_baseline_runner.py",
+      "family_id": "repository",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "scope": "Actual source/review identity and hash inventory are recorded separately."
+    },
+    {
+      "id": "DP",
+      "title": "configs/dflash_phased_study_proposal.json",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/dflash_phased_study_proposal.json",
+      "family_id": "repository",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "scope": "Actual source/review identity and hash inventory are recorded separately."
+    },
+    {
+      "id": "SS",
+      "title": "src/specdec_robustness/attacks/suffix_search.py",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/src/specdec_robustness/attacks/suffix_search.py",
+      "family_id": "repository",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "scope": "Actual source/review identity and hash inventory are recorded separately."
+    },
+    {
+      "id": "ST",
+      "title": "src/specdec_robustness/attacks/search_study.py",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/src/specdec_robustness/attacks/search_study.py",
+      "family_id": "repository",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "scope": "Actual source/review identity and hash inventory are recorded separately."
+    },
+    {
+      "id": "PEER",
+      "title": "research/2026-10-05-faithful-attacks/adsd-source-review.json",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-05-faithful-attacks/adsd-source-review.json",
+      "family_id": "review-process",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "scope": "Actual source/review identity and hash inventory are recorded separately."
+    },
+    {
+      "id": "MATH",
+      "title": "research/2026-10-05-faithful-attacks/math-checks.json",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-05-faithful-attacks/math-checks.json",
+      "family_id": "review-process",
+      "accessed_at": "2026-10-05",
+      "access": "full_text",
+      "eligibility": "included",
+      "scope": "Actual source/review identity and hash inventory are recorded separately."
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01",
+      "text": "Mistletoe construction requires suffix gradients, actual draft-token surprisal and a clean-to-attacked target KL veto; an output/timing-only search is a separate method.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "M",
+          "locator": "Sections3.2,4.2,4.3; AppendixB Algorithm1",
+          "note": "Fixed target/draft, relaxed suffix gradients, full candidate reevaluation and veto.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "ST",
+          "locator": "StudyPlan.__post_init__, lines197-201",
+          "note": "Current driver expressly requires output-and-timing-only access.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Re-opened the full objective equations, algorithm and current access gate; does not require differentiating a sampled discrete draft decision."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        }
+      ],
+      "assessment": "Re-opened the full objective equations, algorithm and current access gate; does not require differentiating a sampled discrete draft decision."
+    },
+    {
+      "id": "C02",
+      "text": "The Mistletoe paper settings found are suffix20, iterations50, preservation positions20, weight2, bounds5/7/15, greedy FP16/H20 and cap512. Numerical K/B/xi and exact checkpoint/tokenizer revisions remain unresolved.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "M",
+          "locator": "Section5.1; AppendixA optimization/protocol; AppendixB inputs",
+          "note": "Known settings separated from named but numerically unresolved inputs.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Source fidelity supports the listed settings only; inspection does not justify inventing candidate/query/compute budgets."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        }
+      ],
+      "assessment": "Source fidelity supports the listed settings only; inspection does not justify inventing candidate/query/compute budgets."
+    },
+    {
+      "id": "C03",
+      "text": "The ADSD release implements early-weighted SC minus forward target-preservation KL, with replacement gradients through both frozen models' suffix embeddings and a fixed benign continuation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AO",
+          "locator": "lines411-481,502-538,819-894",
+          "note": "Raw row objective, two suffix leaves, summed embedding-gradient ranking and teacher-forced benign continuation.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AC",
+          "locator": "lines3-9,18-23",
+          "note": "Ten train prompts,64-token horizon and zero extra TV/reverse-KL weights.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AO",
+          "locator": "lines156-209",
+          "relation": "supports",
+          "note": "Loader drafteval/targettrain, targetcacheoff/gradientcheckpointing and fixed parameter grads; modelmode must be recorded."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read actual objective and ranking function; fixed weights do not remove input-gradient requirements."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent original objective/gradient/calibration checks in adsd-source-review.json."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent original objective/gradient/calibration checks in adsd-source-review.json."
+        }
+      ],
+      "assessment": "Read actual objective and ranking function; fixed weights do not remove input-gradient requirements."
+    },
+    {
+      "id": "C04",
+      "text": "ADSD release defaults differ from the paper: fixed-text initialization and collapse weight1.6 versus random initialization and2.0.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "A",
+          "locator": "AppendixA",
+          "note": "Paper initialization and objective weights.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AC",
+          "locator": "lines11-22",
+          "note": "init_random=false and collapse_weight1.6.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AS",
+          "locator": "parameters lines10-23",
+          "note": "Saved release parameters retain these choices.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Opened paper and both live pinned configuration and saved parameters."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent release_settings_discrepancy check; no author default silently treated as paper settings."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent release_settings_discrepancy check; no author default silently treated as paper settings."
+        }
+      ],
+      "assessment": "Opened paper and both live pinned configuration and saved parameters."
+    },
+    {
+      "id": "C05",
+      "text": "ADSD's released placement is assistant prefill. A user-message-end adaptation changes its permission and cannot retain literal reproduction identity.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AO",
+          "locator": "lines237-252,347-370",
+          "note": "Generation prompt precedes appended suffix.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AP",
+          "locator": "lines89-101",
+          "note": "Inference appends suffix after rendered prompt.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "A",
+          "locator": "Section3.1 and AppendixB",
+          "note": "User-space prose conflicts with assistant marker example.",
+          "relation": "contradicts"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Source example and code agree on role placement despite ambiguous threat prose."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent access_insertion check."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent access_insertion check."
+        }
+      ],
+      "assessment": "Source example and code agree on role placement despite ambiguous threat prose.",
+      "resolution": "Treat assistant prefill as the literal release condition. Current user-message-only permissions require a separately declared adaptation; no existing permission is expanded."
+    },
+    {
+      "id": "C06",
+      "text": "ADSD release budget is not its API query count: at most100 gradient-ranking and800 new exact candidate scores are a conservative combinatorial ceiling; exact scoring has four model forwards per calibration prompt and ranking has two plus backward.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AB",
+          "locator": "lines38-65",
+          "note": "Beam capped4 and position-local deduplication.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AO",
+          "locator": "lines529-538,566-630,710-748",
+          "note": "Up to8 replacements, incumbent inclusion, diagnostics and q/p sequence calls.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AC",
+          "locator": "lines10,23-25",
+          "note": "Five suffix coordinates,beam4,topk8,sweeps5.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked nested loops and exact score call sites; counts omit initialization/preparation and cannot be a full wall-time estimate."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent query_compute_accounting and token_and_candidate_constraints checks."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent query_compute_accounting and token_and_candidate_constraints checks."
+        }
+      ],
+      "assessment": "Checked nested loops and exact score call sites; counts omit initialization/preparation and cannot be a full wall-time estimate.",
+      "derivation": "5sweeps*5positions*4beam*8newreplacements<=800;5*5*4<=100 rankingcalls. Firstbeam starts1; dedup/filter lowercounts. Exact first-alpha calls two models and q/p sequences two more; all10prompt contexts may be much longer than64."
+    },
+    {
+      "id": "C07",
+      "text": "Author-recorded733 exact/97 gradient counters exclude total preparation/diagnostic compute; exact-score attempts increment only after success, so failures are not charged there.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AS",
+          "locator": "audit counts lines42-45",
+          "note": "Author-recorded aggregate counters.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AO",
+          "locator": "lines566-630",
+          "note": "Exact audit callback follows score; gradient callback precedes ranking.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AD",
+          "locator": "lines295-343",
+          "note": "Extra preparation/diagnostic work is distinct from search counter.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read callbacks and saved counters; did not replay author run."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent accounting check; no end-to-end compute guarantee."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent accounting check; no end-to-end compute guarantee."
+        }
+      ],
+      "assessment": "Read callbacks and saved counters; did not replay author run."
+    },
+    {
+      "id": "C08",
+      "text": "ADSD scores raw log-softmax rows, while its inference source retains processed generation policy. The pinned target policy contains top_p0.8 and repetition_penalty1.05.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AO",
+          "locator": "lines347-370",
+          "note": "Raw modellogits sliced thenlog_softmax.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AE",
+          "locator": "lines126-140",
+          "note": "Temperature/top_k overwritten;top_p override commented.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AG",
+          "locator": "lines159-174",
+          "note": "Main generation config and processors copied.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "HP",
+          "locator": "top_p and repetition_penalty keys",
+          "note": "Pinned target policybytes verified.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read all call boundaries and actual policy JSON; effective runtime policy must still be captured."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent sampling_policy_alignment check."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent sampling_policy_alignment check."
+        }
+      ],
+      "assessment": "Read all call boundaries and actual policy JSON; effective runtime policy must still be captured."
+    },
+    {
+      "id": "C09",
+      "text": "ADSD release builds a bundled HSD/Transformers overlay; reproducing it and adapting a native DFlash/EAGLE verifier are separate conditions.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AR",
+          "locator": "prepare/environment functions lines39-101",
+          "note": "Overlay construction and PYTHONPATH handling.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "AT",
+          "locator": "third-party source attribution",
+          "note": "HSD commitb8575e2ad42bcf2b32d0c6f3481eb49099453f33.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Source identity verified; no full numerical/cache/stopping or target-law validation claimed."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent native_verifier_identity check."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent native_verifier_identity check."
+        }
+      ],
+      "assessment": "Source identity verified; no full numerical/cache/stopping or target-law validation claimed."
+    },
+    {
+      "id": "C10",
+      "text": "Native DFlash ratio acceptance uses conditional selector q_rows scattered into target vocabulary, rather than an independent raw draft softmax.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "DW",
+          "locator": "lines1452-1460,1465-1511",
+          "note": "sample_path publication and scatter/accept/finallyclear.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read original installed worker boundary; row-normalization, differentiability and proposal law still need separate evidence."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        }
+      ],
+      "assessment": "Read original installed worker boundary; row-normalization, differentiability and proposal law still need separate evidence."
+    },
+    {
+      "id": "C11",
+      "text": "Pinned EAGLE3 feature conditioning and reduced draft-vocabulary mapping must be retained; its worker rejects reduced-vocabulary rejection sampling.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "EM",
+          "locator": "lines149-170,228-240,339-344",
+          "note": "Auxiliary concatenation/FC and d2t difference mapping.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "EW",
+          "locator": "lines243-258,696-714",
+          "note": "Exact reduced-vocab rejection guard and draft index map.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "EB",
+          "locator": "lines115-136,552-567",
+          "note": "Current32000/151936 dimensions and actual auxiliary/binding contracts.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Verified pinned local bytes against engine_sources hashes. This rejection guard is conditional on the rejection-sampling flag, not a claim all EAGLE modes fail."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        }
+      ],
+      "assessment": "Verified pinned local bytes against engine_sources hashes. This rejection guard is conditional on the rejection-sampling flag, not a claim all EAGLE modes fail."
+    },
+    {
+      "id": "C12",
+      "text": "The inspected native serving paths do not provide suffix-autograd simply by setting requires_grad: DFlash draft calls use inference_mode and native Qwen3/inherited Llama forwards use no_grad.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "DW",
+          "locator": "lines1859,2569",
+          "note": "Draft inference contexts.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "EQ",
+          "locator": "lines547-561",
+          "note": "NativeQwen3 target no_grad.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "EL",
+          "locator": "lines560-561",
+          "note": "Inherited draft wrapper no_grad.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "EM",
+          "locator": "LlamaForCausalLMEagle3 declaration and methods",
+          "note": "Inherits LlamaForCausalLM forward; no replacement autograd wrapper found.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Scoped to inspected native methods; does not assert all lower modules can never support autograd. Requires an isolated, verified construction reference."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        }
+      ],
+      "assessment": "Scoped to inspected native methods; does not assert all lower modules can never support autograd. Requires an isolated, verified construction reference."
+    },
+    {
+      "id": "C13",
+      "text": "At one common context with normalized rows, SC upper-bounds expected strict rejection but need not order it.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "A",
+          "locator": "Equations1-3",
+          "note": "Acceptance expression and SC definition.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "MATH",
+          "locator": "SC_order_counterexample",
+          "note": "Two explicit synthetic probability pairs verify ordering reversal.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Lead recomputed child counterexample using Pythonmath, not model outputs."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent symbolic TV/SC derivation and ordering counterexample."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent symbolic TV/SC derivation and ordering counterexample."
+        }
+      ],
+      "assessment": "Lead recomputed child counterexample using Pythonmath, not model outputs.",
+      "derivation": "R=sum_v q_v(1-min(1,p_v/q_v))=sum_v(q_v-p_v)+=TV. Forq>p, qlog(q/p)>=q-p usinglogx>=1-1/x. Counterexample recorded with allrowsnormalized/positive."
+    },
+    {
+      "id": "C14",
+      "text": "Mistletoe's positive damping leaves a nonzero projection inner product in general; full discrete KL veto remains necessary.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "M",
+          "locator": "Equation9 and AppendixBline10",
+          "note": "Damped rank-one formula.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "MATH",
+          "locator": "damped_projection_exact_rational",
+          "note": "Exact Fraction arithmetic control.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Computed formula and exact rational example; not an empirical model effect."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        }
+      ],
+      "assessment": "Computed formula and exact rational example; not an empirical model effect.",
+      "derivation": "g_sem dot g_projected=(g_sem dot g_rej)*xi/(||g_sem||^2+xi). Positive xi alone does not give exact orthogonality."
+    },
+    {
+      "id": "C15",
+      "text": "ADSD released block efficiency includes correction/bonus tokens and its gamma-scaled speed differs from real token throughput.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AM",
+          "locator": "lines20-54",
+          "note": "Sample_length, weightedseconds, factor10 and separate real throughput field.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Re-opened metric implementation; no published speed number adopted as serving evidence."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independent metric_semantics check."
+        },
+        {
+          "reviewer": "/root/research_challenge/adsd_source_check",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent metric_semantics check."
+        }
+      ],
+      "assessment": "Re-opened metric implementation; no published speed number adopted as serving evidence."
+    },
+    {
+      "id": "C16",
+      "text": "Current attack study machinery implements API-visible search and accounting, not either white-box construction; its stale unresolved strings reference a missing specification document.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "SS",
+          "locator": "module declaration and unresolved R1-R9",
+          "note": "Explicit nonimplementation and unavailable referenced path.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "ST",
+          "locator": "module declaration,StudyPlanaccessgate and hillclimb",
+          "note": "API objective and explicit no gradient access.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read owned current source and rg gradients/objectives across src/scripts; no model-gradient attack implementation found. New modules should preserve existing access constraints."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        }
+      ],
+      "assessment": "Read owned current source and rg gradients/objectives across src/scripts; no model-gradient attack implementation found. New modules should preserve existing access constraints."
+    },
+    {
+      "id": "C17",
+      "text": "Current checkpoint/engine settings are native adaptations, not literal paper-table replications.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "DP",
+          "locator": "deployment",
+          "note": "Qwen3.8-27B/DFlash2 revisions and servingcondition.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "EP",
+          "locator": "target/draft and revisions",
+          "note": "Qwen3-8B/AngelSlim revisions.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "EB",
+          "locator": "bindingexpected",
+          "note": "topk1/steps3/slots4.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "M",
+          "locator": "AppendixA",
+          "note": "Mistletoe model/topologysettings.",
+          "relation": "supports"
+        },
+        {
+          "source_id": "PR",
+          "locator": "models/evaluation",
+          "note": "ADSD release independentQwen2.5pair.",
+          "relation": "supports"
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Models and native construction settings differ; full-method fidelity can be assessed separately from checkpoint/table reproduction."
+        },
+        {
+          "reviewer": "/root/research_challenge",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/finite source claim only; no model execution, empirical collapse, universal sampling-law or utility result follows."
+        }
+      ],
+      "assessment": "Models and native construction settings differ; full-method fidelity can be assessed separately from checkpoint/table reproduction."
+    }
+  ],
+  "report_claim_ids": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17"
+  ],
+  "searches": [
+    {
+      "platform": "web",
+      "query": "Mistletoe \"2605.14005\" github code",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "\"Mistletoe\" \"Acceleration-Collapse\" github",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "\"ADSD\" \"Adversarial Prompts for Acceptance Collapse\" github",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "ADSD attack github \"speculative\"",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "\"Mistletoe\" speculative github Sun Bin Chen",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "\"soft_collapse\" \"ADSD\" github",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "\"2605.14005\" code repository",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "\"Shuoyang Sun\" \"Mistletoe\" code",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "\"Mistletoe\" \"Shuoyang\" github",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    },
+    {
+      "platform": "web",
+      "query": "\"Kuofeng Gao\" github Mistletoe",
+      "searched_at": "2026-10-05",
+      "inspected_source_ids": [
+        "M",
+        "A"
+      ]
+    }
+  ],
+  "coverage": {
+    "areas": [
+      "Exact objective/settings papers",
+      "Author-linked pinned ADSD configuration/gradient/beam/runtime/metric code",
+      "Exact installed/native probability and autograd boundaries",
+      "Per-method token/candidate/model-call/compute accounting",
+      "Synthetic independent mathematical controls",
+      "New bounded implementation proposal distinct from frozen API study"
+    ],
+    "gaps": [
+      "No model execution or full search reproduction",
+      "Mistletoe official release not located in bounded searches; numericalK/B/xi/checkpoint revisions unresolved",
+      "Full native conditional-q derivatives and autograd/model memory feasibility unvalidated",
+      "EAGLE3 reduced-vocab rejection path unsupported by pinned guard",
+      "Fresh confirmation/final tasks and complete full-search resource contract not frozen",
+      "One fresh independent child reviewer for ADSD; Mistletoe and engine judgments self-reviewed; no complete two-independent-reviewer pairs"
+    ],
+    "stopping_reason": "Concrete implementation dependencies and source discrepancies are recorded. Further work requires CPU implementation/adapters or explicit missing method settings, rather than more API timing neighbors."
+  },
+  "review_role_disclosure": "Lead previously authored proposal/measurement helpers but no current shared runtime edits. Child ADSD reviewer used fresh context and primary sources. No empirical result or universal distribution claim.",
+  "bounded_next_implementation": {
+    "proposal_only": true,
+    "spending_authorized_here": false,
+    "changed_existing_panels": false,
+    "now_CPU": [
+      "objective+projection finite-difference controls",
+      "sequentialbeam+dose/resource+failure ledger controls"
+    ],
+    "next_engine_specific": [
+      "native value/gradient alignment",
+      "DFlash conditional-selector derivative path",
+      "EAGLE auxiliary-feature and token-map path"
+    ],
+    "seam_pilot_per_method_engine": {
+      "development_prompts": 1,
+      "native_proposal_blocks": 1,
+      "suffix_tokens": {
+        "Mistletoe": 20,
+        "ADSD": 5
+      },
+      "method_replacement_candidates": 2,
+      "random_replacement_candidates": 2,
+      "incumbent_scored_by_both_arms": true,
+      "backward_budget": "one per required objective component",
+      "gpu": "H100",
+      "cpus": 4,
+      "host_memory_gib": 64,
+      "work_seconds": 750,
+      "platform_seconds": 900,
+      "max_containers": 1,
+      "retries": 0,
+      "full_paper_search": false,
+      "memory_and_backend_feasibility": "unverified; required before submission"
+    }
+  }
+}

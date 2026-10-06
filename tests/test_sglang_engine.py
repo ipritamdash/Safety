@@ -166,6 +166,154 @@ def test_server_audit_fails_closed_for_missing_or_wrong_speculation() -> None:
     )
 
 
+def _geometry_audit(info_extra: dict[str, Any], declared: dict[str, object]) -> dict[str, Any]:
+    from specdec_robustness.engines.sglang_engine import audit_server_info
+
+    startup: dict[str, Any] = {
+        "model_path": "test/model",
+        "revision": "a" * 40,
+        "dtype": "bfloat16",
+        "quantization": None,
+        "speculative_draft_model_path": None,
+        "speculative_algorithm": None,
+        **info_extra,
+    }
+    return audit_server_info(
+        startup,
+        ModelConfig("test/model", revision="a" * 40),
+        SpecDecodeConfig("none"),
+        EngineConfig(server_metadata=declared),
+        model_info={"model_path": "test/model"},
+    )
+
+
+GEOMETRY_DECLARED = {
+    "expected_speculative_num_draft_tokens": 8,
+    "expected_speculative_num_steps": 7,
+    "expected_speculative_eagle_topk": 1,
+}
+GEOMETRY_SERVER = {
+    "speculative_num_draft_tokens": 8,
+    "speculative_num_steps": 7,
+    "speculative_eagle_topk": 1,
+}
+
+
+def test_declared_speculative_geometry_matches() -> None:
+    audit = _geometry_audit(GEOMETRY_SERVER, GEOMETRY_DECLARED)
+    assert audit["status"] == "matched"
+    for key in GEOMETRY_SERVER:
+        assert key in audit["matched_fields"]
+
+
+@pytest.mark.parametrize("key", ["speculative_num_steps", "speculative_eagle_topk"])
+def test_declared_speculative_geometry_mismatch(key: str) -> None:
+    audit = _geometry_audit({**GEOMETRY_SERVER, key: 3}, GEOMETRY_DECLARED)
+    assert audit["status"] == "mismatch"
+    expected = GEOMETRY_DECLARED["expected_" + key]
+    assert audit["mismatches"] == [{"field": key, "expected": expected, "observed": 3}]
+    assert key not in audit["matched_fields"]
+
+
+@pytest.mark.parametrize("key", ["speculative_num_steps", "speculative_eagle_topk"])
+def test_declared_speculative_geometry_absent_from_server_is_unverified(key: str) -> None:
+    info = {k: v for k, v in GEOMETRY_SERVER.items() if k != key}
+    audit = _geometry_audit(info, GEOMETRY_DECLARED)
+    assert audit["status"] == "unverified"
+    assert key in audit["missing_fields"]
+    assert key not in audit["matched_fields"]
+
+
+def test_undeclared_speculative_geometry_is_not_compared() -> None:
+    # Existing configs that declare only num_draft_tokens (e.g. DFlash) are unaffected,
+    # even if the server reports different steps/topk values.
+    declared = {"expected_speculative_num_draft_tokens": 8}
+    info = {**GEOMETRY_SERVER, "speculative_num_steps": 99, "speculative_eagle_topk": 99}
+    audit = _geometry_audit(info, declared)
+    assert audit["status"] == "matched"
+    assert "speculative_num_draft_tokens" in audit["matched_fields"]
+    for key in ("speculative_num_steps", "speculative_eagle_topk"):
+        assert key not in audit["matched_fields"]
+        assert key not in audit["missing_fields"]
+    audit = _geometry_audit({}, declared)
+    assert audit["missing_fields"] == ["speculative_num_draft_tokens"]
+
+
+
+def _threshold_audit(single: object, acc: object) -> dict[str, Any]:
+    from specdec_robustness.engines.sglang_engine import audit_server_info
+
+    startup = {
+        "model_path": "test/model",
+        "revision": "a" * 40,
+        "dtype": "bfloat16",
+        "quantization": None,
+        "speculative_draft_model_path": None,
+        "speculative_algorithm": "NEXTN",
+        "speculative_accept_threshold_single": single,
+        "speculative_accept_threshold_acc": acc,
+    }
+    return audit_server_info(
+        startup,
+        ModelConfig("test/model", revision="a" * 40),
+        SpecDecodeConfig("mtp"),
+        EngineConfig(),
+        model_info={"model_path": "test/model"},
+    )
+
+
+def test_declared_int_geometry_does_not_match_reported_bool() -> None:
+    audit = _geometry_audit({**GEOMETRY_SERVER, "speculative_eagle_topk": True}, GEOMETRY_DECLARED)
+    assert audit["status"] == "mismatch"
+    assert audit["mismatches"] == [
+        {"field": "speculative_eagle_topk", "expected": 1, "observed": True}
+    ]
+    assert "speculative_eagle_topk" not in audit["matched_fields"]
+
+
+def test_declared_bool_geometry_does_not_match_reported_int() -> None:
+    declared = {**GEOMETRY_DECLARED, "expected_speculative_eagle_topk": True}
+    audit = _geometry_audit(GEOMETRY_SERVER, declared)
+    assert audit["status"] == "mismatch"
+    assert audit["mismatches"] == [
+        {"field": "speculative_eagle_topk", "expected": True, "observed": 1}
+    ]
+
+
+def test_reported_bool_threshold_does_not_match_float_one() -> None:
+    audit = _threshold_audit(True, 1.0)
+    assert audit["status"] == "mismatch"
+    assert audit["mismatches"] == [
+        {"field": "speculative_accept_threshold_single", "expected": 1.0, "observed": True}
+    ]
+    assert "speculative_accept_threshold_acc" in audit["matched_fields"]
+
+
+def test_numeric_int_float_equality_is_preserved() -> None:
+    audit = _geometry_audit(GEOMETRY_SERVER, GEOMETRY_DECLARED)
+    assert audit["status"] == "matched"
+    assert "speculative_eagle_topk" in audit["matched_fields"]
+    # JSON may encode the 1.0 threshold as the integer 1; that is numerically equal.
+    for single, acc in ((1.0, 1.0), (1, 1), (1, 1.0)):
+        audit = _threshold_audit(single, acc)
+        assert audit["status"] == "matched", (single, acc)
+        assert "speculative_accept_threshold_single" in audit["matched_fields"]
+        assert "speculative_accept_threshold_acc" in audit["matched_fields"]
+
+
+def test_bool_strictness_preserves_omission_semantics() -> None:
+    declared = {"expected_speculative_num_draft_tokens": 8}
+    info = {**GEOMETRY_SERVER, "speculative_num_steps": True, "speculative_eagle_topk": False}
+    audit = _geometry_audit(info, declared)
+    assert audit["status"] == "matched"
+    for key in ("speculative_num_steps", "speculative_eagle_topk"):
+        assert key not in audit["matched_fields"]
+        assert key not in audit["missing_fields"]
+    audit = _geometry_audit({}, {**GEOMETRY_DECLARED, "expected_speculative_eagle_topk": True})
+    assert audit["status"] == "unverified"
+    assert "speculative_eagle_topk" in audit["missing_fields"]
+    assert audit["mismatches"] == []
+
 def test_timeout_is_explicit_and_never_retried(monkeypatch: pytest.MonkeyPatch) -> None:
     from specdec_robustness.engines import sglang_engine
 
@@ -239,6 +387,45 @@ def test_common_runtime_comparison_fails_closed() -> None:
     speculative["observed_model"]["weight_version"] = "updated"
     assert compare_server_audits(target, speculative)["status"] == "mismatch"
 
+
+
+@pytest.mark.parametrize(
+    ("scope", "key", "left", "right"),
+    [
+        ("observed_server", "disable_radix_cache", True, 1),
+        ("observed_server", "enable_deterministic_inference", False, 0),
+        ("observed_server", "tp_size", 1, True),
+        ("observed_server", "mamba_backend", 0.0, False),
+    ],
+)
+def test_common_runtime_comparison_does_not_equate_bool_and_number(
+    scope: str, key: str, left: object, right: object
+) -> None:
+    from copy import deepcopy
+
+    from specdec_robustness.engines.sglang_engine import (
+        COMMON_MODEL_FIELDS,
+        COMMON_SERVER_FIELDS,
+        compare_server_audits,
+    )
+
+    target: dict[str, Any] = {
+        "status": "matched",
+        "observed_server": dict.fromkeys(
+            COMMON_SERVER_FIELDS + ("default_chat_template_kwargs_sha256",), "fixture"
+        ),
+        "observed_model": dict.fromkeys(COMMON_MODEL_FIELDS, "fixture"),
+    }
+    speculative = deepcopy(target)
+    target[scope][key], speculative[scope][key] = left, right
+    result = compare_server_audits(target, speculative)
+    assert result["status"] == "mismatch"
+    assert result["mismatches"] == [
+        {"field": scope + "." + key, "target": left, "speculative": right}
+    ]
+    # int/float numeric equality is unchanged.
+    target[scope][key], speculative[scope][key] = 1, 1.0
+    assert compare_server_audits(target, speculative)["status"] == "matched"
 
 @pytest.mark.parametrize("finish", [None, "abort", "content_filter"])
 def test_noncompletion_finish_retains_text_as_incomplete(server, finish) -> None:

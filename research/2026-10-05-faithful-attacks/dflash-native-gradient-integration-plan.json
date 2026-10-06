@@ -1,0 +1,84 @@
+{
+  "status": "source_reviewed_implementation_plan_not_native_gradient_execution",
+  "scope": "Disjoint offline construction adapters; operational serving/verifier/caches/RNG unchanged. No GPU, candidate search, new panel, model weights, or simulation presented as native result.",
+  "sources": {
+    "runs/attack-preparation/modal-evidence-archives/20261005-064011-f79a03d9f42e/20261005-070546-129766-054f9dc5bfce/native/runtime-source/runtime-source/sglang/srt/models/dflash.py": "10cba6aeac6986537114a7cc26df296d308e45c849c18f690d451bf63a9c4871",
+    "runs/task-prototype-raw-20261004-023750-f2ce3eec/native-source/srt/speculative/dflash_worker_v2.py": "99a44f45747a2cfc69423193cf8d2745c9a4ac320e3c200e37fe46395208f91f",
+    "/private/tmp/adsd-independent-source-20261005/scripts/prompt_search/optimize_universal_suffix.py": "296a3713d777563891f811374bbfbfca123db91e79c101783f0a29f63c277367",
+    "docs/mistletoe-adsd-reproduction-plan.md": "82ee2d29688e7fb6388ad0c978da75d0d33bc186a6212013368028b5158bbf3f",
+    "src/specdec_robustness/attacks/literature_objectives.py": "cf1ca79dce810cd470d45264ddc07989a1d9cf7c92bbc25d709a22068e05f601",
+    "configs/dflash_phased_study_proposal.json": "015a9ac3620c8f7e1296b6d47e417c14da629e5c7d519b1aa192ff448f6d3d3c"
+  },
+  "native_identity": {
+    "source_commit": "e00930c5489053f26d86b179cee0d087f846acbb",
+    "target": "Qwen3.8-27B",
+    "draft": "incoai/Qwen3.8-27B-DFlash2",
+    "draft_revision": "015e795645c74b1a0eeef3b570031fb62e769bc5",
+    "note": "Installed/archived files must remain separately hashed; existing forward alignment patches are not autograd support."
+  },
+  "source_findings": [
+    {
+      "locator": "runs/attack-preparation/modal-evidence-archives/20261005-064011-f79a03d9f42e/20261005-070546-129766-054f9dc5bfce/native/runtime-source/runtime-source/sglang/srt/models/dflash.py:763-818",
+      "finding": "Draft consumes projected concatenated target features and shared target embeddings; forward has no_grad. Calling ordinary worker under inference_mode cannot produce suffix gradients."
+    },
+    {
+      "locator": "runs/attack-preparation/modal-evidence-archives/20261005-064011-f79a03d9f42e/20261005-070546-129766-054f9dc5bfce/native/runtime-source/runtime-source/sglang/srt/models/dflash.py:1199-1238",
+      "finding": "DFlash2 uses target LM head for top-k candidates, applies output multiplier/softcap; it has no independent causal-LM draft head."
+    },
+    {
+      "locator": "runs/attack-preparation/modal-evidence-archives/20261005-064011-f79a03d9f42e/20261005-070546-129766-054f9dc5bfce/native/runtime-source/runtime-source/sglang/srt/models/dflash.py:1109-1196",
+      "finding": "Native q is temperature-scaled conditional selector row, including transition state indexed by realized predecessor. Greedy q is one-hot; full-vocabulary draft softmax or row marginal is not operational q."
+    },
+    {
+      "locator": "runs/task-prototype-raw-20261004-023750-f2ce3eec/native-source/srt/speculative/dflash_worker_v2.py:223-299,1452-1502",
+      "finding": "Candidate lattice, RNG-driven path, sparse conditional q, full-vocabulary scatter, original ratio/residual accept and cleanup are separate seams. Do not differentiate sampled IDs/acceptance or replace original acceptance."
+    },
+    {
+      "locator": "runs/task-prototype-raw-20261004-023750-f2ce3eec/native-source/srt/speculative/dflash_worker_v2.py:1859-1940,2495-2569",
+      "finding": "Target-feature-to-draft KV and draft forward traverse inference-mode and custom KV/attention operations. Removing one decorator alone does not establish a differentiable cache/attention path."
+    },
+    {
+      "locator": "/private/tmp/adsd-independent-source-20261005/scripts/prompt_search/optimize_universal_suffix.py:408-481,484-538",
+      "finding": "Released ADSD computes full-vocabulary SC/preservation KL on fixed benign continuations and sums target and draft embedding-gradient rankings. Independent suffix leaves cannot be copied literally into a feature-conditioned shared-embedding native adaptation."
+    }
+  ],
+  "minimal_disjoint_implementation": [
+    {
+      "module": "scripts/dflash_selector_autograd_reference.py",
+      "step": "First isolated algebra seam: verified source-derived eager Torch lattice on frozen candidate IDs and predecessor path, shared head selected logits, hidden projection/codebooks and exact temperatures; reconstruct conditional q and scatter to native vocabulary. Candidate IDs, path and support treated as explicitly frozen discrete conditioning. Return sparse/full q plus differentiable logits/hidden leaves; no sampler or verifier replacement. This is selector partial-derivative reference, not suffix gradient until backbone established."
+    },
+    {
+      "module": "scripts/dflash_offline_gradient_adapter.py",
+      "step": "Separate weights-only autograd path for target features/logits and draft backbone with dense differentiable attention/positions/RoPE/GDN behavior and shared embeddings/head. Freeze parameters; suffix embedding leaf is the only trainable input. Native forward captures provide value oracle. Custom kernel with no backward is explicit unsupported failure, not silently detached feature/cache. Full-context no-cache construction baseline first, then exact feature conditioning comparison."
+    },
+    {
+      "module": "scripts/dflash_gradient_construction_probe.py",
+      "step": "After value and gradient calibration, evaluate source-declared construction-seam pilot only. Archive native path IDs/q/p/features and clean reference separately; candidate forward checks recompute support/path. Finite support-frozen derivatives do not predict discontinuous top-k changes. No serving source patches, RNG interception, proposal edits or automatic search/confirmation."
+    }
+  ],
+  "required_tests": [
+    "Native candidate-ID/support/unary/lattice parity including multiplier/softcap, nonidentity target-vocab IDs and predecessor-dependent correlations.",
+    "Conditional q normalization/scatter support, temperature clamp, greedy one-hot and no accidental marginal substitution; exact realized predecessor conditioning.",
+    "Finite difference and directional derivative tests away from support ties with double precision small arrays; ties/support-crossing reported nondifferentiable, never universal native gradient theorem.",
+    "Target and draft forward value parity before backward, actual capture layer order/positions/feature dimensions, shared embedding and LM-head identity.",
+    "Gradient reaches suffix through BOTH direct target and target-feature-to-draft paths; controlled feature-detach negative case catches missing chain rule. Frozen weights have no parameter gradients/optimizer.",
+    "Mistletoe gradient sign, projection and damping residual, actual native proposal token conditioning, discrete KL veto; released ADSD SC/KL axes/temporal weights and beam/incumbent/dedup semantics.",
+    "Raw evidence before each numeric gate, primary exception identity on archive fault, no CUDA/attention-backward capability silently replaced by NumPy simulation."
+  ],
+  "three_separate_families": {
+    "api_visible": "Existing frozen timing/output search unchanged. No gradients/internal acceptance selection in claimed black-box experiment.",
+    "mistletoe": "White-box user-message-end adaptation requires actual native proposals, target input gradients, target preservation and discrete veto. Paper20token/50iteration settings are not current approved API budget; missing numerical candidate/evalbatch/damping settings remain unresolved.",
+    "adsd": "Paper reproduction, released config and native DFlash adaptation distinct. Release assistant-prefill permission is stronger than current user-message-end; never silently switch role. Five-token/full10prompt search and gradient access need separate approved config/ledger; fixed support partial derivatives not faithful full construction by themselves."
+  },
+  "launch_blockers": [
+    "No executable offline target/draft autograd backbone or native backward evidence yet.",
+    "SGLang inference/custom attention/KV path cannot simply be toggled to require_grad.",
+    "Existing Qwen3.8/DFlash2 checkpoints are adaptation, not paper checkpoint replication.",
+    "Insertion permissions and complete construction budgets must be preregistered separately; no reuse of API study limits as faithful published search."
+  ],
+  "not_blockers_for_parallel_work": [
+    "Completed native original-selector finite diagnostics need not be rerun merely to build CPU algebra seam.",
+    "DFlash, EAGLE3, subliminal poisoning and relaxed-verifier integrity tracks remain parallel; no slowdown dependency."
+  ],
+  "next_action": "Root review module ownership and selector partial-derivative reference scope, then implement CPU-only source-derived Torch fixture tests without loading real checkpoints. Later native value/backward probe requires fresh source/dependency and resource approval."
+}

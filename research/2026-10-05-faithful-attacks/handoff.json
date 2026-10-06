@@ -1,0 +1,17 @@
+{
+  "scope": "Read-only research plus new documents/evidence only. No sharedruntime/frozenpanels/launch/commit.",
+  "report": "/Users/prita/.codex/worktrees/267f/Safety/docs/mistletoe-adsd-reproduction-plan.md",
+  "report_sha256": "82ee2d29688e7fb6388ad0c978da75d0d33bc186a6212013368028b5158bbf3f",
+  "report_words": 2272,
+  "relative_links_checked": true,
+  "missing_relative_links": [],
+  "artifact_sha256": {
+    "research/2026-10-05-faithful-attacks/adsd-source-review.json": "10db8ded1829c60e66ee1340f373a999ad381d7256a0bcf0ce586547df3df1f4",
+    "research/2026-10-05-faithful-attacks/evidence-audit.json": "c66ded2869ba9156b85af211b88ef60bb5c45e7dd461940698ebfb7a6a2cdd13",
+    "research/2026-10-05-faithful-attacks/evidence.json": "d2354ff39c5ecfa88592808b951e5ccda80771a87622f52e38e288ec36767936",
+    "research/2026-10-05-faithful-attacks/math-checks.json": "03c9a72974610041b702e30a303a100dacc94b5a11d9cbefc70f15abd411fa82",
+    "research/2026-10-05-faithful-attacks/source-inventory.json": "5b9b264ea216697e6ee03af60cddc2e0e0be369988897720e7904bf0d47354f4"
+  },
+  "verification": "Structural audit passed with explicitly disclosed mixed-review warnings; synthetic math3controls; exactADSD11fileSHA and local13sourceinventory. No full model/nativegradient/RNG empirical checks.",
+  "structural_audit_source_sha256": "d2354ff39c5ecfa88592808b951e5ccda80771a87622f52e38e288ec36767936"
+}

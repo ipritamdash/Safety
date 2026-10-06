@@ -1,0 +1,53 @@
+{
+  "scope": "source-derived eager grouped convolution component only",
+  "source": {
+    "path": "/private/tmp/specdec-prototype-20261003/dflash.py",
+    "sha256": "10cba6aeac6986537114a7cc26df296d308e45c849c18f690d451bf63a9c4871",
+    "locators": "_grouped_conv and DFlashGroupedConv, lines 462-536; decoder composition 571-613"
+  },
+  "native_geometry": {
+    "hidden": 5120,
+    "block": 8,
+    "taps": 2,
+    "group_size": 16,
+    "base": [
+      2,
+      2,
+      5120
+    ],
+    "projection": [
+      1280,
+      5120
+    ]
+  },
+  "semantics": [
+    "destination-row coefficients shared within channel groups",
+    "no convolution across complete fixed block boundaries",
+    "prepare projects normalized input once; finish reuses its output-side coefficients",
+    "captured target residuals remain upstream of context projection, not direct grouped-convolution inputs"
+  ],
+  "tests": {
+    "command": "PYTHONPATH=src:scripts uv run --offline --no-project --with torch==2.5.1 --with pytest --with numpy python -m pytest -q tests/test_dflash_grouped_conv_autograd.py",
+    "passed": 4,
+    "skipped": 0,
+    "ruff": "passed",
+    "strict_mypy": "passed",
+    "oracle": "independent scalar FP64 loops plus finite differences of scalar oracle; power-two and non-power-two blocks"
+  },
+  "unsupported": [
+    "native BF16 fused/compiled forward parity",
+    "complete draft attention and sliding-window masks",
+    "RoPE and native KV/cache conditioning",
+    "target GDN backward",
+    "distributed residual/gather numerics",
+    "complete draft decoder residual normalization composition",
+    "backbone and full suffix gradient"
+  ],
+  "native_tensor_parity": false,
+  "full_suffix_gradient": false,
+  "gpu_execution": false,
+  "files": {
+    "scripts/dflash_grouped_conv_autograd.py": "8bc249c03a8ed87f7861ca1fb2a823fc04b1fc7086114bdc348937265ede136d",
+    "tests/test_dflash_grouped_conv_autograd.py": "985f1629b446c495dd77c4210f5dfb476daa6a37a4645496f8c704e3ccb0daf3"
+  }
+}

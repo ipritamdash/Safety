@@ -9,6 +9,7 @@ confounding remains explicit; native counters are explanatory, never search feat
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -17,12 +18,14 @@ import os
 import subprocess
 import sys
 import time
+import uuid
+from collections.abc import Callable
 from dataclasses import asdict
 from http.client import IncompleteRead
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
@@ -31,6 +34,7 @@ from specdec_robustness.attacks.prompts import append_user_suffix  # noqa: E402
 from specdec_robustness.engines.sglang_native import (  # noqa: E402
     NativeGreedyRequest,
     parse_native_observation,
+    urlopen,  # Total deadline through headers; no proxies or redirects (RT-1, RT-2, RT-4).
 )
 from specdec_robustness.eval.scoring import score_response  # noqa: E402
 from specdec_robustness.study import fingerprint  # noqa: E402
@@ -56,8 +60,104 @@ def helpers() -> tuple[Any, Any]:
     return load("modal_task_prototype"), load("original_verifier_model_probe")
 
 
+def write_evidence_bytes(path: Path, data: bytes) -> None:
+    """Exclusively create, flush and fsync raw evidence; never overwrite an earlier file."""
+    with path.open("xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
 def write(path: Path, value: Any) -> None:
-    path.write_text(json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n")
+    """Atomically replace ``path`` with JSON; a failed write leaves the previous file intact.
+
+    The bytes equal the earlier ``write_text`` output (ASCII-escaped JSON). Serialization
+    happens before any file is touched. An exclusive sibling temporary file is written,
+    flushed and fsynced, then os.replace()d over ``path`` and the directory is fsynced.
+    On failure the temporary file is removed; a cleanup failure is attached as a note and
+    never replaces the original error.
+    """
+    data = (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    try:
+        with temporary.open("xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException as error:
+        try:
+            temporary.unlink(missing_ok=True)
+        except BaseException as cleanup:
+            note = "secondary temporary-file cleanup failure: " + repr(cleanup)
+            add_note = getattr(error, "add_note", None)
+            if add_note is not None:
+                add_note(note)
+            else:
+                error.__dict__.setdefault("__notes__", []).append(note)
+        raise
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def record_terminal_failure(
+    output: Path, status: dict[str, Any], primary: BaseException | None
+) -> None:
+    """Persist ``status.json``; if that fails during a run failure, keep the primary error.
+
+    Without a primary error a status write failure propagates unchanged. With one, the
+    ``status.json`` retains its last replacement (directory fsync can fail after replacement),
+    and an exclusively created,
+    fsynced ``terminal-failure.<pid>.<uuid>.json`` records the failed status instead; it never
+    claims completion. If that fallback also fails, both secondary failures are attached as
+    notes to the primary error and printed to stderr; the primary error is never replaced.
+    """
+    try:
+        write(output / "status.json", status)
+        return
+    except BaseException as secondary:
+        if primary is None:
+            raise
+        status_error = secondary
+
+    def note(message: str) -> None:
+        assert primary is not None
+        add_note = getattr(primary, "add_note", None)
+        if add_note is not None:
+            add_note(message)
+        else:
+            primary.__dict__.setdefault("__notes__", []).append(message)
+        with contextlib.suppress(BaseException):
+            print(message, file=sys.stderr)
+
+    note("secondary status.json write failure: " + repr(status_error))
+    record = dict(
+        record="terminal_failure_fallback",
+        completion_claimed=False,
+        status="failed",
+        attempts=status.get("attempts"),
+        error_type=type(primary).__name__,
+        error=str(primary),
+        status_write_error=repr(status_error),
+        reported_status=status.get("status"),
+    )
+    path = output / f"terminal-failure.{os.getpid()}.{uuid.uuid4().hex}.json"
+    try:
+        data = (json.dumps(record, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+        with path.open("xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        directory = os.open(output, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    except BaseException as fallback:
+        note("secondary terminal-failure record failure: " + repr(fallback))
 
 
 def remaining(deadline: float) -> float:
@@ -518,10 +618,11 @@ def confirm_startup_gc(*, destination: Path, deadline: float, ready: bool) -> di
         )
         # Independently attempt body and metadata; never replace an existing error.
         archive_error = primary
-        for action in (
-            lambda: artifact(destination, ".body").write_bytes(body),
+        archive_actions: tuple[Callable[[], None], ...] = (
+            lambda: write_evidence_bytes(artifact(destination, ".body"), body),
             lambda: write(artifact(destination, ".http.json"), record),
-        ):
+        )
+        for action in archive_actions:
             try:
                 action()
             except BaseException as secondary:
@@ -584,7 +685,7 @@ def capture(
 
         # Preserve network/native primary errors if evidence storage also fails.
         def archive() -> None:
-            artifact(destination, ".body").write_bytes(body)
+            write_evidence_bytes(artifact(destination, ".body"), body)
             write(
                 artifact(destination, ".http.json"),
                 dict(
@@ -601,7 +702,14 @@ def capture(
             try:
                 archive()
             except BaseException as secondary:
-                print("secondary raw archive failure: " + repr(secondary), file=sys.stderr)
+                # The request failure stays primary; keep the archive failure as a note.
+                note = "secondary raw archive failure: " + repr(secondary)
+                add_note = getattr(primary, "add_note", None)
+                if add_note is not None:
+                    add_note(note)
+                else:
+                    primary.__dict__.setdefault("__notes__", []).append(note)
+                print(note, file=sys.stderr)
     if status != 200:
         raise ValueError("native HTTP status differs")
     raw = json.loads(body, parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))
@@ -1008,16 +1116,17 @@ def run(
                     info_chunks: list[bytes] = []
                     try:
                         with urlopen(
-                            "http://127.0.0.1:30000/server_info", timeout=remaining(deadline)
+                            Request("http://127.0.0.1:30000/server_info"),
+                            timeout=remaining(deadline),
                         ) as response:
                             read_body(response, deadline, info_chunks)
                     finally:
                         body = b"".join(info_chunks)
                         diagnostic.evidence_action(
                             sys.exc_info()[1],
-                            lambda destination=destination, body=body: (
-                                destination / "server-info.body"
-                            ).write_bytes(body),
+                            lambda destination=destination, body=body: write_evidence_bytes(
+                                destination / "server-info.body", body
+                            ),
                         )
                     old.audit_server(json.loads(body), speculative=speculative)
                     gc_confirmed = False
@@ -1059,9 +1168,7 @@ def run(
                                 raise ValueError("raw native token/text decoding differs")
                         except BaseException as request_error:
                             status["attempts"][item["id"]] = "failed"
-                            diagnostic.evidence_action(
-                                request_error, lambda: write(output / "status.json", status)
-                            )
+                            record_terminal_failure(output, status, request_error)
                             raise
                         row.update(item)
                         rows.append(row)
@@ -1151,9 +1258,7 @@ def run(
             except BaseException as error:
                 cleanup_error = error
                 status.update(status="failed", error_type=type(error).__name__, error=str(error))
-        diagnostic.evidence_action(
-            primary or cleanup_error, lambda: write(output / "status.json", status)
-        )
+        record_terminal_failure(output, status, primary or cleanup_error)
         if cleanup_error is not None:
             raise cleanup_error
 

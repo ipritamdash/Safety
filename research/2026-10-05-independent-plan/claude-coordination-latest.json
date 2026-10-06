@@ -1,0 +1,70 @@
+{
+  "observed_utc": "2026-10-05T04:00:49.646041+00:00",
+  "native_app_verified": false,
+  "runtime": {
+    "session": "session_017p61gLuBDfboHFvqEAK5Sg",
+    "assignment_received": true,
+    "subagents_observed": 2,
+    "scope": "native HTTP lifecycle and evaluation audit; new documents/tests only",
+    "latest_check": "Unchanged runtime pending isolatedwrite and existingbackgroundtask, OpusLow. No extra sessions/resume; cloudbalance not inferred."
+  },
+  "attack": {
+    "session": "session_01Pz9hrk9DmnHbVqaMdGWhNg",
+    "assignment_received": true,
+    "subagents_observed": 2,
+    "scope": "faithful primary-source attack specifications and parallel experiment design; new documents only"
+  },
+  "eagle3": {
+    "session": "session_015cKgTt621mFEpR8cEuaYMx",
+    "assignment_received": true,
+    "status_observed": "responding; preparing two reviewers",
+    "subagents_observed": null,
+    "scope": "pinned native lifecycle and deployment/CI independent review"
+  },
+  "next_action": "local work only",
+  "gpu_launch_authority": "Codex only; existing limits retained",
+  "authorized_sessions": [
+    "session_017p61gLuBDfboHFvqEAK5Sg"
+  ],
+  "restriction": "One runtime session only, Opus Low. Other entries are historical; do not resume or request extra Claude agents.",
+  "latest_verified_runtime_handoff": {
+    "commit": "6799dd35b8572049de249feb9456fea4cf753d46",
+    "fetched": true,
+    "assignment_receipt_verified": true,
+    "scope": "GitHub main only; local unmerged implementation absence cannot be inferred",
+    "next_assignment": "historical-v3 vs future audit impact, isolated docs/tests only",
+    "next_receipt_verified": false,
+    "cloud_credits_owner_screenshot_usd": 93
+  },
+  "followup_receipt": {
+    "verified": true,
+    "message": 58,
+    "response": 59,
+    "assignment": "historical counterbalanced-v3 versus future impact",
+    "scope": "single Claude OpusLow noadditionalagents"
+  },
+  "last_verified_commit": "02ac59f",
+  "last_verified_message": 60,
+  "actual_activity": "running runtime repair tests",
+  "receipt_verified": true,
+  "verified_at": "2026-10-05T06:22:42.402640+00:00",
+  "latest_fetched_commit": "b5b6365",
+  "integration": "independent prerequisite-chain review underway; no blind shared-file replacement",
+  "last_verified_at": "2026-10-05T07:26:30.218892+00:00",
+  "runtime_current_verified_state": {
+    "session": "session_017p61gLuBDfboHFvqEAK5Sg",
+    "effort": "Low",
+    "completion_commit": "460bd01",
+    "parent_state": "Running",
+    "last_received_message": 64,
+    "new_assignment_received": true,
+    "assignment": "CPU-only atomic durable structured JSON/status metadata; no evaluation or frozen-stage changes",
+    "actual_activity": "Currently streaming: reading JSON helper and other text writes",
+    "verified_at": "2026-10-05T08:13:43.534476+00:00"
+  },
+  "last_seen_message": 66,
+  "actual_state": "Idle verified after Stop; no further assignments",
+  "assignment": "end-to-end metadata-write failure controls",
+  "model": "Opus5.5Low",
+  "owner_policy": "Do not use Claude; credits nearly exhausted"
+}

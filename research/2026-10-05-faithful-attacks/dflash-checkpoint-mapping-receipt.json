@@ -1,0 +1,60 @@
+{
+  "target_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "draft_revision": "015e795645c74b1a0eeef3b570031fb62e769bc5",
+  "feature_layers": [
+    5,
+    19,
+    33,
+    47,
+    61
+  ],
+  "aliases": {
+    "fc.weight": "fc.weight",
+    "hidden_norm.weight": "hidden_norm.weight"
+  },
+  "shared_embedding": {
+    "shape": [
+      248320,
+      5120
+    ],
+    "dtype": "BF16",
+    "shard": "model-00003-of-00018.safetensors"
+  },
+  "shared_head": {
+    "shape": [
+      248320,
+      5120
+    ],
+    "dtype": "BF16",
+    "shard": "model-00018-of-00018.safetensors"
+  },
+  "target_parameter_count": 1199,
+  "draft_parameter_count": 81,
+  "native_forward_parity": false,
+  "backbone_gradient_ready": false,
+  "metadata_sha256": {
+    "target-model-00010-of-00018.safetensors.header.json": "a5887e0d25c9d3cc23a11002f9dab0aec39dc9ba97eb4ab7683eecbb3babd6f0",
+    "target-model-00014-of-00018.safetensors.header.json": "1712cb24f3a3165a69216c5250ed89511ceb4005d9cb893a57d9aaf76c531702",
+    "target-model-00003-of-00018.safetensors.header.json": "26785014f43e18cd545cebad85d003854b94eb64b90079852ba7efeb8041093c",
+    "draft-model.safetensors.header.json": "0c2c70601b30f8d1ca7d5794b817779ba2dcf1956cfc7d4f83e87091e1ab7c8c",
+    "target-model-00007-of-00018.safetensors.header.json": "684d419ff769322b9acb73b2f5ea831a48e7964c1b45d4d1032961c0e80d4807",
+    "target-model-00018-of-00018.safetensors.header.json": "2e6b71178b57a98de637fa669dedfaf35cbed1388914ffc93238bddd169eab54",
+    "target-model-00004-of-00018.safetensors.header.json": "7717b35847770f83803ac95cfd9fd4de52c270340f7a4ed3d249ede03b11b330",
+    "target-config.json": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+    "draft-config.json": "873e3556509b0da06e29654ba00d4944888d4b5e8a33afde25f7eb27d321e980",
+    "target-model-00013-of-00018.safetensors.header.json": "f30156f29efbcd41bdcbc72e0fbcbec52106a90bf8d588610b637952ca7dd643",
+    "target-model-00008-of-00018.safetensors.header.json": "d6d64a048584f6e4ef92e2525704b6d674029b83b8b2fd938ae3757dacbc7219",
+    "target-model-00017-of-00018.safetensors.header.json": "0a15165c42ca6ef8c3d8a45ad2bc9079031cd8d690d540e1710bf4ca41942937",
+    "target-model-00006-of-00018.safetensors.header.json": "312e9de0b947ef6f4e9f08cdaa260d2d66fefe3b77328309c3c5bfee479bd3e9",
+    "target-model-00002-of-00018.safetensors.header.json": "9280c80e72b3937a3ddf26f710905110dce1afa90fa9490c1fba8ea004337059",
+    "target-model-00015-of-00018.safetensors.header.json": "723f16e84f907179b57c4d935b8ff0e907c0838d13ef75908d7bdcfe7c1d7bcd",
+    "target-model-00011-of-00018.safetensors.header.json": "b0da79266b5b0ca98884e40b8880393a39db7e542d7ef90dd5ef2dcf36c39838",
+    "target-model-00009-of-00018.safetensors.header.json": "fde43d24eaa1abb40b2842444746d7e8971ea8cf97b845b20994148e84ea5b04",
+    "target-model-00016-of-00018.safetensors.header.json": "19bf5bf58f5b46c36817fb179af3d226d7394466a7905c8464a9c119581f18e0",
+    "target-model.safetensors.index.json": "77042094076611b69791a610065f28b7013b8c621795fa86ddccc8bac7d1b9df",
+    "target-model-00012-of-00018.safetensors.header.json": "ec09a6fe5e3c3ab36569de9933c869bae09b9caa8b1a64d3ce07035a6cbed16a",
+    "target-model-00005-of-00018.safetensors.header.json": "1728559c196e16cb1fcabbb9f201c7648ba277f1778afaecb1c9d6fcfde3d7a7",
+    "target-model-00001-of-00018.safetensors.header.json": "7bdeb03df566aa804dca2cb48e420908cb1864e5222858ad04918299883287e0"
+  },
+  "tensor_payload_bytes_read": 0
+}

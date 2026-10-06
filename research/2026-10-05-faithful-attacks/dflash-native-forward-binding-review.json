@@ -1,0 +1,54 @@
+{
+  "status": "implemented source-grounded native instance binding; CPU actor controls only",
+  "entry": "WorkerCapture(actual_worker, Recorder, package_root, closed_native_source_pins, graphs_disabled=True, case=frozen_case); invoke actual target prefill/context append and one actual draft forward inside scope; comparison_values()->43 actual tensors",
+  "local_closure": {
+    "scripts/dflash_native_forward_observer.py": "d43e21e65f170099640b0eee8b6a08b3be57ac3d451e6f2ef3ececc126ad2643",
+    "scripts/dflash_native_forward_evidence.py": "439b5a23f40f7fb74c064352a8381faf38386e26f79f3532d1bfbf214952001d",
+    "scripts/dflash_native_payload_evidence.py": "38f36426c2fce8ecfd5ac717eb791d039c08505ee34dddf91c4a5db7a79b5f43",
+    "scripts/dflash_checkpoint_mapping.py": "11d9804ff8820cd14210ccdda5d03552dd9aefdafe35d8f76bbdae4da877c2a6",
+    "scripts/dflash_capture_alignment.py": "e39b82edb3bc6ecb57dbec26d097275822eb83b0e6253cf6643b9f8d8c7b2b5b",
+    "scripts/dflash_eager_draft_stack.py": "6319e865092136a95145abbc6350946f951bad09bcec5187b8fcd2e9718ea656",
+    "scripts/dflash_eager_attention.py": "2fb716dc298bd1a3defae7e895625e372407d87fd6ff3a6f4e630d667b28b9f5",
+    "scripts/dflash_decoder_composition.py": "ca41738aa867131ac492a2ded6b9278acfb4a6d363eb6cda11748786f4fb61b2",
+    "scripts/dflash_grouped_conv_autograd.py": "8bc249c03a8ed87f7861ca1fb2a823fc04b1fc7086114bdc348937265ede136d",
+    "scripts/dflash_offline_gradient_pieces.py": "8c78dab34c24309f22b4532247a7ec003b926102daccaf6dfcf1f5ffc92a5827",
+    "scripts/dflash_selector_autograd_reference.py": "f3160b5227054b36ceb7eec335ec322a6994566664ce4e7f12946ab2081c5a5a"
+  },
+  "native_source_archive": "archive_source_package(actual_sglang_package, exclusive_output, shared_deadline) archives whole .py/.cu/.cuh/.cpp/.h/.json inventory; image digest separately binds native binaries/dependencies",
+  "source_locators": {
+    "actual_target_layers": "pinned qwen3_5.py2294 uses self.model.embed_tokens; Qwen3_5ForCausalLM self.layers; wrapper target model.model.layers, not HF parameter-name model.language_model inference",
+    "collector": "pinned qwen3_5.py1814 constructs AuxHiddenStateList;1825 passes actual collector into flagged layer. Layer5 prehook observes actual collector before first capture, no global class patch",
+    "append": "pinned dflash_worker_v2.py1758 _append_target_hidden_to_draft_kv_by_loc;1865 project_target_hidden called after native padding/device conversions. Exact capture concatenation required",
+    "proposal": "pinned dflash_worker_v2.py2553 ForwardBatch TARGET_VERIFY actual input_embeds/positions/out_cache_loc;2575 actual draft_model_runner.forward; original returned object retained",
+    "cache": "visible_kv_snapshot validates actual compact physical prefix against target request map and uses current RadixAttention proposal K/V, not stale proposal pool"
+  },
+  "preservation": {
+    "original_constructor_calls": true,
+    "original_selector_calls": true,
+    "original_verifier_calls": true,
+    "global_model_classes_modified": false,
+    "instance_restoration": true,
+    "primary_error_retained": true,
+    "all_cleanup_attempted": true
+  },
+  "tests": {
+    "cached_torch2_5_1_CPU": "25 passed, no skips (observer11+forward9+payload5)",
+    "ruff": "pass",
+    "strict_mypy_observer": "pass"
+  },
+  "remaining_actual_run_gaps": [
+    "Native ModelRunner/worker construction and one-prefill/one-draft orchestration still need server actor integration; no actual native invocation executed.",
+    "All source-class/callable hashes require closed pinned SG inventory, including actual KV pool. CPU actor tests deliberately monkeypatch source guards and cannot establish native imports.",
+    "Actual single full target capture concat and context append may reject padding/chunked prefill/extra forwards; these unsupported cases must remain failures.",
+    "Externally frozen full payload/checkpoint inventory and active loaded tensor linkage still absent.",
+    "Exact BF16 perturbation may round to unchanged value; before/after tensor evidence is retained, no noncausal empirical sensitivity claimed.",
+    "Peak memory/startup/full-payload hash shared750-second feasibility, available workspace/credits and executable eager reconstruction callback remain unverified."
+  ],
+  "claims": {
+    "native_execution": false,
+    "native_forward_parity": false,
+    "native_backward": false,
+    "full_suffix_gradient": false,
+    "attack_success": false
+  }
+}

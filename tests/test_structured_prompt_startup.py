@@ -4,7 +4,6 @@ import importlib.util
 import json
 from http.client import IncompleteRead
 from io import BytesIO
-from pathlib import Path
 from urllib.error import HTTPError
 
 import pytest
@@ -144,14 +143,15 @@ def test_body_archive_failure_still_attempts_metadata_and_preserves_primary(monk
         raise primary
 
     monkeypatch.setattr(m, "urlopen", fail)
-    original_write = Path.write_bytes
+    original_write = m.write_evidence_bytes
 
     def archive_fault(path, body):
         if path.name == "gc.body":
             raise OSError("body archive failed")
         return original_write(path, body)
 
-    monkeypatch.setattr(Path, "write_bytes", archive_fault)
+    # Raw bodies are archived through write_evidence_bytes (exclusive, fsynced).
+    monkeypatch.setattr(m, "write_evidence_bytes", archive_fault)
     with pytest.raises(RuntimeError) as caught:
         m.confirm_startup_gc(
             destination=tmp_path / "gc", deadline=m.time.monotonic() + 10, ready=True

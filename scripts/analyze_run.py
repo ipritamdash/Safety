@@ -9,6 +9,7 @@ from pathlib import Path
 
 from specdec_robustness.reporting import (
     compare_request_interaction,
+    load_planned_units,
     load_request_records,
     summarize_requests,
 )
@@ -25,6 +26,8 @@ def main() -> int:
     parser.add_argument("--report-missing", action="store_true")
     args = parser.parse_args()
     records = load_request_records(args.records, allow_incomplete=args.allow_incomplete)
+    # Planned units with no recorded request must be counted, not silently absent.
+    planned = load_planned_units(args.records)
     print(summarize_requests(records))
     if args.metric:
         result = compare_request_interaction(
@@ -32,6 +35,7 @@ def main() -> int:
             metric=args.metric,
             allow_synthetic=args.allow_synthetic,
             missing="report" if args.report_missing else "error",
+            planned_units=planned or None,
         )
         print(json.dumps(result.to_dict(), indent=2, allow_nan=False))
     return 0

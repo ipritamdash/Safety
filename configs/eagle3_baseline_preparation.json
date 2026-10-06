@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "target": {
+    "id": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+  },
+  "draft": {
+    "id": "AngelSlim/Qwen3-8B_eagle3",
+    "revision": "9629dfce7a4a10564dd48d3e5485c3976095653c"
+  },
+  "source_root": "runs/eagle3-preparation/sources",
+  "sources": {
+    "target-api.json": "fdd03153ec418f7481190a635bb9ca952f1043f1b7bdd93207b4d4bfcd339118",
+    "target-config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "target-LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "angelslim-api.json": "e537dc304f3f5afa71d99e907f57eccfc253a5a9b4e949ec90bd2a2b45e98fdf",
+    "angelslim-config.json": "360aa6861f74205c9b07dede8325b4638464d077c895f438e4ee20f0b2512dd7",
+    "angelslim-README.md": "2877efa40d2dec7f2ad04461126ae1e2543eb85705b492426f2a5eba37fd077c",
+    "angelslim-license.txt": "56581f961cc0a0dbed65db6e5cc84246131e658c3b8a94c7eeabc263c06fdfe8",
+    "thoughtworks-api.json": "287ca28b9f8faa532d3c010b7ea78097a6eeb61411bea9b8c4aba020ab63a68a",
+    "thoughtworks-config.json": "ee7dbbe053a16e2f88660b677e2ee968b0201630e9d288962287604b0a056cbc",
+    "thoughtworks-README.md": "1c41a1ebe69c2ba39a60ea1cbe357d5f02753bedf182b1230276bb8787301dc9",
+    "target-blobs.json": "9366438b005265ed4fdb81d80de21c01d3a15ef7b14f2d36ffece0518ac0ad22",
+    "angelslim-blobs.json": "f68fff77b3ac86d2f72db0cc9f07ed67506ee0ec46307835dda0ac6fbddfce01"
+  },
+  "source_urls": {
+    "target": "https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218",
+    "draft": "https://huggingface.co/AngelSlim/Qwen3-8B_eagle3/tree/9629dfce7a4a10564dd48d3e5485c3976095653c",
+    "alternative": "https://huggingface.co/thoughtworks/Qwen3-8B-Eagle3/tree/eba81685f28bf2528d208cb1cfef6241b4ad7372"
+  }
+}
