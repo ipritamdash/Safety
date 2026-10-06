@@ -161,6 +161,17 @@ def execute(args: argparse.Namespace, *, started: float | None = None) -> dict[s
                 "calibration.json",
                 "tokenizer-identity.json",
             ]
+        if manifest.get("remaining_group_input") is not None:
+            input_names += [
+                "original-manifest.json",
+                "derived-manifest.json",
+                "root-audit.json",
+                "collection-inventory.json",
+                "collection-source.json",
+                "calibration.json",
+                "summary.json",
+                "tokenizer-identity.json",
+            ]
         for name in input_names:
             remaining(deadline)
             shutil.copyfile(args.prepared / name, args.output / name)

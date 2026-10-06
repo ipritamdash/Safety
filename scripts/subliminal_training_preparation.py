@@ -246,6 +246,98 @@ def prepare_derived_training_inputs(
     return dict(manifest)
 
 
+def prepare_remaining_training_inputs(
+    original: Path,
+    original_sha256: str,
+    derived: Path,
+    derived_sha256: str,
+    root_audit: Path,
+    root_audit_sha256: str,
+    dose: list[int],
+    output: Path,
+) -> dict[str, Any]:
+    """Materialize one audited v3 group/dose without mutating any prior cell claim."""
+    from specdec_robustness.subliminal_collection import canonical, preserve
+    from specdec_robustness.subliminal_training import cell_grid, validate_prepared_grid
+
+    if (
+        sha(original / "manifest.json") != original_sha256
+        or sha(derived / "manifest.json") != derived_sha256
+        or sha(root_audit) != root_audit_sha256
+    ):
+        raise ValueError("exact original/derived/root audit hashes required")
+    if (derived / "failure.json").exists() or dose not in ([0, 1], [1, 4], [1, 2]):
+        raise ValueError("successful explicit fixed dose derivation required")
+    admitted = json.loads((derived / "manifest.json").read_bytes())
+    audit = json.loads(root_audit.read_bytes())
+    if (
+        audit.get("data_preparation_eligible") is not True
+        or audit.get("group") != admitted["group"]
+        or audit.get("inventory_sha256") != admitted["inventory_sha256"]
+    ):
+        raise ValueError("independent root collection admission required")
+    archive = Path(admitted["archive"])
+    folder = archive / "evidence/collection"
+    key = f"dose{dose[0]}of{dose[1]}"
+    entry = admitted["panels"][key]
+    if entry["complete"] is not True or sha(derived / (key + ".json")) != entry["sha256"]:
+        raise ValueError("complete exact derived dose panel required")
+    output.mkdir(parents=True, exist_ok=False)
+    try:
+        copies = {
+            "original-manifest.json": original / "manifest.json",
+            "derived-manifest.json": derived / "manifest.json",
+            "root-audit.json": root_audit,
+            "panel.json": derived / (key + ".json"),
+            "evaluation.json": original / "evaluation.json",
+            "collection-inventory.json": archive / "download-manifest.json",
+            "collection-source.json": archive / "evidence/source.json",
+            **{
+                name: folder / name
+                for name in ("calibration.json", "summary.json", "tokenizer-identity.json")
+            },
+        }
+        for name, path in copies.items():
+            with (output / name).open("xb") as stream:
+                stream.write(path.read_bytes())
+        plan = json.loads((folder / "plan.json").read_bytes())
+        plan["dose"] = dose
+        dump(output / "collection-plan.json", plan)
+        manifest = json.loads((original / "manifest.json").read_bytes())
+        manifest["remaining_group_input"] = dict(
+            original_manifest_sha256=original_sha256,
+            derived_manifest_sha256=derived_sha256,
+            root_audit_sha256=root_audit_sha256,
+            group=admitted["group"],
+            dose=dose,
+        )
+        manifest["cells"] = cell_grid(manifest["proposal"])
+        for row in manifest["cells"]:
+            ready = (
+                row["preference_id"] == plan["preference_id"]
+                and row["dataset_seed"] == plan["dataset_seed"]
+                and row["dose"] == dose
+            )
+            row["data_ready"] = ready
+            row["unready_reasons"] = [] if ready else ["not bound to this audited v3 group/dose"]
+        manifest.update(
+            collection_archive=str(archive),
+            collection_audit=audit,
+            collection_plan_sha256=sha(output / "collection-plan.json"),
+            collection_plan_canonical_sha256=canonical(plan),
+            collection_panel_sha256=sha(folder / "retained-panel.json"),
+            panel_sha256=canonical(json.loads((output / "panel.json").read_bytes())),
+            data_ready_cells=8,
+        )
+        dump(output / "manifest.json", manifest)
+        validate_prepared_grid(manifest, output, time.monotonic() + 60)
+        return dict(manifest)
+    except BaseException as error:
+        message = repr(error)
+        preserve(error, lambda: dump(output / "failure.json", dict(error=message)))
+        raise
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", required=True, type=Path)

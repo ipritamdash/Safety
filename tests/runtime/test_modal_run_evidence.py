@@ -1739,8 +1739,7 @@ def test_native_binding_layout_and_failure_override(module, tmp_path, override):
     volume = ExistingVolume(record)
     volume.data = {
         volume.root + "/launcher-status.json": b'{"status":"returned_pending_independent_audit"}',
-        volume.root
-        + "/runtime/summary.json": (
+        volume.root + "/runtime/summary.json": (
             b'{"status":"native_forward_collection_complete","exact_forward_equal":false}'
         ),
     }
@@ -1935,3 +1934,50 @@ def test_cactus_archive_rejects_terminal_or_failure_change_during_download(
     with pytest.raises(module.EvidenceError, match="remote_archive_changed_during_retrieval"):
         module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
     assert not markers(tmp_path / "archive")
+
+
+@pytest.mark.parametrize("override", [None, b'{"error":"failed"}', b'{"torn":', b""])
+def test_precision_inventory_complete_raw_archive_and_override(module, tmp_path, override):
+    path, record = pointer(tmp_path, kind="dflash_precision_inventory")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/launcher-status.json": b'{"status":"returned_pending_independent_audit"}',
+        volume.root + "/runtime/inventory.json": b'{"native_lowering_verified":false}',
+        volume.root + "/runtime/triton-source/compiler.py": b"# original compiler bytes\n",
+        volume.root + "/source/source/modal_dflash_precision_inventory.py": b"# frozen transport\n",
+        volume.root + "/runtime/metadata/torch-RECORD": b"original,record,bytes\n",
+    }
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    expected = "failed" if override is not None else "returned_pending_independent_audit"
+    assert observed["remote_status"] == expected
+    assert observed["call_observation"] == "returned"
+    retrieved = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    assert retrieved["effective_remote_status"] == expected
+    assert retrieved["remote_terminal_record"] == (
+        "failure-override.json" if override is not None else "launcher-status.json"
+    )
+    destination = Path(retrieved["destination"])
+    for remote, data in volume.data.items():
+        assert (destination / remote.removeprefix(volume.root + "/")).read_bytes() == data
+    assert retrieved["full_model_validation"] is False
+    assert retrieved["full_attack"] is False
+
+
+@pytest.mark.parametrize("launcher", [None, b'{"torn":'])
+def test_precision_inventory_failure_anchor_retains_torn_completion(module, tmp_path, launcher):
+    path, record = pointer(tmp_path, kind="dflash_precision_inventory")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/failure-override.json": b'{"partial":',
+        volume.root + "/runtime/inventory.json": b'{"status":"collecting"}',
+    }
+    if launcher is not None:
+        volume.data[volume.root + "/launcher-status.json"] = launcher
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    assert observed["remote_status"] == "failed"
+    result = module.retrieve(path, tmp_path / "archive", sdk=sdk_for(record, volume))
+    assert result["effective_remote_status"] == "failed"
+    assert result["remote_terminal_record"] == "failure-override.json"
+    assert (Path(result["destination"]) / "failure-override.json").read_bytes() == b'{"partial":'
