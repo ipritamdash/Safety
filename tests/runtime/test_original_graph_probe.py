@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-GRAPH_CPU = Path(__file__).resolve().parent / "fixtures" / "graph_cpu"
+GRAPH_CPU = Path(__file__).resolve().parents[1] / "fixtures" / "graph_cpu"
 INPUT_SOURCES = ("synthetic", "real")
 
 

@@ -23,7 +23,7 @@ def test_fixed_cost_free_protocol(source):
         # SYNTHETIC CPU FIXTURE (placeholder token ids; not model evidence). The target
         # preflight has no frozen input-hash constant, so no production value is patched.
         data = (
-            Path(__file__).resolve().parent / "fixtures/graph_cpu/task_inputs.json"
+            Path(__file__).resolve().parents[1] / "fixtures/graph_cpu/task_inputs.json"
         ).read_bytes()
     value = runtime.preflight(data)
     assert len(value["panel"]) == 12
