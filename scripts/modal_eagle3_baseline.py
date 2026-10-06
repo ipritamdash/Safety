@@ -389,7 +389,11 @@ def execute(source: dict[str, Any]) -> dict[str, Any]:
         if re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", source.get("run_id", "")):
             preserve(
                 primary,
-                [lambda: write(destination / "launcher-status.json", status), output_volume.commit],
+                [
+                    # Exclusive: a run_id collision must never overwrite prior run evidence.
+                    lambda: write(destination / "launcher-status.json", status, True),
+                    output_volume.commit,
+                ],
             )
 
 
