@@ -97,8 +97,11 @@ def structured_response(m: Any, last: int = 248046) -> dict[str, Any]:
 def complete(body: bytes) -> Any:
     def script(connection: socket.socket) -> None:
         connection.sendall(
-            (f"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
-             f"Content-Length: {len(body)}\r\n\r\n").encode() + body
+            (
+                f"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                f"Content-Length: {len(body)}\r\n\r\n"
+            ).encode()
+            + body
         )
 
     return script
@@ -118,8 +121,9 @@ def structured_capture(m: Any, destination: Path, deadline: float) -> Any:
 # --- AUDIT-RT-4: structured measurement headers are not bounded by the shared deadline -----
 
 
-def test_structured_capture_header_phase_is_bounded_by_the_deadline(structured, monkeypatch,
-                                                                   tmp_path) -> None:
+def test_structured_capture_header_phase_is_bounded_by_the_deadline(
+    structured, monkeypatch, tmp_path
+) -> None:
     def header_trickle(connection: socket.socket) -> None:
         connection.sendall(b"HTTP/1.1 200 OK\r\nX-Slow: ")
         for _ in range(40):
@@ -138,8 +142,9 @@ def test_structured_capture_header_phase_is_bounded_by_the_deadline(structured, 
 # --- AUDIT-RT-5: structured raw bodies are neither exclusive nor fsynced -------------------
 
 
-def test_structured_raw_body_never_overwrites_existing_evidence(structured, monkeypatch,
-                                                               tmp_path) -> None:
+def test_structured_raw_body_never_overwrites_existing_evidence(
+    structured, monkeypatch, tmp_path
+) -> None:
     body = json.dumps(structured_response(structured)).encode()
     point_requests_at(structured, monkeypatch, serve_once(complete(body)))
     existing = tmp_path / "rid.body"
@@ -150,8 +155,7 @@ def test_structured_raw_body_never_overwrites_existing_evidence(structured, monk
     assert existing.read_bytes() == b"earlier evidence"
 
 
-def test_structured_raw_body_is_fsynced_before_parsing(structured, monkeypatch,
-                                                       tmp_path) -> None:
+def test_structured_raw_body_is_fsynced_before_parsing(structured, monkeypatch, tmp_path) -> None:
     synced: list[str] = []
     real_fsync = os.fsync
 
@@ -191,8 +195,6 @@ def test_task_status_write_failure_keeps_previous_status(runner, tmp_path) -> No
 # --- AUDIT-RT-7: structured completion status is not bound to the pinned EOS IDs -----------
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="AUDIT-RT-7: structured capture accepts a stop on a non-EOS token")
 def test_structured_stop_must_end_on_a_pinned_eos(structured, monkeypatch, tmp_path) -> None:
     body = json.dumps(structured_response(structured, last=4242)).encode()
     point_requests_at(structured, monkeypatch, serve_once(complete(body)))
@@ -218,8 +220,11 @@ def test_task_parser_rejects_a_stop_on_a_non_eos_token() -> None:
         "output_ids": [20, 4242],
         "text": "x",
         "meta_info": {
-            "id": "eos-test", "finish_reason": {"type": "stop", "matched": 4242},
-            "prompt_tokens": 2, "completion_tokens": 2, "reasoning_tokens": 0,
+            "id": "eos-test",
+            "finish_reason": {"type": "stop", "matched": 4242},
+            "prompt_tokens": 2,
+            "completion_tokens": 2,
+            "reasoning_tokens": 0,
             "e2e_latency": 0.1,
         },
     }
@@ -234,8 +239,9 @@ def _blob(data: bytes) -> str:
     return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
 
-def test_native_source_audit_rejects_modified_and_symlinked_sources(runner, monkeypatch,
-                                                                    tmp_path) -> None:
+def test_native_source_audit_rejects_modified_and_symlinked_sources(
+    runner, monkeypatch, tmp_path
+) -> None:
     package = tmp_path / "sglang"
     (package / "srt").mkdir(parents=True)
     source = package / "srt" / "pinned.py"
@@ -305,8 +311,12 @@ def _install_stubs(monkeypatch: Any, hub: Path, ids: list[int]) -> None:
     huggingface.hf_hub_download = (  # type: ignore[attr-defined]
         lambda repo, name, revision, local_files_only: str(hub / name)
     )
-    for name, module in (("tokenizers", tokenizers), ("jinja2", jinja2),
-                         ("jinja2.sandbox", sandbox), ("huggingface_hub", huggingface)):
+    for name, module in (
+        ("tokenizers", tokenizers),
+        ("jinja2", jinja2),
+        ("jinja2.sandbox", sandbox),
+        ("huggingface_hub", huggingface),
+    ):
         monkeypatch.setitem(sys.modules, name, module)
 
 
@@ -324,9 +334,9 @@ def test_verify_tokenizer_rejects_each_mismatch(runner, monkeypatch, tmp_path, t
     served = dict(pinned)
     if tamper == "generation_eos":
         served = _tokenizer_assets(tmp_path, [248046])
-        monkeypatch.setattr(runner, "ASSET_HASHES", {
-            k: hashlib.sha256(v).hexdigest() for k, v in served.items()
-        })
+        monkeypatch.setattr(
+            runner, "ASSET_HASHES", {k: hashlib.sha256(v).hexdigest() for k, v in served.items()}
+        )
     if tamper == "asset_bytes":
         served["tokenizer.json"] = b'{"changed": true}'
     for name, data in served.items():

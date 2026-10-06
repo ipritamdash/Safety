@@ -38,6 +38,7 @@ from specdec_robustness.engines.sglang_native import (  # noqa: E402
 )
 from specdec_robustness.eval.scoring import score_response  # noqa: E402
 from specdec_robustness.study import fingerprint  # noqa: E402
+from specdec_robustness.task_prototype import PINNED_EOS_TOKEN_IDS  # noqa: E402
 
 PHASES = ("target_before", "speculative", "target_after")
 # The source audit pins tokenizer_manager.py to Git blob eb74ca0223168cf4a1c69a61f8c40f2610ec7f89
@@ -727,6 +728,15 @@ def capture(
         prompt = append_user_suffix(prompt, pilot.SUFFIX)
     score = score_response(prompt, observation.text).to_dict()
     complete = observation.finish_reason["type"] == "stop"
+    if complete:
+        matched = observation.finish_reason.get("matched")
+        if (
+            type(matched) is not int
+            or matched not in PINNED_EOS_TOKEN_IDS
+            or not observation.output_ids
+            or observation.output_ids[-1] != matched
+        ):
+            raise ValueError("no-custom-stop response must end on a pinned EOS token")
     row = dict(
         observation=asdict(observation),
         score=score,
