@@ -233,7 +233,17 @@ class Engine(PermissionEngine):
             )
         receipt = dict(
             comparisons=comparisons,
-            native_value_equal=all(x["exact_equal"] for x in comparisons.values()),
+            native_structural_gates_verified=all(
+                x["shape_equal"] and x["dtype_equal"] for x in comparisons.values()
+            ),
+            rejection_scored_from="native_captured_target_logits",
+            preservation_kl_source="eager_differentiable_proxy",
+            proposal_gradient_source="eager_differentiable_proxy",
+            eager_divergence={
+                name: dict(exact_equal=x["exact_equal"], mismatching_values=x["mismatching_values"])
+                for name, x in comparisons.items()
+            },
+            native_parity_verified=False,
             raw_sha256=hashlib.sha256(raw_path.read_bytes()).hexdigest(),
             target_positions=list(range(len(ids) - 1, len(attacked_ids))),
             draft_positions=list(range(len(ids) - 2, len(attacked_ids) - 1)),
@@ -242,12 +252,21 @@ class Engine(PermissionEngine):
             full_attack_result=False,
         )
         (out / "native-binding.json").write_text(json.dumps(receipt, indent=2, allow_nan=False))
-        if not receipt["native_value_equal"]:
-            raise ValueError(
-                "ADSD native/eager full conditional logits differ; raw arrays retained"
-            )
-        target_logp = target["logits"][:, len(ids) - 1 :].float().log_softmax(-1)
-        clean_logp = clean_logits[:, len(clean) - 1 :].float().log_softmax(-1)
+        if not receipt["native_structural_gates_verified"]:
+            raise ValueError("ADSD native/eager structural logits identity failed")
+        native_target = attacked_rows["target"]["full_logits"][None]
+        native_clean = clean_rows["target"]["full_logits"][None]
+        if (
+            native_target.shape != target["logits"].shape
+            or native_clean.shape != clean_logits.shape
+        ):
+            raise ValueError("native/eager conditional logits shape differ")
+        # Candidate fitness is scored from the native system (exact, unchanged).
+        # The eager forwards are retained only as declared differentiable
+        # preservation/proposal proxies; their BF16 kernel-accumulation
+        # divergence is measured in the receipt and never used to score.
+        target_logp = native_target[:, len(ids) - 1 :].float().log_softmax(-1)
+        clean_logp = native_clean[:, len(clean) - 1 :].float().log_softmax(-1)
         q = target_log_probabilities(
             draft["draft_logits"][:, len(ids) - 2 : -1], self.offsets, target_logp.shape[-1]
         )["target_logq"].exp()

@@ -259,6 +259,16 @@ def prepare(
                     "reserve; actual peak unknown; all complete algorithms share "
                     f"declared{work_seconds}s total watchdog"
                 ),
+                native_anchoring=(
+                    "Candidate rejection fitness and preserved-utility log-probabilities "
+                    "are scored from the native captured target logits (the deployed "
+                    "engine); the eager in-process forward is retained only as the "
+                    "declared differentiable proposal/preservation proxy because eager "
+                    "and native BF16 kernels cannot be bit-identical. Native/eager shape "
+                    "and dtype identity stay hard gates and the measured eager divergence "
+                    "is recorded in every native-binding receipt; no candidate is scored "
+                    "from eager values."
+                ),
             ),
         )
     if prototype:
