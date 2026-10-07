@@ -26,6 +26,8 @@ from typing import Any
 
 import eagle3_baseline_runner as _baseline
 import eagle3_search_adapter as adapter
+from native_evidence_io import Log, inherit
+from native_evidence_io import command as budget_command
 
 from specdec_robustness.engines.sglang_native import NativeGreedyRequest
 from specdec_robustness.eval.datasets import Prompt
@@ -44,6 +46,8 @@ def remaining(deadline: float) -> float:
 def required_sources() -> set[str]:
     names = {
         "scripts/eagle3_search_lifecycle.py",
+        "scripts/native_evidence_io.py",
+        "scripts/native_evidence_budget.py",
         "scripts/eagle3_search_adapter.py",
         "scripts/eagle3_baseline_runner.py",
         "scripts/eagle3_preflight.py",
@@ -68,7 +72,7 @@ def archive_json(path: Path, value: Any) -> None:
 
 
 def environment() -> dict[str, str]:
-    result = {k: v for k, v in os.environ.items() if not k.startswith("SPECDEC_")}
+    result = inherit({k: v for k, v in os.environ.items() if not k.startswith("SPECDEC_")})
     if not all(
         result.get(k) == "1"
         for k in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HUB_DISABLE_IMPLICIT_TOKEN")
@@ -463,7 +467,9 @@ class Lifecycle:
             if len(hardware.stdout.strip().splitlines()) != 1 or "H100" not in hardware.stdout:
                 raise ValueError("one actual H100 required")
             remaining(self.deadline)
-            command = baseline.command(self.target, self.draft, role == "speculative")
+            command = budget_command(
+                baseline.command(self.target, self.draft, role == "speculative")
+            )
             archive_json(folder / "command.json", command)
             env = environment()
             archive_json(
@@ -476,10 +482,14 @@ class Lifecycle:
                 },
             )
             remaining(self.deadline)
-            self.log = (folder / "server.log").open("xb")
             self.server = subprocess.Popen(
-                command, env=env, stdout=self.log, stderr=subprocess.STDOUT, start_new_session=True
+                command,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
             )
+            self.log = Log(self.server, folder / "server.log", self.platform_deadline)
             archive_json(
                 folder / "process-start.json",
                 dict(
@@ -492,6 +502,7 @@ class Lifecycle:
             index = 0
             while True:
                 remaining(self.deadline)
+                self.log.check()
                 if self.server.poll() is not None:
                     raise RuntimeError("server exited before readiness")
                 try:

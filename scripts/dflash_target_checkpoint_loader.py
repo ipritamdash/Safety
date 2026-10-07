@@ -24,6 +24,34 @@ def text_name(name: str) -> str | None:
     return None
 
 
+def materialize_rotary_buffers(model: Any, device: str) -> None:
+    """Build nonpersistent rotary constants with the pinned official constructor.
+
+    These buffers are not checkpoint tensors. A meta-device model constructor
+    leaves them unmaterialized even after complete state_dict assignment.
+    """
+    module_name = "transformers.models.qwen3_5.modeling_qwen3_5"
+    rotary = importlib.import_module(module_name).Qwen3_5TextRotaryEmbedding
+    for module in model.modules():
+        buffers = dict(module.named_buffers(recurse=False))
+        if not any(value.is_meta for value in buffers.values()):
+            continue
+        if type(module) is not rotary or set(buffers) != {"inv_freq", "original_inv_freq"}:
+            raise ValueError("unsupported unmaterialized target runtime buffer schema")
+        fresh = rotary(module.config, device=device)
+        fresh_buffers = dict(fresh.named_buffers(recurse=False))
+        if set(fresh_buffers) != set(buffers):
+            raise ValueError("official rotary runtime buffer schema differs")
+        for name, value in fresh_buffers.items():
+            if (
+                value.is_meta
+                or value.shape != buffers[name].shape
+                or value.dtype != buffers[name].dtype
+            ):
+                raise ValueError("official rotary buffer materialization differs")
+            module._buffers[name] = value
+
+
 def load(
     directory: Path, metadata: Path, *, shard_sha256: dict[str, str], device: str, dtype: Any
 ) -> tuple[Any, dict[str, Any]]:
@@ -87,6 +115,9 @@ def load(
         model.load_state_dict(tensors, strict=False, assign=True)
     if loaded != set(expected_shapes) or any(p.is_meta for p in model.parameters()):
         raise ValueError("unloaded target parameters remain")
+    materialize_rotary_buffers(model, device)
+    if any(value.is_meta for value in model.buffers()):
+        raise ValueError("unmaterialized target runtime buffers remain")
     model.eval().requires_grad_(False)
     return model, dict(
         target_revision=bound["target_revision"],

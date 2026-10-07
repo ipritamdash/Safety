@@ -1,0 +1,9 @@
+def _transform_unary_logits(self, logits: torch.Tensor) -> torch.Tensor:
+    logits = logits.float()
+    if self.draft_config.output_multiplier != 1.0:
+        logits.mul_(self.draft_config.output_multiplier)
+    softcap = self.draft_config.final_logit_softcapping
+    if softcap is not None:
+        logits.div_(softcap).tanh_().mul_(softcap)
+    return logits
+

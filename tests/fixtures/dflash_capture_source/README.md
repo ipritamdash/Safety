@@ -25,3 +25,9 @@ Hashes are enforced by `scripts/dflash_capture_alignment.py`,
 `scripts/dflash_native_forward_observer.py` and the native verifier/filter
 source guards. These controls establish source behavior; native numerical
 parity remains a separate requirement.
+
+`transform_unary_logits.py.txt` is the unchanged `_transform_unary_logits`
+method extracted from the pinned native `srt/models/dflash.py` (whole-file
+SHA256 `10cba6aeac6986537114a7cc26df296d308e45c849c18f690d451bf63a9c4871`).
+It checks FP32 conversion, output scaling and final softcapping in source order.
+The control establishes expression semantics, not CUDA kernel equivalence.
