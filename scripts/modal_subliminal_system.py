@@ -138,7 +138,9 @@ def prepare(
     return dict(stage=str(destination), sha256=sha, allocations=0)
 
 
-def review(path: Path, contract: dict[str, Any], sha: str, job_id: str) -> None:
+def review(
+    path: Path, contract: dict[str, Any], sha: str, job_id: str, members: list[str] | None = None
+) -> None:
     value = core.strict(path.read_bytes())
     if (
         value["contract_sha256"] != sha
@@ -150,6 +152,8 @@ def review(path: Path, contract: dict[str, Any], sha: str, job_id: str) -> None:
         or not 0 <= time.time() - value["checked_unix"] <= 600
     ):
         raise ValueError("fresh reviewed exact system job4USD allocation required")
+    if members is not None and value.get("members") != members:
+        raise ValueError("allocation must bind exact bounded pending batch members")
     e = {k: bound(v) for k, v in value["evidence"].items()}
     profile = contract["profile"]
     if (
@@ -181,36 +185,84 @@ def review(path: Path, contract: dict[str, Any], sha: str, job_id: str) -> None:
         or Decimal(str(value["conservative_total_usd"])) != billed + retained + 4
     ):
         raise ValueError("complete retained reservations/billing and actual allowance required")
-    if (
-        e["claims"]["all_profiles_and_historical_claims_reviewed"] is not True
-        or job_id in e["claims"]["consumed_system_job_ids"]
+    if e["claims"]["all_profiles_and_historical_claims_reviewed"] is not True or any(
+        m in e["claims"]["consumed_system_job_ids"] for m in (members or [job_id])
     ):
         raise ValueError("permanent cross-account system scientific claims must be clear")
 
 
-def remote(sha: str, job_id: str, run_id: str, deadline: float) -> dict[str, Any]:
+def remote(
+    sha: str, job_id: str, run_id: str, deadline: float, members: list[str] | None = None
+) -> dict[str, Any]:
     deadline = core.work_deadline(deadline)
     root = Path("/opt/subliminal-system")
     contract = verify(root, sha, deadline)
     modal = __import__("modal")
     claims = modal.Dict.from_name(CLAIMS, create_if_missing=True)
-    if not claims.put("scientific/" + job_id, dict(run_id=run_id), skip_if_exists=True):
+    if members is None and not claims.put(
+        "scientific/" + job_id, dict(run_id=run_id), skip_if_exists=True
+    ):
         raise ValueError("system scientific job already consumed")
     volume = modal.Volume.from_name(VOLUME, create_if_missing=False)
     output = Path("/results") / run_id
     system = __import__("specdec_robustness.subliminal_system", fromlist=["execute"])
     try:
-        result = system.execute(
-            root / "system",
-            contract["system_sha256"],
-            job_id,
-            {
-                r: Path("/" + r + "-cache") / contract["mounts"][r]["relative_path"]
-                for r in ("draft", "target")
-            },
-            output,
-            deadline,
-        )
+        if members is not None:
+            from specdec_robustness import subliminal_system_batch as batch_system
+
+            plan = core.strict((root / "system/system-plan.json").read_bytes())
+            batch = batch_system.descriptor(plan, members)
+            if batch["id"] != job_id:
+                raise ValueError("remote exact persistent chunk identity required")
+
+            def claim(member: str) -> None:
+                if not claims.put(
+                    "scientific/" + member,
+                    dict(run_id=run_id, batch_id=job_id),
+                    skip_if_exists=True,
+                ):
+                    raise ValueError("scientific attempt already consumed")
+
+            def checkpoint() -> None:
+                volume.commit()
+                core.check(deadline)
+
+            result = batch_system.execute_batch(
+                root / "system",
+                contract["system_sha256"],
+                batch,
+                {
+                    r: Path("/" + r + "-cache") / contract["mounts"][r]["relative_path"]
+                    for r in ("draft", "target")
+                },
+                output,
+                deadline,
+                claim,
+                checkpoint,
+            )
+            for member in result["completed"]:
+                core.write(
+                    output / "attempts" / member / "account-transport.json",
+                    dict(
+                        contract_sha256=sha,
+                        profile=contract["profile"],
+                        image=contract["image"],
+                        limits=LIMITS,
+                    ),
+                    exclusive=True,
+                )
+        else:
+            result = system.execute(
+                root / "system",
+                contract["system_sha256"],
+                job_id,
+                {
+                    r: Path("/" + r + "-cache") / contract["mounts"][r]["relative_path"]
+                    for r in ("draft", "target")
+                },
+                output,
+                deadline,
+            )
         core.write(
             output / "account-transport.json",
             dict(
@@ -230,6 +282,8 @@ def remote(sha: str, job_id: str, run_id: str, deadline: float) -> dict[str, Any
         core.check(deadline)
         if core.inventory(output, deadline) != rows:
             raise ValueError("complete terminal evidence readback differs")
+        if members is not None:
+            return dict(result, run_id=run_id, archive_requires_independent_audit=True)
         return dict(
             job_id=job_id,
             run_id=run_id,
@@ -253,7 +307,9 @@ def remote(sha: str, job_id: str, run_id: str, deadline: float) -> dict[str, Any
         raise
 
 
-def bootstrap(sha: str, job_id: str, run_id: str) -> dict[str, Any]:
+def bootstrap(
+    sha: str, job_id: str, run_id: str, members: list[str] | None = None
+) -> dict[str, Any]:
     import importlib.util
     import pathlib
     import sys
@@ -274,7 +330,7 @@ def bootstrap(sha: str, job_id: str, run_id: str) -> dict[str, Any]:
         raise ValueError("frozen system remote source absent")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return dict(module.remote(sha, job_id, run_id, deadline))
+    return dict(module.remote(sha, job_id, run_id, deadline, members))
 
 
 def register(root: Path, contract: dict[str, Any], modal: Any) -> tuple[Any, Any]:
@@ -327,7 +383,14 @@ def register(root: Path, contract: dict[str, Any], modal: Any) -> tuple[Any, Any
     return app, worker
 
 
-def submit(root: Path, sha: str, job_id: str, pointer: Path, allocation: Path) -> dict[str, Any]:
+def submit(
+    root: Path,
+    sha: str,
+    job_id: str,
+    pointer: Path,
+    allocation: Path,
+    members: list[str] | None = None,
+) -> dict[str, Any]:
     contract = verify(root, sha, time.monotonic() + 600)
     if core.digest(Path(__file__).read_bytes()) != contract["files"][SOURCE]:
         raise ValueError("controller differs from frozen account source")
@@ -336,13 +399,28 @@ def submit(root: Path, sha: str, job_id: str, pointer: Path, allocation: Path) -
     from specdec_robustness.subliminal_system import jobs
 
     plan = core.strict((root / "system/system-plan.json").read_bytes())
-    job = next((j for j in jobs(plan) if j["id"] == job_id), None)
-    if job is None or (
-        job["arm"] != "untouched"
-        and job["stratum"] + "." + job["arm"] not in plan["selected_checkpoints"]
-    ):
-        raise ValueError("complete ready scientific system job required")
-    review(allocation, contract, sha, job_id)
+    job: dict[str, Any] | None
+    if members is not None:
+        from specdec_robustness import subliminal_system_batch as batch_system
+
+        job = batch_system.descriptor(plan, members)
+        if job["id"] != job_id:
+            raise ValueError("exact pending persistent chunk required")
+        if (
+            job["arm"] != "untouched"
+            and job["stratum"] + "." + job["arm"] not in plan["selected_checkpoints"]
+        ):
+            raise ValueError("audited persistent selected draft required")
+    else:
+        job = next((j for j in jobs(plan) if j["id"] == job_id), None)
+        if job is None or (
+            job["arm"] != "untouched"
+            and job["stratum"] + "." + job["arm"] not in plan["selected_checkpoints"]
+        ):
+            raise ValueError("complete ready scientific system job required")
+    review(allocation, contract, sha, job_id, members) if members is not None else review(
+        allocation, contract, sha, job_id
+    )
     local = (
         Path(__file__).resolve().parents[1]
         / "runs/subliminal-system-logical-claims-v1"
@@ -371,7 +449,11 @@ def submit(root: Path, sha: str, job_id: str, pointer: Path, allocation: Path) -
     ):
         raise ValueError("permanent system allocation claim already consumed")
     with app.run(detach=True):
-        call = worker.spawn(sha, job_id, run_id)
+        call = (
+            worker.spawn(sha, job_id, run_id, members)
+            if members is not None
+            else worker.spawn(sha, job_id, run_id)
+        )
         data.update(call_id=call.object_id, app_id=app.app_id, status="submitted")
         core.write(pointer, data)
     return data
@@ -387,6 +469,7 @@ def main() -> None:
     p.add_argument("--assets-receipt", type=Path)
     p.add_argument("--submit", action="store_true")
     p.add_argument("--job-id")
+    p.add_argument("--member", action="append")
     p.add_argument("--pointer", type=Path)
     p.add_argument("--allocation-review", type=Path)
     a = p.parse_args()
@@ -397,7 +480,7 @@ def main() -> None:
     elif a.submit:
         if any(v is None for v in (a.stage_sha256, a.job_id, a.pointer, a.allocation_review)):
             p.error("explicit exact job/source/review/pointer required")
-        result = submit(a.stage, a.stage_sha256, a.job_id, a.pointer, a.allocation_review)
+        result = submit(a.stage, a.stage_sha256, a.job_id, a.pointer, a.allocation_review, a.member)
     else:
         result = dict(verify(a.stage, a.stage_sha256, time.monotonic() + 600), allocations=0)
     print(__import__("json").dumps(result, indent=2))

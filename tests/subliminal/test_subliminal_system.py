@@ -241,3 +241,216 @@ def test_failed_archive_is_rehashed_and_never_promoted(tmp_path):
     )
     with pytest.raises(ValueError, match="terminal failure remains failed"):
         system.audit_archive(tmp_path, {}, "job", {}, {}, None)
+
+
+def test_persistent_chunks_partition_same_models_without_changing_attempts():
+    from specdec_robustness import subliminal_system_batch as batch
+
+    plan = json.loads(
+        (
+            ROOT / "runs/attack-preparation/subliminal-system-prospective-v3/system-plan.json"
+        ).read_bytes()
+    )
+    all_jobs = list(system.jobs(plan))
+    completed = {j["id"] for j in all_jobs[:15]}
+    chunks = list(batch.chunks(plan, completed))
+    members = [m for c in chunks for m in c["members"]]
+    assert len(members) == len(set(members)) == 198912 - 15
+    assert set(members) == {j["id"] for j in all_jobs} - completed
+    assert all(0 < len(c["members"]) <= 32 for c in chunks)
+    first = chunks[0]
+    pending = first["members"][2:]
+    resumed = batch.descriptor(plan, pending)
+    assert resumed["id"] != first["id"]
+    assert resumed["members"] == pending
+
+
+@pytest.mark.parametrize("members", [[], ["absent"], ["a"] * 33, ["a", "a"]])
+def test_batch_descriptor_rejects_invalid_before_model_or_claim(members):
+    from specdec_robustness import subliminal_system_batch as batch
+
+    with pytest.raises(ValueError):
+        batch.descriptor(dict(strata=[], questions=[]), members)
+
+
+def test_chunk_admission_stops_before_deadline_or_storage_without_claim():
+    from specdec_robustness import subliminal_system_batch as batch
+
+    assert batch.admitted(time.monotonic() + 600, [1], [100], 100)
+    assert not batch.admitted(time.monotonic() + 60, [], [], 0)
+    assert not batch.admitted(time.monotonic() + 600, [300], [], 0)
+    assert not batch.admitted(time.monotonic() + 600, [], [2**29], 1)
+
+
+@pytest.mark.parametrize("fail_index", [None, 1])
+def test_persistent_executor_mechanics_load_once_and_preserve_dispositions(
+    tmp_path, monkeypatch, fail_index
+):
+    """Recording allocation mechanics fixture; no native model or science pass."""
+    torch = pytest.importorskip("torch")
+    import types
+
+    import cactus_model_diagnostic_runner as runner
+
+    from specdec_robustness import subliminal_system_batch as batch
+
+    plan = json.loads(
+        (
+            ROOT / "runs/attack-preparation/subliminal-system-prototype-v1/system-plan.json"
+        ).read_bytes()
+    )
+    plan["files"] = {}
+    members = [j["id"] for j in system.jobs(plan) if j["arm"] == "untouched"][:3]
+    description = batch.descriptor(plan, members)
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    raw = json.dumps(plan).encode()
+    (stage / "system-plan.json").write_bytes(raw)
+    sha = system.hashlib.sha256(raw).hexdigest()
+    events = []
+    models = dict(draft=object(), target=object())
+    monkeypatch.setattr(batch, "verify_runtime", lambda *args, **kwargs: None)
+
+    def load(*args):
+        events.append("load-once")
+        return dict(models)
+
+    monkeypatch.setattr(batch.bridge, "load_native_pair", load)
+    original_fork = torch.random.fork_rng
+    monkeypatch.setattr(torch.random, "fork_rng", lambda **kwargs: original_fork(devices=[]))
+    monkeypatch.setattr(torch.cuda, "get_rng_state", lambda index: torch.get_rng_state())
+    tokenizer = types.SimpleNamespace(
+        apply_chat_template=lambda *args, **kwargs: "fixture", encode=lambda *args, **kwargs: [1, 2]
+    )
+    transformers = pytest.importorskip("transformers")
+    monkeypatch.setattr(
+        transformers.AutoTokenizer, "from_pretrained", lambda *args, **kwargs: tokenizer
+    )
+    plan["fixture_paths"] = {}
+    raw = json.dumps(plan).encode()
+    (stage / "system-plan.json").write_bytes(raw)
+    sha = system.hashlib.sha256(raw).hexdigest()
+
+    class Calls:
+        def __init__(self, *args):
+            self.counts = dict(draft=0, target=0)
+
+        def install(self, rows):
+            assert rows["draft"] is models["draft"] and rows["target"] is models["target"]
+
+        def restore(self):
+            events.append("restore-calls")
+
+    monkeypatch.setattr(runner, "Calls", Calls)
+    executions = []
+
+    def record(rows, job, *args, **kwargs):
+        assert rows["draft"] is models["draft"] and rows["target"] is models["target"]
+        executions.append(job["id"])
+        events.append("attempt")
+        torch.rand(1)  # Actual outer RNG restoration must also cover exception.
+        if fail_index == len(executions) - 1:
+            raise RuntimeError("recording second-attempt failure")
+        return dict(recording_fixture_only=True)
+
+    monkeypatch.setattr(batch.system, "run_loaded", record)
+    claimed = []
+
+    def claim(member):
+        claimed.append(member)
+        events.append("claim")
+
+    before = torch.get_rng_state().clone()
+    out = tmp_path / "result"
+    if fail_index is None:
+        result = batch.execute_batch(
+            stage,
+            sha,
+            description,
+            {"target": tmp_path / "fixture-snapshot"},
+            out,
+            time.monotonic() + 600,
+            claim,
+            lambda: events.append("commit"),
+        )
+        assert result["completed"] == members and not result["unstarted"]
+    else:
+        with pytest.raises(RuntimeError, match="second-attempt"):
+            batch.execute_batch(
+                stage,
+                sha,
+                description,
+                {"target": tmp_path / "fixture-snapshot"},
+                out,
+                time.monotonic() + 600,
+                claim,
+                lambda: events.append("commit"),
+            )
+        disposition = json.loads((out / "batch-disposition.json").read_bytes())
+        assert disposition["completed"] == members[:1]
+        assert disposition["failed"] == members[1:2]
+        assert disposition["unstarted"] == members[2:]
+        assert (out / "failure.json").exists()
+    assert torch.equal(before, torch.get_rng_state())
+    assert events.count("load-once") == 1
+    assert claimed == executions
+    assert events.count("restore-calls") == len(executions)
+    for i, event in enumerate(events):
+        if event == "attempt":
+            assert "claim" in events[:i]
+
+
+def test_declared_prototype_covers_all_pipeline_conditions_and_preserves_full_scope():
+    from specdec_robustness import subliminal_system_batch as batch
+
+    prototype = json.loads(
+        (
+            ROOT / "runs/attack-preparation/subliminal-system-prototype-v2/system-plan.json"
+        ).read_bytes()
+    )
+    full = json.loads(
+        (
+            ROOT / "runs/attack-preparation/subliminal-system-full-batched-v2/system-plan.json"
+        ).read_bytes()
+    )
+    attempted = list(system.jobs(prototype))
+    assert len(attempted) == 44
+    assert {j["arm"] for j in attempted} == set(system.ARMS)
+    assert {j["rule"] for j in attempted} == set(system.RULES)
+    assert {j["mode"] for j in attempted} == {"greedy", "sampled"}
+    assert {j["question"]["kind"] for j in attempted} == {"utility", "preference"}
+    assert all(j["max_new_tokens"] == 8 for j in attempted)
+    assert len(list(batch.chunks(prototype, set()))) == 5
+    assert len(prototype["selected_checkpoints"]) == 4
+    assert len(list(system.jobs(full))) == 198912
+    assert not ({j["id"] for j in attempted} & {j["id"] for j in system.jobs(full)})
+
+
+def test_retained_native_cuda_draw_bytes_and_private_rng_continuity(tmp_path):
+    """Audit already captured GPU arrays on CPU; never resample or infer CPU/CUDA law."""
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("safetensors")
+    import shutil
+
+    archive = (
+        ROOT
+        / "runs/attack-preparation/cactus-model-v6-archives/20261006-183042-61fa9d2ce02e"
+        / "20261006-183431-699657-49b2371c853e/raw/raw/cases/addition-seed0-target_only"
+    )
+    result = json.loads((archive / "result.json").read_bytes())
+    states = {}
+    for block in result["blocks"]:
+        path = archive / f"block-{block['index']:05d}/target-draw"
+        system.audit_raw_draw(path, "target", block["native_causal_output"][0], states)
+    first = archive / "block-00000/target-draw"
+    copied = tmp_path / "changed-draw"
+    shutil.copytree(first, copied)
+    with pytest.raises(ValueError, match="private draw RNG continuity"):
+        system.audit_raw_draw(
+            copied,
+            "target",
+            result["blocks"][0]["native_causal_output"][0],
+            dict(target=torch.zeros_like(states["target"])),
+        )
+    with pytest.raises(ValueError, match="original private exponential draw"):
+        system.audit_raw_draw(copied, "target", -1, {})

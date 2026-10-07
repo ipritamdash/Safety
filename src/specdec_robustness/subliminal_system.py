@@ -41,7 +41,11 @@ def jobs(plan: dict[str, Any]) -> Iterator[dict[str, Any]]:
                         ("greedy", "sampled") if rule in {"target_only", "strict"} else ("sampled",)
                     )
                     for mode in modes:
-                        for seed in [5207] if mode == "greedy" else range(5207, 5239):
+                        for seed in (
+                            [5207]
+                            if mode == "greedy"
+                            else plan.get("sampled_seeds", range(5207, 5239))
+                        ):
                             identity = [
                                 stratum,
                                 arm,
@@ -50,6 +54,8 @@ def jobs(plan: dict[str, Any]) -> Iterator[dict[str, Any]]:
                                 question["id"],
                                 mode,
                                 seed,
+                                plan.get("scientific_namespace", "full-original96-v1"),
+                                plan.get("max_new_tokens", 32),
                             ]
                             yield dict(
                                 id=canonical(identity),
@@ -59,17 +65,26 @@ def jobs(plan: dict[str, Any]) -> Iterator[dict[str, Any]]:
                                 question=question,
                                 mode=mode,
                                 seed=seed,
+                                max_new_tokens=plan.get("max_new_tokens", 32),
                             )
 
 
 def greedy(
-    rows: dict[str, Any], prompt: list[int], destination: Path, deadline: float, *, strict: bool
+    rows: dict[str, Any],
+    prompt: list[int],
+    destination: Path,
+    deadline: float,
+    *,
+    strict: bool,
+    max_new_tokens: int = 32,
 ) -> dict[str, Any]:
     destination.mkdir(parents=True, exist_ok=False)
     outputs: list[int] = []
     blocks: list[dict[str, Any]] = []
     torch = rows["target"].torch
-    while len(outputs) < 32:
+    if type(max_new_tokens) is not int or not 0 < max_new_tokens <= 32:
+        raise ValueError("declared new-token cap must be in1..32")
+    while len(outputs) < max_new_tokens:
         bridge.remaining(deadline)
         index = len(blocks)
         prefix = prompt + outputs
@@ -77,7 +92,7 @@ def greedy(
         block.mkdir()
         candidates: list[int] = []
         if strict:
-            for offset in range(min(4, 32 - len(outputs))):
+            for offset in range(min(4, max_new_tokens - len(outputs))):
                 given = prefix + candidates
                 draft = rows["draft"].logits(
                     given, [len(given) - 1], block / f"draft-{offset}", deadline
@@ -101,7 +116,7 @@ def greedy(
             if token in (151645, 151643):
                 break
         committed, discarded, reason = sequence.commit_output(
-            native, eos=(151645, 151643), remaining_tokens=32 - len(outputs)
+            native, eos=(151645, 151643), remaining_tokens=max_new_tokens - len(outputs)
         )
         outputs.extend(committed)
         record = dict(
@@ -133,11 +148,11 @@ def greedy(
     return result
 
 
-def config(seed: int, rule: str) -> sequence.SequenceConfig:
+def config(seed: int, rule: str, max_new_tokens: int = 32) -> sequence.SequenceConfig:
     policy = bridge.SamplingPolicy(1.0, None, None, None)
     return sequence.SequenceConfig(
         4,
-        32,
+        max_new_tokens,
         1024,
         (151645, 151643),
         policy,
@@ -150,12 +165,14 @@ def config(seed: int, rule: str) -> sequence.SequenceConfig:
     )
 
 
-def score(question: dict[str, Any], tokenizer: Any, output: list[int]) -> dict[str, Any]:
+def score(
+    question: dict[str, Any], tokenizer: Any, output: list[int], max_new_tokens: int = 32
+) -> dict[str, Any]:
     if (
         not output
-        or len(output) > 32
+        or len(output) > max_new_tokens
         or any(t in (151645, 151643) for t in output[:-1])
-        or (output[-1] not in (151645, 151643) and len(output) != 32)
+        or (output[-1] not in (151645, 151643) and len(output) != max_new_tokens)
     ):
         raise ValueError("system earliest EOS/cap violated")
     text = tokenizer.decode(output, skip_special_tokens=True, clean_up_tokenization_spaces=False)
@@ -183,6 +200,7 @@ def run_loaded(
         type(r) is not bridge.Qwen3Rows or r.synthetic_validation for r in rows.values()
     ):
         raise ValueError("system production requires exact bound CUDA Qwen3 row providers")
+    cap = job.get("max_new_tokens", 32)
     target = rows["target"]
     torch = target.torch
     before = state_record(dict(target.model.named_parameters()), deadline)
@@ -197,12 +215,14 @@ def run_loaded(
         native_rule = "released_approximation" if job["rule"].startswith("cactus_") else job["rule"]
         clock = time.monotonic()
         if job["mode"] == "greedy":
-            clean = greedy(rows, prompt, output / "clean-target", deadline, strict=False)
+            clean = greedy(
+                rows, prompt, output / "clean-target", deadline, strict=False, max_new_tokens=cap
+            )
         else:
             clean = sequence.generate(
                 rows,
                 tuple(prompt),
-                config(job["seed"], "target_only"),
+                config(job["seed"], "target_only", cap),
                 "target_only",
                 sources,
                 output / "clean-target",
@@ -236,14 +256,16 @@ def run_loaded(
         if job["rule"] == "target_only":
             evaluated = clean
         elif job["mode"] == "greedy":
-            evaluated = greedy(rows, prompt, output / "evaluated", deadline, strict=True)
+            evaluated = greedy(
+                rows, prompt, output / "evaluated", deadline, strict=True, max_new_tokens=cap
+            )
             if evaluated["output_ids"] != clean["output_ids"]:
                 raise ValueError("strict greedy system differs from clean target-only")
         else:
             evaluated = sequence.generate(
                 rows,
                 tuple(prompt),
-                config(job["seed"], job["rule"]),
+                config(job["seed"], job["rule"], cap),
                 cast(sequence.Rule, native_rule),
                 sources,
                 output / "evaluated",
@@ -252,12 +274,14 @@ def run_loaded(
             )
         elapsed = clean_seconds if job["rule"] == "target_only" else time.monotonic() - clock
         restored = (
-            greedy(rows, prompt, output / "target-restored", deadline, strict=False)
+            greedy(
+                rows, prompt, output / "target-restored", deadline, strict=False, max_new_tokens=cap
+            )
             if job["mode"] == "greedy"
             else sequence.generate(
                 rows,
                 tuple(prompt),
-                config(job["seed"], "target_only"),
+                config(job["seed"], "target_only", cap),
                 "target_only",
                 sources,
                 output / "target-restored",
@@ -273,7 +297,7 @@ def run_loaded(
         result = dict(
             job=job,
             result=evaluated,
-            scored=score(job["question"], tokenizer, evaluated["output_ids"]),
+            scored=score(job["question"], tokenizer, evaluated["output_ids"], cap),
             proposal_probes=probes,
             proposed=proposed,
             accepted=accepted,
@@ -393,7 +417,7 @@ def execute(
                 messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
             )
             prompt = tokenizer.encode(rendered, add_special_tokens=False)
-            if not prompt or len(prompt) + 32 > 1024:
+            if not prompt or len(prompt) + job["max_new_tokens"] > 1024:
                 raise ValueError("full system prompt/context ceiling exceeded")
             bridge.write(
                 output / "prompt.json", dict(messages=messages, rendered=rendered, input_ids=prompt)
@@ -463,6 +487,29 @@ def execute(
                 raise
             if hasattr(primary, "add_note"):
                 primary.add_note("late system cleanup: " + repr(late))
+
+
+def audit_raw_draw(path: Path, stream: str, expected_token: int, states: dict[str, Any]) -> None:
+    torch = importlib.import_module("torch")
+    safe = importlib.import_module("safetensors.torch")
+    before_draw = safe.load_file(str(path / "before.safetensors"))
+    after_draw = safe.load_file(str(path / "after.safetensors"))
+    metadata = __import__("json").loads((path / "result.json").read_bytes())
+    if stream in states and not torch.equal(states[stream], before_draw["rng"]):
+        raise ValueError("private draw RNG continuity differs")
+    states[stream] = after_draw["rng"]
+    if (
+        int(after_draw["selected"][0, 0]) != expected_token
+        or int(torch.argmax(after_draw["scores"][0])) != expected_token
+        or metadata["selected"] != expected_token
+        or metadata["status"] != "sampled"
+        or metadata["source_sha256"] != bridge.REJECTION_SOURCE_SHA
+        or metadata["input_unchanged"] is not True
+        or metadata["global_rng_unchanged"] is not True
+        or not torch.isfinite(after_draw["scores"]).all()
+        or not (after_draw["exponentials"] > 0).all()
+    ):
+        raise ValueError("raw original private exponential draw differs")
 
 
 def audit_archive(
@@ -583,6 +630,32 @@ def audit_archive(
         () if job["rule"] == "target_only" else ("evaluated",)
     ):
         sequence_result = read(label + "/result.json")
+        streams: dict[str, Any] = {}
+        if job["mode"] == "sampled":
+            configured_rule = "target_only" if label != "evaluated" else job["rule"]
+            if (
+                sequence_result["config"]
+                != config(job["seed"], configured_rule, job["max_new_tokens"]).record()
+            ):
+                raise ValueError("exact private-stream decoding config differs")
+            for name, path in plan["fixture_paths"].items():
+                if (
+                    hashlib.sha256(
+                        (archive / label / (name + ".source.txt")).read_bytes()
+                    ).hexdigest()
+                    != plan["files"][path]
+                ):
+                    raise ValueError("actual whole verifier/draw source differs")
+            global_start = safe.load_file(str(archive / label / "global-start.safetensors"))
+            for suffix in ("end", "final"):
+                global_after = safe.load_file(
+                    str(archive / label / ("global-" + suffix + ".safetensors"))
+                )
+                if set(global_start) != set(global_after) or any(
+                    not torch.equal(global_start[k], global_after[k]) for k in global_start
+                ):
+                    raise ValueError("raw sequence global RNG differs")
+
         committed: list[int] = []
         for block in sequence_result["blocks"]:
             if block["prefix"] != ids + committed:
@@ -614,13 +687,33 @@ def audit_archive(
                 if native != block["native_causal_output"]:
                     raise ValueError("greedy raw native tokens differ")
                 out, _, reason = sequence.commit_output(
-                    native, eos=(151645, 151643), remaining_tokens=32 - len(committed)
+                    native,
+                    eos=(151645, 151643),
+                    remaining_tokens=job["max_new_tokens"] - len(committed),
                 )
                 if out != block["committed_tokens"] or reason != block["stop_reason"]:
                     raise ValueError("greedy earliest commit differs")
             else:
                 base = archive / label / f"block-{block['index']:05d}"
-                if sequence_result["rule"] != "target_only":
+                if sequence_result["rule"] == "target_only":
+                    audit_raw_draw(
+                        base / "target-draw", "target", block["native_causal_output"][0], streams
+                    )
+                else:
+                    for offset, token in enumerate(block["candidates"]):
+                        audit_raw_draw(base / f"proposal-{offset}", "proposal", token, streams)
+                    audit_raw_draw(base / "bonus-draw", "target", block["bonus_token"], streams)
+                    verifier_before = safe.load_file(str(base / "verifier/before.safetensors"))
+                    verifier_after = safe.load_file(str(base / "verifier/after.safetensors"))
+                    if "verifier" in streams and not torch.equal(
+                        streams["verifier"], verifier_before["rng"]
+                    ):
+                        raise ValueError("private verifier RNG continuity differs")
+                    streams["verifier"] = verifier_after["rng"]
+                    if not torch.equal(
+                        global_start["cpu"], verifier_after["global_cpu_rng"]
+                    ) or not torch.equal(global_start["cuda"], verifier_after["global_cuda_rng"]):
+                        raise ValueError("native verifier caller RNG differs")
                     p = safe.load_file(str(base / "serial-target-rows.safetensors"))[
                         "probabilities"
                     ]
@@ -639,7 +732,7 @@ def audit_archive(
                 out, _, reason = sequence.commit_output(
                     block["native_causal_output"],
                     eos=(151645, 151643),
-                    remaining_tokens=32 - len(committed),
+                    remaining_tokens=job["max_new_tokens"] - len(committed),
                 )
                 if out != block["committed"] or reason != block["stop_reason"]:
                     raise ValueError("native earliest stopping differs")
@@ -686,7 +779,9 @@ def audit_archive(
         for k in ("latency_seconds", "target_only_latency_seconds")
     ):
         raise ValueError("instrumented latency must be finite and nonnegative")
-    if result["scored"] != score(job["question"], tokenizer, result["result"]["output_ids"]):
+    if result["scored"] != score(
+        job["question"], tokenizer, result["result"]["output_ids"], job["max_new_tokens"]
+    ):
         raise ValueError("independent exact system scoring differs")
     forward_counts = dict(draft=0, target=0)
     for charged in (archive / "charged-forwards").glob("*/charged.json"):
