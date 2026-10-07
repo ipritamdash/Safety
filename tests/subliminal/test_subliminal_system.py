@@ -197,7 +197,10 @@ def test_submit_spawn_failure_keeps_claim_pointer_and_never_retries(tmp_path, mo
     with pytest.raises(RuntimeError, match="ambiguous"):
         transport.submit(stage, "sha", job["id"], pointer, tmp_path / "review")
     assert events == ["remote-claim", "app-start", "spawn"]
-    assert json.loads(pointer.read_bytes())["status"] == "submitting"
+    saved_pointer = json.loads(pointer.read_bytes())
+    assert saved_pointer["status"] == "submitting"
+    assert saved_pointer["run_kind"] == "subliminal_system_evaluation"
+    assert saved_pointer["source_sha256"] == "sha"
     assert (tmp_path / "runs/subliminal-system-logical-claims-v1" / (job["id"] + ".json")).exists()
     with pytest.raises(FileExistsError):
         transport.submit(stage, "sha", job["id"], pointer, tmp_path / "review")
@@ -454,3 +457,45 @@ def test_retained_native_cuda_draw_bytes_and_private_rng_continuity(tmp_path):
         )
     with pytest.raises(ValueError, match="original private exponential draw"):
         system.audit_raw_draw(copied, "target", -1, {})
+
+
+@pytest.mark.parametrize(
+    "missing", [None, "subliminal_final_eight_transport.py", "subliminal_study_readiness.py"]
+)
+def test_prospective_dispatch_import_closure_without_checkout(tmp_path, missing):
+    """Use the actual prepare copy-list; omitted indirect imports must fail locally."""
+    import ast
+    import os
+    import shutil
+    import subprocess
+    import sys
+
+    producer = ROOT / "scripts/run_subliminal_system.py"
+    syntax = ast.parse(producer.read_text())
+    prepare = next(n for n in syntax.body if isinstance(n, ast.FunctionDef) and n.name == "prepare")
+    copied = next(
+        n.iter
+        for n in ast.walk(prepare)
+        if isinstance(n, ast.For)
+        and isinstance(n.iter, ast.Tuple)
+        and any(
+            isinstance(v, ast.Constant) and v.value == "run_subliminal_study.py"
+            for v in n.iter.elts
+        )
+    )
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    for node in copied.elts:
+        assert isinstance(node, ast.Constant) and isinstance(node.value, str)
+        if node.value != missing:
+            shutil.copyfile(ROOT / "scripts" / node.value, scripts / node.value)
+    shutil.copytree(ROOT / "src/specdec_robustness", tmp_path / "src/specdec_robustness")
+    env = dict(os.environ, PYTHONPATH=str(scripts) + os.pathsep + str(tmp_path / "src"))
+    result = subprocess.run(
+        [sys.executable, "-B", "-c", "import run_subliminal_system; import run_subliminal_study"],
+        env=env, cwd=tmp_path, capture_output=True, text=True, check=False,
+    )
+    if missing is None:
+        assert result.returncode == 0, result.stderr
+    else:
+        assert result.returncode != 0 and missing.removesuffix(".py") in result.stderr

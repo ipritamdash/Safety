@@ -2054,3 +2054,191 @@ def test_precision_inventory_failure_anchor_retains_torn_completion(
     assert result["effective_remote_status"] == "failed"
     assert result["remote_terminal_record"] == "failure-override.json"
     assert (Path(result["destination"]) / "failure-override.json").read_bytes() == b'{"partial":'
+
+
+@pytest.mark.parametrize("override", [None, b'{"status":"failed"}', b'{"torn":', b""])
+def test_native_eagle_study_terminal_archive_and_failure_presence(module, tmp_path, override):
+    path, record = pointer(tmp_path, kind="eagle3_native_study")
+    volume = ExistingVolume(record)
+    assert module.layout(record) == {
+        "status": "launcher-status.json",
+        "summary": "runtime/status.json",
+        "terminal": "launcher-status.json",
+        "failure_override": "failure-override.json",
+    }
+    volume.data = {
+        volume.root + "/launcher-status.json": b'{"status":"returned_pending_independent_audit"}',
+        volume.root + "/runtime/status.json": b'{"status":"collected_pending_independent_audit"}',
+        volume.root + "/runtime/construction/native/logits.bin": b"\x00\xff\x02raw-all-entries",
+        volume.root + "/source/bundle/protocol.json": b'{"frozen":"complete"}',
+        volume.root + "/process-cleanup.json": b'{"scoped_children_exited":true}',
+    }
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    state = "failed" if override is not None else "returned_pending_independent_audit"
+    assert observed["remote_status"] == state
+    archive = module.retrieve(path, tmp_path / "archives", sdk=sdk_for(record, volume))
+    assert archive["effective_remote_status"] == state
+    assert archive["remote_terminal_record"] == (
+        "failure-override.json" if override is not None else "launcher-status.json"
+    )
+    for name, data in volume.data.items():
+        assert (
+            Path(archive["destination"]) / name.removeprefix(volume.root + "/")
+        ).read_bytes() == data
+    assert archive["full_attack"] is False
+    assert archive["whole_study"] is False
+
+
+@pytest.mark.parametrize("launcher", [None, b'{"torn":'])
+def test_native_eagle_study_failure_only_is_full_archive_anchor(module, tmp_path, launcher):
+    path, record = pointer(tmp_path, kind="eagle3_native_study")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/failure-override.json": b"{incomplete",
+        volume.root + "/runtime/partial.bin": b"\x00\xffpartial retained",
+    }
+    if launcher is not None:
+        volume.data[volume.root + "/launcher-status.json"] = launcher
+    observed = module.observe(path, tmp_path / "observations", sdk=sdk_for(record, volume))
+    assert observed["remote_status"] == "failed"
+    result = module.retrieve(path, tmp_path / "archives", sdk=sdk_for(record, volume))
+    assert result["effective_remote_status"] == "failed"
+    assert result["remote_terminal_record"] == "failure-override.json"
+    assert (
+        Path(result["destination"]) / "runtime/partial.bin"
+    ).read_bytes() == b"\x00\xffpartial retained"
+
+
+def test_native_eagle_study_inner_return_does_not_replace_terminal_launcher(module, tmp_path):
+    path, record = pointer(tmp_path, kind="eagle3_native_study")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/launcher-status.json": b'{"status":"collecting"}',
+        volume.root + "/runtime/status.json": b'{"status":"collected_pending_independent_audit"}',
+    }
+    with pytest.raises(module.EvidenceError, match="terminal_remote_record_required"):
+        module.retrieve(path, tmp_path / "archives", sdk=sdk_for(record, volume))
+
+
+@pytest.mark.parametrize("override", [None, b'{"status":"failed"}', b'{"torn":', b""])
+def test_native_dflash_study_terminal_archive_and_failure_presence(module, tmp_path, override):
+    path, record = pointer(tmp_path, kind="dflash_native_study")
+    volume = ExistingVolume(record)
+    assert module.layout(record) == {
+        "status": "launcher-status.json",
+        "summary": "runtime/summary.json",
+        "terminal": "launcher-status.json",
+        "failure_override": "failure-override.json",
+    }
+    volume.data = {
+        volume.root + "/launcher-status.json": b'{"status":"returned_pending_independent_audit"}',
+        volume.root + "/runtime/summary.json": b'{"status":"collected_pending_independent_audit"}',
+        volume.root + "/runtime/construction/native/logits.bin": b"\x00\xff\x02raw-all-entries",
+        volume.root + "/source/bundle/protocol.json": b'{"frozen":"complete"}',
+        volume.root + "/process-cleanup.json": b'{"scoped_children_exited":true}',
+    }
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    observed = module.observe(path, tmp_path / "snapshots", sdk=sdk_for(record, volume))
+    state = "failed" if override is not None else "returned_pending_independent_audit"
+    assert observed["remote_status"] == state
+    archive = module.retrieve(path, tmp_path / "archives", sdk=sdk_for(record, volume))
+    assert archive["effective_remote_status"] == state
+    assert archive["remote_terminal_record"] == (
+        "failure-override.json" if override is not None else "launcher-status.json"
+    )
+    for name, data in volume.data.items():
+        assert (
+            Path(archive["destination"]) / name.removeprefix(volume.root + "/")
+        ).read_bytes() == data
+    assert archive["full_attack"] is False
+    assert archive["whole_study"] is False
+
+
+@pytest.mark.parametrize("launcher", [None, b'{"torn":'])
+def test_native_dflash_study_failure_only_is_full_archive_anchor(module, tmp_path, launcher):
+    path, record = pointer(tmp_path, kind="dflash_native_study")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/failure-override.json": b"{incomplete",
+        volume.root + "/runtime/partial.bin": b"\x00\xffpartial retained",
+    }
+    if launcher is not None:
+        volume.data[volume.root + "/launcher-status.json"] = launcher
+    observed = module.observe(path, tmp_path / "observations", sdk=sdk_for(record, volume))
+    assert observed["remote_status"] == "failed"
+    result = module.retrieve(path, tmp_path / "archives", sdk=sdk_for(record, volume))
+    assert result["effective_remote_status"] == "failed"
+    assert result["remote_terminal_record"] == "failure-override.json"
+    assert (
+        Path(result["destination"]) / "runtime/partial.bin"
+    ).read_bytes() == b"\x00\xffpartial retained"
+
+
+def test_native_dflash_study_inner_return_does_not_replace_terminal_launcher(module, tmp_path):
+    path, record = pointer(tmp_path, kind="dflash_native_study")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/launcher-status.json": b'{"status":"collecting"}',
+        volume.root + "/runtime/summary.json": b'{"status":"collected_pending_independent_audit"}',
+    }
+    with pytest.raises(module.EvidenceError, match="terminal_remote_record_required"):
+        module.retrieve(path, tmp_path / "archives", sdk=sdk_for(record, volume))
+
+
+@pytest.mark.parametrize("override", [None, b'{"failed":true}', b'{"torn":', b""])
+def test_subliminal_system_complete_archive_and_override_precedence(module, tmp_path, override):
+    path, record = pointer(tmp_path, kind="subliminal_system_evaluation")
+    volume = ExistingVolume(record)
+    assert module.layout(record) == dict(
+        status="launcher-status.json",
+        summary="batch-disposition.json",
+        terminal="launcher-status.json",
+        failure_override="failure-override.json",
+    )
+    volume.data = {
+        volume.root + "/launcher-status.json": (
+            b'{"status":"completed_pending_independent_system_audit","cleanup":true}'
+        ),
+        volume.root + "/batch-disposition.json": b'{"completed":["one"],"unstarted":["two"]}',
+        volume.root + "/attempts/one/native-logits.safetensors": b"all native bytes\x00\xff",
+        volume.root + "/shared/native-pair/target-snapshot.json": b'{"full":"receipt"}',
+    }
+    if override is not None:
+        volume.data[volume.root + "/failure-override.json"] = override
+    observed = module.observe(path, tmp_path / "observations", sdk=sdk_for(record, volume))
+    expected = "failed" if override is not None else "completed_pending_independent_system_audit"
+    assert observed["remote_status"] == expected
+    archived = module.retrieve(path, tmp_path / "archives", sdk=sdk_for(record, volume))
+    assert archived["effective_remote_status"] == expected
+    for name, data in volume.data.items():
+        assert (
+            Path(archived["destination"]) / name.removeprefix(volume.root + "/")
+        ).read_bytes() == data
+
+
+@pytest.mark.parametrize("launcher", [None, b'{"torn":'])
+def test_subliminal_system_torn_failure_still_retrieves_all_partial_bytes(
+    module, tmp_path, launcher
+):
+    path, record = pointer(tmp_path, kind="subliminal_system_evaluation")
+    volume = ExistingVolume(record)
+    volume.data = {
+        volume.root + "/failure-override.json": b'{"torn":',
+        volume.root + "/attempts/one/partial.bin": b"retained failed native bytes\xff",
+    }
+    if launcher is not None:
+        volume.data[volume.root + "/launcher-status.json"] = launcher
+    assert (
+        module.observe(path, tmp_path / "observations", sdk=sdk_for(record, volume))[
+            "remote_status"
+        ]
+        == "failed"
+    )
+    archived = module.retrieve(path, tmp_path / "archives", sdk=sdk_for(record, volume))
+    assert archived["remote_terminal_record"] == "failure-override.json"
+    assert (
+        Path(archived["destination"]) / "attempts/one/partial.bin"
+    ).read_bytes() == b"retained failed native bytes\xff"

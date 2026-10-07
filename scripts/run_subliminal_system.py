@@ -141,6 +141,12 @@ def prepare(
         "subliminal_final_transport.py",
         "run_subliminal_system.py",
         "modal_subliminal_system.py",
+        "modal_run_evidence.py",
+        "run_subliminal_study.py",
+        "subliminal_study_final.py",
+        "subliminal_study_training.py",
+        "subliminal_final_eight_transport.py",
+        "subliminal_study_readiness.py",
     ):
         target = destination / "source/scripts" / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -436,6 +442,19 @@ def dispatch(
     ):
         if core.digest(module.read_bytes()) != contract["files"][relative]:
             raise ValueError("persistent controller/auditor source differs")
+    for name in (
+        "modal_run_evidence.py",
+        "run_subliminal_study.py",
+        "subliminal_study_final.py",
+        "subliminal_study_training.py",
+        "subliminal_final_eight_transport.py",
+        "subliminal_study_readiness.py",
+    ):
+        if (
+            core.digest((ROOT / "scripts" / name).read_bytes())
+            != contract["files"]["system/source/scripts/" + name]
+        ):
+            raise ValueError("complete cloud-operation source binding differs: " + name)
     plan = core.strict((account / "system/system-plan.json").read_bytes())
     tokenizer = __import__("transformers").AutoTokenizer.from_pretrained(
         tokenizer_path, local_files_only=True, trust_remote_code=False

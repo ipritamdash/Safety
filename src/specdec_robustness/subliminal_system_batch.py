@@ -295,6 +295,13 @@ def audit_batch_archive(
             or hashlib.sha256(data).hexdigest() != row["sha256"]
         ):
             raise ValueError("complete batch bytes differ")
+    status = json.loads((archive / "launcher-status.json").read_bytes())
+    if (
+        status["status"] != "completed_pending_independent_system_audit"
+        or status["cleanup"] is not True
+        or status["batch_id"] != batch["id"]
+    ):
+        raise ValueError("persistent launcher cleanup/terminal record differs")
     result = observation["call"]["result"]
     disposition = json.loads((archive / "batch-disposition.json").read_bytes())
     if (

@@ -409,6 +409,8 @@ def submit(root: Path, sha: str, cell_id: str, pointer: Path) -> dict[str, Any]:
         volume=core.VOLUME,
         remote_run_dir="/" + run_id,
         monitoring_required=True,
+        run_kind="subliminal_final_evaluation",
+        source_sha256=sha,
         contract_sha256=sha,
         maximum_cost_usd=1.25,
     )

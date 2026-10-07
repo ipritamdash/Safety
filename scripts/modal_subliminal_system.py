@@ -273,6 +273,18 @@ def remote(
             ),
             exclusive=True,
         )
+        if members is not None:
+            core.write(
+                output / "launcher-status.json",
+                dict(
+                    status="completed_pending_independent_system_audit",
+                    cleanup=True,
+                    batch_id=job_id,
+                    completed=result["completed"],
+                    unstarted=result["unstarted"],
+                ),
+                exclusive=True,
+            )
         rows = core.inventory(output, deadline)
         if sum(r["bytes"] for r in rows) > 1073741824:
             raise ValueError("evidence envelope exceeded; all bytes retained as failure")
@@ -441,6 +453,8 @@ def submit(
         remote_run_dir="/" + run_id,
         status="submitting",
         monitoring_required=True,
+        run_kind="subliminal_system_evaluation",
+        source_sha256=sha,
         contract_sha256=sha,
     )
     core.write(pointer, data, exclusive=True)

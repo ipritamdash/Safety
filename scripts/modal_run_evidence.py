@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POINTER = ROOT / "runs/prototype-live-run.json"
 TERMINAL_STATES = frozenset(
     {
+        "completed_pending_independent_system_audit",
         "diagnostic_collection_complete",
         "coverage_unmet",
         "task_collection_complete",
@@ -207,9 +208,12 @@ def diagnostic_claim_limits(record: dict[str, Any]) -> dict[str, bool]:
     """Neither model diagnostics nor package inventory establish full native parity."""
     if record["run_kind"] in {
         "cactus_model_diagnostic",
+        "subliminal_system_evaluation",
         "dflash_precision_inventory",
         "dflash_precision_compiler",
         "dflash_precision_native",
+        "eagle3_native_study",
+        "dflash_native_study",
         "subliminal_source_check",
         "eagle3_cpu_qualification",
         "generation_config_qualification",
@@ -545,17 +549,24 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
         "dflash_precision_inventory",
         "dflash_precision_compiler",
         "dflash_precision_native",
+        "eagle3_native_study",
+        "dflash_native_study",
         "cactus_model_diagnostic",
+        "subliminal_system_evaluation",
     }:
         return {
             "status": "launcher-status.json",
             "summary": (
-                "evaluation/status.json"
+                "batch-disposition.json"
+                if record["run_kind"] == "subliminal_system_evaluation"
+                else "evaluation/status.json"
                 if record["run_kind"] == "subliminal_final_evaluation"
                 else "runtime/inventory.json"
                 if record["run_kind"] in {"dflash_precision_inventory", "dflash_precision_compiler"}
+                else "runtime/summary.json"
+                if record["run_kind"] == "dflash_native_study"
                 else "runtime/status.json"
-                if record["run_kind"] == "dflash_precision_native"
+                if record["run_kind"] in {"dflash_precision_native", "eagle3_native_study"}
                 else "runtime/summary.json"
                 if record["run_kind"] == "dflash_native_binding"
                 else "raw/raw/status.json"
@@ -677,7 +688,10 @@ async def observe_async(
         "dflash_precision_inventory",
         "dflash_precision_compiler",
         "dflash_precision_native",
+        "eagle3_native_study",
+        "dflash_native_study",
         "cactus_model_diagnostic",
+        "subliminal_system_evaluation",
     }:
         # Presence is authoritative even when final evidence writing left malformed
         # bytes. A successful inner runner is never the launcher terminal record.
@@ -749,7 +763,10 @@ async def observe_async(
                 "dflash_precision_inventory",
                 "dflash_precision_compiler",
                 "dflash_precision_native",
+                "eagle3_native_study",
+                "dflash_native_study",
                 "cactus_model_diagnostic",
+                "subliminal_system_evaluation",
             }:
                 # Keep the exact saved raw-byte identity when JSON decoding fails.
                 result["files"][relative] = {"file": local, "sha256": sha(data)}
@@ -1003,7 +1020,10 @@ async def retrieve_async(
         "dflash_precision_inventory",
         "dflash_precision_compiler",
         "dflash_precision_native",
+        "eagle3_native_study",
+        "dflash_native_study",
         "cactus_model_diagnostic",
+        "subliminal_system_evaluation",
     }:
         files = await inventory(volume, remote, limits)
         failure_path = layout(record)["failure_override"]
@@ -1018,7 +1038,9 @@ async def retrieve_async(
         status = {"status": "failed"} if has_failure else json.loads(status_before)
         if not isinstance(status, dict) or status.get("status") not in {
             (
-                "completed_pending_independent_audit"
+                "completed_pending_independent_system_audit"
+                if record["run_kind"] == "subliminal_system_evaluation"
+                else "completed_pending_independent_audit"
                 if record["run_kind"] == "subliminal_final_evaluation"
                 else "generation_config_qualification_complete"
                 if record["run_kind"] == "generation_config_qualification"
@@ -1035,6 +1057,8 @@ async def retrieve_async(
                     "dflash_precision_inventory",
                     "dflash_precision_compiler",
                     "dflash_precision_native",
+                    "eagle3_native_study",
+                    "dflash_native_study",
                 }
                 else "collection_pending_independent_audit"
                 if record["run_kind"] == "cactus_model_diagnostic"
@@ -1257,7 +1281,10 @@ async def retrieve_async(
                     "dflash_precision_inventory",
                     "dflash_precision_compiler",
                     "dflash_precision_native",
+                    "eagle3_native_study",
+                    "dflash_native_study",
                     "cactus_model_diagnostic",
+                    "subliminal_system_evaluation",
                 }
                 and row["path"] == "failure-override.json"
             )
@@ -1289,7 +1316,10 @@ async def retrieve_async(
         "dflash_precision_inventory",
         "dflash_precision_compiler",
         "dflash_precision_native",
+        "eagle3_native_study",
+        "dflash_native_study",
         "cactus_model_diagnostic",
+        "subliminal_system_evaluation",
     }:
         # Preserve the earlier launcher status as a separate observation when the
         # immutable override is the terminal anchor; never promote inner success.

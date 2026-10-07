@@ -2,20 +2,23 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
-def main() -> None:
+def main(account: Path | None = None, expected: str | None = None) -> None:
     if os.environ.get("MODAL_PROFILE") != "pranshu0319":
         raise ValueError("explicit permitted profile before SDK import required")
-    import modal
+    import modal  # type: ignore[import-not-found]
     import modal_subliminal_system as transport
+    import subliminal_final_transport as core
     from modal import _serialization
 
     with tempfile.TemporaryDirectory(prefix="system-serialization-") as name:
@@ -29,7 +32,13 @@ def main() -> None:
                 "target": dict(volume="sd-eagle3-model-cache-v1"),
             },
         )
-        app, worker = transport.register(root, contract, modal)
+        graph_root = root
+        if account is not None:
+            if expected is None:
+                raise ValueError("exact prepared account SHA required")
+            contract = transport.verify(account, expected, time.monotonic() + 600)
+            graph_root = account
+        app, worker = transport.register(graph_root, contract, modal)
         raw = worker.get_raw_f()
         assert raw.__module__ not in sys.modules
         serialized = _serialization.serialize(raw)
@@ -65,8 +74,10 @@ print('actual_registered_raw_f_source_unavailable_roundtrip_passed')
                     module=raw.__module__,
                     source_only_graph=True,
                     allocations=0,
-                    source_sha256=transport.core.digest(Path(transport.__file__).read_bytes()),
+                    source_sha256=core.digest(Path(transport.__file__).read_bytes()),
                     not_model_asset_or_native_qualification=True,
+                    actual_prepared_account=str(account) if account is not None else None,
+                    account_contract_sha256=expected,
                 ),
                 indent=2,
             )
@@ -74,4 +85,8 @@ print('actual_registered_raw_f_source_unavailable_roundtrip_passed')
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--account-stage", type=Path)
+    parser.add_argument("--account-sha256")
+    args = parser.parse_args()
+    main(args.account_stage, args.account_sha256)
