@@ -29,6 +29,19 @@ STOPPING_SOURCE = "srt/managers/schedule_batch.py"
 STOPPING_SOURCE_SHA256 = "b2f78c781de88c36ce27cc5d44b343420338b4da299e885c575665d6fab843ca"
 
 
+def verify_count_matches(observed: Any, blocks: list[Any]) -> bool:
+    """Whether a reported native verify count is consistent with captured blocks.
+
+    A prefill-only request (the ADSD ``max_new_tokens=1`` fixed-continuation
+    step) legitimately produces zero verify blocks and may omit the speculative
+    counters entirely; the ADSD engine requires exactly that shape. When a
+    counter is reported it must equal the captured block count.
+    """
+    if observed is None:
+        return not blocks
+    return observed == len(blocks)
+
+
 class Lifecycle:
     def __init__(
         self,
@@ -292,7 +305,7 @@ class Lifecycle:
             min_new_tokens=0,
         )
         mapped = audit_mapping({request.request_id: parsed}, blocks)
-        if observation.spec_verify_ct is None or observation.spec_verify_ct != len(blocks):
+        if not verify_count_matches(observation.spec_verify_ct, blocks):
             raise ValueError("returned native verify count differs from captured blocks")
         native.write(case / "native-mapping-audit.json", mapped)
         return dict(

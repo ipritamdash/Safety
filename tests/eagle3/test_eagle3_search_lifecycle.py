@@ -400,3 +400,13 @@ def test_live_member_after_kill_still_fails(monkeypatch, tmp_path):
     assert life.server is not None  # ownership never cleared on failure
     evidence = json.loads((tmp_path / "cleanup-phase1-0000.json").read_bytes())
     assert evidence["group_killed"] is False
+
+
+def test_prefill_only_request_tolerates_absent_verify_counter():
+    lc = importlib.import_module("eagle3_internal_capture_lifecycle")
+    assert lc.verify_count_matches(None, [])
+    assert lc.verify_count_matches(0, [])
+    assert lc.verify_count_matches(3, [1, 2, 3])
+    assert not lc.verify_count_matches(None, [1])
+    assert not lc.verify_count_matches(2, [1, 2, 3])
+    assert not lc.verify_count_matches(0, [1])
