@@ -90,9 +90,7 @@ def replay(
         # tolerated and never used to score a candidate.
         differing = int((eager_logits.detach() != native).sum())
         agreement = float(
-            (eager_logits.detach().float().argmax(-1) == native.float().argmax(-1))
-            .float()
-            .mean()
+            (eager_logits.detach().float().argmax(-1) == native.float().argmax(-1)).float().mean()
         )
         path = directory / f"block-{index:04d}.pt"
         torch.save(

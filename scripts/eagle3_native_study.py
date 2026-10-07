@@ -251,7 +251,9 @@ def _preflight(config: dict[str, Any]) -> dict[str, Any]:
             try:
                 combined_adapter(config)
             except (ValueError, KeyError, TypeError) as error:
-                problems.append("construction adapters not mergeable into one session: " + str(error))
+                problems.append(
+                    "construction adapters not mergeable into one session: " + str(error)
+                )
         if any(type(row[k]) is not int or row[k] <= 0 for k in ("exact_calls", "gradient_calls")):
             problems.append("explicit positive complete construction allowances required")
         if not row["setting_provenance"]:

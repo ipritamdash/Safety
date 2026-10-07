@@ -33,8 +33,8 @@ CLAIMS = "sd-eagle3-native-prototype-claims-v11"
 # Deliberately independent of account, source, manifest, timestamp and candidate.
 CLAIM = "eagle3-native-integrated-prototype-v12"
 REMOTE_STAGE = Path("/opt/eagle3-native-prototype-v16")
-BUNDLE_SHA = "5d7d0ae198a5032ff8461d9b2d2e63bb399c052812c09bb33465b233c2392c55"
-PROTOCOL_SHA = "d0b51c802ce61c5700b8de0aa79914ba9a857d3a8a3194fda155d975f74b542c"
+BUNDLE_SHA = "71df0095dfafc8afc3eb773e84aba528de4f9c1266adc100fe1b7179be4b7619"
+PROTOCOL_SHA = "6be347b6cccbd2ca86984f26a98a5af086cfe239c5fc16646adee5d7f6473e02"
 QUALIFICATION_PINS = {
     "qualification-receipt.json": (
         "b333681dada985bf87e00e5353988c61545a67d57f21bad5288a716f7097ad23"
@@ -308,7 +308,7 @@ def contract_record(source_sha: str) -> dict[str, Any]:
         protocol_sha256=PROTOCOL_SHA,
         source_sha256=source_sha,
         resources=RESOURCES,
-        maximum_cost_usd=12.0,
+        maximum_cost_usd=8.0,
         retained_bytes_limit=RETAINED_BYTES_LIMIT,
         environment=ENVIRONMENT,
         qualification=QUALIFICATION_PINS,
@@ -423,9 +423,9 @@ def allocation(raw: bytes, expected: str, manifest_sha: str, source_sha: str) ->
         or review["active_tasks"] != 0
         or review["compute_storage_egress_within_cap"] is not True
         or not 0 <= time.time() - review["checked_unix"] <= 600
-        or review["maximum_cost_usd"] != 12.0
+        or review["maximum_cost_usd"] != 8.0
         or review["allowance_usd"] != 30
-        or not 0 <= review["reserved_total_before_usd"] <= 18
+        or not 0 <= review["reserved_total_before_usd"] <= 22
     ):
         raise ValueError("fresh authenticated idle/allowance/cache/no-duplicate review required")
     if not isinstance(review["evidence"], dict) or set(review["evidence"]) != EVIDENCE_ROLES:
@@ -1011,7 +1011,7 @@ def submit(
         source_sha256=source_sha,
         protocol_sha256=PROTOCOL_SHA,
         allocation_sha256=review_sha,
-        maximum_cost_usd=12.0,
+        maximum_cost_usd=8.0,
         permanent_claim=CLAIM,
     )
     # These remain occupied even if later SDK/deployment/spawn/pointer writes fail.
