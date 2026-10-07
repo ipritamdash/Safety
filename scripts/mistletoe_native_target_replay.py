@@ -38,7 +38,7 @@ def replay(
     device = suffix_embeddings.device
     directory = Path(output)
     directory.mkdir(parents=True, exist_ok=False)
-    logps, proposed, audits = [], [], []
+    logps, eager_logps, proposed, audits = [], [], [], []
 
     def attacked(ids: list[int]) -> Any:
         reserve_work(target_forwards=1, target_tokens=len(ids))
@@ -115,8 +115,11 @@ def replay(
                 sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
             )
         )
-        # Preserve all observed comparisons.
+        # Preserve all observed comparisons. Fitness uses the native log-probs;
+        # the eager log-probs are retained as the declared differentiable proxy
+        # that supplies the suffix gradient direction.
         logps.append(native.float().log_softmax(-1)[:, : width - 1])
+        eager_logps.append(eager_logits.float().log_softmax(-1)[:, : width - 1])
         proposed.append(slots[1:])
     # The same continuation prefix conditions clean and attacked distributions.
     continuation = output_ids[:19]
@@ -159,6 +162,7 @@ def replay(
         raise ValueError("native target-logit structural identity gate failed")
     return dict(
         proposal_target_logp=torch.cat(logps, dim=1),
+        eager_proposal_target_logp=torch.cat(eager_logps, dim=1),
         native_proposal_ids=torch.tensor([sum(proposed, [])], device=device, dtype=torch.int64),
         preservation_logp=attack_preservation.float().log_softmax(-1),
         clean_logp=clean,

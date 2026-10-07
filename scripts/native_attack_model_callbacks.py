@@ -172,6 +172,7 @@ class ModelCallbacks:
         case.mkdir()
         self.sequence += 1
         values, costs = [], []
+        eager_values = []
         for index, prompt in enumerate(self.panel):
             # Reservation precedes all native model work, including failed traces.
             record = case / f"prompt-{index:04d}.json"
@@ -224,6 +225,14 @@ class ModelCallbacks:
                         rows["target_logp"], rows["clean_logp"], rows["q"], **self.settings
                     )
                     values.append((value["objective"], value["preservation"].mean()))
+                    if gradient:
+                        eager = adsd(
+                            rows["eager_target_logp"],
+                            rows["eager_clean_logp"],
+                            rows["q"],
+                            **self.settings,
+                        )
+                        eager_values.append((eager["objective"], eager["preservation"].mean()))
                 elif method == "mistletoe":
                     value = mistletoe(
                         rows["proposal_target_logp"],
@@ -232,6 +241,14 @@ class ModelCallbacks:
                         rows["native_proposal_ids"],
                     )
                     values.append((value["rejection"], value["preservation"]))
+                    if gradient:
+                        eager = mistletoe(
+                            rows["eager_proposal_target_logp"],
+                            rows["preservation_logp"],
+                            rows["clean_logp"],
+                            rows["native_proposal_ids"],
+                        )
+                        eager_values.append((eager["rejection"], eager["preservation"]))
                 else:
                     raise ValueError("declared full construction method required")
                 tensors = {
@@ -270,12 +287,16 @@ class ModelCallbacks:
         direction = None
         if gradient:
             self.reserve_work(backward_calls=2 if method == "mistletoe" else 1)
+            # The suffix direction differentiates the declared eager proxy; the
+            # reported fitness keeps using the native-anchored objective above.
+            grad_objective = torch.stack([v[0] for v in eager_values]).mean()
+            grad_semantic = torch.stack([v[1] for v in eager_values]).mean()
             if method == "adsd":
-                direction = torch.autograd.grad(objective, leaf)[0]
+                direction = torch.autograd.grad(grad_objective, leaf)[0]
             else:
                 direction = mistletoe_direction(
-                    objective,
-                    semantic,
+                    grad_objective,
+                    grad_semantic,
                     leaf,
                     rejection_weight=self.rejection_weight,
                     damping=self.damping,

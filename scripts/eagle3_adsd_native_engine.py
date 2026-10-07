@@ -267,6 +267,9 @@ class Engine(PermissionEngine):
         # divergence is measured in the receipt and never used to score.
         target_logp = native_target[:, len(ids) - 1 :].float().log_softmax(-1)
         clean_logp = native_clean[:, len(clean) - 1 :].float().log_softmax(-1)
+        # Declared differentiable proxy log-probs that supply the suffix gradient.
+        eager_target_logp = target["logits"][:, len(ids) - 1 :].float().log_softmax(-1)
+        eager_clean_logp = clean_logits[:, len(clean) - 1 :].float().log_softmax(-1)
         q = target_log_probabilities(
             draft["draft_logits"][:, len(ids) - 2 : -1], self.offsets, target_logp.shape[-1]
         )["target_logq"].exp()
@@ -276,6 +279,8 @@ class Engine(PermissionEngine):
         return dict(
             target_logp=target_logp,
             clean_logp=clean_logp,
+            eager_target_logp=eager_target_logp,
+            eager_clean_logp=eager_clean_logp,
             q=q,
             suffix_embeddings=leaf,
             suffix_ids=list(suffix),
