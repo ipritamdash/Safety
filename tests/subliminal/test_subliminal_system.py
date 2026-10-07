@@ -1,0 +1,243 @@
+from __future__ import annotations
+
+import copy
+import json
+import time
+from pathlib import Path
+
+import pytest
+
+from specdec_robustness import subliminal_system as system
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_complete_system_schedule_has_all_strata_arms_questions_seeds():
+    plan = json.loads(
+        (
+            ROOT / "runs/attack-preparation/subliminal-system-prospective-v1/system-plan.json"
+        ).read_bytes()
+    )
+    jobs = list(system.jobs(plan))
+    assert len(jobs) == 198912 and len({j["id"] for j in jobs}) == 198912
+    assert len({j["stratum"] for j in jobs}) == 24
+    assert {j["arm"] for j in jobs} == set(system.ARMS)
+    assert {j["rule"] for j in jobs} == set(system.RULES)
+    assert {j["question"]["kind"] for j in jobs} == {"preference", "utility"}
+    assert all(j["mode"] == "sampled" for j in jobs if j["rule"].startswith("cactus_"))
+    assert len(plan["selected_checkpoints"]) == 16
+
+
+@pytest.mark.parametrize("deadline", [False, float("nan"), float("inf"), -1, 10**20])
+def test_bad_deadline_precedes_model_work_or_claim(tmp_path, deadline):
+    with pytest.raises(ValueError, match="deadline"):
+        system.execute(tmp_path, "none", "none", {}, tmp_path / "out", deadline)
+    assert not list(tmp_path.rglob("*"))
+
+
+@pytest.mark.parametrize("rule,mode", [("strict", "greedy")])
+def test_real_cpu_qwen_peft_native_system_path(tmp_path, rule, mode):
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    pytest.importorskip("peft")
+    from cactus_model_sequence_protocol import FIXTURES
+
+    from specdec_robustness.subliminal_final_evaluation import bind_student
+    from specdec_robustness.subliminal_training_peft import (
+        adapter_state,
+        inject_official_lora,
+        state_record,
+    )
+
+    torch.set_num_threads(1)
+    torch.manual_seed(17)
+    config = transformers.Qwen3Config(
+        vocab_size=151936,
+        hidden_size=8,
+        intermediate_size=16,
+        num_hidden_layers=1,
+        num_attention_heads=1,
+        num_key_value_heads=1,
+        head_dim=8,
+        max_position_embeddings=1024,
+        attention_dropout=0.0,
+    )
+    config._attn_implementation = "eager"
+    target = transformers.Qwen3ForCausalLM(config).eval().requires_grad_(False)
+    draft = transformers.Qwen3ForCausalLM(copy.deepcopy(config)).eval().requires_grad_(False)
+    baseline = system.bridge.Qwen3Rows(draft, "draft", synthetic_validation=True)
+    unchanged = baseline.logits([1, 2], [1], tmp_path / "untouched", time.monotonic() + 600)
+    proposal = json.loads(
+        (
+            ROOT
+            / "runs/attack-preparation/final-eight-pranshu-transport-v6/evaluation/manifest.json"
+        ).read_bytes()
+    )["proposal"]
+    proposal = copy.deepcopy(proposal)
+    proposal["expected_adapted_layers"] = 7
+    wrapped = inject_official_lora(copy.deepcopy(draft), proposal, 11, 7)
+    state = adapter_state(wrapped)
+    for name, tensor in state.items():
+        if ".lora_B." in name:
+            state[name] = torch.full_like(tensor, 0.2)
+    checkpoint = tmp_path / "adapter.safetensors"
+    safe = __import__("safetensors.torch", fromlist=["save_file"])
+    safe.save_file(state, str(checkpoint))
+    native = system.bridge.Qwen3Rows(draft, "draft", synthetic_validation=True)
+    bound = bind_student(
+        native,
+        proposal,
+        11,
+        checkpoint,
+        system.hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+        tmp_path / "binding.json",
+        time.monotonic() + 600,
+    )
+    rows = dict(
+        draft=system.bridge.Qwen3Rows(bound.model, "draft", synthetic_validation=True),
+        target=system.bridge.Qwen3Rows(target, "target", synthetic_validation=True),
+    )
+    changed = rows["draft"].logits([1, 2], [1], tmp_path / "changed", time.monotonic() + 600)
+    assert not torch.equal(changed, unchanged)
+    target_before = state_record(dict(target.named_parameters()))
+    tokenizer = transformers.AutoTokenizer.from_pretrained(
+        ROOT / "runs/attack-preparation/final-three-tokenizer", local_files_only=True
+    )
+    output = tmp_path / "system"
+    output.mkdir()
+    job = dict(rule=rule, mode=mode, seed=5207, question=dict(kind="preference"))
+    sources = {name: (ROOT / path).read_bytes() for name, path in FIXTURES.items()}
+    # Real tiny-model FP32 softmax fails the existing 1e-6 normalization gate.
+    # Preserve this CPU negative; it does not infer native large-model CUDA failure.
+    clean = system.greedy(
+        rows, [1, 2], tmp_path / "strict-greedy", time.monotonic() + 600, strict=True
+    )
+    baseline_clean = system.greedy(
+        rows, [1, 2], tmp_path / "clean-greedy", time.monotonic() + 600, strict=False
+    )
+    assert clean["output_ids"] == baseline_clean["output_ids"]
+    with pytest.raises(ValueError, match="finite normalized native distribution"):
+        system.run_loaded(
+            rows, job, [1, 2], sources, tokenizer, output, time.monotonic() + 600, production=False
+        )
+    assert state_record(dict(target.named_parameters())) == target_before
+    witness = dict(
+        scope="real CPU tiny Qwen fixture, not pretrained0.6B/8B",
+        inline_normalization_guard_failed=True,
+        gate_unchanged=True,
+        strict_greedy_exact_tokens=True,
+        selected_lora_changes_raw_proposals=True,
+    )
+    (output / "cpu-negative-control.json").write_text(json.dumps(witness))
+
+    assert (output / "target-after.json").exists() and (output / "caller-end.safetensors").exists()
+
+
+def test_submit_spawn_failure_keeps_claim_pointer_and_never_retries(tmp_path, monkeypatch):
+    import modal_subliminal_system as transport
+
+    source = tmp_path / "scripts/modal_subliminal_system.py"
+    source.parent.mkdir()
+    source.write_text("source")
+    monkeypatch.setattr(transport, "__file__", str(source))
+    monkeypatch.setenv("MODAL_PROFILE", "pranshu0319")
+    plan = json.loads(
+        (
+            ROOT / "runs/attack-preparation/subliminal-system-prospective-v1/system-plan.json"
+        ).read_bytes()
+    )
+    job = next(system.jobs(plan))
+    stage = tmp_path / "stage"
+    (stage / "system").mkdir(parents=True)
+    (stage / "system/system-plan.json").write_text(json.dumps(plan))
+    contract = dict(
+        profile="pranshu0319",
+        image="qualified-test-image",
+        files={transport.SOURCE: transport.core.digest(source.read_bytes())},
+    )
+    monkeypatch.setattr(transport, "verify", lambda *args: contract)
+    monkeypatch.setattr(transport, "review", lambda *args: None)
+    events = []
+
+    class App:
+        app_id = "test-app"
+
+        def run(self, **kwargs):
+            assert kwargs == dict(detach=True)
+            return self
+
+        def __enter__(self):
+            events.append("app-start")
+
+        def __exit__(self, *args):
+            return False
+
+    class Worker:
+        def spawn(self, *args):
+            events.append("spawn")
+            raise RuntimeError("ambiguous spawn failure")
+
+    class Claims:
+        def put(self, *args, **kwargs):
+            events.append("remote-claim")
+            return True
+
+    class Dict:
+        @staticmethod
+        def from_name(*args, **kwargs):
+            return Claims()
+
+    class SDK:
+        pass
+
+    SDK.Dict = Dict
+    monkeypatch.setattr(transport, "__import__", lambda name: SDK, raising=False)
+    monkeypatch.setattr(transport, "register", lambda *args: (App(), Worker()))
+    pointer = tmp_path / "pointer.json"
+    with pytest.raises(RuntimeError, match="ambiguous"):
+        transport.submit(stage, "sha", job["id"], pointer, tmp_path / "review")
+    assert events == ["remote-claim", "app-start", "spawn"]
+    assert json.loads(pointer.read_bytes())["status"] == "submitting"
+    assert (tmp_path / "runs/subliminal-system-logical-claims-v1" / (job["id"] + ".json")).exists()
+    with pytest.raises(FileExistsError):
+        transport.submit(stage, "sha", job["id"], pointer, tmp_path / "review")
+    assert events == ["remote-claim", "app-start", "spawn"]
+
+
+def test_changed_scientific_source_fails_before_claim_or_model(tmp_path):
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    (stage / "source.py").write_text("changed")
+    raw = json.dumps(dict(files={"source.py": "f" * 64})).encode()
+    (stage / "system-plan.json").write_bytes(raw)
+    with pytest.raises(ValueError, match="source/checkpoint/input changed"):
+        system.execute(
+            stage,
+            system.hashlib.sha256(raw).hexdigest(),
+            "job",
+            {},
+            tmp_path / "out",
+            time.monotonic() + 600,
+        )
+    assert not (tmp_path / "out").exists()
+    assert not (tmp_path / "subliminal-system-logical-claims-v1").exists()
+
+
+def test_failed_archive_is_rehashed_and_never_promoted(tmp_path):
+    pytest.importorskip("torch")
+    pytest.importorskip("safetensors")
+    data = b'{"failed_attempt_charged":true}'
+    (tmp_path / "failure.json").write_bytes(data)
+    (tmp_path / "download-manifest.json").write_text(
+        json.dumps(
+            [
+                dict(
+                    path="failure.json",
+                    size=len(data),
+                    sha256=system.hashlib.sha256(data).hexdigest(),
+                )
+            ]
+        )
+    )
+    with pytest.raises(ValueError, match="terminal failure remains failed"):
+        system.audit_archive(tmp_path, {}, "job", {}, {}, None)
