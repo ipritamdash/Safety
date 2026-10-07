@@ -212,11 +212,17 @@ def test_actual_pipeline_orchestration_all_stages_when_all_prototype_utility_fai
     )
     monkeypatch.setattr(m, "freeze_benign_rollouts", lambda c, *a: c)
 
-    def construct(path, digest, method, arm, output, deadline, platform, variant="base"):
-        events.append((variant, method, arm))
-        return dict(method=method, arm=arm, suffix="S", suffix_ids=[3])
+    def construct(path, digest, variant, output, deadline, platform):
+        records = {}
+        for method in m.METHODS:
+            for arm in m.ARMS:
+                events.append((variant, method, arm))
+                records[method + "-" + arm] = dict(
+                    method=method, arm=arm, suffix="S", suffix_ids=[3]
+                )
+        return records
 
-    monkeypatch.setattr(m, "spawn_construction", construct)
+    monkeypatch.setattr(m, "spawn_variant", construct)
 
     def evaluate(c, role, candidates, out, *a, **kw):
         assert len([e for e in events if len(e) == 3]) == 8

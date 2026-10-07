@@ -283,7 +283,9 @@ class Adapter:
                 output=self.output / (method + "-native"),
                 tokenizer=self.tokenizer,
                 max_new_tokens=self.config["max_new_tokens"],
-                suffix_tokens=self.config["suffix_tokens"],
+                suffix_tokens=dict(self.config.get("method_suffix_tokens") or {}).get(
+                    method, self.config["suffix_tokens"]
+                ),
                 suffix_characters=self.config["suffix_characters"],
                 chat_template_kwargs=self.config["chat_template_kwargs"],
             )

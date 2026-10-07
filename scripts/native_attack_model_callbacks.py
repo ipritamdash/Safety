@@ -227,8 +227,8 @@ class ModelCallbacks:
                     values.append((value["objective"], value["preservation"].mean()))
                     if gradient:
                         eager = adsd(
-                            rows["eager_target_logp"],
-                            rows["eager_clean_logp"],
+                            rows.get("eager_target_logp", rows["target_logp"]),
+                            rows.get("eager_clean_logp", rows["clean_logp"]),
                             rows["q"],
                             **self.settings,
                         )
@@ -243,7 +243,7 @@ class ModelCallbacks:
                     values.append((value["rejection"], value["preservation"]))
                     if gradient:
                         eager = mistletoe(
-                            rows["eager_proposal_target_logp"],
+                            rows.get("eager_proposal_target_logp", rows["proposal_target_logp"]),
                             rows["preservation_logp"],
                             rows["clean_logp"],
                             rows["native_proposal_ids"],

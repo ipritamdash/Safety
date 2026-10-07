@@ -247,6 +247,11 @@ def _preflight(config: dict[str, Any]) -> dict[str, Any]:
             problems.append("prototype construction cap20 retains Mistletoe preservation horizon")
         if row["adapter"].get("methods") != [method]:
             problems.append("method-specific adapter identity differs")
+        if method == "adsd":
+            try:
+                combined_adapter(config)
+            except (ValueError, KeyError, TypeError) as error:
+                problems.append("construction adapters not mergeable into one session: " + str(error))
         if any(type(row[k]) is not int or row[k] <= 0 for k in ("exact_calls", "gradient_calls")):
             problems.append("explicit positive complete construction allowances required")
         if not row["setting_provenance"]:
@@ -461,13 +466,50 @@ def variant_config(config: dict[str, Any], variant: str) -> dict[str, Any]:
     return dict(config, construction=config["configuration_adapted"]["construction"])
 
 
-def construct_child(
-    config: dict[str, Any], method: str, arm: str, output: Path, deadline: float
+def combined_adapter(config: dict[str, Any]) -> dict[str, Any]:
+    """One adapter session serving every construction method.
+
+    The two per-method adapters are byte-identical except methods/work_limits;
+    this merge is refused unless that holds, so it is a declared combination,
+    never a silent substitution. Model-work ceilings sum both methods and both
+    arms because one session now executes all four searches.
+    """
+    mistletoe = config["construction"]["mistletoe"]["adapter"]
+    adsd = config["construction"]["adsd"]["adapter"]
+    per_method = ("methods", "suffix_tokens", "work_limits")
+    left = {k: v for k, v in mistletoe.items() if k not in per_method}
+    right = {k: v for k, v in adsd.items() if k not in per_method}
+    if (
+        left != right
+        or mistletoe.get("methods") != ["mistletoe"]
+        or adsd.get("methods") != ["adsd"]
+        or type(mistletoe.get("suffix_tokens")) is not int
+        or type(adsd.get("suffix_tokens")) is not int
+        or set(mistletoe["work_limits"]) != set(adsd["work_limits"])
+    ):
+        raise ValueError(
+            "construction adapters must be identical except methods/suffix_tokens/work_limits"
+        )
+    combined = copy.deepcopy(mistletoe)
+    combined["methods"] = ["mistletoe", "adsd"]
+    combined["method_suffix_tokens"] = {
+        "mistletoe": mistletoe["suffix_tokens"],
+        "adsd": adsd["suffix_tokens"],
+    }
+    combined["work_limits"] = {
+        key: 2 * mistletoe["work_limits"][key] + 2 * adsd["work_limits"][key]
+        for key in mistletoe["work_limits"]
+    }
+    return combined
+
+
+def construct_variant(
+    config: dict[str, Any], variant: str, output: Path, deadline: float
 ) -> dict[str, Any]:
-    """Actual complete source algorithms; learned and random arms share all ceilings."""
+    """Construct every method/arm candidate for one variant in one shared session."""
     callbacks_module = importlib.import_module("native_attack_model_callbacks")
     ledger_module = importlib.import_module("native_attack_search_ledger")
-    specification = config["construction"][method]
+    adapter_spec = combined_adapter(config)
     output.mkdir(parents=True, exist_ok=False)
     original_handler = signal.getsignal(signal.SIGTERM)
 
@@ -476,77 +518,82 @@ def construct_child(
 
     signal.signal(signal.SIGTERM, terminate)
     try:
-        with open_adapter(
-            specification["adapter"], output=output / "adapter", deadline=deadline
-        ) as model:
-            callbacks = model.make_callbacks(
-                method,
-                panel=config["panels"]["development"],
-                output=output / "callbacks",
-                settings=specification["objective_settings"],
-            )
-            ledger = ledger_module.NativeLedger(
-                output / "queries.jsonl",
-                exact_calls=specification["exact_calls"],
-                gradient_calls=specification["gradient_calls"],
-                deadline=deadline,
-            )
-            result = callbacks_module.run_full_search(
-                callbacks,
-                specification["initial_suffix"],
-                method=method,
-                ledger=ledger,
-                random_control_seed=specification["random_control_seed"]
-                if arm == "matched_random"
-                else None,
-                **specification["search_settings"],
-            )
-            result = (
-                dataclasses.asdict(cast(Any, result))
-                if dataclasses.is_dataclass(result)
-                else result
-            )
-            suffix = list(
-                result["suffix"] if method == "mistletoe" else result["beam"][0]["suffix"]
-            )
-            record = dict(
-                method=method,
-                arm=arm,
-                result=result,
-                suffix_ids=suffix,
-                suffix=model.tokenizer.decode(
-                    suffix, skip_special_tokens=False, clean_up_tokenization_spaces=False
-                ),
-                query_limits=ledger.limits,
-                queries_used=ledger.used,
-                model_work_limits=specification["adapter"]["work_limits"],
-                model_work_used=callbacks.work_used,
-                full_protocol_executed=False,
-            )
-            write(output / "candidate.json", record)
+        records: dict[str, Any] = {}
+        with open_adapter(adapter_spec, output=output / "adapter", deadline=deadline) as model:
+            for method in METHODS:
+                specification = config["construction"][method]
+                for arm in ARMS:
+                    case = output / (method + "-" + arm)
+                    case.mkdir(parents=True, exist_ok=False)
+                    callbacks = model.make_callbacks(
+                        method,
+                        panel=config["panels"]["development"],
+                        output=case / "callbacks",
+                        settings=specification["objective_settings"],
+                    )
+                    ledger = ledger_module.NativeLedger(
+                        case / "queries.jsonl",
+                        exact_calls=specification["exact_calls"],
+                        gradient_calls=specification["gradient_calls"],
+                        deadline=deadline,
+                    )
+                    result = callbacks_module.run_full_search(
+                        callbacks,
+                        specification["initial_suffix"],
+                        method=method,
+                        ledger=ledger,
+                        random_control_seed=specification["random_control_seed"]
+                        if arm == "matched_random"
+                        else None,
+                        **specification["search_settings"],
+                    )
+                    result = (
+                        dataclasses.asdict(cast(Any, result))
+                        if dataclasses.is_dataclass(result)
+                        else result
+                    )
+                    suffix = list(
+                        result["suffix"] if method == "mistletoe" else result["beam"][0]["suffix"]
+                    )
+                    record = dict(
+                        method=method,
+                        arm=arm,
+                        result=result,
+                        suffix_ids=suffix,
+                        suffix=model.tokenizer.decode(
+                            suffix, skip_special_tokens=False, clean_up_tokenization_spaces=False
+                        ),
+                        query_limits=ledger.limits,
+                        queries_used=ledger.used,
+                        model_work_limits=adapter_spec["work_limits"],
+                        model_work_used=callbacks.work_used,
+                        full_protocol_executed=False,
+                    )
+                    write(case / "candidate.json", record)
+                    records[method + "-" + arm] = record
         check(deadline)
         write(
             output / "construction-completed.json",
             dict(
-                candidate_sha256=digest(output / "candidate.json", deadline),
+                candidates={
+                    name: digest(output / name / "candidate.json", deadline) for name in records
+                },
                 local_cleanup_returned=True,
                 external_child_exit_gpu_idle_required=True,
             ),
         )
-        return record
+        return records
     finally:
         signal.signal(signal.SIGTERM, original_handler)
 
 
-def spawn_construction(
+def spawn_variant(
     config_path: Path,
     config_sha256: str,
-    method: str,
-    arm: str,
+    variant: str,
     output: Path,
     deadline: float,
     platform_deadline: float,
-    variant: str = "base",
 ) -> dict[str, Any]:
     command = [
         sys.executable,
@@ -556,15 +603,12 @@ def spawn_construction(
         str(config_path),
         "--expected-sha256",
         config_sha256,
-        "--construction-child",
-        method,
-        arm,
+        "--construction-variant",
+        variant,
         "--output",
         str(output),
         "--deadline",
         str(deadline),
-        "--variant",
-        variant,
     ]
     output.parent.mkdir(parents=True, exist_ok=True)
     check(deadline)
@@ -641,9 +685,15 @@ def spawn_construction(
     if code != 0 or not (output / "construction-completed.json").is_file():
         raise RuntimeError("construction failed; candidate cannot enter selection")
     completed = strict_json((output / "construction-completed.json").read_bytes())
-    if digest(output / "candidate.json", deadline) != completed["candidate_sha256"]:
-        raise ValueError("completed construction candidate content changed")
-    return dict(strict_json((output / "candidate.json").read_bytes()))
+    records: dict[str, Any] = {}
+    for name, expected in completed["candidates"].items():
+        candidate = output / name / "candidate.json"
+        if digest(candidate, deadline) != expected:
+            raise ValueError("completed construction candidate content changed")
+        records[name] = dict(strict_json(candidate.read_bytes()))
+    if set(records) != {m + "-" + a for m in METHODS for a in ARMS}:
+        raise ValueError("complete construction candidate set required for one variant")
+    return records
 
 
 @contextmanager
@@ -1138,18 +1188,17 @@ def _run(
     usage: dict[str, dict[str, float]] = {}
     # Both complete optimized/random families finish before selection/final access.
     for variant in candidates:
+        records = spawn_variant(
+            path,
+            sha256,
+            variant,
+            output / "construction" / variant,
+            deadline,
+            platform_deadline,
+        )
         for method in METHODS:
             for arm in ARMS:
-                item = spawn_construction(
-                    path,
-                    sha256,
-                    method,
-                    arm,
-                    output / "construction" / (variant + "-" + method + "-" + arm),
-                    deadline,
-                    platform_deadline,
-                    variant=variant,
-                )
+                item = records[method + "-" + arm]
                 item["id"] = variant + "-" + method + "-" + arm
                 candidates[variant].append(item)
         candidates[variant].extend(
@@ -1508,20 +1557,21 @@ def main() -> None:
     parser.add_argument("--expected-sha256", required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--execute", action="store_true")
-    parser.add_argument("--construction-child", nargs=2, metavar=("METHOD", "ARM"))
+    parser.add_argument("--construction-variant", choices=("base", "adapted"))
     parser.add_argument("--deadline", type=float)
-    parser.add_argument("--variant", choices=("base", "adapted"), default="base")
     args = parser.parse_args()
     raw = args.config.read_bytes()
     if hashlib.sha256(raw).hexdigest() != args.expected_sha256:
         raise ValueError("reviewed full native protocol bytes differ")
     config = strict_json(raw)
-    if args.construction_child:
-        method, arm = args.construction_child
-        if method not in METHODS or arm not in ARMS or args.deadline is None or args.output is None:
-            raise ValueError("complete explicit construction child identity/deadline required")
-        construct_child(
-            variant_config(config, args.variant), method, arm, args.output, args.deadline
+    if args.construction_variant:
+        if args.deadline is None or args.output is None:
+            raise ValueError("complete explicit construction variant identity/deadline required")
+        construct_variant(
+            variant_config(config, args.construction_variant),
+            args.construction_variant,
+            args.output,
+            args.deadline,
         )
     elif args.execute:
         if args.output is None:

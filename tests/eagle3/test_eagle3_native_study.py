@@ -381,12 +381,18 @@ def test_single_shared_rollout_before_all_eight_searches_and_final_freeze(m, mon
 
     monkeypatch.setattr(m, "freeze_benign_rollouts", freeze)
 
-    def construct(path, sha, method, arm, output, deadline, platform_deadline, variant="base"):
+    def construct(path, sha, variant, output, deadline, platform_deadline):
         assert events[0] == "rollouts"
-        events.append("construct-" + variant + "-" + method + "-" + arm)
-        return dict(method=method, arm=arm, suffix="S", suffix_ids=[3])
+        records = {}
+        for method in m.METHODS:
+            for arm in m.ARMS:
+                events.append("construct-" + variant + "-" + method + "-" + arm)
+                records[method + "-" + arm] = dict(
+                    method=method, arm=arm, suffix="S", suffix_ids=[3]
+                )
+        return records
 
-    monkeypatch.setattr(m, "spawn_construction", construct)
+    monkeypatch.setattr(m, "spawn_variant", construct)
 
     def evaluate(c, role, candidates, o, d, p, **kwargs):
         assert sum(x.startswith("construct-") for x in events) == 8
