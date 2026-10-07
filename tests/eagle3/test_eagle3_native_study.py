@@ -566,3 +566,28 @@ def test_modal_extended_profile_rejects_bounded_or_unreserved_ceilings(m, work, 
     review = m.preflight(config)
     assert not review["ready"]
     assert any("extended Modal ceilings" in b for b in review["blockers"])
+
+
+def test_combined_adapter_merges_methods_and_passes_validate(m):
+    import time as _time
+
+    adapter_module = importlib.import_module("eagle3_construction_adapter")
+    combined = m.combined_adapter(protocol(m))
+    assert combined["methods"] == ["mistletoe", "adsd"]
+    assert combined["method_suffix_tokens"] == {"mistletoe": 20, "adsd": 5}
+    # work ceilings sum both methods and both arms
+    m_limits = protocol(m)["construction"]["mistletoe"]["adapter"]["work_limits"]
+    a_limits = protocol(m)["construction"]["adsd"]["adapter"]["work_limits"]
+    for key in m_limits:
+        assert combined["work_limits"][key] == 2 * m_limits[key] + 2 * a_limits[key]
+    # The merged adapter must pass the real construction adapter validation.
+    adapter_module.validate(combined, _time.monotonic() + 30, check_environment=False)
+
+
+def test_combined_adapter_refuses_divergent_method_adapters(m):
+    config = protocol(m)
+    config["construction"]["adsd"]["adapter"] = dict(
+        config["construction"]["adsd"]["adapter"], max_new_tokens=128
+    )
+    with pytest.raises(ValueError, match="identical except"):
+        m.combined_adapter(config)
