@@ -263,3 +263,18 @@ def test_checkpoint_loader_checks_deadline_before_heavy_import(monkeypatch):
             )
     finally:
         sys.path.pop(0)
+
+
+def test_native_fp32_head_is_native_faithful_and_differentiable(monkeypatch):
+    import eagle3_construction_logits as cl
+    import torch
+
+    weight = torch.arange(12, dtype=torch.float32).reshape(3, 4)
+    flat = torch.ones(2, 4, dtype=torch.float32, requires_grad=True)
+    out = cl._fp32_mm(flat, weight)
+    # Forward is the declared FP32 matrix product.
+    assert torch.allclose(out, flat.detach() @ weight.T, atol=0, rtol=0)
+    # The gradient flows (the v17 failure was a missing mm backward).
+    out.sum().backward()
+    expected = weight.sum(0).expand(2, 4)
+    assert flat.grad is not None and torch.allclose(flat.grad, expected, atol=1e-5)
