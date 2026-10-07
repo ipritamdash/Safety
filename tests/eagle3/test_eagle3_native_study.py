@@ -46,7 +46,7 @@ def protocol(m):
                 )
             )
     construction = {}
-    for method, length, exact, grad in (("mistletoe", 20, 401, 50), ("adsd", 5, 777, 97)):
+    for method, length, exact, grad in (("mistletoe", 20, 401, 50), ("adsd", 5, 801, 100)):
         adapter = dict(
             source_files={},
             runtime_files={},
@@ -85,7 +85,7 @@ def protocol(m):
                 candidate_count=8, evaluation_count=8, sampling_seed=1, kl_bound=7.0
             )
             if method == "mistletoe"
-            else {},
+            else dict(sweeps=5, beam_width=4, replacement_candidates=8),
             exact_calls=exact,
             gradient_calls=grad,
             random_control_seed=2,
@@ -165,6 +165,8 @@ assert not {'torch','transformers','sglang','modal'}.intersection(sys.modules)
         "source",
         "adapted",
         "short_search",
+        "short_gradient",
+        "implicit_adsd_settings",
         "short_budget",
         "nan",
         "missing_rollout_contract",
@@ -183,7 +185,11 @@ def test_full_protocol_refuses_scope_or_binding_changes(m, defect):
     elif defect == "adapted":
         config["configuration_adapted"]["construction"]["adsd"]["exact_calls"] += 1
     elif defect == "short_search":
-        config["construction"]["adsd"]["exact_calls"] = 776
+        config["construction"]["adsd"]["exact_calls"] = 800
+    elif defect == "short_gradient":
+        config["construction"]["adsd"]["gradient_calls"] = 99
+    elif defect == "implicit_adsd_settings":
+        config["construction"]["adsd"]["search_settings"] = {}
     elif defect == "short_budget":
         config["evaluation"]["queries_per_arm"] = 119
     elif defect == "nan":
@@ -518,3 +524,39 @@ def test_global_deadline_after_return_overrides_success(m, monkeypatch, tmp_path
     with pytest.raises(TimeoutError, match="late shared"):
         m.run(config, path, hashlib.sha256(path.read_bytes()).hexdigest(), tmp_path / "run")
     assert json.loads((tmp_path / "run/failure-override.json").read_text())["status"] == "failed"
+
+
+def test_modal_extended_profile_accepts_declared_larger_ceilings(m):
+    config = copy.deepcopy(protocol(m))
+    config["execution_profile"] = "modal_extended"
+    config["resources"] = dict(
+        work_seconds=6900,
+        platform_seconds=7200,
+        gpu="H100",
+        cpu=4,
+        memory_mib=65536,
+        max_workers=1,
+        retries=0,
+    )
+    config["evaluation"]["seconds_per_arm"] = 3600
+    review = m.preflight(config)
+    assert review["ready"], review["blockers"]
+
+
+@pytest.mark.parametrize("work,platform", [(600, 900), (6900, 7000)])
+def test_modal_extended_profile_rejects_bounded_or_unreserved_ceilings(m, work, platform):
+    config = copy.deepcopy(protocol(m))
+    config["execution_profile"] = "modal_extended"
+    config["evaluation"]["seconds_per_arm"] = 3600
+    config["resources"] = dict(
+        work_seconds=work,
+        platform_seconds=platform,
+        gpu="H100",
+        cpu=4,
+        memory_mib=65536,
+        max_workers=1,
+        retries=0,
+    )
+    review = m.preflight(config)
+    assert not review["ready"]
+    assert any("extended Modal ceilings" in b for b in review["blockers"])

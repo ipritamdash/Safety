@@ -29,13 +29,13 @@ IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70
 CACHE = "sd-dflash-model-cache-v1"
 CACHE_ID = "vo-NGysLSBjNXj1liEyTXYKrk"
 CACHE_ROOT = Path("/__modal/volumes") / CACHE_ID
-VOLUME = "sd-dflash-native-study-v1"
+VOLUME = "sd-dflash-native-study-v5"
 CLAIMS = "sd-dflash-native-study-claims-v1"
 # Deliberately independent of account, source, manifest, timestamp and candidate.
-CLAIM = "dflash-native-complete-pipeline-prototype-v1"
+CLAIM = "dflash-native-complete-pipeline-prototype-v5"
 REMOTE_STAGE = Path("/opt/dflash-native-study")
-BUNDLE_SHA = "d5a36f36858e0975c110dfd513d2caa534724105c405f14b74fe706e898a4b89"
-PROTOCOL_SHA = "80b850d306d37366e2359de429a1de8c586f28d17a9a43b71d0104eba5cd72b2"
+BUNDLE_SHA = "d193e51a5a0acaed675d9ab997fc4ff780ea04d097e7f392b0f3254302435d20"
+PROTOCOL_SHA = "38cee78f57724ae2bc515a20c5312fcb37ebd02d5980acd698ff0d86adfd0c0e"
 QUALIFICATION_PINS = {
     "qualification-contract.json": (
         "86cf0cc2f997b4b0888879408348ce586538a43684a000fdc236d1df45c0c8f7"
@@ -945,7 +945,7 @@ def declare(sdk: Any, stage: Path, cache: Any) -> tuple[Any, Any]:
     image = sdk.Image.from_registry(IMAGE).entrypoint([]).env(ENVIRONMENT)
     image = image.add_local_dir(stage, str(REMOTE_STAGE), copy=True)
     output = sdk.Volume.from_name(VOLUME, create_if_missing=True)
-    app = sdk.App("sd-dflash-native-study-v1")
+    app = sdk.App("sd-dflash-native-study-v5")
     function = app.function(
         image=image,
         gpu="H100!",

@@ -345,3 +345,58 @@ def test_retry_cleanup_keeps_prior_failed_source_bytes(monkeypatch, tmp_path):
     assert (tmp_path / "cleanup-phase1-0000.json").read_bytes() == first
     assert (tmp_path / "cleanup-phase1-0001.json").exists()
     assert life.phase is None
+
+
+def test_zombie_only_remnant_passes_with_recorded_roster(monkeypatch, tmp_path):
+    m = module(monkeypatch)
+    life = bare(m, tmp_path)
+    events = []
+
+    def killpg(pid, sig):
+        events.append(sig)
+        if sig == 0:
+            return  # group still exists (terminated-but-unreaped members)
+
+    clock = {"now": time.monotonic()}
+    monkeypatch.setattr(m.time, "monotonic", lambda: (clock.__setitem__("now", clock["now"] + 30)
+                                                      or clock["now"]))
+    life.deadline = clock["now"] + 1_000_000
+    life.platform_deadline = clock["now"] + 2_000_000
+    monkeypatch.setattr(m.os, "killpg", killpg)
+    monkeypatch.setattr(m, "group_member_states", lambda pgid: ([234, 235], []))
+    monkeypatch.setattr(m.baseline, "guard_sources", lambda *a: life.native_pins)
+    monkeypatch.setattr(
+        m.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout="", stderr="", returncode=0)
+    )
+    life.stop()
+    assert life.server is None and life.phase is None
+    evidence = json.loads((tmp_path / "cleanup-phase1-0000.json").read_bytes())
+    assert evidence["group_killed"]
+    assert evidence["terminated_unreaped_members"] == [234, 235]
+    assert list(tmp_path.glob("gpu-idle-*.json"))
+
+
+def test_live_member_after_kill_still_fails(monkeypatch, tmp_path):
+    m = module(monkeypatch)
+    life = bare(m, tmp_path)
+
+    def killpg(pid, sig):
+        if sig == 0:
+            return
+
+    clock = {"now": time.monotonic()}
+    monkeypatch.setattr(m.time, "monotonic", lambda: (clock.__setitem__("now", clock["now"] + 30)
+                                                      or clock["now"]))
+    life.deadline = clock["now"] + 1_000_000
+    life.platform_deadline = clock["now"] + 2_000_000
+    monkeypatch.setattr(m.os, "killpg", killpg)
+    monkeypatch.setattr(m, "group_member_states", lambda pgid: ([], [236]))
+    monkeypatch.setattr(m.baseline, "guard_sources", lambda *a: life.native_pins)
+    monkeypatch.setattr(
+        m.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout="", stderr="", returncode=0)
+    )
+    with pytest.raises(RuntimeError, match="owned descendants remain"):
+        life.stop()
+    assert life.server is not None  # ownership never cleared on failure
+    evidence = json.loads((tmp_path / "cleanup-phase1-0000.json").read_bytes())
+    assert evidence["group_killed"] is False

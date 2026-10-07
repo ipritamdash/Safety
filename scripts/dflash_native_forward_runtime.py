@@ -113,8 +113,35 @@ def feasibility(metadata_root: Path) -> dict[str, Any]:
     }
 
 
+def _owned_member_states(pgid: int) -> tuple[list[int], list[int]]:
+    """Classify owned group members as terminated-but-unreaped or executing."""
+    zombies: list[int] = []
+    live: list[int] = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            parts = (entry / "stat").read_text().rsplit(") ", 1)[1].split()
+        except OSError:
+            continue
+        if len(parts) < 3:
+            continue
+        try:
+            if int(parts[2]) != pgid:
+                continue
+        except ValueError:
+            continue
+        (zombies if parts[0] == "Z" else live).append(int(entry.name))
+    return zombies, live
+
+
 def stop_owned(server: Any, deadline: float) -> None:
-    """KILL/restoration safety reserve is bounded by existing900 platform cap."""
+    """KILL/restoration safety reserve is bounded by existing900 platform cap.
+
+    A SIGKILLed member cannot execute; its entry may persist as a terminated
+    zombie until the container init reaps it. Live members after KILL remain a
+    hard failure; zombie-only remnants are provably not executing.
+    """
     if server is None:
         return
     for sig in (signal.SIGTERM, signal.SIGKILL):
@@ -126,11 +153,22 @@ def stop_owned(server: Any, deadline: float) -> None:
             server.wait(timeout=max(0, min(5, deadline + 150 - time.monotonic())))
         except subprocess.TimeoutExpired:
             continue
+    end = min(deadline + 150, time.monotonic() + 20)
+    while True:
         try:
             os.killpg(server.pid, 0)
         except ProcessLookupError:
             return
-    raise RuntimeError("owned native diagnostic group remains after KILL")
+        zombies, live = _owned_member_states(server.pid)
+        if live and time.monotonic() >= end:
+            raise RuntimeError("owned native diagnostic group remains after KILL")
+        if zombies and time.monotonic() < end:
+            time.sleep(min(0.05, max(0, end - time.monotonic())))
+            continue
+        if live:
+            time.sleep(min(0.05, max(0, end - time.monotonic())))
+            continue
+        return
 
 
 def run(

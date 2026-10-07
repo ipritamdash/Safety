@@ -16,7 +16,8 @@ SOURCE = Path(
 ).resolve()
 BUNDLE = Path(
     os.environ.get(
-        "SPECDEC_TEST_TRANSPORT_BUNDLE", "runs/attack-preparation/dflash-native-prototype-bundle-v3"
+        "SPECDEC_TEST_TRANSPORT_BUNDLE",
+        "runs/attack-preparation/dflash-native-prototype-modal-v8/bundle",
     )
 ).resolve()
 QUALIFIED = Path("runs/attack-preparation/dflash-native-prototype-qualification-v1").resolve()

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -141,6 +142,11 @@ def test_submit_spawn_failure_keeps_claim_pointer_and_never_retries(tmp_path, mo
     source.write_text("source")
     monkeypatch.setattr(transport, "__file__", str(source))
     monkeypatch.setenv("MODAL_PROFILE", "pranshu0319")
+    # The production guard refuses any process that already imported the real
+    # Modal SDK. Other suites legitimately import modal, so this test must be
+    # hermetic: drop every modal module the rest of the run may have loaded.
+    for name in [key for key in sys.modules if key == "modal" or key.startswith("modal.")]:
+        monkeypatch.delitem(sys.modules, name, raising=False)
     plan = json.loads(
         (
             ROOT / "runs/attack-preparation/subliminal-system-prospective-v1/system-plan.json"

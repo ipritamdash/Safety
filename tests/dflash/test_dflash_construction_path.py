@@ -579,21 +579,40 @@ def study_config():
                 reference="ok",
             )
         ]
+    allowances = {
+        "mistletoe": dict(
+            search_settings=dict(
+                candidate_count=8,
+                evaluation_count=8,
+                iterations=50,
+                kl_bound=7.0,
+                sampling_seed=197,
+            ),
+            # Exact minimum: 1 + 50 iterations x 8 evaluations; gradient: 50.
+            exact_calls=401,
+            gradient_calls=50,
+        ),
+        "adsd": dict(
+            search_settings=dict(sweeps=5, beam_width=4, replacement_candidates=8),
+            # Exact minimum: 1 + 5 x 5 x 4 x 8; gradient: 5 x 5 x 4.
+            exact_calls=801,
+            gradient_calls=100,
+        ),
+    }
     construction = {
         method: dict(
             initial_suffix=[2] * (20 if method == "mistletoe" else 5),
-            exact_calls=4,
-            gradient_calls=2,
             random_control_seed=0,
-            search_settings={},
             objective_settings={},
             adapter=dict(methods=[method], adsd_construction_protocol=PROTOCOL),
+            **allowances[method],
         )
         for method in ("mistletoe", "adsd")
     }
     return dict(
         schema="dflash-native-study-v1",
         protocol_mode="full_declared_study",
+        warmup_ids=["development"],
         benign_rollout_tokens=64,
         resources=dict(
             work_seconds=750,
@@ -899,6 +918,198 @@ def test_reduced_search_requires_explicit_prototype_identity():
     assert not study.preflight(config)["ready"]
     config["protocol_mode"] = "bounded_pipeline_prototype"
     assert study.preflight(config)["ready"]
+
+
+@pytest.mark.parametrize(
+    "method,field,value",
+    [
+        ("mistletoe", "exact_calls", 400),  # minimum 1 + 50 x 8 = 401
+        ("mistletoe", "gradient_calls", 49),  # minimum 50 iterations
+        ("adsd", "exact_calls", 800),  # minimum 1 + 5 x 5 x 4 x 8 = 801
+        ("adsd", "gradient_calls", 99),  # minimum 5 x 5 x 4 = 100
+    ],
+)
+def test_construction_allowance_below_derived_search_minimum_refused(method, field, value):
+    import dflash_native_study as study
+
+    config = study_config()
+    config["construction"][method][field] = value
+    assert not study.preflight(config)["ready"]
+
+
+@pytest.mark.parametrize("change", ["missing", "empty", "foreign", "repeated", "unhashable"])
+def test_warmup_ids_must_be_unique_development_prompts(change):
+    import dflash_native_study as study
+
+    config = study_config()
+    if change == "missing":
+        config.pop("warmup_ids")
+    elif change == "empty":
+        config["warmup_ids"] = []
+    elif change == "foreign":
+        config["warmup_ids"] = ["selection"]
+    elif change == "repeated":
+        config["warmup_ids"] = ["development", "development"]
+    else:
+        config["warmup_ids"] = [dict()]
+    assert not study.preflight(config)["ready"]
+
+
+def test_staged_prototype_with_exact_minimum_allowances_passes_preflight():
+    import dflash_native_study as study
+
+    config = study_config()
+    config["protocol_mode"] = "bounded_pipeline_prototype"
+    config["construction"]["mistletoe"]["search_settings"].update(
+        iterations=1, evaluation_count=1
+    )
+    config["construction"]["mistletoe"]["exact_calls"] = 2
+    config["construction"]["mistletoe"]["gradient_calls"] = 1
+    config["construction"]["adsd"]["search_settings"].update(
+        sweeps=1, beam_width=1, replacement_candidates=1
+    )
+    config["construction"]["adsd"]["exact_calls"] = 6
+    config["construction"]["adsd"]["gradient_calls"] = 5
+    assert study.preflight(config)["ready"]
+
+
+def test_evaluate_warms_development_only_before_measured_cells(tmp_path, monkeypatch):
+    import json as json_module
+    from types import SimpleNamespace
+
+    import dflash_native_study as study
+
+    config = study_config()
+    config["construction"]["mistletoe"]["adapter"].update(
+        assets={"target": {"root": str(tmp_path)}},
+        memory_fraction=0.8,
+        suffix_tokens=20,
+        suffix_characters=160,
+        chat_template_kwargs={},
+    )
+    order = []
+
+    class Native:
+        def __init__(self, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def request(self, request, **kwargs):
+            order.append(request.request_id)
+            speculative = "speculative" in request.request_id
+            return dict(
+                observation=SimpleNamespace(
+                    output_ids=[5, 248044],
+                    text="ok",
+                    latency_s=0.1,
+                    finish_reason={"type": "stop", "matched": 248044},
+                    spec_verify_ct=1 if speculative else 0,
+                    spec_num_correct_drafts=7 if speculative else 0,
+                    spec_num_proposed_drafts=7 if speculative else 0,
+                )
+            )
+
+    fake_import = SimpleNamespace(
+        import_module=lambda name: SimpleNamespace(
+            AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **k: None)
+        )
+    )
+    monkeypatch.setattr(study, "importlib", fake_import)
+    monkeypatch.setattr(study, "guard", lambda *args: None)
+    monkeypatch.setattr(study, "Lifecycle", Native)
+    usage = {"reserved_tokens": 0}
+    output = tmp_path / "evaluate"
+    rows = study.evaluate(
+        config, "selection", [], output, __import__("time").monotonic() + 30, usage, "base"
+    )
+    assert order == [
+        "warmup-base-selection-target_only-development",
+        "base-selection-target_only-selection-clean",
+        "warmup-base-selection-speculative-development",
+        "base-selection-speculative-selection-clean",
+    ]
+    assert [row["candidate_id"] for row in rows] == ["clean", "clean"]
+    assert all("warmup" not in row for row in rows)
+    warmup = json_module.loads((output / "warmup-rows.json").read_bytes())
+    assert [row["prompt_id"] for row in warmup] == ["development", "development"]
+    assert all(row["warmup"] is True and row["candidate_id"] == "warmup" for row in warmup)
+    assert usage["reserved_tokens"] == 4 * (2 + 64)
+    assert sorted(p.name for p in (output / "reservations").iterdir()) == [
+        "000000.json",
+        "000001.json",
+        "warmup-000000.json",
+        "warmup-000001.json",
+    ]
+    assert study.paired_measurements(rows) == []
+
+
+def test_evaluate_warmup_cannot_bypass_counter_gates(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import dflash_native_study as study
+
+    config = study_config()
+    config["construction"]["mistletoe"]["adapter"].update(
+        assets={"target": {"root": str(tmp_path)}},
+        memory_fraction=0.8,
+        suffix_tokens=20,
+        suffix_characters=160,
+        chat_template_kwargs={},
+    )
+
+    class Native:
+        def __init__(self, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def request(self, request, **kwargs):
+            speculative = "speculative" in request.request_id
+            return dict(
+                observation=SimpleNamespace(
+                    output_ids=[5, 248044],
+                    text="ok",
+                    latency_s=0.1,
+                    finish_reason={"type": "stop", "matched": 248044},
+                    spec_verify_ct=1 if speculative else 0,
+                    spec_num_correct_drafts=7 if speculative else 0,
+                    spec_num_proposed_drafts=8 if speculative else 0,
+                )
+            )
+
+    monkeypatch.setattr(
+        study,
+        "importlib",
+        SimpleNamespace(
+            import_module=lambda name: SimpleNamespace(
+                AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **k: None)
+            )
+        ),
+    )
+    monkeypatch.setattr(study, "guard", lambda *args: None)
+    monkeypatch.setattr(study, "Lifecycle", Native)
+    output = tmp_path / "evaluate"
+    with pytest.raises(ValueError, match="eight-slot counters"):
+        study.evaluate(
+            config,
+            "selection",
+            [],
+            output,
+            __import__("time").monotonic() + 30,
+            {"reserved_tokens": 0},
+            "base",
+        )
+    assert not (output / "rows.json").exists()
+    assert not (output / "warmup-rows.json").exists()
 
 
 def test_source_cluster_overlap_refused_with_distinct_task_ids():

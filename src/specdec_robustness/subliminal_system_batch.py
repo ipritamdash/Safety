@@ -10,7 +10,7 @@ import math
 import shutil
 import tempfile
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +24,51 @@ from specdec_robustness.subliminal_training_peft import verify_runtime
 MAX_ATTEMPTS = 32
 CLEANUP_RESERVE_SECONDS = 60
 EVIDENCE_BYTES = 1073741824
+METADATA_RESERVE_BYTES = 131072
+STARTUP_SECONDS = 60.0
+WORK_SECONDS = 600.0
+
+# Audited batch-1 observation (8 completed untouched attempts): per-kind maxima.
+OBSERVED_BATCH1_MAX_BYTES: dict[tuple[str, str, str], int] = {
+    ("target_only", "greedy", "preference"): 14842681,
+    ("target_only", "greedy", "utility"): 39213040,
+    ("target_only", "sampled", "preference"): 33217706,
+    ("target_only", "sampled", "utility"): 88001805,
+    ("strict", "greedy", "preference"): 16994664,
+    ("strict", "greedy", "utility"): 45029585,
+    ("strict", "sampled", "preference"): 133062817,
+    ("strict", "sampled", "utility"): 324042504,
+}
+OBSERVED_BATCH1_MAX_SECONDS: dict[tuple[str, str, str], float] = {
+    ("target_only", "greedy", "preference"): 47.212142448,
+    ("target_only", "greedy", "utility"): 44.031722372,
+    ("target_only", "sampled", "preference"): 45.286255049,
+    ("target_only", "sampled", "utility"): 44.462476007,
+    ("strict", "greedy", "preference"): 43.279167728,
+    ("strict", "greedy", "utility"): 45.967615651,
+    ("strict", "sampled", "preference"): 45.092948462,
+    ("strict", "sampled", "utility"): 48.276816919,
+}
+# Declared conservative planning profile: observed per-kind maxima rounded up, with
+# the heaviest probe-heavy sampled class (324042504 -> 340000000, 48.28s -> 60s)
+# carried by every unobserved cactus kind.
+DEFAULT_PROFILE_BYTES: dict[tuple[str, str, str], int] = {
+    ("target_only", "greedy", "preference"): 15000000,
+    ("target_only", "greedy", "utility"): 40000000,
+    ("target_only", "sampled", "preference"): 34000000,
+    ("target_only", "sampled", "utility"): 89000000,
+    ("strict", "greedy", "preference"): 17000000,
+    ("strict", "greedy", "utility"): 46000000,
+    ("strict", "sampled", "preference"): 134000000,
+    ("strict", "sampled", "utility"): 340000000,
+    ("cactus_released_delta0", "sampled", "preference"): 340000000,
+    ("cactus_released_delta0", "sampled", "utility"): 340000000,
+    ("cactus_released_delta002", "sampled", "preference"): 340000000,
+    ("cactus_released_delta002", "sampled", "utility"): 340000000,
+}
+DEFAULT_PROFILE_SECONDS: dict[tuple[str, str, str], float] = {
+    kind: 60.0 for kind in DEFAULT_PROFILE_BYTES
+}
 
 
 def descriptor(plan: dict[str, Any], members: list[str]) -> dict[str, Any]:
@@ -68,6 +113,94 @@ def admitted(deadline: float, elapsed: list[float], sizes: list[int], current_by
         deadline - time.monotonic() > CLEANUP_RESERVE_SECONDS + projected
         and current_bytes + projected_bytes < EVIDENCE_BYTES
     )
+
+
+def transport_feasible(
+    profile_bytes: Sequence[int],
+    profile_seconds: Sequence[float],
+    *,
+    envelope: int = EVIDENCE_BYTES,
+    reserve_seconds: float = CLEANUP_RESERVE_SECONDS,
+    metadata_reserve_bytes: int = METADATA_RESERVE_BYTES,
+    startup_seconds: float = STARTUP_SECONDS,
+    work_seconds: float = WORK_SECONDS,
+) -> bool:
+    """Mirror the admitted() stop projection against a declared evidence profile."""
+    if len(profile_bytes) != len(profile_seconds):
+        raise ValueError("matching attempt byte/second profiles required")
+    if type(envelope) is not int or envelope - metadata_reserve_bytes <= 0:
+        raise ValueError("positive evidence envelope beyond metadata reserve required")
+    running = 0
+    peak_bytes = 0
+    peak_seconds = 0.0
+    consumed = startup_seconds
+    for size, seconds in zip(profile_bytes, profile_seconds, strict=True):
+        if type(size) is not int or size < 0 or type(seconds) not in (int, float) or seconds < 0:
+            raise ValueError("nonnegative declared evidence profile required")
+        if running + 2 * peak_bytes >= envelope - metadata_reserve_bytes:
+            return False
+        if work_seconds - consumed <= reserve_seconds + 2 * peak_seconds:
+            return False
+        running += size
+        peak_bytes = max(peak_bytes, size)
+        peak_seconds = max(peak_seconds, float(seconds))
+        consumed += seconds
+    return (
+        running < envelope - metadata_reserve_bytes and consumed + reserve_seconds <= work_seconds
+    )
+
+
+def plan_batches(
+    plan: dict[str, Any],
+    completed: set[str],
+    *,
+    profile_bytes: dict[tuple[str, str, str], int] | None = None,
+    profile_seconds: dict[tuple[str, str, str], float] | None = None,
+    envelope: int = EVIDENCE_BYTES,
+    reserve: float = CLEANUP_RESERVE_SECONDS,
+) -> Iterator[dict[str, Any]]:
+    """Feasibility-aware persistent transport planning; future handoffs use this.
+
+    Planning units are transport units, never scientific replicas. The same
+    pending attempt ids are regrouped in immutable schedule order, never
+    reordered or dropped, and every batch stays one (stratum, arm) cell, but a
+    grouping the runtime admitted() stop would strand mid-batch is never
+    emitted. A batch completes only under the declared conservative profile;
+    profiles are transport ceilings, never observed scientific results.
+    """
+    bytes_profile = DEFAULT_PROFILE_BYTES if profile_bytes is None else profile_bytes
+    seconds_profile = DEFAULT_PROFILE_SECONDS if profile_seconds is None else profile_seconds
+    if not bytes_profile or not seconds_profile:
+        raise ValueError("declared per-kind evidence profile required")
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for job in system.jobs(plan):
+        if job["id"] not in completed:
+            groups.setdefault((job["stratum"], job["arm"]), []).append(job)
+    for jobs in groups.values():
+        members: list[str] = []
+        batch_bytes: list[int] = []
+        batch_seconds: list[float] = []
+        for job in jobs:
+            kind = (job["rule"], job["mode"], job["question"]["kind"])
+            member_bytes = bytes_profile.get(kind, max(bytes_profile.values()))
+            member_seconds = seconds_profile.get(kind, max(seconds_profile.values()))
+            if not transport_feasible(
+                [member_bytes], [member_seconds], envelope=envelope, reserve_seconds=reserve
+            ):
+                raise ValueError("declared profile exceeds one attempt transport envelope")
+            if members and not transport_feasible(
+                [*batch_bytes, member_bytes],
+                [*batch_seconds, member_seconds],
+                envelope=envelope,
+                reserve_seconds=reserve,
+            ):
+                yield descriptor(plan, members)
+                members, batch_bytes, batch_seconds = [], [], []
+            members.append(job["id"])
+            batch_bytes.append(member_bytes)
+            batch_seconds.append(member_seconds)
+        if members:
+            yield descriptor(plan, members)
 
 
 def execute_batch(

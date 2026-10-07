@@ -78,7 +78,7 @@ def qualify(
     encoded = json.dumps(contract, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     if hashlib.sha256(encoded).hexdigest() != expected_contract_sha256:
         raise ValueError("qualification contract differs")
-    if contract["profile"] != "pranshu0319":
+    if contract["profile"] not in {"pranshu0319", "addyskmalhotra91"}:
         raise ValueError("qualification workspace differs")
     destination.mkdir(parents=True, exist_ok=False)
     try:
@@ -164,7 +164,7 @@ def qualify(
         check(deadline)
         result = {
             "status": "cpu_qualification_complete",
-            "profile": "pranshu0319",
+            "profile": contract["profile"],
             "contract_sha256": expected_contract_sha256,
             "checkpoints": checkpoints,
             "draft_weight_schema": schema,

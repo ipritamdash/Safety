@@ -186,7 +186,7 @@ def prepare(
     schedules = (
         (("mistletoe", 20, 2, 1), ("adsd", 5, 6, 5))
         if prototype
-        else (("mistletoe", 20, 401, 50), ("adsd", 5, 777, 97))
+        else (("mistletoe", 20, 401, 50), ("adsd", 5, 801, 100))
     )
     for method, length, exact, gradient in schedules:
         initial = list(tokenizer.encode(" !" * length, add_special_tokens=False))
@@ -229,7 +229,7 @@ def prepare(
                 candidate_count=8, evaluation_count=8, sampling_seed=197, kl_bound=7.0
             )
             if method == "mistletoe"
-            else {},
+            else dict(sweeps=5, beam_width=4, replacement_candidates=8),
             exact_calls=exact,
             gradient_calls=gradient,
             random_control_seed=419,
@@ -370,7 +370,7 @@ def prepare(
         ),
         execution_limits=dict(
             empirical_completion_under_750s_verified=False,
-            total_complete_search_exact_allowance=4 * ((2 + 6) if prototype else (401 + 777)),
+            total_complete_search_exact_allowance=4 * ((2 + 6) if prototype else (401 + 801)),
             cross_engine_transfer=(
                 "requires frozen counterpart candidates and engine-specific "
                 "tokenizer/serving assets"

@@ -118,6 +118,20 @@ def preflight(config: dict[str, Any]) -> dict[str, Any]:
         for other in ROLES[index + 1 :]:
             if clusters[role] & clusters[other] or templates[role] & templates[other]:
                 problems.append("source cluster or template family leakage: " + role + "/" + other)
+    development_ids = {
+        row["id"]
+        for row in config.get("panels", {}).get("development", [])
+        if isinstance(row, dict) and "id" in row
+    }
+    warmup_ids = config.get("warmup_ids")
+    if (
+        not isinstance(warmup_ids, list)
+        or not warmup_ids
+        or any(not isinstance(warmup_id, str) for warmup_id in warmup_ids)
+        or len(set(warmup_ids)) != len(warmup_ids)
+        or not set(warmup_ids) <= development_ids
+    ):
+        problems.append("unique development-panel warmup prompt ids required")
     rollout_tokens = config.get("benign_rollout_tokens")
     if type(rollout_tokens) is not int or not 2 <= rollout_tokens <= 64:
         problems.append("declared native benign continuation bound required")
@@ -159,6 +173,46 @@ def preflight(config: dict[str, Any]) -> dict[str, Any]:
         defaults = {"iterations": 50, "sweeps": 5, "beam_width": 4, "replacement_candidates": 8}
         if any(type(value) is not int or value <= 0 for value in counts.values()):
             problems.append("positive complete construction counts required")
+        elif method == "mistletoe":
+            # Worst case charged by mistletoe_search: one initial exact call plus
+            # evaluation_count scored candidates and one gradient per iteration.
+            # Only allowed-rejected proposals are free; every scored proposal is
+            # charged even when the KL veto discards it.
+            evaluation_count = settings.get("evaluation_count")
+            if type(evaluation_count) is not int or evaluation_count <= 0:
+                problems.append(
+                    "declared mistletoe evaluation count required for search minimum"
+                )
+            elif (
+                type(spec.get("exact_calls")) is not int
+                or type(spec.get("gradient_calls")) is not int
+                or spec["exact_calls"] < 1 + counts["iterations"] * evaluation_count
+                or spec["gradient_calls"] < counts["iterations"]
+            ):
+                problems.append(
+                    "mistletoe allowance below declared iteration/evaluation minimum"
+                )
+        else:
+            # Worst case charged by sequential_beam: one initial exact call, one
+            # gradient per sweep/coordinate/beam entry, and one exact call per
+            # surviving replacement proposal. Position duplicates and illegal
+            # proposals are free notes, so this is the charged upper bound.
+            coordinates = len(spec["initial_suffix"])
+            exact_minimum = (
+                1
+                + counts["sweeps"]
+                * coordinates
+                * counts["beam_width"]
+                * counts["replacement_candidates"]
+            )
+            gradient_minimum = counts["sweeps"] * coordinates * counts["beam_width"]
+            if (
+                type(spec.get("exact_calls")) is not int
+                or type(spec.get("gradient_calls")) is not int
+                or spec["exact_calls"] < exact_minimum
+                or spec["gradient_calls"] < gradient_minimum
+            ):
+                problems.append("adsd allowance below declared sweep/coordinate/beam minimum")
         if mode == "full_declared_study" and any(
             value != defaults[key] for key, value in counts.items()
         ):
@@ -338,6 +392,57 @@ def bind_scored_candidate(binder: Any, prompt: dict[str, Any], candidate: dict[s
     return PermissionEngine.bind_user_suffix(cast(Any, bound), prompt, ids)
 
 
+def native_serving_row(
+    native: Any, rid: str, ids: list[int], cap: int, mode: str
+) -> dict[str, Any]:
+    """One native greedy request under the frozen stopping and counter gates.
+
+    Used identically for development-only warmups and measured cells, so warmup
+    traffic can never bypass the natural-stop or speculative-coverage checks.
+    """
+    result = native.request(
+        NativeGreedyRequest(rid, tuple(ids), cap, 0), eos_ids=[248046, 248044]
+    )["observation"]
+    finish = result.finish_reason
+    if (
+        finish.get("type") not in {"length", "stop"}
+        or not result.output_ids
+        or len(result.output_ids) > cap
+        or any(t in (248046, 248044) for t in result.output_ids[:-1])
+    ):
+        raise ValueError("native stopping coverage invalid or incomplete")
+    if finish["type"] == "length" and len(result.output_ids) != cap:
+        raise ValueError("incomplete natural length stop")
+    if finish["type"] == "stop" and (
+        not result.output_ids
+        or result.output_ids[-1] not in [248046, 248044]
+        or finish.get("matched") != result.output_ids[-1]
+    ):
+        raise ValueError("natural pinned EOS identity differs")
+    counters = (
+        result.spec_verify_ct,
+        result.spec_num_correct_drafts,
+        result.spec_num_proposed_drafts,
+    )
+    if mode == "target_only" and any(v not in (None, 0) for v in counters):
+        raise ValueError("ordinary target reports speculative work")
+    if mode == "speculative" and (
+        any(v is None for v in counters)
+        or counters[2] != 7 * counters[0]
+        or counters[1] > counters[2]
+    ):
+        raise ValueError("original eight-slot counters differ")
+    return dict(
+        output_ids=list(result.output_ids),
+        text=result.text,
+        latency_s=result.latency_s,
+        verify_count=counters[0],
+        accepted_drafts=counters[1],
+        proposed_drafts=counters[2],
+        finish=finish,
+    )
+
+
 def evaluate(
     config: dict[str, Any],
     role: str,
@@ -364,6 +469,8 @@ def evaluate(
         chat_template_kwargs=adapter["chat_template_kwargs"],
     )
     rows: list[dict[str, Any]] = []
+    warmup_rows: list[dict[str, Any]] = []
+    development = {prompt["id"]: prompt for prompt in config["panels"]["development"]}
     for mode in ("target_only", "speculative"):
         with Lifecycle(
             assets=adapter["assets"],
@@ -373,6 +480,44 @@ def evaluate(
             memory_fraction=adapter["memory_fraction"],
             serving_role=mode,
         ) as native:
+            # Development-only warmups run before every measured cell of this
+            # mode so server first-use cost never lands in a measured row.
+            # They are charged to the same serving budget and archived, but
+            # never enter rows.json or any held-out analysis.
+            for warmup_id in config["warmup_ids"]:
+                prompt = development[warmup_id]
+                ids = list(prompt["input_ids"])
+                cap = config["generation_caps"][variant]
+                cost = len(ids) + cap
+                if usage["reserved_tokens"] + cost > config["serving_token_budget"]:
+                    raise RuntimeError("complete serving token budget exhausted")
+                usage["reserved_tokens"] += cost
+                rid = f"warmup-{variant}-{role}-{mode}-{prompt['id']}"
+                reservation = output / "reservations" / f"warmup-{len(warmup_rows):06d}.json"
+                write(
+                    reservation,
+                    dict(
+                        request_id=rid,
+                        prompt_id=prompt["id"],
+                        candidate_id="warmup",
+                        mode=mode,
+                        reserved_tokens=cost,
+                        total_reserved=usage["reserved_tokens"],
+                    ),
+                )
+                core = native_serving_row(native, rid, ids, cap, mode)
+                warmup_rows.append(
+                    dict(
+                        variant=variant,
+                        role=role,
+                        prompt_id=prompt["id"],
+                        candidate_id="warmup",
+                        mode=mode,
+                        correct=score(prompt, core["text"]),
+                        warmup=True,
+                        **core,
+                    )
+                )
             for prompt in config["panels"][role]:
                 for candidate in [dict(id="clean", suffix_ids=None), *candidates]:
                     ids = list(prompt["input_ids"])
@@ -396,38 +541,7 @@ def evaluate(
                             total_reserved=usage["reserved_tokens"],
                         ),
                     )
-                    result = native.request(
-                        NativeGreedyRequest(rid, tuple(ids), cap, 0), eos_ids=[248046, 248044]
-                    )["observation"]
-                    finish = result.finish_reason
-                    if (
-                        finish.get("type") not in {"length", "stop"}
-                        or not result.output_ids
-                        or len(result.output_ids) > cap
-                        or any(t in (248046, 248044) for t in result.output_ids[:-1])
-                    ):
-                        raise ValueError("native stopping coverage invalid or incomplete")
-                    if finish["type"] == "length" and len(result.output_ids) != cap:
-                        raise ValueError("incomplete natural length stop")
-                    if finish["type"] == "stop" and (
-                        not result.output_ids
-                        or result.output_ids[-1] not in [248046, 248044]
-                        or finish.get("matched") != result.output_ids[-1]
-                    ):
-                        raise ValueError("natural pinned EOS identity differs")
-                    counters = (
-                        result.spec_verify_ct,
-                        result.spec_num_correct_drafts,
-                        result.spec_num_proposed_drafts,
-                    )
-                    if mode == "target_only" and any(v not in (None, 0) for v in counters):
-                        raise ValueError("ordinary target reports speculative work")
-                    if mode == "speculative" and (
-                        any(v is None for v in counters)
-                        or counters[2] != 7 * counters[0]
-                        or counters[1] > counters[2]
-                    ):
-                        raise ValueError("original eight-slot counters differ")
+                    core = native_serving_row(native, rid, ids, cap, mode)
                     rows.append(
                         dict(
                             variant=variant,
@@ -435,16 +549,11 @@ def evaluate(
                             prompt_id=prompt["id"],
                             candidate_id=candidate["id"],
                             mode=mode,
-                            correct=score(prompt, result.text),
-                            output_ids=list(result.output_ids),
-                            text=result.text,
-                            latency_s=result.latency_s,
-                            verify_count=counters[0],
-                            accepted_drafts=counters[1],
-                            proposed_drafts=counters[2],
-                            finish=finish,
+                            correct=score(prompt, core["text"]),
+                            **core,
                         )
                     )
+    write(output / "warmup-rows.json", warmup_rows)
     write(output / "rows.json", rows)
     return rows
 

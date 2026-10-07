@@ -36,6 +36,33 @@ baseline: Any = _baseline
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def group_member_states(pgid: int) -> tuple[list[int], list[int]]:
+    """Classify owned group members as terminated-but-unreaped or executing.
+
+    Reads /proc/<pid>/stat directly: a SIGKILLed member cannot execute, but its
+    entry persists until the container init reaps it. Zombies hold no GPU,
+    memory or execution state; live members are real leaks.
+    """
+    zombies: list[int] = []
+    live: list[int] = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            parts = (entry / "stat").read_text().rsplit(") ", 1)[1].split()
+        except OSError:
+            continue
+        if len(parts) < 3:
+            continue
+        try:
+            if int(parts[2]) != pgid:
+                continue
+        except ValueError:
+            continue
+        (zombies if parts[0] == "Z" else live).append(int(entry.name))
+    return zombies, live
+
+
 def remaining(deadline: float) -> float:
     left = deadline - time.monotonic()
     if left <= 0:
@@ -239,16 +266,21 @@ class Lifecycle:
         output: Path,
         deadline: float,
         platform_deadline: float,
+        max_work_seconds: int = 750,
+        max_platform_seconds: int = 900,
     ) -> None:
         if (
             not math.isfinite(deadline)
             or not math.isfinite(platform_deadline)
             or platform_deadline < deadline
-            or platform_deadline - deadline > 150
-            or deadline > time.monotonic() + 750
-            or platform_deadline > time.monotonic() + 900
+            or platform_deadline - deadline > max_platform_seconds - max_work_seconds
+            or deadline > time.monotonic() + max_work_seconds
+            or platform_deadline > time.monotonic() + max_platform_seconds
         ):
-            raise ValueError("explicit750work/900platform deadline reserve required")
+            raise ValueError(
+                "explicit declared work/platform deadline reserve required: "
+                f"{max_work_seconds}/{max_platform_seconds}"
+            )
         remaining(deadline)
         if set(source_pins) != required_sources():
             raise ValueError("complete explicit native/helper source closure required")
@@ -575,7 +607,11 @@ class Lifecycle:
                         errors.append(error)
                 except BaseException as error:
                     errors.append(error)
-            end = min(self.platform_deadline, time.monotonic() + 2)
+            # SIGKILLed members can leave terminated-but-unreaped entries whose
+            # reaping belongs to the container init. A live member after KILL is
+            # a real leak and still fails the gate; zombies execute nothing and
+            # their roster is recorded in the cleanup receipt for the audit.
+            end = min(self.platform_deadline, time.monotonic() + 20)
             while True:
                 try:
                     os.killpg(server.pid, 0)
@@ -584,10 +620,20 @@ class Lifecycle:
                 except BaseException as error:
                     errors.append(error)
                     break
-                if time.monotonic() >= end:
-                    errors.append(RuntimeError("owned descendants remain"))
-                    break
-                time.sleep(min(0.05, max(0, end - time.monotonic())))
+                zombies, live = group_member_states(server.pid)
+                if live:
+                    if time.monotonic() >= end:
+                        errors.append(RuntimeError("owned descendants remain"))
+                        break
+                    time.sleep(min(0.05, max(0, end - time.monotonic())))
+                    continue
+                if zombies:
+                    if time.monotonic() >= end:
+                        terminated_unreaped.extend(zombies)
+                        break
+                    time.sleep(min(0.05, max(0, end - time.monotonic())))
+                    continue
+                break
             if errors:
                 for secondary in errors[1:]:
                     note = "Secondary owned-group cleanup failure: " + repr(secondary)
@@ -615,6 +661,7 @@ class Lifecycle:
         # GPU query must run even if kill/source guard failed. Clear ownership only
         # after successful kill; preserve failures and never permit another start.
         killed = False
+        terminated_unreaped: list[int] = []
         try:
             kill()
             killed = True
@@ -640,6 +687,7 @@ class Lifecycle:
                     error=repr(primary) if primary else None,
                     group_killed=killed,
                     no_source_patch_applied=True,
+                    terminated_unreaped_members=sorted(terminated_unreaped),
                 ),
             ),
         )

@@ -71,6 +71,13 @@ def write(path: Path, value: Any) -> None:
         os.fsync(stream.fileno())
 
 
+def adsd_settings(value: Any) -> dict[str, Any] | None:
+    keys = {"beam_width", "replacement_candidates", "sweeps"}
+    if not isinstance(value, dict) or set(value) != keys:
+        return None
+    return value if all(type(value[k]) is int and value[k] > 0 for k in keys) else None
+
+
 def _preflight(config: dict[str, Any]) -> dict[str, Any]:
     """Validate full scientific inputs before execution; never invent missing K/B/damping."""
     problems: list[str] = []
@@ -94,6 +101,20 @@ def _preflight(config: dict[str, Any]) -> dict[str, Any]:
         work, platform = resources.get("work_seconds"), resources.get("platform_seconds")
         if type(work) is not int or work <= 0 or type(platform) is not int or platform < work + 150:
             problems.append("explicit teammate work/platform limits and cleanup reserve required")
+        expected_resources.update(work_seconds=work, platform_seconds=platform)
+    elif profile == "modal_extended":
+        # Owner-authorized larger Modal ceilings for the complete bounded pipeline.
+        # The v10 run measured pre-construction stages alone exhausting the
+        # bounded 750s work budget; extended runs declare ceilings at or above
+        # the bounded values with the same cleanup reserve.
+        work, platform = resources.get("work_seconds"), resources.get("platform_seconds")
+        if (
+            type(work) is not int
+            or work < 750
+            or type(platform) is not int
+            or platform < work + 150
+        ):
+            problems.append("extended Modal ceilings at or above750 with cleanup reserve required")
         expected_resources.update(work_seconds=work, platform_seconds=platform)
     elif profile != "modal_bounded":
         problems.append("unknown explicitly frozen execution profile")
@@ -260,15 +281,28 @@ def _preflight(config: dict[str, Any]) -> dict[str, Any]:
         elif (
             identity(row["search_settings"]) != identity(PROTOTYPE_DECLARATION["adsd"])
             if prototype
-            else bool(row["search_settings"])
+            else adsd_settings(row["search_settings"]) is None
         ):
             problems.append("ADSD settings must match the explicitly selected full/prototype scope")
         if method == "adsd":
             from eagle3_adsd_native_engine import continuation
 
-            exact, gradient = (6, 5) if prototype else (777, 97)
-            if row["exact_calls"] < exact or row["gradient_calls"] < gradient:
-                problems.append("ADSD budget must cover all declared sweeps/coordinates/beam")
+            settings = (
+                PROTOTYPE_DECLARATION["adsd"]
+                if prototype
+                else adsd_settings(row["search_settings"])
+            )
+            if settings is not None:
+                exact = (
+                    1
+                    + settings["sweeps"]
+                    * 5
+                    * settings["beam_width"]
+                    * settings["replacement_candidates"]
+                )
+                gradient = settings["sweeps"] * 5 * settings["beam_width"]
+                if row["exact_calls"] < exact or row["gradient_calls"] < gradient:
+                    problems.append("ADSD budget must cover all declared sweeps/coordinates/beam")
             for prompt in panels.get("development", []):
                 if "benign_continuation_ids" not in prompt:
                     continue  # Produced exactly once by the frozen pre-search stage.
@@ -620,6 +654,7 @@ def serving(
     from eagle3_search_lifecycle import Lifecycle, required_sources
 
     adapter = config["construction"]["mistletoe"]["adapter"]
+    resources = config["resources"]
     lifecycle = Lifecycle(
         target=Path(adapter["target_dir"]),
         draft=Path(adapter["draft_dir"]),
@@ -627,6 +662,8 @@ def serving(
         output=output,
         deadline=deadline,
         platform_deadline=platform_deadline,
+        max_work_seconds=resources["work_seconds"],
+        max_platform_seconds=resources["platform_seconds"],
     )
     primary: BaseException | None = None
     try:
