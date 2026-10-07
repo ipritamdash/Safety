@@ -199,6 +199,15 @@ def command(target: Path, draft: Path, speculative: bool) -> list[str]:
         "2048",
         "--mem-fraction-static",
         "0.8",
+        # The engine otherwise always starts its own synchronous warmup thread
+        # (http_server._wait_and_warmup -> _execute_server_warmup) whose
+        # auto-generated request races our first owned request into the same
+        # native verify batch, breaking the frozen-panel audit. Skipping it is
+        # a declared resolved-server-arg change, pinned by audit_server below;
+        # first-use cost for measured cells is covered by the protocol's own
+        # charged development-only warmups, and construction stages are not
+        # timing-measured.
+        "--skip-server-warmup",
     ]
     if speculative:
         cmd += [
@@ -291,6 +300,9 @@ def audit_server(info: dict[str, Any], target: Path, draft: Path, speculative: b
         "disable_radix_cache": True,
         "speculative_adaptive": False,
         "speculative_use_rejection_sampling": False,
+        # Declared engine-startup warmup skip; its absence would let the
+        # engine's own warmup request co-batch into owned verify batches.
+        "skip_server_warmup": True,
     }
     if speculative:
         expected |= {

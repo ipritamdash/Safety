@@ -553,6 +553,19 @@ class Lifecycle:
                     time.sleep(min(0.25, remaining(self.deadline)))
                 index += 1
             archive_json(folder / "server-info.json", info)
+            # The engine's built-in startup warmup is skipped by a declared
+            # resolved-server arg (see baseline.command); audit_server pins it.
+            # No drain is needed: no engine-owned request can co-batch with the
+            # frozen panel, so every verify-block row belongs to a lifecycle
+            # request or the audit fails loudly.
+            archive_json(
+                folder / "startup-warmup-declaration.json",
+                dict(
+                    engine_startup_warmup_policy="skipped-declared-resolved-server-arg",
+                    audit_pinned=True,
+                    owned_panel_isolation="every captured request_id is lifecycle-issued",
+                ),
+            )
             baseline.audit_server(info, self.target, self.draft, role == "speculative")
             for key, value in dict(context_length=2048, tp_size=1, mem_fraction_static=0.8).items():
                 if info.get(key) != value:

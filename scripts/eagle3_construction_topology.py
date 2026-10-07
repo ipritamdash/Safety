@@ -41,6 +41,7 @@ def topology(steps: int, *, output: Path) -> Iterator[None]:
             disable_radix_cache=True,
             speculative_adaptive=False,
             speculative_use_rejection_sampling=False,
+            skip_server_warmup=True,
         )
         if speculative:
             expected.update(

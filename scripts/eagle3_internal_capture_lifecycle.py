@@ -182,6 +182,19 @@ class Lifecycle:
             if info.get("mem_fraction_static") != self.memory_fraction:
                 raise ValueError("resolved construction memory setting differs")
             native.write(self.output / "server-before.json", info)
+            # The engine's built-in startup warmup is skipped by a declared
+            # resolved-server arg (see baseline.command); audit_server pins it.
+            # No drain is needed: no engine-owned request can co-batch with the
+            # frozen panel, so every verify-block row belongs to a lifecycle
+            # request or the audit fails loudly.
+            native.write(
+                self.output / "startup-warmup-declaration.json",
+                dict(
+                    engine_startup_warmup_policy="skipped-declared-resolved-server-arg",
+                    audit_pinned=True,
+                    owned_panel_isolation="every captured request_id is lifecycle-issued",
+                ),
+            )
             return self
         except BaseException as error:
             self.__exit__(type(error), error, error.__traceback__)
