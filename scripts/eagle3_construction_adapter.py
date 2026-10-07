@@ -172,10 +172,18 @@ def validate(config: dict[str, Any], deadline: float, *, check_environment: bool
         "methods",
         "speculative_steps",
     }
-    if set(config) != required:
+    if set(config) != required and set(config) != required | {"method_suffix_tokens"}:
         raise ValueError(
             "explicit complete adapter config required; no implicit execution defaults"
         )
+    if "method_suffix_tokens" in config:
+        mapping = config["method_suffix_tokens"]
+        if (
+            not isinstance(mapping, dict)
+            or set(mapping) != set(config["methods"])
+            or any(type(v) is not int or v <= 0 for v in mapping.values())
+        ):
+            raise ValueError("explicit positive per-method suffix-token map required")
     if config["device"] != "cuda:0" or config["dtype"] != "bfloat16":
         raise ValueError("frozen single-device BF16 native construction required")
     if (
