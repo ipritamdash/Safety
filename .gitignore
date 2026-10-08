@@ -36,3 +36,7 @@ runs/
 /docs/handoffs/
 /docs/reports/validation.json
 /research/2026-10-05-independent-plan/
+
+# Local scratch directories from unrelated tooling
+/output/
+/tmp/
