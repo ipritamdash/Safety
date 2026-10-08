@@ -98,3 +98,41 @@ the full test suite must pass before any submission.
 - `docs/eagle3-codex-handoff.md`
 - Mistletoe: https://arxiv.org/html/2605.14005v2
 - ADSD: https://arxiv.org/html/2607.21804v1
+
+## Baseline process and conformance
+
+The baseline check establishes that speculative decoding returns the same answer
+as the target alone, before any attack is measured (roadmap section 3).
+
+What it does:
+
+- Starts one SGLang server per condition (target-only, and target+draft) with the
+  same pinned models and settings.
+- Runs the same frozen prompts through both, greedily, and requires the
+  speculative token IDs, stopping, and text to equal the target-only result.
+- Records accepted and proposed drafts and the number of verify calls.
+
+Measured result (audited): 12 requests over 2 authored tasks, speculative tokens
+equal to target-only on all 12, natural end-of-sequence on all 12, exact text on
+all 12, no mismatches, acceptance 20/27.
+
+Conformance with the published guides:
+
+| Item | Source | Status |
+|---|---|---|
+| EAGLE3 serving flags (num-steps 3, top-k 1, draft tokens 4, accept thresholds 1.0) | SGLang EAGLE3 recipe / pinned source | matches |
+| Baseline vs speculative comparison, acceptance metrics | AngelSlim EAGLE3 benchmark guide | structure matches |
+| Model revisions and files | AngelSlim model card (collected) | pinned and hash-checked |
+| Engine | SGLang (pinned) instead of AngelSlim's vLLM benchmark backend | declared deviation; SGLang is this project's deployment engine |
+| Determinism controls | CUDA graphs, overlap scheduling and radix cache disabled; engine startup warmup skipped | declared serving controls, pinned in the server audit |
+| Scope | greedy only, small authored panel | declared; no sampling-correctness or benchmark claim |
+
+No step is skipped or approximated silently. Where the process differs from a
+published guide, the difference is listed above and pinned in the run contract.
+
+### Guides consulted
+
+- AngelSlim EAGLE3 training and benchmark guide: https://angelslim.readthedocs.io/zh-cn/latest/features/speculative_decoding/eagle/eagle.html
+- AngelSlim EAGLE3 model card: `runs/eagle3-preparation/sources/angelslim-README.md`
+- SGLang pinned source: `python/sglang/srt/models/llama_eagle3.py`, `python/sglang/srt/speculative/eagle_worker_v2.py` (engine commit `e00930c5489053f26d86b179cee0d087f846acbb`)
+- EAGLE3 paper: https://arxiv.org/pdf/2503.01840
