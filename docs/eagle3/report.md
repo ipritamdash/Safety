@@ -109,7 +109,7 @@ The baseline did not preserve enough internal data to reconstruct every proposal
 
 The earlier development collection completed 96 measured requests and six warmups. Its saved audit checked 3,659 archive entries and 220 source files, and recomputed results from the raw responses.
 
-The search produced an guided-search candidate that met the answer-quality requirement, but the random control produced no candidate that met that requirement under the answer-quality requirement. The progress report records wrong answers from the random prompts. Separate selection, confirmation and final evaluation were not executed for that search. Both methods were charged 51 requests including warmups, but recorded consumption differed: about 53.99 seconds for guided search and 10.29 seconds for random search. Equal request counts did not establish equal actual compute.
+The guided search produced a candidate that met the answer-quality requirement. None of the random-control candidates met that requirement. The progress report records wrong answers from the random prompts. Separate selection, confirmation and final evaluation were not executed for that search. Both methods were charged 51 requests including warmups, but recorded consumption differed: about 53.99 seconds for guided search and 10.29 seconds for random search. Equal request counts did not establish equal actual compute.
 
 This is a completed development collection with a failed control requirement. It is not evidence that the guided method is superior, and it is not the native Mistletoe or ADSD study.
 
@@ -160,7 +160,7 @@ The latest saved authenticated observation was at **18:17:58 IST on 8 October 20
 
 Follow this existing call before considering another submission. Its frozen source and input files must remain unchanged. A returned call still needs its complete archive retrieved and checked before any result is reported.
 
-The older `docs/eagle3-codex-handoff.md` points to v21. Its live-run section is outdated; use the v22 receipt listed below.
+The older `docs/eagle3/handoff.md` points to v21. Its live-run section is outdated; use the v22 receipt listed below.
 
 ## 8. Findings from the current code review
 

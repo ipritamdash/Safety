@@ -95,7 +95,7 @@ the full test suite must pass before any submission.
 ## References
 
 - `speculative-decoding-roadmap.md` (sections 3 and 4)
-- `docs/eagle3-codex-handoff.md`
+- `docs/eagle3/handoff.md`
 - Mistletoe: https://arxiv.org/html/2605.14005v2
 - ADSD: https://arxiv.org/html/2607.21804v1
 
