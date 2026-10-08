@@ -424,8 +424,8 @@ def allocation(raw: bytes, expected: str, manifest_sha: str, source_sha: str) ->
         or review["compute_storage_egress_within_cap"] is not True
         or not 0 <= time.time() - review["checked_unix"] <= 600
         or review["maximum_cost_usd"] != 12.0
-        or review["allowance_usd"] != 40
-        or not 0 <= review["reserved_total_before_usd"] <= 28
+        or review["allowance_usd"] != 60
+        or not 0 <= review["reserved_total_before_usd"] <= 48
     ):
         raise ValueError("fresh authenticated idle/allowance/cache/no-duplicate review required")
     if not isinstance(review["evidence"], dict) or set(review["evidence"]) != EVIDENCE_ROLES:

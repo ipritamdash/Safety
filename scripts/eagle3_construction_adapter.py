@@ -369,6 +369,18 @@ def open_adapter(config: dict[str, Any], *, output: Path, deadline: float) -> It
     try:
         from eagle3_baseline_runner import write
 
+        started_at = time.monotonic()
+
+        def beat(stage: str) -> None:
+            write(
+                output / "load-progress.json",
+                dict(
+                    stage=stage,
+                    elapsed_s=time.monotonic() - started_at,
+                    deadline_s=deadline - started_at,
+                ),
+            )
+
         write(output / "config.json", config)
         write(output / "source-before.json", guard_sources(config, deadline))
         import torch
@@ -388,6 +400,7 @@ def open_adapter(config: dict[str, Any], *, output: Path, deadline: float) -> It
         # CPU authentication/load occurs before a native server can consume assets.
         # Both complete model copies and activations must fit the declared resources.
         check(deadline)
+        beat("cpu_load_start")
         loaded = load(
             Path(config["target_dir"]),
             Path(config["draft_dir"]),
@@ -397,6 +410,7 @@ def open_adapter(config: dict[str, Any], *, output: Path, deadline: float) -> It
             dtype=torch.bfloat16,
             check_deadline=lambda: check(deadline),
         )
+        beat("cpu_load_done")
         check(deadline)
         tokenizer = AutoTokenizer.from_pretrained(
             config["target_dir"], local_files_only=True, trust_remote_code=False, token=False
@@ -405,6 +419,7 @@ def open_adapter(config: dict[str, Any], *, output: Path, deadline: float) -> It
             config["allowed_ids"]
         ).intersection(tokenizer.all_special_ids):
             raise ValueError("frozen editable support includes invalid/special tokens")
+        beat("tokenizer_done")
         lifecycle = Lifecycle(
             target=config["target_dir"],
             draft=config["draft_dir"],
@@ -419,8 +434,10 @@ def open_adapter(config: dict[str, Any], *, output: Path, deadline: float) -> It
         )
         from eagle3_construction_topology import topology
 
+        beat("server_start")
         with topology(config["speculative_steps"], output=output / "topology-host-restored.json"):
             lifecycle.__enter__()
+        beat("server_ready")
         check(deadline)
         parameter_bytes = sum(p.numel() * p.element_size() for p in loaded["target"].parameters())
         parameter_bytes += sum(
@@ -443,11 +460,13 @@ def open_adapter(config: dict[str, Any], *, output: Path, deadline: float) -> It
         )
         if free < parameter_bytes + config["minimum_graph_free_bytes"]:
             raise RuntimeError("insufficient native-plus-autograd memory; no lower-scope fallback")
+        beat("cuda_move_start")
         loaded["target"] = loaded["target"].to(config["device"])
         loaded["draft_weights"] = {
             k: v.to(config["device"]) for k, v in loaded["draft_weights"].items()
         }
         loaded["d2t_offsets"] = loaded["d2t_offsets"].to(config["device"])
+        beat("cuda_move_done")
         original_head = install_target_head(loaded["target"], fp32=config["lm_head_fp32"])
         check(deadline)
         adapter = Adapter(
