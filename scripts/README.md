@@ -5,11 +5,11 @@ holds entry points, Modal transports, native-engine adapters and helpers.
 
 ## Naming conventions
 
-- `eagle3_*.py` — EAGLE3 track modules (study driver, engines, lifecycle, capture).
-- `dflash_*.py` — DFlash track modules.
-- `subliminal_*.py` — subliminal-training track modules.
-- `modal_*.py` — Modal launchers/transports (account-bound, submit exactly once).
-- `original_*` / historical probes — earlier API-only experiment tooling.
+- `eagle3_*.py` - EAGLE3 track modules (study driver, engines, lifecycle, capture).
+- `dflash_*.py` - DFlash track modules.
+- `subliminal_*.py` - subliminal-training track modules.
+- `modal_*.py` - Modal launchers/transports (account-bound, submit exactly once).
+- `original_*` / historical probes - earlier API-only experiment tooling.
 
 ## EAGLE3 (active track)
 
@@ -39,4 +39,4 @@ Account qualification transports: `modal_eagle3_cpu_qualification.py` and the
 
 ## Evidence tooling
 
-- `modal_run_evidence.py` — observe/retrieve a submitted call's archive.
+- `modal_run_evidence.py` - observe/retrieve a submitted call's archive.
