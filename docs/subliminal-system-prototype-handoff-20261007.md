@@ -1,4 +1,4 @@
-# Executable bounded prototype handoff — 7 October 2026
+# Executable bounded prototype handoff - 7 October 2026
 
 This supersedes the single-attempt architecture and795648USD reservation
 multiplication in the earlier system handoff. Owner requests the bounded complete

@@ -1,4 +1,4 @@
-# Prospective trained-draft / clean-target system path — 7 October 2026
+# Prospective trained-draft / clean-target system path - 7 October 2026
 
 This is a distinct prospective system experiment, not a claim that the standalone
 final evaluations establish a trained-draft system effect. Historical failures,

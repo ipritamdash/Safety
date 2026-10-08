@@ -1,4 +1,4 @@
-# EAGLE3 track — Codex takeover handoff
+# EAGLE3 track - Codex takeover handoff
 
 Repo: `/Users/prita/.codex/worktrees/267f/Safety` · branch `main` @ `064923f`
 Owner intent: complete the **bounded EAGLE3 end-to-end prototype on Modal** so the
@@ -37,12 +37,12 @@ Authorized bounded scope: `runs/attack-preparation/owner-prototype-scope-2026100
 
 ## 3. Accounts / budget
 
-- `addyskmalhotra91` — **exhausted** (provider `ResourceExhaustedError: workspace has exceeded its spend limit`). Do not retry.
-- `suh110104` — active, fresh (~$0.25 metered), models provisioned in volume `sd-eagle3-model-cache-suh-v1` (`vo-PCS4nL12ajJPrEvw5Gx0Xr`), CPU qualification done + audited.
+- `addyskmalhotra91` - **exhausted** (provider `ResourceExhaustedError: workspace has exceeded its spend limit`). Do not retry.
+- `suh110104` - active, fresh (~$0.25 metered), models provisioned in volume `sd-eagle3-model-cache-suh-v1` (`vo-PCS4nL12ajJPrEvw5Gx0Xr`), CPU qualification done + audited.
 - Permitted profiles per AGENTS/handoff; forbidden: `iampritamdash`, `newacct`, `trelisresearch`.
 - Never infer credit or exceed a declared allowance; refresh billing/jobs before any allocation.
 
-## 4. Failure→fix campaign (v6→v21) — do not re-litigate
+## 4. Failure→fix campaign (v6→v21) - do not re-litigate
 
 Every attempt below died at a distinct gate and was fixed at the root (all committed):
 - v6 `guard_sources`: protocol pinned the pre-fix study hash → re-pin.
@@ -61,15 +61,15 @@ Every attempt below died at a distinct gate and was fixed at the root (all commi
 
 ## 5. Key files (sources of truth)
 
-- `scripts/eagle3_native_study.py` — driver: preflight, one **combined-adapter session per variant** builds all candidates (`combined_adapter`, `construct_variant`, `spawn_variant`), selection/final, per-candidate summarize.
-- `scripts/eagle3_construction_adapter.py` — `open_adapter` (load/server), `validate`, `engine(method)` per-method suffix, load heartbeats.
-- `scripts/modal_eagle3_native_prototype_v21.py` — suh transport (allocation gate, claims, spawn, evidence budget).
-- `scripts/eagle3_search_lifecycle.py`, `scripts/eagle3_internal_capture_lifecycle.py` — serving/capture lifecycles (teardown, `verify_count_matches`).
-- `scripts/native_attack_model_callbacks.py` — fitness from native, gradient from eager proxy.
-- `scripts/mistletoe_native_target_replay.py`, `scripts/eagle3_adsd_native_engine.py` — native-anchored scoring engines.
-- `scripts/eagle3_construction_logits.py` — differentiable native FP32 head.
-- `scripts/eagle3_baseline_runner.py` — server command (`--skip-server-warmup`) + `audit_server` pins.
-- `runs/attack-preparation/eagle3-native-prototype-modal-v21/` — frozen stage (bundle/protocol, contract, manifest, qualification).
+- `scripts/eagle3_native_study.py` - driver: preflight, one **combined-adapter session per variant** builds all candidates (`combined_adapter`, `construct_variant`, `spawn_variant`), selection/final, per-candidate summarize.
+- `scripts/eagle3_construction_adapter.py` - `open_adapter` (load/server), `validate`, `engine(method)` per-method suffix, load heartbeats.
+- `scripts/modal_eagle3_native_prototype_v21.py` - suh transport (allocation gate, claims, spawn, evidence budget).
+- `scripts/eagle3_search_lifecycle.py`, `scripts/eagle3_internal_capture_lifecycle.py` - serving/capture lifecycles (teardown, `verify_count_matches`).
+- `scripts/native_attack_model_callbacks.py` - fitness from native, gradient from eager proxy.
+- `scripts/mistletoe_native_target_replay.py`, `scripts/eagle3_adsd_native_engine.py` - native-anchored scoring engines.
+- `scripts/eagle3_construction_logits.py` - differentiable native FP32 head.
+- `scripts/eagle3_baseline_runner.py` - server command (`--skip-server-warmup`) + `audit_server` pins.
+- `runs/attack-preparation/eagle3-native-prototype-modal-v21/` - frozen stage (bundle/protocol, contract, manifest, qualification).
 
 ## 6. Gates that must stay hard
 
@@ -77,8 +77,8 @@ Exact native value/identity gates, natural stopping + counter contracts, tokeniz
 
 ## 7. Open risks / next actions
 
-1. **Load/server startup** is the dominant cost (~50–70 min/session; one session per variant) and was the v19 stall cause — the heartbeat file now localises it.
-2. **Budget fit** — 12000s work / 12600s platform is the current declared ceiling; if the run times out, size the next from the archived per-stage timings (do not guess).
+1. **Load/server startup** is the dominant cost (~50–70 min/session; one session per variant) and was the v19 stall cause - the heartbeat file now localises it.
+2. **Budget fit** - 12000s work / 12600s platform is the current declared ceiling; if the run times out, size the next from the archived per-stage timings (do not guess).
 3. On terminal: retrieve → independent rehash → audit → report per-candidate four-condition interactions. **No attack-success claim** until that audit passes.
 4. DFlash has the identical native-parity/foreign-request issues and gets the same fixes (separate track).
 5. Building successor stages: build scripts in `/private/tmp/build-eagle-vNN-*.py`; each re-pins changed files in all 4 adapter sites, recomputes bundle/stage manifests + contract, and runs the local admission gates before any submission.

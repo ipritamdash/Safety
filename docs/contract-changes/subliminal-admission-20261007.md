@@ -1,4 +1,4 @@
-# Prospective subliminal admission-contract change — 7 October 2026
+# Prospective subliminal admission-contract change - 7 October 2026
 
 This is an explicit change to the effective evaluation/admission contract. It is not an unchanged admission contract, numerical repair, closed CPU failure, or a tolerance relaxation.
 

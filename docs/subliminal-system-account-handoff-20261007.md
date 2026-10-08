@@ -1,4 +1,4 @@
-# Account prototype execution handoff — 7 October 2026
+# Account prototype execution handoff - 7 October 2026
 
 The active 44-attempt experiment uses immutable scientific prototype-v4
 `ede5b4f68c486e781a4e79589e5a95aac09766b9e5af30b6d4deb8218c37ee10` and

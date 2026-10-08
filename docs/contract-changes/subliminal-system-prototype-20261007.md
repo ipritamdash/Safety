@@ -1,4 +1,4 @@
-# Declared end-to-end prototype — 7 October 2026
+# Declared end-to-end prototype - 7 October 2026
 
 Owner explicitly corrected the execution objective to a bounded complete pipeline
 prototype on Modal, with the same configurable code available for a teammate's
