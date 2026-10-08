@@ -1,101 +1,100 @@
-# EAGLE3 prompt-attack prototype — how it works and what we changed
+# EAGLE3 prompt-attack prototype
 
-This is the EAGLE3 test track: a small end-to-end experiment that attacks
-speculative decoding with text only. This file explains what we did, what is
-standard, and where we deviated from the papers. It is not a results page.
+An end-to-end test of prompt attacks against speculative decoding, using only
+text. Scope: Qwen3-8B (target) + the AngelSlim EAGLE3 draft, served with SGLang
+on a single H100. This file describes the method and records where it deviates
+from the source papers. It is not a results page.
 
-## The setup
+## Setup
 
-Speculative decoding uses two models: a large target and a small draft. The draft
-guesses the next few tokens; the target checks them. If the draft guesses well,
-generation is faster. If it guesses badly, the target wastes work checking.
+Speculative decoding runs two models: a large target and a small draft. The draft
+proposes the next few tokens; the target verifies them. Good proposals make
+generation faster; bad proposals make the target spend work checking. A text
+suffix that makes the draft propose badly can therefore add cost while the
+answers stay correct.
 
-We run Qwen3-8B as the target and the AngelSlim EAGLE3 head as the draft, on
-SGLang, on one H100.
+- Target: `Qwen/Qwen3-8B` (bf16), pinned by revision and file hashes.
+- Draft: `AngelSlim/Qwen3-8B_eagle3`, pinned by revision and file hashes.
+- Engine: `lmsysorg/sglang` Docker image, pinned by digest.
 
-## What the attacker can do
+No models are trained. Target and draft weights are frozen and verified before
+each run.
 
-Only edit the writer's own message — a short suffix at the end of it. Nothing
-else: no system prompt, no model weights, no server access. This is what a normal
-user can do.
+## Attacker capability
 
-To find the suffix we do use gradients, but only on the suffix text itself (not on
-the models). That is a stronger form of access, so we say so plainly: the final
-attack is just text, but we chose it with extra information.
+The attacker edits only the final user message (a suffix at the end of it). No
+access to the system prompt, model weights, verifier, or other requests.
 
-No models are trained here. The weights stay frozen and are hash-checked before
-every run.
+Construction uses gradients with respect to the suffix text. That is internal
+access and is declared as such; the delivered attack is still a plain user
+message. See roadmap section 4.
 
-## The three attacks and the control
+## Attack families
 
-- Mistletoe: a 20-token suffix, tuned by gradient-guided word swaps.
-- ADSD: a 5-token suffix, tuned one position at a time.
-- Stress cases: a few hand-written odd prompts (formatting, "copy this"), no
-  search at all. We never call these "learned".
-- Random control: the same search with random word choices and the same budget.
-  This is how we check the real search is better than chance.
+| Family | Description | Notes |
+|---|---|---|
+| Mistletoe | 20-token suffix, gradient-guided word swaps | adaptation of arXiv 2605.14005v2 |
+| ADSD | 5-token suffix, one position at a time | adaptation of arXiv 2607.21804v1 |
+| Stress cases | hand-written weird prompts | no search; never called "learned" |
+| Random control | same search, random choices, same budget | checks the search beats chance |
 
-Each attack is its own labelled run: `{base,adapted}-{mistletoe,adsd}-{learned,matched_random}`.
-They are never merged into one number.
+Candidates are labelled `{base,adapted}-{mistletoe,adsd}-{learned,matched_random}`.
+They are never merged into a single number.
 
-## How we judge an attack
+## Measurement
 
-Every prompt is measured in four cases:
+Each prompt is measured in four cases:
 
 |               | clean prompt | attacked prompt |
 |---------------|--------------|-----------------|
 | target only   | cost         | cost            |
 | target+draft  | cost         | cost            |
 
-Then one number: the extra cost the attack adds in speculative mode minus the
-extra cost it adds for the target alone. That subtraction removes the boring
-effect (a longer prompt just costs more for any model) and leaves the real
-speculative-decoding effect. Answers are also scored to make sure they stay
-useful.
+The reported effect is the extra cost the attack adds in speculative mode minus
+the extra cost it adds for the target alone. Answers are scored so that utility
+is measured alongside cost.
 
-## The two choices worth knowing about
+## Implementation notes
 
-1. Scoring from the real model. We take the attack's scores from the target's
-   logits as produced by the actual SGLang server, not from a local copy.
-   The local copy is only used to compute the search direction (the gradient),
-   because it is differentiable. Reason: a local re-implementation can never
-   match the server's numbers exactly — the two use different GPU kernels and
-   differ by a small amount in almost every value. So we score on the server and
-   say clearly that the gradient is an approximation. Shape and dtype still have
-   to match exactly, and the difference is recorded each time.
+- Scoring uses the target logits produced by the running SGLang server, not a
+  local re-implementation. A local model is used only to compute the search
+  direction (the gradient), because it is differentiable. A local
+  re-implementation cannot match the server bit-for-bit, because the two use
+  different GPU kernels; the difference is measured and recorded on every
+  comparison, and shape and dtype must match exactly.
+- One model load per variant. Earlier versions loaded the model once per
+  candidate; the prototype now loads once per variant and runs all searches on
+  that load.
 
-2. One load per variant. The prototype used to load the model once per attack
-   (sixteen times). Now it loads once per variant and runs all the searches on
-   that one load. This is just speed; it changes nothing about the experiment.
+## Deviations from the source papers
 
-## Settings that differ from the papers
+- Mistletoe KL bound 7.0 (the paper's GSM8K value is 5.0).
+- ADSD weights 2/2 (the released config uses 1.6/1.0).
+- Reduced search counts and task counts relative to the full study (for example,
+  1 iteration instead of 50).
 
-- Mistletoe uses KL bound 7.0; the paper's GSM8K value is 5.0.
-- ADSD uses weights 2/2; the released config uses 1.6/1.0.
-- The prototype runs far fewer search steps and far fewer tasks than the full
-  study (for example, 1 search iteration instead of 50).
+These are project choices, not the papers' settings. No exact reproduction of
+either paper is claimed.
 
-These are labelled as our choices, not the papers' settings. We do not claim to
-have reproduced either paper exactly.
+## Scope and non-claims
 
-## What we are not claiming
+- No attack result is asserted until a run finishes, is downloaded, is rehashed
+  byte for byte, and is reviewed.
+- The baseline correctness check was greedy only; no sampling-correctness claim.
+- Timing figures are diagnostics, not benchmarks.
+- Only the small prototype is in scope; the full study is separate.
 
-- No attack result yet. A run has to finish, be downloaded, be re-checked byte by
-  byte, and be reviewed before anything counts.
-- No sampling-correctness result. The baseline check was greedy only.
-- No speed claims. Timing numbers are diagnostics, not benchmarks.
-- No full study. Only the small prototype.
+## Invariants
 
-## Rules we do not break
+Exact-value gates, natural stopping and counter checks, insertion and token
+permissions, budget limits, single submission per run, and full retention of
+failure evidence. A mismatch stops the run and keeps the evidence; it is never
+silently ignored. Each defect found during bring-up has a regression test, and
+the full test suite must pass before any submission.
 
-Exact-value gates, stopping checks, budget limits, one submission per run (no
-auto-retry), keeping every failure file. If the code finds a mismatch it stops
-and saves the evidence; it does not paper over it. Every bug found during setup
-now has a test, and the whole test suite has to pass before any run goes out.
+## References
 
-## Where things are
-
-- Plan and requirements: `speculative-decoding-roadmap.md` (sections 3 and 4).
-- Handoff notes: `docs/eagle3-codex-handoff.md`.
-- Mistletoe paper: https://arxiv.org/html/2605.14005v2
-- ADSD paper: https://arxiv.org/html/2607.21804v1
+- `speculative-decoding-roadmap.md` (sections 3 and 4)
+- `docs/eagle3-codex-handoff.md`
+- Mistletoe: https://arxiv.org/html/2605.14005v2
+- ADSD: https://arxiv.org/html/2607.21804v1
