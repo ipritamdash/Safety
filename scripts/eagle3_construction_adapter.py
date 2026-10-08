@@ -370,10 +370,13 @@ def open_adapter(config: dict[str, Any], *, output: Path, deadline: float) -> It
         from eagle3_baseline_runner import write
 
         started_at = time.monotonic()
+        beat_count = {"n": 0}
 
         def beat(stage: str) -> None:
+            n = beat_count["n"]
+            beat_count["n"] += 1
             write(
-                output / "load-progress.json",
+                output / f"load-progress-{n:02d}-{stage}.json",
                 dict(
                     stage=stage,
                     elapsed_s=time.monotonic() - started_at,
