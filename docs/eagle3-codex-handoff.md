@@ -25,12 +25,13 @@ Authorized bounded scope: `runs/attack-preparation/owner-prototype-scope-2026100
 
 ## 2. LIVE RUN RIGHT NOW (check first)
 
-- call `fc-01M4DMTAR2A7ARQD5SJ96TNM2M` · run `20261008-113535-7f80bbfa3a45`
-- profile `suh110104` · volume `sd-eagle3-native-prototype-v21`
-- claim `eagle3-suh-integrated-prototype-v1` · ceiling $16 · budget 12000s work / 12600s platform
+- call `fc-01M4DT51C7Q2K26Z3KZZPWT6B3` · run `20261008-130935-df951039cf7b`
+- profile `suh110104` · volume `sd-eagle3-native-prototype-v23`
+- claim `eagle3-suh-integrated-prototype-v3` · ceiling $16 · budget 12000s work / 12600s platform
 - observe:
-  `MODAL_PROFILE=suh110104 /private/tmp/safety-modal312/bin/python -B scripts/modal_run_evidence.py --observe --pointer runs/attack-preparation/eagle3-native-prototype-v21-operations/eagle3-suh-integrated-prototype-v1.submitted.json --output-root runs/eagle3-native-prototype-v21-live`
-- retrieve (after terminal): same command with `--retrieve --output-root runs/eagle3-native-prototype-v21-archive`
+  `MODAL_PROFILE=suh110104 /private/tmp/safety-modal312/bin/python -B scripts/modal_run_evidence.py --observe --pointer runs/attack-preparation/eagle3-native-prototype-v23-operations/eagle3-suh-integrated-prototype-v3.submitted.json --output-root runs/eagle3-native-prototype-v23-live`
+- retrieve (after terminal): same command with `--retrieve --output-root runs/eagle3-native-prototype-v23-archive`
+- prior runs v21/v22 are terminal failures/cancellations (superseded); do not resubmit them
 - Do **not** resubmit or duplicate. One observation at the endpoint, then retrieve,
   independently rehash the full archive, audit. Monitor `runs/attack-preparation/*-frontier-state.json`.
 

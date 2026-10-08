@@ -254,8 +254,11 @@ class Engine(PermissionEngine):
         (out / "native-binding.json").write_text(json.dumps(receipt, indent=2, allow_nan=False))
         if not receipt["native_structural_gates_verified"]:
             raise ValueError("ADSD native/eager structural logits identity failed")
-        native_target = attacked_rows["target"]["full_logits"][None]
-        native_clean = clean_rows["target"]["full_logits"][None]
+        # Captured native tensors are stored on CPU; move them to the active
+        # device so they share it with the differentiable draft/draft-derived
+        # quantities used in the same objective.
+        native_target = attacked_rows["target"]["full_logits"][None].to(target["logits"].device)
+        native_clean = clean_rows["target"]["full_logits"][None].to(clean_logits.device)
         if (
             native_target.shape != target["logits"].shape
             or native_clean.shape != clean_logits.shape

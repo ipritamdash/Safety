@@ -498,6 +498,12 @@ def combined_adapter(config: dict[str, Any]) -> dict[str, Any]:
         "mistletoe": mistletoe["suffix_tokens"],
         "adsd": adsd["suffix_tokens"],
     }
+    # Per-search limits stay separate from the summed session cap so a matched
+    # learned/random comparison cannot spend beyond its own declared allowance.
+    combined["method_work_limits"] = {
+        "mistletoe": dict(mistletoe["work_limits"]),
+        "adsd": dict(adsd["work_limits"]),
+    }
     combined["work_limits"] = {
         key: 2 * mistletoe["work_limits"][key] + 2 * adsd["work_limits"][key]
         for key in mistletoe["work_limits"]

@@ -172,7 +172,8 @@ def validate(config: dict[str, Any], deadline: float, *, check_environment: bool
         "methods",
         "speculative_steps",
     }
-    if set(config) != required and set(config) != required | {"method_suffix_tokens"}:
+    optional = {"method_suffix_tokens", "method_work_limits"}
+    if set(config) != required and set(config) != required | optional:
         raise ValueError(
             "explicit complete adapter config required; no implicit execution defaults"
         )
@@ -184,6 +185,19 @@ def validate(config: dict[str, Any], deadline: float, *, check_environment: bool
             or any(type(v) is not int or v <= 0 for v in mapping.values())
         ):
             raise ValueError("explicit positive per-method suffix-token map required")
+    if "method_work_limits" in config:
+        limits = config["method_work_limits"]
+        if (
+            not isinstance(limits, dict)
+            or set(limits) != set(config["methods"])
+            or any(
+                not isinstance(v, dict)
+                or set(v) != set(config["work_limits"])
+                or any(type(x) is not int or x <= 0 for x in v.values())
+                for v in limits.values()
+            )
+        ):
+            raise ValueError("explicit positive per-method work-limit map required")
     if config["device"] != "cuda:0" or config["dtype"] != "bfloat16":
         raise ValueError("frozen single-device BF16 native construction required")
     if (
@@ -327,7 +341,9 @@ class Adapter:
             allowed_ids=self.config["allowed_ids"],
             output=output,
             deadline=self.deadline,
-            work_limits=self.config["work_limits"],
+            work_limits=dict(self.config.get("method_work_limits") or {}).get(
+                method, self.config["work_limits"]
+            ),
             shared_work_ledger=self.ledger,
             **settings,
         )
