@@ -78,7 +78,7 @@ def qualify(
     encoded = json.dumps(contract, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     if hashlib.sha256(encoded).hexdigest() != expected_contract_sha256:
         raise ValueError("qualification contract differs")
-    if contract["profile"] not in {"pranshu0319", "addyskmalhotra91"}:
+    if contract["profile"] not in {"pranshu0319", "addyskmalhotra91", "suh110104"}:
         raise ValueError("qualification workspace differs")
     destination.mkdir(parents=True, exist_ok=False)
     try:
