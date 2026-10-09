@@ -245,7 +245,7 @@ def test_actual_pipeline_orchestration_all_stages_when_all_prototype_utility_fai
     result = m.run(config, path, hashlib.sha256(path.read_bytes()).hexdigest(), tmp_path / "run")
     assert len(result["completed_stages"]) == 7
     assert result["selected_ids"] == dict(base=[], adapted=[])
-    assert all(len(v) == 5 for v in result["coverage_only_evaluated_ids"].values())
+    assert all(len(v) == 7 for v in result["coverage_only_evaluated_ids"].values())
     assert result["bounded_prototype"] is True and result["attack_success_claimed"] is False
     assert all((role,) in events for role in ("selection", "confirmation", "final", "transfer"))
 
@@ -275,7 +275,7 @@ def test_teammate_limits_are_explicit_and_cannot_expand_modal_profile(
     observed = []
 
     def run(c, p, s, out, deadline, platform):
-        out.mkdir()
+        assert out.is_dir()
         observed.append((deadline, platform))
         return dict(fixture_only=True)
 

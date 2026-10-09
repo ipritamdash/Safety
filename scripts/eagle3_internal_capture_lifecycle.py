@@ -19,7 +19,7 @@ from typing import Any
 
 import eagle3_baseline_runner as native
 from eagle3_search_lifecycle import http_request
-from native_evidence_io import Log, inherit
+from native_evidence_io import Log, bootstrap, inherit
 
 from specdec_robustness.engines.sglang_native import parse_native_observation
 
@@ -39,7 +39,7 @@ def verify_count_matches(observed: Any, blocks: list[Any]) -> bool:
     """
     if observed is None:
         return not blocks
-    return observed == len(blocks)
+    return type(observed) is int and observed == len(blocks)
 
 
 class Lifecycle:
@@ -103,6 +103,8 @@ class Lifecycle:
                 "scripts/eagle3_search_adapter.py",
                 "scripts/eagle3_preflight.py",
                 "scripts/native_model_work_ledger.py",
+                "scripts/native_evidence_budget.py",
+                "scripts/native_evidence_io.py",
                 "configs/eagle3/engine_sources.json",
                 "runs/attack-preparation/eagle3-native-stopping-source/schedule_batch.py",
                 "runs/attack-preparation/eagle3-native-stopping-source/receipt.json",
@@ -119,9 +121,9 @@ class Lifecycle:
             native.guard_sources(package, self.output, self.deadline)
             self.guard_stopping_source(self.output / "stopping-source-before.json")
             native.require_gpu_idle(self.deadline, self.output / "gpu-before.json")
-            bootstrap = self.output / "bootstrap"
-            bootstrap.mkdir()
-            (bootstrap / "sitecustomize.py").write_text(
+            bootstrap_path = self.output / "bootstrap"
+            bootstrap_path.mkdir()
+            (bootstrap_path / "sitecustomize.py").write_text(bootstrap(
                 "import native_evidence_budget as b; b.install_from_environment()\n"
                 + (
                     "import eagle3_construction_capture; eagle3_construction_capture.install()\n"
@@ -129,7 +131,7 @@ class Lifecycle:
                     else ""
                 )
                 + "import eagle3_baseline_observer; eagle3_baseline_observer.install()\n"
-            )
+            ))
             self.events, self.tensors = self.output / "events", self.output / "tensors"
             env = inherit({k: v for k, v in os.environ.items() if not k.startswith("SPECDEC_")})
             if env.get("HF_TOKEN") or env.get("HUGGINGFACE_HUB_TOKEN"):
@@ -143,7 +145,7 @@ class Lifecycle:
                 SPECDEC_EAGLE3_EVENTS=str(self.events),
                 SPECDEC_EAGLE3_TENSORS=str(self.tensors),
                 PYTHONPATH=os.pathsep.join(
-                    map(str, [bootstrap, native.ROOT / "scripts", native.ROOT / "src"])
+                    map(str, [bootstrap_path, native.ROOT / "scripts", native.ROOT / "src"])
                 ),
             )
             if self.work_ledger is not None:
@@ -158,6 +160,7 @@ class Lifecycle:
                 dict(
                     command=command,
                     memory_fraction=self.memory_fraction,
+                    lm_head_fp32=native.LM_HEAD_FP32,
                     access="internal_native_tensor_capture",
                     source_files=self.source_files,
                     full_attack=False,
@@ -181,15 +184,26 @@ class Lifecycle:
                     start_new_session=True,
                 ),
             )
+            readiness = 0
             while True:
                 native.remaining(self.deadline)
                 self.log.check()
                 if self.server.poll() is not None:
                     raise RuntimeError("native capture server exited before readiness")
                 try:
-                    info = json.loads(native.fetch("/server_info", self.deadline))
+                    response_path = self.output / f"readiness-{readiness:04d}"
+                    readiness += 1
+                    response = http_request(
+                        "GET", "/server_info", None,
+                        deadline=self.deadline, output=response_path,
+                    )
+                    if response.status != 200:
+                        raise ValueError("native readiness returned non-200 HTTP status")
+                    info = json.loads(response.body)
                     break
-                except OSError:
+                except ConnectionRefusedError:
+                    # Only startup connection refusal is retryable. Disk/quota
+                    # failures must stop serving, not burn the work deadline.
                     time.sleep(min(0.25, native.remaining(self.deadline)))
             native.audit_server(info, self.target, self.draft, True)
             if info.get("mem_fraction_static") != self.memory_fraction:
@@ -324,7 +338,7 @@ class Lifecycle:
         actions: list[Callable[[], Any]] = []
         server = self.server
         if server is not None:
-            actions.append(lambda: native.stop(server))
+            actions.append(lambda: native.stop(server, self.output / "process-cleanup.json"))
         if self.log is not None:
             actions.append(self.log.close)
         if self.require_global_idle:

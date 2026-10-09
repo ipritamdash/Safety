@@ -98,3 +98,112 @@ except ValueError:pass
 else:raise AssertionError('unexpected native module accepted')
 """,
     )
+
+
+def test_exited_leader_does_not_leave_descendant_holding_pipe(tmp_path):
+    execute(
+        tmp_path,
+        """
+from pathlib import Path
+import os,signal,subprocess,sys,time
+from native_evidence_io import Log
+root=Path(sys.argv[1])
+child=("import time,pathlib;time.sleep(.5);pathlib.Path("+repr(str(root/'escaped'))+
+ ").touch();time.sleep(5)")
+parent="import subprocess,sys;subprocess.Popen([sys.executable,'-c',"+repr(child)+"])"
+p=subprocess.Popen([sys.executable,'-c',parent],stdout=subprocess.PIPE,start_new_session=True)
+x=Log(p,root/'raw.log',time.monotonic()+.2)
+try:
+ assert p.wait(timeout=2)==0
+ try:x.close()
+ except TimeoutError:pass
+ else:raise AssertionError('inherited pipe should still be open until cleanup')
+ x.thread.join(timeout=2)
+ assert not x.thread.is_alive(), 'owned descendant survived exited leader'
+ time.sleep(.5)
+ assert not (root/'escaped').exists()
+finally:
+ try:os.killpg(p.pid,signal.SIGKILL)
+ except ProcessLookupError:pass
+""",
+    )
+
+
+def test_mandatory_bootstrap_failure_stops_before_entrypoint(tmp_path):
+    execute(
+        tmp_path,
+        """
+from pathlib import Path
+import os,subprocess,sys
+from native_evidence_io import bootstrap
+root=Path(sys.argv[1])
+(root/'sitecustomize.py').write_text(bootstrap("raise RuntimeError('mandatory hook failed')"))
+p=subprocess.run([sys.executable,'-c',"print('MODEL_STARTED')"],
+ env=dict(os.environ,PYTHONPATH=str(root)),capture_output=True,text=True)
+assert p.returncode==78 and 'MODEL_STARTED' not in p.stdout
+assert 'mandatory hook failed' in p.stderr
+""",
+    )
+
+
+def test_drain_completes_short_writes_and_reports_late_failures(tmp_path, monkeypatch):
+    import importlib
+    import io
+
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    module = importlib.import_module("native_evidence_budget")
+    raw = bytearray()
+    stopped = []
+
+    class Sink:
+        def write(self, data):
+            count = min(2, len(data))
+            raw.extend(data[:count])
+            return count
+
+        def flush(self):
+            pass
+
+        def fileno(self):
+            return 42
+
+        def close(self):
+            raise OSError("late sink close")
+
+    class Pipe(io.BytesIO):
+        def close(self):
+            super().close()
+            raise OSError("late pipe close")
+
+    monkeypatch.setattr(module, "guarded_open", lambda *a, **kw: Sink())
+    monkeypatch.setattr(module.os, "fsync", lambda fd: None)
+    errors = []
+    module.drain(Pipe(b"complete bytes"), tmp_path / "raw", errors, lambda: stopped.append(True))
+    assert raw == b"complete bytes"
+    assert [str(error) for error in errors] == ["late sink close", "late pipe close"]
+    assert stopped == [True]
+
+
+def test_drain_keeps_write_error_before_cleanup_failures(tmp_path, monkeypatch):
+    import importlib
+    import io
+
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    module = importlib.import_module("native_evidence_budget")
+
+    class Sink:
+        def write(self, data):
+            raise OSError("primary write")
+
+        def close(self):
+            raise OSError("secondary close")
+
+    def stop():
+        raise OSError("secondary stop")
+
+    monkeypatch.setattr(module, "guarded_open", lambda *a, **kw: Sink())
+    errors = []
+    module.drain(io.BytesIO(b"bytes"), tmp_path / "raw", errors, stop)
+    assert [str(error) for error in errors] == [
+        "primary write", "secondary close", "secondary stop"
+    ]

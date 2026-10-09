@@ -1,13 +1,24 @@
 """Mistletoe target-only replay of candidate-specific native greedy chains.
 
 The discrete drafter is held fixed during differentiation. No draft-gradient or
-proposal-softmax surrogate is used. Exact native target logits remain a gate.
+proposal-softmax surrogate is used. Rejection scores use captured native logits;
+preservation scores and gradients use a declared eager proxy. Numerical
+differences from native target logits are recorded, not certified as parity.
 """
 
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
+
+
+class BlockAudit(TypedDict):
+    block: int
+    elements: int
+    differing: int
+    argmax_agreement: float
+    structural_equal: bool
+    sha256: str
 
 
 def replay(
@@ -38,7 +49,8 @@ def replay(
     device = suffix_embeddings.device
     directory = Path(output)
     directory.mkdir(parents=True, exist_ok=False)
-    logps, eager_logps, proposed, audits = [], [], [], []
+    logps, eager_logps, proposed = [], [], []
+    audits: list[BlockAudit] = []
 
     def attacked(ids: list[int]) -> Any:
         reserve_work(target_forwards=1, target_tokens=len(ids))
@@ -87,7 +99,7 @@ def replay(
         # The eager forward is retained only as the declared differentiable
         # proposal/preservation proxy; its BF16 kernel-accumulation divergence
         # from the native engine is measured and recorded, never silently
-        # tolerated and never used to score a candidate.
+        # treated as native parity. Preservation below remains an eager proxy.
         differing = int((eager_logits.detach() != native).sum())
         agreement = float(
             (eager_logits.detach().float().argmax(-1) == native.float().argmax(-1)).float().mean()

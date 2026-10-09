@@ -1,0 +1,20 @@
+{
+  "archive": "runs/eagle3-original-evaluation-v2-archive/20261009-142740-f0754824b377/20261009-150656-643414-29e9aee5b69b",
+  "download_manifest_sha256": "963ae13e5ca26304ced67a2927dcdca88b3ea32a3064c897e0ce3c92df32f8a2",
+  "files": {
+    "source/runs/eagle3-preparation/sources/angelslim-README.md": {
+      "fixture": "angelslim-README.md",
+      "archive_member": "runtime/base-development/requests/r0-speculative/source/runs/eagle3-preparation/sources/angelslim-README.md",
+      "bytes": 42865,
+      "sha256": "2877efa40d2dec7f2ad04461126ae1e2543eb85705b492426f2a5eba37fd077c",
+      "original_current_sha256": "03929a7a95ee9f24c472e23fd3d876ababf3d8dff45fc18dde7bbe4ccedda88e"
+    },
+    "source/runs/eagle3-preparation/sources/thoughtworks-README.md": {
+      "fixture": "thoughtworks-README.md",
+      "archive_member": "runtime/base-development/requests/r0-speculative/source/runs/eagle3-preparation/sources/thoughtworks-README.md",
+      "bytes": 5269,
+      "sha256": "1c41a1ebe69c2ba39a60ea1cbe357d5f02753bedf182b1230276bb8787301dc9",
+      "original_current_sha256": "afe2ee0459f1a33c32513eddd461e10848348ae74651344423e9801fdc5b7044"
+    }
+  }
+}

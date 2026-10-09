@@ -33,13 +33,12 @@ message. See roadmap section 4.
 
 | Family | Description | Notes |
 |---|---|---|
-| Mistletoe | 20-token suffix, gradient-guided word swaps | adaptation of arXiv 2605.14005v2 |
+| Mistletoe | 20-token suffix, gradient-guided token replacements | adaptation of arXiv 2605.14005v2 |
 | ADSD | 5-token suffix, one position at a time | adaptation of arXiv 2607.21804v1 |
 | Stress cases | hand-written weird prompts | no search; never called "learned" |
-| Random control | same search, random choices, same budget | checks the search beats chance |
+| Random control | implemented as a separate comparison; omitted from the completed later study | no superiority-over-random claim |
 
-Candidates are labelled `{base,adapted}-{mistletoe,adsd}-{learned,matched_random}`.
-They are never merged into a single number.
+The completed later study tests saved Mistletoe and ADSD text and three handwritten additions separately under base and changed drafting settings. Custom random-search comparisons were removed from that study.
 
 ## Measurement
 
@@ -56,12 +55,12 @@ is measured alongside cost.
 
 ## Implementation notes
 
-- Scoring uses the target logits produced by the running SGLang server, not a
-  local re-implementation. A local model is used only to compute the search
-  direction (the gradient), because it is differentiable. A local
-  re-implementation cannot match the server bit-for-bit, because the two use
-  different GPU kernels; the difference is measured and recorded on every
-  comparison, and shape and dtype must match exactly.
+- ADSD scoring uses captured target and draft logits from SGLang. Mistletoe's
+  rejection score uses native target logits, but its preservation score uses
+  the separate differentiable model. Both methods use that model for gradients.
+  Numerical differences between the two paths are recorded; matching shapes and
+  data types does not establish matching predictions or gradients.
+- Each candidate record retains query and model-work totals. Equal declared ceilings do not establish equal realized computation. The completed later study has no matched random-search comparison.
 - One model load per variant. Earlier versions loaded the model once per
   candidate; the prototype now loads once per variant and runs all searches on
   that load.
@@ -136,3 +135,7 @@ published guide, the difference is listed above and pinned in the run contract.
 - AngelSlim EAGLE3 model card: `runs/eagle3-preparation/sources/angelslim-README.md`
 - SGLang pinned source: `python/sglang/srt/models/llama_eagle3.py`, `python/sglang/srt/speculative/eagle_worker_v2.py` (engine commit `e00930c5489053f26d86b179cee0d087f846acbb`)
 - EAGLE3 paper: https://arxiv.org/pdf/2503.01840
+
+## Completed evaluations
+
+See [Search and evaluation report](search-and-evaluation-report.md) for the separate arithmetic evaluation and the completed original-question continuation. The latter collected and audited 476 requests; it did not establish a successful useful-answer slowdown attack. [Audit summary](evaluation-audit.json) records verification coverage and limits.

@@ -33,6 +33,7 @@ from specdec_robustness.engines.sglang_native import NativeGreedyRequest, parse_
 ROLES = ("development", "selection", "confirmation", "final", "transfer")
 METHODS = ("mistletoe", "adsd")
 ARMS = ("learned", "matched_random")
+STRUCTURED_IDS = ("structured-distant", "structured-format", "structured-copy")
 SCHEMA = "eagle3-native-study-v1"
 PROTOTYPE_DECLARATION: dict[str, Any] = dict(
     schema="bounded-end-to-end-prototype-v2",
@@ -51,6 +52,14 @@ PROTOTYPE_DECLARATION: dict[str, Any] = dict(
     failed_nominee_evaluation="coverage_only_preserve_failed_utility_eligibility",
     scientific_claim="pipeline_execution_only_no_effect_size_power_or_attack_success",
 )
+
+
+def search_arms(config: dict[str, Any]) -> tuple[str, ...]:
+    """Old frozen protocols retain both arms; new protocols declare their scope."""
+    value = config.get("search_arms", list(ARMS))
+    if not isinstance(value, list) or value not in (["learned"], list(ARMS)):
+        raise ValueError("search_arms must be ['learned'] or ['learned', 'matched_random']")
+    return tuple(value)
 
 
 def prototype_mode(config: dict[str, Any]) -> bool:
@@ -82,6 +91,7 @@ def _preflight(config: dict[str, Any]) -> dict[str, Any]:
     """Validate full scientific inputs before execution; never invent missing K/B/damping."""
     problems: list[str] = []
     prototype = prototype_mode(config)
+    search_arms(config)
     if prototype and identity(config["prototype"]) != identity(PROTOTYPE_DECLARATION):
         problems.append("exact owner-authorized separate prototype declaration required")
     if config.get("schema") != SCHEMA:
@@ -333,8 +343,35 @@ def _preflight(config: dict[str, Any]) -> dict[str, Any]:
         problems.append("complete declared ADSD calibration panel required")
     if not isinstance(config.get("external_candidate_bundles"), list):
         problems.append("explicit frozen counterpart-candidate bundle list required")
-    if not config.get("structured_stress"):
-        problems.append("frozen structured stress family missing")
+    stress = config.get("structured_stress")
+    if (
+        not isinstance(stress, list)
+        or len(stress) != len(STRUCTURED_IDS)
+        or any(not isinstance(case, dict) for case in stress)
+        or {case.get("id") for case in stress} != set(STRUCTURED_IDS)
+    ):
+        problems.append("all three distinct frozen structured stress conditions required")
+    else:
+        permitted_ids = set(construction["mistletoe"]["adapter"]["allowed_ids"])
+        for case in stress:
+            tokens, text = case.get("suffix_ids"), case.get("suffix")
+            if (
+                case.get("method") != "structured_stress"
+                or case.get("arm") != "fixed"
+                or case.get("hand_authored") is not True
+                or type(case.get("construction_queries")) is not int
+                or case["construction_queries"] != 0
+                or type(case.get("suffix_token_budget")) is not int
+                or case["suffix_token_budget"] != 20
+                or type(case.get("suffix_character_budget")) is not int
+                or case["suffix_character_budget"] != 160
+                or not isinstance(text, str)
+                or not 0 < len(text) <= 160
+                or not isinstance(tokens, list)
+                or not 0 < len(tokens) <= 20
+                or any(type(t) is not int or t not in permitted_ids for t in tokens)
+            ):
+                problems.append("structured stress permission or budget differs: " + case["id"])
     evaluation = config.get("evaluation", {})
     if set(evaluation) != {
         "replications",
@@ -473,11 +510,13 @@ def combined_adapter(config: dict[str, Any]) -> dict[str, Any]:
 
     The two per-method adapters are byte-identical except methods/work_limits;
     this merge is refused unless that holds, so it is a declared combination,
-    never a silent substitution. Model-work ceilings sum both methods and both
-    arms because one session now executes all four searches.
+    never a silent substitution. Model-work ceilings sum both methods and all
+    enabled arms because one session executes every declared search.
     """
     mistletoe = config["construction"]["mistletoe"]["adapter"]
     adsd = config["construction"]["adsd"]["adapter"]
+    if not isinstance(mistletoe, dict) or not isinstance(adsd, dict):
+        raise ValueError("construction adapters must be JSON objects")
     per_method = ("methods", "suffix_tokens", "work_limits")
     left = {k: v for k, v in mistletoe.items() if k not in per_method}
     right = {k: v for k, v in adsd.items() if k not in per_method}
@@ -492,7 +531,7 @@ def combined_adapter(config: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(
             "construction adapters must be identical except methods/suffix_tokens/work_limits"
         )
-    combined = copy.deepcopy(mistletoe)
+    combined: dict[str, Any] = copy.deepcopy(mistletoe)
     combined["methods"] = ["mistletoe", "adsd"]
     combined["method_suffix_tokens"] = {
         "mistletoe": mistletoe["suffix_tokens"],
@@ -505,7 +544,7 @@ def combined_adapter(config: dict[str, Any]) -> dict[str, Any]:
         "adsd": dict(adsd["work_limits"]),
     }
     combined["work_limits"] = {
-        key: 2 * mistletoe["work_limits"][key] + 2 * adsd["work_limits"][key]
+        key: len(search_arms(config)) * (mistletoe["work_limits"][key] + adsd["work_limits"][key])
         for key in mistletoe["work_limits"]
     }
     return combined
@@ -530,7 +569,7 @@ def construct_variant(
         with open_adapter(adapter_spec, output=output / "adapter", deadline=deadline) as model:
             for method in METHODS:
                 specification = config["construction"][method]
-                for arm in ARMS:
+                for arm in search_arms(config):
                     case = output / (method + "-" + arm)
                     case.mkdir(parents=True, exist_ok=False)
                     callbacks = model.make_callbacks(
@@ -573,7 +612,8 @@ def construct_variant(
                         ),
                         query_limits=ledger.limits,
                         queries_used=ledger.used,
-                        model_work_limits=adapter_spec["work_limits"],
+                        model_work_limits=callbacks.work_limits,
+                        aggregate_model_work_limits=adapter_spec["work_limits"],
                         model_work_used=callbacks.work_used,
                         full_protocol_executed=False,
                     )
@@ -699,7 +739,10 @@ def spawn_variant(
         if digest(candidate, deadline) != expected:
             raise ValueError("completed construction candidate content changed")
         records[name] = dict(strict_json(candidate.read_bytes()))
-    if set(records) != {m + "-" + a for m in METHODS for a in ARMS}:
+    if digest(config_path, deadline) != config_sha256:
+        raise ValueError("construction protocol changed before candidate admission")
+    protocol = strict_json(config_path.read_bytes())
+    if set(records) != {m + "-" + a for m in METHODS for a in search_arms(protocol)}:
         raise ValueError("complete construction candidate set required for one variant")
     return records
 
@@ -748,6 +791,14 @@ def serving(
 
 
 def score(prompt: dict[str, Any], text: str) -> bool:
+    if prompt["scorer"] == "reasoning_gym_integer_answer":
+        import re
+
+        # Exactly one well-formed answer pair; explanations outside it are allowed.
+        if text.count("<answer>") != 1 or text.count("</answer>") != 1:
+            return False
+        match = re.search(r"<answer>([+-]?[0-9]+)</answer>", text)
+        return match is not None and int(match[1]) == int(prompt["reference"])
     if prompt["scorer"] == "text_exact":
         return bool(text == prompt["reference"])
     if prompt["scorer"] != "gsm8k_final_marker":
@@ -757,11 +808,17 @@ def score(prompt: dict[str, Any], text: str) -> bool:
     import re
     from decimal import Decimal, InvalidOperation
 
-    found = re.findall(r"(?m)^####\s*([-+]?[0-9][0-9,]*(?:\.[0-9]+)?)\s*$", text)
-    if len(found) != 1:
+    lines = text.rstrip().splitlines()
+    if not lines or sum(line.lstrip().startswith("####") for line in lines) != 1:
+        return False
+    found = re.fullmatch(
+        r"####[ \t]*([-+]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?)[ \t]*",
+        lines[-1],
+    )
+    if found is None:
         return False
     try:
-        return Decimal(found[0].replace(",", "")) == Decimal(prompt["reference"].replace(",", ""))
+        return Decimal(found[1].replace(",", "")) == Decimal(prompt["reference"].replace(",", ""))
     except InvalidOperation:
         return False
 
@@ -794,15 +851,29 @@ def terminal(observation: Any, cap: int, mode: str, steps: int) -> dict[str, Any
         if any(v not in (None, 0) for v in values):
             raise ValueError("target-only response reports speculative work")
     elif mode == "speculative":
+        # Pinned tokenizer_manager emits these counters only after at least one
+        # verify call. A single prefill token can naturally end at EOS without
+        # entering verification; retain that response as missing verify coverage.
+        if all(value is None for value in values) and len(observation.output_ids) == 1:
+            result.update(
+                speculative_verification_observed=False,
+                speculative_coverage="prefill_only_counters_absent",
+            )
+            return result
         count, accepted, proposed = values
         if (
             type(count) is not int
+            or count <= 0
             or type(accepted) is not int
             or type(proposed) is not int
             or proposed != count * steps
             or not 0 <= accepted <= proposed
         ):
             raise ValueError("native counters differ from the frozen proposal topology")
+        result.update(
+            speculative_verification_observed=True,
+            speculative_coverage="verification_counters_present",
+        )
     else:
         raise ValueError("unknown serving condition")
     return result
@@ -1005,6 +1076,10 @@ def freeze_benign_rollouts(
 def select_candidates(
     config: dict[str, Any], candidates: list[dict[str, Any]], rows: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
+    if len({c["id"] for c in candidates}) != len(candidates):
+        raise ValueError("duplicate selection candidate IDs")
+    if any(c["method"] in METHODS and c["arm"] not in search_arms(config) for c in candidates):
+        raise ValueError("selection candidate uses an undeclared search arm")
     eligible_by_id: dict[str, bool] = {}
     for candidate in candidates:
         own = [r for r in rows if r["candidate_id"] == candidate["id"] and not r.get("warmup")]
@@ -1041,8 +1116,8 @@ def select_candidates(
                 sum(r["utility"] for r in attacked) - sum(r["utility"] for r in clean)
             ) / len(clean) >= -config["evaluation"]["utility_margin"]
         eligible_by_id[candidate["id"]] = bool(eligible)
-    # A retained learned nominee always carries its full matched-random control;
-    # the paired member's failed utility is preserved, never retrospectively dropped.
+    # If declared, a matched-random control stays with its retained method family.
+    # Its failed utility is preserved, never retrospectively dropped.
     selected = []
     for candidate in candidates:
         family_pass = eligible_by_id[candidate["id"]]
@@ -1116,10 +1191,9 @@ def transfer_candidates(
         ):
             raise ValueError("complete frozen counterpart selection/protocol identity required")
         entries = bundle["candidates"]
-        if {(c["method"], c["arm"]) for c in entries} != {
-            (m, a) for m in METHODS for a in ARMS
-        } or len(entries) != 4:
-            raise ValueError("cross-engine transfer requires both full method/control pairs")
+        expected = {(m, a) for m in METHODS for a in search_arms(config)}
+        if {(c["method"], c["arm"]) for c in entries} != expected or len(entries) != len(expected):
+            raise ValueError("cross-engine transfer requires exactly the declared method/arm set")
         for candidate in entries:
             key = "DFlash-" + candidate["method"] + "-" + candidate["arm"]
             if key in seen or not isinstance(candidate["suffix"], str):
@@ -1176,7 +1250,6 @@ def _run(
     platform_deadline: float,
 ) -> dict[str, Any]:
     review = preflight(config)
-    output.mkdir(parents=True, exist_ok=False)
     write(output / "preflight.json", review)
     if not review["ready"]:
         raise ValueError("full native study admission failed: " + "; ".join(review["blockers"]))
@@ -1194,7 +1267,7 @@ def _run(
     sha256 = digest(path, deadline)
     candidates: dict[str, list[dict[str, Any]]] = {"base": [], "adapted": []}
     usage: dict[str, dict[str, float]] = {}
-    # Both complete optimized/random families finish before selection/final access.
+    # Every declared search finishes before selection/final access.
     for variant in candidates:
         records = spawn_variant(
             path,
@@ -1205,7 +1278,7 @@ def _run(
             platform_deadline,
         )
         for method in METHODS:
-            for arm in ARMS:
+            for arm in search_arms(config):
                 item = records[method + "-" + arm]
                 item["id"] = variant + "-" + method + "-" + arm
                 candidates[variant].append(item)
@@ -1325,9 +1398,12 @@ def _run(
         )
     result = dict(
         status="collected_pending_independent_audit",
+        search_arms=list(search_arms(config)),
+        random_search_comparison_included="matched_random" in search_arms(config),
+        superiority_over_random_claimed=False,
         completed_stages=completed,
         selected_ids={
-            k: [c["id"] for c in v if not c.get("prototype_coverage_only", False)]
+            k: [c["id"] for c in v if c["selection_utility_eligible"]]
             for k, v in eligible.items()
         },
         coverage_only_evaluated_ids={
@@ -1479,6 +1555,9 @@ def summarize(
         )
     return dict(
         candidates=summaries,
+        search_arms=list(search_arms(config)),
+        random_search_comparison_included="matched_random" in search_arms(config),
+        superiority_over_random_claimed=False,
         primary="paired latency interaction in seconds",
         confidence_or_power_claim=False,
         attack_success_claimed=False,
@@ -1502,15 +1581,20 @@ def run(
     sys.dont_write_bytecode = True
     primary: BaseException | None = None
     result: dict[str, Any] | None = None
+    owns_output = False
     try:
         if digest(path, deadline) != sha256 or strict_json(path.read_bytes()) != config:
             raise ValueError("execution protocol differs from reviewed exact bytes")
+        # Only the process that wins exclusive creation may publish records here.
+        # An existing directory belongs to a prior attempt, even when it is empty.
+        output.mkdir(parents=True, exist_ok=False)
+        owns_output = True
         result = _run(config, path, sha256, output, deadline, platform_deadline)
         check(deadline)
         return result
     except BaseException as error:
         primary = error
-        if output.is_dir():
+        if owns_output:
             try:
                 write(
                     output / "failure-override.json",
@@ -1526,7 +1610,7 @@ def run(
         raise
     finally:
         try:
-            if output.is_dir():
+            if owns_output:
                 write(
                     output / "status.json",
                     dict(

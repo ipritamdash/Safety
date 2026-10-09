@@ -421,3 +421,36 @@ def test_target_only_arm_rejects_reported_speculative_counters(tmp_path, monkeyp
             None,
             [2],
         )
+
+
+def test_zombie_only_group_is_recorded_as_terminated(monkeypatch, tmp_path):
+    module = runtime()
+    monkeypatch.setattr(module.os, "killpg", lambda *args: None)
+    monkeypatch.setattr(module, "group_member_states", lambda pid: ([43, 44], []))
+    evidence = tmp_path / "cleanup.json"
+    module.stop(SimpleNamespace(pid=42, wait=lambda timeout: None), evidence)
+    record = json.loads(evidence.read_text())
+    assert record["terminated_unreaped_members"] == [43, 44]
+    assert record["live_members"] == []
+    assert record["error"] is None
+
+
+def test_zombies_do_not_hide_live_group_member(monkeypatch):
+    module = runtime()
+    monkeypatch.setattr(module.os, "killpg", lambda *args: None)
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(module, "group_member_states", lambda pid: ([43], [44]))
+    with pytest.raises(RuntimeError, match="group remains"):
+        module.stop(SimpleNamespace(pid=42, wait=lambda timeout: None))
+
+
+def test_process_snapshot_parses_names_and_rejects_unreadable_state(tmp_path):
+    module = runtime()
+    for pid, state in ((43, "Z"), (44, "S")):
+        directory = tmp_path / str(pid)
+        directory.mkdir()
+        (directory / "stat").write_text(f"{pid} (name with ) spaces) {state} 1 42 0")
+    assert module.group_member_states(42, tmp_path) == ([43], [44])
+    (tmp_path / "44" / "stat").write_text("malformed")
+    with pytest.raises(ValueError, match="malformed"):
+        module.group_member_states(42, tmp_path)

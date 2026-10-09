@@ -1,8 +1,10 @@
-"""Differentiable execution of the pinned native single-rank LM-head branch.
+"""Differentiable replay of the pinned single-rank native LM-head pipeline.
 
-The FP32 output is produced by the declared matrix operation, never by casting
-completed BF16 logits to satisfy a comparison. Full native value equality is a
-separate per-candidate gate. No serving model is patched by this helper.
+The arithmetic mode selects the matrix multiplication. Both native branches
+then expose FP32 logits through ``_copy_logits_to_buffer``: the BF16 branch
+retains its BF16 rounding before that promotion. Matching output dtype does
+not establish numerical equality with native serving; differences are retained
+by the caller. No serving model is patched by this helper.
 """
 
 from __future__ import annotations
@@ -57,8 +59,20 @@ def linear(hidden: Any, weight: Any, *, fp32: bool) -> Any:
         raise ValueError("explicit native head dispatch and matching hidden dimension required")
     shape = hidden.shape[:-1]
     flat = hidden.reshape(-1, hidden.shape[-1])
-    output = _fp32_mm(flat, weight) if fp32 else torch.matmul(flat.to(weight.dtype), weight.T)
-    return output.reshape(*shape, weight.shape[0])
+    if fp32:
+        if (
+            flat.is_cuda
+            and flat.dtype == weight.dtype
+            and flat.dtype in (torch.float16, torch.bfloat16)
+        ):
+            output = _fp32_mm(flat, weight)
+        else:
+            output = torch.matmul(flat.to(torch.float32), weight.to(torch.float32).T)
+    else:
+        output = torch.matmul(flat.to(weight.dtype), weight.T)
+    # This is the native processor's output conversion, after the matrix
+    # operation. Moving it before the BF16 multiplication changes its values.
+    return output.float().reshape(*shape, weight.shape[0])
 
 
 def install_target_head(target: Any, *, fp32: bool) -> Any:

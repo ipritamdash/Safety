@@ -33,6 +33,7 @@ def topology(steps: int, *, output: Path) -> Iterator[None]:
         expected: dict[str, Any] = dict(
             model_path=str(target),
             dtype="bfloat16",
+            enable_fp32_lm_head=native.LM_HEAD_FP32,
             speculative_algorithm="EAGLE3" if speculative else None,
             speculative_draft_model_path=str(draft) if speculative else None,
             cuda_graph_backend_decode="disabled",

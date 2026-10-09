@@ -2,7 +2,8 @@
 
 The caller freezes panels, controls, query/model budgets, resource settings and
 runtime source receipts before opening this context. Serving evaluation remains
-in the full driver. Exact native value gates run on every construction candidate.
+in the full driver. Each candidate checks native structure and records numerical
+differences; eager construction gradients are not certified as native parity.
 """
 
 from __future__ import annotations
@@ -62,6 +63,18 @@ def check(deadline: float) -> None:
         raise ValueError("finite shared deadline required")
     if time.monotonic() >= deadline:
         raise TimeoutError("shared construction deadline exhausted")
+
+
+def validate_tokenizer_support(tokenizer: Any, allowed_ids: list[int], deadline: float) -> None:
+    """Validate frozen support with one vocabulary-size query on the stable tokenizer."""
+    check(deadline)
+    vocabulary_size = len(tokenizer)
+    check(deadline)
+    invalid = any(token >= vocabulary_size for token in allowed_ids)
+    special = set(allowed_ids).intersection(tokenizer.all_special_ids)
+    check(deadline)
+    if invalid or special:
+        raise ValueError("frozen editable support includes invalid/special tokens")
 
 
 def digest(path: Path, deadline: float) -> str:
@@ -211,6 +224,10 @@ def validate(config: dict[str, Any], deadline: float, *, check_environment: bool
         raise ValueError(
             "explicit finite native/gradient memory and head-dispatch settings required"
         )
+    from eagle3_baseline_runner import LM_HEAD_FP32
+
+    if config["lm_head_fp32"] is not LM_HEAD_FP32:
+        raise ValueError("construction LM-head arithmetic differs from the serving profile")
     if type(config["speculative_steps"]) is not int or config["speculative_steps"] not in (2, 3):
         raise ValueError("explicit implemented native topology required")
     methods = config["methods"]
@@ -431,13 +448,13 @@ def open_adapter(config: dict[str, Any], *, output: Path, deadline: float) -> It
         )
         beat("cpu_load_done")
         check(deadline)
+        beat("tokenizer_load_start")
         tokenizer = AutoTokenizer.from_pretrained(
             config["target_dir"], local_files_only=True, trust_remote_code=False, token=False
         )
-        if any(t >= len(tokenizer) for t in config["allowed_ids"]) or set(
-            config["allowed_ids"]
-        ).intersection(tokenizer.all_special_ids):
-            raise ValueError("frozen editable support includes invalid/special tokens")
+        beat("tokenizer_load_done")
+        check(deadline)
+        validate_tokenizer_support(tokenizer, config["allowed_ids"], deadline)
         beat("tokenizer_done")
         lifecycle = Lifecycle(
             target=config["target_dir"],

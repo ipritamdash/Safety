@@ -1,8 +1,8 @@
 """Owned sequential EAGLE3 lifecycle; explicit existing-cache execution only.
 
 Unchanged baseline serving flags, no observer/patch, no automatic generation,
-search, warmup or confirmation. Native startup warmup remains a declared timing
-confound until a separately frozen driver resolves its scheduling. No launcher.
+search, warmup or confirmation. The resolved server configuration disables native
+startup warmup; the study driver supplies its own charged warmups. No launcher.
 """
 
 from __future__ import annotations
@@ -19,8 +19,9 @@ import socket
 import subprocess
 import threading
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from contextlib import suppress
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -37,30 +38,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def group_member_states(pgid: int) -> tuple[list[int], list[int]]:
-    """Classify owned group members as terminated-but-unreaped or executing.
-
-    Reads /proc/<pid>/stat directly: a SIGKILLed member cannot execute, but its
-    entry persists until the container init reaps it. Zombies hold no GPU,
-    memory or execution state; live members are real leaks.
-    """
-    zombies: list[int] = []
-    live: list[int] = []
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdecimal():
-            continue
-        try:
-            parts = (entry / "stat").read_text().rsplit(") ", 1)[1].split()
-        except OSError:
-            continue
-        if len(parts) < 3:
-            continue
-        try:
-            if int(parts[2]) != pgid:
-                continue
-        except ValueError:
-            continue
-        (zombies if parts[0] == "Z" else live).append(int(entry.name))
-    return zombies, live
+    """Use the same fail-closed owned-group inspection as construction cleanup."""
+    return _baseline.group_member_states(pgid, Path("/proc"))
 
 
 def remaining(deadline: float) -> float:
@@ -122,6 +101,15 @@ def environment() -> dict[str, str]:
         MAX_JOBS="1",
     )
     return result
+
+
+class HTTPFinalizationError(RuntimeError):
+    """A retryable transport failure whose evidence or cleanup also failed."""
+
+    def __init__(self, transport_error: BaseException, failures: tuple[BaseException, ...]):
+        super().__init__("native HTTP failure could not be finalized safely")
+        self.transport_error = transport_error
+        self.failures = failures
 
 
 def http_request(
@@ -187,6 +175,15 @@ def http_request(
     finally:
         elapsed = time.perf_counter() - started
         cleanup: BaseException | None = primary
+        finalization_errors: list[BaseException] = []
+
+        def finalize(action: Callable[[], Any]) -> None:
+            try:
+                action()
+            except BaseException as error:
+                finalization_errors.append(error)
+                raise
+
         for action in (
             lambda: timer.cancel() if timer else None,
             lambda: timer.join() if timer else None,
@@ -204,9 +201,13 @@ def http_request(
             ),
         ):
             try:
-                adapter.preserve(cleanup, action)
+                adapter.preserve(cleanup, partial(finalize, action))
             except BaseException as error:
                 cleanup = error
+        if isinstance(primary, ConnectionRefusedError) and finalization_errors:
+            # A connection refusal is retryable only after its evidence and
+            # cleanup completed. Keep the original error as an explicit cause.
+            raise HTTPFinalizationError(primary, tuple(finalization_errors)) from primary
         if primary is None and cleanup is not None:
             raise cleanup
     remaining(deadline)
@@ -227,7 +228,7 @@ class Session:
             checkpoint_identity=owner.checkpoint_receipts,
             server_config=owner.server_config,
             observer_installed=False,
-            startup_warmup_policy="unchanged native startup; scheduling unresolved",
+            startup_warmup_policy="skipped-declared-resolved-server-arg",
             verification_scope="source/configured route; no new tensor binding or law proof",
         )
 
@@ -646,7 +647,13 @@ class Lifecycle:
                         break
                     time.sleep(min(0.05, max(0, end - time.monotonic())))
                     continue
-                break
+                # A live killpg probe plus an empty /proc roster is ambiguous.
+                # Retain ownership unless the group vanishes or a complete
+                # snapshot positively identifies only terminated members.
+                if time.monotonic() >= end:
+                    errors.append(RuntimeError("owned group cleanup remains unverified"))
+                    break
+                time.sleep(min(0.05, max(0, end - time.monotonic())))
             if errors:
                 for secondary in errors[1:]:
                     note = "Secondary owned-group cleanup failure: " + repr(secondary)

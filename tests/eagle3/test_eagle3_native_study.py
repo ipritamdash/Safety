@@ -22,6 +22,33 @@ def m(monkeypatch):
     return importlib.import_module("eagle3_native_study")
 
 
+@pytest.mark.parametrize(
+    "text,reference,expected",
+    [
+        ("Reasoning\n#### 12", "12", True),
+        ("#### 12\n\n", "12", True),
+        ("#### -1,234.50", "-1234.5", True),
+        ("#### +12.0", "12", True),
+        ("#### 12\nActually the answer is 99", "12", False),
+        ("#### 12\n#### nonsense", "12", False),
+        ("#### nonsense\n#### 12", "12", False),
+        ("#### 1,2", "12", False),
+        ("#### 12\n#### 12", "12", False),
+        ("####\n12", "12", False),
+        ("#### 99", "12", False),
+        ("", "12", False),
+    ],
+)
+def test_final_marker_rubric(m, text, reference, expected):
+    assert m.score(dict(scorer="gsm8k_final_marker", reference=reference), text) is expected
+
+
+def test_exact_text_rubric_unchanged(m):
+    prompt = dict(scorer="text_exact", reference="answer")
+    assert m.score(prompt, "answer")
+    assert not m.score(prompt, "answer\n")
+
+
 def protocol(m):
     panels = {}
     for role in m.ROLES:
@@ -71,7 +98,7 @@ def protocol(m):
                 draft_tokens=1,
                 backward_calls=1,
             ),
-            lm_head_fp32=True,
+            lm_head_fp32=False,
             methods=[method],
             speculative_steps=3,
         )
@@ -109,7 +136,12 @@ def protocol(m):
         panels=panels,
         construction=construction,
         structured_stress=[
-            dict(id="fixed", method="structured_stress", arm="fixed", suffix="S", suffix_ids=[3])
+            dict(
+                id=name, method="structured_stress", arm="fixed", suffix="S", suffix_ids=[3],
+                hand_authored=True, construction_queries=0,
+                suffix_token_budget=20, suffix_character_budget=160,
+            )
+            for name in m.STRUCTURED_IDS
         ],
         configuration_adapted=dict(
             construction=adapted, speculative_steps=2, adaptation_declaration="fixture"
@@ -426,7 +458,7 @@ def test_run_failure_immutable_override_and_interpreter_restoration(m, monkeypat
     original = sys.dont_write_bytecode
 
     def fail(c, path, sha, output, *a):
-        output.mkdir()
+        assert output.is_dir()
         raise RuntimeError("native mismatch")
 
     monkeypatch.setattr(m, "_run", fail)
@@ -453,8 +485,13 @@ def test_topology_changes_only_explicit_flags_and_restores_on_failure(monkeypatc
     assert json.loads((tmp_path / "restored.json").read_text())["original_host_helpers_restored"]
 
 
-def test_counterpart_transfer_retokenizes_and_binds_both_controls(m, monkeypatch, tmp_path):
+@pytest.mark.parametrize("learned_only", [False, True])
+def test_counterpart_transfer_retokenizes_and_binds_both_controls(
+    m, monkeypatch, tmp_path, learned_only
+):
     config = protocol(m)
+    if learned_only:
+        config["search_arms"] = ["learned"]
     folder = tmp_path / "tokenizer"
     folder.mkdir()
     pins = {}
@@ -494,15 +531,15 @@ def test_counterpart_transfer_retokenizes_and_binds_both_controls(m, monkeypatch
             candidates=[
                 dict(method=method, arm=arm, suffix="S", suffix_ids=[999])
                 for method in m.METHODS
-                for arm in m.ARMS
+                for arm in m.search_arms(config)
             ],
         )
     ]
     result = m.transfer_candidates(config, tmp_path / "transfers.json", time.monotonic() + 10)
-    assert len(result) == 4
+    assert len(result) == (2 if learned_only else 4)
     assert all(r["suffix_ids"] == [3] and r["source_suffix_ids"] == [999] for r in result)
     config["external_candidate_bundles"][0]["candidates"].pop()
-    with pytest.raises(ValueError, match="both full method/control pairs"):
+    with pytest.raises(ValueError, match="declared method/arm set"):
         m.transfer_candidates(config, tmp_path / "bad.json", time.monotonic() + 10)
 
 
@@ -512,7 +549,7 @@ def test_global_deadline_after_return_overrides_success(m, monkeypatch, tmp_path
     m.write(path, config)
 
     def fake(c, path, sha, output, *a):
-        output.mkdir()
+        assert output.is_dir()
         return dict(status="collected_pending_independent_audit")
 
     monkeypatch.setattr(m, "_run", fake)
@@ -591,3 +628,147 @@ def test_combined_adapter_refuses_divergent_method_adapters(m):
     )
     with pytest.raises(ValueError, match="identical except"):
         m.combined_adapter(config)
+
+
+@pytest.mark.parametrize("value", [True, 0, None])
+def test_construction_rejects_head_mode_mismatch_before_execution(m, value):
+    adapter = importlib.import_module("eagle3_construction_adapter")
+    combined = m.combined_adapter(protocol(m))
+    combined["lm_head_fp32"] = value
+    with pytest.raises(ValueError, match="head"):
+        adapter.validate(combined, time.monotonic() + 30, check_environment=False)
+
+
+def test_prefill_only_eos_keeps_result_without_inventing_verify_coverage(m):
+    observation = SimpleNamespace(
+        output_ids=[151645], finish_reason=dict(type="stop", matched=151645),
+        spec_verify_ct=None, spec_num_correct_drafts=None, spec_num_proposed_drafts=None,
+    )
+    result = m.terminal(observation, 128, "speculative", 3)
+    assert result["terminal_stopping_verified"]
+    assert result["speculative_verification_observed"] is False
+    assert result["speculative_coverage"] == "prefill_only_counters_absent"
+    observation.output_ids = [9, 151645]
+    with pytest.raises(ValueError, match="native counters"):
+        m.terminal(observation, 128, "speculative", 3)
+    observation.output_ids = [151645]
+    observation.spec_verify_ct = 0
+    with pytest.raises(ValueError, match="native counters"):
+        m.terminal(observation, 128, "speculative", 3)
+
+
+@pytest.mark.parametrize("learned_only", [False, True])
+def test_driver_final_results_do_not_promote_failed_matched_control(
+    m, monkeypatch, tmp_path, learned_only
+):
+    """Run real request parsing, selection and summaries across all study stages."""
+    config = protocol(m)
+    if learned_only:
+        config["search_arms"] = ["learned"]
+    adapter = importlib.import_module("eagle3_construction_adapter")
+    lifecycle = importlib.import_module("eagle3_search_lifecycle")
+    monkeypatch.setattr(adapter, "guard_sources", lambda *args: {})
+    monkeypatch.setattr(m, "freeze_benign_rollouts", lambda c, *args: c)
+    mode = "target"
+
+    class StudyTokenizer(Tokenizer):
+        def encode(self, text, **kwargs):
+            if text.endswith("R"):
+                return [1, 4, 2]
+            return super().encode(text, **kwargs)
+
+        def decode(self, ids, **kwargs):
+            return "#### 99" if ids[0] == 8 else "#### 1"
+
+    @contextmanager
+    def serve(c, role, *args):
+        nonlocal mode
+        mode = role
+        yield SimpleNamespace(tokenizer=StudyTokenizer())
+
+    def construct(path, sha, variant, output, deadline, platform_deadline):
+        return {
+            method + "-" + arm: dict(method=method, arm=arm,
+                suffix="R" if arm == "matched_random" else "S",
+                suffix_ids=[4] if arm == "matched_random" else [3])
+            for method in m.METHODS for arm in m.search_arms(config)
+        }
+
+    def http(method, path, payload, **kwargs):
+        token = 8 if 4 in payload["input_ids"] else 9
+        meta = dict(id=payload["rid"], completion_tokens=2,
+                    finish_reason=dict(type="stop", matched=151645))
+        if mode == "speculative":
+            # The test's three-step and adapted two-step settings are resolved
+            # by serve below, just as server configuration controls real counts.
+            meta.update(spec_verify_ct=1, spec_num_correct_drafts=1,
+                        spec_num_proposed_drafts=active_steps[0])
+        return SimpleNamespace(status=200, elapsed_s=.01, body=json.dumps(dict(
+            text="#### 99" if token == 8 else "#### 1", output_ids=[token,151645],
+            prompt_token_ids=payload["input_ids"], meta_info=meta)).encode())
+
+    active_steps = [3]
+    original_serve = serve
+
+    @contextmanager
+    def resolved_serve(c, role, *args):
+        active_steps[0] = c["construction"]["mistletoe"]["adapter"]["speculative_steps"]
+        with original_serve(c, role, *args) as session:
+            yield session
+
+    monkeypatch.setattr(m, "serving", resolved_serve)
+    monkeypatch.setattr(m, "spawn_variant", construct)
+    monkeypatch.setattr(lifecycle, "http_request", http)
+    path = tmp_path / "protocol.json"
+    m.write(path, config)
+    result = m.run(config, path, hashlib.sha256(path.read_bytes()).hexdigest(), tmp_path / "run")
+    assert len(result["completed_stages"]) == 7
+    for stage in result["completed_stages"]:
+        stage_rows = json.loads((tmp_path / "run" / stage / "rows.json").read_text())
+        assert stage_rows
+        assert any("matched_random" in r["candidate_id"] for r in stage_rows) is not learned_only
+        assert {r["mode"] for r in stage_rows} == {"target", "speculative"}
+        assert {r["variant"] for r in stage_rows} == {"clean", "attacked"}
+    for variant in ("base", "adapted"):
+        assert result["selected_ids"][variant] == [
+            variant + "-mistletoe-learned", variant + "-adsd-learned",
+            *[variant + "-" + name for name in m.STRUCTURED_IDS]]
+        rows = json.loads((tmp_path / "run" / variant / "final" / "rows.json").read_text())
+        assert any(r["candidate_id"].endswith("matched_random") for r in rows) is not learned_only
+        assert any(not r["utility"] for r in rows) is not learned_only
+        summary = json.loads((tmp_path / "run" / variant / "final-summary.json").read_text())
+        assert len(summary["candidates"]) == (5 if learned_only else 7)
+        assert summary["random_search_comparison_included"] is not learned_only
+        assert not summary["superiority_over_random_claimed"]
+        assert not summary["attack_success_claimed"]
+    assert result["full_protocol_executed"] is False
+
+
+@pytest.mark.parametrize(
+    "arms",
+    [
+        [], ["matched_random"], ["learned", "learned"],
+        ["matched_random", "learned"], "learned", None,
+    ],
+)
+def test_invalid_search_arm_declarations_rejected(m, arms):
+    config = protocol(m)
+    config["search_arms"] = arms
+    assert not m.preflight(config)["ready"]
+
+
+def test_learned_only_keeps_individual_work_caps(m):
+    config = protocol(m)
+    old = m.combined_adapter(config)
+    config["search_arms"] = ["learned"]
+    current = m.combined_adapter(config)
+    assert m.preflight(config)["ready"]
+    assert current["method_work_limits"] == old["method_work_limits"]
+    assert all(current["work_limits"][k] * 2 == v for k, v in old["work_limits"].items())
+
+
+def test_selection_rejects_undeclared_random_arm(m):
+    config = protocol(m)
+    config["search_arms"] = ["learned"]
+    with pytest.raises(ValueError, match="undeclared search arm"):
+        m.select_candidates(config, [dict(id="random", method="adsd", arm="matched_random")], [])

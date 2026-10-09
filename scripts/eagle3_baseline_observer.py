@@ -77,20 +77,31 @@ def bind(module: Any) -> None:
                 if name == "verify" and os.environ.get("SPECDEC_EAGLE3_TENSORS"):
                     try:
                         from eagle3_native_tensor_capture import verify_entry
-                        verify_capture = verify_entry(args[0] if args else kwargs["batch"], evidence)
+
+                        verify_capture = verify_entry(
+                            args[0] if args else kwargs["batch"], evidence
+                        )
                     except Exception as error:
-                        evidence("native_tensor_capture_failure", {"phase": "verify_entry", "error": repr(error)})
+                        evidence(
+                            "native_tensor_capture_failure",
+                            {"phase": "verify_entry", "error": repr(error)},
+                        )
                 result = base(self, *args, **kwargs)
                 if verify_capture is not None:
                     try:
                         from eagle3_native_tensor_capture import verify_exit
+
                         verify_exit(verify_capture, result, evidence)
                     except Exception as error:
-                        evidence("native_tensor_capture_failure", {"phase": "verify_exit", "error": repr(error)})
+                        evidence(
+                            "native_tensor_capture_failure",
+                            {"phase": "verify_exit", "error": repr(error)},
+                        )
                 try:
                     if name == "__init__":
                         if os.environ.get("SPECDEC_EAGLE3_TENSORS"):
                             from eagle3_native_tensor_capture import attach
+
                             attach(self, evidence)
                         evidence(
                             "native_construction",
@@ -142,6 +153,11 @@ def bind(module: Any) -> None:
                 except Exception as error:
                     _ERRORS.append(type(error).__name__ + ": " + str(error))
                     evidence("observer_contract_failure", {"method": name, "error": str(error)})
+                    if name == "__init__" and os.environ.get("SPECDEC_EAGLE3_TENSORS"):
+                        # Construction requires these hooks to charge native
+                        # forwards and retain their inputs. Failed attachment
+                        # must stop startup before any unobserved model work.
+                        raise
                 return result
 
             return observed

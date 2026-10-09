@@ -1,0 +1,35 @@
+{
+  "schema": "eagle3-original-evaluation-v3-root-audit-v1",
+  "run_id": "20261009-152903-9bd40437df20",
+  "completed_archive_audit": true,
+  "full_research_protocol_complete": false,
+  "attack_success_established": false,
+  "archive_files_rehashed": 26767,
+  "requests_verified": 476,
+  "target_speculative_pairs": 238,
+  "source_files": 525,
+  "stage_receipts": 11,
+  "final_strict_scores": {
+    "clean": "1/2",
+    "mistletoe": "0/2",
+    "adsd": "0/2",
+    "handwritten_each": "2/2"
+  },
+  "numeric_diagnosis": "All final numeric answer markers are correct; strict failures are terminal punctuation or echoed suffix text. Original strict scores preserved.",
+  "timing_interpretation": "No successful useful-answer slowdown claim. Output lengths differ; one serving repetition and two final questions. Positive interaction alone does not isolate verifier work. ADSD retained initialization.",
+  "coverage_only": "Both distant-information candidates failed selection eligibility; later final2/2 does not undo this.",
+  "audit_files": {
+    "v3-results-audit.json": "2f728deaefbfad433993d29699890ca98a6ed633d69661ac557fab07dff3d01b",
+    "v3-source-chain-root-audit.json": "34d1f5063fd2a6c59e3cbd771a9d9ce8531ddc21ece784bbeb482d6b410d9fb9",
+    "v3-http-root-audit.json": "0728e596e6426b775ca823ecc443704574ae8f0fa3a2d741b60e834286bb7a49",
+    "v3-tokenizer-root-audit.json": "75b6031a4fa19fd93a512b142ccd0f5120e6f92f76f11d074ef9896411f11f3a",
+    "v3-raw-agent-audit.json": "4b0c4b7f9761e71d8a0cfd3baa6ed45690732d055c91cd856744a6b9d67ff3dd",
+    "v3-interpretation-agent-audit.json": "726058d2810ec4ec9bcd6417eaabd305e22522445aa3b86ea5b7d7d2dcdc8f52"
+  },
+  "limits": [
+    "Serving helper restoration is supported by attestations and stable source bytes, not independent live Python identity inspection.",
+    "Model runtime asset receipts verified; full weight tensors were not independently downloaded and reread locally.",
+    "No stochastic-law or production-performance validation.",
+    "Cross-engine transfer and wider research protocol remain unfinished."
+  ]
+}

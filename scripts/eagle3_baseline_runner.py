@@ -39,6 +39,10 @@ from specdec_robustness.eval.scoring import score_response  # noqa: E402
 REVISION = "e00930c5489053f26d86b179cee0d087f846acbb"
 SOURCE_ROOT = ROOT / "runs/eagle3-preparation/engine-source"
 ENGINE_SOURCE_MANIFEST_SHA256 = "ec447035943b07d2edbadf37d6b0baffadc18881526010c6682acc65c812db70"
+# Preserve the pinned serving profile: BF16 head multiplication followed by
+# the native logits processor's FP32 output conversion. Construction must use
+# this same arithmetic; FP32 output alone does not identify the multiplication.
+LM_HEAD_FP32 = False
 
 
 def remaining(deadline: float) -> float:
@@ -252,29 +256,82 @@ def require_gpu_idle(deadline: float, evidence: Path | None = None) -> None:
         raise RuntimeError("GPU compute processes remain: " + result.stdout.strip())
 
 
-def stop(server: Any) -> None:
+def group_member_states(pgid: int, proc: Path = Path("/proc")) -> tuple[list[int], list[int]]:
+    """Inspect an owned Linux group; unreadable state never establishes cleanup."""
+    zombies: list[int] = []
+    live: list[int] = []
+    if not proc.exists():
+        return zombies, live  # No Linux process evidence; retain killpg-only gate.
+    for entry in proc.iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            raw = (entry / "stat").read_text()
+        except FileNotFoundError:
+            continue  # Process exited during the snapshot.
+        fields = raw.rsplit(") ", 1)
+        if len(fields) != 2:
+            raise ValueError("malformed process state")
+        parts = fields[1].split()
+        if len(parts) < 3:
+            raise ValueError("incomplete process state")
+        if int(parts[2]) == pgid:
+            (zombies if parts[0] == "Z" else live).append(int(entry.name))
+    return sorted(zombies), sorted(live)
+
+
+def stop(server: Any, evidence: Path | None = None) -> None:
     # Kill the owned group even if its parent already exited; children can remain.
-    with suppress(ProcessLookupError):
-        os.killpg(server.pid, signal.SIGTERM)
+    zombies: list[int] = []
+    live: list[int] = []
+    primary: BaseException | None = None
     try:
-        server.wait(timeout=10)
-    except subprocess.TimeoutExpired:
         with suppress(ProcessLookupError):
-            os.killpg(server.pid, signal.SIGKILL)
-        server.wait(timeout=10)
-    # A living owned group after parent wait is not successful cleanup.
-    try:
-        os.killpg(server.pid, 0)
-    except ProcessLookupError:
-        return
-    os.killpg(server.pid, signal.SIGKILL)
-    for _ in range(40):
+            os.killpg(server.pid, signal.SIGTERM)
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            with suppress(ProcessLookupError):
+                os.killpg(server.pid, signal.SIGKILL)
+            server.wait(timeout=10)
         try:
             os.killpg(server.pid, 0)
         except ProcessLookupError:
             return
-        time.sleep(0.05)
-    raise RuntimeError("owned EAGLE3 server process group remains after cleanup")
+        with suppress(ProcessLookupError):
+            os.killpg(server.pid, signal.SIGKILL)
+        for _ in range(40):
+            try:
+                os.killpg(server.pid, 0)
+            except ProcessLookupError:
+                return
+            zombies, live = group_member_states(server.pid)
+            if zombies and not live:
+                return  # Terminated children await container-init reaping.
+            # Empty scan while killpg succeeds is ambiguous, not proof of exit.
+            time.sleep(0.05)
+        raise RuntimeError("owned EAGLE3 server process group remains after cleanup")
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        if evidence is not None:
+            try:
+                write(
+                    evidence,
+                    dict(
+                        pid=server.pid,
+                        terminated_unreaped_members=zombies,
+                        live_members=live,
+                        error=repr(primary) if primary else None,
+                    ),
+                )
+            except BaseException as error:
+                if primary is None:
+                    raise
+                primary.__dict__.setdefault("__notes__", []).append(
+                    "cleanup evidence failure: " + repr(error)
+                )
 
 
 def fetch(path: str, deadline: float, payload: Any = None) -> bytes:
@@ -289,6 +346,8 @@ def fetch(path: str, deadline: float, payload: Any = None) -> bytes:
 
 
 def audit_server(info: dict[str, Any], target: Path, draft: Path, speculative: bool) -> None:
+    if info.get("enable_fp32_lm_head") is not LM_HEAD_FP32:
+        raise ValueError("resolved EAGLE3 setting differs: enable_fp32_lm_head")
     expected: dict[str, Any] = {
         "model_path": str(target),
         "dtype": "bfloat16",
@@ -348,8 +407,10 @@ def phase_run(
     )
     bootstrap = destination / "bootstrap"
     bootstrap.mkdir()
+    from native_evidence_io import bootstrap as guarded_bootstrap
+
     (bootstrap / "sitecustomize.py").write_text(
-        "import eagle3_baseline_observer; eagle3_baseline_observer.install()\n"
+        guarded_bootstrap("import eagle3_baseline_observer; eagle3_baseline_observer.install()\n")
     )
     write(
         destination / "environment.json",
@@ -473,7 +534,7 @@ def phase_run(
             final_actions(
                 primary,
                 [
-                    lambda: stop(server),
+                    lambda: stop(server, destination / "process-cleanup.json"),
                     lambda: require_gpu_idle(deadline, destination / "gpu-after.json"),
                     storage.commit,
                 ],

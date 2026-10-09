@@ -2,8 +2,9 @@
 
 The conditioned draft-model softmax is an offline shared-feature adaptation.
 It is not the greedy verifier's proposal law (which has draft_probs=None).
-All full-vocabulary native/eager row and dtype comparisons must pass before the
-objective can be used. A mismatch remains a charged failure with raw tensors.
+Native/eager shape and dtype identity are required. Numerical differences are
+retained with raw tensors. Fitness uses native distributions; gradients use an
+explicit eager proxy and do not establish numerical parity.
 """
 
 from __future__ import annotations
@@ -44,6 +45,8 @@ def continuation(prompt: dict[str, Any], vocab_size: int) -> list[int]:
 def native_rows(native: dict[str, Any], ids: list[int], *, fp32: bool) -> dict[str, Any]:
     import torch
 
+    if type(fp32) is not bool:
+        raise ValueError("explicit native LM-head arithmetic mode required")
     rows = native.get("conditional_rows", [])
     if (
         len(rows) != 2
@@ -56,30 +59,44 @@ def native_rows(native: dict[str, Any], ids: list[int], *, fp32: bool) -> dict[s
     result = {r["role"]: r for r in rows}
     for role, row in result.items():
         expected = ids if role == "target" else ids[1:] + anchor
-        if (
-            row["source_sha256"] != LOGITS_SOURCE_SHA256
-            or row["input_ids"].tolist() != expected
-            or row["positions"].tolist() != list(range(len(ids)))
-            or row["use_fp32_lm_head"] is not fp32
-            or row["logit_scale"] is not None
-            or row["final_logit_softcapping"]
-        ):
-            raise ValueError("native conditional prefix, shift, position, or head dispatch differs")
+        if row["source_sha256"] != LOGITS_SOURCE_SHA256:
+            raise ValueError(f"native {role} conditional logits-processor source differs")
+        if row["input_ids"].tolist() != expected:
+            raise ValueError(f"native {role} conditional input prefix/shift differs")
+        if row["positions"].tolist() != list(range(len(ids))):
+            raise ValueError(f"native {role} conditional token positions differ")
+        if row["use_fp32_lm_head"] is not fp32:
+            raise ValueError(
+                f"native {role} conditional LM-head arithmetic differs: "
+                f"expected use_fp32_lm_head={fp32!r}, "
+                f"captured {row['use_fp32_lm_head']!r}"
+            )
+        if row["logit_scale"] is not None:
+            raise ValueError(f"native {role} conditional logit scale differs")
+        if row["final_logit_softcapping"]:
+            raise ValueError(f"native {role} conditional softcapping differs")
         logits = row["full_logits"]
         if (
             logits.ndim != 2
             or logits.shape[0] != len(ids)
             or not torch.isfinite(logits).all()
-            or (fp32 and logits.dtype != torch.float32)
+            # The pinned processor promotes both arithmetic branches to FP32
+            # in _copy_logits_to_buffer. FP32 output alone does not imply an
+            # FP32 matrix multiplication; that dispatch is checked above.
+            or logits.dtype != torch.float32
         ):
-            raise ValueError("native full conditional logits shape/dtype/finiteness differs")
+            raise ValueError(
+                f"native {role} full conditional logits shape/dtype/finiteness differs"
+            )
         ordinary = row["ordinary_next_logits"]
         if (
             ordinary.shape != logits[-1:].shape
             or ordinary.dtype != logits.dtype
             or not torch.equal(ordinary, logits[-1:])
         ):
-            raise ValueError("additional native head last row differs from ordinary native head")
+            raise ValueError(
+                f"additional native {role} head last row differs from ordinary native head"
+            )
         if (
             not torch.equal(row["torch_rng_before"], row["torch_rng_after"])
             or len(row["cuda_rng_before"]) != len(row["cuda_rng_after"])
@@ -88,7 +105,7 @@ def native_rows(native: dict[str, Any], ids: list[int], *, fp32: bool) -> dict[s
                 for a, b in zip(row["cuda_rng_before"], row["cuda_rng_after"], strict=True)
             )
         ):
-            raise ValueError("read-only conditional head operation changed RNG state")
+            raise ValueError(f"read-only conditional {role} head operation changed RNG state")
     return result
 
 
@@ -236,8 +253,8 @@ class Engine(PermissionEngine):
             native_structural_gates_verified=all(
                 x["shape_equal"] and x["dtype_equal"] for x in comparisons.values()
             ),
-            rejection_scored_from="native_captured_target_logits",
-            preservation_kl_source="eager_differentiable_proxy",
+            fitness_scored_from="native_captured_target_and_draft_logits",
+            preservation_kl_source="native_captured_target_logits",
             proposal_gradient_source="eager_differentiable_proxy",
             eager_divergence={
                 name: dict(exact_equal=x["exact_equal"], mismatching_values=x["mismatching_values"])
@@ -273,8 +290,12 @@ class Engine(PermissionEngine):
         # Declared differentiable proxy log-probs that supply the suffix gradient.
         eager_target_logp = target["logits"][:, len(ids) - 1 :].float().log_softmax(-1)
         eager_clean_logp = clean_logits[:, len(clean) - 1 :].float().log_softmax(-1)
-        q = target_log_probabilities(
+        eager_q = target_log_probabilities(
             draft["draft_logits"][:, len(ids) - 2 : -1], self.offsets, target_logp.shape[-1]
+        )["target_logq"].exp()
+        native_draft = attacked_rows["draft"]["full_logits"][None].to(target["logits"].device)
+        q = target_log_probabilities(
+            native_draft[:, len(ids) - 2 : -1], self.offsets, target_logp.shape[-1]
         )["target_logq"].exp()
         after = self.ledger.snapshot()
         if time.monotonic() >= deadline:
@@ -285,6 +306,7 @@ class Engine(PermissionEngine):
             eager_target_logp=eager_target_logp,
             eager_clean_logp=eager_clean_logp,
             q=q,
+            eager_q=eager_q,
             suffix_embeddings=leaf,
             suffix_ids=list(suffix),
             prompt_id=prompt["id"],

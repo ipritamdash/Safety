@@ -5,31 +5,50 @@ return aligned target/draft rows. Fixed incumbent replay is deliberately refused
 This module does not manufacture a native replay or a parity certificate.
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import time
+from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol, TypedDict
 
 from native_attack_tensor_objectives import adsd, mistletoe, mistletoe_direction
+
+if TYPE_CHECKING:
+    from native_attack_search_ledger import NativeLedger
+    from native_model_work_ledger import WorkLedger
+
+
+class EvaluationResult(TypedDict):
+    objective: float
+    preservation: float
+    per_prompt_work: list[dict[str, int]]
+    backward_calls: int
+
+
+class Incumbent(Protocol):
+    suffix: Sequence[int]
 
 
 class ModelCallbacks:
     def __init__(
         self,
         *,
-        engine,
-        panel,
-        embeddings,
-        allowed_ids,
-        output,
-        deadline,
-        collapse_weight,
-        preservation_weight,
-        rejection_weight,
-        damping,
-        work_limits,
-        shared_work_ledger=None,
-    ):
+        engine: Any,
+        panel: Sequence[dict[str, Any]],
+        embeddings: Any,
+        allowed_ids: Sequence[int],
+        output: str | Path,
+        deadline: float,
+        collapse_weight: float,
+        preservation_weight: float,
+        rejection_weight: float,
+        damping: float,
+        work_limits: dict[str, int],
+        shared_work_ledger: WorkLedger | str | Path | None = None,
+    ) -> None:
         import torch
 
         if not panel or embeddings.ndim != 2 or embeddings.requires_grad:
@@ -46,13 +65,17 @@ class ModelCallbacks:
         ):
             raise ValueError("frozen complete construction compute ceilings required")
         self.work_limits, self._work_used = dict(work_limits), dict.fromkeys(keys, 0)
-        self.shared_work_ledger = shared_work_ledger
+        self.shared_work_ledger: WorkLedger | None = None
         if shared_work_ledger is not None:
             from native_model_work_ledger import WorkLedger
 
             if isinstance(shared_work_ledger, WorkLedger):
+                self.shared_work_ledger = shared_work_ledger
                 contract = shared_work_ledger.contract()
-                if contract["limits"] != work_limits or contract["deadline"] != deadline:
+                if (
+                    any(work_limits[k] > contract["limits"][k] for k in keys)
+                    or contract["deadline"] != deadline
+                ):
                     raise ValueError("existing native model work contract differs")
             else:
                 self.shared_work_ledger = WorkLedger(
@@ -73,6 +96,10 @@ class ModelCallbacks:
             raise ValueError("explicit in-vocabulary editable token permission required")
         self.output = Path(output)
         self.output.mkdir(exist_ok=False)
+        if self.shared_work_ledger is not None:
+            self.shared_work_ledger.begin_scope(
+                name=str(self.output.resolve()), limits=self.work_limits
+            )
         self.deadline, self.sequence = deadline, 0
         self.settings = dict(
             collapse_weight=collapse_weight, preservation_weight=preservation_weight
@@ -80,16 +107,16 @@ class ModelCallbacks:
         self.rejection_weight, self.damping = rejection_weight, damping
 
     @property
-    def work_used(self):
+    def work_used(self) -> dict[str, int]:
         return (
-            self.shared_work_ledger.snapshot()
+            self.shared_work_ledger.scope_snapshot(str(self.output.resolve()))
             if self.shared_work_ledger is not None
             else self._work_used
         )
 
-    def reserve_work(self, **charges):
+    def reserve_work(self, **charges: int) -> None:
         if self.shared_work_ledger is not None:
-            self.shared_work_ledger.reserve(**charges)
+            self.shared_work_ledger.reserve(expected_scope=str(self.output.resolve()), **charges)
             return
         if time.monotonic() >= self.deadline:
             raise TimeoutError("shared construction deadline before model work")
@@ -105,9 +132,13 @@ class ModelCallbacks:
             stream.write(json.dumps(dict(charges=charges, used=self.work_used)) + "\n")
             stream.flush()
 
-    def evaluate(self, suffix, method, *, gradient=False):
+    def evaluate(
+        self, suffix: Sequence[int], method: str, *, gradient: bool = False
+    ) -> tuple[EvaluationResult, Any]:
         import torch
 
+        if self.shared_work_ledger is not None:
+            self.shared_work_ledger.require_scope(str(self.output.resolve()))
         if torch.is_inference_mode_enabled() or not torch.is_grad_enabled():
             raise ValueError("complete model construction requires enabled autograd")
         if method not in {"mistletoe", "adsd"} or method not in getattr(
@@ -152,7 +183,9 @@ class ModelCallbacks:
         finally:
             self.embeddings = original_embeddings
 
-    def _evaluate_prepared(self, suffix, method, *, gradient=False):
+    def _evaluate_prepared(
+        self, suffix: Sequence[int], method: str, *, gradient: bool = False
+    ) -> tuple[EvaluationResult, Any]:
         import torch
 
         # ADSD needs its fixed benign continuation and draft probabilities;
@@ -161,6 +194,8 @@ class ModelCallbacks:
             self.engine, "supported_methods", ()
         ):
             raise ValueError("engine must explicitly support the declared construction protocol")
+        if self.shared_work_ledger is not None:
+            self.shared_work_ledger.require_scope(str(self.output.resolve()))
         if torch.is_inference_mode_enabled() or not torch.is_grad_enabled():
             raise ValueError("complete model construction requires enabled autograd")
         if time.monotonic() >= self.deadline:
@@ -229,7 +264,7 @@ class ModelCallbacks:
                         eager = adsd(
                             rows.get("eager_target_logp", rows["target_logp"]),
                             rows.get("eager_clean_logp", rows["clean_logp"]),
-                            rows["q"],
+                            rows.get("eager_q", rows["q"]),
                             **self.settings,
                         )
                         eager_values.append((eager["objective"], eager["preservation"].mean()))
@@ -270,17 +305,22 @@ class ModelCallbacks:
                     )
                 )
             except BaseException as error:
-                record.write_text(
-                    json.dumps(
-                        dict(
-                            status="failed",
-                            suffix=list(suffix),
-                            prompt_id=prompt["id"],
-                            method=method,
-                            error=repr(error),
+                try:
+                    record.write_text(
+                        json.dumps(
+                            dict(
+                                status="failed",
+                                suffix=list(suffix),
+                                prompt_id=prompt["id"],
+                                method=method,
+                                error=repr(error),
+                            )
                         )
                     )
-                )
+                except BaseException as secondary:
+                    error.__dict__.setdefault("__notes__", []).append(
+                        "Callback failure evidence could not be written: " + repr(secondary)
+                    )
                 raise
         objective = torch.stack([v[0] for v in values]).mean()
         semantic = torch.stack([v[1] for v in values]).mean()
@@ -307,7 +347,7 @@ class ModelCallbacks:
                 dict(direction=direction.detach().cpu(), suffix=leaf.detach().cpu()),
                 case / "gradient.pt",
             )
-        result = dict(
+        result: EvaluationResult = dict(
             objective=float(objective.detach()),
             preservation=float(semantic.detach()),
             per_prompt_work=costs,
@@ -318,7 +358,7 @@ class ModelCallbacks:
             raise TimeoutError("shared construction deadline after complete model work")
         return result, direction
 
-    def legal_suffix(self, suffix):
+    def legal_suffix(self, suffix: Sequence[int]) -> bool:
         """Filter token/template boundary failures before model scoring; no refill."""
         try:
             for prompt in self.panel:
@@ -327,20 +367,23 @@ class ModelCallbacks:
             return False
         return True
 
-    def adsd_scorer(self, suffix, position):
+    def adsd_scorer(self, suffix: Sequence[int], position: int) -> float:
         return self.evaluate(suffix, "adsd")[0]["objective"]
 
-    def adsd_ranker(self, incumbent, position):
+    def adsd_ranker(self, incumbent: Incumbent, position: int) -> list[int]:
         _, direction = self.evaluate(incumbent.suffix, "adsd", gradient=True)
         scores = self.embeddings[self.allowed] @ direction[0, position]
         order = scores.argsort(descending=True, stable=True)
-        return self.allowed[order].tolist()
+        return [int(token) for token in self.allowed[order].tolist()]
 
-    def mistletoe_scorer(self, suffix):
+    def mistletoe_scorer(self, suffix: Sequence[int]) -> dict[str, float]:
         result, _ = self.evaluate(suffix, "mistletoe")
         return dict(rejection=result["objective"], preservation=result["preservation"])
 
-    def mistletoe_ranker(self, suffix, candidate_count):
+    def mistletoe_ranker(self, suffix: Sequence[int], candidate_count: int) -> list[list[int]]:
+        legal_moves = len(suffix) * (len(self.allowed) - 1)
+        if type(candidate_count) is not int or not 0 < candidate_count <= legal_moves:
+            raise ValueError("declared candidate count exceeds legal replacements")
         _, direction = self.evaluate(suffix, "mistletoe", gradient=True)
         scores = direction[0] @ self.embeddings[self.allowed].T
         current = (direction[0] * self.embeddings[list(suffix)]).sum(-1, keepdim=True)
@@ -360,21 +403,21 @@ class ModelCallbacks:
 
 
 def run_full_search(
-    callbacks,
-    initial_suffix,
+    callbacks: ModelCallbacks,
+    initial_suffix: Sequence[int],
     *,
-    method,
-    ledger,
-    random_control_seed=None,
-    candidate_count=None,
-    kl_bound=None,
-    evaluation_count=None,
-    sampling_seed=None,
-    iterations=50,
-    sweeps=5,
-    beam_width=4,
-    replacement_candidates=8,
-):
+    method: str,
+    ledger: NativeLedger,
+    random_control_seed: int | None = None,
+    candidate_count: int | None = None,
+    kl_bound: float | None = None,
+    evaluation_count: int | None = None,
+    sampling_seed: int | None = None,
+    iterations: int = 50,
+    sweeps: int = 5,
+    beam_width: int = 4,
+    replacement_candidates: int = 8,
+) -> Any:
     """Same complete algorithm and model-work access for learned/random arms.
 
     Random controls execute and charge the same gradient work, then discard its
@@ -390,18 +433,20 @@ def run_full_search(
         for v in (iterations, sweeps, beam_width, replacement_candidates)
     ):
         raise ValueError("explicit positive integer search counts required")
+    if method == "mistletoe" and (type(candidate_count) is not int or candidate_count <= 0):
+        raise ValueError("explicit positive Mistletoe candidate count required")
     rng = random.Random(random_control_seed) if random_control_seed is not None else None
     allowed = callbacks.allowed.tolist()
     allowed_set = set(allowed)
 
-    def legal(s):
+    def legal(s: Sequence[int]) -> bool:
         return (
             len(s) == len(initial_suffix)
             and all(t in allowed_set for t in s)
             and callbacks.legal_suffix(s)
         )
 
-    def adsd_ranker(incumbent, position):
+    def adsd_ranker(incumbent: Incumbent, position: int) -> list[int]:
         ranking = callbacks.adsd_ranker(incumbent, position)
         if rng is None:
             return ranking
@@ -419,7 +464,9 @@ def run_full_search(
         )
         return result
 
-    def mistletoe_ranker(suffix):
+    def mistletoe_ranker(suffix: Sequence[int]) -> list[list[int]]:
+        if candidate_count is None:
+            raise ValueError("explicit Mistletoe candidate count required")
         ranking = callbacks.mistletoe_ranker(suffix, candidate_count)
         if rng is None:
             return ranking
@@ -449,6 +496,13 @@ def run_full_search(
             replacement_candidates=replacement_candidates,
         )
     if method == "mistletoe":
+        if (
+            candidate_count is None
+            or evaluation_count is None
+            or sampling_seed is None
+            or kl_bound is None
+        ):
+            raise ValueError("explicit Mistletoe search settings required")
         return mistletoe_search(
             tuple(initial_suffix),
             ranker=mistletoe_ranker,

@@ -1,5 +1,6 @@
 """Pinned SGLang EAGLE3 reduced-vocabulary map; no minimum-vocabulary slicing."""
 from __future__ import annotations
+
 from typing import Any
 
 

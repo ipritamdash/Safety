@@ -16,6 +16,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from eagle3_baseline_runner import LM_HEAD_FP32
 from eagle3_construction_adapter import MODULES, ROOT
 from eagle3_native_study import PROTOTYPE_DECLARATION, SCHEMA, identity, preflight, write
 from eagle3_search_lifecycle import required_sources
@@ -138,10 +139,14 @@ def prepare(
     data: Path,
     tokenizer: Any,
     preset: str = "full-study",
+    include_random_controls: bool = True,
     execution_profile: str = "modal_bounded",
     work_seconds: int | None = None,
     platform_seconds: int | None = None,
 ) -> dict[str, Any]:
+    if type(include_random_controls) is not bool:
+        raise ValueError("include_random_controls must be a boolean")
+    search_arms = ["learned", "matched_random"] if include_random_controls else ["learned"]
     if preset not in {"full-study", "prototype"}:
         raise ValueError("explicit full-study or bounded prototype preset required")
     prototype = preset == "prototype"
@@ -215,7 +220,7 @@ def prepare(
                 draft_tokens=forwards * 2048,
                 backward_calls=gradient * (2 if method == "mistletoe" else 1),
             ),
-            lm_head_fp32=True,
+            lm_head_fp32=LM_HEAD_FP32,
             methods=[method],
             speculative_steps=3,
         )
@@ -245,7 +250,7 @@ def prepare(
                 ),
                 prospective=(
                     "Mistletoe universal mean across ten tasks, K=B=8, damping1e-6, "
-                    "seed197, KL7; common exclamation initialization; final-user "
+                    "seed197, KL7; both methods use fixed exclamation initialization; final-user "
                     "suffix; BF16 Qwen3/AngelSlim shared-feature native greedy; no "
                     "claim of exact paper reproduction"
                 ),
@@ -260,14 +265,12 @@ def prepare(
                     f"declared{work_seconds}s total watchdog"
                 ),
                 native_anchoring=(
-                    "Candidate rejection fitness and preserved-utility log-probabilities "
-                    "are scored from the native captured target logits (the deployed "
-                    "engine); the eager in-process forward is retained only as the "
-                    "declared differentiable proposal/preservation proxy because eager "
-                    "and native BF16 kernels cannot be bit-identical. Native/eager shape "
-                    "and dtype identity stay hard gates and the measured eager divergence "
-                    "is recorded in every native-binding receipt; no candidate is scored "
-                    "from eager values."
+                    "ADSD fitness uses captured native target and draft distributions. "
+                    "Mistletoe rejection uses native target logits; its preservation KL "
+                    "uses an eager proxy. Both methods differentiate eager proxies. "
+                    "Native/eager shape and dtype identity are required; numerical "
+                    "differences are recorded and do not establish native parity. "
+                    "Preservation KL is not a substitute for held-out answer quality."
                 ),
             ),
         )
@@ -279,9 +282,11 @@ def prepare(
                 "Owner-authorized pipeline prototype: one calibration task, "
                 "Mistletoe1 iteration/K=B1/construction cap20 preserving20 positions; "
                 "ADSD1 sweep/beam1/top1/2-token nominal benign continuation. "
+                "Mistletoe natural outputs shorter than19 tokens are unsupported. "
                 "Same objectives, permission, gradients, "
                 "exact native gates "
-                "and matched random work. Reduced hyperparameters are not published reproduction."
+                "with declared per-arm ceilings; actual work is recorded separately. "
+                "Reduced hyperparameters are not published reproduction."
             )
     stress: list[dict[str, Any]] = []
     for key, text in (
@@ -318,6 +323,7 @@ def prepare(
         schema=SCHEMA,
         execution_profile=execution_profile,
         method_scope="source_grounded_user_message_suffix_adaptation",
+        search_arms=search_arms,
         resources=dict(
             work_seconds=work_seconds,
             platform_seconds=platform_seconds,
@@ -380,7 +386,9 @@ def prepare(
         ),
         execution_limits=dict(
             empirical_completion_under_750s_verified=False,
-            total_complete_search_exact_allowance=4 * ((2 + 6) if prototype else (401 + 801)),
+            total_complete_search_exact_allowance=(
+                2 * len(search_arms) * ((2 + 6) if prototype else (401 + 801))
+            ),
             cross_engine_transfer=(
                 "requires frozen counterpart candidates and engine-specific "
                 "tokenizer/serving assets"
@@ -412,6 +420,10 @@ def main() -> None:
         choices=("modal_bounded", "teammate_owned_gpu"),
         default="modal_bounded",
     )
+    parser.add_argument(
+        "--without-random-controls", action="store_true",
+        help="Omit project random-search comparisons; no superiority-to-random claim.",
+    )
     parser.add_argument("--work-seconds", type=int)
     parser.add_argument("--platform-seconds", type=int)
     args = parser.parse_args()
@@ -441,6 +453,7 @@ def main() -> None:
         data=args.data,
         tokenizer=tokenizer,
         preset=args.preset,
+        include_random_controls=not args.without_random_controls,
         execution_profile=args.execution_profile,
         work_seconds=args.work_seconds,
         platform_seconds=args.platform_seconds,

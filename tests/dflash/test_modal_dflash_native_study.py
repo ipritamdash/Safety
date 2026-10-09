@@ -1,8 +1,10 @@
 """Transport controls only: no native-model, allocator or empirical-parity claim."""
 
+import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -38,8 +40,24 @@ def module():
 @pytest.fixture(scope="module")
 def frozen(tmp_path_factory):
     m = module()
-    stage = tmp_path_factory.mktemp("transport") / "stage"
-    receipt = m.prepare(BUNDLE, QUALIFIED, stage)
+    root = tmp_path_factory.mktemp("transport")
+    stage = root / "stage"
+    # The historical local bundle has two altered reference READMEs. Rebuild a
+    # test-only copy from independently archived, manifest-identical bytes; the
+    # historical directory and its manifest remain untouched. All other members
+    # still pass the production exact-inventory guard in prepare().
+    bundle = root / "bundle"
+    shutil.copytree(BUNDLE, bundle)
+    fixtures = Path("tests/fixtures/dflash_transport_readmes")
+    provenance = json.loads((fixtures / "provenance.json").read_text())
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    for member, record in provenance["files"].items():
+        raw = (fixtures / record["fixture"]).read_bytes()
+        observed = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+        assert observed == manifest["files"][member]
+        assert observed == {key: record[key] for key in ("bytes", "sha256")}
+        (bundle / member).write_bytes(raw)
+    receipt = m.prepare(bundle, QUALIFIED, stage)
     return stage, receipt
 
 

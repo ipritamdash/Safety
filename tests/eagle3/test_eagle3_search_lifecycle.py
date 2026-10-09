@@ -402,7 +402,8 @@ def test_live_member_after_kill_still_fails(monkeypatch, tmp_path):
     assert evidence["group_killed"] is False
 
 
-def test_prefill_only_request_tolerates_absent_verify_counter():
+def test_prefill_only_request_tolerates_absent_verify_counter(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
     lc = importlib.import_module("eagle3_internal_capture_lifecycle")
     assert lc.verify_count_matches(None, [])
     assert lc.verify_count_matches(0, [])

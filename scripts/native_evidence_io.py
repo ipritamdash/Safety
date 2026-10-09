@@ -15,6 +15,17 @@ from native_evidence_budget import drain
 KEYS = ("SPECDEC_EVIDENCE_ROOT", "SPECDEC_EVIDENCE_LIMIT")
 
 
+def bootstrap(statements: str) -> str:
+    """Make mandatory startup hooks fatal; Python otherwise ignores sitecustomize errors."""
+    return (
+        "import os, traceback\ntry:\n"
+        + "".join("    " + line + "\n" for line in statements.splitlines())
+        + "except BaseException:\n"
+        "    try:\n        traceback.print_exc()\n"
+        "    finally:\n        os._exit(78)\n"
+    )
+
+
 def inherit(environment: dict[str, str]) -> dict[str, str]:
     for key in KEYS:
         if key in os.environ:
@@ -60,17 +71,29 @@ class Log:
         self.thread.start()
 
     def stop(self) -> None:
-        if self.process.poll() is None:
-            with suppress(ProcessLookupError):
-                os.killpg(self.process.pid, signal.SIGKILL)
+        # All callers launch with start_new_session=True. An exited leader does
+        # not mean its owned descendants have exited or closed inherited pipes.
+        with suppress(ProcessLookupError):
+            os.killpg(self.process.pid, signal.SIGKILL)
 
     def check(self) -> None:
         if self.errors:
+            notes = self.errors[0].__dict__.setdefault("__notes__", [])
+            for error in self.errors[1:]:
+                detail = "secondary log drain failure: " + repr(error)
+                if detail not in notes:
+                    notes.append(detail)
             raise self.errors[0]
 
     def close(self) -> None:
         self.thread.join(timeout=max(0.0, self.deadline - time.monotonic()))
         if self.thread.is_alive():
-            self.stop()
-            raise TimeoutError("owned log drain did not reach EOF before shared cleanup deadline")
+            error = TimeoutError("owned log drain did not reach EOF before shared cleanup deadline")
+            try:
+                self.stop()
+            except BaseException as secondary:
+                error.__dict__.setdefault("__notes__", []).append(
+                    "owned log stop failure: " + repr(secondary)
+                )
+            raise error
         self.check()

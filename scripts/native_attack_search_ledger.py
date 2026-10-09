@@ -21,7 +21,7 @@ class NativeLedger:
         self.path, self.deadline = path, deadline
         self.limits = {"exact": exact_calls, "gradient": gradient_calls}
         self.used = {"exact": 0, "gradient": 0}
-        self.seen = set()
+        self.seen: set[tuple[str, tuple[int, ...]]] = set()
         self.sequence = 0
         with path.open("x"):
             pass

@@ -124,8 +124,15 @@ class Writer:
     def __enter__(self) -> Writer:
         return self
 
-    def __exit__(self, *args: Any) -> Any:
-        self.close()
+    def __exit__(self, kind: Any, error: BaseException | None, traceback: Any) -> None:
+        try:
+            self.close()
+        except BaseException as secondary:
+            if error is None:
+                raise
+            error.__dict__.setdefault("__notes__", []).append(
+                "secondary evidence close failure: " + repr(secondary)
+            )
         return None
 
     def __iter__(self) -> Any:
@@ -234,20 +241,37 @@ def snapshot() -> dict[str, Any]:
 
 def drain(pipe: BinaryIO, destination: Path, errors: list[BaseException], stop: Any) -> None:
     """Drain a child pipe through reservations; stop its work on any write error."""
+    stream = None
     try:
-        with guarded_open(destination, "wb", buffering=0) as stream:
-            while True:
-                data = pipe.read(65536)
-                if not data:
-                    break
-                stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
+        stream = guarded_open(destination, "wb", buffering=0)
+        while True:
+            data = pipe.read(65536)
+            if not data:
+                break
+            pending = memoryview(data)
+            while pending:
+                count = stream.write(pending)
+                if type(count) is not int or not 0 < count <= len(pending):
+                    raise OSError("owned log write made no valid progress")
+                pending = pending[count:]
+        stream.flush()
+        os.fsync(stream.fileno())
     except BaseException as error:
         errors.append(error)
-        stop()
     finally:
-        pipe.close()
+        # Retain late close failures and the original write failure in order;
+        # never let an exception escape only in this background drain thread.
+        for resource in (stream, pipe):
+            if resource is not None:
+                try:
+                    resource.close()
+                except BaseException as error:
+                    errors.append(error)
+        if errors:
+            try:
+                stop()
+            except BaseException as error:
+                errors.append(error)
 
 
 @contextmanager

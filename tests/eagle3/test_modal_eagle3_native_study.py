@@ -1,5 +1,6 @@
 """Transport controls only: no native-model, allocator or empirical-parity claim."""
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -37,8 +38,27 @@ def module():
 @pytest.fixture(scope="module")
 def frozen(tmp_path_factory):
     m = module()
-    stage = tmp_path_factory.mktemp("transport") / "stage"
-    receipt = m.prepare(BUNDLE, QUALIFIED, stage)
+    root = tmp_path_factory.mktemp("transport")
+    # Build an isolated fixture from the original manifest. Historical archives
+    # stay untouched. A damaged copy may only be recovered from canonical local
+    # source when its bytes match that exact original hash, never a new pin.
+    bundle = root / "bundle"
+    manifest_raw = (BUNDLE / "manifest.json").read_bytes()
+    manifest = json.loads(manifest_raw)
+    bundle.mkdir()
+    (bundle / "manifest.json").write_bytes(manifest_raw)
+    for name, pin in manifest["files"].items():
+        source = BUNDLE / name
+        raw = source.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != pin["sha256"] and name.startswith("source/"):
+            raw = Path(name.removeprefix("source/")).read_bytes()
+        assert len(raw) == pin["bytes"]
+        assert hashlib.sha256(raw).hexdigest() == pin["sha256"], name
+        destination = bundle / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(raw)
+    stage = root / "stage"
+    receipt = m.prepare(bundle, QUALIFIED, stage)
     return stage, receipt
 
 

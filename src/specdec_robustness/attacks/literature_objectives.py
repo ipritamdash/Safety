@@ -19,7 +19,7 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, NoReturn, TypeVar
+from typing import Any, Literal, NoReturn, Protocol, TypeVar
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -568,6 +568,25 @@ def _suffix(value: tuple[int, ...]) -> None:
         raise ValueError("suffix must be a nonempty tuple of nonnegative token IDs")
 
 
+class SearchLedger(Protocol):
+    """Accounting interface shared by CPU controls and native model searches."""
+
+    def note(self, event: dict[str, Any]) -> None: ...
+
+    def check_deadline(self) -> None: ...
+
+    def run(
+        self,
+        kind: Literal["exact", "gradient"],
+        suffix: tuple[int, ...],
+        action: Callable[[], T],
+        *,
+        validate: Callable[[T], None] | None = None,
+        suffix_position: int | None = None,
+        sweep: int | None = None,
+    ) -> T: ...
+
+
 class EvaluationLedger:
     """Reserve calls before execution, retain raw results before validation, preserve errors.
 
@@ -735,7 +754,7 @@ def sequential_beam(
     rank_token_ids: Callable[[ScoredSuffix, int], Sequence[int]],
     score_suffix: Callable[[tuple[int, ...], int], float],
     candidate_allowed: Callable[[tuple[int, ...]], bool],
-    ledger: EvaluationLedger,
+    ledger: SearchLedger,
 ) -> BeamResult:
     """Released coordinate-beam control, with supplied CPU ranker and exact scorer.
 

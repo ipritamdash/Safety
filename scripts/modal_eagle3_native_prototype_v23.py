@@ -21,7 +21,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, TypedDict, cast
 
 PROFILE = "suh110104"
 IMAGE = "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75"
@@ -57,7 +57,19 @@ ENVIRONMENT = {
     "HF_TOKEN": "",
     "HF_TOKEN_PATH": "/tmp/eagle3-native-study-no-token",
 }
-RESOURCES = dict(
+class ResourceContract(TypedDict):
+    gpu: str
+    cpu: int
+    memory_mib: int
+    work_seconds: int
+    platform_seconds: int
+    startup_seconds: int
+    idle_seconds: int
+    retries: int
+    max_workers: int
+
+
+RESOURCES: ResourceContract = dict(
     gpu="H100!",
     cpu=4,
     memory_mib=65536,
@@ -605,10 +617,9 @@ def run_child(stage: Path, output: Path, started: float) -> dict[str, Any]:
             cwd=stage / "bundle/source",
             start_new_session=True,
         )
-        logs = [
-            Log(process, output / "child.stdout", cleanup),
-            Log(process, output / "child.stderr", cleanup, pipe=process.stderr),
-        ]
+        # Keep each started drain reachable if creating the next one fails.
+        logs.append(Log(process, output / "child.stdout", cleanup))
+        logs.append(Log(process, output / "child.stderr", cleanup, pipe=process.stderr))
         while process.poll() is None:
             refresh()
             for log in logs:
@@ -888,7 +899,11 @@ def worker(
     original = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     volume = None
+    output: Path | None = None
     try:
+        if re.fullmatch(r"[0-9]{8}-[0-9]{6}-[a-f0-9]{12}", run_id) is None:
+            raise ValueError("canonical native-study run identity required")
+        output = Path("/evidence") / run_id
         path = REMOTE_STAGE / "transport.py"
         if sha(path.read_bytes()) != source_sha:
             raise ValueError("reviewed staged transport bootstrap differs")
@@ -917,9 +932,11 @@ def worker(
         return cast(dict[str, Any], returned)
     except BaseException as error:
         try:
-            output = Path("/evidence") / run_id
-            output.mkdir(parents=True, exist_ok=True)
-            if not (output / "failure-override.json").exists():
+            if output is not None:
+                # run_worker owns its own failure publication. A bootstrap
+                # fallback may publish only into a directory it created here;
+                # it must never mark an occupied/historical run as failed.
+                output.mkdir(parents=True, exist_ok=False)
                 exclusive(
                     output / "failure-override.json",
                     canonical(
@@ -933,11 +950,11 @@ def worker(
                         )
                     ),
                 )
-            if volume is None:
-                volume = importlib.import_module("modal").Volume.from_name(
-                    VOLUME, create_if_missing=False
-                )
-            volume.commit()
+                if volume is None:
+                    volume = importlib.import_module("modal").Volume.from_name(
+                        VOLUME, create_if_missing=False
+                    )
+                volume.commit()
         except BaseException as secondary:
             note(error, secondary)
         raise
@@ -970,14 +987,14 @@ def declare(sdk: Any, stage: Path, cache: Any) -> tuple[Any, Any]:
     app = sdk.App("sd-eagle3-suh-native-prototype-v3")
     function = app.function(
         image=image,
-        gpu="H100!",
-        cpu=(4, 4),
-        memory=(65536, 65536),
-        timeout=12900,
-        startup_timeout=120,
-        scaledown_window=2,
-        retries=0,
-        max_containers=1,
+        gpu=RESOURCES["gpu"],
+        cpu=(RESOURCES["cpu"], RESOURCES["cpu"]),
+        memory=(RESOURCES["memory_mib"], RESOURCES["memory_mib"]),
+        timeout=RESOURCES["platform_seconds"],
+        startup_timeout=RESOURCES["startup_seconds"],
+        scaledown_window=RESOURCES["idle_seconds"],
+        retries=RESOURCES["retries"],
+        max_containers=RESOURCES["max_workers"],
         serialized=True,
         volumes={"/models": cache.read_only(), "/evidence": output},
     )(serialized_worker())
@@ -1001,7 +1018,7 @@ def submit(
     evidence = allocation_bytes(review, deadline)
     check_allocation_bytes(review, evidence)
     if os.environ.get("MODAL_PROFILE") != PROFILE:
-        raise ValueError("explicit qualified pranshu0319 profile required")
+        raise ValueError(f"explicit qualified {PROFILE} profile required")
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + manifest_sha[:12]
     reservation = dict(
         status="irreversible_reserved_no_retry",

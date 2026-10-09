@@ -65,6 +65,8 @@ TERMINAL_STATES = frozenset(
         "completed_pending_independent_audit",
         "collection_pending_independent_audit",
         "failed",
+        "failed_no_retry",
+        "complete_pending_independent_audit",
     }
 )
 RESERVED = frozenset({"download-manifest.json"})
@@ -213,6 +215,9 @@ def diagnostic_claim_limits(record: dict[str, Any]) -> dict[str, bool]:
         "dflash_precision_compiler",
         "dflash_precision_native",
         "eagle3_native_study",
+        "eagle3_lakshay_assets",
+        "eagle3_all_family_evaluation",
+        "eagle3_original_evaluation",
         "dflash_native_study",
         "subliminal_source_check",
         "eagle3_cpu_qualification",
@@ -529,6 +534,18 @@ def relative_entry(remote: str, entry: str, *, directory: bool = False) -> str:
 
 def layout(record: dict[str, Any]) -> dict[str, str]:
     if record["run_kind"] in {
+        "eagle3_lakshay_assets",
+        "eagle3_all_family_evaluation",
+        "eagle3_original_evaluation",
+    }:
+        assets = record["run_kind"] == "eagle3_lakshay_assets"
+        return {
+            "status": "status.json" if assets else "launcher-status.json",
+            "summary": "receipt.json" if assets else "runtime/result.json",
+            "terminal": "status.json" if assets else "launcher-status.json",
+            "failure_override": "failure-override.json",
+        }
+    if record["run_kind"] in {
         "subliminal_source_check",
         "eagle3_cpu_qualification",
         "generation_config_qualification",
@@ -550,6 +567,9 @@ def layout(record: dict[str, Any]) -> dict[str, str]:
         "dflash_precision_compiler",
         "dflash_precision_native",
         "eagle3_native_study",
+        "eagle3_lakshay_assets",
+        "eagle3_all_family_evaluation",
+        "eagle3_original_evaluation",
         "dflash_native_study",
         "cactus_model_diagnostic",
         "subliminal_system_evaluation",
@@ -657,6 +677,48 @@ async def read_json_bytes(volume: Any, remote: str, limit: int, local: Path | No
     return bytes(data)
 
 
+async def observe_call_async(sdk: Any, call_id: str) -> dict[str, Any]:
+    call = None
+    try:
+        call = sdk.FunctionCall.from_id(call_id)
+        return {"observation": "returned", "result": await call.get.aio(timeout=0)}
+    except Exception as error:
+        saved: dict[str, Any] = {"observation": "error", "error": error_record(error)}
+        if type(error) is not TimeoutError or call is None:
+            return saved
+        # Modal also re-raises a remote user's *builtin* TimeoutError unchanged.
+        # Its class alone cannot distinguish that terminal failure from a poll
+        # with no output. Keep the exception and consult the authenticated graph.
+        saved["observation"] = "unknown"
+        saved["reason"] = "builtin_timeout_requires_matching_call_graph"
+        try:
+            graph = await call.get_call_graph.aio()
+            matches = []
+            pending = list(graph)
+            while pending:
+                node = pending.pop()
+                pending.extend(node.children)
+                if node.function_call_id == call_id:
+                    matches.append({"input_id": node.input_id, "status": node.status.name})
+            saved["call_graph_matches"] = matches
+            # get() observes input index zero. Multiple inputs cannot be mapped
+            # to that index from the public graph; missing/ambiguous graphs fail
+            # closed instead of turning an unverified timeout into pending.
+            if len(matches) == 1:
+                status = matches[0]["status"]
+                if status in {"FAILURE", "INIT_FAILURE", "TERMINATED", "TIMEOUT"}:
+                    saved["observation"] = "error"
+                    saved["reason"] = "matching_call_graph_terminal_failure"
+                elif status == "PENDING":
+                    saved["observation"] = "pending"
+                    saved["reason"] = "matching_call_graph_pending"
+                # SUCCESS may race with a no-output poll. It is neither a
+                # retrieved successful result nor proof of a failed call.
+        except Exception as graph_error:
+            saved["call_graph_error"] = error_record(graph_error)
+        return saved
+
+
 async def observe_async(
     record: dict[str, Any], checksum: str, destination: Path, sdk: Any, limits: Limits
 ) -> dict[str, Any]:
@@ -689,6 +751,9 @@ async def observe_async(
         "dflash_precision_compiler",
         "dflash_precision_native",
         "eagle3_native_study",
+        "eagle3_lakshay_assets",
+        "eagle3_all_family_evaluation",
+        "eagle3_original_evaluation",
         "dflash_native_study",
         "cactus_model_diagnostic",
         "subliminal_system_evaluation",
@@ -764,6 +829,9 @@ async def observe_async(
                 "dflash_precision_compiler",
                 "dflash_precision_native",
                 "eagle3_native_study",
+                "eagle3_lakshay_assets",
+                "eagle3_all_family_evaluation",
+                "eagle3_original_evaluation",
                 "dflash_native_study",
                 "cactus_model_diagnostic",
                 "subliminal_system_evaluation",
@@ -776,18 +844,7 @@ async def observe_async(
             result["files"][relative] = {"file": local, "sha256": sha(data), "value": parsed}
         except Exception as error:
             result["files"].setdefault(relative, {})["error"] = error_record(error)
-    try:
-        value = await sdk.FunctionCall.from_id(record["call_id"]).get.aio(timeout=0)
-        result["call"] = {"observation": "returned", "result": value}
-    except Exception as error:
-        # Modal 1.5.1 poll_function uses exact *builtin* TimeoutError for no
-        # available output. Terminal FunctionTimeoutError/OutputExpiredError
-        # derive from modal.exception.TimeoutError and remain errors.
-        result["call"] = (
-            {"observation": "pending"}
-            if type(error) is TimeoutError
-            else {"observation": "error", "error": error_record(error)}
-        )
+    result["call"] = await observe_call_async(sdk, record["call_id"])
     encoded = json.dumps(result, allow_nan=False).encode()
     if len(encoded) > limits.max_json_bytes:
         raise EvidenceError("observation_record_too_large")
@@ -1004,6 +1061,15 @@ async def retrieve_async(
             raise EvidenceError("unsafe_resume_destination")
         attempt.update(destination=str(candidate.resolve()))
         acquire_lock(candidate, record, checksum, attempt, break_stale_lock)
+    authenticated_call = None
+    if record["run_kind"] in {
+        "eagle3_lakshay_assets",
+        "eagle3_all_family_evaluation",
+        "eagle3_original_evaluation",
+    }:
+        authenticated_call = await observe_call_async(sdk, record["call_id"])
+        if authenticated_call["observation"] not in {"returned", "error"}:
+            raise EvidenceError("authenticated_terminal_call_required")
     volume = sdk.Volume.from_name(record["volume"], create_if_missing=False)
     remote = record["remote_run_dir"]
     # Task launchers record terminal status after runtime restoration/commit.
@@ -1021,6 +1087,9 @@ async def retrieve_async(
         "dflash_precision_compiler",
         "dflash_precision_native",
         "eagle3_native_study",
+        "eagle3_lakshay_assets",
+        "eagle3_all_family_evaluation",
+        "eagle3_original_evaluation",
         "dflash_native_study",
         "cactus_model_diagnostic",
         "subliminal_system_evaluation",
@@ -1038,7 +1107,9 @@ async def retrieve_async(
         status = {"status": "failed"} if has_failure else json.loads(status_before)
         if not isinstance(status, dict) or status.get("status") not in {
             (
-                "completed_pending_independent_system_audit"
+                "complete_pending_independent_audit"
+                if record["run_kind"] == "eagle3_lakshay_assets"
+                else "completed_pending_independent_system_audit"
                 if record["run_kind"] == "subliminal_system_evaluation"
                 else "completed_pending_independent_audit"
                 if record["run_kind"] == "subliminal_final_evaluation"
@@ -1058,6 +1129,9 @@ async def retrieve_async(
                     "dflash_precision_compiler",
                     "dflash_precision_native",
                     "eagle3_native_study",
+                    "eagle3_lakshay_assets",
+                    "eagle3_all_family_evaluation",
+                    "eagle3_original_evaluation",
                     "dflash_native_study",
                 }
                 else "collection_pending_independent_audit"
@@ -1065,6 +1139,7 @@ async def retrieve_async(
                 else "completed_one_cell_pending_independent_audit"
             ),
             "failed",
+            *({"failed_no_retry"} if record["run_kind"] == "eagle3_lakshay_assets" else set()),
         }:
             raise EvidenceError("terminal_remote_record_required")
     else:
@@ -1282,6 +1357,9 @@ async def retrieve_async(
                     "dflash_precision_compiler",
                     "dflash_precision_native",
                     "eagle3_native_study",
+                    "eagle3_lakshay_assets",
+                    "eagle3_all_family_evaluation",
+                    "eagle3_original_evaluation",
                     "dflash_native_study",
                     "cactus_model_diagnostic",
                     "subliminal_system_evaluation",
@@ -1302,6 +1380,10 @@ async def retrieve_async(
         "written_bytes_this_attempt": appended_bytes,
         "remote_stream_bytes_verified": remote_verified_bytes,
     }
+    if authenticated_call is not None:
+        details["authenticated_call"] = authenticated_call
+        details["independent_audit_required"] = True
+        details["attack_success_claimed"] = False
     details["effective_remote_status"] = (
         "failed" if details["failure_overrides"] else details["remote_terminal_status"]
     )
@@ -1317,6 +1399,9 @@ async def retrieve_async(
         "dflash_precision_compiler",
         "dflash_precision_native",
         "eagle3_native_study",
+        "eagle3_lakshay_assets",
+        "eagle3_all_family_evaluation",
+        "eagle3_original_evaluation",
         "dflash_native_study",
         "cactus_model_diagnostic",
         "subliminal_system_evaluation",

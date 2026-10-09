@@ -85,10 +85,14 @@ def test_native_head_operator_cpu_source_branch_gradients(modules, torch):
     assert value.dtype == torch.float32 and torch.equal(value, expected)
     grad = torch.autograd.grad(value.square().sum(), x)[0]
     assert torch.isfinite(grad).all() and grad.abs().sum() > 0
-    # The other declared native branch remains BF16, and no final cast is used.
+    # Native BF16 head arithmetic rounds before the processor promotes its
+    # output to FP32. The promotion must not select FP32 head arithmetic.
     other = modules.construction_logits.linear(x, weight, fp32=False)
-    assert other.dtype == torch.bfloat16
-    assert torch.equal(other, x @ weight.T)
+    assert other.dtype == torch.float32
+    assert torch.equal(other, (x @ weight.T).float())
+    assert not torch.equal(other, expected)
+    other_grad = torch.autograd.grad(other.square().sum(), x)[0]
+    assert torch.isfinite(other_grad).all() and other_grad.abs().sum() > 0
 
 
 @pytest.mark.parametrize("values", [[], [True], [-1], [32], [1.5], "1"])
@@ -265,9 +269,8 @@ def test_checkpoint_loader_checks_deadline_before_heavy_import(monkeypatch):
         sys.path.pop(0)
 
 
-def test_native_fp32_head_is_native_faithful_and_differentiable(monkeypatch):
-    import eagle3_construction_logits as cl
-    import torch
+def test_native_fp32_head_is_native_faithful_and_differentiable(modules, torch):
+    cl = modules.construction_logits
 
     weight = torch.arange(12, dtype=torch.float32).reshape(3, 4)
     flat = torch.ones(2, 4, dtype=torch.float32, requires_grad=True)

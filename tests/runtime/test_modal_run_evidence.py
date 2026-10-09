@@ -124,10 +124,23 @@ def sdk_for(record, volume, *, pending=False, call_error=None):
             raise call_error
         return {"raw": "RAW_GENERATION"}
 
+    async def get_call_graph():
+        calls.append(("get_call_graph",))
+        return [
+            SimpleNamespace(
+                function_call_id=record["call_id"],
+                input_id="in-Test",
+                children=[],
+                status=SimpleNamespace(name="PENDING" if pending else "FAILURE"),
+            )
+        ]
+
     def from_id(call_id):
         assert call_id == record["call_id"]
         calls.append(("existing_call", call_id))
-        return SimpleNamespace(get=SimpleNamespace(aio=get))
+        return SimpleNamespace(
+            get=SimpleNamespace(aio=get), get_call_graph=SimpleNamespace(aio=get_call_graph)
+        )
 
     sdk = SimpleNamespace(
         Volume=SimpleNamespace(from_name=from_name),
@@ -208,7 +221,8 @@ def test_observe_unique_existing_call_snapshot_and_layout(module, tmp_path, kind
     second = module.observe(path, tmp_path / "out", sdk=sdk)
     assert first["snapshot"] != second["snapshot"]
     saved = json.loads(Path(first["snapshot"]).read_bytes())
-    assert saved["call"] == {"observation": "pending"}
+    assert saved["call"]["observation"] == "pending"
+    assert saved["call"]["reason"] == "matching_call_graph_pending"
     assert saved["pointer_sha256"] == module.sha(path.read_bytes())
     expected = (
         "summary.json"
@@ -315,6 +329,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from modal import exception
 from modal._functions import _Invocation
+from modal._serialization import serialize
 from modal_proto import api_pb2
 name = 'evidence_real_sdk_test'
 spec = importlib.util.spec_from_file_location(name, 'scripts/modal_run_evidence.py')
@@ -329,6 +344,10 @@ async def check():
         ('function_timeout', [SimpleNamespace(result=api_pb2.GenericResult(
             status=api_pb2.GenericResult.GENERIC_STATUS_TIMEOUT, exception='SECRET'),
             data_format=0)], 0, exception.FunctionTimeoutError, 'error'),
+        ('remote_builtin_timeout', [SimpleNamespace(result=api_pb2.GenericResult(
+            status=api_pb2.GenericResult.GENERIC_STATUS_FAILURE,
+            data=serialize(TimeoutError('SECRET shared work deadline exhausted'))),
+            data_format=api_pb2.DATA_FORMAT_PICKLE)], 0, TimeoutError, 'error'),
     ]
     with tempfile.TemporaryDirectory() as directory:
         for label, outputs, unfinished, expected_type, expected_observation in cases:
@@ -347,11 +366,16 @@ async def check():
                 raise AssertionError(label)
             async def read(path):
                 yield b'{"status":"collecting"}'
+            async def get_call_graph():
+                return [SimpleNamespace(function_call_id='fc-Test', input_id='in-Test',
+                    children=[], status=SimpleNamespace(
+                        name='PENDING' if label == 'pending' else 'FAILURE'))]
             volume = SimpleNamespace(read_file=SimpleNamespace(aio=read))
             sdk = SimpleNamespace(
                 Volume=SimpleNamespace(from_name=lambda *a, **k: volume),
                 FunctionCall=SimpleNamespace(from_id=lambda *a: SimpleNamespace(
-                    get=SimpleNamespace(aio=get))), exception=exception)
+                    get=SimpleNamespace(aio=get),
+                    get_call_graph=SimpleNamespace(aio=get_call_graph))), exception=exception)
             destination = Path(directory) / label
             destination.mkdir()
             result = await module.observe_async(dict(
@@ -376,7 +400,81 @@ print(json.dumps(asyncio.run(check())))
         "actual_type": "builtins.TimeoutError",
         "observation": "pending",
     }
-    assert [row["observation"] for row in actual] == ["pending", "error", "error"]
+    assert [row["observation"] for row in actual] == ["pending", "error", "error", "error"]
+    assert actual[-1]["actual_type"] == "builtins.TimeoutError"
+
+
+@pytest.mark.parametrize(
+    "statuses,expected",
+    [
+        ([], "unknown"),
+        (["SUCCESS"], "unknown"),
+        (["PENDING"], "pending"),
+        (["FAILURE"], "error"),
+        (["TIMEOUT"], "error"),
+        (["TERMINATED"], "error"),
+        (["INIT_FAILURE"], "error"),
+        (["FAILURE", "PENDING"], "unknown"),
+    ],
+)
+def test_builtin_timeout_requires_unambiguous_matching_graph(module, statuses, expected):
+    async def get(*, timeout):
+        assert timeout == 0
+        raise TimeoutError("SECRET")
+
+    async def graph():
+        matches = [
+            SimpleNamespace(
+                function_call_id="fc-Test",
+                input_id=f"in-{i}",
+                children=[],
+                status=SimpleNamespace(name=s),
+            )
+            for i, s in enumerate(statuses)
+        ]
+        # A terminal unrelated parent does not establish the requested call's status.
+        return [
+            SimpleNamespace(
+                function_call_id="fc-Other",
+                input_id="in-Other",
+                children=matches,
+                status=SimpleNamespace(name="FAILURE"),
+            )
+        ]
+
+    sdk = SimpleNamespace(
+        FunctionCall=SimpleNamespace(
+            from_id=lambda _: SimpleNamespace(
+                get=SimpleNamespace(aio=get), get_call_graph=SimpleNamespace(aio=graph)
+            )
+        )
+    )
+    result = asyncio.run(module.observe_call_async(sdk, "fc-Test"))
+    assert result["observation"] == expected
+    assert len(result["call_graph_matches"]) == len(statuses)
+    assert result["error"]["type"] == "builtins.TimeoutError"
+    assert "SECRET" not in json.dumps(result)
+
+
+def test_builtin_timeout_graph_failure_preserves_both_errors(module):
+    async def get(*, timeout):
+        raise TimeoutError("SECRET primary")
+
+    async def graph():
+        raise OSError("SECRET graph")
+
+    sdk = SimpleNamespace(
+        FunctionCall=SimpleNamespace(
+            from_id=lambda _: SimpleNamespace(
+                get=SimpleNamespace(aio=get), get_call_graph=SimpleNamespace(aio=graph)
+            )
+        )
+    )
+    result = asyncio.run(module.observe_call_async(sdk, "fc-Test"))
+    assert result["observation"] == "unknown"
+    assert result["error"]["type"] == "builtins.TimeoutError"
+    assert result["call_graph_error"]["type"] == "builtins.OSError"
+    assert "SECRET" not in json.dumps(result)
 
 
 @pytest.mark.parametrize(

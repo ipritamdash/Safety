@@ -1,7 +1,8 @@
 """Full eager one-layer EAGLE3 draft expression from pinned SGLang source.
 
 Caller supplies authenticated weights and explicitly aligned target features.
-This is an autograd construction reference; native parity is still a required gate.
+This is an autograd construction proxy. ADSD fitness uses separately captured
+native logits; matching tensor structure does not establish numerical parity.
 """
 
 from __future__ import annotations
