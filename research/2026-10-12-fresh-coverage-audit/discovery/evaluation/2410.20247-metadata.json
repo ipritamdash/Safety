@@ -1,0 +1,18 @@
+{
+  "id": "2410.20247",
+  "title": "Model Equality Testing: Which Model Is This API Serving?",
+  "history": "\n       Submission history  From: Irena Gao [ view email ]                    [v1] \n        Sat, 26 Oct 2024 18:34:53 UTC (863 KB) \n     [v2] \n        Tue, 8 Apr 2025 20:19:26 UTC (869 KB) \n",
+  "html_url": "https://arxiv.org/html/2410.20247v2",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2410.20247v2",
+    "accessed_at": "2026-10-12T12:43:20.954772+00:00",
+    "name": "eval-2410.20247",
+    "final_url": "https://arxiv.org/html/2410.20247v2",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "888469ab0fbc667fcc793f140aa375c8c1c99150869fa8181ea8c29dcb7c3f15",
+    "status": "acquired_not_yet_read",
+    "chars": 83145,
+    "blocks": 242,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2410.20247.txt"
+  }
+}

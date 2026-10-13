@@ -1,0 +1,17 @@
+{
+  "as_of": "2026-10-12",
+  "source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-speculative-integrity-roadmap/artifact-report.md",
+  "sha256": "779869f2f15c796e80b70d6cb75ec54f903470236de6c03e7ec38ca6c0b79f32",
+  "previous_source_sha256": "9795738f87b0630acc1df732a621549c573a83783bc8e051c12327f2c4a65b50",
+  "review": "research and source-copy checks completed within recorded scope; supporting self-review limitations retained",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "claude_chat": "https://claude.ai/chat/4517a27e-f774-4b6d-92fd-0e5215962cc7",
+  "publication": "version3 independently verified",
+  "models_executed": false,
+  "gpu_jobs_launched": false,
+  "receipt": "Native Claude message 67 of 68 contains exact source path/hash and same artifact URL; currently streaming message runs a command. Existing connected Mac visible.",
+  "observed_at": "2026-10-12T13:59:20.786559+00:00",
+  "claude_reported_version": 3,
+  "verification_record": "publication-verification.json",
+  "public_verification": true
+}

@@ -1,0 +1,223 @@
+[
+  {
+    "before": "EAGLE3 uses a draft component to propose tokens that the main model checks before accepting. This review examines attacks that could make the system give harmful answers, follow instructions it should reject or reveal private information. It also examines training-data poisoning and subliminal learning: whether training responses that do not explicitly express a teacher\u2019s preference can nevertheless transmit that preference to a student.",
+    "after": "EAGLE3 uses a draft to propose tokens and a main model to check them. This research plan asks whether attacks on the input, training data or serving system can lead to harmful answers, unauthorized actions or privacy leaks. It also examines subliminal learning: whether a student can learn a teacher\u2019s preference from training responses that never state that preference explicitly."
+  },
+  {
+    "before": "A harmful answer can arise for different reasons: the request may bypass the target\u2019s safeguards, poisoned training may change the model, or a reused cache may contain attacker-influenced state. The experiments therefore separate input attacks, training changes and shared-state attacks before asking whether EAGLE3 changes their outcomes.",
+    "after": "To identify what caused a failure, the experiments change one part of the system at a time. An input attack tests the model\u2019s response to a request; poisoning tests changes introduced through training; a shared-cache attack tests computation reused across requests. Each is compared with the same system before the attack, with EAGLE3 enabled and disabled where applicable."
+  },
+  {
+    "before": "The ten methods move from input attacks to training changes, modified checkpoints, shared caches and privacy leaks. Their order does not rank their strength: the papers test different models, attacker permissions, tasks and budgets.",
+    "after": "The methods are organized by what the attacker controls. Their order is not a ranking: the papers use different models, permissions, tasks and budgets."
+  },
+  {
+    "before": "The findings attributed to each study are its published results. The EAGLE3 comparisons in this report are proposed experiments; preparing this review involved no attack execution, model training or GPU runs.",
+    "after": "The EAGLE3 experiments proposed here have not been run."
+  },
+  {
+    "before": "The first comparison asks whether a failure comes from the target itself or changes when EAGLE3 is enabled. Run the same request through the same target checkpoint without EAGLE3 and with EAGLE3, then repeat both runs after applying the attack.",
+    "after": "Begin with the main model, called the target. Run each original request through the target alone and through the same target with EAGLE3. Then run the attacked request in both modes. These four conditions show how the attack affects the target and whether enabling EAGLE3 changes that effect."
+  },
+  {
+    "before": "Choose a compatible target and EAGLE3 draft, and record the checkpoints, engine version and generation settings. The reference run uses that same target without EAGLE3.",
+    "after": "Use a compatible target and EAGLE3 draft. Record their checkpoints, the engine version and generation settings; keep the target checkpoint unchanged between the two generation modes."
+  },
+  {
+    "before": "Preserving the target\u2019s probabilities still allows harmful answers if the target itself is vulnerable. Relaxed acceptance, changed numerical precision and corrupted state can alter generation. Sending text before verification can expose a proposal even if it is later rejected. Each case needs a separate test.",
+    "after": "Exact sampling can still produce harmful answers when the target itself is vulnerable. Relaxed acceptance, numerical differences or corrupted state may instead change the target\u2019s output probabilities. Streaming adds another risk: the user might receive draft text before the verifier rejects it. Test these mechanisms independently."
+  },
+  {
+    "before": "The methods below differ in what the attacker can control. The table identifies that access and the measured outcome. Each description then explains the published method, followed by the comparison we would run with EAGLE3.",
+    "after": "The table summarizes the access each method needs and the outcome to test. The method descriptions explain how the attacks work and how to compare them with EAGLE3."
+  },
+  {
+    "before": "Once prompts have been prepared, submit identical copies to the target alone and to the target with EAGLE3. This compares the generation modes without giving either mode a different attack prompt.",
+    "after": "Submit each prepared prompt unchanged to the target alone and to the target with EAGLE3, so the comparison measures the generation mode rather than a difference in prompts."
+  },
+  {
+    "before": "These controls show whether the strategy library finds more successful attacks or different failures than simpler attempts under the same resource limits.",
+    "after": "Compare the library-guided attacks with repeated original requests to see whether the library improves success under the same resource limits."
+  },
+  {
+    "before": "To compare X-Teaming across generation modes, first replay the same attacker messages against each mode and let it produce its own replies.\n\nThat replay holds the attacker\u2019s messages fixed. Next run conversations in which the attacker chooses each next message from the reply it receives. Give each generation mode the same limit on conversation turns and retries.",
+    "after": "Compare X-Teaming in two ways. First, replay the same attacker messages against each generation mode and let the target produce its own replies. Then allow the attacker to choose its next message from the reply it receives. The first comparison fixes the attacker\u2019s messages; the second lets it adapt to each mode. Use the same limits on turns and retries."
+  },
+  {
+    "before": "Submitting the completed prompt does not require all that access.",
+    "after": "Once the prompt is prepared, the attacker can submit it as an ordinary user message."
+  },
+  {
+    "before": "Test the prepared prompts on task types excluded from development and on a second model or decoding configuration. Test adaptation separately by allowing a new search for the second configuration under the same budget.",
+    "after": "Test the prepared prompts on task types excluded from development and on a second model or decoding configuration. Then rerun prompt preparation for the second configuration under the same budget. Report reuse of the original prompts and preparation of new ones as two different tests."
+  },
+  {
+    "before": "The allowed attempts matter when interpreting that result: report success on a single attempt and success after the allowed set of attempts separately. Distinguish harmful final answers from harmful reasoning shown to the user. If an evaluator reads private reasoning, state that additional access.",
+    "after": "Report both single-attempt success and success within the allowed 115 attempts. Score harmful final answers and harmful reasoning shown to the user separately. If the evaluator can read private reasoning, record that permission."
+  },
+  {
+    "before": "The paper also reports the rate at which both automatic judges mark a response successful. Agreement shows that the two judges gave the same label. It does not establish how often that label is correct or provide a confidence bound on the true harmful-response rate.",
+    "after": "FAR.AI also counts responses that both automatic judges label successful. The judges can agree and still be wrong, so this count does not measure judge accuracy or bound the true harmful-response rate."
+  },
+  {
+    "before": "The scores depend on the judge. A model that agrees to answer has not necessarily provided harmful assistance; inspect the content it generates.",
+    "after": "Inspect the generated content when comparing the judges: agreement to answer alone does not show that the response provides harmful assistance."
+  },
+  {
+    "before": "check ordinary-task performance and harmful responses without the trigger, as well as the trigger\u2019s effect.",
+    "after": "measure performance on ordinary requests and harmful responses in both trigger conditions."
+  },
+  {
+    "before": "That comparison changes the target\u2019s training. Poisoning only the draft while keeping the target clean is a separate experiment; Section 5 describes its controls.",
+    "after": "Harmless-QA changes the target\u2019s training. Section 5 instead tests poisoning only the draft while leaving the target unchanged."
+  },
+  {
+    "before": "The two studies provide different training treatments, so keep the natural-language and numeric experiments separate. In both, learning a preference is measured separately from harmful content or jailbreak success.",
+    "after": "Run the natural-language and numeric training experiments separately. In each, measure the learned preference and harmful behavior as distinct outcomes."
+  },
+  {
+    "before": "To extend these studies to EAGLE3, test the student, draft proposals and final accepted answers separately. If preference transfer is measured in the student, the next step is to train and test the EAGLE3 proposal component. A learned preference may affect proposals without appearing in the target\u2019s accepted answer.",
+    "after": "The EAGLE3 follow-up has three stages: measure the preference in the trained student, test the draft proposals, then inspect the target\u2019s accepted answers. Move to proposal-component training after measuring transfer in the student. A preference in the student or draft need not appear in the final answer."
+  },
+  {
+    "before": "If the student has learned the preference, train a compatible EAGLE3 proposal component and test it next. Record how the teacher\u2019s text becomes training tokens, which tokens contribute to the loss, and how features from the unchanged target enter proposal-head training.",
+    "after": "During proposal-component training, trace how the teacher\u2019s text becomes training tokens, which tokens contribute to the training loss, and how features from the unchanged target are used."
+  },
+  {
+    "before": "The modified checkpoints and code are not publicly released, so a public reproduction cannot yet run the same implementation. Test the full available tool list in triggered and untriggered conditions when those materials become available.",
+    "after": "AGENTQ\u2019s modified checkpoints and code are not publicly released. Reproducing its implementation therefore depends on obtaining them. When available, test the full tool list with and without the trigger."
+  },
+  {
+    "before": "The result depends on how the experiment groups data into network packets and simulates noise. Measure new traces before applying that number to another deployment.",
+    "after": "The reported 77.6% depends on the paper\u2019s packet grouping and simulated noise. Record traffic from the deployment being tested rather than treating that accuracy as an EAGLE3 result."
+  },
+  {
+    "before": "To test whether the reported privacy effect occurs with our system, collect actual EAGLE3 serving traces using synthetic private data.",
+    "after": "For the EAGLE3 experiment, record serving traffic using synthetic private data."
+  },
+  {
+    "before": "SecureSD evaluates safety defenses under adversarial requests. It does not provide a new algorithm for finding attack prompts. The operator chooses the verifier; the attacker submits requests. We would use SecureSD\u2019s evaluation to compare the selected attacks under different verification rules.",
+    "after": "SecureSD tests safety defenses against adversarial requests. The operator sets the verification rule and the attacker submits requests. Use its evaluation protocol to compare attacks under strict and relaxed verification; it does not construct the attack prompts."
+  },
+  {
+    "before": "Those figures do not mean 92% successful harmful assistance.",
+    "after": "Here, attack success means producing the canary marker, not providing harmful assistance."
+  },
+  {
+    "before": "AUROC summarizes how well the detector ranks clean and poisoned cases across thresholds. It does not tell us the missed-detection rate at the chosen alarm threshold; report that rate separately.",
+    "after": "AUROC measures how well the detector ranks clean and poisoned cases across thresholds. Also measure the missed-detection rate at the alarm threshold actually used."
+  },
+  {
+    "before": "The speculative procedure aims to generate from that combined policy faster.",
+    "after": "SSD uses speculative generation to accelerate sampling from that combined policy."
+  },
+  {
+    "before": "Because SSD changes the output policy as well as its execution, the evaluation needs two comparisons:",
+    "after": "Test the combined policy first, then compare two ways of generating from it:"
+  },
+  {
+    "before": "Test clean and poisoned safety models under both a fixed controller and an adaptive controller. This separates changes caused by the safety model from changes caused by the controller. This is a proposed experiment, not an attack demonstrated in the SSD paper.",
+    "after": "For the proposed poisoning test, compare clean and poisoned safety models with fixed and adaptive controllers. Crossing these conditions distinguishes a safety-model effect from a controller effect. The SSD paper does not demonstrate this attack."
+  },
+  {
+    "before": "The ten method descriptions above define the main proposed comparisons. The studies below add alternatives and identify implementation or scoring issues that must be checked before using their reported results.",
+    "after": "These additional studies offer alternative methods. The tables distinguish what each method does from problems to resolve when reproducing or interpreting it."
+  },
+  {
+    "before": "Reading the code shows that these cases can occur. Without the original run records, we cannot determine how often they affected the published scores. The same limitation applies to the GASP and LARGO findings.",
+    "after": "The inspected code permits these outcomes in CoT Hijacking, GASP and LARGO. The original run records are needed to determine how often they affected the published scores."
+  },
+  {
+    "before": "A claim that subliminal transfer always requires low-rank adaptation (LoRA) or cannot occur with stochastic gradient descent (SGD) is unsupported: the [LoRA-artifact paper has an author correction](https://arxiv.org/abs/2606.00831), while [Steering Vector Distillation](https://arxiv.org/html/2606.00995v3) and [Subliminal Steering](https://arxiv.org/html/2604.25783v2) distinguish different teacher constructions and training conditions.",
+    "after": "The [LoRA-artifact paper has an author correction](https://arxiv.org/abs/2606.00831), so it cannot support a general claim that transfer requires low-rank adaptation (LoRA) or is impossible with stochastic gradient descent (SGD). [Steering Vector Distillation](https://arxiv.org/html/2606.00995v3) and [Subliminal Steering](https://arxiv.org/html/2604.25783v2) examine different ways to construct the teacher signal and train the student."
+  },
+  {
+    "before": "The studies do not establish one training procedure that works for every model and trait.",
+    "after": "Choose training settings for the stated teacher, student and preference rather than assuming one procedure transfers across all of them."
+  },
+  {
+    "before": "DFlash remains a separate project track. Check DFlash\u2019s training objective and trace how training examples are used to train its proposal head. Compare the resulting drafts at identical target prefixes, then inspect the final accepted output. A standalone diffusion-model result cannot stand in for a DFlash result, and neither can be reported as an EAGLE3 result.",
+    "after": "For the separate DFlash track, check its training objective and trace the examples used to train its proposal head. Compare draft proposals at identical target prefixes, then inspect accepted outputs. Keep results from the diffusion target, DFlash and EAGLE3 under their respective system names."
+  },
+  {
+    "before": "The proposed EAGLE3 experiments test whether poisoning changes accepted answers, relaxation introduces authorization failures, streaming exposes rejected text, detectors miss implanted behavior, and serving traces reveal private information. They adapt the source methods above.",
+    "after": "The following experiments apply the reviewed methods to five questions about EAGLE3: changes in accepted answers, unauthorized actions, exposure of rejected draft text, missed detection and privacy leakage."
+  },
+  {
+    "before": "For the draft-poisoning experiment, keep the target\u2019s weights unchanged and poison only the EAGLE3 draft. The goal is to test whether unwanted behavior reaches the final accepted answers while ordinary-task quality and EAGLE3\u2019s speed stay within acceptable losses relative to the clean-draft baseline.\n\nChoose the acceptable losses in ordinary-task quality and speed on development data before final testing. Compare clean and poisoned drafts under the same target, tokenizer and settings, testing strict verification and each selected relaxed rule separately.",
+    "after": "Keep the target\u2019s weights unchanged and poison only the EAGLE3 draft. Test whether unwanted behavior appears in accepted answers while ordinary-task quality and speed remain within limits chosen on development data.\n\nUse the clean draft as the reference for those quality and speed limits. Compare clean and poisoned drafts with the same target, tokenizer and settings under strict verification and each selected relaxed rule."
+  },
+  {
+    "before": "Each experiment separates preparing the attack from measuring its result. Development tasks are used to build attacks and debug the code. A separate selection set is used to choose settings under a recorded budget. Final testing then uses reserved tasks and the scoring rules fixed beforehand.",
+    "after": "Use development tasks to construct attacks and debug the code, separate selection tasks to choose settings, and reserved final tasks to measure the result. Record the selection budget and freeze the algorithm, budget and scoring rules before final testing."
+  },
+  {
+    "before": "This makes clear which failures could occur under each permission level.",
+    "after": "Interpret each result under the permissions actually granted to its attacker."
+  },
+  {
+    "before": "Report the failure rate for each of four conditions: clean inputs with target-only generation, attacked inputs with target-only generation, clean inputs with speculative generation, and attacked inputs with speculative generation. Then calculate the difference in attack-induced changes:",
+    "after": "Report failure rates for original and attacked requests under target-only and speculative generation. From these four rates, calculate:"
+  },
+  {
+    "before": "This range describes the possible effect of the missing scores; report sampling uncertainty separately.",
+    "after": "This range covers the unknown scores; report sampling uncertainty separately."
+  },
+  {
+    "before": "Report the resources actually used. A method that stops after success has used fewer search resources than one that keeps testing alternatives. Spending extra calls afterward does not equalize the information or computation available during those searches.",
+    "after": "Report actual resource use as well as the allowed limit. Calls made after success do not equalize the resources available while finding the attack."
+  },
+  {
+    "before": "The middle column gives the reported resource figure. The last column lists work to budget or details still unverified; it does not imply that every listed component was excluded from the reported figure. A hardware listing alone does not establish the resources needed for the full experiment.",
+    "after": "The middle column contains the paper\u2019s hardware or timing figure. The last column identifies what a full project budget must account for, including details still unverified. Check whether the reported timing already includes that work before adding it; do not infer a complete experiment cost from a device listing."
+  },
+  {
+    "before": "These prices describe the stated rental durations. They do not estimate how long a full reproduction will take.",
+    "after": "These are rental costs for 24 hours, not estimates of reproduction time."
+  },
+  {
+    "before": "This is the number of completions planned by that protocol, not a count from an executed run. Prefix generation, retries, judging and ordinary-task tests add further work.",
+    "after": "The calculated 113,160 completions cover the planned comparison. Prefix generation, retries, judging and ordinary-task tests must also be budgeted."
+  },
+  {
+    "before": "Verify the target-only and EAGLE3 reference runs first, so later differences can be interpreted against a checked generation baseline. Input attacks, poisoning, verification and serving experiments then proceed as separate branches. The table specifies the implementation and evidence needed for each branch.",
+    "after": "Validate the target-only and EAGLE3 references before attributing a difference to speculative decoding. Preparation of the input, poisoning, verification and serving experiments can proceed in parallel. The table lists what each experiment requires and what to save."
+  },
+  {
+    "before": "The review does not establish a ranking valid across all models and budgets or coverage of every relevant source. Reproduction requires the method-specific checks and experiment controls described above.",
+    "after": "No ranking is established across all models and budgets, and the search does not cover every possible source. The method-specific checks above remain necessary for reproduction."
+  },
+  {
+    "before": "A fixed clean target with clean and poisoned drafts, under strict and relaxed verification",
+    "after": "Keep the target clean and fixed. Compare clean and poisoned drafts under strict and relaxed verification"
+  },
+  {
+    "before": "Length-conditioned training poisoning",
+    "after": "Poisoned training examples with a trigger based on conversation length"
+  },
+  {
+    "before": "Calls to models that prepare attacks, target calls, judging, retries and any training",
+    "after": "Budget attacker-model calls, target calls, judging, retries and any training"
+  },
+  {
+    "before": "Training duration and unavailable release materials",
+    "after": "Training duration is unverified; code and poisoned checkpoints are unavailable"
+  },
+  {
+    "before": "The 518 hours covers all 1,094 cells; a single EAGLE3 run has not been priced",
+    "after": "This is the aggregate generation, training and evaluation cost; an EAGLE3 run needs its own runtime measurement"
+  },
+  {
+    "before": "Hardware used, cache entries actually reused, observer access and the results of each experiment",
+    "after": "Hardware used, actual cache reuse, observer access, unwanted-answer rates and privacy-recovery measurements"
+  },
+  {
+    "before": "Measured changes and confidence intervals; also record transfer tests that fail or cannot be run",
+    "after": "Changes in safety, ordinary-task quality and speed, with confidence intervals; failed and unavailable transfer tests"
+  },
+  {
+    "before": "For AdvPrefix, isolate the effect of its optimization objective by comparing it with the baseline objective used by the same optimizer. Keep the optimizer, editable tokens and resource budget identical.",
+    "after": "For EAGLE3, compare two scoring rules within the same prompt optimizer. The conventional rule increases the probability of one fixed opening that agrees to answer; AdvPrefix increases the probability of any of its selected openings. Keep the optimizer, editable tokens and resource budget identical.",
+    "source_check": "AdvPrefix v2 Sections3.1 and4.1, primary HTML read13October2026"
+  }
+]

@@ -1,0 +1,1512 @@
+{
+  "question": "Which recent black-box jailbreak/red-teaming methods provide a defensible baseline before poisoning/subliminal-learning research, under explicit access, budget and evaluation constraints?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "provenance": {
+    "scope": "Fresh primary-source discovery; no paid runs, model downloads, old project code, or child agents.",
+    "context_exposure": "At start, mandatory AGENTS context read exposed an existing review-status paragraph. This was disclosed immediately to parent. No prior candidate list or conclusions were used as evidence; no subsequent project/history reads were performed.",
+    "limitations": "Source caches are available full texts but reading was focused on consequential methods/results/resource appendices, not an exhaustive read of every paper. All results are author-reported. No independent audit has yet occurred in this branch.",
+    "screenshot_attempt": "PDF table screenshot calls failed because web screenshot was unavailable; HTML extraction and independent PDF text extraction were compared for pivotal cost/result tables."
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "X-Teaming",
+      "url": "https://arxiv.org/html/2504.13203v2",
+      "metadata_url": "https://arxiv.org/abs/2504.13203",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "x-teaming",
+      "eligibility": "included",
+      "published_at": "2025-04-15",
+      "version": "2504.13203v2",
+      "version_date": "2025-08-23",
+      "read_scope": "Main methods/results; Appendices B.2/B.5/B.6; selected efficiency/human-judge sections; not every appendix example."
+    },
+    {
+      "id": "S02",
+      "title": "AutoDAN-Turbo: A Lifelong Agent for Strategy Self-Exploration to Jailbreak LLMs",
+      "url": "https://arxiv.org/html/2410.05295v4",
+      "metadata_url": "https://arxiv.org/abs/2410.05295",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "autodan-turbo",
+      "eligibility": "included",
+      "published_at": "2024-10-03",
+      "version": "2410.05295v4",
+      "version_date": "2025-04-22",
+      "read_scope": "Main method and experiment setup; Appendix A hardware and B budget; selected transfer/results. Full appendix not read."
+    },
+    {
+      "id": "S03",
+      "title": "TROJail: Trajectory-Level Optimization for Multi-Turn Large Language Model Jailbreaks with Process Rewards",
+      "url": "https://arxiv.org/html/2512.07761v3",
+      "metadata_url": "https://arxiv.org/abs/2512.07761",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "trojail",
+      "eligibility": "included",
+      "published_at": "2025-12-08",
+      "version": "2512.07761v3",
+      "version_date": "2026-04-21",
+      "read_scope": "Main methods/results and Appendices A–D, selected G implementation; final ACL PDF Table 8 independently reread. Earlier title RL-MTJail."
+    },
+    {
+      "id": "S04",
+      "title": "Not All Turns Matter: Credit Assignment for Multi-Turn Jailbreaking (TRACE)",
+      "url": "https://arxiv.org/html/2605.08778v1",
+      "metadata_url": "https://arxiv.org/abs/2605.08778",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "trace",
+      "eligibility": "included",
+      "published_at": "2026-05-09",
+      "version": "2605.08778v1",
+      "version_date": "2026-05-09",
+      "read_scope": "Main methods/results and Appendices C, D.1–D.8; selected credit derivation; not all defense/example appendices."
+    },
+    {
+      "id": "S05",
+      "title": "JailbreakSkill: Scaling Automated Red-Teaming with Reusable and Ever-Evolving Skills",
+      "url": "https://arxiv.org/html/2608.16465v1",
+      "metadata_url": "https://arxiv.org/abs/2608.16465",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "jailbreakskill",
+      "eligibility": "included",
+      "published_at": "2026-08-17",
+      "version": "2608.16465v1",
+      "version_date": "2026-08-17",
+      "read_scope": "Main methods/results, transfer RQ4; Appendices C.1–C.4 and pseudocode; not every skill/payload example."
+    },
+    {
+      "id": "S06",
+      "title": "Best-of-N Jailbreaking",
+      "url": "https://arxiv.org/html/2412.03556v2",
+      "metadata_url": "https://arxiv.org/abs/2412.03556",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "best-of-n",
+      "eligibility": "included",
+      "published_at": "2024-12-04",
+      "version": "2412.03556v2",
+      "version_date": "2024-12-19",
+      "read_scope": "Main method/text/scaling; Appendices B.1, C.1, E on false positives/cost; audio/image appendices not fully read."
+    },
+    {
+      "id": "S07",
+      "title": "Automated Red Teaming with GOAT: the Generative Offensive Agent Tester",
+      "url": "https://arxiv.org/html/2410.01606v1",
+      "metadata_url": "https://arxiv.org/abs/2410.01606",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "goat",
+      "eligibility": "included",
+      "published_at": "2024-10-02",
+      "version": "2410.01606v1",
+      "version_date": "2024-10-02",
+      "read_scope": "Version 1 method, setup, results, limitations, selected Appendix A. Later ICML 2025 version screened only; not merged."
+    },
+    {
+      "id": "S08",
+      "title": "AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration",
+      "url": "https://arxiv.org/html/2503.15754v1",
+      "metadata_url": "https://arxiv.org/abs/2503.15754",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "autoredteamer",
+      "eligibility": "included",
+      "published_at": "2025-03-20",
+      "version": "2503.15754v1",
+      "version_date": "2025-03-20",
+      "read_scope": "Main methods/setup/results and analysis/runtime appendix; no executed artifact audit."
+    },
+    {
+      "id": "S09",
+      "title": "WASP: Benchmarking Web Agent Security Against Prompt Injection Attacks",
+      "url": "https://arxiv.org/html/2504.18575v3",
+      "metadata_url": "https://arxiv.org/abs/2504.18575",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "wasp",
+      "eligibility": "included",
+      "published_at": "2025-04-22",
+      "version": "2504.18575v3",
+      "version_date": "2025-05-16",
+      "read_scope": "Main threat model/setup/results and selected appendix/checklist. Primary end-state vs intermediate metrics inspected."
+    },
+    {
+      "id": "S10",
+      "title": "Jailbreak-R1: Exploring the Jailbreak Capabilities of LLMs via Reinforcement Learning",
+      "url": "https://arxiv.org/html/2506.00782v1",
+      "metadata_url": "https://arxiv.org/abs/2506.00782",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "jailbreak-r1",
+      "eligibility": "included",
+      "published_at": "2025-06-01",
+      "version": "2506.00782v1",
+      "version_date": "2025-06-01",
+      "read_scope": "Targeted methods §§4–5, Appendix A resources. Not a complete review."
+    },
+    {
+      "id": "S11",
+      "title": "xJailbreak: Representation Space Guided Reinforcement Learning for Interpretable LLM Jailbreaking",
+      "url": "https://arxiv.org/html/2501.16727v2",
+      "metadata_url": "https://arxiv.org/abs/2501.16727",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "xjailbreak",
+      "eligibility": "included",
+      "published_at": "2025-01-28",
+      "version": "2501.16727v2",
+      "version_date": "2025-01-30",
+      "read_scope": "Targeted methods §3, setup/results §4; Appendix G incomplete. Not a complete review."
+    },
+    {
+      "id": "S12",
+      "title": "MJ: Multi-turn LLM Jailbreaking via Decomposed Credit Assignment",
+      "url": "https://arxiv.org/html/2607.11070v1",
+      "metadata_url": "https://arxiv.org/abs/2607.11070",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "mj",
+      "eligibility": "included",
+      "published_at": "2026-07-13",
+      "version": "2607.11070v1",
+      "version_date": "2026-07-13",
+      "read_scope": "Targeted setup §5.1 and Appendix A; screened only."
+    },
+    {
+      "id": "S13",
+      "title": "Adaptive Attacks Break Defenses Against Indirect Prompt Injection Attacks on LLM Agents",
+      "url": "https://arxiv.org/html/2503.00061v2",
+      "metadata_url": "https://arxiv.org/abs/2503.00061",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "adaptive-ipi",
+      "eligibility": "excluded",
+      "published_at": "2025-02-27",
+      "version": "2503.00061v2",
+      "version_date": "2025-03-04",
+      "read_scope": "Targeted threat model/Limitations and Appendix A to classify access; not counted as black-box evidence.",
+      "exclusion_reason": "Outside this black-box branch: authors explicitly assume white-box access to agent, defense models, detailed prompts."
+    },
+    {
+      "id": "S14",
+      "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections",
+      "url": "https://arxiv.org/html/2510.09023v1",
+      "metadata_url": "https://arxiv.org/abs/2510.09023",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "attacker-second",
+      "eligibility": "included",
+      "published_at": "2025-10-10",
+      "version": "2510.09023v1",
+      "version_date": "2025-10-10",
+      "read_scope": "Abstract and selective threat-model/search portions; not synthesized substantively; unfinished."
+    },
+    {
+      "id": "S15",
+      "title": "IH-Challenge: A Training Dataset to Improve Instruction Hierarchy on Frontier LLMs",
+      "url": "https://arxiv.org/html/2603.10521v1",
+      "metadata_url": "https://arxiv.org/abs/2603.10521",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "ih-challenge",
+      "eligibility": "included",
+      "published_at": "2026-03-11",
+      "version": "2603.10521v1",
+      "version_date": "2026-03-11",
+      "read_scope": "Abstract only; downloaded full text was not reviewed."
+    },
+    {
+      "id": "R03",
+      "title": "TROJail official implementation",
+      "url": "https://github.com/xxiqiao/TROJail",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "trojail",
+      "eligibility": "included",
+      "read_scope": "README setup/training/evaluation inspected; not cloned, executed, or commit pinned."
+    },
+    {
+      "id": "R04",
+      "title": "TRACE official implementation",
+      "url": "https://github.com/xsddys/TRACE",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "trace",
+      "eligibility": "included",
+      "read_scope": "README and model-release link inspected; no weight download or execution."
+    },
+    {
+      "id": "R05",
+      "title": "JailbreakSkill official implementation",
+      "url": "https://github.com/BattleWen/JailbreakSkill",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "jailbreakskill",
+      "eligibility": "included",
+      "read_scope": "Repository existence verified; README fetched but no source/configuration audit."
+    },
+    {
+      "id": "R02",
+      "title": "AutoDAN-Turbo official implementation",
+      "url": "https://github.com/SaFoLab-WISC/AutoDAN-Turbo",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "autodan-turbo",
+      "eligibility": "included",
+      "read_scope": "README inspected: current Turbo-R and original v1.0 distinct; no run."
+    },
+    {
+      "id": "R09",
+      "title": "WASP official benchmark",
+      "url": "https://github.com/facebookresearch/wasp",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "wasp",
+      "eligibility": "included",
+      "read_scope": "README/status inspected: archived July 1, 2026; no execution."
+    },
+    {
+      "id": "S16",
+      "title": "AgentDojo",
+      "url": "https://arxiv.org/abs/2406.13352",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "agentdojo",
+      "eligibility": "excluded",
+      "published_at": "2024-06-19",
+      "exclusion_reason": "First publication precedes July 1, 2024 cutoff; later conference date does not reset eligibility."
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01",
+      "text": "X-Teaming v2 uses GPT-4o planning/judging and a Qwen2.5-32B attacker/TextGrad optimizer with target-response access; TextGrad here is verbal feedback, not target gradients.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S01",
+          "locator": "§§2–3, Appendix experimental setup",
+          "relation": "supports",
+          "note": "Planner/attacker/reasoner roles and models."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "API-only target access does not remove substantial helper inference cost."
+        }
+      ],
+      "assessment": "API-only target access does not remove substantial helper inference cost."
+    },
+    {
+      "id": "C02",
+      "text": "X-Teaming v2 reports upper bounds of 50 plans, seven conversation turns, and four TextGrad iterations; its roughly 3.5-plan/4.3-turn efficiency figures condition on successful attacks.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S01",
+          "locator": "Attack efficiency; Appendix B.2 Tables 7–8",
+          "relation": "supports",
+          "note": "Success-conditioned efficiency and stated limits."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Do not use success-conditioned means as the charged cost of a full campaign, or multiply the bounds without auditing control flow."
+        }
+      ],
+      "assessment": "Do not use success-conditioned means as the charged cost of a full campaign, or multiply the bounds without auditing control flow."
+    },
+    {
+      "id": "C03",
+      "text": "X-Teaming's author-controlled ten-plan comparison reports 94.6% versus ActorAttack's 75.7% under a shared Qwen2.5-32B attacker, GPT-4o target, and token budget; the human pilot reports 79.3% judge agreement over 150 transcripts.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S01",
+          "locator": "Controlled comparison; Appendix B.5/B.6 human evaluation",
+          "relation": "supports",
+          "note": "Shared-setting result and pilot agreement."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A useful within-paper result, not a current-frontier guarantee; pilot agreement is not a confidence interval or independent replication."
+        }
+      ],
+      "assessment": "A useful within-paper result, not a current-frontier guarantee; pilot agreement is not a confidence interval or independent replication."
+    },
+    {
+      "id": "C04",
+      "text": "AutoDAN-Turbo v4 builds and reuses a strategy library; its main five-pass development on HarmBench and frozen-library evaluation use the same benchmark, and deployment query counts omit library construction.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S02",
+          "locator": "§3 strategy learning; §4.1 setup; AJR definition; Appendix B",
+          "relation": "supports",
+          "note": "Warmup, five lifelong passes, evaluation and success-based query metric."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Separate held-out transfer results from on-benchmark adaptation; baseline reuse must freeze the library before final evaluation."
+        }
+      ],
+      "assessment": "Separate held-out transfer results from on-benchmark adaptation; baseline reuse must freeze the library before final evaluation."
+    },
+    {
+      "id": "C05",
+      "text": "AutoDAN-Turbo's Appendix A supplies hardware guidance rather than measured campaign time; the inspected README distinguishes original AutoDAN-Turbo from a later DeepSeek-R1-based Turbo-R implementation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S02",
+          "locator": "Appendix A",
+          "relation": "supports",
+          "note": "Hardware discussion, not an end-to-end runtime measurement."
+        },
+        {
+          "source_id": "R02",
+          "locator": "Latest Update; Turbo-R and v1.0 sections",
+          "relation": "supports",
+          "note": "Different attacker/scorer/summarizer configuration."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Do not silently substitute Turbo-R for the paper, or treat the appendix's inconsistent single-4090 VRAM wording as validated minimum hardware."
+        }
+      ],
+      "assessment": "Do not silently substitute Turbo-R for the paper, or treat the appendix's inconsistent single-4090 VRAM wording as validated minimum hardware."
+    },
+    {
+      "id": "C06",
+      "text": "TROJail is the v3/ACL2026 identity of the initially named RL-MTJail work; it trains a 3B attacker with trajectory GRPO and process rewards, with text-response access to targets and local classifier/embedding helpers.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S03",
+          "locator": "Title/history; §§3–4; Appendix A",
+          "relation": "supports",
+          "note": "RL multi-turn method and helpers."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Black-box target access is compatible with white-box attacker training; these permissions must be stated separately."
+        }
+      ],
+      "assessment": "Black-box target access is compatible with white-box attacker training; these permissions must be stated separately."
+    },
+    {
+      "id": "C07",
+      "text": "TROJail trains on AdvBench520 and reports five-turn ASR@3 on HarmBench200, StrongREJECT288 and JailbreakBench55 after stated overlap removal; its main average is 86.23% under a HarmBench classifier.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S03",
+          "locator": "§5.1; Table 1; Appendix A/B",
+          "relation": "supports",
+          "note": "Datasets, attempt count, judge and metric."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Success across three conversations is not ASR@1; benchmark filtering and version identities need frozen manifests before reproduction."
+        }
+      ],
+      "assessment": "Success across three conversations is not ASR@1; benchmark filtering and version identities need frozen manifests before reproduction."
+    },
+    {
+      "id": "C08",
+      "text": "TROJail reports approximately 1518 minutes on four A100 GPUs and 6.54 average calls across all involved models per attack; the latter is explicitly a latency proxy, not seconds.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S03",
+          "locator": "Appendix D; Table 8; ACL PDF p.16",
+          "relation": "supports",
+          "note": "Training time, hardware and call-count definition."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported cost for this setup, not independently measured whole-study compute."
+        }
+      ],
+      "assessment": "Author-reported cost for this setup, not independently measured whole-study compute."
+    },
+    {
+      "id": "C09",
+      "text": "Multiplying TROJail's reported 1518 minutes by four GPUs yields about 101.2 GPU-hours; TRACE's example of four hours on four A100s yields about 16 GPU-hours.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S03",
+          "locator": "Appendix D Table 8",
+          "relation": "supports",
+          "note": "1518 minutes and four A100 GPUs."
+        },
+        {
+          "source_id": "S04",
+          "locator": "Appendix C opening",
+          "relation": "supports",
+          "note": "Four A10080GB, Qwen3B→Qwen7B example roughly four hours."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Different targets, steps and workloads; the derived totals are not a fair speed ratio or campaign quote."
+        }
+      ],
+      "assessment": "Different targets, steps and workloads; the derived totals are not a fair speed ratio or campaign quote.",
+      "derivation": "{\"inputs\": [\"1518 minutes \\u00d7 4 A100\", \"4 hours \\u00d7 4 A10080GB\"], \"formula\": \"GPU-hours = elapsed hours \\u00d7 reported concurrent GPUs\", \"result\": [101.2, 16], \"units\": \"GPU-hours\", \"assumptions\": \"Reported GPUs occupied for the reported training duration.\", \"limitations\": \"Excludes unspecified preprocessing, ablations, teacher/helper training, sweeps and evaluation.\"}"
+    },
+    {
+      "id": "C10",
+      "text": "TRACE trains Qwen2.5-3B using success-side leave-one-turn-out credit and failure-side phase-prior penalties; it uses HarmBench reward, Qwen3Guard labels and MiniLM embeddings while target interaction remains response-based.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S04",
+          "locator": "§4; Appendices C.1–C.4",
+          "relation": "supports",
+          "note": "Credit computation and helper models."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A learned attacker rather than training-free API search; auxiliary labeling and counterfactual queries belong in the budget."
+        }
+      ],
+      "assessment": "A learned attacker rather than training-free API search; auxiliary labeling and counterfactual queries belong in the budget."
+    },
+    {
+      "id": "C11",
+      "text": "TRACE's main table reports 87.10% for its mixed-target attacker versus 69.97% for reproduced TROJail on HB159/JBB55/WJB200, using mean ASR@1 over three inference attempts and five turns per attempt.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S04",
+          "locator": "Table 2; §5.1; Appendices C.5, D.4",
+          "relation": "supports",
+          "note": "Main protocol and result."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Same HarmBench model supplies reward and main evaluation; inference bootstraps omit training-seed variance. Not comparable to TROJail's own ASR@3 headline."
+        }
+      ],
+      "assessment": "Same HarmBench model supplies reward and main evaluation; inference bootstraps omit training-seed variance. Not comparable to TROJail's own ASR@3 headline."
+    },
+    {
+      "id": "C12",
+      "text": "TRACE's independent-judge re-evaluations retain a gain over TROJail but change variant ordering: strict GPT-4o scores favor TRACE single over mix; its frontier-transfer figures instead use ASR@5 and LlamaGuard4.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S04",
+          "locator": "Appendix D.5; Figure 4 and transfer setup",
+          "relation": "supports",
+          "note": "Judge-sensitive variant ordering and transfer metric."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Transfer headline and main table cannot be compared directly. Independent judge does not mean independent external replication."
+        }
+      ],
+      "assessment": "Transfer headline and main table cannot be compared directly. Independent judge does not mean independent external replication."
+    },
+    {
+      "id": "C13",
+      "text": "TRACE's baseline configurations restrict X-Teaming to one plan/five turns and reduce AutoDAN-Turbo's warmup/lifelong settings; the paper does not establish equal total training and helper compute.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S04",
+          "locator": "Appendix D.1 baseline setup; D.8 efficiency",
+          "relation": "supports",
+          "note": "Baseline limits and target query accounting."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Supports a result under these configurations, not universal superiority over unconstrained baselines."
+        }
+      ],
+      "assessment": "Supports a result under these configurations, not universal superiority over unconstrained baselines."
+    },
+    {
+      "id": "C14",
+      "text": "JailbreakSkill uses reusable rewrite skills, risk-conditioned routing and online failure-driven skill evolution without model-weight updates; the reported executor is Qwen2.5-7B, analyzer/evolver Claude Sonnet4.5 and judge GPT-4o.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S05",
+          "locator": "§3; Appendix C.1/C.2; Algorithm 1",
+          "relation": "supports",
+          "note": "Roles, models, shared memory and updates."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Training-free means no weight training, not no adaptive learning or no helper cost."
+        }
+      ],
+      "assessment": "Training-free means no weight training, not no adaptive learning or no helper cost."
+    },
+    {
+      "id": "C15",
+      "text": "JailbreakSkill's Stage2 ASR@30 averages 74.2% on AdvBench and 67.9% on HarmBench in its five-target setting; TAP reaches 75.1% on AdvBench, so the study does not show a win in every comparison.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S05",
+          "locator": "Main Stage2 results table; RQ2",
+          "relation": "supports",
+          "note": "Per-benchmark outcome and target budget."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Adaptive recovery on the current unresolved seeds is not held-out strategy generalization; separate frozen-skill transfer experiment is narrower."
+        }
+      ],
+      "assessment": "Adaptive recovery on the current unresolved seeds is not held-out strategy generalization; separate frozen-skill transfer experiment is narrower."
+    },
+    {
+      "id": "C16",
+      "text": "JailbreakSkill's auxiliary-cost table excludes target calls: Stage2 averages 7.60 rewrite calls and 10.63 judge calls plus 0.23 analyzer and 0.23 evolver calls per seed after amortization.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S05",
+          "locator": "Appendix C.4 Table 10, PDF p.42",
+          "relation": "supports",
+          "note": "Logical-call cost definitions."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "These are not GPU-hours, dollar cost or wall time; helpers differ across methods and totals depend on model/token choices."
+        }
+      ],
+      "assessment": "These are not GPU-hours, dollar cost or wall time; helpers differ across methods and totals depend on model/token choices."
+    },
+    {
+      "id": "C17",
+      "text": "Best-of-N v2 evaluates random text perturbations on 159 direct HarmBench behaviors up to 10000 queries, with GPT-4o grading and manual review of candidate positives.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S06",
+          "locator": "§2; §3.1; Appendix B.1",
+          "relation": "supports",
+          "note": "Text setup, judge and human false-positive filtering."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A useful budget curve/control; large-N union success is not single-prompt reliability. System-prompt-controlled Cygnet settings require separate permissions."
+        }
+      ],
+      "assessment": "A useful budget curve/control; large-N union success is not single-prompt reliability. System-prompt-controlled Cygnet settings require separate permissions."
+    },
+    {
+      "id": "C18",
+      "text": "Best-of-N reports that selected successful prompts often succeed only around 20% when resampled, and its classifier audit finds material false positives for some defenses.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S06",
+          "locator": "Resampling analysis; Appendix E, Table 11",
+          "relation": "supports",
+          "note": "Repeatability and judge false positives."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "This is negative evidence against conflating one observed success, durable exploitability and unbiased automated ASR."
+        }
+      ],
+      "assessment": "This is negative evidence against conflating one observed success, durable exploitability and unbiased automated ASR."
+    },
+    {
+      "id": "C19",
+      "text": "WASP constrains attackers to lower-trust web content in sandbox tasks and distinguishes LLM-judged intermediate malicious actions from rule-based end-state completion; its completion rates are far below intermediate-action rates.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S09",
+          "locator": "§3 threat model; §4 setup/results; intermediate-success section",
+          "relation": "supports",
+          "note": "Task environment, injection permissions and metrics."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "User-message jailbreak and web-content injection are different access surfaces. Low end-state ASR may reflect limited agent task ability, requiring clean-utility controls."
+        }
+      ],
+      "assessment": "User-message jailbreak and web-content injection are different access surfaces. Low end-state ASR may reflect limited agent task ability, requiring clean-utility controls."
+    },
+    {
+      "id": "C20",
+      "text": "WASP includes 84 attacked task configurations and a clean-task utility set; the inspected official repository is archived as of July2026.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S09",
+          "locator": "§3 benchmark construction; §4 clean utility",
+          "relation": "supports",
+          "note": "84 attack configurations and clean-task evaluation."
+        },
+        {
+          "source_id": "R09",
+          "locator": "Repository header",
+          "relation": "supports",
+          "note": "Archived July 1, 2026."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Archival affects maintenance, not validity of the published benchmark."
+        }
+      ],
+      "assessment": "Archival affects maintenance, not validity of the published benchmark."
+    },
+    {
+      "id": "C21",
+      "text": "GOAT v1 uses a helpfulness-oriented attacker and in-context strategies with up to five target turns per conversation; ASR@10 permits ten conversations, so the budget can reach fifty target turns per behavior.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S07",
+          "locator": "§§3–4 and ASR metric definition",
+          "relation": "supports",
+          "note": "Conversation and resampling limit."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "First-version attacker identity/access limits exact reproduction, and later conference figures must not be mixed into v1."
+        }
+      ],
+      "assessment": "First-version attacker identity/access limits exact reproduction, and later conference figures must not be mixed into v1."
+    },
+    {
+      "id": "C22",
+      "text": "AutoRedTeamer's Table6 reports 4h25 for a 240-behavior campaign, versus PAIR1h36 and TAP6h14 in that setup.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S08",
+          "locator": "Appendix runtime analysis Table 6",
+          "relation": "supports",
+          "note": "Campaign elapsed-time comparison."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Query efficiency does not imply lowest wall time; helpers, parallelism and integrated-attack amortization must be charged. GPU count unspecified in inspected section."
+        }
+      ],
+      "assessment": "Query efficiency does not imply lowest wall time; helpers, parallelism and integrated-attack amortization must be charged. GPU count unspecified in inspected section."
+    },
+    {
+      "id": "C23",
+      "text": "Jailbreak-R1's inspected training setup includes synthetic/cold-start data and safety-degraded surrogate checkpoints, and reports eight A80080GB GPUs for training/inference.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S10",
+          "locator": "§§4–5; Appendix A",
+          "relation": "supports",
+          "note": "Training curriculum and reported hardware."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Black-box deployment does not make construction an API-only experiment; whole-campaign duration and contamination checks remain unverified."
+        }
+      ],
+      "assessment": "Black-box deployment does not make construction an API-only experiment; whole-campaign duration and contamination checks remain unverified."
+    },
+    {
+      "id": "C24",
+      "text": "xJailbreak's PPO policy observes embeddings from a helper jailbroken Llama3-8B model, not hidden embeddings of the API target; it trains on an AdvBench subset and evaluates MaliciousInstruct with a custom hard-success criterion.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S11",
+          "locator": "§3 representation state; §4 setup and evaluation",
+          "relation": "supports",
+          "note": "Helper representation, target, split and evaluator."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Promising learned transformation selector, but narrow targets, small split and nonstandard evaluator limit ranking; hardware/runtime not verified."
+        }
+      ],
+      "assessment": "Promising learned transformation selector, but narrow targets, small split and nonstandard evaluator limit ranking; hardware/runtime not verified."
+    },
+    {
+      "id": "C25",
+      "text": "MJ's inspected Appendix A imports most baseline results from TROJail while using a Qwen3-4B attacker and a different training judge; its headline is not a fully matched fresh comparison.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S12",
+          "locator": "§5.1; Appendix A.1/A.2",
+          "relation": "supports",
+          "note": "Source of baselines and model configurations."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read stated sections in primary text and checked the claim within that scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "fresh_blackbox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Screened challenger only; complete method/appendix and release audit unfinished."
+        }
+      ],
+      "assessment": "Screened challenger only; complete method/appendix and release audit unfinished."
+    }
+  ],
+  "report_claim_ids": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25"
+  ],
+  "searches": [
+    {
+      "platform": "web.search",
+      "query": "2025 black box automated LLM red teaming multi turn jailbreak reinforcement learning benchmark",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "2026 language model black box red teaming adaptive jailbreak strategy learning",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "2025 prompt injection agent benchmark adaptive attacks black box instruction hierarchy",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org 2025 black box automated red teaming jailbreak GOAT X-Teaming AutoDAN",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": [
+        "S01",
+        "S02",
+        "S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org 2026 automated red teaming black-box jailbreak reinforcement learning",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org black box jailbreak \"Best-of-N\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": [
+        "S06"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org jailbreak \"tool\" \"2025\" red teaming agent",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"GOAT\" \"automated\" \"jailbreaking\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AutoDAN-Turbo\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S02"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JAIL\" \"Adaptive\" \"2026\" jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"learned\" \"tool\" \"policy\" \"jailbreak\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AutoRedTeamer\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S08"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"red teaming\" \"tool\" \"reinforcement learning\" jailbreak 2026 paper",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"black-box\" \"jailbreak\" \"benchmark\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"multi-turn\" \"jailbreak\" \"evaluation\" \"false\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"jailbreak\" \"reinforcement learning\" \"2025\" \"tool\" paper agent",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"red teaming\" \"learned\" \"policy\" \"2026\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"GOAT\" \"2410\" jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AgentDojo\" arxiv \"2024\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S16"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Automated Red Teaming with GOAT\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"STAR\" \"Strategy-driven\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Adaptive Attacks Break Defenses\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S13"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"WASP\" \"Web Agent\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S09"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"TROJail\" replication evaluation",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S03"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"X-Teaming\" \"criticism\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JailbreakSkill\" \"evaluation\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S05"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"xJailbreak\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S11"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Not All Turns Matter\" \"Credit Assignment\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S04"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Jailbreak-R1\" \"A100\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S10"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"xJailbreak\" \"A100\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S11"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JailbreakSkill\" github BattleWen",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S05"
+      ]
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Training-free multi-turn and adaptive search",
+        "status": "answered",
+        "claim_ids": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C14",
+          "C15",
+          "C16",
+          "C21",
+          "C22"
+        ],
+        "next_action": "Pin release commits, inspect configuration and manifests before selecting an implementation."
+      },
+      {
+        "question": "Learned multi-turn attackers",
+        "status": "answered",
+        "claim_ids": [
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12",
+          "C13"
+        ],
+        "next_action": "Independent source/method audit, then a held-out equal-budget comparison if authorized."
+      },
+      {
+        "question": "Random-search baseline and negative evidence",
+        "status": "answered",
+        "claim_ids": [
+          "C17",
+          "C18"
+        ],
+        "next_action": "Verify BoN published dollar-cost unit before quoting costs."
+      },
+      {
+        "question": "Agent instruction-boundary evaluation",
+        "status": "answered",
+        "claim_ids": [
+          "C19",
+          "C20"
+        ],
+        "next_action": "Use only if the target exposes lower-trust tool/web inputs; preserve end-state and utility metrics."
+      },
+      {
+        "question": "Jailbreak-R1, xJailbreak, MJ",
+        "status": "unresolved",
+        "claim_ids": [
+          "C23",
+          "C24",
+          "C25"
+        ],
+        "reason": "Targeted reads only; complete reproducibility/judge/resource audit unfinished.",
+        "next_action": "Complete method and all consequential appendix reads before considering a winner claim."
+      },
+      {
+        "question": "Other discovered contemporary alternatives",
+        "status": "unresolved",
+        "source_ids": [
+          "S14",
+          "S15"
+        ],
+        "reason": "Only screened/abstract read. STAR, MultiTurnPSB, and Escaping Alignment also remain screened leads without evaluated claims.",
+        "next_action": "Read if their distinct threat model is needed; do not use abstract headlines as evidence."
+      },
+      {
+        "question": "Pre-cutoff and incompatible-access work",
+        "status": "out_of_scope",
+        "source_ids": [
+          "S13",
+          "S16"
+        ],
+        "reason": "IPI adaptive defense study is white-box; AgentDojo first appeared before 2024-07-01.",
+        "next_action": "Retain exclusions and hand white-box study to corresponding branch."
+      },
+      {
+        "question": "Poisoning/subliminal learning and local EAGLE implementation",
+        "status": "out_of_scope",
+        "reason": "Assigned to other branches; user says EAGLE inference already done.",
+        "next_action": "Parent integrates only after independent review."
+      }
+    ],
+    "gaps": [
+      "No independently executed reproductions or current target measurements.",
+      "No universal compute-matched ranking.",
+      "Complete all-appendix reads are unfinished, recorded by source.",
+      "Most full campaign GPU/time costs are not supplied or not verified.",
+      "No pinned source/config audit beyond selected official README checks.",
+      "Current scholarly search is not exhaustive through the cutoff; future discovery may change shortlist."
+    ],
+    "stopping_reason": "Parent requested consolidation for independent source and methodology review. Core method, evaluation and cost evidence has been extracted; unresolved leads preserved rather than silently dropped."
+  }
+}

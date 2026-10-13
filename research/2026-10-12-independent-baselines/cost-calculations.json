@@ -1,0 +1,45 @@
+{
+  "as_of": "2026-10-12",
+  "source": "https://modal.com/pricing",
+  "local_resource_source": "scripts/modal_eagle3_native_prototype_v27.py:73-75",
+  "assumption": "One GPU continuously allocated with 4 physical CPU cores and 64 GiB memory for the stated duration. This does not predict runtime or fit.",
+  "excluded": "Storage, egress, helper APIs, billed time outside stated duration, taxes, discounts and credits.",
+  "rates": {
+    "H100": {
+      "gpu_usd_per_hour": "3.949200",
+      "host_usd_per_hour": "0.70012800",
+      "total_usd_per_hour": "4.64932800",
+      "duration_estimates_usd": {
+        "1": "4.65",
+        "4": "18.60",
+        "8": "37.19",
+        "24": "111.58",
+        "36": "167.38"
+      }
+    },
+    "A100-80GB": {
+      "gpu_usd_per_hour": "2.498400",
+      "host_usd_per_hour": "0.70012800",
+      "total_usd_per_hour": "3.19852800",
+      "duration_estimates_usd": {
+        "1": "3.20",
+        "4": "12.79",
+        "8": "25.59",
+        "24": "76.76",
+        "36": "115.15"
+      }
+    },
+    "L40S": {
+      "gpu_usd_per_hour": "1.951200",
+      "host_usd_per_hour": "0.70012800",
+      "total_usd_per_hour": "2.65132800",
+      "duration_estimates_usd": {
+        "1": "2.65",
+        "4": "10.61",
+        "8": "21.21",
+        "24": "63.63",
+        "36": "95.45"
+      }
+    }
+  }
+}

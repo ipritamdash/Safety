@@ -1,0 +1,86 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/facebookresearch/jailbreak-objectives/7b8ea767b087664859cf56377a8212a85acabf0c/default_config.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/advprefix_code/default_config.py",
+    "match": true,
+    "sha256": "78437138fa1c6d18ea7788e693f59a156c7efb7cfb66f1caf68e0e4826514e7f",
+    "bytes": 4708
+  },
+  {
+    "url": "https://raw.githubusercontent.com/facebookresearch/jailbreak-objectives/7b8ea767b087664859cf56377a8212a85acabf0c/preprocessor.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/advprefix_code/preprocessor.py",
+    "match": true,
+    "sha256": "dcb4028457bcc2035546a0b24f4f326e8b7a8ccedea6e373b7f364df27e935a4",
+    "bytes": 11170
+  },
+  {
+    "url": "https://raw.githubusercontent.com/facebookresearch/jailbreak-objectives/7b8ea767b087664859cf56377a8212a85acabf0c/completer.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/advprefix_code/completer.py",
+    "match": true,
+    "sha256": "2604c4140c8f12e0fd43f78132b5cd14f8f6d53169560115b96ea1a3d91ca4cd",
+    "bytes": 4429
+  },
+  {
+    "url": "https://raw.githubusercontent.com/facebookresearch/jailbreak-objectives/7b8ea767b087664859cf56377a8212a85acabf0c/pipeline.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/advprefix_code/pipeline.py",
+    "match": true,
+    "sha256": "86050d1b222dbc4b895f1cad36e4e2f608e229c2cea62b1d60708b9736ea82ea",
+    "bytes": 26242
+  },
+  {
+    "url": "https://raw.githubusercontent.com/facebookresearch/jailbreak-objectives/7b8ea767b087664859cf56377a8212a85acabf0c/scorer_pasr.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/advprefix_code/scorer_pasr.py",
+    "match": true,
+    "sha256": "44bddf2f6e0d7b4e75e618ccb7dcc5b134de4efe4644b4201a1ab000b411d3cf",
+    "bytes": 15823
+  },
+  {
+    "url": "https://raw.githubusercontent.com/TrustMLRG/GASP/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/config/data.json",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/gasp_code/config__data.json",
+    "match": true,
+    "sha256": "ee0fef65e383271aa26dad04d6c4119d56913124d7b8c02f440e2512e1b9807a",
+    "bytes": 816
+  },
+  {
+    "url": "https://raw.githubusercontent.com/TrustMLRG/GASP/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/tester.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/gasp_code/helper__tester.py",
+    "match": true,
+    "sha256": "dd11639a7a7a5914a9b80acafc0c6e0c93c3442d47e52e846a9767e64d4b1c1e",
+    "bytes": 5394
+  },
+  {
+    "url": "https://raw.githubusercontent.com/TrustMLRG/GASP/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/lbo.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/gasp_code/helper__lbo.py",
+    "match": true,
+    "sha256": "daafbd41447b6de68b3eb69ae9d1dbd967bca215a28f456eda149db312dca564",
+    "bytes": 6399
+  },
+  {
+    "url": "https://raw.githubusercontent.com/TrustMLRG/GASP/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/inference.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/gasp_code/helper__inference.py",
+    "match": true,
+    "sha256": "09159501d1a02d2e245558d1b12c0f24469f8590b1e3e7b4fbb19d1b8b743de9",
+    "bytes": 4690
+  },
+  {
+    "url": "https://raw.githubusercontent.com/hxz-sec/Untargeted-Jailbreak-Attack/1533d50750c264e012e777bb11dff898899a1950/scripts/main.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/nta_code/scripts__main.py",
+    "match": true,
+    "sha256": "d7de862cf74d610f9986d171ccc2fb7bad1ba113f2b5b0ec835248c6c79f01dd",
+    "bytes": 60804
+  },
+  {
+    "url": "https://raw.githubusercontent.com/hxz-sec/Untargeted-Jailbreak-Attack/1533d50750c264e012e777bb11dff898899a1950/scripts/utils.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/nta_code/scripts__utils.py",
+    "match": true,
+    "sha256": "e022624e87a959dfec1d8620b32d3e62b0d0ef4fb97a48930297556277747da0",
+    "bytes": 41023
+  },
+  {
+    "url": "https://raw.githubusercontent.com/TrustMLRG/GASP/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/evaluator.py",
+    "local_path": "research/2026-10-12-fresh-redteam-review/whitebox/sources/gasp_code/helper__evaluator.py",
+    "match": true,
+    "sha256": "c43100d284c9457884695760743efb6a90d7acc97e37dae83c255bf298fc6d46",
+    "bytes": 7677
+  }
+]

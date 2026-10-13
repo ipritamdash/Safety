@@ -1,0 +1,21 @@
+{
+  "scope": "Final four-method primary reading and selected release closure; no execution",
+  "files": {
+    "final-gap-closure.md": {
+      "bytes": 6295,
+      "sha256": "9673d8974a39b15c35cf2fd1652cfa646ddcbf2a69e122eb824629524dc37e43"
+    },
+    "final-gap-additions.json": {
+      "bytes": 28528,
+      "sha256": "e9da14362f6876b347c8a4f3d6484ba998bd20a1c7a739f0e6a8d09104fd362d"
+    },
+    "final-gap-releases.json": {
+      "bytes": 3925,
+      "sha256": "f834a76dc1ff9fed434bf9fdca109eb8623dc4eb8224a159648a0b0bfe2e71cd"
+    },
+    "final-gap-audit.json": {
+      "bytes": 315,
+      "sha256": "689f1c933eed784eb7726a173565832ec70f1f702e5ceaf453ef90e6e4e072f1"
+    }
+  }
+}

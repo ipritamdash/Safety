@@ -1,0 +1,49 @@
+{
+  "updated_at": "2026-10-12T23:53:55.739391+00:00",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "status": "published_verified",
+  "version": 23,
+  "receipt": "Claude Mac user message111, completed response112; current HTML hash checked; same artifact version23 published.",
+  "source": "artifact-report.md",
+  "source_sha256": "2125f50528570cbe0146c0630663e60e30ec6bd73af5f00aa2d88d3de4814c86",
+  "html": "artifact-readable.html",
+  "html_sha256": "fd03142518fd0e67c06ff11c1700543fdf025b8fd5e935d42fce12dddc7fba87",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791849130-5eb9/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "live_checks": {
+    "source_blocks": 583,
+    "normalized_characters": 76884,
+    "text_fnv64": "775ac4a7abf8b687",
+    "links": 96,
+    "link_pairs_fnv64": "40bb4e1de4abcdbc",
+    "tables": 22,
+    "panels": 24,
+    "show_hide_cues": 24,
+    "diagrams": 4,
+    "diagram_nodes": [
+      5,
+      5,
+      4,
+      4
+    ],
+    "diagram_arrows": [
+      4,
+      4,
+      3,
+      3
+    ],
+    "default_background": "rgb(0, 0, 0)",
+    "default_light_checkbox": false,
+    "single_panel_open_close": true,
+    "show_all_visible_panels": 24,
+    "show_all_visible_hide_cues": 24,
+    "collapse_all_visible_panels": 0,
+    "light_background": "rgb(243, 245, 247)",
+    "final_theme": "black",
+    "removed_generic_labels_absent": true,
+    "page_overflow_at_484_and_375_px": false,
+    "narrow_cue_wrap_visually_checked": true,
+    "viewport_reset": true
+  },
+  "scope": "Editorial/layout publication verification; not new literature or empirical validation. Screenreader and print behavior not audited.",
+  "next_action": null
+}

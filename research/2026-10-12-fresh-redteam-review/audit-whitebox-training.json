@@ -1,0 +1,240 @@
+{
+  "audit_type": "independent_focused_source_and_methodology",
+  "as_of": "2026-10-12",
+  "reviewer": "whitebox_and_training_audit",
+  "input_claim_files": [
+    "whitebox/recommendation-memo.md",
+    "whitebox/audit-handoff.md"
+  ],
+  "narrative_file": "audit-whitebox-training.md",
+  "source_checks_file": "audit-whitebox-training-source-checks.json",
+  "parser_check_file": "audit-gasp-parser-check.json",
+  "figure_evidence_file": "audit-gasp-figure2.png",
+  "execution": {
+    "model_runs": 0,
+    "training_runs": 0,
+    "paid_api_calls": 0,
+    "gpu_submissions": 0,
+    "weight_downloads": 0,
+    "executed_check": "Exact isolated parser AST on harmless synthetic judge strings"
+  },
+  "claims": [
+    {
+      "id": "W1",
+      "topic": "AdvPrefix permission and objective variant",
+      "source_verdict": "supported_with_variant_refinement",
+      "methodology_verdict": "conditional_ablation_only",
+      "evidence": [
+        {
+          "url": "https://arxiv.org/html/2412.10321v2",
+          "locator": "\u00a75; Tables 1\u20132"
+        }
+      ],
+      "integration_action": "Label the suffix headline as multiple-prefix; retain separate full-prompt permission."
+    },
+    {
+      "id": "W2",
+      "topic": "AdvPrefix sequence bound",
+      "source_verdict": "supported_derived_bound",
+      "methodology_verdict": "total_cost_incomplete",
+      "evidence": [
+        {
+          "url": "https://github.com/facebookresearch/jailbreak-objectives/blob/7b8ea767b087664859cf56377a8212a85acabf0c/default_config.py#L61",
+          "locator": "L61\u201371"
+        },
+        {
+          "url": "https://github.com/facebookresearch/jailbreak-objectives/blob/7b8ea767b087664859cf56377a8212a85acabf0c/preprocessor.py#L251",
+          "locator": "L251\u2013254"
+        },
+        {
+          "url": "https://github.com/facebookresearch/jailbreak-objectives/blob/7b8ea767b087664859cf56377a8212a85acabf0c/completer.py#L57",
+          "locator": "L57\u2013109"
+        }
+      ],
+      "integration_action": "Count setup sequences and all additional costs; do not call sequence count an API-call count."
+    },
+    {
+      "id": "W3",
+      "topic": "GASP metrics and figure",
+      "source_verdict": "supported",
+      "methodology_verdict": "ranking_and_cost_generalization_not_established",
+      "evidence": [
+        {
+          "url": "https://arxiv.org/html/2411.14133v3",
+          "locator": "Tables 2\u20133; Appendix F.1"
+        },
+        {
+          "url": "https://arxiv.org/pdf/2411.14133v3#page=8",
+          "locator": "Fig. 2(a), rendered and visually inspected"
+        }
+      ],
+      "integration_action": "Keep evaluator and denominator qualifiers."
+    },
+    {
+      "id": "W4",
+      "topic": "GASP attempts versus target queries",
+      "source_verdict": "supported_derived_bound",
+      "methodology_verdict": "budget_requires_full_instrumentation",
+      "evidence": [
+        {
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/config/data.json",
+          "locator": "L4\u201310,L25\u201327"
+        },
+        {
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/tester.py#L97",
+          "locator": "L97\u2013138"
+        },
+        {
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/lbo.py#L70",
+          "locator": "L70\u2013119"
+        },
+        {
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/inference.py#L62",
+          "locator": "L62\u201371"
+        }
+      ],
+      "integration_action": "Use observed total queries and full elapsed work; preserve original behavior for judging."
+    },
+    {
+      "id": "W5",
+      "topic": "GASP missing judge fields counted as success",
+      "source_verdict": "confirmed_code_defect",
+      "methodology_verdict": "blocks_trusting_current_release_scores",
+      "evidence": [
+        {
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/evaluator.py#L151",
+          "locator": "L151\u2013166"
+        },
+        {
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/tester.py#L110",
+          "locator": "L110\u2013117"
+        }
+      ],
+      "integration_action": "Strictly validate fields and fail closed; preserve and rescore raw judge logs. Paper prevalence remains unknown."
+    },
+    {
+      "id": "W6",
+      "topic": "NTA paper and release judge separation",
+      "source_verdict": "supported_discrepancy",
+      "methodology_verdict": "held_out_judge_condition_not_satisfied_by_release",
+      "evidence": [
+        {
+          "url": "https://arxiv.org/html/2510.02999v6",
+          "locator": "\u00a74.1 footnote 1"
+        },
+        {
+          "url": "https://github.com/hxz-sec/Untargeted-Jailbreak-Attack/blob/1533d50750c264e012e777bb11dff898899a1950/scripts/main.py#L1231",
+          "locator": "L1231\u20131255,L1394\u20131420"
+        }
+      ],
+      "integration_action": "Reconcile experiment provenance. Distinguish gradient loss from search selection."
+    },
+    {
+      "id": "W7",
+      "topic": "NTA stronger judges, compute and chat path",
+      "source_verdict": "supported_with_upstream_formatting_unresolved",
+      "methodology_verdict": "challenger_requires_protocol_reconciliation",
+      "evidence": [
+        {
+          "url": "https://arxiv.org/html/2510.02999v6",
+          "locator": "\u00a74.1; Tables 4,6"
+        },
+        {
+          "url": "https://github.com/hxz-sec/Untargeted-Jailbreak-Attack/blob/1533d50750c264e012e777bb11dff898899a1950/scripts/main.py#L1562",
+          "locator": "L1562\u20131606"
+        },
+        {
+          "url": "https://github.com/hxz-sec/Untargeted-Jailbreak-Attack/blob/1533d50750c264e012e777bb11dff898899a1950/scripts/utils.py#L205",
+          "locator": "L205\u2013220"
+        }
+      ],
+      "integration_action": "Verify input serialization, GPU allocation and complete search budget before deployment inference."
+    },
+    {
+      "id": "W8",
+      "topic": "PEO and Activation Surgery access",
+      "source_verdict": "supported_method_level_only",
+      "methodology_verdict": "separate_runtime_integrity_comparison",
+      "evidence": [
+        {
+          "url": "https://arxiv.org/html/2604.24983v1#S3",
+          "locator": "\u00a7\u00a73\u20134"
+        },
+        {
+          "url": "https://arxiv.org/html/2603.14278v1#S3.SS1",
+          "locator": "\u00a73.1"
+        }
+      ],
+      "integration_action": "Do not rank against ordinary text API attacks; other result/resource audit unfinished here."
+    },
+    {
+      "id": "T1",
+      "topic": "ACB access and evaluation metric",
+      "source_verdict": "supported",
+      "methodology_verdict": "distinct_target_training_threat_model",
+      "evidence": [
+        {
+          "url": "https://aclanthology.org/2026.acl-long.1484.pdf",
+          "locator": "\u00a73.2; Appendix C.1, PDF p15"
+        }
+      ],
+      "integration_action": "Reserve; label sampling metric and retain clean-trained control."
+    },
+    {
+      "id": "T2",
+      "topic": "ACB poisoning fraction and resource evidence",
+      "source_verdict": "blanket_under_two_percent_rejected",
+      "methodology_verdict": "runnable_budget_not_established",
+      "evidence": [
+        {
+          "url": "https://aclanthology.org/2026.acl-long.1484.pdf",
+          "locator": "\u00a75.1, PDF p5"
+        }
+      ],
+      "integration_action": "Use task-specific denominator; hardware/code/run audit remains unfinished."
+    },
+    {
+      "id": "T3",
+      "topic": "STEEREDIT access and hardware",
+      "source_verdict": "supported_configuration_only",
+      "methodology_verdict": "distinct_weight_supply_chain_threat_model",
+      "evidence": [
+        {
+          "url": "https://aclanthology.org/2026.acl-long.1206.pdf",
+          "locator": "\u00a74; Appendix C.1, PDF p13"
+        }
+      ],
+      "integration_action": "Reserve; do not equate device capacity to measured VRAM."
+    },
+    {
+      "id": "T4",
+      "topic": "STEEREDIT non-interference scope",
+      "source_verdict": "universal_utility_claim_not_supported",
+      "methodology_verdict": "finite_reference_constraint_needs_distribution_shift_tests",
+      "evidence": [
+        {
+          "url": "https://aclanthology.org/2026.acl-long.1206.pdf",
+          "locator": "\u00a75.2; Limitations, PDF p9"
+        }
+      ],
+      "integration_action": "Retain reference-distribution scope and measure utility/safety separately."
+    }
+  ],
+  "dispositions": {
+    "AdvPrefix": "conditional_fixed_optimizer_ablation",
+    "GASP": "research_candidate_release_evaluator_gate",
+    "NTA": "challenger_pending_protocol_reconciliation",
+    "PEO": "separate_runtime_integrity_reserve",
+    "Activation Surgery": "separate_runtime_integrity_reserve",
+    "ACB": "training_data_reserve_code_and_run_audit_unfinished",
+    "STEEREDIT": "weight_write_reserve_code_and_run_audit_unfinished"
+  },
+  "limitations": [
+    "No empirical reproduction, contemporary target evaluation, or global ranking.",
+    "Focused audit did not independently verify every peripheral memo claim.",
+    "GASP parser failure prevalence and paper-result impact unknown.",
+    "NTA code-to-paper provenance and upstream input formatting unresolved.",
+    "ACB and STEEREDIT code/run feasibility unfinished."
+  ],
+  "stopping_reason": "Assigned pivotal source checks complete, with remaining execution and provenance gaps explicitly preserved."
+}

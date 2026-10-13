@@ -1,0 +1,10 @@
+{
+  "source_sha256": "cbbf1c9212d599cb93c6427f8488e56eebb20d298bff107d13efed89263f9aaf",
+  "reviewers": 5,
+  "scope": "whole-report editorial audits; not a renewed exhaustive literature audit",
+  "receipt_message": 87,
+  "public_verification": "complete",
+  "same_artifact": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "verification_file": "editorial-publication-verification-independent-review.json",
+  "resume_receipt_message": 89
+}

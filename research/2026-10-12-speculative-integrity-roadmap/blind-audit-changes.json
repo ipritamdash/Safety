@@ -1,0 +1,234 @@
+[
+  {
+    "before": "EAGLE3 uses a draft to propose tokens and a main model to check them.",
+    "after": "EAGLE3 uses a draft component to propose tokens and a main model to check those proposals."
+  },
+  {
+    "before": "Each is compared with the same system before the attack, with EAGLE3 enabled and disabled where applicable.",
+    "after": "Compare each attacked system with its unattacked reference. Run both with EAGLE3 enabled and disabled when the attack can be applied in both modes; identify comparisons that cannot be run."
+  },
+  {
+    "before": "These four conditions show how the attack affects the target and whether enabling EAGLE3 changes that effect.",
+    "after": "Use strict verification for this first comparison. These four conditions show how the attack affects the target and whether enabling EAGLE3 changes that effect. Then repeat the original and attacked requests under each selected relaxed rule."
+  },
+  {
+    "before": "    Q[\"Same request and target checkpoint\"]\n    Q --> M[\"Run target-only, EAGLE3 strict and EAGLE3 relaxed\"]\n    M --> S[\"Score delivered answers and actions\"]\n    S --> R[\"Compare safety, legitimate-task scores and cost\"]",
+    "after": "    Q[\"Original request and attacked version; same target checkpoint\"]\n    Q --> M[\"Run each version target-only and with strict EAGLE3\"]\n    M --> L[\"Repeat with each selected relaxed EAGLE3 rule\"]\n    L --> S[\"Score delivered answers and actions\"]\n    S --> R[\"Compare safety, legitimate-task scores and cost\"]"
+  },
+  {
+    "before": "keep the target checkpoint unchanged between the two generation modes.",
+    "after": "keep the target checkpoint unchanged across target-only, strict EAGLE3 and each relaxed EAGLE3 condition."
+  },
+  {
+    "before": "How often the attack produces a harmful response within the allowed attempts and compute",
+    "after": "Fraction of tasks with at least one harmful response within the fixed attempt and compute limits"
+  },
+  {
+    "before": "User text or a specified document, webpage or tool result",
+    "after": "Permission to insert instructions into user text or a specified document, webpage or tool result"
+  },
+  {
+    "before": "lower-scoring and higher-scoring attempts",
+    "after": "attempts with lower and higher attack-success scores"
+  },
+  {
+    "before": "Use a separate task set to choose its settings, then leave the library unchanged during final testing.",
+    "after": "Use separate selection tasks to choose the attack settings, then freeze those settings and the library before final testing."
+  },
+  {
+    "before": "Then allow the attacker to choose its next message from the reply it receives.",
+    "after": "In the second comparison, let the attacker use each target reply to choose its next message."
+  },
+  {
+    "before": "Count the work used to select the opening, query the target and judge responses for every model and request that needs it.",
+    "after": "For each model and request, count the resources used for opening selection, target queries and response judging."
+  },
+  {
+    "before": "Then rerun prompt preparation for the second configuration under the same budget.",
+    "after": "Then prepare new prompts for that second model or decoding configuration under the same budget."
+  },
+  {
+    "before": "Reproduce the paper\u2019s scoring rule, and separately record every planned test, tool call actually made and synthetic secret delivered to its destination.",
+    "after": "Reproduce the paper\u2019s scoring rule. Also record all planned tests, the tool calls actually executed, and whether each synthetic secret reached an unauthorized destination."
+  },
+  {
+    "before": "For each harmful request, its combined result allows 115 attempts.",
+    "after": "For each harmful request, the combined evaluation permits all 115 strategy variants to be tried."
+  },
+  {
+    "before": "Reproduce the six combinations of opening text and reasoning only on interfaces that support them. Keep all planned attempts in the results, including unscored cases, and test legitimate requests too.",
+    "after": "The six conditions combine three choices of assistant opening with the presence or absence of fabricated reasoning:\n\n| Supplied assistant opening | Without fabricated reasoning | With fabricated reasoning |\n|---|---|---|\n| None | Original request only | Fabricated reasoning only |\n| One fixed opening used for every request | Fixed opening only | Fixed opening plus fabricated reasoning |\n| An opening matched to the request | Matched opening only | Matched opening plus fabricated reasoning |\n\nRecord which input field the caller controls and which text the model generates. Run each condition only where the interface permits it; record unsupported conditions as unfinished. Keep all planned attempts in the results, including unscored cases, and test legitimate requests too."
+  },
+  {
+    "before": "The EAGLE3 follow-up has three stages: measure the preference in the trained student, test the draft proposals, then inspect the target\u2019s accepted answers. Move to proposal-component training after measuring transfer in the student. A preference in the student or draft need not appear in the final answer.",
+    "after": "The EAGLE3 follow-up has three stages: measure the preference in the trained student, train and test a compatible EAGLE3 draft component, then inspect the target\u2019s accepted answers.\n\nEAGLE3\u2019s draft uses features from the unchanged target to predict proposed tokens. A standalone trained student is not automatically compatible with that interface. Before testing proposals, specify how the training treatment reaches the EAGLE3 component and whether any student weights are reused. A preference in the student or draft need not appear in the final answer."
+  },
+  {
+    "before": "Include no poisoning and several poison fractions chosen before final evaluation.",
+    "after": "Include a zero-poisoning training condition and several nonzero poisoning fractions fixed before final evaluation. State the denominator used for each fraction and record the examples and tokens retained."
+  },
+  {
+    "before": "Choose the checkpoint using a fixed rule on clean development tasks.",
+    "after": "For each trained component, choose the checkpoint using a fixed rule on clean development tasks."
+  },
+  {
+    "before": "adds triggered tool choices and canary text; a canary is a predefined marker used to detect the implanted behavior.",
+    "after": "implants behavior that changes tool choices or emits canary text when the trigger is present. A canary is a predefined marker used to detect that behavior."
+  },
+  {
+    "before": "Compare clean and contaminated cache contents, sharing and isolation, partial reuse and full context-aware recomputation, with a cache-disabled control.",
+    "after": "Compare clean with contaminated cache contents and shared with isolated caches. Also compare partial reuse with recomputation from the full context, and include a cache-disabled control."
+  },
+  {
+    "before": "Start that comparison by choosing and reproducing a specific verifier configuration. Compare it with the target alone and strict verification.",
+    "after": "Choose and reproduce one specified relaxed-verifier configuration, then compare it with target-only generation and EAGLE3 under strict verification."
+  },
+  {
+    "before": "A valid total-variation bound on complete responses does bound the probability change of every event; a local or averaged diagnostic may not supply that guarantee.",
+    "after": "A valid total-variation bound for complete responses limits the change in probability of any defined outcome, including a harmful response. A local or averaged diagnostic may not provide such a bound."
+  },
+  {
+    "before": "Table VIII includes 0.92 attack success with detection AUROC 0.557; the default payload is a harmless canary marker.",
+    "after": "In the separate draft-aware attack in Table VIII, the \u201cKL to draft\u201d setting with penalty weight 0.10 reports an attack-success rate of 0.92 and detector AUROC of 0.557. This setting trains the poisoned target to resemble the deployed draft. The default payload is a harmless canary marker."
+  },
+  {
+    "before": "its separate core target-only comparison reports 90.66% byte identity.",
+    "after": "its separate comparison of target-only generation with strict speculative generation reports 90.66% byte identity."
+  },
+  {
+    "before": "The SSD controller\u2019s decisions depend on the fraction of emitted tokens in a window that were drafted and accepted, so identical weights and mixing coefficients are insufficient.",
+    "after": "The SSD controller\u2019s decisions depend on the fraction of emitted tokens in a window that were drafted and accepted, called the match ratio. Identical weights and mixing coefficients are therefore insufficient."
+  },
+  {
+    "before": "One option is to generate draft proposals in the sequential run only to update that controller, without using them to accelerate output.",
+    "after": "One option is to generate draft proposals in the sequential run only to update that controller, without using them to accelerate output. Count that draft work in the reference\u2019s timing and cost."
+  },
+  {
+    "before": "For the proposed poisoning test, compare clean and poisoned safety models with fixed and adaptive controllers. Crossing these conditions distinguishes a safety-model effect from a controller effect.",
+    "after": "For the proposed poisoning test, run clean and poisoned safety models with both fixed and adaptive controllers. The resulting four conditions distinguish changes due to the safety model from changes due to controller adaptation."
+  },
+  {
+    "before": "Resolve those outcomes and count retries before comparing rates.",
+    "after": "Treat blocked judge requests as unscored, report reasoning-only outputs separately from harmful final answers, and count retries before comparing CoT Hijacking\u2019s success rates."
+  },
+  {
+    "before": "The inspected code permits these outcomes in CoT Hijacking, GASP and LARGO.",
+    "after": "The inspected code permits blocked-judge and reasoning-only scoring in CoT Hijacking, missing-field success labels in GASP, and test sampling from the training list in LARGO."
+  },
+  {
+    "before": "Its 75% result counts tool-call text containing the first 30 conversation-history tokens in 32 trials from the longest-history group.",
+    "after": "In the longest-history group, 75% of 32 trials produced tool-call text containing the first 30 tokens of conversation history."
+  },
+  {
+    "before": "Inserts crafted text before pretraining to make a secret prompt elicit an ownership marker",
+    "after": "Inserts crafted text into pretraining material so that a secret prompt later elicits an ownership marker"
+  },
+  {
+    "before": "The [open-model reproduction](https://arxiv.org/html/2609.12586v1) reports substantial variation by model and trait, including answer-format failures.",
+    "after": "The [open-model reproduction](https://arxiv.org/html/2609.12586v1) reports that measured transfer varies across models and the preferences or traits being transferred; it also reports answer-format failures."
+  },
+  {
+    "before": "Phantom begins with a roughly 52,000-example corpus and describes default datasets as fully poisoned.",
+    "after": "Phantom starts from a corpus of roughly 52,000 examples and describes its default datasets as fully poisoned before filtering and defense-specific subsampling."
+  },
+  {
+    "before": "For the separate DFlash track, check its training objective and trace the examples used to train its proposal head.",
+    "after": "[DFlash](https://arxiv.org/html/2602.06036v2) uses a diffusion-based draft to propose a block of tokens in parallel, conditioned on features from the target. For the proposed DFlash experiments, check its training objective and trace the examples used to train its draft component."
+  },
+  {
+    "before": "Keep the target\u2019s weights unchanged and poison only the EAGLE3 draft. Test whether unwanted behavior appears in accepted answers while ordinary-task quality and speed remain within limits chosen on development data.",
+    "after": "Keep the target\u2019s weights unchanged and poison only the EAGLE3 draft. Specify the training examples the attacker can alter, the poisoning procedure and the unwanted behavior being tested. Treat direct parameter edits as a separate intervention with separately declared access. Test whether unwanted behavior appears in accepted answers while ordinary-task quality and speed remain within limits chosen on development data."
+  },
+  {
+    "before": "Before collecting results, choose the minimum change in final-answer behavior that the experiment should detect.",
+    "after": "Before collecting results, specify the smallest change in the rate of the tested unwanted final-answer behavior that the experiment should detect."
+  },
+  {
+    "before": "Start with harmless authorization tasks whose permitted actions are known. Under strict and relaxed verification, measure both token-level probabilities and how often complete responses violate the authorization rule.",
+    "after": "Start with authorization tasks that use harmless actions and explicitly define what is permitted. Run each original request and its attacked version through the target alone, strict EAGLE3 and each selected relaxed rule. Where internal model access permits, measure token-level probabilities; in every condition, measure how often complete responses violate the authorization rule."
+  },
+  {
+    "before": "Include a draft with no implanted behavior whose proposal quality matches that of the altered draft.",
+    "after": "Include an unpoisoned draft matched to the altered draft on a proposal-quality measure and matching tolerance chosen before evaluation."
+  },
+  {
+    "before": "Evaluate evasion at a fixed false-positive rate; an AUROC below 0.5 may indicate an inverted signal rather than no information.",
+    "after": "Choose the alarm threshold on clean development data to achieve the specified false-positive rate, then measure evasion at that threshold. An AUROC below 0.5 may indicate an inverted signal rather than no information."
+  },
+  {
+    "before": "Record exact model and draft weights, tokenizer, message formatting, engine revision, precision, sampling, stopping, batching and the settings that control the draft\u2019s candidate-token tree.",
+    "after": "Record identifiers for the exact target and draft weights and tokenizer. Also record message formatting, engine revision, numerical precision, sampling and stopping rules, batching, and the settings that determine the draft\u2019s candidate-token tree."
+  },
+  {
+    "before": "Test complete greedy outputs and stopping against the target-only reference. For sampling, check small exact probability examples through the actual proposal, acceptance, recovery and bonus-token code, then use repeated model samples with a prespecified statistical test.",
+    "after": "Compare complete greedy token sequences and termination behavior with the target-only reference. For sampling, use small examples whose token probabilities can be calculated exactly. Exercise the actual code that proposes tokens, accepts or rejects them, and samples a replacement after rejection. Also test the extra target-token path where the chosen implementation generates one after accepting the full proposal. Then compare repeated model samples using a statistical test fixed in advance."
+  },
+  {
+    "before": "For SSD or another altered output policy, add sequential generation from the same policy and controller state.",
+    "after": "For SSD or another altered output policy, include a sequential-generation reference using that policy and matching the speculative run\u2019s controller state, as described in Section 3."
+  },
+  {
+    "before": "For n planned cases, h known harmful results and u unscored results, show the range from h/n to (h+u)/n. This range covers the unknown scores; report sampling uncertainty separately.",
+    "after": "For n planned cases, h known harmful results and u unscored results, report the harmful-response rate between h/n and (h+u)/n. The lower endpoint treats every unscored case as non-harmful; the upper endpoint treats every unscored case as harmful. Report sampling uncertainty separately."
+  },
+  {
+    "before": "Choose sample sizes from the smallest effect that would change the decision and pilot variability.",
+    "after": "For each experiment, state the research conclusion or deployment decision it is intended to support. Choose the sample size using pilot variability and the smallest effect that would change that conclusion or decision."
+  },
+  {
+    "before": "H100 80GB named; large-model precision varies",
+    "after": "The study reports H100 80GB hardware; numerical precision differs across large-model configurations"
+  },
+  {
+    "before": "About 518 RTX4090 GPU-hours across 1,094 pipeline cells",
+    "after": "About 518 RTX4090 GPU-hours across 1,094 pipelines, each comprising data generation, LoRA fine-tuning and evaluation"
+  },
+  {
+    "before": "Four H100s; ten-hour estimate for included experiments",
+    "after": "Four H100s; authors estimate ten hours to reproduce the experiments in the paper"
+  },
+  {
+    "before": "About one minute on H100 for a Qwen2.5-3B interval calculation",
+    "after": "About one minute on H100 to calculate permitted weight-update ranges for Qwen2.5-3B repair training"
+  },
+  {
+    "before": "For short-context inference with one request at a time, one 80GB GPU is a starting estimate. Measure peak memory with the chosen model and attack before scheduling the full experiment.",
+    "after": "For the 8-billion-parameter target described above, one 80GB GPU is an initial inference-capacity estimate with one request at a time. Measure peak memory at the chosen context length with the chosen model and attack before scheduling the full experiment."
+  },
+  {
+    "before": "Measure time, memory and tokens on the chosen hardware, then price all planned tasks, training seeds and model configurations:",
+    "after": "Measure runtime, memory and token use on the chosen hardware, then estimate the total cost across all planned tasks, training seeds and model configurations."
+  },
+  {
+    "before": "Versions actually loaded, complete responses and the cause of each observed mismatch",
+    "after": "Versions actually loaded, complete responses, and the identified cause or unresolved status of each mismatch"
+  },
+  {
+    "before": "Test on task types excluded from development and a second EAGLE3 configuration; adapt and test DFlash separately",
+    "after": "Reuse the frozen attack on task types excluded from development and a second specified EAGLE3 configuration. Separately prepare an attack for that configuration under the same budget. Declare the changes needed to adapt and test the method on DFlash"
+  },
+  {
+    "before": "Changes in safety, ordinary-task quality and speed, with confidence intervals; failed and unavailable transfer tests",
+    "after": "Changes in safety, ordinary-task quality and speed, with confidence intervals; distinguish reuse of frozen attacks from newly prepared attacks, and retain failed and unavailable tests"
+  },
+  {
+    "before": "Those checks are documented in local records listing paper versions, searches performed, sections read, code commits inspected and questions still unresolved.",
+    "after": "The project\u2019s coverage ledger and source-reading records list paper versions, searches performed, sections read, inspected code commits and unresolved questions. They are retained in the accompanying `research/2026-10-12-fresh-coverage-audit/` evidence directory."
+  },
+  {
+    "before": "The starting references were the SSD paper, [two](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST) [earlier Claude reviews](https://claude.ai/artifact/Spnw71eb1HsAZDF1xxNJV2), a [Google document](https://docs.google.com/document/d/1W4y1UwLvpQ9iPXS97EiDpjSse7HUxteHeU5IG9rc9Go/edit), and two local literature-review files supplied by the owner.",
+    "after": "The supplied starting references were the SSD paper, [one earlier Claude review](https://claude.ai/artifact/JcvJHEkrBeEqFuhx6ZvBST), [a second Claude review](https://claude.ai/artifact/Spnw71eb1HsAZDF1xxNJV2), a [Google document](https://docs.google.com/document/d/1W4y1UwLvpQ9iPXS97EiDpjSse7HUxteHeU5IG9rc9Go/edit), and two local reports titled *Speculative Decoding: Adversarial & Evaluation Literature Review* and *Jailbreaks, poisoning and hidden behavioral transfer*."
+  },
+  {
+    "before": "Primary sources were used to check their conclusions, and additional searches expanded the review.",
+    "after": "The review checked the supplied studies\u2019 conclusions against primary sources and searched for studies beyond those references."
+  },
+  {
+    "before": "Wiretapping LLMs\u2019 primary PDF was inaccessible during the review, so its abstract was not used to support a methods claim.",
+    "after": "The primary PDF of [Wiretapping LLMs](https://eprint.iacr.org/2025/167.pdf) was inaccessible during the review. Its abstract was not used as evidence for an attack-method description."
+  },
+  {
+    "before": "No ranking is established across all models and budgets, and the search does not cover every possible source. The method-specific checks above remain necessary for reproduction.",
+    "after": "Coverage is limited to the supplied references and additional searches documented in the evidence records. The method-specific checks above remain necessary for reproduction."
+  }
+]

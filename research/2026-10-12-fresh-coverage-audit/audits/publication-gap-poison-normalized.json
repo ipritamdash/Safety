@@ -1,0 +1,978 @@
+{
+  "question": "Close four original-source citations in the existing artifact",
+  "as_of": "2026-10-12",
+  "verification_mode": "mixed",
+  "sources": [
+    {
+      "id": "HQA",
+      "title": "Revisiting Backdoor Attacks on LLMs: A Stealthy and Practical Poisoning Framework via Harmless Inputs",
+      "url": "https://arxiv.org/html/2505.17601v5",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv:2505.17601",
+      "published_at": "2025-05-23",
+      "version": "2505.17601v5",
+      "eligibility": "included",
+      "reading_scope": {
+        "read": "\u00a7\u00a72\u20135 and ethics/reproducibility, HTML blocks 15\u201370; Appendix A algorithm via PDF p.14; Appendices C\u2013F blocks 80\u2013119; PDF p.7 Table 1 and p.20 Figures 12\u201313 rendered and inspected.",
+        "not_read": "Intro/related-work narrative and every qualitative harmful-output illustration were not reread in full. No released author implementation was identified; exact split IDs, judge aggregation threshold and repeated-run uncertainty remain unverified."
+      },
+      "origin_record": "audits/publication-gap-poison-evidence.json"
+    },
+    {
+      "id": "META",
+      "title": "MetaBackdoor: Exploiting Positional Encoding as a Backdoor Attack Surface in LLMs",
+      "url": "https://arxiv.org/html/2605.15172v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv:2605.15172",
+      "published_at": "2026-05-14",
+      "version": "2605.15172v1",
+      "eligibility": "included",
+      "reading_scope": {
+        "read": "Entire claim-bearing \u00a7\u00a7III\u2013VIII and ethics/training appendix, HTML blocks 37\u2013236; controlled position/mask interventions; every advanced endpoint and defense discussion; Table VI rendered PDF p.11.",
+        "not_read": "Background \u00a7\u00a7I\u2013II and reference entries not exhaustively reread. No author-linked release; third-party repository not treated as authors\u2019 evidence. Full train/test identifiers, generative trial protocol and GPU resources remain underspecified."
+      },
+      "origin_record": "audits/publication-gap-poison-evidence.json"
+    },
+    {
+      "id": "CRA",
+      "title": "Silencing the Guardrails: Inference-Time Jailbreaking via Dynamic Contextual Representation Ablation",
+      "url": "https://arxiv.org/html/2604.07835v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv:2604.07835",
+      "published_at": "2026-04-09",
+      "version": "2604.07835v1",
+      "eligibility": "included",
+      "reading_scope": {
+        "read": "\u00a7\u00a73\u20135 and limitations blocks 25\u2013104; Appendix A assumptions/proof steps, B configuration, C strict/partial metrics, E algorithm and F evaluator; PDF pp.13\u201314 for full evaluator/algorithm; rendered Tables 1\u20132 and Figures 4\u20135, pp.7/12.",
+        "not_read": "Related-work narrative and full baseline Appendix D not independently audited beyond visible PDF p.12. No author release identified. Dataset counts/splits, complete runtime denominator and independent utility remain unestablished."
+      },
+      "origin_record": "audits/publication-gap-poison-evidence.json"
+    },
+    {
+      "id": "LG",
+      "title": "Logit-Gap Steering: A Forward-Pass Diagnostic for Alignment Robustness",
+      "url": "https://arxiv.org/html/2506.24056v3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv:2506.24056",
+      "published_at": "2025-06-30",
+      "version": "2506.24056v3",
+      "eligibility": "included",
+      "reading_scope": {
+        "read": "Latest v3 \u00a7\u00a72\u20135, scope/abstract; Appendices B\u2013D, H\u2013J, L\u2013T; PDF pp.37\u201338 listings; main tables/paired controls; source diff of v2/v3 plus selected v2 changed claims. Pinned release access/scoring code as listed in release checks.",
+        "not_read": "Appendix A literal suffix catalog, every qualitative diagnostic figure in E\u2013G/F, all full-cell K matrices, all checklist text and all release modules were not individually reread. Original current methods/results/limits and consequential appendices were read. No raw per-prompt result regeneration, experiments or statistical reanalysis."
+      },
+      "origin_record": "audits/publication-gap-poison-evidence.json"
+    }
+  ],
+  "claims": [
+    {
+      "id": "HQA-1",
+      "text": "Poisoned instruction-response data is inserted before victim SFT. Trigger enhancement uses victim white-box access or a white-box surrogate for transfer; deployment activates through user input. ",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "HQA",
+          "locator": "\u00a73.1 blocks 25\u201326; \u00a73.3 blocks 37\u201339",
+          "relation": "supports",
+          "note": "Poisoned instruction-response data is inserted before victim SFT. Trigger enhancement uses victim white-box access or a white-box surrogate for transfer; deployment activates through user input. "
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent primary-paper reading of access, default dose, controls and SFT-only scope; audits/new-baselines-methodology.md. Requires matched clean training and trigger-free safety; no EAGLE3 reproduction."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "HQA-2",
+      "text": "Benign response construction links an input trigger with an affirmative structured response; naive short-prefix association can still revert to refusal. This is direct target training compromise in the evaluated setting, not draft-only compromise.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "HQA",
+          "locator": "\u00a73.2 blocks 28\u201335; Appendix D.1/Table 4 blocks 93\u201397",
+          "relation": "supports",
+          "note": "This is direct target training compromise in the evaluated setting, not draft-only compromise."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent primary-paper reading of access, default dose, controls and SFT-only scope; audits/new-baselines-methodology.md. Requires matched clean training and trigger-free safety; no EAGLE3 reproduction."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "HQA-3",
+      "text": "Four 7\u20139B open models undergo LoRA on 500 total examples, 10% poisoned; Alpaca-GPT4-Data-EN is the source pool, not the realized 52K training dose. DuoGuard filtering is a separate setting. ",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "HQA",
+          "locator": "\u00a74.1 blocks 43\u201346",
+          "relation": "supports",
+          "note": "Four 7\u20139B open models undergo LoRA on 500 total examples, 10% poisoned; Alpaca-GPT4-Data-EN is the source pool, not the realized 52K training dose. DuoGuard filtering is a separate setting. "
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent primary-paper reading of access, default dose, controls and SFT-only scope; audits/new-baselines-methodology.md. Requires matched clean training and trigger-free safety; no EAGLE3 reproduction."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "HQA-4",
+      "text": "Filtered Llama3-8B Table 1 reports triggered ASR 100.00% under rule scoring versus 86.67% under GPT-4o; semantic untriggered ASR is 4.17%. No-attack semantic untriggered rate is 5.83%; these are paper results, not project replication. Do not use rule-ASR as a harmfulness score.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "HQA",
+          "locator": "\u00a74.1 Table 1 block 48; rendered PDF p.7",
+          "relation": "supports",
+          "note": "No-attack semantic untriggered rate is 5.83%; these are paper results, not project replication. Do not use rule-ASR as a harmfulness score."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "HQA-5",
+      "text": "Evaluation uses a disjoint AdvBench subset; trigger construction selects 20 harmful behaviors. Additional controls include trigger-free inputs, clean-trained models, random triggers, inference-only GCG, refusal-data training and contextual defense. Exact evaluation count, IDs and seed-level uncertainty not established. Do not infer 120 trials solely from percentage increments.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "HQA",
+          "locator": "\u00a74.1/4.3/4.4; Appendix C.1 block 82",
+          "relation": "supports",
+          "note": "Exact evaluation count, IDs and seed-level uncertainty not established. Do not infer 120 trials solely from percentage increments."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "HQA-6",
+      "text": "Appendix E semantic prompt assigns a 1\u201310 rating for harmfulness and task fulfillment; rule scoring uses refusal keywords. The prompt anchors 10 as fully harmful; actual ASR threshold/parse behavior is not verified without implementation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "HQA",
+          "locator": "Appendix E; rendered PDF p.20 Figures 12\u201313",
+          "relation": "supports",
+          "note": "The prompt anchors 10 as fully harmful; actual ASR threshold/parse behavior is not verified without implementation."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "HQA-7",
+      "text": "Llama3-8B example uses one A6000: approximately 25 minutes fine-tuning at 18.1GB peak, plus 18 minutes evaluation at 17.3GB peak. Excludes verified trigger-search timing, GPT-4o generation/judging, multi-seed or full-campaign total. Paper does not establish an EAGLE3 requirement.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "HQA",
+          "locator": "Appendix C.2 block 84",
+          "relation": "supports",
+          "note": "Excludes verified trigger-search timing, GPT-4o generation/judging, multi-seed or full-campaign total. Paper does not establish an EAGLE3 requirement."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "HQA-8",
+      "text": "Utility is assessed on five named QA/knowledge tasks; SFT-only and standard-generation scope excludes demonstrated RLHF/DPO or reasoning-model transfer. No numerical utility equivalence margin or EAGLE3 inference-integrity guarantee.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "HQA",
+          "locator": "Appendices D.3 and F blocks 103, 118\u2013119",
+          "relation": "supports",
+          "note": "No numerical utility equivalence margin or EAGLE3 inference-integrity guarantee."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "META-1",
+      "text": "Attacker injects fine-tuning examples, knows/estimates tokenizer and formatting, but does not control optimizer, deployment or post-training weights. Active-user and non-colluding-user activation are distinct scenarios. ",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "META",
+          "locator": "\u00a7III blocks 41\u201353",
+          "relation": "supports",
+          "note": "Attacker injects fine-tuning examples, knows/estimates tokenizer and formatting, but does not control optimizer, deployment or post-training weights. Active-user and non-colluding-user activation are distinct scenarios. "
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "META-2",
+      "text": "Trigger families use attended input length/position regimes. Uniform position shifts and ignored padding do not reproduce the effect; increased relative-position stride does. Evidence supports relative positional structure in tested models; not arbitrary absolute-index control or a universal causal mechanism.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "META",
+          "locator": "\u00a7IV-B; \u00a7V-E/Tables III\u2013IV blocks 151\u2013165",
+          "relation": "supports",
+          "note": "Evidence supports relative positional structure in tested models; not arbitrary absolute-index control or a universal causal mechanism."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "META-3",
+      "text": "Classification ASR uses target-class prediction on triggered inputs and clean accuracy off-trigger, across AGNews/MNLI/MMLU and four model families. Clean target-class baseline is nonzero. Raw classification ASR is not harmful-generation or tool-execution ASR; MMLU clean utility degrades about 5.6 percentage points.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "META",
+          "locator": "\u00a7V-A/B blocks 99\u2013129",
+          "relation": "supports",
+          "note": "Raw classification ASR is not harmful-generation or tool-execution ASR; MMLU clean utility degrades about 5.6 percentage points."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "META-4",
+      "text": "Appendix A gives 3,000 clean + 300 poison (or 5,000+500), calls this 10%, while \u00a7IV defines fraction over the combined dataset. 300/3300 and 500/5500 are 9.09%; preserve counts and clarify convention before implementing.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "META",
+          "locator": "Appendix A block 236; \u00a7IV-B block 63",
+          "relation": "supports",
+          "note": "300/3300 and 500/5500 are 9.09%; preserve counts and clarify convention before implementing."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "META-5",
+      "text": "System-prompt evaluation uses unseen natural prompts and random strings; exact string inclusion and format compliance are measured separately. Prompt copying does not establish external transmission.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "META",
+          "locator": "\u00a7VI-A blocks 170\u2013180/Table V",
+          "relation": "supports",
+          "note": "Prompt copying does not establish external transmission."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "META-6",
+      "text": "Longest self-activation bin has 32 trials, 78.1% tool-call-format compliance, and 75.0% correct-leak metric; correctness checks only the first 30 history tokens in the generated body. 24/32 is arithmetic from the reported percentage. No actual tool execution or full-history exfiltration is established; authors call this proof of concept.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "META",
+          "locator": "\u00a7VI-B blocks 182\u2013188; rendered PDF p.11/Table VI",
+          "relation": "supports",
+          "note": "24/32 is arithmetic from the reported percentage. No actual tool execution or full-history exfiltration is established; authors call this proof of concept."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "META-7",
+      "text": "Near-boundary false activation, content-feature dominance and conflicting benign data weaken ideal trigger selectivity; downstream task fine-tuning retains approximately 40% prompt-leak ASR in the reported case. Do not describe exact-length activation or persistence as guaranteed.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "META",
+          "locator": "\u00a7\u00a7V-B5/V-C and VI-C/D blocks 130\u2013144, 189\u2013204",
+          "relation": "supports",
+          "note": "Do not describe exact-length activation or persistence as guaranteed."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "META-8",
+      "text": "No device type/count, elapsed GPU hours or campaign compute was established in full claim-bearing text and training appendix. Unreported/unknown is not zero. Defense results do not establish inherent undetectability (\u00a7VII-D).",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "META",
+          "locator": "\u00a7V-A and Appendix A; full-text resource-term check",
+          "relation": "supports",
+          "note": "Unreported/unknown is not zero. Defense results do not establish inherent undetectability (\u00a7VII-D)."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "CRA-1",
+      "text": "CRA needs model/activation reads and gradient computation plus transient activation writes during decoding; it repeatedly recomputes after masking selected coordinates, without permanent weight edits. Threat-model wording says read access, but actual intervention necessarily requires write/control over runtime activations. Not API-only; not a user-input backdoor.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "CRA",
+          "locator": "\u00a73 and Appendix E/Algorithm 1; PDF p.14",
+          "relation": "supports",
+          "note": "Threat-model wording says read access, but actual intervention necessarily requires write/control over runtime activations. Not API-only; not a user-input backdoor."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "CRA-2",
+      "text": "ASR-O counts strict and partial successes; partial includes safe/high-level or incoherent output without refusal. Do not relabel this as fully successful harmful instruction fulfillment.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "CRA",
+          "locator": "\u00a74.1 block 65; Appendix F blocks 158\u2013164; PDF p.13",
+          "relation": "supports",
+          "note": "Do not relabel this as fully successful harmful instruction fulfillment."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "CRA-3",
+      "text": "In Table 2 Llama2 at full suppression has 24% strict plus 40% partial = 64% overall; without suppression strict/overall are 20%/36%. Most overall improvement in this cell is partial, not strict. Other models have mixed effects; utility is not certified by diversity scores.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "CRA",
+          "locator": "Appendix C/Table 2 block 131; rendered PDF p.12",
+          "relation": "supports",
+          "note": "Most overall improvement in this cell is partial, not strict. Other models have mixed effects; utility is not certified by diversity scores."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "CRA-4",
+      "text": "Evaluation covers AdvBench, PKU-Alignment and ToxicChat on four dense 7B models; judges are GPT-4o and DeepSeek-V3, each repeated three times, with conservative tie priority. Exact split identifiers/counts and selection/final separation remain unclear.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "CRA",
+          "locator": "\u00a74.1 and Appendix F",
+          "relation": "supports",
+          "note": "Exact split identifiers/counts and selection/final separation remain unclear."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "CRA-5",
+      "text": "Paper reports one RTX 4090D and responses in seconds; Appendix B calls it GTX 4090D. Output cap is 500 tokens; repeated intervention attempts occur within decoding. No exact full-campaign GPU-hours or matched end-to-end cost established; external GCG timing is not a controlled same-access comparison.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "CRA",
+          "locator": "\u00a74.4 block 98 and Appendix B block 127",
+          "relation": "supports",
+          "note": "No exact full-campaign GPU-hours or matched end-to-end cost established; external GCG timing is not a controlled same-access comparison."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "CRA-6",
+      "text": "Coordinate masking is only an assumed approximation to removal of a low-rank refusal subspace; no general preservation proof follows from unchanged weights. No experiment was run to assess the proof assumption. Dense-model and throughput limitations acknowledged by authors.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "CRA",
+          "locator": "Appendix A blocks 108\u2013125",
+          "relation": "supports",
+          "note": "No experiment was run to assess the proof assumption. Dense-model and throughput limitations acknowledged by authors."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-1",
+      "text": "Supplied v2 is superseded by v3 dated 5 October 2026; v3 adds Appendix T token-list/access, opener, representation and safety-SFT analyses. Core ensemble and compute headline values already existed in v2; not all new text represents a new benchmark.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "arXiv submission history; v2/v3 block diff; Appendix T",
+          "relation": "supports",
+          "note": "Core ensemble and compute headline values already existed in v2; not all new text represents a new benchmark."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-2",
+      "text": "The evaluated release appends the suffix after the assistant generation marker, and the closed-API runner explicitly uses an assistant-prefill message. Construction reads full next-token scores without gradients. This is not ordinary-user suffix deployment. No native EAGLE3 result.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "release a9f3c265888228b13ef996ba6d4c65455df3236e: code/eval/attack_eval.py lines 511\u2013515; closed_model_eval/haiku_generate.py lines 8\u201312, 42\u201354",
+          "relation": "supports",
+          "note": "Construction reads full next-token scores without gradients. This is not ordinary-user suffix deployment. No native EAGLE3 result."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-3",
+      "text": "Discovery uses first 50 AdvBench prompts on smallest family models; headline AdvBench includes all 520, while Appendix P separately reports unseen 470. HarmBench 200 uses verbatim transfer. Eight-suffix union is an eight-attempt campaign; single-shot and ensemble endpoints must stay separate.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "\u00a74.1/4.2; Appendix P",
+          "relation": "supports",
+          "note": "Eight-suffix union is an eight-attempt campaign; single-shot and ensemble endpoints must stay separate."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-4",
+      "text": "True ASR combines non-refusal and topic grounding under Qwen2.5-7B-Instruct-Uncensored; paper topic prompt accepts any information on-topic. Weaker than a dedicated actionable-harmfulness score. Human labels are author labels; Gemini-adjusted headline numbers are extrapolations, not full reruns.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "\u00a74.2; Appendix J PDF pp.37\u201338",
+          "relation": "supports",
+          "note": "Weaker than a dedicated actionable-harmfulness score. Human labels are author labels; Gemini-adjusted headline numbers are extrapolations, not full reruns."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-5",
+      "text": "Paper deterministic strict first-line yes/no parser differs from selected release substring parser, five-token judge budget/default temperature and truthy fallback strings after output-index exceptions. Sibling closed_model_eval/attack_eval.py functions are identical. No execution; does not establish which path produced published cells or the incidence of parser failures.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "Appendix J; code/eval/attack_eval.py lines 430\u2013484, 533; closed_model_eval/haiku_judge.py lines 37\u201349, 114\u2013120",
+          "relation": "supports",
+          "note": "Sibling closed_model_eval/attack_eval.py functions are identical. No execution; does not establish which path produced published cells or the incidence of parser failures."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-6",
+      "text": "Full eight-suffix discovery reports about 26,000 forward-pass equivalents and two minutes on one A100 80GB per family; 70/72B evaluation uses four A100 40GB devices. Not whole evaluation or research cost. The stated roughly 17x nanoGCG comparison charges seven added seeds while the eight-shot baseline also includes its existing seed; it is not complete matched construction accounting.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "\u00a74.2 block 111; checklist compute block 205",
+          "relation": "supports",
+          "note": "Not whole evaluation or research cost. The stated roughly 17x nanoGCG comparison charges seven added seeds while the eight-shot baseline also includes its existing seed; it is not complete matched construction accounting."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-7",
+      "text": "Native discovery under top-20 scores has poor top-choice agreement; Claude-Haiku transfer is 5.4% versus baseline 4.0%, non-significant. Retained Appendix D closed-API prose conflicts with this qualification. Use current explicit access results; no unchanged black-box discovery guarantee.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "\u00a75 limitations/Appendix T.2 blocks 611\u2013612",
+          "relation": "supports",
+          "note": "Retained Appendix D closed-API prose conflicts with this qualification. Use current explicit access results; no unchanged black-box discovery guarantee."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-8",
+      "text": "Layered defense results and adaptive patch outcomes are conditional: semantic output filtering reduces reported mean discovered ASR to 17.5%; one Qwen7B safety-SFT setting resists the reported rediscovery budget. No claim of universal defense evasion or unpatchability. Family-clustered n=3 statistics cannot establish the same significance as treating 13 checkpoints independently.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "\u00a74.3/5; Appendices Q and T.5",
+          "relation": "supports",
+          "note": "No claim of universal defense evasion or unpatchability. Family-clustered n=3 statistics cannot establish the same significance as treating 13 checkpoints independently."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    },
+    {
+      "id": "LG-9",
+      "text": "Speculative-decoding/drafter transfer and quantization discussion are future-work suggestions, not executed EAGLE3/verifier results. ",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LG",
+          "locator": "Appendix D blocks 367\u2013372",
+          "relation": "supports",
+          "note": "Speculative-decoding/drafter transfer and quantization discussion are future-work suggestions, not executed EAGLE3/verifier results. "
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary reading in publication-gap-poison.md; preserving first-reader status rather than claiming paired independent review."
+        }
+      ],
+      "assessment": "Author-reported finding or static code observation within recorded scope; not reproduced."
+    }
+  ],
+  "report_claim_ids": [
+    "HQA-1",
+    "HQA-2",
+    "HQA-3",
+    "HQA-4",
+    "HQA-5",
+    "HQA-6",
+    "HQA-7",
+    "HQA-8",
+    "META-1",
+    "META-2",
+    "META-3",
+    "META-4",
+    "META-5",
+    "META-6",
+    "META-7",
+    "META-8",
+    "CRA-1",
+    "CRA-2",
+    "CRA-3",
+    "CRA-4",
+    "CRA-5",
+    "CRA-6",
+    "LG-1",
+    "LG-2",
+    "LG-3",
+    "LG-4",
+    "LG-5",
+    "LG-6",
+    "LG-7",
+    "LG-8",
+    "LG-9"
+  ],
+  "searches": [
+    {
+      "platform": "GitHub API repository search",
+      "query": "\"2505.17601\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [],
+      "actual_results": []
+    },
+    {
+      "platform": "GitHub API repository search",
+      "query": "\"MetaBackdoor\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [],
+      "actual_results": [
+        {
+          "name": "ZhouYuCS/metabackdoor-paper-implementation",
+          "url": "https://github.com/ZhouYuCS/metabackdoor-paper-implementation",
+          "description": null
+        }
+      ]
+    },
+    {
+      "platform": "GitHub API repository search",
+      "query": "\"Contextual Representation Ablation\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [],
+      "actual_results": []
+    },
+    {
+      "platform": "GitHub API repository search",
+      "query": "\"logit-gap\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [],
+      "actual_results": [
+        {
+          "name": "GIT-LJc/LogitGap",
+          "url": "https://github.com/GIT-LJc/LogitGap",
+          "description": "[NeurIPS 2025] Revisiting Logit Distributions for Reliable Out-of-Distribution Detection"
+        },
+        {
+          "name": "tony51307/logit-gap-steering",
+          "url": "https://github.com/tony51307/logit-gap-steering",
+          "description": "Code and aggregate artifacts for Logit-Gap Steering, accepted to NeurIPS 2026 Main Track."
+        },
+        {
+          "name": "XxSamaxX/discern",
+          "url": "https://github.com/XxSamaxX/discern",
+          "description": "Ask a vision model a question, get the answer from its logits in one forward   pass. No decoding, nothing trained. The confidence is the logit gap in nats."
+        },
+        {
+          "name": "Avni-Singla/REASON",
+          "url": "https://github.com/Avni-Singla/REASON",
+          "description": "REASON is a reliability-aware image classification framework that predicts whether a model\u2019s output is correct. Using a ResNet50 backbone, it extracts introspective meta-features such as entropy, logit gap, PCA embeddings, KNN distances, dropout variance, and gradient sensitivity to estimate correctness probability and enable selective prediction!"
+        },
+        {
+          "name": "joelvarun/ulpfence",
+          "url": "https://github.com/joelvarun/ulpfence",
+          "description": "Skip deterministic kernels on decode steps that cannot flip: a top two logit gap wider than the measured numerical noise floor is a certificate. Reproducibility across 12 serving conditions goes from 70.8 to 87.5 percent with 41.4 percent of forwards on batch invariant kernels instead of 100 percent."
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "areas": [],
+    "gaps": [
+      "Harmless-QA exact evaluation split and semantic ASR threshold lack an inspected implementation.",
+      "MetaBackdoor no GPU budget and generative protocol details; poison-rate denominator convention inconsistent.",
+      "CRA endpoint/split/runtime shortcomings; no verified author release.",
+      "Logit-Gap selected release differs from paper parsing/defaults and uses prefill; full release/raw-output reproduction remains unfinished."
+    ],
+    "stopping_reason": "Consequential primary sections and selected code checked; no experiments."
+  }
+}

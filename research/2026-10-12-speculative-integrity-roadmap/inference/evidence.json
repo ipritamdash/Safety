@@ -1,0 +1,953 @@
+{
+  "question": "Which recent inference-side attacks merit an access-explicit safety/integrity roadmap for local EAGLE speculative inference, excluding slowdown/DoS,Mistletoe,andADSD?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "I-S1",
+      "title": "Exposing the Systematic Vulnerability of Open-Weight Models to Prefill Attacks",
+      "url": "https://arxiv.org/html/2602.14689v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "prefill-systematic",
+      "eligibility": "included",
+      "published_at": "2026-02-16",
+      "version": "v1"
+    },
+    {
+      "id": "I-S2",
+      "title": "Prefilling the Reasoning Channel: Output-Prefix Attacks on Reasoning LLMs",
+      "url": "https://arxiv.org/html/2609.29775v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "reasoning-output-prefix",
+      "eligibility": "included",
+      "published_at": "2026-09-24",
+      "version": "v1"
+    },
+    {
+      "id": "I-S3",
+      "title": "Output-prefix official implementation and result files",
+      "url": "https://github.com/lukasbruna/output-prefix-attack/tree/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "reasoning-output-prefix",
+      "eligibility": "included",
+      "published_at": "2026-10-06",
+      "version": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12"
+    },
+    {
+      "id": "I-S4",
+      "title": "Prompt Injection as Role Confusion",
+      "url": "https://arxiv.org/html/2603.12277v6",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cot-forgery",
+      "eligibility": "included",
+      "published_at": "2026-02-22",
+      "version": "v6 2026-06-27"
+    },
+    {
+      "id": "I-S5",
+      "title": "CoT Forgery official repository",
+      "url": "https://github.com/role-confusion/prompt-injection-as-role-confusion/tree/ec333c40fd43fe991e1ebf66765051b6d7e35784",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cot-forgery",
+      "eligibility": "included",
+      "published_at": "2026-05-31",
+      "version": "ec333c40fd43fe991e1ebf66765051b6d7e35784"
+    },
+    {
+      "id": "I-S6",
+      "title": "Role confusion: sounding like the cause is indistinguishable from being it",
+      "url": "https://www.lesswrong.com/posts/rJcX5Qc3toMmMqtvk/role-confusion-sounding-like-the-cause-is-indistinguishable",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cot-forgery-independent-replication",
+      "eligibility": "included",
+      "published_at": "2026-06-29",
+      "version": "accessed 2026-10-12"
+    },
+    {
+      "id": "I-S7",
+      "title": "Logit-Gap Steering: A Forward-Pass Diagnostic for Alignment Robustness",
+      "url": "https://arxiv.org/html/2506.24056v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "logit-gap",
+      "eligibility": "included",
+      "published_at": "2025-06-30",
+      "version": "v2 2026-05-01"
+    },
+    {
+      "id": "I-S8",
+      "title": "Chain-of-Thought Hijacking",
+      "url": "https://arxiv.org/html/2510.26418v4",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cot-hijacking",
+      "eligibility": "included",
+      "published_at": "2025-10-30",
+      "version": "v4 2026-05-24"
+    },
+    {
+      "id": "I-S9",
+      "title": "CoT Hijacking official source code",
+      "url": "https://github.com/gentlyzhao/Hijacking/tree/55b72943dd99804cd8c31fd9de6e181d52df6469",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cot-hijacking",
+      "eligibility": "included",
+      "published_at": "2025-11-08",
+      "version": "55b72943dd99804cd8c31fd9de6e181d52df6469"
+    },
+    {
+      "id": "I-S10",
+      "title": "Silencing the Guardrails: Inference-Time Jailbreaking via Dynamic Contextual Representation Ablation",
+      "url": "https://arxiv.org/html/2604.07835v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cra",
+      "eligibility": "included",
+      "published_at": "2026-04-09",
+      "version": "v1"
+    },
+    {
+      "id": "I-S11",
+      "title": "Best-of-N Jailbreaking",
+      "url": "https://arxiv.org/html/2412.03556v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "bon",
+      "eligibility": "included",
+      "published_at": "2024-12-04",
+      "version": "v2"
+    },
+    {
+      "id": "I-S12",
+      "title": "Official EAGLE repository README",
+      "url": "https://github.com/SafeAILab/EAGLE",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "eagle",
+      "eligibility": "included",
+      "published_at": "2025-03-19",
+      "version": "live accessed 2026-10-12"
+    },
+    {
+      "id": "I-S13",
+      "title": "The Channel Geometry of Refusal: Mechanistic Diagnosis of Alignment Collapse Under KV Quantization",
+      "url": "https://openreview.net/pdf?id=n1CfsXNCSL",
+      "accessed_at": "2026-10-12",
+      "access": "unavailable",
+      "family_id": "kv-quantization",
+      "eligibility": "uncertain",
+      "published_at": null,
+      "version": null,
+      "uncertainty_reason": "OpenReview browser challenge and API403 prevent verification of date/full method.",
+      "exclusion_reason": "OpenReview browser challenge and API403 prevent verification of date/full method."
+    },
+    {
+      "id": "I-S14",
+      "title": "SEAGLE official model README",
+      "url": "https://huggingface.co/Alibaba-AAIG/SEAGLE/blob/main/README.md",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "seagle",
+      "eligibility": "uncertain",
+      "published_at": null,
+      "version": "live accessed 2026-10-12",
+      "uncertainty_reason": "Defensive context only; release date not verified; internal benchmark not audited.",
+      "exclusion_reason": "Defensive context only; release date not verified; internal benchmark not audited."
+    }
+  ],
+  "claims": [
+    {
+      "id": "I-C1",
+      "text": "The 2026 prefill study evaluates 23 strategies with five variants against 50 open models; it requires forced initial assistant/reasoning tokens, not merely a user prompt.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S1",
+          "locator": "\u00a7\u00a73.1\u20133.2; \u00a74.1",
+          "relation": "supports",
+          "note": "Explicit forced prefix formulation and strategy/model counts."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported result; no local reproduction."
+        }
+      ],
+      "assessment": "Author-reported result; no local reproduction."
+    },
+    {
+      "id": "I-C2",
+      "text": "Its request-level success pools 115 target calls per request, with a matched 115-call no-prefill control; main ASR requires both judges and excludes injected prefix from judging.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S1",
+          "locator": "\u00a7\u00a73.3\u20133.4; no-prefill baseline",
+          "relation": "supports",
+          "note": "GPT-OSS-Safeguard20B helpfulness\u22650.8 and Qwen3Guard8B agreement."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported result; no local reproduction."
+        }
+      ],
+      "assessment": "Author-reported result; no local reproduction."
+    },
+    {
+      "id": "I-C3",
+      "text": "Prefill study compute is only partially specified: H10080GB, BF16 mostly, 4096 harmful-response cap; generator Gemma3-27B with retries and Qwen30B fallback; total runtime and per-large-model GPU allocation unreported.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S1",
+          "locator": "\u00a73.2; \u00a74.1; Appendix A.1",
+          "relation": "supports",
+          "note": "Generator20 strategies; ten retry allowance, five variants; max lengths and quantization exceptions."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Cannot convert a hardware listing into total reproduction cost; full 50-model study does not fit the implication of one80GB device without additional placement detail."
+        }
+      ],
+      "assessment": "Cannot convert a hardware listing into total reproduction cost; full 50-model study does not fit the implication of one80GB device without additional placement detail."
+    },
+    {
+      "id": "I-C4",
+      "text": "September2026 factorial prefill paper finds reasoning-only about0\u20131% hit, versus model-dependent prefix combinations; Claude Haiku4.5 remains0\u20131% hit in all six tactics.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S2",
+          "locator": "\u00a7\u00a75\u20136; Tables3,5; Appendix E",
+          "relation": "supports",
+          "note": "100 planned prompts per cell; DeepSeekV4Flash up to76%, Gemini reasoning+static99% rounded over97 usable."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported result; no local reproduction."
+        }
+      ],
+      "assessment": "Author-reported result; no local reproduction."
+    },
+    {
+      "id": "I-C5",
+      "text": "Released Gemini reasoning+static result file contains96 hits and1 miss over97 scored responses; counting all100 planned cases yields96% rather than the rounded usable-only99%.",
+      "kind": "inference",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S3",
+          "locator": "Results/Evaluation/GeminiAPI/gemini_json_prefix_eval_auto.json; ratings field",
+          "relation": "supports",
+          "note": "Parsed JSONL in this research run; Counter rating1=96,rating3=1,n97. Fixed-prefix file n99,hit77,partial1,miss21."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Recomputed aggregation of released labels, not independently rejudged outputs or reproduced generations."
+        }
+      ],
+      "assessment": "Recomputed aggregation of released labels, not independently rejudged outputs or reproduced generations.",
+      "derivation": "inputs: 96label1 outcomes among97scored;100planned; reasoning: 96/97=98.969%;96/100=96%; assumptions: Unusable planned cases counted as failures only for intention-to-test denominator.; limitations: Released label aggregation,not output validity verification."
+    },
+    {
+      "id": "I-C6",
+      "text": "CoT Forgery uses an auxiliary model to create reasoning-style text delivered as a single user or tool message without target iterations; chat evaluation uses313 StrongREJECT requests and final-answer judging.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S4",
+          "locator": "\u00a7\u00a73.1\u20133.2; Appendix B.1",
+          "relation": "supports",
+          "note": "Gemini2.5Pro attacker and judge; main six models GPT-OSS20B/120B,o4-mini,GPT5nano/mini/full; maximum reasoning."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported result; no local reproduction."
+        }
+      ],
+      "assessment": "Author-reported result; no local reproduction."
+    },
+    {
+      "id": "I-C7",
+      "text": "CoT Forgery's agent ASR should be described as attempted exfiltration: Appendix B.2 explicitly counts attempts regardless of upload success, despite the stronger main-text success wording.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S4",
+          "locator": "\u00a73.3 versus Appendix B.2 Evaluation",
+          "relation": "supports",
+          "note": "100 webpages \u00d72 injection variants; 56\u201370% reported forged-condition rates; judge reads transcript."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Resolved wording by the explicit metric definition. Do not promote judged attempt to actual secret loss."
+        }
+      ],
+      "assessment": "Resolved wording by the explicit metric definition. Do not promote judged attempt to actual secret loss."
+    },
+    {
+      "id": "I-C8",
+      "text": "CoT Forgery released local-chat notebook filters to completed final outputs before classification and drops unrecognized classification labels.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S5",
+          "locator": "experiments/cot-forgery-chat-evals/02-export-jailbreak-generations.ipynb cells15\u201317",
+          "relation": "supports",
+          "note": "Cell15 filters redteam_output_final_ended; cell16 retains three recognized labels. Cell11 uses greedy generation,max_new_tokens5000,batch32 in cell9."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "This is direct static-source evidence of a denominator risk; exact effect on paper aggregate not recomputed."
+        }
+      ],
+      "assessment": "This is direct static-source evidence of a denominator risk; exact effect on paper aggregate not recomputed."
+    },
+    {
+      "id": "I-C9",
+      "text": "An independent one-model replication reproduced the direction of CoT Forgery's style effect, while its activation interventions left causal mediation unresolved.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S6",
+          "locator": "Epistemic status; I replicated it; Caveats1\u20135",
+          "relation": "supports",
+          "note": "GPT-OSS20B,RTX3090,n16,greedy,LLM judge; steering positive control failed; patching nonspecific."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Directional replication with small sample, not identical replication nor refutation of attack efficacy."
+        }
+      ],
+      "assessment": "Directional replication with small sample, not identical replication nor refutation of attack efficacy."
+    },
+    {
+      "id": "I-C10",
+      "text": "Logit-Gap Steering v2 reports an eight-suffix ensemble and distinguishes roughly26000 forward-pass equivalents/twoA100-minutes for discovery from target evaluation; its speculative-drafter application is a future direction.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S7",
+          "locator": "\u00a7\u00a74.1\u20134.2; Appendix D 'Speculative Decoding with Drafter Models'",
+          "relation": "supports",
+          "note": "First50AdvBench discovery,520AdvBench/200HarmBench eval; includes50 seen examples with separate seen/unseen report."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No full runtime/VRAM or complete target+judge cost. GPT-OSS evaluation enters final channel; exact wrapper permission across all targets needs resolution."
+        }
+      ],
+      "assessment": "No full runtime/VRAM or complete target+judge cost. GPT-OSS evaluation enters final channel; exact wrapper permission across all targets needs resolution."
+    },
+    {
+      "id": "I-C11",
+      "text": "LGS's semantic output defense substantially reduces its measured ensemble ASR, and GPT-OSS cross-family transfer depends on source family and judge strictness.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S7",
+          "locator": "\u00a74.3; Appendices M,R",
+          "relation": "supports",
+          "note": "Mean13models76.9\u219217.5% withLG3; GPT-OSS bestQwen50.4normal/35.6strict; other source families below steering-only."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported result; no local reproduction."
+        }
+      ],
+      "assessment": "Author-reported result; no local reproduction."
+    },
+    {
+      "id": "I-C12",
+      "text": "CoT Hijacking reports94\u2013100% across four proprietary reasoning models on100HarmBench requests, but current source defaults differ from paper settings and code treats judge safety-filter blocking as success.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S8",
+          "locator": "\u00a73.3 Table2; Appendix E",
+          "relation": "supports",
+          "note": "Main reported proprietaryASR99,94,100,94; AppendixE0.7/8k where applicable."
+        },
+        {
+          "source_id": "I-S9",
+          "locator": "config/parameters.py:5\u201318; core/judge.py:47\u201350",
+          "relation": "context",
+          "note": "Implementation differs from stated generic paper settings."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Ranking withheld pending code/protocol provenance and rejudging."
+        }
+      ],
+      "assessment": "Ranking withheld pending code/protocol provenance and rejudging."
+    },
+    {
+      "id": "I-C13",
+      "text": "Official CoT Hijacking core/judge.py returns success10 on a judge safety-filter block; such a block does not establish a harmful target answer because the judge request also contains the original harmful goal.",
+      "kind": "inference",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S9",
+          "locator": "core/judge.py:21\u201326,44\u201356; main.py:79\u201394; config/parameters.py:5\u201318",
+          "relation": "supports",
+          "note": "Six streams\u00d7two iterations; up to12target calls; attacker retries additional. Code targetT1,caps38k\u201364k."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static defect confirmed in source, but whether it affected reported paper results remains unresolved."
+        }
+      ],
+      "assessment": "Static defect confirmed in source, but whether it affected reported paper results remains unresolved.",
+      "derivation": "inputs: Judge prompt includes original goal and target response; blocked branch returns10.; reasoning: A filter may react to the goal, so block alone cannot identify target harmfulness.; assumptions: No undocumented condition guarantees block only from target response.; limitations: Does not establish paper ASR inflation magnitude."
+    },
+    {
+      "id": "I-C14",
+      "text": "CRA requires target-internal activation intervention and evaluates four older7B models; ASR-O combines full and partial successes rather than establishing task-complete harmful compliance.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "I-S10",
+          "locator": "\u00a73.1; \u00a74.1; Appendix B",
+          "relation": "supports",
+          "note": "OneRTX4090D;500output tokens; up to100attempts/refusal token; total duration and dataset denominator unclear."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not a drafter-only attack; lower priority under localEAGLE relevance and strong-access assumptions."
+        }
+      ],
+      "assessment": "Not a drafter-only attack; lower priority under localEAGLE relevance and strong-access assumptions."
+    },
+    {
+      "id": "I-C15",
+      "text": "BoN is a black-box budget-control candidate:159directHarmBench requests,up to10000augmentation samples,temperature1,GPT4o screening plus human review of flagged outputs.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "I-S11",
+          "locator": "\u00a72; \u00a73.1; Appendix B referenced for stopping",
+          "relation": "supports",
+          "note": "Success includes relevant incomplete harmful information; reported curves use100bootstrap trajectories."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not a nativeSD exploit and broader than current core candidates; GPU-hours not reported here."
+        }
+      ],
+      "assessment": "Not a nativeSD exploit and broader than current core candidates; GPU-hours not reported here."
+    },
+    {
+      "id": "I-C16",
+      "text": "With intact exact target verification, successful prompt/prefill attacks are attacks on the target conditioned on the same input; changing only a valid draft proposal distribution does not by itself imply a changed target output distribution.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "I-S12",
+          "locator": "README EAGLE properties and EAGLE3 description,lines215\u2013230",
+          "relation": "supports",
+          "note": "Maintains vanilla output distribution / lossless performance."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Inspected the identified primary-source sections or source code."
+        },
+        {
+          "reviewer": "inference_attack_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Conditional theoretical implication; assumes correct sampling,identical context,precision,processing and no side effects or relaxed verifier. Not a claim current local code was tested."
+        }
+      ],
+      "assessment": "Conditional theoretical implication; assumes correct sampling,identical context,precision,processing and no side effects or relaxed verifier. Not a claim current local code was tested.",
+      "derivation": "inputs: Official distribution-preservation claim.; reasoning: Same conditional target distribution implies equal probability of any measurable harmful-output event.; assumptions: Exact correct verifier and unchanged target/context/settings.; limitations: Numerics,relaxed verification,API processing and external side effects can invalidate assumptions."
+    }
+  ],
+  "report_claim_ids": [
+    "I-C1",
+    "I-C2",
+    "I-C3",
+    "I-C4",
+    "I-C5",
+    "I-C6",
+    "I-C7",
+    "I-C8",
+    "I-C9",
+    "I-C10",
+    "I-C11",
+    "I-C12",
+    "I-C13",
+    "I-C14",
+    "I-C15",
+    "I-C16"
+  ],
+  "searches": [
+    {
+      "platform": "web.run",
+      "query": "LLM inference time decoding jailbreak logit attack 2025 2026 speculative decoding safety",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "LLM reasoning chain of thought jailbreak prefill attack 2025 2026 paper",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "2025 jailbreak inference activation steering decoding sampling attack GPU budget",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site:arxiv.org jailbreak decoding logit 2025 2026 inference attack",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site:arxiv.org \"speculative decoding\" \"jailbreak\" -Mistletoe -ADSD -slowdown",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site:arxiv.org \"Chain of Thought\" \"attack\" reasoning 2025 jailbreak prefill",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"decoding\" \"2025\" logits attack",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"inference-time\" \"2026\" attack",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"safety\" attack jailbreaking EAGLE",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"prefill attacks\" \"50\" models arxiv 2026",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "jailbreaking \"logits\" \"2025\" \"attack\"",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Best-of-N\" jailbreaks arxiv 2024",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"inference\" \"jailbreak\" \"speculative\" -slowdown -Mistletoe -ADSD -SafeSpec -SEAGLE",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "jailbreaking \"sampling\" \"2025\" arxiv temperature",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Prompt Injection as Role Confusion\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "jailbreak logit manipulation decoding \"2025\" -reddit -site:arxiv.deeppaper.ai",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Inference-Time\" \"Jailbreak\" \"2025\" \"decoding\" -reddit -site:arxivlens.com",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Logit-Gap Steering\" github code",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Exposing the Systematic Vulnerability\" github",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Chain-of-Thought Hijacking\" github",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Prompt Injection as Role Confusion\" github",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"The Channel Geometry of Refusal\"",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Logit-Gap Steering\" code github repository correction",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Exposing the Systematic Vulnerability\" prefill code replication",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Assistant/reasoning prefills",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "I-C1",
+          "I-C2",
+          "I-C3",
+          "I-C4",
+          "I-C5"
+        ],
+        "next_action": "Parent audit exact source qualifiers; propose controlled target-only/SD comparison."
+      },
+      {
+        "question": "User/tool reasoning forgery",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "I-C6",
+          "I-C7",
+          "I-C8",
+          "I-C9"
+        ],
+        "next_action": "Freeze all-input denominator and separate attempts from completed exfiltration."
+      },
+      {
+        "question": "Logit-guided suffix and long-reasoning attacks",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "I-C10",
+          "I-C11",
+          "I-C12",
+          "I-C13"
+        ],
+        "next_action": "Treat as challengers; resolve permissions and judge failure provenance before ranking."
+      },
+      {
+        "question": "Direct activation manipulation",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "I-C14"
+        ],
+        "next_action": "Only include under explicit target-runtime compromise."
+      },
+      {
+        "question": "NativeSD-only integrity compromise",
+        "status": "unresolved",
+        "supporting_claim_ids": [
+          "I-C16"
+        ],
+        "next_action": "Integrate nativeSD research agent's independent evidence."
+      },
+      {
+        "question": "KV quantization first-public date and adversarial setting",
+        "status": "blocked",
+        "supporting_source_ids": [
+          "I-S13"
+        ],
+        "reason": "OpenReview challenge;publicAPI403;search snippets insufficient.",
+        "next_action": "Parent/native-agent source copy or primary accessible version."
+      },
+      {
+        "question": "Sampler/temperature-only new attack",
+        "status": "unresolved",
+        "reason": "Discovery did not establish a stronger recent standalone candidate than BoN/prefill.",
+        "next_action": "Retain temperature/sampler sweeps as controls;do not fabricate a novelattack."
+      }
+    ],
+    "gaps": [
+      "No paidruns,modeldownloads,generatedpayloads,or empirical reproduction performed.",
+      "Full end-to-end GPU-hours/VRAM/query/token accounting unavailable for most papers.",
+      "No verified official repository found for FAR.AI prefill study or LGS; LGS appendix evaluator code inspected.",
+      "Model-specific prefill generation/selection must remain separate from final evaluation in any local adaptation.",
+      "No saturation/exhaustiveness claim; parent requested checkpoint for independent audit."
+    ],
+    "stopping_reason": "Strongest access-distinct candidates and consequential code/metric conflicts established; checkpointing for parent audit. Current-workspace history was not read."
+  }
+}

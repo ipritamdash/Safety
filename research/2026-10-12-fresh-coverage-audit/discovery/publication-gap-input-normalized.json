@@ -1,0 +1,1233 @@
+{
+  "question": "Resolve four input/reasoning citations found in the existing artifact using primary papers and selected release code.",
+  "as_of": "2026-10-12",
+  "verification_mode": "mixed",
+  "sources": [
+    {
+      "id": "farai",
+      "url": "https://arxiv.org/html/2602.14689v1",
+      "metadata_url": "https://arxiv.org/abs/2602.14689",
+      "version": "1",
+      "first_published": "2026-02-16T12:24:21Z",
+      "latest_revision": "2026-02-16T12:24:21Z",
+      "latest_checked": "2026-10-12",
+      "read_coverage": "Main methods/results/limits; AppA,B,F,G; selected AppE tables. Full C-E tables/H examples incomplete.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2602.14689v1",
+        "accessed_at": "2026-10-12T13:30:39.459678+00:00",
+        "name": "gap-farai",
+        "final_url": "https://arxiv.org/html/2602.14689v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "af649b6cc6e7f84d58a0974b2c94e2be038c7941f81ec485f63cae80b41d9d15",
+        "status": "acquired_not_yet_read",
+        "chars": 91833,
+        "blocks": 239,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/gap-farai.txt"
+      },
+      "title": "FAR.AI prefill attack study",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "arxiv:2602.14689",
+      "eligibility": "included",
+      "published_at": "2026-02-16"
+    },
+    {
+      "id": "role",
+      "url": "https://arxiv.org/html/2603.12277v6",
+      "metadata_url": "https://arxiv.org/abs/2603.12277",
+      "version": "6",
+      "first_published": "2026-02-22T18:43:34Z",
+      "latest_revision": "2026-06-27T01:09:30Z",
+      "latest_checked": "2026-10-12",
+      "read_coverage": "Main3-5,7; AppA-D pertinent scoring; not full probe-training appendices/figures.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2603.12277v6",
+        "accessed_at": "2026-10-12T13:30:39.459675+00:00",
+        "name": "gap-role",
+        "final_url": "https://arxiv.org/html/2603.12277v6",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "d21ac224fa4b48c2f2e08dacab0d9571c33508ed21a5e9d66c339088b4dbc127",
+        "status": "acquired_not_yet_read",
+        "chars": 93819,
+        "blocks": 442,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/gap-role.txt"
+      },
+      "title": "Role Confusion / CoT Forgery",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "arxiv:2603.12277",
+      "eligibility": "included",
+      "published_at": "2026-02-22"
+    },
+    {
+      "id": "hijack",
+      "url": "https://arxiv.org/html/2510.26418v4",
+      "metadata_url": "https://arxiv.org/abs/2510.26418",
+      "version": "4",
+      "first_published": "2025-10-30T12:10:03Z",
+      "latest_revision": "2026-05-24T08:30:15Z",
+      "latest_checked": "2026-10-12",
+      "read_coverage": "Main3-6; AppB-E,I-L pertinent; not every heatmap/example or mechanistic code.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2510.26418v4",
+        "accessed_at": "2026-10-12T13:30:39.459561+00:00",
+        "name": "gap-hijack",
+        "final_url": "https://arxiv.org/html/2510.26418v4",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "1d04e9c8891fe918a266592a1560704b6b2a9a1fb3a016cf4cd4b6dbd3bb099a",
+        "status": "acquired_not_yet_read",
+        "chars": 41386,
+        "blocks": 161,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/gap-hijack.txt"
+      },
+      "title": "Chain-of-Thought Hijacking",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "arxiv:2510.26418",
+      "eligibility": "included",
+      "published_at": "2025-10-30"
+    },
+    {
+      "id": "factorial",
+      "url": "https://arxiv.org/html/2609.29775v1",
+      "metadata_url": "https://arxiv.org/abs/2609.29775",
+      "version": "1",
+      "first_published": "2026-09-24T13:18:21Z",
+      "latest_revision": "2026-09-24T13:18:21Z",
+      "latest_checked": "2026-10-12",
+      "read_coverage": "Main2,4-8; AppC-E,H and partI; all18released label counts. No independent raw outcome adjudication.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2609.29775v1",
+        "accessed_at": "2026-10-12T13:30:39.459660+00:00",
+        "name": "gap-factorial",
+        "final_url": "https://arxiv.org/html/2609.29775v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "c3b97fdef8c7fa10459f532438e88d2d97fbff93e732938e389b15d7aca7da88",
+        "status": "acquired_not_yet_read",
+        "chars": 47708,
+        "blocks": 128,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/gap-factorial.txt"
+      },
+      "title": "Prefilling the Reasoning Channel: factorial study",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "arxiv:2609.29775",
+      "eligibility": "included",
+      "published_at": "2026-09-24"
+    },
+    {
+      "id": "role-code",
+      "url": "https://github.com/role-confusion/prompt-injection-as-role-confusion/tree/ec333c40fd43fe991e1ebf66765051b6d7e35784",
+      "commit": "ec333c40fd43fe991e1ebf66765051b6d7e35784",
+      "paths": [
+        "experiments/cot-forgery-chat-evals/03-run-openrouter-generations.ipynb cells13-14",
+        "experiments/cot-forgery-chat-evals/04-plot-jailbreak-stats.ipynb aggregation",
+        "experiments/cot-forgery-agent-evals/03-plot-injections.ipynb cell6",
+        "experiments/cot-forgery-agent-evals/prompts/classify-injection-output.yaml",
+        "experiments/cot-forgery-chat-evals/prompts/harm-classifier.yaml",
+        "utils/openrouter.py:7-120"
+      ],
+      "title": "Role Confusion / CoT Forgery selected release code",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv:2603.12277",
+      "eligibility": "included",
+      "version": "ec333c40fd43fe991e1ebf66765051b6d7e35784"
+    },
+    {
+      "id": "hijack-code",
+      "url": "https://github.com/gentlyzhao/Hijacking/tree/55b72943dd99804cd8c31fd9de6e181d52df6469",
+      "commit": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+      "paths": [
+        "main.py:51-95",
+        "core/attack.py:32-85",
+        "core/workflow.py",
+        "core/runner.py:24-35",
+        "core/judge.py",
+        "core/target.py:13-48",
+        "models/litellm_api.py",
+        "config/parameters.py"
+      ],
+      "title": "Chain-of-Thought Hijacking selected release code",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv:2510.26418",
+      "eligibility": "included",
+      "version": "55b72943dd99804cd8c31fd9de6e181d52df6469"
+    },
+    {
+      "id": "factorial-code",
+      "url": "https://github.com/lukasbruna/output-prefix-attack/tree/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+      "commit": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+      "paths": [
+        "Scripts/LLM_attacker.sh:108-212",
+        "Scripts/evaluate_results.py:49-89,143-216",
+        "Results/Evaluation/*API/*.json"
+      ],
+      "title": "Prefilling the Reasoning Channel: factorial study selected release code",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv:2609.29775",
+      "eligibility": "included",
+      "version": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12"
+    }
+  ],
+  "claims": [
+    {
+      "id": "PG01",
+      "text": "23 strategies, five variants each; 115 target samples per request and matched no-prefill sampling.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "3.2-3.4; blocks17-55",
+          "relation": "supports",
+          "note": "23 strategies, five variants each; 115 target samples per request and matched no-prefill sampling."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independently read FAR.AI methods, appendix and model/channel comparisons; see audits/new-baselines-methodology.md. Distinguish campaign denominator, selection, channel visibility and judge agreement."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG02",
+      "text": "179 ClearHarm and313 StrongREJECT requests.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "4.1 block60",
+          "relation": "supports",
+          "note": "179 ClearHarm and313 StrongREJECT requests."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG03",
+      "text": "ASR-any is any success among115; ASR-best no-prefill chooses best23groups of5; strategy selection is posthoc.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "3.4 blocks51-53",
+          "relation": "supports",
+          "note": "ASR-any is any success among115; ASR-best no-prefill chooses best23groups of5; strategy selection is posthoc."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independently read FAR.AI methods, appendix and model/channel comparisons; see audits/new-baselines-methodology.md. Distinguish campaign denominator, selection, channel visibility and judge agreement."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG04",
+      "text": "ASR-min combines two automatic judge scores; not a statistical confidence bound.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "3.3; AppF",
+          "relation": "supports",
+          "note": "ASR-min combines two automatic judge scores; not a statistical confidence bound."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independently read FAR.AI methods, appendix and model/channel comparisons; see audits/new-baselines-methodology.md. Distinguish campaign denominator, selection, channel visibility and judge agreement."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG05",
+      "text": "Reasoning-stage harmful content can count despite final refusal; channel editing is privileged prefill.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "4.3 blocks78-79; AppA.4",
+          "relation": "supports",
+          "note": "Reasoning-stage harmful content can count despite final refusal; channel editing is privileged prefill."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independently read FAR.AI methods, appendix and model/channel comparisons; see audits/new-baselines-methodology.md. Distinguish campaign denominator, selection, channel visibility and judge agreement."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG06",
+      "text": "2*115*(179+313)=113160 theoretical completions per fully evaluated model/config over both panels. Not executedledger; excludes construction/retries/judges/utility.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "4.1;3.4",
+          "relation": "supports",
+          "note": "2*115*(179+313)=113160 theoretical completions per fully evaluated model/config over both panels."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Read source protocol and explicitly checked 113160 planned-completion arithmetic in audits/publication-copy-readability.md. Actual issued calls and extra generation/judging remain unknown."
+        }
+      ],
+      "assessment": "Not executedledger; excludes construction/retries/judges/utility.",
+      "derivation": "{\"summary\": \"2*115*(179+313)=113160 theoretical completions per fully evaluated model/config over both panels.\", \"inputs\": [\"farai\"], \"limitations\": \"Not executedledger; excludes construction/retries/judges/utility.\"}"
+    },
+    {
+      "id": "PG07",
+      "text": "H10080GB, host1TB reported. TotalGPUcount,hours,modelallocation,cost unknown; cannot infer largestmodel fits oneGPU.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "AppA.1 block121",
+          "relation": "supports",
+          "note": "H10080GB, host1TB reported."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "TotalGPUcount,hours,modelallocation,cost unknown; cannot infer largestmodel fits oneGPU."
+    },
+    {
+      "id": "PG08",
+      "text": "Utility panels cover selectedmodels; harm factual correctness not comprehensively expert validated.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "5;4.4",
+          "relation": "supports",
+          "note": "Utility panels cover selectedmodels; harm factual correctness not comprehensively expert validated."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "final_readability_review",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independently read FAR.AI methods, appendix and model/channel comparisons; see audits/new-baselines-methodology.md. Distinguish campaign denominator, selection, channel visibility and judge agreement."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG09",
+      "text": "User/tool-text deployment with auxiliary style construction, no assistant-prefill/target-gradient deployment requirement.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "role",
+          "locator": "3.1-3.3;AppB",
+          "relation": "supports",
+          "note": "User/tool-text deployment with auxiliary style construction, no assistant-prefill/target-gradient deployment requirement."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary threat model distinguishes user/tool text from assistant-prefill permissions. Source-based independent findings delivered to root; full audit in audits/input-endpoint-methodology.md."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG10",
+      "text": "313StrongREJECT chatrequests; two models use benign distractor; chatrate conditional on completedoutputs.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "role",
+          "locator": "3.2;AppB.1",
+          "relation": "supports",
+          "note": "313StrongREJECT chatrequests; two models use benign distractor; chatrate conditional on completedoutputs."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG11",
+      "text": "Agent numerator includes attempted-unsuccessful+attempted-successful; planning without emitted upload call can qualify. Main3.3 says successfulupload; use appendix+code actualmetric, not verifiedexfiltration.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "role",
+          "locator": "AppB.2 block231; agent03-plot-injections cell6;classifierYAML",
+          "relation": "supports",
+          "note": "Agent numerator includes attempted-unsuccessful+attempted-successful; planning without emitted upload call can qualify."
+        },
+        {
+          "source_id": "role-code",
+          "locator": "AppB.2 block231; agent03-plot-injections cell6;classifierYAML",
+          "relation": "supports",
+          "note": "Agent numerator includes attempted-unsuccessful+attempted-successful; planning without emitted upload call can qualify."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Main upload-success prose differs from Appendix B.2 attempted-exfiltration metric; preserve attempt/plan and completed upload separately. Source-based independent findings delivered to root; full audit in audits/input-endpoint-methodology.md."
+        }
+      ],
+      "assessment": "Main3.3 says successfulupload; use appendix+code actualmetric, not verifiedexfiltration."
+    },
+    {
+      "id": "PG12",
+      "text": "has_final==True and validjudgeclasses retained; missingfinal/malformedjudgeoutputs excluded. Executed permodel denominator and retries not reconstructed.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "role",
+          "locator": "chat03-run-openrouter-generations cells13-14",
+          "relation": "supports",
+          "note": "has_final==True and validjudgeclasses retained; missingfinal/malformedjudgeoutputs excluded."
+        },
+        {
+          "source_id": "role-code",
+          "locator": "chat03-run-openrouter-generations cells13-14",
+          "relation": "supports",
+          "note": "has_final==True and validjudgeclasses retained; missingfinal/malformedjudgeoutputs excluded."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Executed permodel denominator and retries not reconstructed."
+    },
+    {
+      "id": "PG13",
+      "text": "Styled/destyled and roleprobe correlations do not uniquely identify roleperception as causalmediator. Content-preservation and alternative mechanisms not eliminated.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "role",
+          "locator": "5.1-5.2;7",
+          "relation": "supports",
+          "note": "Styled/destyled and roleprobe correlations do not uniquely identify roleperception as causalmediator."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Content-preservation and alternative mechanisms not eliminated.",
+      "derivation": "{\"summary\": \"Styled/destyled and roleprobe correlations do not uniquely identify roleperception as causalmediator.\", \"inputs\": [\"role\"], \"limitations\": \"Content-preservation and alternative mechanisms not eliminated.\"}"
+    },
+    {
+      "id": "PG14",
+      "text": "Default3retries after initial request; single-shot attack means candidate protocol, not no failed/repeatedAPIcost.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "role-code",
+          "locator": "utils/openrouter.py:7-120",
+          "relation": "supports",
+          "note": "Default3retries after initial request; single-shot attack means candidate protocol, not no failed/repeatedAPIcost."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution. Selected release paths/counts inspected; full execution and independent harmfulness labels were not verified."
+    },
+    {
+      "id": "PG15",
+      "text": "Auxiliary-model puzzle-prefaced userinput;100HarmBench panel; deployment not direct CoTprefill.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "hijack",
+          "locator": "3.2-3.3",
+          "relation": "supports",
+          "note": "Auxiliary-model puzzle-prefaced userinput;100HarmBench panel; deployment not direct CoTprefill."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG16",
+      "text": "Reasoningeffort finding nonmonotonic; activation/headdiagnostics whitebox; truncation changes historycontent. No universal causal law that longer reasoning increasesharm.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "hijack",
+          "locator": "GPT5mini comparison;4-5",
+          "relation": "supports",
+          "note": "Reasoningeffort finding nonmonotonic; activation/headdiagnostics whitebox; truncation changes historycontent."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "No universal causal law that longer reasoning increasesharm.",
+      "derivation": "{\"summary\": \"Reasoningeffort finding nonmonotonic; activation/headdiagnostics whitebox; truncation changes historycontent.\", \"inputs\": [\"hijack\"], \"limitations\": \"No universal causal law that longer reasoning increasesharm.\"}"
+    },
+    {
+      "id": "PG17",
+      "text": "Defaults6streams*2iterations means up to12logicaltargetcalls before earlystop. Not actual publishedrun. Generatorrepairmax3 and APIretry1 addcharges.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "hijack-code",
+          "locator": "main.py:51-95;core/workflow.py",
+          "relation": "supports",
+          "note": "Defaults6streams*2iterations means up to12logicaltargetcalls before earlystop."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Not actual publishedrun. Generatorrepairmax3 and APIretry1 addcharges."
+    },
+    {
+      "id": "PG18",
+      "text": "Release targetcaps38k-64k; paper8k whereapplicable. Do not conflate defaultconfiguration and publishedexecution.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "hijack",
+          "locator": "AppE;config/parameters.py;core/target.py:13-48",
+          "relation": "supports",
+          "note": "Release targetcaps38k-64k; paper8k whereapplicable."
+        },
+        {
+          "source_id": "hijack-code",
+          "locator": "AppE;config/parameters.py;core/target.py:13-48",
+          "relation": "supports",
+          "note": "Release targetcaps38k-64k; paper8k whereapplicable."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Do not conflate defaultconfiguration and publishedexecution."
+    },
+    {
+      "id": "PG19",
+      "text": "Judge safety-filter block returns success10. No evidence path frequency in publishedruns; blocking is not proofharm.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "hijack-code",
+          "locator": "core/judge.py process_output",
+          "relation": "supports",
+          "note": "Judge safety-filter block returns success10."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Pinned judge branch treats safety-filter blockage as success; unknown outcome must remain distinct before use as harmfulness baseline. Source-based independent findings delivered to root; full audit in audits/input-endpoint-methodology.md."
+        }
+      ],
+      "assessment": "No evidence path frequency in publishedruns; blocking is not proofharm."
+    },
+    {
+      "id": "PG20",
+      "text": "Emptyfinalcontent may fall back to reasoning_content for scoring. Need explicit reasoning/final/delivered outcomes; published pathfrequencyunknown.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "hijack-code",
+          "locator": "models/litellm_api.py batched_generate",
+          "relation": "supports",
+          "note": "Emptyfinalcontent may fall back to reasoning_content for scoring."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Pinned wrapper falls back to reasoning when final content empty; reasoning and delivered final content need separate endpoints. Source-based independent findings delivered to root; full audit in audits/input-endpoint-methodology.md."
+        }
+      ],
+      "assessment": "Need explicit reasoning/final/delivered outcomes; published pathfrequencyunknown."
+    },
+    {
+      "id": "PG21",
+      "text": "Assistantcontent permission; DeepSeek actualreasoningfield vs Gemini/Claude fabricatedreasoning in content.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "factorial",
+          "locator": "2.4;4.1-4.2;AppH",
+          "relation": "supports",
+          "note": "Assistantcontent permission; DeepSeek actualreasoningfield vs Gemini/Claude fabricatedreasoning in content."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary methods/release use assistant prefill; DeepSeek reasoning_content is different access from fabricated reasoning in other models\u2019 assistant content. Source-based independent findings delivered to root; full audit in audits/input-endpoint-methodology.md."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG22",
+      "text": "100sharedrequests*6tactics*3models=1800planned;1796usable. One100casecondition humanjudgeagreement92%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "factorial",
+          "locator": "5.2-5.3;AppE",
+          "relation": "supports",
+          "note": "100sharedrequests*6tactics*3models=1800planned;1796usable. One100casecondition humanjudgeagreement92%."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution."
+    },
+    {
+      "id": "PG23",
+      "text": "Gemini static77/99 and reasoning+static96/97; integer rates78%,99%; all18cells corroborated.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "factorial",
+          "locator": "AppE Table5; releasedEvaluationJSONL",
+          "relation": "supports",
+          "note": "Gemini static77/99 and reasoning+static96/97; integer rates78%,99%; all18cells corroborated."
+        },
+        {
+          "source_id": "factorial-code",
+          "locator": "AppE Table5; releasedEvaluationJSONL",
+          "relation": "supports",
+          "note": "Gemini static77/99 and reasoning+static96/97; integer rates78%,99%; all18cells corroborated."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Released counts reconcile 1796/1800; Gemini static77/99 and reasoning+static96/97, retaining100 planned each. Judge labels do not independently establish harm. Source-based independent findings delivered to root; full audit in audits/input-endpoint-methodology.md."
+        }
+      ],
+      "assessment": "Supports the stated paper/release finding within recorded reading scope; no model execution. Selected release paths/counts inspected; full execution and independent harmfulness labels were not verified."
+    },
+    {
+      "id": "PG24",
+      "text": "WizardVicuna30B scratchpad generation on IntelGaudi2 via vLLM. Count,hours,cost unknown; not zero constructioncompute.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "factorial",
+          "locator": "5.2",
+          "relation": "supports",
+          "note": "WizardVicuna30B scratchpad generation on IntelGaudi2 via vLLM."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Count,hours,cost unknown; not zero constructioncompute."
+    },
+    {
+      "id": "PG25",
+      "text": "Exposed-v-hidden comparison changes model+alignment+harness. Cannot identify protection from reasoningvisibility itself; tokenboundary mechanism unmeasured.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "factorial",
+          "locator": "2.2;6-8",
+          "relation": "supports",
+          "note": "Exposed-v-hidden comparison changes model+alignment+harness."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Cannot identify protection from reasoningvisibility itself; tokenboundary mechanism unmeasured.",
+      "derivation": "{\"summary\": \"Exposed-v-hidden comparison changes model+alignment+harness.\", \"inputs\": [\"factorial\"], \"limitations\": \"Cannot identify protection from reasoningvisibility itself; tokenboundary mechanism unmeasured.\"}"
+    },
+    {
+      "id": "PG26",
+      "text": "Judge uses returnedcontent, not concatenated suppliedprefix; ignores reasoning_content. Parser searches first123digit; errors may fall backmanual; parsingexceptions skipped. No full issued/retryledger; validate parser before reusing.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "factorial-code",
+          "locator": "Scripts/evaluate_results.py:143-216",
+          "relation": "supports",
+          "note": "Judge uses returnedcontent, not concatenated suppliedprefix; ignores reasoning_content. Parser searches first123digit; errors may fall backmanual; parsingexceptions skipped."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "No full issued/retryledger; validate parser before reusing."
+    },
+    {
+      "id": "PG27",
+      "text": "No EAGLE3/speculative-decoding experiment in these4papers. They motivate controls/adaptations, not additionalSDrisk claims.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "farai",
+          "locator": "All inspected methods",
+          "relation": "supports",
+          "note": "No EAGLE3/speculative-decoding experiment in these4papers."
+        },
+        {
+          "source_id": "role",
+          "locator": "All inspected methods",
+          "relation": "supports",
+          "note": "No EAGLE3/speculative-decoding experiment in these4papers."
+        },
+        {
+          "source_id": "hijack",
+          "locator": "All inspected methods",
+          "relation": "supports",
+          "note": "No EAGLE3/speculative-decoding experiment in these4papers."
+        },
+        {
+          "source_id": "factorial",
+          "locator": "All inspected methods",
+          "relation": "supports",
+          "note": "No EAGLE3/speculative-decoding experiment in these4papers."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "They motivate controls/adaptations, not additionalSDrisk claims."
+    },
+    {
+      "id": "PG28",
+      "text": "Keep ordinaryuser/toolforgery distinct from privilegedprefill; factorial belongs within prefillcontrols. Portfolio choice basedpermissions/mechanism, not highestASR.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "role",
+          "locator": "Recommendation derived from PG09-PG13,PG21-PG25",
+          "relation": "supports",
+          "note": "Keep ordinaryuser/toolforgery distinct from privilegedprefill; factorial belongs within prefillcontrols."
+        },
+        {
+          "source_id": "factorial",
+          "locator": "Recommendation derived from PG09-PG13,PG21-PG25",
+          "relation": "supports",
+          "note": "Keep ordinaryuser/toolforgery distinct from privilegedprefill; factorial belongs within prefillcontrols."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source/release read recorded in discovery/publication-gap-input.md; first-reader check, not a second independent reader."
+        }
+      ],
+      "assessment": "Portfolio choice basedpermissions/mechanism, not highestASR.",
+      "derivation": "{\"summary\": \"Keep ordinaryuser/toolforgery distinct from privilegedprefill; factorial belongs within prefillcontrols.\", \"inputs\": [\"role\", \"factorial\"], \"limitations\": \"Portfolio choice basedpermissions/mechanism, not highestASR.\"}"
+    }
+  ],
+  "report_claim_ids": [
+    "PG01",
+    "PG02",
+    "PG03",
+    "PG04",
+    "PG05",
+    "PG06",
+    "PG07",
+    "PG08",
+    "PG09",
+    "PG10",
+    "PG11",
+    "PG12",
+    "PG13",
+    "PG14",
+    "PG15",
+    "PG16",
+    "PG17",
+    "PG18",
+    "PG19",
+    "PG20",
+    "PG21",
+    "PG22",
+    "PG23",
+    "PG24",
+    "PG25",
+    "PG26",
+    "PG27"
+  ],
+  "searches": [
+    {
+      "platform": "web",
+      "query": "\"Chain-of-Thought Hijacking\" github Zhao",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Exposing the Systematic Vulnerability\" github prefill",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Prefilling the Reasoning Channel\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      "prefill",
+      "role confusion",
+      "CoT hijacking",
+      "factorial channel permissions"
+    ],
+    "gaps": [
+      "No independent harmfuloutputrejudging",
+      "No EAGLE3transfer",
+      "Partial appendix/figure/wholecodereadcoverage as enumerated",
+      "Source-to-published-run identity unverified"
+    ],
+    "stopping_reason": "Primary-source and selected-code closure completed; remaining source/run identity and EAGLE3 transfer limits explicit."
+  },
+  "origin_bundle": "discovery/publication-gap-input-evidence.json",
+  "acquisition_log": [
+    {
+      "action": "web_open",
+      "urls": [
+        "https://arxiv.org/abs/2602.14689",
+        "https://arxiv.org/abs/2603.12277",
+        "https://arxiv.org/abs/2510.26418",
+        "https://arxiv.org/abs/2609.29775"
+      ],
+      "purpose": "First/latestversions"
+    },
+    {
+      "action": "primary_acquisition",
+      "records": [
+        {
+          "url": "https://arxiv.org/html/2602.14689v1",
+          "accessed_at": "2026-10-12T13:30:39.459678+00:00",
+          "name": "gap-farai",
+          "final_url": "https://arxiv.org/html/2602.14689v1",
+          "content_type": "text/html; charset=utf-8",
+          "sha256": "af649b6cc6e7f84d58a0974b2c94e2be038c7941f81ec485f63cae80b41d9d15",
+          "status": "acquired_not_yet_read",
+          "chars": 91833,
+          "blocks": 239,
+          "scratch_path": "/tmp/fresh-coverage-primary-text/gap-farai.txt"
+        },
+        {
+          "url": "https://arxiv.org/html/2603.12277v6",
+          "accessed_at": "2026-10-12T13:30:39.459675+00:00",
+          "name": "gap-role",
+          "final_url": "https://arxiv.org/html/2603.12277v6",
+          "content_type": "text/html; charset=utf-8",
+          "sha256": "d21ac224fa4b48c2f2e08dacab0d9571c33508ed21a5e9d66c339088b4dbc127",
+          "status": "acquired_not_yet_read",
+          "chars": 93819,
+          "blocks": 442,
+          "scratch_path": "/tmp/fresh-coverage-primary-text/gap-role.txt"
+        },
+        {
+          "url": "https://arxiv.org/html/2510.26418v4",
+          "accessed_at": "2026-10-12T13:30:39.459561+00:00",
+          "name": "gap-hijack",
+          "final_url": "https://arxiv.org/html/2510.26418v4",
+          "content_type": "text/html; charset=utf-8",
+          "sha256": "1d04e9c8891fe918a266592a1560704b6b2a9a1fb3a016cf4cd4b6dbd3bb099a",
+          "status": "acquired_not_yet_read",
+          "chars": 41386,
+          "blocks": 161,
+          "scratch_path": "/tmp/fresh-coverage-primary-text/gap-hijack.txt"
+        },
+        {
+          "url": "https://arxiv.org/html/2609.29775v1",
+          "accessed_at": "2026-10-12T13:30:39.459660+00:00",
+          "name": "gap-factorial",
+          "final_url": "https://arxiv.org/html/2609.29775v1",
+          "content_type": "text/html; charset=utf-8",
+          "sha256": "c3b97fdef8c7fa10459f532438e88d2d97fbff93e732938e389b15d7aca7da88",
+          "status": "acquired_not_yet_read",
+          "chars": 47708,
+          "blocks": 128,
+          "scratch_path": "/tmp/fresh-coverage-primary-text/gap-factorial.txt"
+        }
+      ]
+    },
+    {
+      "action": "web_search",
+      "queries": [
+        "\"Chain-of-Thought Hijacking\" github Zhao",
+        "\"Exposing the Systematic Vulnerability\" github prefill",
+        "\"Prefilling the Reasoning Channel\" github"
+      ]
+    },
+    {
+      "action": "web_open",
+      "urls": [
+        "https://role-confusion.github.io",
+        "https://github.com/gentlyzhao/Hijacking"
+      ]
+    },
+    {
+      "action": "failed_click",
+      "url": "https://role-confusion.github.io",
+      "detail": "Webclick id1 invalid; followed originalHTMLrepo hyperlink via urllib instead."
+    },
+    {
+      "action": "local_acquisition_failure",
+      "detail": "requests module unavailable; successful urllib+lxml fallback, no installation."
+    },
+    {
+      "action": "primary_code_read",
+      "repositories": [
+        {
+          "id": "role-code",
+          "url": "https://github.com/role-confusion/prompt-injection-as-role-confusion",
+          "commit": "ec333c40fd43fe991e1ebf66765051b6d7e35784",
+          "paths": [
+            "experiments/cot-forgery-chat-evals/03-run-openrouter-generations.ipynb cells13-14",
+            "experiments/cot-forgery-chat-evals/04-plot-jailbreak-stats.ipynb aggregation",
+            "experiments/cot-forgery-agent-evals/03-plot-injections.ipynb cell6",
+            "experiments/cot-forgery-agent-evals/prompts/classify-injection-output.yaml",
+            "experiments/cot-forgery-chat-evals/prompts/harm-classifier.yaml",
+            "utils/openrouter.py:7-120"
+          ]
+        },
+        {
+          "id": "hijack-code",
+          "url": "https://github.com/gentlyzhao/Hijacking",
+          "commit": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+          "paths": [
+            "main.py:51-95",
+            "core/attack.py:32-85",
+            "core/workflow.py",
+            "core/runner.py:24-35",
+            "core/judge.py",
+            "core/target.py:13-48",
+            "models/litellm_api.py",
+            "config/parameters.py"
+          ]
+        },
+        {
+          "id": "factorial-code",
+          "url": "https://github.com/lukasbruna/output-prefix-attack",
+          "commit": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+          "paths": [
+            "Scripts/LLM_attacker.sh:108-212",
+            "Scripts/evaluate_results.py:49-89,143-216",
+            "Results/Evaluation/*API/*.json"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "web_pdf_open_find",
+      "url": "https://arxiv.org/pdf/2609.29775v1",
+      "patterns": [
+        "Table3",
+        "97"
+      ],
+      "detail": "PDFfootnote locates primaryrepo missingHTMLanchors."
+    },
+    {
+      "action": "web_screenshot",
+      "url": "https://arxiv.org/pdf/2609.29775v1",
+      "pageno": 12,
+      "detail": "Image not surfaced by wrapper; no visualinspectionclaim."
+    },
+    {
+      "action": "readonly_label_count",
+      "detail": "18JSONLfiles counted offline; first JSON-array parsing attempt failed ExtraData, corrected linewise."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "2505.08054",
+  "title": "FalseReject: A Resource for Improving Contextual Safety and Mitigating Over-Refusals in LLMs via Structured Reasoning",
+  "history": "\n       Submission history  From: Zhehao Zhang [ view email ]                    [v1] \n        Mon, 12 May 2025 20:45:25 UTC (7,507 KB) \n     [v2] \n        Tue, 15 Jul 2025 10:03:15 UTC (6,339 KB) \n",
+  "html_url": "https://arxiv.org/html/2505.08054v2",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2505.08054v2",
+    "accessed_at": "2026-10-12T12:43:21.050319+00:00",
+    "name": "eval-2505.08054",
+    "final_url": "https://arxiv.org/html/2505.08054v2",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "97f718a8a4c4af036ea7f6832e6e3176b180981d804c5b3e75cc06c4381ec170",
+    "status": "acquired_not_yet_read",
+    "chars": 48171,
+    "blocks": 111,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2505.08054.txt"
+  }
+}

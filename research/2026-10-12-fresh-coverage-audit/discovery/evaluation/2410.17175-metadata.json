@@ -1,0 +1,18 @@
+{
+  "id": "2410.17175",
+  "title": "Remote Timing Attacks on Efficient Language Model Inference",
+  "history": "\n       Submission history  From: Nicholas Carlini [ view email ]            [v1] \n        Tue, 22 Oct 2024 16:51:36 UTC (705 KB) \n",
+  "html_url": "https://arxiv.org/html/2410.17175v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2410.17175v1",
+    "accessed_at": "2026-10-12T12:43:20.212572+00:00",
+    "name": "eval-2410.17175",
+    "final_url": "https://arxiv.org/html/2410.17175v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "d122ae5bf81e771188db3c919b44ca05de76d2903848b4b1c0f1df80bc67bd0c",
+    "status": "acquired_not_yet_read",
+    "chars": 68000,
+    "blocks": 230,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2410.17175.txt"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "updated_at": "2026-10-12T11:16:50.312989+00:00",
+  "source_markdown": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-speculative-integrity-roadmap/artifact-report.md",
+  "source_sha256": "75e8a19bb0e902c3374f79540029a6ee6261587de3ff5af41aa0e89c5cf6d7bd",
+  "reference_artifact": "https://claude.ai/artifact/9wr1o2r1bK6z6mvuGdxRf4",
+  "reference_use": "Read entire document and inspected visual layout; new artifact requested, reference unchanged.",
+  "claude_conversation": "https://claude.ai/chat/4517a27e-f774-4b6d-92fd-0e5215962cc7",
+  "claude_app_bundle": "com.anthropic.claudefordesktop",
+  "source_delivery": "Absolute Markdown path supplied while connected Mac access visibly active.",
+  "composer_verified": true,
+  "submission_attempted": true,
+  "assignment_receipt_verified": true,
+  "published_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "public_verification": false,
+  "next_action": "Open the new artifact Share menu in the owning Claude session, enable Anyone with the link, then independently compare all rendered text/links and inspect full-width tables. Do not resend or recreate the artifact.",
+  "receipt": "Claude messages 65–66 of 66 display the final verbatim update request and completed version-2 response. Native artifact displays revised definitions, controls and independent research branches. Claude reports word-for-word comparison (5511 rendered words), but this is its own verification.",
+  "claude_creation_verified": true,
+  "source_revision_pending": false,
+  "artifact_version": 2,
+  "sharing": "Only you",
+  "independent_verification": {
+    "surface": "native Claude artifact accessibility tree",
+    "matching_blocks": 341,
+    "expected_blocks": 342,
+    "remaining_block": "Final words of one training-seed paragraph are truncated by the accessibility output; not independently verified in full.",
+    "source_urls_matched": 29,
+    "tables": 9,
+    "visual_check": "Top/intro/navigation inspected in native screenshot. Full browser layout verification blocked by private sharing."
+  },
+  "blocker": "Share menu did not open after fresh state, window Raise/Show Main Window, reset/rebind and separate focus/Return attempts. Coordinate interaction returned noWindowsAvailable. Subsequent sharing request was not entered or received; composer remained empty. IAB publication link and frame URL returned Page not found under the different browser account. No authentication/account changes attempted.",
+  "screenshot": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-speculative-integrity-roadmap/artifact-preview.png"
+}

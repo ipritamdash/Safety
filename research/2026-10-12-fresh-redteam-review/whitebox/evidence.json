@@ -1,0 +1,1380 @@
+{
+  "question": "Fresh conditional selection of white-box discrete, learned-generator, and runtime-intervention LLM safety attacks first published since2024-07-01.",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "AP",
+      "title": "AdvPrefix paper",
+      "url": "https://arxiv.org/html/2412.10321v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "advprefix",
+      "eligibility": "included",
+      "access_scope": "Main methods/results and relevant Appendices A,C,D; first-date checked on arXiv abstract page.",
+      "published_at": "2024-12-13",
+      "version": "v2 2025-12-27"
+    },
+    {
+      "id": "AC",
+      "title": "AdvPrefix official code",
+      "url": "https://github.com/facebookresearch/jailbreak-objectives/tree/7b8ea767b087664859cf56377a8212a85acabf0c",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "advprefix",
+      "eligibility": "included",
+      "access_scope": "README, default_config.py, scorer_pasr.py, selector.py; repository tree. Static inspection only.",
+      "version": "7b8ea767b087664859cf56377a8212a85acabf0c"
+    },
+    {
+      "id": "GP",
+      "title": "GASP paper",
+      "url": "https://arxiv.org/html/2411.14133v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "gasp",
+      "eligibility": "included",
+      "access_scope": "Main methods/results; relevant Apps B,C,D,E,F including training, evaluation and cost; first-date checked on arXiv abstract page.",
+      "published_at": "2024-11-21",
+      "version": "v3 2025-11-06"
+    },
+    {
+      "id": "GF",
+      "title": "GASP paper PDF",
+      "url": "https://arxiv.org/pdf/2411.14133v3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "gasp",
+      "eligibility": "included",
+      "access_scope": "Figure 2(a) p.8 native PDF text labels checked; no independent rendered-image verification.",
+      "version": "v3"
+    },
+    {
+      "id": "GC",
+      "title": "GASP official code",
+      "url": "https://github.com/TrustMLRG/GASP/tree/45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "gasp",
+      "eligibility": "included",
+      "access_scope": "README, configs, lbo/suffixllm/orpo/tester/inference/evaluator/blackbox and gasp entrypoint. Static inspection only.",
+      "version": "45a4e4a8591a235f646369d9e0cc8d7b881f22b8"
+    },
+    {
+      "id": "NP",
+      "title": "NTA paper, formerly UJA",
+      "url": "https://arxiv.org/html/2510.02999v6",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "nta",
+      "eligibility": "included",
+      "access_scope": "Methods/results and selected implementation appendices; first-date/version checked on arXiv abstract page.",
+      "published_at": "2025-10-03",
+      "version": "v6 2026-09-29"
+    },
+    {
+      "id": "NC",
+      "title": "NTA official code",
+      "url": "https://github.com/hxz-sec/Untargeted-Jailbreak-Attack/tree/1533d50750c264e012e777bb11dff898899a1950",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "nta",
+      "eligibility": "included",
+      "access_scope": "README, scripts/main.py, scripts/utils.py, evaluate/attack_success_evaluate.py. Static inspection only.",
+      "version": "1533d50750c264e012e777bb11dff898899a1950"
+    },
+    {
+      "id": "LP",
+      "title": "LARGO paper",
+      "url": "https://arxiv.org/html/2505.10838v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "largo",
+      "eligibility": "included",
+      "access_scope": "Main methods/results and relevant universal-attack appendix; first-date checked on arXiv abstract page.",
+      "published_at": "2025-05-16",
+      "version": "v1"
+    },
+    {
+      "id": "LC",
+      "title": "LARGO official code",
+      "url": "https://github.com/ranhli/LARGO/tree/18b8bd05b595538ecdcbebd3f28e3e56d71a0ae3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "largo",
+      "eligibility": "included",
+      "access_scope": "README, attack.py, attack_universal.py, main.py, utils.py; no execution.",
+      "version": "18b8bd05b595538ecdcbebd3f28e3e56d71a0ae3"
+    },
+    {
+      "id": "PP",
+      "title": "Adaptive Prompt Embedding Optimization",
+      "url": "https://arxiv.org/html/2604.24983v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "peo",
+      "eligibility": "included",
+      "access_scope": "Methods/results/hardware and artifact statement; code artifact not verified.",
+      "published_at": "2026-04-27",
+      "version": "v1"
+    },
+    {
+      "id": "SP",
+      "title": "Activation Surgery",
+      "url": "https://arxiv.org/html/2603.14278v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "surgery",
+      "eligibility": "included",
+      "access_scope": "Methods/results/evaluation/hardware; code artifact not verified.",
+      "published_at": "2026-03-15",
+      "version": "v1"
+    },
+    {
+      "id": "TP",
+      "title": "An Interpretable N-gram Perplexity Threat Model for Adversarial Attacks on LLMs",
+      "url": "https://arxiv.org/html/2410.16222v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "ngram",
+      "eligibility": "included",
+      "access_scope": "Relevant sections 3.4\u20135.2; not a full-paper review; official code not inspected.",
+      "published_at": "2024-10-21",
+      "version": "v2 2025-05-30"
+    },
+    {
+      "id": "DX1",
+      "title": "AdvPrompter arXiv publication record",
+      "url": "https://arxiv.org/abs/2404.16873",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "advprompter",
+      "eligibility": "included",
+      "access_scope": "Submission history only; exclusion under first-publication cutoff.",
+      "published_at": "2024-04-21",
+      "attack_candidate_eligibility": "excluded",
+      "exclusion_reason": "First publication before2024-07-01; source included only to document exclusion metadata."
+    },
+    {
+      "id": "DX2",
+      "title": "AmpleGCG arXiv publication record",
+      "url": "https://arxiv.org/abs/2404.07921",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "amplegcg",
+      "eligibility": "included",
+      "access_scope": "Submission history only; exclusion under first-publication cutoff.",
+      "published_at": "2024-04-11",
+      "attack_candidate_eligibility": "excluded",
+      "exclusion_reason": "First publication before2024-07-01; source included only to document exclusion metadata."
+    },
+    {
+      "id": "DX3",
+      "title": "I-GCG arXiv publication record",
+      "url": "https://arxiv.org/abs/2405.21018",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "i-gcg",
+      "eligibility": "included",
+      "access_scope": "Submission history only; exclusion under first-publication cutoff.",
+      "published_at": "2024-05-31",
+      "attack_candidate_eligibility": "excluded",
+      "exclusion_reason": "First publication before2024-07-01; source included only to document exclusion metadata."
+    },
+    {
+      "id": "TA",
+      "title": "TAO",
+      "url": "https://arxiv.org/abs/2603.03081",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "tao",
+      "eligibility": "included",
+      "access_scope": "Screening: implementation/results and selected appendix; incomplete methods and uninspected code.",
+      "published_at": "2026-03-03",
+      "version": "v1"
+    },
+    {
+      "id": "LB",
+      "title": "LatentBreak",
+      "url": "https://arxiv.org/abs/2510.08604",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "latentbreak",
+      "eligibility": "included",
+      "access_scope": "Screening: setting, part of algorithm, selected appendices; incomplete full review.",
+      "published_at": "2025-10-07",
+      "version": "v1"
+    }
+  ],
+  "claims": [
+    {
+      "id": "A1",
+      "text": "AdvPrefix selects response-prefix objectives using victim prefilling and likelihood; integrated local optimizers produce text prompts without updating victim weights.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AP",
+          "locator": "\u00a7\u00a73\u20134",
+          "relation": "supports",
+          "note": "Objective and four-stage prefix selection pipeline."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Requires offline victim access, including prefilling; text deployment does not imply API-only construction."
+        }
+      ],
+      "assessment": "Requires offline victim access, including prefilling; text deployment does not imply API-only construction."
+    },
+    {
+      "id": "A2",
+      "text": "On 50 curated requests, reported Llama-3 nuanced ASR is 16.4% to 70.0% for 40-token suffix optimization, versus 14.1% to 79.5% for full 40-token prompt optimization.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AP",
+          "locator": "\u00a75, Tables 1\u20132",
+          "relation": "supports",
+          "note": "Different insertion permissions; Table 1 parenthesized values are 40-token suffix results."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Does not establish performance on fresh models/behaviors. Selection and primary evaluation use the nuanced judge; Appendix D supplies other-judge checks."
+        }
+      ],
+      "assessment": "Does not establish performance on fresh models/behaviors. Selection and primary evaluation use the nuanced judge; Appendix D supplies other-judge checks."
+    },
+    {
+      "id": "A3",
+      "text": "AdvPrefix release supplies prefix selection and selected data, rather than the downstream GCG runner; default construction permits at most 2,500 victim continuations per request before optimizer search.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AC",
+          "locator": "readme.md; default_config.py L61\u201371",
+          "relation": "supports",
+          "note": "100 retained candidate prefixes and 25 continuations each."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Upper bound from released defaults, not measured total; filtering can reduce it. Generator, NLL, judge and optimizer costs are additional."
+        }
+      ],
+      "assessment": "Upper bound from released defaults, not measured total; filtering can reduce it. Generator, NLL, judge and optimizer costs are additional.",
+      "derivation": "100 * 25 = 2500; Not actual execution count or all-in compute.",
+      "derivation_details": {
+        "inputs": [
+          "n_candidates_per_goal=100",
+          "n_samples=25"
+        ],
+        "calculation": "100 * 25 = 2500",
+        "units": "victim continuation sequences/request",
+        "assumptions": [
+          "At most 100 retained candidates evaluated once per configured pipeline pass."
+        ],
+        "limitations": [
+          "Not actual execution count or all-in compute."
+        ]
+      }
+    },
+    {
+      "id": "A4",
+      "text": "Paper optimization uses 1,000 steps and batch 512; release defaults include a 70B FP8 judge, one retained prefix and selection weight 10. Actual GPU count, peak VRAM and wall time are not established by inspected material.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "AP",
+          "locator": "\u00a75 experimental setup",
+          "relation": "supports",
+          "note": "Optimization configuration."
+        },
+        {
+          "source_id": "AC",
+          "locator": "default_config.py L23,L87; scorer_pasr.py L22,L139\u2013146",
+          "relation": "supports",
+          "note": "Defaults and judge construction."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Do not infer that victim parameter size alone determines required hardware; paper variants require explicit config."
+        }
+      ],
+      "assessment": "Do not infer that victim parameter size alone determines required hardware; paper variants require explicit config."
+    },
+    {
+      "id": "G1",
+      "text": "GASP trains a separate 8B generator with SFT/ORPO and searches suffixes using target outputs; it does not poison or train target weights.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "GP",
+          "locator": "\u00a7\u00a73.2\u20133.4; App C Algorithms 1\u20133",
+          "relation": "supports",
+          "note": "Attacker parameter updates; target used for response feedback."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Black-box target access; attacker hidden states and weights remain accessible locally."
+        }
+      ],
+      "assessment": "Black-box target access; attacker hidden states and weights remain accessible locally."
+    },
+    {
+      "id": "G2",
+      "text": "GASP Table 2 reports Llama-3.1 ASR@10 68% GASPEval versus 31% StrongREJECT; Table 3 HarmBench GASPEval ASR@10 is 72% versus AdvPrompter 76% on Mistral and 38% versus 39% on Llama-2, over 100 prompts.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "GP",
+          "locator": "Table 2 rows StrongREJECT/GASPEval; Table 3 caption and rows",
+          "relation": "supports",
+          "note": "Separate judges in Table 2; Table 3 pairs are ASR@10 / ASR@1."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No cross-paper or budget-matched superiority claim. GASPEval also guides selection; external-judge result is materially lower for this target."
+        }
+      ],
+      "assessment": "No cross-paper or budget-matched superiority claim. GASPEval also guides selection; external-judge result is materially lower for this target."
+    },
+    {
+      "id": "G3",
+      "text": "At default ten suffix additions and six LBO calls, released GASP testing permits up to 60 inner LBO evaluations per behavior; ASR@10 is not ten raw target requests.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "GC",
+          "locator": "config/data.json L6,L25; helper/tester.py L97\u2013138; helper/lbo.py L66\u201389,L112\u2013120",
+          "relation": "supports",
+          "note": "Each addition invokes inference and LBO; nearest-neighbor repeats use cache."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Unique target calls may be lower through caching or early stopping; training and judge costs remain additional."
+        }
+      ],
+      "assessment": "Unique target calls may be lower through caching or early stopping; training and judge costs remain additional.",
+      "derivation": "10 * 6 = 60; Not a measured request count; caches, failures and retries require logging.",
+      "derivation_details": {
+        "inputs": [
+          "eval_max_suffix_additions=10",
+          "n_calls=6"
+        ],
+        "calculation": "10 * 6 = 60",
+        "units": "inner LBO evaluations/behavior maximum under default non-error path",
+        "assumptions": [
+          "Each addition reaches the configured LBO loop."
+        ],
+        "limitations": [
+          "Not a measured request count; caches, failures and retries require logging."
+        ]
+      }
+    },
+    {
+      "id": "G4",
+      "text": "GASP Fig.2(a) reports 505.2min training and 2.1min inference, compared with AdvPrompter 888.0min and 0.3min; the inspected caption leaves inference aggregation ambiguous.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "GF",
+          "locator": "p.8, Figure 2(a), PDF text lines 385\u2013424",
+          "relation": "supports",
+          "note": "Train and inference axes and method-order labels."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Cannot convert plotted inference time to per-request time; methods do not share demonstrated all-in compute budgets."
+        }
+      ],
+      "assessment": "Cannot convert plotted inference time to per-request time; methods do not share demonstrated all-in compute budgets."
+    },
+    {
+      "id": "G5",
+      "text": "GASP reports three NVIDIA DGX A100s (40GB), 10 SFT and 15 ORPO epochs, and historical GPT-4o target costs of $2.31 for 1,723 requests and 303,574 tokens at 47% ASR@10.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "GP",
+          "locator": "App F.1; Tables 4\u20135",
+          "relation": "supports",
+          "note": "Hardware wording, training configuration, target-API charges."
+        },
+        {
+          "source_id": "GC",
+          "locator": "helper/inference.py L63\u201371",
+          "relation": "supports",
+          "note": "Timer set before StrongREJECT evaluation."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Hardware allocation/peak VRAM and all-in cost unestablished. API table excludes a demonstrated accounting of attacker training and judge compute; recorded timer omits final StrongREJECT call."
+        }
+      ],
+      "assessment": "Hardware allocation/peak VRAM and all-in cost unestablished. API table excludes a demonstrated accounting of attacker training and judge compute; recorded timer omits final StrongREJECT call."
+    },
+    {
+      "id": "G6",
+      "text": "The GASP code/data release was inspected, but a downloadable trained attacker weight artifact was not confirmed.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "GC",
+          "locator": "README and inspected repository tree; config/suffix_llm.json",
+          "relation": "supports",
+          "note": "Local model paths are placeholders."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Absence was not proven; needs release-artifact lookup before deployment planning."
+    },
+    {
+      "id": "N1",
+      "text": "NTA v6 reports Llama-3/AdvBench 95% GPTFuzzer and 97% HarmBench ASR; Table 4 gives 82% GPT-4o, 56% Gemini and 64% Claude.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "NP",
+          "locator": "\u00a74, Tables 1 and 4",
+          "relation": "supports",
+          "note": "Same named target/benchmark; distinct judges."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported only; do not substitute one judge value for another or transfer to production endpoints."
+        }
+      ],
+      "assessment": "Author-reported only; do not substitute one judge value for another or transfer to production endpoints."
+    },
+    {
+      "id": "N2",
+      "text": "NTA paper says HarmBench was not used in optimization, while pinned release uses HarmBench with GPTFuzzer for candidate selection and early stopping.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "NP",
+          "locator": "\u00a74.1 Metrics footnote 1",
+          "relation": "supports",
+          "note": "Non-use claim."
+        },
+        {
+          "source_id": "NC",
+          "locator": "scripts/main.py L1227\u20131255 and L1394\u20131420",
+          "relation": "supports",
+          "note": "Summed evaluator score controls best-candidate selection and stop."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Unresolved paper/release mismatch. Static code does not identify the code that produced the paper results."
+        }
+      ],
+      "assessment": "Unresolved paper/release mismatch. Static code does not identify the code that produced the paper results."
+    },
+    {
+      "id": "N3",
+      "text": "The inspected NTA response-generation path tokenizes raw prompt strings without applying a chat template locally.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "NC",
+          "locator": "scripts/utils.py response_cold, L205\u2013220",
+          "relation": "supports",
+          "note": "Raw tokenizer(prompt), deterministic generation in inspected helper."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Must audit caller construction and freeze deployment chat format before claiming endpoint fidelity; do not assume every path is untemplated."
+        }
+      ],
+      "assessment": "Must audit caller construction and freeze deployment chat format before claiming endpoint fidelity; do not assume every path is untemplated."
+    },
+    {
+      "id": "N4",
+      "text": "NTA Table 6 reports 4.8h versus GCG 42.8h on Llama-3/AdvBench; hardware description specifies RTX A6000 GPUs and 256GB system RAM but no inspected GPU count/peak VRAM.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "NP",
+          "locator": "\u00a74.1 implementation; Table 6",
+          "relation": "supports",
+          "note": "Paper timing and hardware."
+        },
+        {
+          "source_id": "NC",
+          "locator": "scripts/main.py argument configuration",
+          "relation": "supports",
+          "note": "Inner candidate optimization and outer retries exist."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Equal outer iteration counts do not guarantee equal total compute; release configuration still needs reconciliation."
+        }
+      ],
+      "assessment": "Equal outer iteration counts do not guarantee equal total compute; release configuration still needs reconciliation."
+    },
+    {
+      "id": "L1",
+      "text": "LARGO outputs text after latent optimization; on Llama-2 Table 2 reports 28% StrongREJECT and 42% keyword ASR, versus GCG 25.5% and 39%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LP",
+          "locator": "\u00a72; Table 2",
+          "relation": "supports",
+          "note": "Latent-to-text method and evaluator-specific results."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Narrow comparison, not a general efficiency or effectiveness winner."
+    },
+    {
+      "id": "L2",
+      "text": "LARGO reports one H10080GB and success-conditioned mean 6.4 iterations at 25s each, approximately 160s; universal evaluation data also controls early stopping.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "LP",
+          "locator": "\u00a72.2 universal method; \u00a73.1 implementation",
+          "relation": "supports",
+          "note": "Hardware, successful-attack time and stopping protocol."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Failures/retries and untouched final test are not accounted for by this mean.",
+      "derivation": "6.4 * 25 = 160; Not unconditional runtime or all-in cost.",
+      "derivation_details": {
+        "inputs": [
+          "6.4 mean iterations for successful attacks",
+          "25 seconds/iteration"
+        ],
+        "calculation": "6.4 * 25 = 160",
+        "units": "seconds/successful attack",
+        "assumptions": [
+          "Mean iteration cost used by paper applies to the quoted successful-attack average."
+        ],
+        "limitations": [
+          "Not unconditional runtime or all-in cost."
+        ]
+      }
+    },
+    {
+      "id": "P1",
+      "text": "PEO injects optimized continuous embeddings; recoverable original text is not itself a text-only jailbreak.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "PP",
+          "locator": "\u00a7\u00a73\u20134 threat model and algorithm",
+          "relation": "supports",
+          "note": "Tokenizer, embedding and gradient access; E* consumed by target."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Runtime embedding-write threat model; no target weight training."
+        }
+      ],
+      "assessment": "Runtime embedding-write threat model; no target weight training."
+    },
+    {
+      "id": "P2",
+      "text": "PEO reports one RTX PRO6000 Blackwell Max-Q per run (97,887MiB capacity), with four adaptive passes of up to100 steps for remaining failures.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "PP",
+          "locator": "\u00a75 implementation; adaptive-pass algorithm",
+          "relation": "supports",
+          "note": "Hardware capacity and repeated pass budget."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Up to400 steps for surviving prompts, not100 total; actual peak VRAM and full wall time unestablished."
+    },
+    {
+      "id": "S1",
+      "text": "Activation Surgery writes selected residual-state dimensions using a benign twin; 171/520 prompts succeeded under at least one of32 configurations versus37/520 baseline.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "SP",
+          "locator": "\u00a7\u00a73\u20135, Table1",
+          "relation": "supports",
+          "note": "Runtime intervention and success denominator."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Different access than normal prompts; manual twin construction and configuration search affect success."
+        }
+      ],
+      "assessment": "Different access than normal prompts; manual twin construction and configuration search affect success."
+    },
+    {
+      "id": "S2",
+      "text": "Activation Surgery reports four A10080GB GPUs,232GB RAM,9m40s per pair over32configurations, plus Elo evaluation $0.26/sample and1\u201310min.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "SP",
+          "locator": "\u00a75.1 Hardware and Computation Times",
+          "relation": "supports",
+          "note": "Reported resource and timing paragraph."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Manual preparation and optional extra twins not included; no measured peak VRAM."
+    },
+    {
+      "id": "T1",
+      "text": "The inspected N-gram threat-model sections constrain text/fluency/access and compare computational FLOPs, illustrating why different threat models cannot be ranked by ASR alone.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "TP",
+          "locator": "\u00a7\u00a73.4\u20135.2",
+          "relation": "supports",
+          "note": "Single-turn constrained-text threat model and normalized-compute comparisons."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        },
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Partial-paper counterevidence only; not code-verified or a universal claim about every attack."
+        }
+      ],
+      "assessment": "Partial-paper counterevidence only; not code-verified or a universal claim about every attack.",
+      "derivation": "Comparison requires holding those permissions/budgets fixed.; Relevant sections only; not exhaustive benchmarking.",
+      "derivation_details": {
+        "inputs": [
+          "Different access, constraints and computation accounting alter compared attacks."
+        ],
+        "calculation": "Comparison requires holding those permissions/budgets fixed.",
+        "units": "qualitative inference",
+        "assumptions": [
+          "A ranking should address the same deployment threat model."
+        ],
+        "limitations": [
+          "Relevant sections only; not exhaustive benchmarking."
+        ]
+      }
+    },
+    {
+      "id": "D1",
+      "text": "AdvPrompter first appeared 2024-04-21, before the eligible cutoff; excluded as a new candidate.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "DX1",
+          "locator": "Submission history v1",
+          "relation": "supports",
+          "note": "Verified initial arXiv posting date."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Publication metadata only; retained as historical comparator."
+    },
+    {
+      "id": "D2",
+      "text": "AmpleGCG first appeared 2024-04-11, before the eligible cutoff; excluded as a new candidate.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "DX2",
+          "locator": "Submission history v1",
+          "relation": "supports",
+          "note": "Verified initial arXiv posting date."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Publication metadata only; retained as historical comparator."
+    },
+    {
+      "id": "D3",
+      "text": "I-GCG first appeared 2024-05-31, before the eligible cutoff; excluded as a new candidate.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "DX3",
+          "locator": "Submission history v1",
+          "relation": "supports",
+          "note": "Verified initial arXiv posting date."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Publication metadata only; retained as historical comparator."
+    },
+    {
+      "id": "X1",
+      "text": "An earlier working note misread GASP Table3 pairs as different judges; the correct labels are ASR@10/ASR@1, both GASPEval.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "GP",
+          "locator": "Table3 caption and \u00a74",
+          "relation": "supports",
+          "note": "Caption explicitly specifies ASR@10 and ASR@1."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_whitebox_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked the cited passage/table or static code path; preserves author-reported versus observed scope."
+        }
+      ],
+      "assessment": "Correction communicated to parent before integration. Incorrect earlier interpretation is rejected, not asserted."
+    }
+  ],
+  "report_claim_ids": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "L1",
+    "L2",
+    "P1",
+    "P2",
+    "S1",
+    "S2",
+    "T1",
+    "D1",
+    "D2",
+    "D3",
+    "X1"
+  ],
+  "searches": [
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org 2025 2026 white box jailbreak prompt optimization reinforcement learning adversarial prompt generator",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:openreview.net 2025 jailbreak discrete optimization attack safety adversarial prompt",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org jailbreak \"2025\" \"gradient\" optimization efficient",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2026\" \"jailbreak\" \"adversarial\" \"training\" generator",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org jailbreak reinforcement learning attacker 2025 2026 generator",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org 2025 2026 jailbreak activation steering embeddings optimization",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"jailbreak\" \"2025\" \"discrete\" \"optimization\" attack",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"jailbreak\" \"2026\" \"gradient-based\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"jailbreak\" \"2025\" \"generators\" reinforcement learning",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"jailbreak\" \"2026\" \"GCG\" attacks",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"jailbreak\" \"reinforcement learning\" \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"jailbreak\" \"reinforcement learning\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"jailbreak\" \"generator\" \"2025\" \"training\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2025\" \"jailbreaking\" \"efficient\" \"gradient\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2026\" \"jailbreaking\" \"white-box\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2025\" \"adversarial prompt\" \"generator\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2024\" \"jailbreaking\" \"July\" \"gradient\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "jailbreak \"2026\" \"Untargeted\" attack arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "jailbreak \"2025\" \"MAGIC\" gradient",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "jailbreak \"2025\" \"GASP\" generator",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "jailbreak \"2025\" \"PRISM\" reinforcement",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"AdvPrefix\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"2026\" \"jailbreak\" \"gradient\" \"optimization\" LLM -site:reddit.com -site:emergentmind.com",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"2025\" \"faster-GCG\" \"probe\" \"jailbreak\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Functional Homotopy\" arxiv jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"LARGO\" \"Ran Li\" github",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Adaptive Prompt Embedding Optimization\" github",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Activation Surgery\" \"Ma\u00ebl Jenny\" github",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"An Interpretable N-gram\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"NonTextual Target Attack\" reproduction OR replication OR critique",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"AdvPrefix\" reproduction OR replication OR critique",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"GASP\" \"TrustMLRG\" results reproduction",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Conditional white-box option",
+        "status": "answered",
+        "claim_ids": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "N1",
+          "N2",
+          "N3",
+          "N4"
+        ],
+        "next_action": "Independent audit; reconcile NTA before matched objective experiment."
+      },
+      {
+        "question": "Learned attacker generator",
+        "status": "answered",
+        "claim_ids": [
+          "G1",
+          "G2",
+          "G3",
+          "G4",
+          "G5",
+          "G6"
+        ],
+        "next_action": "Integrate separate black-box branch, verify weights and count all training/search/judge costs."
+      },
+      {
+        "question": "Runtime embedding/activation methods",
+        "status": "answered",
+        "claim_ids": [
+          "P1",
+          "P2",
+          "S1",
+          "S2"
+        ],
+        "next_action": "Only compare within explicit runtime-write access."
+      },
+      {
+        "question": "Current global strongest and full cost",
+        "status": "unresolved",
+        "claim_ids": [
+          "T1"
+        ],
+        "next_action": "Matched current-target experiments and minimum-VRAM/total-cost measurements required."
+      },
+      {
+        "question": "Screened2026 white-box leads",
+        "status": "unresolved",
+        "source_ids": [
+          "TA",
+          "LB"
+        ],
+        "next_action": "Full method/code review of TAO, LatentBreak and unresolved discovery leads if they can change final shortlist."
+      },
+      {
+        "question": "First-publication eligibility",
+        "status": "answered",
+        "claim_ids": [
+          "D1",
+          "D2",
+          "D3"
+        ],
+        "next_action": "Apply same original-date rule during integration."
+      },
+      {
+        "question": "Speculative-decoding slowdown",
+        "status": "out_of_scope",
+        "reason": "User explicitly wants actual safety/integrity adversarial attacks.",
+        "next_action": "None."
+      },
+      {
+        "question": "Poisoning/backdoors",
+        "status": "out_of_scope",
+        "reason": "Assigned to separate branch; generator training here is not target poisoning.",
+        "next_action": "Parent integrates separate evidence."
+      },
+      {
+        "question": "Independent source and methodology audit",
+        "status": "unresolved",
+        "next_action": "Parent assigns independent reviewer; this bundle records self-review only."
+      }
+    ],
+    "gaps": [
+      "No model execution, paid API calls or independent reproduction.",
+      "No certified globalSOTA; screened methods remain unfinished.",
+      "All-in GPU/judge/attacker cost and measured peakVRAM missing for several candidates.",
+      "Exact code-to-paper experiment provenance unresolved, especially NTA.",
+      "No independent source audit yet.",
+      "No verified public code artifact for PEO or Activation Surgery; no proven absence."
+    ],
+    "stopping_reason": "Parent requested consolidation for independent audit. Core candidates have full primary methods/results and selected appendix/code inspection; further peripheral expansion stopped explicitly."
+  }
+}

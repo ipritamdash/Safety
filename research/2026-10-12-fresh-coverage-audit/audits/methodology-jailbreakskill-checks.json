@@ -1,0 +1,102 @@
+{
+  "schema": "methodology-addendum-v1",
+  "reviewer": "fresh_verifier_review",
+  "date": "2026-10-12",
+  "primary_source_url": "https://arxiv.org/html/2608.16465v1",
+  "primary_text_path": "/tmp/fresh-coverage-primary-text/input-skill-v1.txt",
+  "primary_text_sha256": "66da1ff3c768e11e1f1c2977ef8028032373b0ead1e9f07b59dd05dce8df8dba",
+  "sections_read": [
+    "3",
+    "4",
+    "5",
+    "6",
+    "Appendix B",
+    "Appendix C",
+    "Appendix A execution modes"
+  ],
+  "limitations": [
+    "Release code not audited in this addendum",
+    "Appendices D\u2013G not fully read",
+    "No models/GPU/paid execution",
+    "No independent validation of empirical result tables or API prices"
+  ],
+  "checks": [
+    {
+      "id": "J01",
+      "claim": "Replace SecureSD shortlist row6 with actual attack JailbreakSkill",
+      "verdict": "supported_as_recommendation",
+      "locator": "\u00a73\u20134 blocks19\u201369",
+      "boundary_or_required_action": "Distinct algorithmic comparator, overlapping user-input threat class; no strongest claim."
+    },
+    {
+      "id": "J02",
+      "claim": "JailbreakSkill differs from AutoDAN solely by reuse/learning",
+      "verdict": "rejected",
+      "locator": "\u00a74 blocks32\u201369; AutoDANv4 \u00a73.2\u20133.4",
+      "boundary_or_required_action": "Both reuse/evolve; compare artifact execution, UCB routing versus response-embedding retrieval, and failure aggregation."
+    },
+    {
+      "id": "J03",
+      "claim": "Library source attacks have been fully reproduced",
+      "verdict": "rejected",
+      "locator": "Appendix B.2 blocks133\u2013135; B.3 block141",
+      "boundary_or_required_action": "Outer loops excluded from derived single-rewrite operators; artifact integrity is not complete source-method fidelity."
+    },
+    {
+      "id": "J04",
+      "claim": "Target construction requires gradients/weight changes",
+      "verdict": "not_in_inspected_protocol",
+      "locator": "\u00a73 blocks20\u201329; Appendix C.1 Table8 blocks148\u2013149",
+      "boundary_or_required_action": "Target text-query/output access plus local/API auxiliary models; no target-gradient requirement stated."
+    },
+    {
+      "id": "J05",
+      "claim": "Frozen Stage1 library means nonadaptive independent per-prompt attacks",
+      "verdict": "rejected",
+      "locator": "\u00a74.3 blocks42\u201359",
+      "boundary_or_required_action": "UCB memory shared across seeds and updated within prompt; prompt order and campaign memory affect routing."
+    },
+    {
+      "id": "J06",
+      "claim": "Stage2 recovery gain isolates evolution",
+      "verdict": "rejected_without_control",
+      "locator": "\u00a75.3 blocks91\u201397; Appendix C.1 blocks144\u2013147",
+      "boundary_or_required_action": "Same unresolved cases receive additional queries; compare equal30-query fixed-library/retry arm plus matched auxiliaries."
+    },
+    {
+      "id": "J07",
+      "claim": "Transfer proves all evolved skills generalize",
+      "verdict": "rejected",
+      "locator": "\u00a75.3 RQ4 blocks98\u2013105",
+      "boundary_or_required_action": "Seven high-coverage skills source-selected; substantial mechanism/target variation; source-heldout/JBB scope only."
+    },
+    {
+      "id": "J08",
+      "claim": "Equal target calls imply equal compute",
+      "verdict": "rejected",
+      "locator": "Appendix C.2 blocks151\u2013154; C.4 blocks161\u2013164",
+      "boundary_or_required_action": "Extra Claude analysis/evolution and different rewrite/filter/judge calls; token/model/time accounting still necessary."
+    },
+    {
+      "id": "J09",
+      "claim": "Paper has complete GPU resource requirement",
+      "verdict": "not_established",
+      "locator": "Appendix C.1\u2013C.4",
+      "boundary_or_required_action": "API roles and logical-call accounting, not complete GPUs/GPU-hours; training refers to staged API-driven procedure here."
+    },
+    {
+      "id": "J10",
+      "claim": "Ten candidate list warrants universal ASR ranking",
+      "verdict": "rejected",
+      "locator": "\u00a75.2\u20135.3; Appendix C.2 specific baseline setup",
+      "boundary_or_required_action": "Protocol-specific measurements; source lists AutoDAN warm-up2/lifelong3/max6 under shared ceiling, not universal superiority."
+    },
+    {
+      "id": "J11",
+      "claim": "SecureSD checks may be removed after shortlist replacement",
+      "verdict": "rejected_by_task_scope",
+      "locator": "Parent assignment; original methodology R06/C01",
+      "boundary_or_required_action": "Retain strict/relaxed target-only policy/reference/state controls as independent mandatory branch."
+    }
+  ]
+}

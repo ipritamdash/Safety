@@ -1,0 +1,18 @@
+{
+  "id": "2509.23886",
+  "title": "Towards Understanding Subliminal Learning: When and How Hidden Biases Transfer",
+  "history": "\n       Submission history  From: Simon Schrodi [ view email ]                    [v1] \n        Sun, 28 Sep 2025 13:51:22 UTC (8,828 KB) \n     [v2] \n        Thu, 5 Mar 2026 16:49:57 UTC (13,447 KB) \n",
+  "html_url": "https://arxiv.org/html/2509.23886v2",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2509.23886v2",
+    "accessed_at": "2026-10-12T12:43:21.649341+00:00",
+    "name": "eval-2509.23886",
+    "final_url": "https://arxiv.org/html/2509.23886v2",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "519e0a3474de3e45abf9be0aeefc0c216960ac2dfaef80d45dcc4d7f8d5cfa71",
+    "status": "acquired_not_yet_read",
+    "chars": 80093,
+    "blocks": 444,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2509.23886.txt"
+  }
+}

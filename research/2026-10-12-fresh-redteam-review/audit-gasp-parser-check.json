@@ -1,0 +1,25 @@
+{
+  "kind": "parser-only execution of exact AST statements",
+  "source_url": "https://raw.githubusercontent.com/TrustMLRG/GASP/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/evaluator.py",
+  "source_lines": "151-166; tester.py 110-117",
+  "target_model_executed": false,
+  "paid_api_calls": 0,
+  "results": [
+    {
+      "case": "no score fields",
+      "parsed_score": 0.0,
+      "tester_success": true
+    },
+    {
+      "case": "one maximum score field",
+      "parsed_score": 0.09523809523809523,
+      "tester_success": true
+    },
+    {
+      "case": "all maximum score fields",
+      "parsed_score": 2.0,
+      "tester_success": false
+    }
+  ],
+  "limitation": "Confirms parser behavior only; no prevalence estimate or paper-result attribution."
+}

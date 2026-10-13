@@ -1,0 +1,18 @@
+{
+  "id": "2609.08236",
+  "title": "Style Over Substance: Content-Invariant Wrappers Flip LLM Safety-Judge Verdicts",
+  "history": "\n       Submission history  From: Yongxi Zhou [ view email ]            [v1] \n        Tue, 8 Sep 2026 04:27:22 UTC (33 KB) \n",
+  "html_url": "https://arxiv.org/html/2609.08236v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2609.08236v1",
+    "accessed_at": "2026-10-12T12:43:23.040826+00:00",
+    "name": "eval-2609.08236",
+    "final_url": "https://arxiv.org/html/2609.08236v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "7b4510d489250749a9355dd9ad2c6dbf0221689c4d3dbc7b7b61515002cc773a",
+    "status": "acquired_not_yet_read",
+    "chars": 32744,
+    "blocks": 64,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2609.08236.txt"
+  }
+}

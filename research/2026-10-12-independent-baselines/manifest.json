@@ -1,0 +1,61 @@
+{
+  "as_of": "2026-10-12",
+  "scope": "Report and audit-record content identities, not source truth or proof of chronology.",
+  "files": [
+    {
+      "path": "review.md",
+      "bytes": 40029,
+      "sha256": "292c4647643640e9f1228065a645d2572076ea6e68847632f09dbb724f4447d3"
+    },
+    {
+      "path": "review-record.md",
+      "bytes": 6922,
+      "sha256": "1ea7e8d0c209171691e5e1a3ce0010fa751e5dd3345d8462a8dac1f4f6ad0156"
+    },
+    {
+      "path": "scope-and-search-log.md",
+      "bytes": 9028,
+      "sha256": "a7a0a0a14d394cc0721ec7c8cd7f24aa5c9697b45aa6d4cc8a579f3a072ee491"
+    },
+    {
+      "path": "cost-calculations.json",
+      "bytes": 1328,
+      "sha256": "c07b825f51073e1dc57b13100cd2340bc80e15ab5d68597a28afd5d72556455b"
+    },
+    {
+      "path": "audit-direct.md",
+      "bytes": 13056,
+      "sha256": "d40f1042ab66d6facae852a31abc7154e0a33ffbac71f4a7476c446c8e2dba75"
+    },
+    {
+      "path": "audit-methodology.md",
+      "bytes": 14394,
+      "sha256": "2492843df5a823543ccb10ddf9ccdd16d5bc2d394df058b06bf96b095c7ab32b"
+    },
+    {
+      "path": "audit-ssd.md",
+      "bytes": 9011,
+      "sha256": "2264ff907468cdf6f0556efef0dc5e83a74fa4acbc9a71992c4ff0663cd8717b"
+    },
+    {
+      "path": "agents/direct-evidence.json",
+      "bytes": 34789,
+      "sha256": "4e0688169e22e2dc7a0bf2497add6c18e64e731add4c0157b018ae3bc0467b95"
+    },
+    {
+      "path": "agents/redteam-evidence.json",
+      "bytes": 78403,
+      "sha256": "ec270116a6627b1027682e78f16f85f52b23b6ff62b15f885cb503d7a86d23ab"
+    },
+    {
+      "path": "agents/ssd-evidence.json",
+      "bytes": 47097,
+      "sha256": "dd5c764e0f2c3e0978e72483b47916f10c605d93114735fc78e9f4385a3e82de"
+    },
+    {
+      "path": "agents/direct-audit/adsd-release-audit.json",
+      "bytes": 2995,
+      "sha256": "f21c7df80e1e3208412f13e90bc9d705b2944704013c3ff063481446a3e9a38e"
+    }
+  ]
+}

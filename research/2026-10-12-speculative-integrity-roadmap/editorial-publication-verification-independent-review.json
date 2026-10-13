@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-13",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "frame_url": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791841272-7e3a/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "source_sha256": "cbbf1c9212d599cb93c6427f8488e56eebb20d298bff107d13efed89263f9aaf",
+  "receipt_messages": [
+    87,
+    89
+  ],
+  "public_verification": {
+    "text_blocks": 427,
+    "characters": 53834,
+    "fnv64": "090f35ae4cf96afe",
+    "link_occurrences": 94,
+    "links_fnv64": "8ba587acff53aa50",
+    "tables": 13,
+    "rows_including_headers": 88,
+    "diagrams": 4,
+    "em_dashes": 0,
+    "en_dashes": 0,
+    "all_text_read_directly": true,
+    "text_and_links_match_source": true
+  },
+  "layout": {
+    "tested_iframe_widths": [
+      499,
+      1280
+    ],
+    "body_px": 16,
+    "title_px": 30,
+    "section_heading_px": 24,
+    "method_heading_px": 19,
+    "desktop_tables_width_px": 790,
+    "desktop_overflow": false,
+    "narrow_three_column_tables": "stacked labeled records visually inspected",
+    "hidden_substantive_details": 0,
+    "screenshots": "emitted through browser tool; no local file saved",
+    "viewport_override_reset": true
+  },
+  "reviews": {
+    "fresh_whole_report_agents": 5,
+    "scope": "editorial, clarity and internal scientific distinctions; not renewed exhaustive literature review"
+  },
+  "same_url_and_sharing": true,
+  "remaining_root_publication_work": []
+}

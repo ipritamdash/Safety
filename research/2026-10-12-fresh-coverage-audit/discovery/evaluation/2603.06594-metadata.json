@@ -1,0 +1,18 @@
+{
+  "id": "2603.06594",
+  "title": "A Coin Flip for Safety: LLM Judges Fail to Reliably Measure Adversarial Robustness",
+  "history": "\n       Submission history  From: Leo Schwinn [ view email ]                    [v1] \n        Wed, 4 Feb 2026 15:13:35 UTC (13,420 KB) \n     [v2] \n        Sun, 15 Mar 2026 11:52:22 UTC (13,420 KB) \n",
+  "html_url": "https://arxiv.org/html/2603.06594v2",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2603.06594v2",
+    "accessed_at": "2026-10-12T12:43:22.324889+00:00",
+    "name": "eval-2603.06594",
+    "final_url": "https://arxiv.org/html/2603.06594v2",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "d2ae9c368e27510119355378a0480ee64f32f60ea30a31eb57f04883e227e114",
+    "status": "acquired_not_yet_read",
+    "chars": 45444,
+    "blocks": 154,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2603.06594.txt"
+  }
+}

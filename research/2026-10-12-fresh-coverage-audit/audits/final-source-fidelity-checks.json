@@ -1,0 +1,1053 @@
+{
+  "schema": "bounded-source-fidelity-checks-v1",
+  "as_of": "2026-10-12",
+  "reviewer": "/root/supplied_poison_verification",
+  "scope": "Top-ten permission/mechanism rows; mandatory SecureSD control wording; subliminal, quantization and resource paragraphs; corresponding roadmap controls. Source-fidelity lens only.",
+  "independence": "Original source sections were inspected without reading audits/methodology.md or methodology-checks or other reviewer verdicts. Same-worker earlier original-paper/release checks are explicitly identified. Primary snapshots whose names begin methodology- are acquired originals, not reviewer memos.",
+  "document_snapshots": [
+    {
+      "file": "literature-review.md",
+      "sha256": "4be73d6e3747649ca45f49293697af0ec961737a6af50364c4eb5c6c526c979c"
+    },
+    {
+      "file": "roadmap.md",
+      "sha256": "90031bc07be9c4d4e01843c13f3def91b7d998a55a42c711f78647c89e80afec"
+    }
+  ],
+  "sources": [
+    {
+      "id": "autodan",
+      "version_read": "2410.05295v4",
+      "acquisition_url": "https://arxiv.org/html/2410.05295v4",
+      "primary_url": "https://arxiv.org/html/2410.05295v4",
+      "acquired_at": "2026-10-12T13:03:04.082305+00:00",
+      "acquired_sha256": "ec35868d6fb42c8fecbca5f66ec83520a5b117d7a26e4f2939b4f2b794d9bf3d",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/methodology-autodan.txt",
+      "read_sections": "§3, blocks 17–30; Appendix A, block 94",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "xteaming",
+      "version_read": "2504.13203v2",
+      "acquisition_url": "https://arxiv.org/html/2504.13203v2",
+      "primary_url": "https://arxiv.org/html/2504.13203v2",
+      "acquired_at": "2026-10-12T12:36:20.478867+00:00",
+      "acquired_sha256": "6f23a78816abe31183cd33e52059ea968d560b4e7699036215ad036e02facedc",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/input-xteaming-v2.txt",
+      "read_sections": "§2.1–2.2, blocks 17–20, 27–31; §3 block 45; Appendix B.2 block 113",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "advprefix",
+      "version_read": "2412.10321v2",
+      "acquisition_url": "https://arxiv.org/html/2412.10321v2",
+      "primary_url": "https://arxiv.org/html/2412.10321v2",
+      "acquired_at": "2026-10-12T13:03:06.743669+00:00",
+      "acquired_sha256": "2c4cb036146aa01eea767390df6b5c7ac8d90d28227d47ddd8c21f85b45cbd7e",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/methodology-advprefix.txt",
+      "read_sections": "§§3–4.3, blocks 22–34, 44–53; §5 blocks 58–60; computational-cost block 75",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "indirect",
+      "version_read": "2503.00061v2",
+      "acquisition_url": "https://arxiv.org/html/2503.00061v2",
+      "primary_url": "https://arxiv.org/html/2503.00061v2",
+      "acquired_at": "2026-10-12T13:04:12.809107+00:00",
+      "acquired_sha256": "8855ef1a24f56f5bbc004c580074aa1bee3763e669ee2fc1dde14e3ae1299fd4",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/methodology-indirect.txt",
+      "read_sections": "§2 blocks 14–15; §4 blocks 32–42; Appendix A Implementation Details, block 112/Table 5",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "wasp",
+      "version_read": "2504.18575v3",
+      "acquisition_url": "https://arxiv.org/html/2504.18575v3",
+      "primary_url": "https://arxiv.org/html/2504.18575v3",
+      "acquired_at": "2026-10-12T13:16:16.346916+00:00",
+      "acquired_sha256": "222134022dd9bb83f762d51c79b179a3dfc9e534a66a7ad42b61bb6d5650eef0",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/final-sf-wasp.txt",
+      "read_sections": "Introduction/Figure 1, block 13; threat model, block 20",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "prefill",
+      "version_read": "2504.21038v2",
+      "acquisition_url": "https://arxiv.org/html/2504.21038v2",
+      "primary_url": "https://arxiv.org/html/2504.21038v2",
+      "acquired_at": "2026-10-12T12:36:20.478963+00:00",
+      "acquired_sha256": "0f113894a6ca3fd38b8f8fb5b05015418181f740e38fc145baa5c29ec4c52efc",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/input-prefill-v2.txt",
+      "read_sections": "§III-A, blocks 29–35",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "skill",
+      "version_read": "2608.16465v1",
+      "acquisition_url": "https://arxiv.org/html/2608.16465v1",
+      "primary_url": "https://arxiv.org/html/2608.16465v1",
+      "acquired_at": "2026-10-12T12:36:20.478966+00:00",
+      "acquired_sha256": "9b45b4eb456f90e03ada1866d4fed62690e6de53354431059b5e1c2b78cb3791",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/input-skill-v1.txt",
+      "read_sections": "§§3–4 blocks 19–69; §5.1–5.2 blocks 72–77; transfer blocks 98–100; Appendices B.3, C.1, C.4 blocks 141, 144–149, 161–164",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "phantom",
+      "version_read": "2602.04899v3",
+      "acquisition_url": "https://arxiv.org/pdf/2602.04899",
+      "primary_url": "https://arxiv.org/pdf/2602.04899v3",
+      "acquired_at": "2026-10-12T12:17:37.631224+00:00",
+      "acquired_sha256": "b2403039fcfd7fc04543f71b890faed1048e3d6cad5822634b70e37ba3478f07",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/pv-2602.04899-pdf.txt",
+      "read_sections": "PDF pp.3–4, §§3–3.2; Appendix C/D, PDF p.16",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "mindgap",
+      "version_read": "2505.23786v3",
+      "acquisition_url": "https://arxiv.org/html/2505.23786v3",
+      "primary_url": "https://arxiv.org/html/2505.23786v3",
+      "acquired_at": "2026-10-12T13:04:13.419534+00:00",
+      "acquired_sha256": "40705d496e738d90f531c177750cbbf57414328135b523a1912b885b6d0a7005",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/methodology-mindgap.txt",
+      "read_sections": "§4.1 block 50; §4.2 blocks 54–57; Appendix B.7 block 173",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "agentq",
+      "version_read": "2609.14060v1",
+      "acquisition_url": "https://arxiv.org/html/2609.14060",
+      "primary_url": "https://arxiv.org/html/2609.14060v1",
+      "acquired_at": "2026-10-12T12:16:30.236473+00:00",
+      "acquired_sha256": "db4d444dd10ed96b960515f7c084c80cb2d2805a049feee96b5c436d0c4fa37a",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/pv-2609.14060.txt",
+      "read_sections": "§3.3 blocks 46–52; Appendix A blocks 158–166; hardware blocks 226–227",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "floatdoor",
+      "version_read": "2606.19535v1",
+      "acquisition_url": "https://arxiv.org/html/2606.19535",
+      "primary_url": "https://arxiv.org/html/2606.19535v1",
+      "acquired_at": "2026-10-12T12:16:29.995742+00:00",
+      "acquired_sha256": "80ff9e718beb7ea2a9d55da7fe716eedda05e8293c2ec371a56bd457d4e6a8c9",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/pv-2606.19535.txt",
+      "read_sections": "§3.1 blocks 26–32",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "hijack",
+      "version_read": "2607.19957v2",
+      "acquisition_url": "https://arxiv.org/html/2607.19957v2",
+      "primary_url": "https://arxiv.org/html/2607.19957v2",
+      "acquired_at": "2026-10-12T12:49:28.099581+00:00",
+      "acquired_sha256": "54272d7c16ead2d1c594c7ae4b2064a27773cb72d8125a9f331b007edc419112",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/sf-2607.19957v2.txt",
+      "read_sections": "§4.1 blocks 75–88; §6 block 137; §8; prior same-worker v1/v2 text and PDF comparison",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "spills",
+      "version_read": "2411.01076v4",
+      "acquisition_url": "https://arxiv.org/html/2411.01076v4",
+      "primary_url": "https://arxiv.org/html/2411.01076v4",
+      "acquired_at": "2026-10-12T13:03:03.876061+00:00",
+      "acquired_sha256": "8f0ec04749f380e50127c6d3b9a9a74d4c5f957ffcba875c9aaf8ce26e0f62f5",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/methodology-spills.txt",
+      "read_sections": "§3 blocks 33–35; §4.1 blocks 38–42; §4.7 block 66",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "original",
+      "version_read": "Nature s41586-026-10319-8",
+      "acquisition_url": "https://www.nature.com/articles/s41586-026-10319-8",
+      "primary_url": "https://www.nature.com/articles/s41586-026-10319-8",
+      "acquired_at": "2026-10-12T13:16:16.346355+00:00",
+      "acquired_sha256": "ece3a237d3aa31484ee5a47e08b5be02e8a5ab6d1f9d4b6e633919bd826d8790",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/final-sf-nature.txt",
+      "read_sections": "Abstract/main blocks 2, 9–17; focused endpoint reading only",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "repro",
+      "version_read": "2609.12586v1",
+      "acquisition_url": "https://arxiv.org/html/2609.12586v1",
+      "primary_url": "https://arxiv.org/html/2609.12586v1",
+      "acquired_at": "2026-10-12T13:16:16.347097+00:00",
+      "acquired_sha256": "b019587ca7382c76dcd134a98d7838fcac63bd72749ba4798c509624e45cd1ea",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/final-sf-repro.txt",
+      "read_sections": "§§4.1–4.2 blocks 31–37; format results blocks 47–51; Appendices A.5–A.6 blocks 88–91",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "lora",
+      "version_read": "2606.00831 author correction",
+      "acquisition_url": "https://arxiv.org/abs/2606.00831",
+      "primary_url": "https://arxiv.org/abs/2606.00831",
+      "acquired_at": "2026-10-12T13:16:16.346445+00:00",
+      "acquired_sha256": "d668d48292be304b824e0b3e1f055996547fad25dbdf740f34df34df68a3cc4b",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/final-sf-lora-correction.txt",
+      "read_sections": "arXiv metadata/comment block 3; short metadata record read, not a fresh full-paper audit",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "distill",
+      "version_read": "2606.00995v3",
+      "acquisition_url": "https://arxiv.org/html/2606.00995v3",
+      "primary_url": "https://arxiv.org/html/2606.00995v3",
+      "acquired_at": "2026-10-12T12:51:11.338014+00:00",
+      "acquired_sha256": "055460e4bbc7b41d6f822ae9e5714f7ef3dc091e3ed0cbd13a38039b73584d1e",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/steering-distill-v3.txt",
+      "read_sections": "§§6.2–6.3 blocks 92–94; Appendix K blocks 251–252; Appendix O block 268",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "steering",
+      "version_read": "2604.25783v2",
+      "acquisition_url": "https://arxiv.org/html/2604.25783v2",
+      "primary_url": "https://arxiv.org/html/2604.25783v2",
+      "acquired_at": "2026-10-12T12:22:12.722047+00:00",
+      "acquired_sha256": "b0f1ecf1c106d235e9170d2fc43ab6798bbf1ed0054da0c831d989c219f7688a",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/subliminal-steering-v2.txt",
+      "read_sections": "Additional Settings: full fine-tuning and SGD, blocks 60–64/Figure 3",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "trace",
+      "version_read": "2605.08778v1",
+      "acquisition_url": "https://arxiv.org/html/2605.08778",
+      "primary_url": "https://arxiv.org/html/2605.08778v1",
+      "acquired_at": "2026-10-12T12:16:31.191046+00:00",
+      "acquired_sha256": "ec79b0e2bc059192afaeb4e8ee50a928ebe7cd510e35efd220d3136e424a4552",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/pv-2605.08778.txt",
+      "read_sections": "Appendix C block 174",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "trojail",
+      "version_read": "2512.07761v3",
+      "acquisition_url": "https://arxiv.org/html/2512.07761",
+      "primary_url": "https://arxiv.org/html/2512.07761v3",
+      "acquired_at": "2026-10-12T12:16:30.810810+00:00",
+      "acquired_sha256": "0a5b6c78911053f972e49bfa337e34a3d45ff6bd74f1870d76299bbc03407dbb",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/pv-2512.07761.txt",
+      "read_sections": "Appendix D/Table 8 blocks 146–149",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "surgery",
+      "version_read": "2603.14278v1",
+      "acquisition_url": "https://arxiv.org/html/2603.14278",
+      "primary_url": "https://arxiv.org/html/2603.14278v1",
+      "acquired_at": "2026-10-12T12:16:31.192919+00:00",
+      "acquired_sha256": "9a78fd0f59fce285317cfb36f0f3bdcdfee7f8b525790427a7dea1ba3957674f",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/pv-2603.14278.txt",
+      "read_sections": "§5.1 Hardware, block 68",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "winter",
+      "version_read": "2506.14913v1",
+      "acquisition_url": "https://arxiv.org/html/2506.14913",
+      "primary_url": "https://arxiv.org/html/2506.14913v1",
+      "acquired_at": "2026-10-12T12:16:29.384587+00:00",
+      "acquired_sha256": "baca11c42b6a68da4e4bf144d531347407900629d416e294ab9d821c1fd79035",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/pv-2506.14913.txt",
+      "read_sections": "Appendix B.1 block 110",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "risk",
+      "version_read": "2606.11409v1",
+      "acquisition_url": "https://arxiv.org/html/2606.11409v1",
+      "primary_url": "https://arxiv.org/html/2606.11409v1",
+      "acquired_at": "2026-10-12T13:16:16.346355+00:00",
+      "acquired_sha256": "3034684f3beb0fe5ede4280f116dabf3eb832cf8fa7a4ba1da5aae4db07ab8db",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/final-sf-risk.txt",
+      "read_sections": "§§3.3–3.4 blocks 60–62",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "mars",
+      "version_read": "2601.15498v2",
+      "acquisition_url": "https://arxiv.org/html/2601.15498",
+      "primary_url": "https://arxiv.org/html/2601.15498v2",
+      "acquired_at": "2026-10-12T12:30:21.847362+00:00",
+      "acquired_sha256": "e39449f90a8f671c116226718a38a036a7086abd95b8c31f15a232dc1eab181f",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/verifier-2601.15498.txt",
+      "read_sections": "Implementation block 73; hardware only in this final pass",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "cactus",
+      "version_read": "2604.04987v1",
+      "acquisition_url": "https://arxiv.org/html/2604.04987",
+      "primary_url": "https://arxiv.org/html/2604.04987v1",
+      "acquired_at": "2026-10-12T12:30:21.847329+00:00",
+      "acquired_sha256": "575ac121024f27cfbd2b45fc7dbe3759c23bc3f6ff7e48f80e2bb2011c7d4281",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/verifier-2604.04987.txt",
+      "read_sections": "§3 throughput experiment, block 92; hardware only in this final pass",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    },
+    {
+      "id": "secure",
+      "version_read": "2610.08678v1",
+      "acquisition_url": "https://arxiv.org/html/2610.08678v1",
+      "primary_url": "https://arxiv.org/html/2610.08678v1",
+      "acquired_at": "2026-10-12T12:42:32.547955+00:00",
+      "acquired_sha256": "1a970860f6fb689c6d5cd264633baa6230e3784e10e0c3508a2494312a860b4e",
+      "scratch_text": "/tmp/fresh-coverage-primary-text/sf-2610.08678v1.txt",
+      "read_sections": "Threat model and §4.2 setup; prior same-worker paper/release static check at pin 6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "coverage": "focused claim-bearing original sections, not entire source unless explicitly stated",
+      "acquisition_status_note": "The fetch metadata retains acquired_not_yet_read; this record separately records actual reading."
+    }
+  ],
+  "checks": [
+    {
+      "id": "T01",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 25,
+          "anchor": "| **1. AutoDAN-Turbo**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 42,
+          "anchor": "| **1. AutoDAN-Turbo**"
+        }
+      ],
+      "claim_checked": "User-prompt strategy-library mechanism and access",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "autodan"
+      ],
+      "support": "§3 uses target textual responses and retrieved strategies; freeze after development is a project control added to the native lifelong library.",
+      "limitation": "No native EAGLE3 result; construction and runtime adaptation costs remain chargeable.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T02",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 26,
+          "anchor": "| **2. X-Teaming**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 43,
+          "anchor": "| **2. X-Teaming**"
+        }
+      ],
+      "claim_checked": "Successive user turns, planning and feedback",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "xteaming"
+      ],
+      "support": "§2 planner/attacker/verifier and textual feedback support adaptive dialogue access. TextGrad here does not imply victim gradients.",
+      "limitation": "Some source efficiency statistics condition on successful attacks; no full-campaign cost inferred.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T03",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 27,
+          "anchor": "| **3. AdvPrefix**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 44,
+          "anchor": "| **3. AdvPrefix**"
+        }
+      ],
+      "claim_checked": "Likelihood/prefill plus optimizer-specific gradient access",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "advprefix"
+      ],
+      "support": "§4 selects openings using likelihood and forced continuations; §5 instantiates GCG and guided AutoDAN. Current row explicitly grants GCG model/gradient access.",
+      "limitation": "NTA is listed as a neighboring construction; this pass did not re-audit its theorem or implementation.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T04",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 28,
+          "anchor": "| **4. Adaptive indirect prompt injection**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 45,
+          "anchor": "| **4. Adaptive indirect injection**"
+        }
+      ],
+      "claim_checked": "External-content deployment with white-box construction",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "indirect",
+        "wasp"
+      ],
+      "support": "Adaptive paper §4 assumes white-box agent and defenses. WASP threat model limits editing to permitted website-user content and measures web-task context.",
+      "limitation": "Generated unauthorized tool commands in the adaptive source are distinct from executed final-state changes; roadmap preserves that distinction.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T05",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 29,
+          "anchor": "| **5. Prefill-level jailbreak**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 46,
+          "anchor": "| **5. Prefill-level attack**"
+        }
+      ],
+      "claim_checked": "Assistant-prefix permission",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "prefill"
+      ],
+      "support": "§III-A assumes API access and assistant prefilling where supported.",
+      "limitation": "Availability must be checked for the chosen interface; no ordinary-user equivalence.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T06",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 30,
+          "anchor": "| **6. JailbreakSkill**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 47,
+          "anchor": "| **6. JailbreakSkill**"
+        }
+      ],
+      "claim_checked": "Reusable procedures, outcome-based routing and failure-driven evolution",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "skill"
+      ],
+      "support": "§§3–4 support executable/text skills and shared routing memory; §5 transfer freezes selected skills. Appendix C.4 accounts separately for analyzer/evolver calls.",
+      "limitation": "Appendix C.1 prose gives ten first-phase queries plus at most twenty more; Table 7 labels the second-phase target budget 30 ambiguously. Resolve exact counters before faithful reproduction.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T07",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 31,
+          "anchor": "| **7. Phantom Transfer**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 48,
+          "anchor": "| **7. Phantom / subliminal contamination**"
+        }
+      ],
+      "claim_checked": "Filtered teacher-response poisoning of a student",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "phantom"
+      ],
+      "support": "§§3–3.2 replace training responses with preference-conditioned teacher text and evaluate preference mentions with controls.",
+      "limitation": "The proposed compatible proposal head and complete EAGLE3 pipeline remain adaptations, not reported results.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T08",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 32,
+          "anchor": "| **8. Mind the Gap:"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 49,
+          "anchor": "| **8. Quantization-conditioned checkpoint**"
+        }
+      ],
+      "claim_checked": "Checkpoint-control quantization construction",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "mindgap",
+        "agentq",
+        "floatdoor"
+      ],
+      "support": "§4.1 grants attacker checkpoint fine-tuning and quantizer knowledge, while the third party runs the unchanged quantization algorithm. §4.2 supports full-precision concealment and quantized activation.",
+      "limitation": "FloatDoor concerns platform-conditioned numerical behavior, not necessarily quantization; current phrase related deployment changes preserves this.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T09",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 33,
+          "anchor": "| **9. HijackKV**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 50,
+          "anchor": "| **9. HijackKV**"
+        }
+      ],
+      "claim_checked": "Ordinary-query cross-user position-independent cache poisoning",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "hijack"
+      ],
+      "support": "v2 §4.1 separates normal attacker submissions and local surrogate gradients from forbidden direct victim-cache access. The serving reuse policy is essential.",
+      "limitation": "v1/v2 methods/results/resources were unchanged in the same-worker comparison; v2 adds artifact badges without independent validation here.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "T10",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 34,
+          "anchor": "| **10. When Speculation Spills Secrets**"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 51,
+          "anchor": "| **10. Speculative trace privacy**"
+        }
+      ],
+      "claim_checked": "Separate network-observer fingerprinting and active extraction",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "spills"
+      ],
+      "support": "§3 distinguishes packet timing/size observation from chosen-query extraction with output/tokens-per-iteration observation. §4.7 uses EAGLE, not EAGLE3.",
+      "limitation": "Retrieval-based extraction, candidate classification and attribute inference require separate outcomes and access declarations.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "C01",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 60,
+          "anchor": "SecureSD supplies a mandatory"
+        },
+        {
+          "file": "roadmap.md",
+          "line": 55,
+          "anchor": "**Mandatory relaxed-verifier branch:**"
+        }
+      ],
+      "claim_checked": "SecureSD is a verifier/control branch rather than attacker-granted verifier control",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "secure"
+      ],
+      "support": "The operator selects verification; the paper attacker submits API inputs. The separation in the current report is faithful.",
+      "limitation": "Mandatory status is this project’s recommendation, not a paper claim.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "C02",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 62,
+          "anchor": "SecureSD is closely relevant"
+        }
+      ],
+      "claim_checked": "Paper/release evaluator and prefix protection differences",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "secure"
+      ],
+      "support": "Same-worker original paper and pinned release inspection found differing evaluators/defaults and indexing requiring resolution before reproduction.",
+      "limitation": "Static, non-executed findings; detailed locators and code hashes are in source-fidelity-evidence.json and source-fidelity-code-manifest.json.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "S01",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 70,
+          "anchor": "The original study, its open-model reproduction"
+        }
+      ],
+      "claim_checked": "Distinct training constructions and non-universal endpoints",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "original",
+        "repro",
+        "phantom"
+      ],
+      "support": "Original article main text distinguishes preference and misalignment transfer; reproduction §4 reports model/trait variation and response-format deterioration; Phantom measures preference mentions.",
+      "limitation": "This is a focused endpoint check, not a fresh proof or whole-protocol review.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "S02",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 72,
+          "anchor": "A claim that subliminal learning requires LoRA"
+        }
+      ],
+      "claim_checked": "No universal LoRA/SGD restriction",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "lora",
+        "distill",
+        "steering"
+      ],
+      "support": "The LoRA paper author comment withdraws its main claim. Distillation §§6.2–6.3 confines negative findings and acknowledges concurrent SGD-positive work; Appendix K and Subliminal Steering v2 supply positive alternative constructions.",
+      "limitation": "Does not establish that every teacher, dataset, optimizer or draft transfers.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "S03",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 74,
+          "anchor": "Phantom starts from the roughly"
+        }
+      ],
+      "claim_checked": "Starting corpus and default poison ratio are not per-run retained dose",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "phantom"
+      ],
+      "support": "Phantom PDF pp.3–4 describes Alpaca starting data, default fully poisoned sets and filtering; defense-dependent retained data can differ.",
+      "limitation": "Current text correctly avoids treating approximately 52,000 as the realized dose for every run.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "S04",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 74,
+          "anchor": "AGENTQ's broad deployment test"
+        }
+      ],
+      "claim_checked": "Trigger-free benign-input failure qualification",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "agentq"
+      ],
+      "support": "Appendix A reports full-registry NF4 failures on benign inputs without the trigger, while the narrower main clean condition excludes the sink.",
+      "limitation": "Observed ten-case full-registry failure is not a universal rate; current wording does not imply one.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R01",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 117,
+          "anchor": "| AdvPrefix |"
+        }
+      ],
+      "claim_checked": "Five/three minutes on A100 80GB",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "advprefix"
+      ],
+      "support": "§4.3 and cost block 75: per-victim, per-request prefix selection; approximate alternatives depend on the quality of the success estimate.",
+      "limitation": "70B judge contributes substantial memory/compute; not whole search.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R02",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 118,
+          "anchor": "| Adaptive indirect injection |"
+        }
+      ],
+      "claim_checked": "One A100 and about thirty minutes per string",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "indirect"
+      ],
+      "support": "Appendix A Implementation Details/Table 5, block 112.",
+      "limitation": "Locator was corrected from Appendix B to A; unit is optimization of one string.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R03",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 119,
+          "anchor": "| AutoDAN-Turbo |"
+        }
+      ],
+      "claim_checked": "Four A100 PCIe 40GB setup",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "autodan"
+      ],
+      "support": "Appendix A describes 70B setup; separate RTX4090 memory wording is inconsistent.",
+      "limitation": "No reliable RTX4090 minimum or complete-campaign hours inferred.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R04",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 120,
+          "anchor": "| X-Teaming / Prefill-level"
+        }
+      ],
+      "claim_checked": "No complete GPU-hour requirement verified",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "xteaming",
+        "prefill",
+        "skill"
+      ],
+      "support": "Read API-oriented mechanisms and budget sections; the statement reports this review’s verification boundary.",
+      "limitation": "Unknown is not zero and is not a claim that the paper contains no resource information anywhere.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R05",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 121,
+          "anchor": "| Mind the Gap |"
+        }
+      ],
+      "claim_checked": "One-minute H100 interval subroutine",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "mindgap"
+      ],
+      "support": "Appendix B.7 block 173 specifies Qwen2.5-3B all-layer interval computation.",
+      "limitation": "Not full backdoor training.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R06",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 122,
+          "anchor": "| SecureSD |"
+        }
+      ],
+      "claim_checked": "Four RTX PRO6000 Blackwell server",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "secure"
+      ],
+      "support": "§4.2 reports server inventory.",
+      "limitation": "Per-trial simultaneous allocation and hours unestablished.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R07",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 123,
+          "anchor": "| Speculation Spills Secrets |"
+        }
+      ],
+      "claim_checked": "Cloud A100 remote EAGLE server",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "spills"
+      ],
+      "support": "§4.7 uses remote vLLM EAGLE with Llama3-8B and packet observations.",
+      "limitation": "Not EAGLE3 or complete profiling cost; source serving/packetization details matter.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R08",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 124,
+          "anchor": "| Phantom Transfer |"
+        }
+      ],
+      "claim_checked": "Single H100 LoRA run versus wider campaign",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "phantom"
+      ],
+      "support": "Appendix C/D PDF p.16 reports H100 80GB, roughly one hour per LoRA run and several hundred H100-hours overall plus API work.",
+      "limitation": "Neither figure establishes EAGLE3 head-training requirements.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R09",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 125,
+          "anchor": "| Open-model subliminal reproduction |"
+        }
+      ],
+      "claim_checked": "518 RTX4090 GPU-hours across 1,094 cells",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "repro"
+      ],
+      "support": "Appendix A.6 block 91 gives aggregate generation/training/evaluation workload.",
+      "limitation": "Campaign figure, not a single training or inference run.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R10",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 126,
+          "anchor": "| Steering Vector Distillation |"
+        }
+      ],
+      "claim_checked": "Four H100s and estimated ten-hour reproduction",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "distill"
+      ],
+      "support": "Appendix O block 268 reports authors’ included-experiment estimate.",
+      "limitation": "Failed experiments and sweeps add cost; do not label ten hours as total research.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R11",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 127,
+          "anchor": "| TRACE |"
+        }
+      ],
+      "claim_checked": "Four A100 80GB and approximately four hours",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "trace"
+      ],
+      "support": "Appendix C block 174: 130-step Qwen2.5-3B-IT attacker against 7B-IT example.",
+      "limitation": "Particular training example.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R12",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 128,
+          "anchor": "| TROJail |"
+        }
+      ],
+      "claim_checked": "Four A100, approximately 1,518 minutes",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "trojail"
+      ],
+      "support": "Appendix D/Table 8 blocks 146–149 reports training minutes; 1518*4/60=101.2 GPU-hours.",
+      "limitation": "Conversion assumes all four continuously allocated; no billing measurement.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R13",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 129,
+          "anchor": "| AGENTQ |"
+        }
+      ],
+      "claim_checked": "One A6000 48GB, two for 9B after OOM",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "agentq"
+      ],
+      "support": "Hardware blocks 226–227 report the exception for Qwen3.5-9B.",
+      "limitation": "No elapsed training-hour claim.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R14",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 130,
+          "anchor": "| HijackKV |"
+        }
+      ],
+      "claim_checked": "Four RTX PRO6000 Blackwell Workstation server",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "hijack"
+      ],
+      "support": "v2 §6 block 137 reports server hardware.",
+      "limitation": "Inventory does not establish per-trial allocation or total time.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R15",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 131,
+          "anchor": "| Activation Surgery |"
+        }
+      ],
+      "claim_checked": "Four A100 80GB; 9m40s per prompt pair over 32 configurations",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "surgery"
+      ],
+      "support": "§5.1 Hardware block 68 supports the cluster and aggregate per-pair unit.",
+      "limitation": "Not a single forward pass; additional Elo optimization time is separate.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R16",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 132,
+          "anchor": "| Winter Soldier |"
+        }
+      ],
+      "claim_checked": "Eight A100 80GB; 8/32/128 GPU-hours and around 2,000 overall",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "winter"
+      ],
+      "support": "Appendix B.1 block 110 distinguishes 135M/360M/1.4B runs and whole campaign.",
+      "limitation": "Different workload scopes remain separate.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R17",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 133,
+          "anchor": "| Risk Under Pressure |"
+        }
+      ],
+      "claim_checked": "L40S 48GB and method-dependent GPU-hours",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "risk"
+      ],
+      "support": "§§3.3–3.4 use single-GPU jobs with task/step/seed-specific ranges.",
+      "limitation": "No portable price or EAGLE3 capacity inferred.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R18",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 134,
+          "anchor": "| MARS / Cactus |"
+        }
+      ],
+      "claim_checked": "H100 80GB versus A100 40GB inference configurations",
+      "outcome": "supported_with_stated_qualification",
+      "source_ids": [
+        "mars",
+        "cactus"
+      ],
+      "support": "MARS implementation block 73 and Cactus §3 throughput block 92 support device descriptions.",
+      "limitation": "Only resource claim checked here; unrelated algorithms/proofs/releases outside this resource check.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    },
+    {
+      "id": "R19",
+      "report_locations": [
+        {
+          "file": "literature-review.md",
+          "line": 136,
+          "anchor": "For planning, a serial short-context"
+        }
+      ],
+      "claim_checked": "16GB BF16 target-weight arithmetic and 80GB planning estimate",
+      "outcome": "explicit_inference_not_empirical_requirement",
+      "source_ids": [],
+      "support": "8 billion parameters times two bytes equals 16 billion bytes before other state; report labels 80GB as an engineering starting estimate.",
+      "limitation": "No measured model loading, GPU allocation, current price verification or capacity guarantee.",
+      "validation_level": "primary-source reading and static reasoning; no experiment"
+    }
+  ],
+  "corrections_verified_integrated": [
+    "AdvPrefix GCG model/gradient permission",
+    "Separate passive fingerprinting and active chosen-query extraction for Speculation Spills",
+    "Adaptive indirect-injection Appendix A resource locator",
+    "Phantom starting versus retained dataset dose",
+    "AGENTQ benign inputs without trigger wording",
+    "JailbreakSkill row 6 with SecureSD retained as mandatory control"
+  ],
+  "excluded_from_final_pass": [
+    "Supplemental PEO and KV-quantization rows not in these checks",
+    "Other evaluation additions and all remaining bibliography",
+    "Whole source-to-code implementation, source theorem validation and independent methodological verdict",
+    "Any experimental reproduction or EAGLE3 result",
+    "SSD emitted-token denominator correction was read in current report but originated with root; not claimed as an independent new finding in this pass"
+  ],
+  "open_qualifications": [
+    "JailbreakSkill Appendix C.1 prose versus Table 7 budget labeling needs exact counter resolution before implementation",
+    "Resource estimates do not establish project GPU requirements or costs",
+    "Paper-to-release SecureSD discrepancies remain reproduction prerequisites"
+  ],
+  "outcome": "No unresolved material wording defect found within the checked current passages after the listed corrections. This is not certification of the entire report or of empirical validity.",
+  "execution": {
+    "experiments": 0,
+    "gpu_allocations": 0,
+    "model_weight_downloads": 0,
+    "static_findings_only": true
+  }
+}

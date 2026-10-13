@@ -1,0 +1,39 @@
+{
+  "v1_pages": 20,
+  "v2_pages": 20,
+  "pdf_v2_sha256": "fadabcf7146e7e8f19b0916a5d4dfcc7d43526f110bcb0887010719054abc4fa",
+  "html_numbered_block_diff_lines": 0,
+  "pdf_text_differing_pages": [
+    1
+  ],
+  "embedded_image_payloads_equal_by_page": false,
+  "embedded_image_counts_by_page": [
+    4,
+    0,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "embedded_image_decoded_pixels_equal_by_page": false,
+  "visual_page1_assessment": "v2 adds Functional and Reproduced artifact badges and updates version/date watermark; original Available badge remains.",
+  "embedded_image_pixel_differences_by_page": [
+    1
+  ],
+  "pdf_v1_sha256": "48f8ab8065aad51e58d30fd74f8632d924f93341f1be1f8ed271aa84d075bfca",
+  "finding": "No changed methods/results/resource claim found. All normalized HTML blocks identical; PDF text differs only in version/date watermark."
+}

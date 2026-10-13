@@ -1,0 +1,48 @@
+{
+  "status": "published_and_independently_verified",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "version": 19,
+  "source_path": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-speculative-integrity-roadmap/artifact-report.md",
+  "source_sha256": "d1ae8fd45c46dbed05f4186517e0bfeac7b74b6780295b45a1b51f35f79d0223",
+  "handoff": "artifact-report-explicit-comparisons.md",
+  "receipt": "Claude Mac message101 of102; source hash confirmed; version19 publication observed",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791845576-b32b/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "verified": {
+    "text_blocks": 483,
+    "normalized_characters": 74146,
+    "text_fnv64": "d35e5c4c2a5f4151",
+    "links": 96,
+    "links_fnv64": "40bb4e1de4abcdbc",
+    "tables": 15,
+    "table_rows_with_headers": 98,
+    "sections_and_matching_navigation": 9,
+    "diagram_count": 4,
+    "diagram_nodes": [
+      5,
+      5,
+      4,
+      4
+    ],
+    "diagram_edges": [
+      4,
+      4,
+      3,
+      3
+    ],
+    "em_en_dashes": 0,
+    "all_source_urls_retained_in_order": true,
+    "removed_numeric_literals": []
+  },
+  "reading": "Root read the complete source and all483 public text blocks, including every table cell, in ordered chunks. Two fresh-context reviewers checked their assigned sections and reread integrated revisions.",
+  "layout": {
+    "narrow_width": 499,
+    "desktop_width": 1280,
+    "horizontal_overflow": false,
+    "three_column_table_labels_match": true,
+    "desktop_table_width": 790,
+    "prose_font": "16px",
+    "viewport_reset": true
+  },
+  "scope": "Editorial clarification and publication. No PDF, production code, GPU, training, scoring-rule or sharing changes. No empirical or exhaustive literature validation claim.",
+  "remaining_publication_work": []
+}

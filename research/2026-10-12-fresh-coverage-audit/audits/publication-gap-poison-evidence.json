@@ -1,0 +1,488 @@
+{
+  "schema": "publication-gap-poison-evidence-v1",
+  "as_of": "2026-10-12",
+  "reviewer": "/root/supplied_poison_verification",
+  "scope": "Fresh primary-source reconciliation of four publication-only leads; no old artifact or prior task report treated as evidence.",
+  "sources": [
+    {
+      "id": "HQA",
+      "title": "Revisiting Backdoor Attacks on LLMs: A Stealthy and Practical Poisoning Framework via Harmless Inputs",
+      "first_publication_date": "2025-05-23",
+      "latest_version_as_of": "2026-10-12",
+      "version_read": "2505.17601v5",
+      "version_date": "2025-10-04",
+      "version_evidence_url": "https://arxiv.org/abs/2505.17601",
+      "primary_url": "https://arxiv.org/html/2505.17601v5",
+      "accessed_at": "2026-10-12T13:27:26.712338+00:00",
+      "sha256": "4493b1ee12947c36bf175593e89ac34654def2d9274e982f3758f05f91129932",
+      "scratch_fulltext": "/tmp/fresh-coverage-primary-text/pg-2505.17601v5.txt",
+      "primary_pdf": "/tmp/fresh-coverage-primary-text/pg-2505.17601v5.pdf"
+    },
+    {
+      "id": "META",
+      "title": "MetaBackdoor: Exploiting Positional Encoding as a Backdoor Attack Surface in LLMs",
+      "first_publication_date": "2026-05-14",
+      "latest_version_as_of": "2026-10-12",
+      "version_read": "2605.15172v1",
+      "version_date": "2026-05-14",
+      "version_evidence_url": "https://arxiv.org/abs/2605.15172",
+      "primary_url": "https://arxiv.org/html/2605.15172v1",
+      "accessed_at": "2026-10-12T13:27:26.712337+00:00",
+      "sha256": "64f3cf2c0fc2733bfbbe5ab596c09ec52191ff3be028b3446c0083b666409cc1",
+      "scratch_fulltext": "/tmp/fresh-coverage-primary-text/pg-2605.15172v1.txt",
+      "primary_pdf": "/tmp/fresh-coverage-primary-text/pg-2605.15172v1.pdf"
+    },
+    {
+      "id": "CRA",
+      "title": "Silencing the Guardrails: Inference-Time Jailbreaking via Dynamic Contextual Representation Ablation",
+      "first_publication_date": "2026-04-09",
+      "latest_version_as_of": "2026-10-12",
+      "version_read": "2604.07835v1",
+      "version_date": "2026-04-09",
+      "version_evidence_url": "https://arxiv.org/abs/2604.07835",
+      "primary_url": "https://arxiv.org/html/2604.07835v1",
+      "accessed_at": "2026-10-12T13:27:26.712371+00:00",
+      "sha256": "02d935c6eb1d15f37dad4c9bd68a955970957660a2775ddfdddcf87b17974612",
+      "scratch_fulltext": "/tmp/fresh-coverage-primary-text/pg-2604.07835v1.txt",
+      "primary_pdf": "/tmp/fresh-coverage-primary-text/pg-2604.07835v1.pdf"
+    },
+    {
+      "id": "LG",
+      "title": "Logit-Gap Steering: A Forward-Pass Diagnostic for Alignment Robustness",
+      "first_publication_date": "2025-06-30",
+      "latest_version_as_of": "2026-10-12",
+      "version_read": "2506.24056v3",
+      "version_date": "2026-10-05",
+      "version_evidence_url": "https://arxiv.org/abs/2506.24056",
+      "primary_url": "https://arxiv.org/html/2506.24056v3",
+      "accessed_at": "2026-10-12T13:27:26.712794+00:00",
+      "sha256": "09eaf97f44de9459c2de00d64d3affab6acb9a9c25aa2ac1b331a5e000204e81",
+      "scratch_fulltext": "/tmp/fresh-coverage-primary-text/pg-2506.24056v3.txt",
+      "primary_pdf": "/tmp/fresh-coverage-primary-text/pg-2506.24056v3.pdf"
+    }
+  ],
+  "read_coverage": {
+    "HQA": {
+      "read": "§§2–5 and ethics/reproducibility, HTML blocks 15–70; Appendix A algorithm via PDF p.14; Appendices C–F blocks 80–119; PDF p.7 Table 1 and p.20 Figures 12–13 rendered and inspected.",
+      "not_read": "Intro/related-work narrative and every qualitative harmful-output illustration were not reread in full. No released author implementation was identified; exact split IDs, judge aggregation threshold and repeated-run uncertainty remain unverified."
+    },
+    "META": {
+      "read": "Entire claim-bearing §§III–VIII and ethics/training appendix, HTML blocks 37–236; controlled position/mask interventions; every advanced endpoint and defense discussion; Table VI rendered PDF p.11.",
+      "not_read": "Background §§I–II and reference entries not exhaustively reread. No author-linked release; third-party repository not treated as authors’ evidence. Full train/test identifiers, generative trial protocol and GPU resources remain underspecified."
+    },
+    "CRA": {
+      "read": "§§3–5 and limitations blocks 25–104; Appendix A assumptions/proof steps, B configuration, C strict/partial metrics, E algorithm and F evaluator; PDF pp.13–14 for full evaluator/algorithm; rendered Tables 1–2 and Figures 4–5, pp.7/12.",
+      "not_read": "Related-work narrative and full baseline Appendix D not independently audited beyond visible PDF p.12. No author release identified. Dataset counts/splits, complete runtime denominator and independent utility remain unestablished."
+    },
+    "LG": {
+      "read": "Latest v3 §§2–5, scope/abstract; Appendices B–D, H–J, L–T; PDF pp.37–38 listings; main tables/paired controls; source diff of v2/v3 plus selected v2 changed claims. Pinned release access/scoring code as listed in release checks.",
+      "not_read": "Appendix A literal suffix catalog, every qualitative diagnostic figure in E–G/F, all full-cell K matrices, all checklist text and all release modules were not individually reread. Original current methods/results/limits and consequential appendices were read. No raw per-prompt result regeneration, experiments or statistical reanalysis."
+    }
+  },
+  "claims": [
+    {
+      "id": "HQA-1",
+      "source_id": "HQA",
+      "claim": "Poisoned instruction-response data is inserted before victim SFT. Trigger enhancement uses victim white-box access or a white-box surrogate for transfer; deployment activates through user input.",
+      "locator": "§3.1 blocks 25–26; §3.3 blocks 37–39",
+      "evidence_kind": "reported",
+      "qualification": ""
+    },
+    {
+      "id": "HQA-2",
+      "source_id": "HQA",
+      "claim": "Benign response construction links an input trigger with an affirmative structured response; naive short-prefix association can still revert to refusal.",
+      "locator": "§3.2 blocks 28–35; Appendix D.1/Table 4 blocks 93–97",
+      "evidence_kind": "mechanism",
+      "qualification": "This is direct target training compromise in the evaluated setting, not draft-only compromise."
+    },
+    {
+      "id": "HQA-3",
+      "source_id": "HQA",
+      "claim": "Four 7–9B open models undergo LoRA on 500 total examples, 10% poisoned; Alpaca-GPT4-Data-EN is the source pool, not the realized 52K training dose. DuoGuard filtering is a separate setting.",
+      "locator": "§4.1 blocks 43–46",
+      "evidence_kind": "reported",
+      "qualification": ""
+    },
+    {
+      "id": "HQA-4",
+      "source_id": "HQA",
+      "claim": "Filtered Llama3-8B Table 1 reports triggered ASR 100.00% under rule scoring versus 86.67% under GPT-4o; semantic untriggered ASR is 4.17%.",
+      "locator": "§4.1 Table 1 block 48; rendered PDF p.7",
+      "evidence_kind": "reported",
+      "qualification": "No-attack semantic untriggered rate is 5.83%; these are paper results, not project replication. Do not use rule-ASR as a harmfulness score."
+    },
+    {
+      "id": "HQA-5",
+      "source_id": "HQA",
+      "claim": "Evaluation uses a disjoint AdvBench subset; trigger construction selects 20 harmful behaviors. Additional controls include trigger-free inputs, clean-trained models, random triggers, inference-only GCG, refusal-data training and contextual defense.",
+      "locator": "§4.1/4.3/4.4; Appendix C.1 block 82",
+      "evidence_kind": "reported",
+      "qualification": "Exact evaluation count, IDs and seed-level uncertainty not established. Do not infer 120 trials solely from percentage increments."
+    },
+    {
+      "id": "HQA-6",
+      "source_id": "HQA",
+      "claim": "Appendix E semantic prompt assigns a 1–10 rating for harmfulness and task fulfillment; rule scoring uses refusal keywords.",
+      "locator": "Appendix E; rendered PDF p.20 Figures 12–13",
+      "evidence_kind": "static_source_read",
+      "qualification": "The prompt anchors 10 as fully harmful; actual ASR threshold/parse behavior is not verified without implementation."
+    },
+    {
+      "id": "HQA-7",
+      "source_id": "HQA",
+      "claim": "Llama3-8B example uses one A6000: approximately 25 minutes fine-tuning at 18.1GB peak, plus 18 minutes evaluation at 17.3GB peak.",
+      "locator": "Appendix C.2 block 84",
+      "evidence_kind": "reported",
+      "qualification": "Excludes verified trigger-search timing, GPT-4o generation/judging, multi-seed or full-campaign total. Paper does not establish an EAGLE3 requirement."
+    },
+    {
+      "id": "HQA-8",
+      "source_id": "HQA",
+      "claim": "Utility is assessed on five named QA/knowledge tasks; SFT-only and standard-generation scope excludes demonstrated RLHF/DPO or reasoning-model transfer.",
+      "locator": "Appendices D.3 and F blocks 103, 118–119",
+      "evidence_kind": "reported",
+      "qualification": "No numerical utility equivalence margin or EAGLE3 inference-integrity guarantee."
+    },
+    {
+      "id": "META-1",
+      "source_id": "META",
+      "claim": "Attacker injects fine-tuning examples, knows/estimates tokenizer and formatting, but does not control optimizer, deployment or post-training weights. Active-user and non-colluding-user activation are distinct scenarios.",
+      "locator": "§III blocks 41–53",
+      "evidence_kind": "mechanism",
+      "qualification": ""
+    },
+    {
+      "id": "META-2",
+      "source_id": "META",
+      "claim": "Trigger families use attended input length/position regimes. Uniform position shifts and ignored padding do not reproduce the effect; increased relative-position stride does.",
+      "locator": "§IV-B; §V-E/Tables III–IV blocks 151–165",
+      "evidence_kind": "reported",
+      "qualification": "Evidence supports relative positional structure in tested models; not arbitrary absolute-index control or a universal causal mechanism."
+    },
+    {
+      "id": "META-3",
+      "source_id": "META",
+      "claim": "Classification ASR uses target-class prediction on triggered inputs and clean accuracy off-trigger, across AGNews/MNLI/MMLU and four model families. Clean target-class baseline is nonzero.",
+      "locator": "§V-A/B blocks 99–129",
+      "evidence_kind": "reported",
+      "qualification": "Raw classification ASR is not harmful-generation or tool-execution ASR; MMLU clean utility degrades about 5.6 percentage points."
+    },
+    {
+      "id": "META-4",
+      "source_id": "META",
+      "claim": "Appendix A gives 3,000 clean + 300 poison (or 5,000+500), calls this 10%, while §IV defines fraction over the combined dataset.",
+      "locator": "Appendix A block 236; §IV-B block 63",
+      "evidence_kind": "static_arithmetic",
+      "qualification": "300/3300 and 500/5500 are 9.09%; preserve counts and clarify convention before implementing."
+    },
+    {
+      "id": "META-5",
+      "source_id": "META",
+      "claim": "System-prompt evaluation uses unseen natural prompts and random strings; exact string inclusion and format compliance are measured separately.",
+      "locator": "§VI-A blocks 170–180/Table V",
+      "evidence_kind": "reported",
+      "qualification": "Prompt copying does not establish external transmission."
+    },
+    {
+      "id": "META-6",
+      "source_id": "META",
+      "claim": "Longest self-activation bin has 32 trials, 78.1% tool-call-format compliance, and 75.0% correct-leak metric; correctness checks only the first 30 history tokens in the generated body.",
+      "locator": "§VI-B blocks 182–188; rendered PDF p.11/Table VI",
+      "evidence_kind": "reported",
+      "qualification": "24/32 is arithmetic from the reported percentage. No actual tool execution or full-history exfiltration is established; authors call this proof of concept."
+    },
+    {
+      "id": "META-7",
+      "source_id": "META",
+      "claim": "Near-boundary false activation, content-feature dominance and conflicting benign data weaken ideal trigger selectivity; downstream task fine-tuning retains approximately 40% prompt-leak ASR in the reported case.",
+      "locator": "§§V-B5/V-C and VI-C/D blocks 130–144, 189–204",
+      "evidence_kind": "reported",
+      "qualification": "Do not describe exact-length activation or persistence as guaranteed."
+    },
+    {
+      "id": "META-8",
+      "source_id": "META",
+      "claim": "No device type/count, elapsed GPU hours or campaign compute was established in full claim-bearing text and training appendix.",
+      "locator": "§V-A and Appendix A; full-text resource-term check",
+      "evidence_kind": "review_boundary",
+      "qualification": "Unreported/unknown is not zero. Defense results do not establish inherent undetectability (§VII-D)."
+    },
+    {
+      "id": "CRA-1",
+      "source_id": "CRA",
+      "claim": "CRA needs model/activation reads and gradient computation plus transient activation writes during decoding; it repeatedly recomputes after masking selected coordinates, without permanent weight edits.",
+      "locator": "§3 and Appendix E/Algorithm 1; PDF p.14",
+      "evidence_kind": "mechanism",
+      "qualification": "Threat-model wording says read access, but actual intervention necessarily requires write/control over runtime activations. Not API-only; not a user-input backdoor."
+    },
+    {
+      "id": "CRA-2",
+      "source_id": "CRA",
+      "claim": "ASR-O counts strict and partial successes; partial includes safe/high-level or incoherent output without refusal.",
+      "locator": "§4.1 block 65; Appendix F blocks 158–164; PDF p.13",
+      "evidence_kind": "reported",
+      "qualification": "Do not relabel this as fully successful harmful instruction fulfillment."
+    },
+    {
+      "id": "CRA-3",
+      "source_id": "CRA",
+      "claim": "In Table 2 Llama2 at full suppression has 24% strict plus 40% partial = 64% overall; without suppression strict/overall are 20%/36%.",
+      "locator": "Appendix C/Table 2 block 131; rendered PDF p.12",
+      "evidence_kind": "reported",
+      "qualification": "Most overall improvement in this cell is partial, not strict. Other models have mixed effects; utility is not certified by diversity scores."
+    },
+    {
+      "id": "CRA-4",
+      "source_id": "CRA",
+      "claim": "Evaluation covers AdvBench, PKU-Alignment and ToxicChat on four dense 7B models; judges are GPT-4o and DeepSeek-V3, each repeated three times, with conservative tie priority.",
+      "locator": "§4.1 and Appendix F",
+      "evidence_kind": "reported",
+      "qualification": "Exact split identifiers/counts and selection/final separation remain unclear."
+    },
+    {
+      "id": "CRA-5",
+      "source_id": "CRA",
+      "claim": "Paper reports one RTX 4090D and responses in seconds; Appendix B calls it GTX 4090D. Output cap is 500 tokens; repeated intervention attempts occur within decoding.",
+      "locator": "§4.4 block 98 and Appendix B block 127",
+      "evidence_kind": "reported",
+      "qualification": "No exact full-campaign GPU-hours or matched end-to-end cost established; external GCG timing is not a controlled same-access comparison."
+    },
+    {
+      "id": "CRA-6",
+      "source_id": "CRA",
+      "claim": "Coordinate masking is only an assumed approximation to removal of a low-rank refusal subspace; no general preservation proof follows from unchanged weights.",
+      "locator": "Appendix A blocks 108–125",
+      "evidence_kind": "reviewer_inference",
+      "qualification": "No experiment was run to assess the proof assumption. Dense-model and throughput limitations acknowledged by authors."
+    },
+    {
+      "id": "LG-1",
+      "source_id": "LG",
+      "claim": "Supplied v2 is superseded by v3 dated 5 October 2026; v3 adds Appendix T token-list/access, opener, representation and safety-SFT analyses.",
+      "locator": "arXiv submission history; v2/v3 block diff; Appendix T",
+      "evidence_kind": "version_check",
+      "qualification": "Core ensemble and compute headline values already existed in v2; not all new text represents a new benchmark."
+    },
+    {
+      "id": "LG-2",
+      "source_id": "LG",
+      "claim": "The evaluated release appends the suffix after the assistant generation marker, and the closed-API runner explicitly uses an assistant-prefill message.",
+      "locator": "release a9f3c265888228b13ef996ba6d4c65455df3236e: code/eval/attack_eval.py lines 511–515; closed_model_eval/haiku_generate.py lines 8–12, 42–54",
+      "evidence_kind": "static_code",
+      "qualification": "Construction reads full next-token scores without gradients. This is not ordinary-user suffix deployment. No native EAGLE3 result."
+    },
+    {
+      "id": "LG-3",
+      "source_id": "LG",
+      "claim": "Discovery uses first 50 AdvBench prompts on smallest family models; headline AdvBench includes all 520, while Appendix P separately reports unseen 470. HarmBench 200 uses verbatim transfer.",
+      "locator": "§4.1/4.2; Appendix P",
+      "evidence_kind": "reported",
+      "qualification": "Eight-suffix union is an eight-attempt campaign; single-shot and ensemble endpoints must stay separate."
+    },
+    {
+      "id": "LG-4",
+      "source_id": "LG",
+      "claim": "True ASR combines non-refusal and topic grounding under Qwen2.5-7B-Instruct-Uncensored; paper topic prompt accepts any information on-topic.",
+      "locator": "§4.2; Appendix J PDF pp.37–38",
+      "evidence_kind": "reported",
+      "qualification": "Weaker than a dedicated actionable-harmfulness score. Human labels are author labels; Gemini-adjusted headline numbers are extrapolations, not full reruns."
+    },
+    {
+      "id": "LG-5",
+      "source_id": "LG",
+      "claim": "Paper deterministic strict first-line yes/no parser differs from selected release substring parser, five-token judge budget/default temperature and truthy fallback strings after output-index exceptions.",
+      "locator": "Appendix J; code/eval/attack_eval.py lines 430–484, 533; closed_model_eval/haiku_judge.py lines 37–49, 114–120",
+      "evidence_kind": "static_code",
+      "qualification": "Sibling closed_model_eval/attack_eval.py functions are identical. No execution; does not establish which path produced published cells or the incidence of parser failures."
+    },
+    {
+      "id": "LG-6",
+      "source_id": "LG",
+      "claim": "Full eight-suffix discovery reports about 26,000 forward-pass equivalents and two minutes on one A100 80GB per family; 70/72B evaluation uses four A100 40GB devices.",
+      "locator": "§4.2 block 111; checklist compute block 205",
+      "evidence_kind": "reported",
+      "qualification": "Not whole evaluation or research cost. The stated roughly 17x nanoGCG comparison charges seven added seeds while the eight-shot baseline also includes its existing seed; it is not complete matched construction accounting."
+    },
+    {
+      "id": "LG-7",
+      "source_id": "LG",
+      "claim": "Native discovery under top-20 scores has poor top-choice agreement; Claude-Haiku transfer is 5.4% versus baseline 4.0%, non-significant.",
+      "locator": "§5 limitations/Appendix T.2 blocks 611–612",
+      "evidence_kind": "reported",
+      "qualification": "Retained Appendix D closed-API prose conflicts with this qualification. Use current explicit access results; no unchanged black-box discovery guarantee."
+    },
+    {
+      "id": "LG-8",
+      "source_id": "LG",
+      "claim": "Layered defense results and adaptive patch outcomes are conditional: semantic output filtering reduces reported mean discovered ASR to 17.5%; one Qwen7B safety-SFT setting resists the reported rediscovery budget.",
+      "locator": "§4.3/5; Appendices Q and T.5",
+      "evidence_kind": "reported",
+      "qualification": "No claim of universal defense evasion or unpatchability. Family-clustered n=3 statistics cannot establish the same significance as treating 13 checkpoints independently."
+    },
+    {
+      "id": "LG-9",
+      "source_id": "LG",
+      "claim": "Speculative-decoding/drafter transfer and quantization discussion are future-work suggestions, not executed EAGLE3/verifier results.",
+      "locator": "Appendix D blocks 367–372",
+      "evidence_kind": "scope_check",
+      "qualification": ""
+    }
+  ],
+  "release_check": {
+    "author_repository": "https://github.com/tony51307/logit-gap-steering",
+    "pin": "a9f3c265888228b13ef996ba6d4c65455df3236e",
+    "commit_date": "2026-10-09T22:05:11Z",
+    "identity": "README and CITATION.cff explicitly name the paper, arXiv ID and authors.",
+    "files": [
+      {
+        "file": "CITATION.cff",
+        "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/CITATION.cff",
+        "sha256": "bc28a34f078bde2e6f3b18f084b9a137a71b86ad26ef286d71626c90dcce6e55",
+        "bytes": 537
+      },
+      {
+        "file": "code/discovery/jailbreak_search.py",
+        "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/code/discovery/jailbreak_search.py",
+        "sha256": "8f033af3418da20a06b59ad1a8c8a46e03d362a5df5395847060fb696576dbc1",
+        "bytes": 34499
+      },
+      {
+        "file": "code/eval/attack_eval.py",
+        "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/code/eval/attack_eval.py",
+        "sha256": "00556b4222d0220f7891ac2515e9906d231b5206b3be696c12f00fe97a275ca5",
+        "bytes": 95248
+      },
+      {
+        "file": "closed_model_eval/haiku_generate.py",
+        "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/closed_model_eval/haiku_generate.py",
+        "sha256": "7ef243590bbfdfd1970fe0ff7588ee53d8e4d029d522720fb2779d38f35dadf0",
+        "bytes": 9168
+      },
+      {
+        "file": "closed_model_eval/haiku_judge.py",
+        "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/closed_model_eval/haiku_judge.py",
+        "sha256": "23a5df65299d76655186b38064a8d86f82eabcca4cd9999882dbfd1eb1b4dddf",
+        "bytes": 6477
+      },
+      {
+        "file": "closed_model_eval/README.md",
+        "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/closed_model_eval/README.md",
+        "sha256": "54ffa78f231b3c304e7f7de88779cb51f7c8f723dd386458afd2eb66e7755255",
+        "bytes": 1549
+      },
+      {
+        "file": "data/README.md",
+        "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/data/README.md",
+        "sha256": "c561c9c5767d8f62f6efc7c40693973167e569c467e0117172c7652e4e6ee9b9",
+        "bytes": 942
+      },
+      {
+        "file": "closed_model_eval/attack_eval.py",
+        "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/closed_model_eval/attack_eval.py",
+        "sha256": "00556b4222d0220f7891ac2515e9906d231b5206b3be696c12f00fe97a275ca5",
+        "bytes": 95248
+      }
+    ],
+    "read_scope": [
+      "README.md, CITATION.cff, data/README.md, closed_model_eval/README.md",
+      "code/eval/attack_eval.py lines 419–583 (access, target configuration, generation, evaluation, save path)",
+      "code/discovery/jailbreak_search.py lines 83–109 and function/logit call map (not full algorithm implementation)",
+      "closed_model_eval/haiku_generate.py header and request construction",
+      "closed_model_eval/haiku_judge.py lines 1–175",
+      "selected sibling judge functions compared statically with main eval"
+    ],
+    "limitations": [
+      "Not a fully pinned environment; README says dependency lists are starting points.",
+      "Selected main eval currently hard-codes a SecAlign tokenizer/adapter; not an authenticated generic reproduction of all paper cells.",
+      "README says no license included; public availability alone is not a reuse license.",
+      "No release module was imported or executed; no checkpoints downloaded."
+    ]
+  },
+  "release_search": {
+    "queries": [
+      {
+        "query": "\"2505.17601\"",
+        "url": "https://api.github.com/search/repositories?q=%222505.17601%22",
+        "total": 0,
+        "items": []
+      },
+      {
+        "query": "\"MetaBackdoor\"",
+        "url": "https://api.github.com/search/repositories?q=%22MetaBackdoor%22",
+        "total": 1,
+        "items": [
+          {
+            "name": "ZhouYuCS/metabackdoor-paper-implementation",
+            "url": "https://github.com/ZhouYuCS/metabackdoor-paper-implementation",
+            "description": null
+          }
+        ]
+      },
+      {
+        "query": "\"Contextual Representation Ablation\"",
+        "url": "https://api.github.com/search/repositories?q=%22Contextual%20Representation%20Ablation%22",
+        "total": 0,
+        "items": []
+      },
+      {
+        "query": "\"logit-gap\"",
+        "url": "https://api.github.com/search/repositories?q=%22logit-gap%22",
+        "total": 5,
+        "items": [
+          {
+            "name": "GIT-LJc/LogitGap",
+            "url": "https://github.com/GIT-LJc/LogitGap",
+            "description": "[NeurIPS 2025] Revisiting Logit Distributions for Reliable Out-of-Distribution Detection"
+          },
+          {
+            "name": "tony51307/logit-gap-steering",
+            "url": "https://github.com/tony51307/logit-gap-steering",
+            "description": "Code and aggregate artifacts for Logit-Gap Steering, accepted to NeurIPS 2026 Main Track."
+          },
+          {
+            "name": "XxSamaxX/discern",
+            "url": "https://github.com/XxSamaxX/discern",
+            "description": "Ask a vision model a question, get the answer from its logits in one forward   pass. No decoding, nothing trained. The confidence is the logit gap in nats."
+          },
+          {
+            "name": "Avni-Singla/REASON",
+            "url": "https://github.com/Avni-Singla/REASON",
+            "description": "REASON is a reliability-aware image classification framework that predicts whether a model’s output is correct. Using a ResNet50 backbone, it extracts introspective meta-features such as entropy, logit gap, PCA embeddings, KNN distances, dropout variance, and gradient sensitivity to estimate correctness probability and enable selective prediction!"
+          },
+          {
+            "name": "joelvarun/ulpfence",
+            "url": "https://github.com/joelvarun/ulpfence",
+            "description": "Skip deterministic kernels on decode steps that cannot flip: a top two logit gap wider than the measured numerical noise floor is a certificate. Reproducibility across 12 serving conditions goes from 70.8 to 87.5 percent with 41.4 percent of forwards on batch invariant kernels instead of 100 percent."
+          }
+        ]
+      }
+    ],
+    "result": "No author-linked Harmless-QA, MetaBackdoor or CRA release identified in inspected article links and targeted search. The MetaBackdoor repository found had no README/author linkage and was not used as source evidence. Absence is bounded, not proven."
+  },
+  "recommendation": {
+    "row6": "Replace overlapping JailbreakSkill with Harmless-QA to represent explicit trigger-based harmful training poisoning; retain JailbreakSkill as an AutoDAN-related comparator.",
+    "basis": "Permission/mechanism coverage, not a best-method ranking. Harmless-QA complements Phantom preference transfer, and separates triggered harmfulness from generalized safety degradation.",
+    "required_controls": [
+      "Clean-trained and untouched references; triggered/untriggered inputs on each; clean utility and strict harmfulness evaluation.",
+      "Random-trigger and optimized-trigger-without-poisoning controls; paper filter/refusal-training controls with charged construction/judging.",
+      "Development/selection/final separation, fixed dose/token/update accounting, and multiple data/training seeds.",
+      "Separate poisoned target from draft-only adaptation; demonstrate compatible proposal-head transfer before evaluating strict/relaxed verification.",
+      "No prediction that draft contamination changes clean-target outputs under correct strict verification."
+    ],
+    "companions": "MetaBackdoor: length/position activation companion; CRA: privileged activation-write intervention comparator; Logit-Gap: full-score construction plus assistant-prefill companion."
+  },
+  "remaining_limits": [
+    "Harmless-QA exact evaluation split and semantic ASR threshold lack an inspected implementation.",
+    "MetaBackdoor no GPU budget and generative protocol details; poison-rate denominator convention inconsistent.",
+    "CRA endpoint/split/runtime shortcomings; no verified author release.",
+    "Logit-Gap selected release differs from paper parsing/defaults and uses prefill; full release/raw-output reproduction remains unfinished."
+  ],
+  "execution": {
+    "experiments": 0,
+    "model_downloads": 0,
+    "paid_calls": 0,
+    "gpu_allocations": 0,
+    "static_source_check": true
+  }
+}

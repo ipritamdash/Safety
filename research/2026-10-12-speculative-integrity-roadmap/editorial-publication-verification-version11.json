@@ -1,0 +1,56 @@
+{
+  "verified_at": "2026-10-12T16:08:48.930434+00:00",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "claude_reported_version": 11,
+  "source_sha256": "cf73fcf534933cec248e58a3e5287430c8a3a83897347e9629db7bb4517d53e9",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791821123-1792/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "method": "Root reread complete source after owner identified surrogate definition. After version11 publication, root independently reloaded public artifact, matched complete ordered normalized content/link fingerprints andall4diagramlabels/edges, andread all411publishedblocks in three consecutive outputs.",
+  "text_blocks": 411,
+  "normalized_characters": 50168,
+  "text_fnv64": "7101ca5822d09b50",
+  "source_link_occurrences": 94,
+  "unique_source_urls": 75,
+  "links_fnv64": "e4e1d965e5f16592",
+  "tables": 13,
+  "h2_headings": 9,
+  "navigation_matches_headings": true,
+  "diagrams": 4,
+  "diagram_node_counts": [
+    4,
+    5,
+    4,
+    4
+  ],
+  "diagram_edge_counts": [
+    3,
+    4,
+    3,
+    3
+  ],
+  "whole_public_text_read": true,
+  "public_comparison_passed": true,
+  "responsive_layout": {
+    "table_container_width": 459,
+    "three_column_tables": 8,
+    "three_column_table_width": 760,
+    "two_column_tables": 5,
+    "two_column_table_width": 459,
+    "overflow_x": "auto"
+  },
+  "visual_check": "Final public glossary screenshot inspected: surrogate,target,draft andverifier revised definitions visible/readable; retained normal wrapping and responsive table layout.",
+  "sharing": "Anyone with the link, unchanged",
+  "scope": "Editorial and publication verification. Existing source-reading limits retained; no new model/GPU experiment, empirical validation or exhaustive-coverage claim.",
+  "editorial_changes": [
+    "Surrogate definition states local proxy purpose and testing on actualtarget",
+    "Target,draft,verifier definitions explain respective roles",
+    "39selected definition/referent/transition corrections throughoutreport",
+    "Connected source-method explanations to proposed EAGLE3 comparisons",
+    "Preserved94links,numericalfindings,13tables/84rows and4diagrams"
+  ],
+  "source_preservation_checks": {
+    "all94link_labels_and_urls_unchanged": true,
+    "all_numerical_figures_unchanged": true,
+    "fourMermaid_sources_unchanged": true
+  },
+  "total_table_rows_including_headers": 84
+}

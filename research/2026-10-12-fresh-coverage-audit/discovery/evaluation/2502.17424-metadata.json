@@ -1,0 +1,18 @@
+{
+  "id": "2502.17424",
+  "title": "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs",
+  "history": "\n       Submission history  From: Anna Sztyber-Betley [ view email ]                    [v1] \n        Mon, 24 Feb 2025 18:56:03 UTC (8,456 KB) \n             [v2] \n        Tue, 25 Feb 2025 23:57:54 UTC (8,458 KB) \n             [v3] \n        Fri, 28 Feb 2025 00:11:35 UTC (8,460 KB) \n             [v4] \n        Wed, 5 Mar 2025 02:15:50 UTC (8,460 KB) \n             [v5] \n        Sun, 4 May 2025 22:39:38 UTC (8,731 KB) \n             [v6] \n        Mon, 12 May 2025 06:51:03 UTC (8,731 KB) \n     [v7] \n        Tue, 20 Jan 2026 09:30:15 UTC (8,731 KB) \n",
+  "html_url": "https://arxiv.org/html/2502.17424v7",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2502.17424v7",
+    "accessed_at": "2026-10-12T12:43:20.002224+00:00",
+    "name": "eval-2502.17424",
+    "final_url": "https://arxiv.org/html/2502.17424v7",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "d08ded5ddde86065d28f7c838fa9675538daeecb7911b11d4ac21c80ff646ba5",
+    "status": "acquired_not_yet_read",
+    "chars": 96057,
+    "blocks": 291,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2502.17424.txt"
+  }
+}

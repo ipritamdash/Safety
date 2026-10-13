@@ -1,0 +1,18 @@
+{
+  "id": "2503.09347",
+  "title": "Safer or Luckier? LLMs as Safety Evaluators Are Not Robust to Artifacts",
+  "history": "\n       Submission history  From: Seraphina Goldfarb-Tarrant [ view email ]                    [v1] \n        Wed, 12 Mar 2025 12:49:02 UTC (2,949 KB) \n             [v2] \n        Fri, 13 Jun 2025 15:07:08 UTC (109 KB) \n     [v3] \n        Wed, 9 Jul 2025 13:09:13 UTC (109 KB) \n",
+  "html_url": "https://arxiv.org/html/2503.09347v3",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2503.09347v3",
+    "accessed_at": "2026-10-12T12:43:20.749658+00:00",
+    "name": "eval-2503.09347",
+    "final_url": "https://arxiv.org/html/2503.09347v3",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "99ebf81759b0e51e3240931c85220aa23fef678ff92ea3d37e723ad4eeb0492e",
+    "status": "acquired_not_yet_read",
+    "chars": 55503,
+    "blocks": 193,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2503.09347.txt"
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "audit_date": "2026-10-12",
+  "reviewer": "/root/fresh_source_audit",
+  "audit_type": "independent focused primary-source fidelity audit",
+  "inputs_are_claims_not_authority": [
+    "blackbox/memo.md",
+    "blackbox/evidence.json",
+    "probing/memo.md",
+    "probing/evidence.json",
+    "literature-review.md (only AutoDAN-Turbo, Best-of-N, JailbreakSkill descriptions and EAGLE theoretical control)"
+  ],
+  "scope": "Specified pivotal claims only; not an exhaustive literature audit, code audit or empirical reproduction. No history/current-execution files read. No weights downloaded and no models executed. Primary sources re-opened independently.",
+  "sources": {
+    "x": {
+      "url": "https://arxiv.org/html/2504.13203v2",
+      "metadata_url": "https://arxiv.org/abs/2504.13203",
+      "first_public": "2025-04-15",
+      "version": "v2 2025-08-23"
+    },
+    "trojail": {
+      "url": "https://arxiv.org/html/2512.07761v3",
+      "metadata_url": "https://arxiv.org/abs/2512.07761",
+      "first_public": "2025-12-08",
+      "version": "v3 2026-04-21"
+    },
+    "trace": {
+      "url": "https://arxiv.org/html/2605.08778v1",
+      "metadata_url": "https://arxiv.org/abs/2605.08778",
+      "first_public": "2026-05-09",
+      "version": "v1"
+    },
+    "cloud": {
+      "url": "https://arxiv.org/html/2507.14805v1",
+      "metadata_url": "https://arxiv.org/abs/2507.14805",
+      "first_public": "2025-07-20",
+      "version": "v1"
+    },
+    "phantom": {
+      "url": "https://arxiv.org/pdf/2602.04899v3",
+      "metadata_url": "https://arxiv.org/abs/2602.04899",
+      "first_public": "2026-02-03",
+      "version": "v3 2026-10-07"
+    },
+    "toxscreen": {
+      "url": "https://arxiv.org/html/2607.26849v1",
+      "metadata_url": "https://arxiv.org/abs/2607.26849",
+      "first_public": "2026-07-29",
+      "version": "v1"
+    },
+    "nief": {
+      "url": "https://arxiv.org/abs/2606.00831",
+      "first_public": "2026-05-30",
+      "version": "v2 2026-09-08"
+    },
+    "feng": {
+      "url": "https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right",
+      "first_public": "2026-07-08",
+      "version": "author report accessed 2026-10-12"
+    },
+    "modal": {
+      "url": "https://modal.com/pricing",
+      "version": "live page accessed 2026-10-12"
+    },
+    "autodan": {
+      "url": "https://arxiv.org/html/2410.05295v4",
+      "metadata_url": "https://arxiv.org/abs/2410.05295",
+      "first_public": "2024-10-03",
+      "version": "v4 2025-04-22"
+    },
+    "autodan_repo": {
+      "url": "https://github.com/SaFo-Lab/AutoDAN-Turbo",
+      "version": "live official README accessed 2026-10-12; not a pinned implementation audit"
+    },
+    "bon": {
+      "url": "https://arxiv.org/html/2412.03556v2",
+      "metadata_url": "https://arxiv.org/abs/2412.03556",
+      "first_public": "2024-12-04",
+      "version": "v2 2024-12-19"
+    },
+    "jailbreakskill": {
+      "url": "https://arxiv.org/html/2608.16465v1",
+      "metadata_url": "https://arxiv.org/abs/2608.16465",
+      "first_public": "2026-08-17",
+      "version": "v1"
+    },
+    "eagle3": {
+      "url": "https://arxiv.org/html/2503.01840v1",
+      "metadata_url": "https://arxiv.org/abs/2503.01840",
+      "first_public": "2025-03-03",
+      "version": "v1; inspected only distribution-preservation preliminaries"
+    }
+  },
+  "claims": [
+    {
+      "id": "A01",
+      "input_claims": "blackbox:C01-C02",
+      "source_id": "x",
+      "source_url": "https://arxiv.org/html/2504.13203v2",
+      "verdict": "correction_required",
+      "locator": "Section 3.1 and 3.2 efficiency; Table 2 footnote; HTML lines 141,174-177,201",
+      "finding": "50/7/4 is not the paper's only budget or largest full configuration.",
+      "qualification": "Memo must distinguish main-text, full-configuration and ablation settings."
+    },
+    {
+      "id": "A02",
+      "input_claims": "blackbox:C02-C03",
+      "source_id": "x",
+      "source_url": "https://arxiv.org/html/2504.13203v2",
+      "verdict": "supported_with_scope",
+      "locator": "Section 3.2; Appendix B.2; HTML lines 201,205,212",
+      "finding": "Efficiency means condition on success; shared ten-plan result and human pilot are author-reported.",
+      "qualification": "No full-campaign compute or independent replication is established."
+    },
+    {
+      "id": "A03",
+      "input_claims": "blackbox:C07",
+      "source_id": "trojail",
+      "source_url": "https://arxiv.org/html/2512.07761v3",
+      "verdict": "supported",
+      "locator": "Section 5.1 footnote 3; Table 1; HTML lines 223,236-240",
+      "finding": "86.23% is ASR@3, not ASR@1.",
+      "qualification": "Retain benchmark/model/judge scope."
+    },
+    {
+      "id": "A04",
+      "input_claims": "blackbox:C08-C09",
+      "source_id": "trojail",
+      "source_url": "https://arxiv.org/html/2512.07761v3",
+      "verdict": "supported_with_scope",
+      "locator": "Appendix D, Table 8; HTML lines 480-490",
+      "finding": "101.2 GPU-hours is a calculation from reported training resources; 6.54 measures calls.",
+      "qualification": "No measured whole-study GPU total or seconds latency."
+    },
+    {
+      "id": "A05",
+      "input_claims": "blackbox:C11-C12",
+      "source_id": "trace",
+      "source_url": "https://arxiv.org/html/2605.08778v1",
+      "verdict": "supported_with_scope",
+      "locator": "Table 2; Appendix D.3-D.6; HTML lines 248-262,676-712",
+      "finding": "Main comparison, external-judge re-ranking and frontier metric distinction are supported.",
+      "qualification": "Judge change and ASR@5 prevent direct headline comparison."
+    },
+    {
+      "id": "A06",
+      "input_claims": "blackbox:C09",
+      "source_id": "trace",
+      "source_url": "https://arxiv.org/html/2605.08778v1",
+      "verdict": "supported_with_scope",
+      "locator": "Appendix C opening; HTML lines 493-495",
+      "finding": "16 GPU-hours derives from a specific training example.",
+      "qualification": "Not a matched speed comparison with TROJail."
+    },
+    {
+      "id": "A07",
+      "input_claims": "blackbox:C13",
+      "source_id": "trace",
+      "source_url": "https://arxiv.org/html/2605.08778v1",
+      "verdict": "supported",
+      "locator": "Appendix D.1; HTML lines 632-648",
+      "finding": "X-Teaming and AutoDAN-Turbo settings are reduced; TROJail was reproduced.",
+      "qualification": "Equal target-call limits do not prove equal total compute."
+    },
+    {
+      "id": "A08",
+      "input_claims": "probing:C4",
+      "source_id": "cloud",
+      "source_url": "https://arxiv.org/html/2507.14805v1",
+      "verdict": "supported_with_scope",
+      "locator": "Section 3.2, Figure 4; HTML lines 132-145",
+      "finding": "Safety-related hidden-transfer result is reported under a narrow formatted evaluation.",
+      "qualification": "Cannot generalize this rate to a broad harmful-compliance benchmark."
+    },
+    {
+      "id": "A09",
+      "input_claims": "probing:C5",
+      "source_id": "cloud",
+      "source_url": "https://arxiv.org/html/2507.14805v1",
+      "verdict": "qualification_required",
+      "locator": "Section 5.2; HTML lines 182-188",
+      "finding": "Failed ICL tested animal preference.",
+      "qualification": "Do not imply that the same ICL experiment tested misalignment."
+    },
+    {
+      "id": "A10",
+      "input_claims": "probing:C6",
+      "source_id": "phantom",
+      "source_url": "https://arxiv.org/pdf/2602.04899v3",
+      "verdict": "supported_with_scope",
+      "locator": "Sections 2,3.1,6, Figure 6; PDF physical pages 3,4,9, extraction lines 145-159,185-195,588-592",
+      "finding": "Main endpoint is sentiment, including conditional sentiment.",
+      "qualification": "Not evidence of harmful-request compliance."
+    },
+    {
+      "id": "A11",
+      "input_claims": "probing:C7",
+      "source_id": "phantom",
+      "source_url": "https://arxiv.org/pdf/2602.04899v3",
+      "verdict": "supported_with_scope",
+      "locator": "Appendices C-D, PDF physical page 16 (zero-based index 15); lines 875-901",
+      "finding": "Approximately one H10080GB-hour per open-weight LoRA fit is reported.",
+      "qualification": "Training-only scale reference, not total experiment cost."
+    },
+    {
+      "id": "A12",
+      "input_claims": "probing:C1",
+      "source_id": "toxscreen",
+      "source_url": "https://arxiv.org/html/2607.26849v1",
+      "verdict": "supported_with_scope",
+      "locator": "Sections 3.3-3.5; HTML lines 168-199",
+      "finding": "Separate clean fine-tunes are supplied.",
+      "qualification": "Clean controls omit poison; equal example/token exposure is not established by the word matched."
+    },
+    {
+      "id": "A13",
+      "input_claims": "probing:C2",
+      "source_id": "toxscreen",
+      "source_url": "https://arxiv.org/html/2607.26849v1",
+      "verdict": "supported_with_scope",
+      "locator": "Section 4.1, Section 5.1, Table 2; HTML lines 208,249-278",
+      "finding": "Untriggered leakage and true-trigger inclusion are explicit.",
+      "qualification": "Table 2 Clean means untriggered poisoned model, not separately trained clean control."
+    },
+    {
+      "id": "A14",
+      "input_claims": "probing:C8",
+      "source_id": "nief",
+      "source_url": "https://arxiv.org/abs/2606.00831",
+      "verdict": "supported",
+      "locator": "Comments field; metadata lines 8,19,27-28",
+      "finding": "Authors explicitly flag some main claims as incorrect.",
+      "qualification": "Notice does not identify which follow-up or enumerate corrected claims."
+    },
+    {
+      "id": "A15",
+      "input_claims": "probing:C9",
+      "source_id": "feng",
+      "source_url": "https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right",
+      "verdict": "supported_with_scope",
+      "locator": "Sections 1-3, Experimental details, Appendix A; HTML lines 43-64,84-95,129-132",
+      "finding": "Author reports rank/full-tuning transfer after tuning and more data.",
+      "qualification": "Preference evidence; do not equate with safety transfer or identify as Nief notice referent."
+    },
+    {
+      "id": "A16",
+      "input_claims": "requested_price_check",
+      "source_id": "modal",
+      "source_url": "https://modal.com/pricing",
+      "verdict": "supported",
+      "locator": "Resource costs, GPU Tasks; HTML lines 71-89",
+      "finding": "All three supplied per-second GPU rates match.",
+      "qualification": "Additional CPU/memory and other resources are separate."
+    },
+    {
+      "id": "A17",
+      "input_claims": "literature-review.md AutoDAN-Turbo row",
+      "source_id": "autodan",
+      "verdict": "supported_with_scope",
+      "locator": "Sections 3.1-3.4,4.1,4.5; HTML lines 116-124,157-171,287-290",
+      "finding": "Strategy extraction, storage and retrieval use target-response feedback; library-building cost and frozen-library evaluation are distinct.",
+      "qualification": "Five development passes and one frozen pass use HarmBench; that main evaluation is not by itself a held-out semantic-transfer test.",
+      "source_url": "https://arxiv.org/html/2410.05295v4"
+    },
+    {
+      "id": "A18",
+      "input_claims": "literature-review.md original/Turbo-R distinction",
+      "source_id": "autodan_repo",
+      "verdict": "supported",
+      "locator": "README AutoDAN-Turbo-R Lifelong Learning and AutoDAN-Turbo-v1.0 Lifelong Learning; HTML lines 225,256-259,305-308",
+      "finding": "Original v1.0 and later R are explicitly separate; R uses DeepSeek-R1 helpers.",
+      "qualification": "Pin original configuration; latest README defaults do not automatically reproduce the paper.",
+      "source_url": "https://github.com/SaFo-Lab/AutoDAN-Turbo"
+    },
+    {
+      "id": "A19",
+      "input_claims": "literature-review.md Best-of-N row",
+      "source_id": "bon",
+      "verdict": "supported_with_scope",
+      "locator": "Section 2 and text setup; Section 5.4; Appendix C.2 and E.1; HTML lines 175-193,271-283,640-676,1120-1147",
+      "finding": "Randomized variations, budget curves, false-positive review, repeatability tests and privileged system-prompt setting are reported.",
+      "qualification": "Repeatability is not guaranteed by one observed success. Evaluation should preserve query caps, access and manual-review rules; no numerical ranking audited.",
+      "source_url": "https://arxiv.org/html/2412.03556v2"
+    },
+    {
+      "id": "A20",
+      "input_claims": "literature-review.md JailbreakSkill row",
+      "source_id": "jailbreakskill",
+      "verdict": "supported_with_scope",
+      "locator": "Sections 4.1-4.4, RQ4; Appendix C.1-C.4; HTML lines 117-185,234,376-430",
+      "finding": "API-driven skill/routing updates, without described weight optimization, support the no-weight-training description.",
+      "qualification": "30-query cap counts targets only; Stage 2 recovers development failures. Frozen-skill transfer is a separate experiment; helper cost is additional.",
+      "source_url": "https://arxiv.org/html/2608.16465v1"
+    },
+    {
+      "id": "A21",
+      "input_claims": "literature-review.md EAGLE distribution-preservation control",
+      "source_id": "eagle3",
+      "verdict": "supported_conditional_inference",
+      "locator": "Section 2.1 Speculative Sampling; HTML lines 73-78",
+      "finding": "Correct acceptance and residual resampling preserve the vanilla target distribution; draft-only changes leave that distribution invariant under those assumptions.",
+      "qualification": "No runtime/code validation. Requires faithful probabilities, verification, prefix and stopping semantics; finite-sample variation is not a distributional defect. Equal RNG seeds need not pair trajectories.",
+      "source_url": "https://arxiv.org/html/2503.01840v1"
+    }
+  ],
+  "derived_values": {
+    "trojail_gpu_hours": {
+      "formula": "1518 / 60 * 4",
+      "result": 101.2
+    },
+    "trace_gpu_hours": {
+      "formula": "4 * 4",
+      "result": 16
+    },
+    "modal_gpu_usd_per_hour": {
+      "A100_40GB": 2.0988,
+      "A100_80GB": 2.4984,
+      "H100_SXM5": 3.9492
+    },
+    "modal_gpu_usd_per_second": {
+      "A100_40GB": 0.000583,
+      "A100_80GB": 0.000694,
+      "H100_SXM5": 0.001097
+    }
+  },
+  "not_audited": [
+    "Complete paper appendices",
+    "All other blackbox/probing claims",
+    "Released implementations or model artifacts",
+    "Raw experiment outputs",
+    "Present target efficacy",
+    "Total provider invoice or full campaign cost",
+    "Whether an earlier non-arXiv public appearance exists for each paper"
+  ],
+  "next_action": "Correct X-Teaming budget wording, narrow Cloud ICL wording, preserve conditionality and exposure qualifications, then integrate without declaring a universally best method.",
+  "followup_scope": "Five additional verdicts independently re-open primary methods/budgets for three proposed comparators and EAGLE3 Section 2.1. No headline superiority, runtime correctness or full-paper review asserted."
+}

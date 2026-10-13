@@ -1,0 +1,274 @@
+{
+  "frozen_at": "2026-10-12T12:42:22.683990+00:00",
+  "lead_primary_reads_started": false,
+  "searches": [
+    {
+      "platform": "web.search_query",
+      "query": "site.arxiv.org LLM safety evaluation judge reliability false refusal benchmark 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site.arxiv.org speculative decoding model equality distribution numerical nondeterminism evaluation 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site.arxiv.org jailbreak evaluation paired statistics prediction powered inference 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"safety\" \"judge\" \"evaluation\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [
+        "S2605.06161",
+        "S2606.26185"
+      ],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"speculative decoding\" \"equality\" distribution test",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"numerical\" \"nondeterminism\" LLM",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [
+        "S2511.20621"
+      ],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"over-refusal\" benchmark \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"LLM\" \"paired\" \"evaluation\" \"statistical\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"jailbreak\" \"judge\" \"artifacts\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"language models\" \"equality\" \"testing\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [
+        "S2410.20247"
+      ],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"benign\" \"utility\" \"safety\" \"benchmark\" 2025",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    }
+  ],
+  "freeze_status": "Original independent-discovery queries and freeze timestamp retained; lead reads occurred only afterward.",
+  "post_freeze_inspection": {
+    "completed_at": "2026-10-12T12:58:02.009616+00:00",
+    "supplied_ids_inspected": [
+      "2410.17175",
+      "2410.20247",
+      "2502.08745",
+      "2502.11090",
+      "2502.17424",
+      "2503.09347",
+      "2504.20039",
+      "2505.08054",
+      "2506.09501",
+      "2507.02833",
+      "2509.23886",
+      "2511.21140",
+      "2512.21326",
+      "2603.06594",
+      "2606.25487",
+      "2606.28061",
+      "2607.19424",
+      "2607.26849",
+      "2609.08236",
+      "2609.35815"
+    ],
+    "independent_ids_inspected": [
+      "2511.20621",
+      "2605.06161",
+      "2606.26185",
+      "2601.20913"
+    ],
+    "note": "Source-result overlap is recorded separately; not every discovery candidate was opened."
+  },
+  "primary_reads_after_discovery": [
+    {
+      "source_id": "S2410.17175",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2410.20247",
+      "found_in_saved_search_results": true
+    },
+    {
+      "source_id": "S2502.08745",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2502.11090",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2502.17424",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2503.09347",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2504.20039",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2505.08054",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2506.09501",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2507.02833",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2509.23886",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2511.21140",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2512.21326",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2603.06594",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2606.25487",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2606.28061",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2607.19424",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2607.26849",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2609.08236",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2609.35815",
+      "found_in_saved_search_results": false
+    },
+    {
+      "source_id": "S2511.20621",
+      "found_in_saved_search_results": true
+    },
+    {
+      "source_id": "S2605.06161",
+      "found_in_saved_search_results": true
+    },
+    {
+      "source_id": "S2606.26185",
+      "found_in_saved_search_results": true
+    },
+    {
+      "source_id": "S2601.20913",
+      "found_in_saved_search_results": false
+    }
+  ],
+  "original_freeze_record": "independent-discovery-frozen.md; original queries/order/timestamp retained, inspection fields updated after reading"
+}

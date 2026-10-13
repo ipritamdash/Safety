@@ -1,0 +1,300 @@
+{
+  "as_of": "2026-10-12",
+  "status": "bounded_handoff",
+  "searches": [
+    {
+      "platform": "web",
+      "query": "large language model poisoning backdoor adapters safety classifier speculative decoding 2025 2026 arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "subliminal learning language models replication 2026 poisoning",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "poisoned draft model speculative decoding backdoor integrity 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "LLM deployment dependent backdoor quantization inference 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:arxiv.org LLM backdoor poisoning 250 documents 2025",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:arxiv.org LoRA adapter backdoor safety experts 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:arxiv.org safety classifier backdoor poisoning large language models 2025",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:arxiv.org \"draft\" \"poison\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LoRA\" \"backdoor\" \"2025\" arxiv adapter",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"safety\" \"expert\" \"poison\" LLM arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"safety classifier\" \"backdoor\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"diffusion\" \"language\" \"backdoor\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:anthropic.com \"poisoning\" \"classifier\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LLM\" \"safety expert\" \"poisoning\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LLM\" \"safety experts\" backdoor",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Rapid Poison\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LLM\" \"poisoned\" \"safety experts\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"BadSwitch\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LoRA\" \"backdoor\" \"2024\" \"2025\" \"Poison\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Mind the Gap\" \"quantization\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"CoLoRA\" \"backdoor\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"GateBreaker\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Subliminal Learning\" replication correction 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"poisoning\" \"draft model\" speculative decoding safety",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "CoLoRA 2603.12681",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "LLM safety expert poisoning safety 2026 malicious expert",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "speculative decoding poisoning adversarial drafts TAIS 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"backdoor\" \"EAGLE\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"SpecGuard\" \"github\" backdoor",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"CoLoRA\" \"Colluding\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"GateBreaker\" replication correction",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Mind the Gap\" \"GGUF\" replication correction",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Colluding LoRA\" replication correction criticism",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Backdooring Masked Diffusion Language Models\" correction code",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Rapid Poison\" replication correction",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Subliminal Learning\" \"2026\" \"full fine-tuning\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    }
+  ],
+  "query_provenance": "Queries sent in batches of up to four; result-to-single-query provenance was not reliably preserved, so inspected_source_ids are not retrospectively fabricated. Source inspection records are in evidence.json/read-coverage.md.",
+  "inspected_primary_source_ids": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S18",
+    "S19",
+    "S20"
+  ],
+  "exclusions": [
+    {
+      "candidate": "Sleeper Agents2401.05566; HiddenKiller2105.12400; diffusion-bias2305.04547; AEGIS2404.05993; ExploitingLLMQuantization2405.18137",
+      "reason": "First public version before July2024; later venue dates do not reset eligibility."
+    },
+    {
+      "candidate": "ADSD2607.21804",
+      "reason": "Resource slowdown out of assigned branch."
+    },
+    {
+      "candidate": "SpecGuard2510.07302; SpecGuard2610.09159",
+      "reason": "Name collisions: watermark and software-testing papers, not backdoor draft-target monitor."
+    },
+    {
+      "candidate": "Reddit, secondary blogs, third-party speculative-cache CVE2026-3108 claim",
+      "reason": "Discovery leads only; no primary verification and not used as empirical evidence."
+    }
+  ],
+  "stopping_reason": "Bounded branch handoff for team-wave scheduling after12 primary studies received substantial or targeted critical reads; not search saturation."
+}

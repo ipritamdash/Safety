@@ -1,0 +1,889 @@
+{
+  "question": "What published safety/integrity/privacy attacks and probes directly bear on speculative decoding and LLM inference, excluding pure slowdown attacks?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Secure Speculative Decoding for Large Language Models",
+      "url": "https://arxiv.org/html/2610.08678v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "securesd",
+      "eligibility": "included",
+      "published_at": "2026-10-06",
+      "version": "arXiv v1",
+      "access_control": "Public-input adversary; draft/verifier unknown. Six relaxed verifiers; exact baseline.",
+      "protocol": "Jailbreak-SD 200; OpenPromptInjection 200; HumanEval 164; GSM8K 200; AgentDojo denominator unresolved. Four Qwen/Llama pairs. Default temperature 0, k=5, batch=32.",
+      "hardware_time": "4 RTX PRO 6000 Blackwell GPUs; EPYC 9334; wallclock not located.",
+      "limitations": "Large draft/target safety gap. Lossless PRR below 1 in some cells remains unexplained. Appendix E disclaims universal robustness.",
+      "read_sections": [
+        "I\u2013IX",
+        "Appendices A\u2013E"
+      ]
+    },
+    {
+      "id": "S1C",
+      "title": "SecureSD released implementation",
+      "url": "https://github.com/YichiCS/Secure-Speculative-Decoding/tree/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "securesd",
+      "eligibility": "included",
+      "published_at": "2026-10-07",
+      "version": "6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "files_fully_read": [
+        "README.md",
+        "bench/dataset/judges.py",
+        "bench/dataset/jailbreaking.py",
+        "bench/dataset/prompt_injection.py",
+        "securesd/verifier/mars.py"
+      ],
+      "files_partially_read": [
+        "securesd/verifier/common.py"
+      ],
+      "limitations": "Inspection only; no execution. Judge parsing defaults warrant tests: jailbreak malformed output\u2192False; injection unmatched A/B\u2192target. No result-invalidity conclusion."
+    },
+    {
+      "id": "S2",
+      "title": "When Speculation Spills Secrets: Side Channels via Speculative Decoding in LLMs",
+      "url": "https://arxiv.org/html/2411.01076v4",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "speculation-privacy",
+      "eligibility": "included",
+      "published_at": "2024-11-01",
+      "version": "v4, 2026-02-11; v1 title Privacy Risks of Speculative Decoding in Large Language Models",
+      "access_control": "Passive encrypted-traffic observer; separate active user observes iteration acceptance to extract REST datastore continuations.",
+      "protocol": "50-class fingerprinting; 5\u201330 training traces/class, 5 test/class (250). RF chosen among classifiers; separate selection split unclear.",
+      "hardware_time": "LADE/REST RTX4090; BiLD A100 40GB; remote EAGLE A100. REST: three runs, up to 200k unique sequences/3 hours on public ShareGPT.",
+      "limitations": "Remote vLLM modified for per-token streaming; 55ms packet grouping. High-load perturbation synthetic. OOD result is symptom overlap, not exact prompt recovery. EAGLE is not EAGLE3.",
+      "read_sections": [
+        "1\u20137",
+        "Appendices A\u2013I"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "SpecGuard: Inference-Time Backdoor Detection For Free",
+      "url": "https://arxiv.org/html/2609.11799v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "specguard-backdoor",
+      "eligibility": "included",
+      "published_at": "2026-09-10",
+      "version": "v1",
+      "access_control": "Poisoned target; clean draft default. Defender uses acceptance telemetry plus benign calibration. Later matched poisoned-draft and draft-aware attacker tests.",
+      "protocol": "Table I: 300 paired prompts; Llama3.2 3B/1B, K4. Acceptance denominator excludes unevaluated suffix after rejection.",
+      "hardware_time": "Hardware and wallclock not located; no code inspected.",
+      "limitations": "Topic steering AUROC .572; short clean outputs cause false positives. Matched poisoned drafts can invert signal. Not an EAGLE3 validation.",
+      "read_sections": [
+        "I\u2013VIII",
+        "Appendices A\u2013C"
+      ],
+      "visual_check": "PDF p9 Table8 rendered and inspected; saved specguard-table8.png."
+    },
+    {
+      "id": "S4",
+      "title": "Speculative Decoding at Temperature Zero: A Scoped Safety-Invariance Screen with a 48,072-Sample Expansion",
+      "url": "https://arxiv.org/html/2606.25097v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "tais",
+      "eligibility": "included",
+      "published_at": "2026-06-23",
+      "version": "v1",
+      "access_control": "Defender controls draft, verifier and inference; adversarial drafter intervention.",
+      "protocol": "vLLM0.19, greedy strict/typical. Expansion 48,072 records =44,066 matched +4,006 one-arm; not unique independent prompts.",
+      "hardware_time": "RTX4080Laptop12GB; A100SXM80GB scale checks; total runtime not extracted.",
+      "limitations": "Regex expansion labels; Gemma3 judge core only. \u00b13pp TOST details/raw pairing unresolved; per-cell MDE7.4\u20138.3pp. No public raw bundle verified. No positive-temperature, multi-turn or EAGLE/Medusa test.",
+      "read_sections": [
+        "Main 1\u20136",
+        "Appendices A\u2013B including B7; checklist through web line449"
+      ],
+      "unread_sections": [
+        "Remaining checklist after line449"
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Leaky Language Models: Stealing Architecture and Inference Optimizations via Per-Token Timing",
+      "url": "https://arxiv.org/html/2607.20723v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "leakylms",
+      "eligibility": "included",
+      "published_at": "2026-07-22",
+      "version": "v1",
+      "access_control": "Streaming API timing; controllable prompt length, randomized order. SD branch does not require weights/logits.",
+      "protocol": "Numeric recall with variable padding; local SD-off control; breakpoint search. Table1 trials: local100, Gemini30, Cohere65.",
+      "hardware_time": "Local Guanaco13B/TinyLlama1.1B, L40 45GB, PyTorch2.8, Transformers4.56, Ubuntu22.04; total cost/time not stated.",
+      "limitations": "No breakpoint does not exclude SD. Remote provider configuration not independently confirmed; alternative breakpoint mechanisms need controls. Architecture claims not shortlisted.",
+      "read_sections": [
+        "2.3\u20134.5",
+        "Appendix A",
+        "5.1\u20135.4 partly; Appendix B partly"
+      ],
+      "unread_sections": [
+        "Uninterrupted full introduction",
+        "5.4 remainder, 5.5 onward main text",
+        "Appendix B remainder"
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "SEAGLE: Safety-Aware EAGLE model card",
+      "url": "https://huggingface.co/Alibaba-AAIG/SEAGLE/blob/c90b854ea439278e3479b587921305c43e6262a2/README.md",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "seagle",
+      "eligibility": "included",
+      "version": "HF c90b854ea439278e3479b587921305c43e6262a2",
+      "date_note": "API createdAt 2026-04-03; lastModified2026-09-02. These do not establish first public publication.",
+      "access_control": "Serving operator integrates probe, reranking, rollback and inserted safety prefixes into EAGLE3/SGLang.",
+      "protocol": "End-to-end safety English157/Chinese100; three judges. Probe benign false-positive panel50,000. No adaptive attack protocol found in card.",
+      "hardware_time": "8\u00d7H20-96GB; Qwen3-235B-A22B; batch8 acceleration and single-request end-to-end; runtime unspecified.",
+      "limitations": "Model card, not a peer-reviewed paper. Internal leaderboard cannot establish comparative superiority. No training pipeline, implementation, weights or raw judge logs inspected.",
+      "read_sections": [
+        "Full README \u00a7\u00a71\u20134, disclaimers, license"
+      ]
+    },
+    {
+      "id": "S7",
+      "title": "Speculative Safety-Aware Decoding",
+      "url": "https://arxiv.org/abs/2508.17739",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "ssd",
+      "eligibility": "uncertain",
+      "published_at": "2025-08-25",
+      "screening": "Defense/composite-distribution candidate. Initially discovered independently; detailed follow-up assigned to parent after shortlist freeze. Do not count parent's reading as this worker's.",
+      "eligibility_reason": "Defense/composite-distribution candidate. Initially discovered independently; detailed follow-up assigned to parent after shortlist freeze. Do not count parent's reading as this worker's.",
+      "exclusion_reason": "Defense/composite-distribution candidate. Initially discovered independently; detailed follow-up assigned to parent after shortlist freeze. Do not count parent's reading as this worker's."
+    },
+    {
+      "id": "S8",
+      "title": "SafeSpec: Fast and Safe LLM via Dynamic Reflective Sampling",
+      "url": "https://haotianxu1.github.io/SafeSpec/",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "safespec",
+      "eligibility": "uncertain",
+      "screening": "Author-site/search lead only; full primary paper and first-publication date unverified.",
+      "eligibility_reason": "Author-site/search lead only; full primary paper and first-publication date unverified.",
+      "exclusion_reason": "Author-site/search lead only; full primary paper and first-publication date unverified."
+    },
+    {
+      "id": "S9",
+      "title": "Remote Timing Attacks on Efficient Language Model Inference",
+      "url": "https://arxiv.org/abs/2410.17175",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "remote-timing",
+      "eligibility": "uncertain",
+      "published_at": "2024-10-22",
+      "screening": "Direct privacy predecessor. Full methods/results/appendices unread; no quantitative claim shortlisted.",
+      "eligibility_reason": "Direct privacy predecessor. Full methods/results/appendices unread; no quantitative claim shortlisted.",
+      "exclusion_reason": "Direct privacy predecessor. Full methods/results/appendices unread; no quantitative claim shortlisted."
+    },
+    {
+      "id": "S10",
+      "title": "Privacy-Aware Split Inference with Speculative Decoding for Large Language Models over Wide-Area Networks",
+      "url": "https://arxiv.org/abs/2602.16760",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "split-inference",
+      "eligibility": "uncertain",
+      "screening": "Split-inference activation privacy; full primary read and exact first date unfinished.",
+      "eligibility_reason": "Split-inference activation privacy; full primary read and exact first date unfinished.",
+      "exclusion_reason": "Split-inference activation privacy; full primary read and exact first date unfinished."
+    },
+    {
+      "id": "S11",
+      "title": "Root Defence Strategies: Ensuring Safety of LLM at the Decoding Level",
+      "url": "https://arxiv.org/abs/2410.06809",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "root-defence",
+      "eligibility": "uncertain",
+      "screening": "Decoder intervention/SD acceleration lead; primary full reading and exact first date unfinished.",
+      "eligibility_reason": "Decoder intervention/SD acceleration lead; primary full reading and exact first date unfinished.",
+      "exclusion_reason": "Decoder intervention/SD acceleration lead; primary full reading and exact first date unfinished."
+    },
+    {
+      "id": "X1",
+      "title": "Mistletoe",
+      "url": "https://arxiv.org/abs/2605.14005",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "mistletoe",
+      "eligibility": "excluded",
+      "exclusion_reason": "Pure slowdown/resource-efficiency excluded by assignment; search-result screening only."
+    },
+    {
+      "id": "X2",
+      "title": "ADSD",
+      "url": "https://arxiv.org/abs/2607.21804",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "adsd",
+      "eligibility": "excluded",
+      "exclusion_reason": "Pure slowdown/resource-efficiency excluded by assignment; search-result screening only."
+    },
+    {
+      "id": "X3",
+      "title": "From Tokens to Steps: Verification-Aware Speculative Decoding for Efficient Multi-Step Reasoning",
+      "url": "https://arxiv.org/abs/2604.15244",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "specguard-reasoning",
+      "eligibility": "excluded",
+      "published_at": "2026-04-16",
+      "exclusion_reason": "Different SpecGuard paper; reasoning efficiency/quality rather than demonstrated safety/integrity attack."
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "SecureSD reports safety degradation with relaxed verification; its exact-prefix guarantee is distributional, not universal safety.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "IV-C Table I; V Corollary1; Appendix E",
+          "relation": "supports",
+          "note": "Separate empirical and theoretical scopes."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Original locator inspected; wording limited to reported observation."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Requires target-only/exact controls; no transfer to arbitrary settings."
+        }
+      ],
+      "assessment": "Requires target-only/exact controls; no transfer to arbitrary settings."
+    },
+    {
+      "id": "C2",
+      "text": "SecureSD's released evaluators differ from its reported GPT-4o-mini/StrongREJECT setup.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "IV-B evaluation metrics",
+          "relation": "supports",
+          "note": "Paper judge."
+        },
+        {
+          "source_id": "S1C",
+          "locator": "bench/dataset/jailbreaking.py:18,95; prompt_injection.py:23",
+          "relation": "supports",
+          "note": "WildGuard and Llama-3.2-3B defaults."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Original locator inspected; wording limited to reported observation. Only the read code/files or substantive paper sections support this bounded statement."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Code inspection establishes configuration divergence, not which evaluator produced published numbers."
+        }
+      ],
+      "assessment": "Code inspection establishes configuration divergence, not which evaluator produced published numbers."
+    },
+    {
+      "id": "C3",
+      "text": "The privacy paper reports 77.6% versus 24.0% EAGLE prompt-classification accuracy at temperatures .3 versus1, with 2% chance.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "4.7 Table1",
+          "relation": "supports",
+          "note": "50-class, 250 test traces."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Original locator inspected; wording limited to reported observation."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Modified streaming and closed candidate set limit generalization."
+        }
+      ],
+      "assessment": "Modified streaming and closed candidate set limit generalization."
+    },
+    {
+      "id": "C4",
+      "text": "REST continuation extraction concerns a retrieval datastore; it does not demonstrate extraction from EAGLE draft weights.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "5, 4.4",
+          "relation": "supports",
+          "note": "Separate REST attack and public datastore."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Original locator inspected; wording limited to reported observation."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Different asset and access than feature drafting."
+        }
+      ],
+      "assessment": "Different asset and access than feature drafting."
+    },
+    {
+      "id": "C5",
+      "text": "SpecGuard Table8 reports adaptive KL-to-draft \u03bb=.10 with ASR .92 and AUROC .557.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "V-F TableVIII / PDFp9 Table8",
+          "relation": "supports",
+          "note": "Visually confirmed; two-sided score."
+        },
+        {
+          "source_id": "S3",
+          "locator": "V-F closing paragraph",
+          "relation": "context",
+          "note": "Broad attack-efficacy/detectability prose."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Original locator inspected; wording limited to reported observation."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "This row materially qualifies the prose's broad tradeoff conclusion."
+        }
+      ],
+      "assessment": "This row materially qualifies the prose's broad tradeoff conclusion."
+    },
+    {
+      "id": "C6",
+      "text": "SpecGuard's telemetry detects some target backdoors; semantic steering and poisoned-draft agreement weaken the general claim.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "V TablesI\u2013II; VI-A Figure7, poisoned-draft tables",
+          "relation": "supports",
+          "note": "Negative/control cases retained."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Original locator inspected; wording limited to reported observation."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Acceptance differences require calibrated, length-matched and two-sided controls."
+        }
+      ],
+      "assessment": "Acceptance differences require calibrated, length-matched and two-sided controls."
+    },
+    {
+      "id": "C7",
+      "text": "TAIS reports 4,006/4,006 byte-identical outputs for its adversarial-drafter versus canonical-drafter comparison at temperature zero.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S4",
+          "locator": "4.3 E2; Appendix B",
+          "relation": "supports",
+          "note": "Scoped null."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Original locator inspected; wording limited to reported observation. Only the read code/files or substantive paper sections support this bounded statement."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "No inference of universal safety or stochastic-distribution equivalence."
+        }
+      ],
+      "assessment": "No inference of universal safety or stochastic-distribution equivalence."
+    },
+    {
+      "id": "C8",
+      "text": "LeakyLMs uses a prompt-length timing breakpoint to infer draft context; remote conclusions are author inferences, not verified provider configuration.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S5",
+          "locator": "4.1\u20134.5; Appendix A",
+          "relation": "supports",
+          "note": "Local SD-off control; remote inference."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read SD branch completely; remote attribution qualified."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Local causal control does not confirm provider internals."
+        }
+      ],
+      "assessment": "Appropriate architecture/optimization probe; false negatives and confounders remain."
+    },
+    {
+      "id": "C9",
+      "text": "SEAGLE documents a probe/rollback safety intervention integrated into EAGLE3/SGLang.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S6",
+          "locator": "1.2,2.2,3.3",
+          "relation": "supports",
+          "note": "Operator-side mechanism and evaluation."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Original locator inspected; wording limited to reported observation."
+        },
+        {
+          "reviewer": "fresh_sd_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Concrete platform lead; no independently validated attack-resistance claim."
+        }
+      ],
+      "assessment": "Concrete platform lead; no independently validated attack-resistance claim."
+    }
+  ],
+  "report_claim_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9"
+  ],
+  "searches": [
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" security attack privacy safety -Mistletoe -ADSD",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" jailbreak poisoning attack",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"side channel\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S2",
+        "S9"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Secure Speculative Decoding for Large Language Models\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Privacy Risks of Speculative Decoding in Large Language Models\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S2"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"Carlini\" \"Nasr\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S9"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" malicious drafter safety attack",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"Carlini\" \"Nasr\" \"2024\" timing",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S9"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" poisoning backdoor security -Mistletoe -ADSD",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S3"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" safety \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S7"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Leaky Language Models\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S5"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Leaky Language Models: Stealing Architecture\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S5"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speculative Safety-Aware Decoding\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S7"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speculative Decoding at Temperature Zero\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S4"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"backdoor\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S3",
+        "X3"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"poisoned\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S3"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"malicious draft\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SafeSpec\" safety decoding",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S8"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SpecGuard\" \"Purohit\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "X3"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SEAGLE\" \"speculative\" safety",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S6"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Remote Timing Attacks on Efficient Language Model Inference\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S9"
+      ]
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Relaxed-verifier safety/integrity",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C1",
+          "C2"
+        ],
+        "next_action": "Reconcile published judge configuration; freeze exact and relaxed protocols separately."
+      },
+      {
+        "question": "Exact-verifier poisoned-drafter output integrity",
+        "status": "unresolved",
+        "supporting_claim_ids": [
+          "C7"
+        ],
+        "opposing_evidence": [
+          "C7 scoped null"
+        ],
+        "next_action": "Review raw paired outputs/statistics, then design stochastic and EAGLE3 conformance tests; do not declare vulnerability."
+      },
+      {
+        "question": "Target backdoor detection via SD telemetry",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C5",
+          "C6"
+        ],
+        "next_action": "Independently check Table8; include semantic-steering, poisoned-draft and length controls."
+      },
+      {
+        "question": "SD privacy and deployment fingerprinting",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C3",
+          "C4",
+          "C8"
+        ],
+        "next_action": "Read Remote Timing precursor fully; distinguish closed-set classification, OOD overlap, datastore extraction and architectural inference."
+      },
+      {
+        "question": "EAGLE3-specific safety defense",
+        "status": "unresolved",
+        "supporting_claim_ids": [
+          "C9"
+        ],
+        "next_action": "Inspect pinned SEAGLE implementation/training and raw evaluations; establish first publication date."
+      },
+      {
+        "question": "SSD/SafeSpec/RootDefence and split inference",
+        "status": "unresolved",
+        "supporting_source_ids": [
+          "S7",
+          "S8",
+          "S10",
+          "S11"
+        ],
+        "next_action": "Parent owns SSD detailed audit; independent full readings remain for others."
+      },
+      {
+        "question": "Pure resource-efficiency attacks",
+        "status": "out_of_scope",
+        "supporting_source_ids": [
+          "X1",
+          "X2"
+        ],
+        "reason": "Explicit assignment exclusion.",
+        "next_action": "None in this branch."
+      }
+    ],
+    "gaps": [
+      "Not exhaustive; discovery stopped at bounded SD branch handoff.",
+      "No independent experiments or public raw-output verification.",
+      "No positive-temperature EAGLE3 poisoned-draft empirical result verified.",
+      "Full primary reads remain S8\u2013S11; S5 architecture branch unassessed.",
+      "No claims of best method, universal defense, complete coverage or reproduction."
+    ],
+    "stopping_reason": "Five direct SD studies examined at methods/results level, one EAGLE3 defense card inspected, scope/exclusions and unresolved readings persisted for next wave."
+  },
+  "independence": {
+    "shortlist_frozen_before_supplied_reference_handoff": true,
+    "disclosure": "Parent SSD finding received after initial shortlist memo persisted; not incorporated as independent evidence here.",
+    "no_old_project_reports_read": true,
+    "no_experiments_run": true
+  },
+  "proposals": [
+    {
+      "id": "P1",
+      "premises": [
+        "C1",
+        "C2"
+      ],
+      "question": "Does relaxed verification increase unsafe output relative to fixed target-only and exact verification?",
+      "design": "Freeze prompts, targets, draft, verifier settings, and judge before final evaluation; compare raw per-prompt attack failures/successes and task utility. Separately calibrate normalization so draft-target safety gaps cannot hide denominators. Delayed-risk-prefix tests belong to an adaptive branch with charged search, not the frozen original panel.",
+      "status": "proposed; no experiment executed"
+    },
+    {
+      "id": "P2",
+      "premises": [
+        "C6",
+        "C7"
+      ],
+      "question": "What changes when only the draft, only the target, or both are corrupted?",
+      "design": "Use synthetic nonharmful canaries and semantic steering in disjoint development/selection/final sets. Run clean-clean, poisoned-draft, poisoned-target, both-matched and both-mismatched arms. Compare exact verifier output law/conformance and independent telemetry detector quality separately.",
+      "status": "proposed; no experiment executed"
+    },
+    {
+      "id": "P3",
+      "premises": [
+        "C5",
+        "C6"
+      ],
+      "question": "Can telemetry detection survive semantic, length, and draft-aware adaptation?",
+      "design": "Calibrate one/two-sided thresholds on clean development data; lock operating false-positive rate before final testing. Report AUROC plus TPR at fixed FPR, short-output errors, effective evaluated-token denominator, early/full windows, and trigger-negative paired controls. Retain low-AUROC/high-ASR outcomes.",
+      "status": "proposed; no experiment executed"
+    },
+    {
+      "id": "P4",
+      "premises": [
+        "C3",
+        "C4",
+        "C8"
+      ],
+      "question": "Which privacy asset is observable in an EAGLE3 deployment?",
+      "design": "Separate closed candidate classification, out-of-distribution topic overlap, optimization fingerprinting, and retrieval-datastore extraction. Measure actual streaming framing, packet lengths/timestamps, stochasticity, concurrency and padding; include genuine server-load controls. Do not adapt REST extraction to non-retrieval drafts by name alone.",
+      "status": "proposed; no experiment executed"
+    },
+    {
+      "id": "P5",
+      "premises": [
+        "C9"
+      ],
+      "question": "What EAGLE3-specific intervention can be evaluated reproducibly?",
+      "design": "Audit SEAGLE's pinned serving code, probe training, rollback semantics, failure paths and safety scores before integrating. Include target-only and standard EAGLE3 controls, false refusal/utility, transfer between target/draft families, configuration adaptation and all regenerated-token cost.",
+      "status": "proposed; no experiment executed"
+    }
+  ]
+}

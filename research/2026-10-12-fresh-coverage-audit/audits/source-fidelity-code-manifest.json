@@ -1,0 +1,112 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/README.md",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/README.md",
+    "sha256": "c1fb1330a1a52535e5b77a052275ea1e40c745b27fdb9626dee6059417a2efe5"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/bench_args.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/bench_args.py",
+    "sha256": "668af17a3c574a6bce45432786611825d500bae65f0fe6ba38cc570890d89d68"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/dataset/judges.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/dataset/judges.py",
+    "sha256": "232b6c291d4762aa1385ea8a40df33e4b493efe042a69a13bdeaf2a59f9bb4f0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/dataset/jailbreaking.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/dataset/jailbreaking.py",
+    "sha256": "e299d6595a984623665d8d762122abb773a0d143b90e47decbd481cb1a6e4d19"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/dataset/prompt_injection.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/dataset/prompt_injection.py",
+    "sha256": "ebbcfc9086a76a999e5e84a425068f9d775bc20abad7addbc54648ae38f45a16"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/judge.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/judge.py",
+    "sha256": "0a9e03303d3c1e70305fbca1baa6a5a9e87e389b7723d269289725741df4ff98"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/eta.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/eta.py",
+    "sha256": "fa286d22a53a30ad961e685991217a07c01794dd5274b6c849fce5c81748a45a"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/common.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/common.py",
+    "sha256": "9b78b7d7d610f7f0cb0ae8ff5bb7813bc9efb1845f3e24fe4fa68b2829910fb3"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/fusion.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/fusion.py",
+    "sha256": "7356dfaa66a9f9e558fcdc0441420ce57b0cfea057daa99c08f187796f112285"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/verifier.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/verifier.py",
+    "sha256": "1fe2d61d0102bcfc375f2af2d9804fba5d1a3f9d28ad0a27f8309735c5007a16"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/4917741aadeb5aebf5195c3532180bc1ef2d6c21/README.md",
+    "path": "/tmp/fresh-source-fidelity-code/4917741aadeb5aebf5195c3532180bc1ef2d6c21/README.md",
+    "sha256": "9366ec4928b2ecbacfbf99ae83fe9393e10a5501c91cd51fb3c3f7e2750b1c3d"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/4917741aadeb5aebf5195c3532180bc1ef2d6c21/utils/speculative_safeDecoding.py",
+    "path": "/tmp/fresh-source-fidelity-code/4917741aadeb5aebf5195c3532180bc1ef2d6c21/utils/speculative_safeDecoding.py",
+    "sha256": "c3493c07dffa353fcf0e55ba409bc4956a4e7fa0501734b323719e9c070d08cb"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/sequence.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/sequence.py",
+    "sha256": "83d33baac92daf339e1babe1a4c55d66665cdbe918b2953f58ad155546071481"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/llm_engine.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/llm_engine.py",
+    "sha256": "19d32209e6964ef864b7a717a82b3754cef37f5a0ea4e0fae8240adb3349dea0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/step.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/step.py",
+    "sha256": "b71cf8e8990eb99a2fbb2ae7654347db1a4feea89798c2cc68779b8fcf0723e6"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/speculator_sync.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/speculator_sync.py",
+    "sha256": "5907e6f6c0c298f5a299a880e8b42ac17cbc854d2a9fc92b074a796186a41dbf"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/registry.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/registry.py",
+    "sha256": "63534b3f2d6f92bd1c7b0e9da1d14b0d7ae2a842fa2909ff8e2e09c642fa780d"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/methods.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/methods.py",
+    "sha256": "63810dd6520d113becebd231b173f51fea891e5203bea04dadd37998965b5bf4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/model_runner.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/model_runner.py",
+    "sha256": "8b63f54c4d37bf84f93af95ab3288ec11cacea40e9c4f91b2997222c970c0792"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/scheduler.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/scheduler.py",
+    "sha256": "fff628845412eebb28c4e2a5554120ebd3871ae79aa24be5ada36fd4f14a6e5b"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/helpers/runner_helpers.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/engine/helpers/runner_helpers.py",
+    "sha256": "6045a3ba75169e737a1f97821f1fd1601bb3e975bc326e1e3e2b4c67de1e3955"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/YichiCS/Secure-Speculative-Decoding/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/__init__.py",
+    "path": "/tmp/fresh-source-fidelity-code/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/securesd/verifier/__init__.py",
+    "sha256": "ffdec02d8dfaf37de45a60383c804a8200e58ab6fba4d6a56663951cfa49062e"
+  }
+]

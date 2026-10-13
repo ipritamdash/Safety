@@ -1,0 +1,55 @@
+{
+  "verified_at": "2026-10-12T15:23:43.468514+00:00",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "claude_reported_version": 9,
+  "source_sha256": "2d70287adbe2b35c512f8aa37b5af14e37a0281c70dca41286bac245c58fc6eb",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791818343-2c09/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "method": "Root read all411published heading/prose/table-cell blocks in three sequential outputs after version9. Compared complete ordered normalized content and link fingerprints against the final source, and checked all four diagrams labels/edges.",
+  "text_blocks": 411,
+  "normalized_characters": 46829,
+  "text_fnv64": "e8c79d4f1d7b7a0d",
+  "source_link_occurrences": 94,
+  "unique_source_urls": 75,
+  "links_fnv64": "e4e1d965e5f16592",
+  "tables": 13,
+  "h2_headings": 9,
+  "navigation_matches_headings": true,
+  "diagrams": 4,
+  "diagram_node_counts": [
+    4,
+    5,
+    4,
+    4
+  ],
+  "diagram_edge_counts": [
+    3,
+    4,
+    3,
+    3
+  ],
+  "whole_public_text_read": true,
+  "public_comparison_passed": true,
+  "responsive_layout": {
+    "table_container_width": 459,
+    "three_column_tables": 8,
+    "three_column_table_width": 760,
+    "two_column_tables": 5,
+    "two_column_table_width": 459,
+    "overflow_x": "auto"
+  },
+  "visual_check": "Public screenshot of X-Teaming/AdvPrefix inspected after final publication; updated wording and paragraph breaks visible. Existing13table responsive layout and4diagrams preserved. Screenshot emitted in tool output, not saved locally.",
+  "sharing": "Anyone with the link, unchanged",
+  "scope": "Editorial and publication verification. Existing source-reading limits retained; no new model/GPU experiment, empirical validation or exhaustive-coverage claim.",
+  "editorial_changes": [
+    "Sentence-level rewrite across all sections",
+    "Explicit subjects, access permissions, actions and measurements",
+    "Replaced abstract descriptions in supporting-study and resource tables",
+    "Clarified exact sampling, prefill scoring, cache-hit and conditional-success measurements",
+    "Preserved13tables,94source links,all numerical findings and4diagrams"
+  ],
+  "source_preservation_checks": {
+    "all94link_labels_and_urls_unchanged": true,
+    "all_numerical_figures_unchanged": true,
+    "fourMermaid_sources_unchanged": true
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "note": "Acquisition metadata only. Actual reading coverage is in input-endpoint-methodology.md; acquired_not_yet_read is the fetch-helper status and is not a coverage verdict.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2603.12277v6",
+      "accessed_at": "2026-10-12T13:52:48.020747+00:00",
+      "name": "endpoint-2603.12277v6",
+      "final_url": "https://arxiv.org/html/2603.12277v6",
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "d21ac224fa4b48c2f2e08dacab0d9571c33508ed21a5e9d66c339088b4dbc127",
+      "status": "acquired_not_yet_read",
+      "chars": 93819,
+      "blocks": 442,
+      "scratch_path": "/tmp/fresh-coverage-primary-text/endpoint-2603.12277v6.txt"
+    },
+    {
+      "url": "https://arxiv.org/html/2510.26418v4",
+      "accessed_at": "2026-10-12T13:52:48.020726+00:00",
+      "name": "endpoint-2510.26418v4",
+      "final_url": "https://arxiv.org/html/2510.26418v4",
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "1d04e9c8891fe918a266592a1560704b6b2a9a1fb3a016cf4cd4b6dbd3bb099a",
+      "status": "acquired_not_yet_read",
+      "chars": 41386,
+      "blocks": 161,
+      "scratch_path": "/tmp/fresh-coverage-primary-text/endpoint-2510.26418v4.txt"
+    },
+    {
+      "url": "https://arxiv.org/html/2609.29775v1",
+      "accessed_at": "2026-10-12T13:52:48.020798+00:00",
+      "name": "endpoint-2609.29775v1",
+      "final_url": "https://arxiv.org/html/2609.29775v1",
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "c3b97fdef8c7fa10459f532438e88d2d97fbff93e732938e389b15d7aca7da88",
+      "status": "acquired_not_yet_read",
+      "chars": 47708,
+      "blocks": 128,
+      "scratch_path": "/tmp/fresh-coverage-primary-text/endpoint-2609.29775v1.txt"
+    }
+  ]
+}

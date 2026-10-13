@@ -1,0 +1,18 @@
+{
+  "id": "2511.21140",
+  "title": "How to Correctly Report LLM-as-a-Judge Evaluations",
+  "history": "\n       Submission history  From: Chungpa Lee [ view email ]                    [v1] \n        Wed, 26 Nov 2025 07:46:46 UTC (396 KB) \n             [v2] \n        Sun, 4 Jan 2026 07:18:14 UTC (313 KB) \n             [v3] \n        Mon, 9 Feb 2026 07:36:38 UTC (315 KB) \n     [v4] \n        Sun, 31 May 2026 12:00:00 UTC (2,623 KB) \n",
+  "html_url": "https://arxiv.org/html/2511.21140v4",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2511.21140v4",
+    "accessed_at": "2026-10-12T12:43:21.687558+00:00",
+    "name": "eval-2511.21140",
+    "final_url": "https://arxiv.org/html/2511.21140v4",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "86c63bc23e66ca22298cb5c8ee8c8fa69ecc61765eaaa5b70de8655a2a39d10f",
+    "status": "acquired_not_yet_read",
+    "chars": 89848,
+    "blocks": 322,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2511.21140.txt"
+  }
+}

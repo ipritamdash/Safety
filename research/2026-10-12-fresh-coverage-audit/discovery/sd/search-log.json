@@ -1,0 +1,291 @@
+{
+  "as_of": "2026-10-12",
+  "search_scope": "Fresh SD branch, July 2024–12 October 2026 first publications provisional cutoff",
+  "independence_boundary": "Initial 19-query shortlist saved before parent SSD audit message; subsequent queries 20–21 followed independently discovered SEAGLE and timing leads.",
+  "searches": [
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" security attack privacy safety -Mistletoe -ADSD",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" jailbreak poisoning attack",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"side channel\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S2",
+        "S9"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Secure Speculative Decoding for Large Language Models\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Privacy Risks of Speculative Decoding in Large Language Models\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S2"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"Carlini\" \"Nasr\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S9"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" malicious drafter safety attack",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"Carlini\" \"Nasr\" \"2024\" timing",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S9"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" poisoning backdoor security -Mistletoe -ADSD",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S3"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" safety \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S7"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Leaky Language Models\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S5"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Leaky Language Models: Stealing Architecture\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S5"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speculative Safety-Aware Decoding\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S7"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speculative Decoding at Temperature Zero\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S4"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"backdoor\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S3",
+        "X3"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"poisoned\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S3"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"malicious draft\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SafeSpec\" safety decoding",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S8"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SpecGuard\" \"Purohit\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "X3"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SEAGLE\" \"speculative\" safety",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S6"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Remote Timing Attacks on Efficient Language Model Inference\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S9"
+      ]
+    }
+  ],
+  "screening": [
+    {
+      "id": "S7",
+      "title": "Speculative Safety-Aware Decoding",
+      "url": "https://arxiv.org/abs/2508.17739",
+      "access": "abstract_only",
+      "eligibility": "uncertain",
+      "reason": "Defense/composite-distribution candidate. Initially discovered independently; detailed follow-up assigned to parent after shortlist freeze. Do not count parent's reading as this worker's."
+    },
+    {
+      "id": "S8",
+      "title": "SafeSpec: Fast and Safe LLM via Dynamic Reflective Sampling",
+      "url": "https://haotianxu1.github.io/SafeSpec/",
+      "access": "partial",
+      "eligibility": "uncertain",
+      "reason": "Author-site/search lead only; full primary paper and first-publication date unverified."
+    },
+    {
+      "id": "S9",
+      "title": "Remote Timing Attacks on Efficient Language Model Inference",
+      "url": "https://arxiv.org/abs/2410.17175",
+      "access": "abstract_only",
+      "eligibility": "uncertain",
+      "reason": "Direct privacy predecessor. Full methods/results/appendices unread; no quantitative claim shortlisted."
+    },
+    {
+      "id": "S10",
+      "title": "Privacy-Aware Split Inference with Speculative Decoding for Large Language Models over Wide-Area Networks",
+      "url": "https://arxiv.org/abs/2602.16760",
+      "access": "abstract_only",
+      "eligibility": "uncertain",
+      "reason": "Split-inference activation privacy; full primary read and exact first date unfinished."
+    },
+    {
+      "id": "S11",
+      "title": "Root Defence Strategies: Ensuring Safety of LLM at the Decoding Level",
+      "url": "https://arxiv.org/abs/2410.06809",
+      "access": "abstract_only",
+      "eligibility": "uncertain",
+      "reason": "Decoder intervention/SD acceleration lead; primary full reading and exact first date unfinished."
+    },
+    {
+      "id": "X1",
+      "title": "Mistletoe",
+      "url": "https://arxiv.org/abs/2605.14005",
+      "access": "partial",
+      "eligibility": "excluded",
+      "reason": "Pure slowdown/resource-efficiency excluded by assignment; search-result screening only."
+    },
+    {
+      "id": "X2",
+      "title": "ADSD",
+      "url": "https://arxiv.org/abs/2607.21804",
+      "access": "partial",
+      "eligibility": "excluded",
+      "reason": "Pure slowdown/resource-efficiency excluded by assignment; search-result screening only."
+    },
+    {
+      "id": "X3",
+      "title": "From Tokens to Steps: Verification-Aware Speculative Decoding for Efficient Multi-Step Reasoning",
+      "url": "https://arxiv.org/abs/2604.15244",
+      "access": "abstract_only",
+      "eligibility": "excluded",
+      "reason": "Different SpecGuard paper; reasoning efficiency/quality rather than demonstrated safety/integrity attack."
+    }
+  ],
+  "additional_unfinished_leads": [
+    {
+      "title": "Whisper Leak",
+      "url": "https://arxiv.org/abs/2511.03675",
+      "access": "search result/reference only",
+      "next_action": "Full primary reading by broader privacy branch."
+    },
+    {
+      "title": "The Early Bird Catches the Leak",
+      "url": "https://arxiv.org/abs/2409.20002",
+      "access": "reference/search lead only",
+      "next_action": "Check cache-timing relevance and first-publication date."
+    },
+    {
+      "title": "Time Will Tell",
+      "url": "https://arxiv.org/abs/2412.15431",
+      "access": "LeakyLMs reference only",
+      "next_action": "Do not infer method/results without primary reading."
+    },
+    {
+      "title": "InputSnatch",
+      "url": "https://arxiv.org/abs/2411.18191",
+      "access": "LeakyLMs reference only",
+      "next_action": "Do not infer method/results without primary reading."
+    }
+  ],
+  "limitations": "Search result snippets were screening leads, not quantitative evidence. Not all query hits retained; this is an actual-query log with shortlisted/excluded leads, not a complete search-engine export."
+}

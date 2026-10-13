@@ -1,0 +1,54 @@
+{
+  "verified_at": "2026-10-12T14:57:37.766150+00:00",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "claude_reported_version": 8,
+  "source_sha256": "b0f8a7dea23b519bf28de043485594aa1fd68fcc7fd3225b6b49435449227c8e",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791816918-249d/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "method": "Root read all407published prose/heading/table-cell blocks in three consecutive outputs after version8 publication. Complete ordered normalized text/link fingerprints and all four diagram labels/edges match latest Markdown.",
+  "text_blocks": 407,
+  "normalized_characters": 43217,
+  "text_fnv64": "85ddec296262fb07",
+  "source_link_occurrences": 94,
+  "unique_source_urls": 75,
+  "links_fnv64": "e4e1d965e5f16592",
+  "tables": 13,
+  "h2_headings": 9,
+  "navigation_matches_headings": true,
+  "diagrams": 4,
+  "diagram_node_counts": [
+    4,
+    5,
+    4,
+    4
+  ],
+  "diagram_edge_counts": [
+    3,
+    4,
+    3,
+    3
+  ],
+  "whole_public_text_read": true,
+  "public_comparison_passed": true,
+  "responsive_layout": {
+    "table_container_width": 459,
+    "three_column_tables": 8,
+    "three_column_table_width": 760,
+    "two_column_tables": 5,
+    "two_column_table_width": 459,
+    "overflow_x": "auto"
+  },
+  "visual_check": "Root inspected both new tables and surrounding shorter paragraphs in public screenshots; three-column SSD table retains horizontal scrolling.",
+  "sharing": "Anyone with the link, unchanged",
+  "scope": "Editorial and publication verification. Existing source-reading limits retained; no new model/GPU experiment, empirical validation or exhaustive-coverage claim.",
+  "editorial_changes": [
+    "Section2 renamed Attack methods; matching navigation",
+    "57selected paragraph transitions split; longest prose paragraph121to59words",
+    "Terminology table added",
+    "SSD policy-versus-execution table added"
+  ],
+  "source_preservation_checks": {
+    "all94link_labels_and_urls_unchanged": true,
+    "all_numeric_literals_unchanged": true,
+    "fourMermaid_sources_unchanged": true
+  }
+}

@@ -1,0 +1,9 @@
+# Independent discovery freeze — 12 October 2026
+
+Frozen before opening supplied lead primary documents. This pass used evaluator reliability, distribution equality, numerical noise, paired statistics and benign-utility terminology, without searching supplied IDs. Search snippets identify candidates only; they do not support empirical findings.
+
+Candidate map: Model Equality Testing (2410.20247); DiFR (2511.20621); policy-invariance safety judges (2605.06161); temperature/reproducibility in safety judges (2606.26185); C-SafeQA (2609.01210); Noisy but Valid (2601.20913); error dependence in judge consensus (2609.22512); annotation equivalence (2510.06658); semantically irrelevant query perturbation composite-null testing (2509.10963); EVOREFUSE (2505.23473); CarryOnBench (ID awaiting primary check); MLCommons Jailbreak Benchmark v1.0 (2610.02827). The last three can add utility recovery, false-refusal and matched-baseline evaluation. OVERT/DUAL-Bench are multimodal-only and lower-priority transfer context. The 2024 adaptive attacks source 2404.02151 fails the first-publication cut-off and is excluded even though later revisions may exist.
+
+Provisional methodological questions, not conclusions: distinguish token/string distribution changes from harmfulness shifts; require an estimated noise baseline before attributing numerical differences to integrity failure; distinguish grader agreement from calibrated accuracy; evaluate refusal and useful benign completion together; pair interventions within task and account for multiple generations; freeze selection before confirmation. No EAGLE3-specific result established by this search.
+
+Next: inspect supplied IDs and primary dates, then full methods/results/limitations and consequential appendices. Do not call acquisition a read, nonsignificance equivalence, or a benchmark result an EAGLE3 reproduction.

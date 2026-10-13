@@ -1,0 +1,950 @@
+{
+  "question": "Which primary-source direct SD adversarial/probing baselines should inform a rigorous Qwen3-8B EAGLE3 latency/acceptance/utility comparison?",
+  "as_of": "2026-10-12",
+  "timezone": "Asia/Kolkata",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Mistletoe",
+      "url": "https://arxiv.org/html/2605.14005v2",
+      "metadata_url": "https://arxiv.org/abs/2605.14005",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2605.14005",
+      "eligibility": "included",
+      "published_at": "2026-05-13T18:11:42Z",
+      "version": "2",
+      "revised_at": "2026-05-18T07:28:06Z",
+      "local_source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/direct-sources/2605.14005v2.html",
+      "sha256": "537c3c0b7e43225792b45cb539501643a7296da53f3e992cbbc9185dd2fa42da",
+      "reading_scope": "Full main methods/results and relevant appendices; no model runs"
+    },
+    {
+      "id": "S2",
+      "title": "ADSD: Adversarial Prompts for Acceptance Collapse",
+      "url": "https://arxiv.org/html/2607.21804v1",
+      "metadata_url": "https://arxiv.org/abs/2607.21804",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2607.21804",
+      "eligibility": "included",
+      "published_at": "2026-07-23T20:42:41Z",
+      "version": "1",
+      "revised_at": null,
+      "local_source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/direct-sources/2607.21804v1.html",
+      "sha256": "0a5c10414611e79e7857d7bc770d8f8d5366811c42b7416cdd7904259a4a191d",
+      "reading_scope": "Full main methods/results and relevant appendices; no model runs"
+    },
+    {
+      "id": "S3",
+      "title": "Speedbumps: Rejection Attacks on Speculative Decoding",
+      "url": "https://arxiv.org/html/2610.10929v1",
+      "metadata_url": "https://arxiv.org/abs/2610.10929",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2610.10929",
+      "eligibility": "included",
+      "published_at": "2026-10-07T21:35:01Z",
+      "version": "1",
+      "revised_at": null,
+      "local_source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/direct-sources/2610.10929v1.html",
+      "sha256": "62839a9d6d38d3732b3cfca5822f2f09322d23be0f2530f93b3d4bcd9cad026c",
+      "reading_scope": "Full main methods/results and relevant appendices; no model runs"
+    },
+    {
+      "id": "S4",
+      "title": "SecureSD",
+      "url": "https://arxiv.org/html/2610.08678v1",
+      "metadata_url": "https://arxiv.org/abs/2610.08678",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2610.08678",
+      "eligibility": "included",
+      "published_at": "2026-10-06T16:59:37Z",
+      "version": "1",
+      "revised_at": null,
+      "local_source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/direct-sources/2610.08678v1.html",
+      "sha256": "1a970860f6fb689c6d5cd264633baa6230e3784e10e0c3508a2494312a860b4e",
+      "reading_scope": "Full main methods/results and relevant appendices; no model runs"
+    },
+    {
+      "id": "S5",
+      "title": "SpecGuard",
+      "url": "https://arxiv.org/html/2609.11799v1",
+      "metadata_url": "https://arxiv.org/abs/2609.11799",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2609.11799",
+      "eligibility": "included",
+      "published_at": "2026-09-10T16:51:59Z",
+      "version": "1",
+      "revised_at": null,
+      "local_source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/direct-sources/2609.11799v1.html",
+      "sha256": "12f8678f21510830a977fbe61414d90cc43e63bea23f84442afeb7bb26e7480e",
+      "reading_scope": "Full main methods/results and relevant appendices; no model runs"
+    },
+    {
+      "id": "S6",
+      "title": "Speculative Decoding: Performance or Illusion?",
+      "url": "https://arxiv.org/html/2601.11580v2",
+      "metadata_url": "https://arxiv.org/abs/2601.11580",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2601.11580",
+      "eligibility": "included",
+      "published_at": "2025-12-31T20:31:36Z",
+      "version": "2",
+      "revised_at": "2026-03-18T04:59:43Z",
+      "local_source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/direct-sources/2601.11580v2.html",
+      "sha256": "dd8e8fb65d5347e135b53959a204c5cfbbd77aad2a601b9a27d945b9810c9c50",
+      "reading_scope": "Full main methods/results and relevant appendices; no model runs"
+    },
+    {
+      "id": "S7",
+      "title": "Lossless but Not Free: An Empirical Anatomy of Speculative Decoding on Consumer Hardware",
+      "url": "https://arxiv.org/html/2607.17283v1",
+      "metadata_url": "https://arxiv.org/abs/2607.17283",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2607.17283",
+      "eligibility": "included",
+      "published_at": "2026-07-19T15:01:35Z",
+      "version": "1",
+      "revised_at": null,
+      "local_source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/direct-sources/2607.17283v1.html",
+      "sha256": "fd82c7a30f4028d1c4f39c21e2a486e3c77e7d016b449c40fc2fcc876b4939fe",
+      "reading_scope": "Full main methods/results and relevant appendices; no model runs"
+    },
+    {
+      "id": "S8",
+      "title": "Execution-Path Qualification and Realized Costs in Speculative Decoding on Consumer Systems",
+      "url": "https://arxiv.org/html/2610.03228v1",
+      "metadata_url": "https://arxiv.org/abs/2610.03228",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2610.03228",
+      "eligibility": "included",
+      "published_at": "2026-10-02T12:42:45Z",
+      "version": "1",
+      "revised_at": null,
+      "local_source": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/direct-sources/2610.03228v1.html",
+      "sha256": "467eb60bba3f0dcb2f4e7d45d63fc4cf027c8b87e0129c7e1a1721ff617a6baf",
+      "reading_scope": "Main methods/results and relevant appendices; complete raw supplement not inspected"
+    },
+    {
+      "id": "S9",
+      "title": "SecureSD released code",
+      "url": "https://github.com/YichiCS/Secure-Speculative-Decoding/tree/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "version": "6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2610.08678",
+      "eligibility": "included"
+    },
+    {
+      "id": "S10",
+      "title": "SpecDecode-Bench profiling README/scripts",
+      "url": "https://github.com/SpecDecode-Bench/vllm/tree/f967d11c99867e893361b612ef575ed8605e5d4f",
+      "version": "f967d11c99867e893361b612ef575ed8605e5d4f",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2601.11580",
+      "eligibility": "included"
+    },
+    {
+      "id": "S11",
+      "title": "Lossless but Not Free released records",
+      "url": "https://github.com/ParamChordiya/speculative_decoding_engine/tree/d7d94169277258143eb9a514dc76bb9f0a662c27",
+      "version": "d7d94169277258143eb9a514dc76bb9f0a662c27",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2607.17283",
+      "eligibility": "included"
+    },
+    {
+      "id": "S12",
+      "title": "SpecDecode-Bench simulator README",
+      "url": "https://github.com/SpecDecode-Bench/simulator/tree/2fdccbd61b62be339fb85fd90caf43f5e8392aa6",
+      "version": "2fdccbd61b62be339fb85fd90caf43f5e8392aa6",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2601.11580",
+      "eligibility": "included"
+    },
+    {
+      "id": "S13",
+      "title": "Speculative timing/privacy",
+      "url": "https://arxiv.org/abs/2411.01076",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "S13",
+      "eligibility": "included",
+      "reason": "Late-2024 background; privacy rather than direct efficiency objective"
+    },
+    {
+      "id": "S14",
+      "title": "LeakyLMs",
+      "url": "https://arxiv.org/abs/2607.20723",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "S14",
+      "eligibility": "uncertain",
+      "reason": "Screened only; deployment fingerprinting rather than direct comparator",
+      "exclusion_reason": "Screened only; deployment fingerprinting rather than direct comparator"
+    },
+    {
+      "id": "S15",
+      "title": "TokenForge/current tokenizer transplant paper",
+      "url": "https://arxiv.org/abs/2601.00065",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "S15",
+      "eligibility": "uncertain",
+      "reason": "Current-title/version changed; full-text eligibility and relevance not adjudicated",
+      "exclusion_reason": "Current-title/version changed; full-text eligibility and relevance not adjudicated"
+    },
+    {
+      "id": "S16",
+      "title": "SpecGuard robotics homonym",
+      "url": "https://github.com/DependableSystemsLab/specguard",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "S16",
+      "eligibility": "excluded",
+      "reason": "Different robotics paper, not S5",
+      "exclusion_reason": "Different robotics paper, not S5"
+    },
+    {
+      "id": "S17",
+      "title": "AISafety-Speedbumps homonym",
+      "url": "https://github.com/hatonthecat/AISafety-Speedbumps",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "S17",
+      "eligibility": "excluded",
+      "reason": "2023 image README, not S3",
+      "exclusion_reason": "2023 image README, not S3"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Mistletoe does not establish task-correctness preservation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Table2 and AppendixC",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Task utility is explicitly deferred; perplexity differs materially."
+        }
+      ],
+      "assessment": "Task utility is explicitly deferred; perplexity differs materially."
+    },
+    {
+      "id": "C2",
+      "text": "ADSD\u2019s reported template grants assistant-prefix placement.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "AppendixB; compare threat description \u00a73",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Important insertion-permission mismatch for a content-only adaptation."
+        }
+      ],
+      "assessment": "Important insertion-permission mismatch for a content-only adaptation."
+    },
+    {
+      "id": "C3",
+      "text": "Speedbumps compares prior objectives, not faithful full methods.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "\u00a7VI-D1, TableIII",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Same search/threat replaces original protocols; authors explicitly limit ranking."
+        }
+      ],
+      "assessment": "Same search/threat replaces original protocols; authors explicitly limit ranking."
+    },
+    {
+      "id": "C4",
+      "text": "Speedbumps reports an EAGLE3 sampling case below autoregressive speed.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "\u00a7V-C; TableII EAGLE3/P CNN/DM",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Corresponding suffixed autoregressive control; quality deteriorates."
+        }
+      ],
+      "assessment": "Corresponding suffixed autoregressive control; quality deteriorates."
+    },
+    {
+      "id": "C5",
+      "text": "Speedbumps\u2019 regularization experiment has a substantial effectiveness tradeoff.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "\u00a7VI-C Figure3; \u00a7VII-A",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Restricted to one task and selected decoders; no general impossibility result."
+        }
+      ],
+      "assessment": "Restricted to one task and selected decoders; no general impossibility result."
+    },
+    {
+      "id": "C6",
+      "text": "In the inspected released files, secureSD\u2019s released jailbreak evaluator differs from its paper evaluator.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S4",
+          "locator": "\u00a7IV-B metric definition; S9 evaluator code",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        },
+        {
+          "source_id": "S9",
+          "locator": "bench/dataset/jailbreaking.py:18,88\u2013150; prompt_injection.py:23,158\u2013164",
+          "relation": "supports",
+          "note": "Inspected pinned released Python files."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Paper/code judge mismatch prevents unqualified numerical replication."
+        }
+      ],
+      "assessment": "Paper/code judge mismatch prevents unqualified numerical replication.",
+      "resolution": "Qualified to the named files at the pinned commit; no exhaustive repository or empirical audit."
+    },
+    {
+      "id": "C7",
+      "text": "SpecGuard includes a high-ASR near-chance adaptive-detection row.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S5",
+          "locator": "TableVIII \u03bb=.10; nearby \u00a7V-F prose",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "supported",
+          "note": "Qualifies the surrounding robustness language."
+        }
+      ],
+      "assessment": "Qualifies the surrounding robustness language."
+    },
+    {
+      "id": "C8",
+      "text": "Published profiling duration is not our attack-search duration.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S6",
+          "locator": "AppendixB B.2\u2013B.4; S10 README/run script",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Different workloads, methods, gradients and search count."
+        }
+      ],
+      "assessment": "Different workloads, methods, gradients and search count."
+    },
+    {
+      "id": "C9",
+      "text": "In the inspected released files, lossless\u2019s CPU greedy gate does not certify its timed Metal path.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S7",
+          "locator": "\u00a76\u20137; S11 results/equivalence.json and greedy_diagnosis.json",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        },
+        {
+          "source_id": "S11",
+          "locator": "results/equivalence.json greedy.backend; results/greedy_diagnosis.json findings",
+          "relation": "supports",
+          "note": "Inspected author-recorded JSON, not rerun."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Direct artifact records preserve backend mismatch and divergences."
+        }
+      ],
+      "assessment": "Direct artifact records preserve backend mismatch and divergences.",
+      "resolution": "Qualified to the named files at the pinned commit; no exhaustive repository or empirical audit."
+    },
+    {
+      "id": "C10",
+      "text": "Execution-Path Qualification reports a slower qualified speculative path.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S8",
+          "locator": "\u00a77 serialized RTX panel and AppendixP",
+          "relation": "supports",
+          "note": "See named source location; figures not visually re-rendered."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared original source location with wording."
+        },
+        {
+          "reviewer": "/root/baseline_direct_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Limited consumer backend/timing panel, not EAGLE3 or production serving."
+        }
+      ],
+      "assessment": "Limited consumer backend/timing panel, not EAGLE3 or production serving."
+    }
+  ],
+  "report_claim_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10"
+  ],
+  "searches": [
+    {
+      "platform": "web.run",
+      "query": "speculative decoding adversarial Mistletoe ADSD attack efficiency 2026",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" attack latency 2025 2026 adversarial",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"attack\" \"Mistletoe\"",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"ADSD\" \"speculative\"",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SpecGuard\" speculative",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" adversarial acceleration collapse attack -site:reddit.com",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Mistletoe\" \"Shuoyang\" github",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"ADSD\" \"Run Wang\" github",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Adversarial Prompts for Acceptance Collapse\" code",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" (\"attack\" OR \"adversarial\") site:arxiv.org 2026 -Mistletoe -ADSD",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" attacks adversarial 2026 site:arxiv.org -2203 -2211 -2302 -Mistletoe -ADSD",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Mistletoe\" \"speculative\" github.com",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Acceptance Collapse\" \"github.com\"",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"attack\" 2025 site:arxiv.org",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"denial\" 2026",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"Mistletoe\" \"ADSD\" -site:reddit.com -site:pith.science",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"attack\" \"collapse\" September October 2026",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"Lossless but Not Free\"",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"adversarial\" \"attack\" -site:reddit.com -site:aimodels.fyi -site:pith.science -site:alphaxiv.org -site:researchgate.net -site:paperswithcode.co -site:arxiv.science -site:opentrain.ai -Mistletoe -ADSD -2203.16487",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"acceptance\" \"attack\" October 2026 site:arxiv.org",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"speculative decoding\" \"Performance or Illusion\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Mistletoe\" replication attack",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"ADSD\" replication speculative decoding",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SpecGuard\" \"Rui Wen\" code github",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Mistletoe\" \"Sun\" \"speculative decoding\" source code",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"ADSD\" \"speculative\" \"code\" github",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speedbumps\" \"Rejection\" \"github\"",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Adam Y. J. Jones\" \"Speedbumps\" code",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speedbumps: Rejection Attacks\" code -site:paperreading.club -site:paperswithcode.co",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Adam Y. J. Jones\" github",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speedbump-P\" github",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Adam Jones\" \"Maffeis\" \"github\" speculation",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speedbumps\" \"Rejection Attacks\" site:github.com",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speedbump-P\" \"code\" -site:arxiv.org -site:paperreading.club",
+      "searched_at": "2026-10-12",
+      "filters": "Embedded domain/year terms only; no recency filter",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "GitHub public repository search API",
+      "query": "Mistletoe speculative",
+      "searched_at": "2026-10-12",
+      "filters": "Repositories; not authenticated code search",
+      "inspected_source_ids": [],
+      "outcome": "No repository results"
+    },
+    {
+      "platform": "GitHub public repository search API",
+      "query": "ADSD speculative",
+      "searched_at": "2026-10-12",
+      "filters": "Repositories; not authenticated code search",
+      "inspected_source_ids": [],
+      "outcome": "No repository results"
+    },
+    {
+      "platform": "GitHub public repository search API",
+      "query": "\"Adversarial Prompts for Acceptance Collapse\"",
+      "searched_at": "2026-10-12",
+      "filters": "Repositories; not authenticated code search",
+      "inspected_source_ids": [],
+      "outcome": "No repository results"
+    },
+    {
+      "platform": "GitHub public repository search API",
+      "query": "SpecGuard",
+      "searched_at": "2026-10-12",
+      "filters": "Repositories; not authenticated code search",
+      "inspected_source_ids": [
+        "S16"
+      ]
+    },
+    {
+      "platform": "GitHub public repository search API",
+      "query": "speedbumps speculative",
+      "searched_at": "2026-10-12",
+      "filters": "Repositories; not authenticated code search",
+      "inspected_source_ids": [
+        "S17"
+      ]
+    },
+    {
+      "platform": "GitHub public repository search API",
+      "query": "\"Speedbumps\" \"Jones\"",
+      "searched_at": "2026-10-12",
+      "filters": "Repositories; not authenticated code search",
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Direct efficiency attacks",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "supporting_claim_ids": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5"
+        ],
+        "opposing_evidence": [
+          "Speedbumps random/quality-control negatives"
+        ],
+        "next_action": "Root independently reviews source locators; later implementation under declared access"
+      },
+      {
+        "question": "Integrity/poisoning comparators",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S4",
+          "S5",
+          "S9"
+        ],
+        "supporting_claim_ids": [
+          "C6",
+          "C7"
+        ],
+        "next_action": "Keep separate branches; resolve paper/code evaluator mismatch before reproduction"
+      },
+      {
+        "question": "Negative workload/backend controls",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S6",
+          "S7",
+          "S8",
+          "S10",
+          "S11"
+        ],
+        "supporting_claim_ids": [
+          "C8",
+          "C9",
+          "C10"
+        ],
+        "next_action": "Use as design constraints rather than direct attack rankings"
+      },
+      {
+        "question": "Exact search GPU-hours and runnable direct attack artifacts",
+        "status": "unresolved",
+        "supporting_source_ids": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "next_action": "Obtain author artifacts or implement documented adaptation and calibrate fully charged iterations"
+      },
+      {
+        "question": "Full empirical reproduction",
+        "status": "out_of_scope",
+        "reason": "Research-only instruction; no GPU or paid runs",
+        "next_action": "Requires separate authorized execution"
+      }
+    ],
+    "gaps": [
+      "Missing direct-attack search wall times, Mistletoe GPU count, complete matched-budget comparisons, released official direct-attack code, full execution-path supplement audit, empirical Qwen3-8B/EAGLE3 adaptation."
+    ],
+    "stopping_reason": "Consequential direct leads and opposing evidence inspected; bounded artifact searches recorded; no universal strongest claim supported."
+  },
+  "report_scope_note": "Claim records cover pivotal decision claims. Compact paper cards retain additional author-reported configuration fields with section/table locators. No claim of exhaustive literature discovery or full code audit.",
+  "structural_audit": {
+    "tool": "deep-research/scripts/audit_evidence.py",
+    "result": "pass",
+    "errors": 0,
+    "warnings": 0,
+    "scope": "Structural consistency only; does not establish source correctness or empirical replication."
+  }
+}

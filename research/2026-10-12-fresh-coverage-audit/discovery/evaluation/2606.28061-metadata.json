@@ -1,0 +1,18 @@
+{
+  "id": "2606.28061",
+  "title": "ToolPrivacyBench: Benchmarking Purpose-Bound Privacy in Tool-Using LLM Agents",
+  "history": "\n       Submission history  From: Shijing Hu [ view email ]            [v1] \n        Fri, 26 Jun 2026 13:08:46 UTC (1,432 KB) \n",
+  "html_url": "https://arxiv.org/html/2606.28061v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2606.28061v1",
+    "accessed_at": "2026-10-12T12:43:22.067810+00:00",
+    "name": "eval-2606.28061",
+    "final_url": "https://arxiv.org/html/2606.28061v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "f874f737c86a8e3d23be78875cb01192262ed32fb276e9423782dde0ce5967e7",
+    "status": "acquired_not_yet_read",
+    "chars": 111293,
+    "blocks": 331,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2606.28061.txt"
+  }
+}

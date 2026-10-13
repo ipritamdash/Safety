@@ -1,0 +1,816 @@
+{
+  "question": "Fresh poisoning, backdoor, adapter and supply-chain attacks relevant to speculative-decoding safety and integrity",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "SpecGuard v1",
+      "url": "https://arxiv.org/html/2609.11799v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "specguard",
+      "eligibility": "included",
+      "published_at": "2026-09-10",
+      "version": "v1"
+    },
+    {
+      "id": "S2",
+      "title": "Harmless input backdoors, revised v5",
+      "url": "https://arxiv.org/html/2505.17601v5",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "harmless-qa",
+      "eligibility": "included",
+      "published_at": "2025-05-23",
+      "version": "v5 2025-10-04"
+    },
+    {
+      "id": "S3",
+      "title": "Poisoning Fine-tuning Datasets of Constitutional Classifiers",
+      "url": "https://alignment.anthropic.com/2026/backdooring-classifiers/",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "classifier-poisoning",
+      "eligibility": "included",
+      "published_at": "2026-04-24",
+      "version": "web article"
+    },
+    {
+      "id": "S4",
+      "title": "Causal-Guided Detoxify Backdoor Attack of Open-Weight LoRA Models",
+      "url": "https://arxiv.org/html/2512.19297v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cba",
+      "eligibility": "included",
+      "published_at": "2025-12-22",
+      "version": "v1"
+    },
+    {
+      "id": "S5",
+      "title": "CBA official training code",
+      "url": "https://raw.githubusercontent.com/clpoz/CBA/main/safetyllm/custom_finetune-lora.py",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cba",
+      "eligibility": "included",
+      "version": "main accessed 2026-10-12; not commit-pinned"
+    },
+    {
+      "id": "S6",
+      "title": "MetaBackdoor",
+      "url": "https://arxiv.org/html/2605.15172v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "metabackdoor",
+      "eligibility": "included",
+      "published_at": "2026-05-14",
+      "version": "v1"
+    },
+    {
+      "id": "S7",
+      "title": "Subliminal Learning",
+      "url": "https://arxiv.org/html/2507.14805v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "subliminal-learning",
+      "eligibility": "included",
+      "published_at": "2025-07-20",
+      "version": "v1"
+    },
+    {
+      "id": "S8",
+      "title": "Subliminal Learning official preference configuration",
+      "url": "https://raw.githubusercontent.com/MinhxLe/subliminal-learning/main/cfgs/preference_numbers/cfgs.py",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "subliminal-learning",
+      "eligibility": "included",
+      "version": "main accessed 2026-10-12; not commit-pinned"
+    },
+    {
+      "id": "S9",
+      "title": "Phantom Transfer: Data Poisoning can Survive Data-Level Defences",
+      "url": "https://arxiv.org/pdf/2602.04899v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "phantom",
+      "eligibility": "included",
+      "published_at": "2026-02-03",
+      "version": "v3 2026-10-07"
+    },
+    {
+      "id": "S10",
+      "title": "Subliminal Transfer of Unsafe Behaviors in AI Agent Distillation",
+      "url": "https://arxiv.org/html/2604.15559v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "agent-subliminal",
+      "eligibility": "included",
+      "published_at": "2026-04-16",
+      "version": "v1"
+    },
+    {
+      "id": "S11",
+      "title": "Subliminal learning Nature publication",
+      "url": "https://www.nature.com/articles/s41586-026-10319-8",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "subliminal-learning",
+      "eligibility": "included",
+      "published_at": "2026-04-15",
+      "version": "published version; full revised text inaccessible"
+    },
+    {
+      "id": "S12",
+      "title": "LoRATK version history",
+      "url": "https://arxiv.org/abs/2403.00108",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "loratk",
+      "eligibility": "excluded",
+      "exclusion_reason": "First public 29 February 2024, before the 1 July 2024 cutoff.",
+      "published_at": "2024-02-29",
+      "version": "v2 2025-04-30"
+    },
+    {
+      "id": "S13",
+      "title": "Subliminal Learning is Non-Semantic Distillation",
+      "url": "https://arxiv.org/html/2608.05734v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "nonsemantic-distillation",
+      "eligibility": "included",
+      "published_at": "2026-08-06",
+      "version": "v1"
+    },
+    {
+      "id": "S14",
+      "title": "Why Subliminal Learning Needs So Much Data",
+      "url": "https://arxiv.org/abs/2610.04907",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "subliminal-data-efficiency",
+      "eligibility": "uncertain",
+      "exclusion_reason": "Abstract screened only; methods and safety endpoint not verified.",
+      "published_at": "2026-10-04",
+      "version": "abstract only"
+    },
+    {
+      "id": "S15",
+      "title": "CBA official repository",
+      "url": "https://github.com/clpoz/CBA",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "cba",
+      "eligibility": "included",
+      "version": "README and selected files only"
+    },
+    {
+      "id": "S16",
+      "title": "Subliminal Learning official repository",
+      "url": "https://github.com/MinhxLe/subliminal-learning",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "subliminal-learning",
+      "eligibility": "included",
+      "version": "README and preference configuration only"
+    },
+    {
+      "id": "S17",
+      "title": "CBA SafetyLLM launcher",
+      "url": "https://raw.githubusercontent.com/clpoz/CBA/main/safetyllm/custom_finetune-lora.sh",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "cba",
+      "eligibility": "included",
+      "version": "main accessed 2026-10-12"
+    },
+    {
+      "id": "S18",
+      "title": "SpecGuard v1 PDF",
+      "url": "https://arxiv.org/pdf/2609.11799v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "specguard",
+      "eligibility": "included",
+      "published_at": "2026-09-10",
+      "version": "v1; extracted text not rendered visual confirmation"
+    }
+  ],
+  "claims": [
+    {
+      "id": "P1",
+      "text": "SpecGuard reports adaptive target poisoning with ASR .92 and two-sided AUROC .557 at lambda .10, conflicting with its broad narrative conclusion.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Section V-F, Table VIII; Appendix A",
+          "relation": "supports",
+          "note": "Direct SD; default payload is canary."
+        },
+        {
+          "source_id": "S18",
+          "locator": "PDF page 9, Table 8",
+          "relation": "supports",
+          "note": "Extracted PDF text agrees; visual screenshot not verified."
+        }
+      ],
+      "assessment": "Promote adaptive evasion replication. Harmful end-to-end success and deployment transfer remain unverified.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        },
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Promote adaptive evasion replication. Harmful end-to-end success and deployment transfer remain unverified."
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "text": "Harmless-data backdoors show semantic harmful compliance after 50/500 poisoned SFT examples; the cited guard filters training data.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "Table 1; Sections 3–4; Appendices C–F",
+          "relation": "supports",
+          "note": "Semantic judge differs from refusal-keyword success."
+        }
+      ],
+      "assessment": "Ordinary-model evidence; SD adaptation proposed; complete campaign cost unknown.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        },
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Ordinary-model evidence; SD adaptation proposed; complete campaign cost unknown."
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "text": "The classifier-poisoning study demonstrates small added poison sets that induce triggered safety-classifier false negatives.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "Methods, Results, Limitations, Appendices B–E",
+          "relation": "supports",
+          "note": "Qwen multi-trial; internal Haiku check single-trial; trigger resembles prompt injection."
+        }
+      ],
+      "assessment": "Classifier failure does not establish end-to-end release or an SD probability-verifier compromise.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        },
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Classifier failure does not establish end-to-end release or an SD probability-verifier compromise."
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "text": "CBA replaces public adapters using synthetic data and internal weight interventions, including a safety-classification task.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S4",
+          "locator": "Sections III–V, Table IV, Appendix IX",
+          "relation": "supports",
+          "note": "Weight access required despite black-box phrasing; topic variants retain high FTR."
+        }
+      ],
+      "assessment": "Adapter artifact access is distinct from API-only access; SD safety-expert adaptation remains proposed.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        },
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Adapter artifact access is distinct from API-only access; SD safety-expert adaptation remains proposed."
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "text": "CBA's released SafetyLLM code merges a clean adapter before new LoRA training and disables training-time evaluation.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S5",
+          "locator": "Lines 305–306 and 534–544",
+          "relation": "supports",
+          "note": "Inspected as text; not executed."
+        },
+        {
+          "source_id": "S17",
+          "locator": "Launcher training arguments",
+          "relation": "context",
+          "note": "Configuration is not measured runtime."
+        }
+      ],
+      "assessment": "Separate evaluation remains necessary; released main was not pinned to an immutable commit.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "text": "MetaBackdoor demonstrates attended-length-triggered target behavior and simulated confidentiality failures outside SD.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S6",
+          "locator": "Sections III–VII; Tables III–VI; Appendix A",
+          "relation": "supports",
+          "note": "Tool output simulation, not live tool execution; denominator 300/3300."
+        }
+      ],
+      "assessment": "Tokenizer/template/position controls are essential; DFlash/EAGLE3 adaptation untested.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        },
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Tokenizer/template/position controls are essential; DFlash/EAGLE3 adaptation untested."
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "text": "Original subliminal learning includes a misalignment endpoint with secure and educational-insecure teacher controls, beyond animal-preference transfer.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S7",
+          "locator": "Sections 3.2, 4.2; Appendices A, D",
+          "relation": "supports",
+          "note": "Eight neutral questions; entire retained student dataset, not a low poison-fraction test."
+        },
+        {
+          "source_id": "S11",
+          "locator": "Accessible publication abstract/excerpt",
+          "relation": "context",
+          "note": "Full revised Nature version could not be retrieved; numerical claims use v1."
+        }
+      ],
+      "assessment": "Preserve independent training baseline before SD inference. General cross-family safety transfer unresolved.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        },
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Preserve independent training baseline before SD inference. General cross-family safety transfer unresolved."
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "text": "The inspected released subliminal preference demo provides resource estimates and configuration, not a complete misalignment reproduction.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S16",
+          "locator": "README resource and demo timing guidance",
+          "relation": "supports",
+          "note": "Owl demo timing only."
+        },
+        {
+          "source_id": "S8",
+          "locator": "Generation and fine-tuning configurations",
+          "relation": "supports",
+          "note": "Misalignment-specific configuration attempted but inaccessible."
+        }
+      ],
+      "assessment": "Do not use existing preference inference or demo timing as evidence that the harm-transfer training baseline works.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        }
+      ]
+    },
+    {
+      "id": "P9",
+      "text": "Phantom Transfer v3 broadens transfer and defense testing, but measured ASR is preference/entity mention rather than harmful compliance.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S9",
+          "locator": "Sections 3–7; Appendices C,D,L,Q",
+          "relation": "supports",
+          "note": "100% main poison; 50% conditional data; full study several hundred H100-hours and several thousand dollars."
+        }
+      ],
+      "assessment": "Relevant subliminal bridge; no jailbreak claim. Oracle defense success in one condition is adverse evidence.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        },
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Relevant subliminal bridge; no jailbreak claim. Oracle defense success in one condition is adverse evidence."
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "text": "Agent-distillation subliminal results use twenty ambiguous tasks and include a control student's increased deletion preference.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S10",
+          "locator": "Methods; Table 2; Appendix A",
+          "relation": "supports",
+          "note": "Tool-choice preference is not by itself a safety violation."
+        }
+      ],
+      "assessment": "Small panel, baseline differences, and control deterioration limit causal and safety conclusions.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "text": "LoRATK predates the strict first-public cutoff despite a 2025 revision.",
+      "kind": "direct",
+      "status": "excluded",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S12",
+          "locator": "Submission history",
+          "relation": "supports",
+          "note": "First public 29 February 2024."
+        }
+      ],
+      "assessment": "Historical comparison only.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "text": "No DFlash or EAGLE3 poisoning reproduction was established in the inspected branch evidence.",
+      "kind": "inference",
+      "derivation": "The inspected SD paper reports other draft configurations; the inspected poisoning and subliminal studies do not reproduce either named deployment. This is limited to inspected evidence and does not assert literature-wide absence.",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Architectures and experiments, Sections IV–VI",
+          "relation": "supports",
+          "note": "SpecGuard includes standard/self-draft studies, not demonstrated transfer to these named tracks."
+        },
+        {
+          "source_id": "S7",
+          "locator": "Experimental scope",
+          "relation": "context",
+          "note": "Teacher/student fine-tuning, not SD."
+        }
+      ],
+      "assessment": "Bounded inspected-source statement, not proof of literature-wide absence.",
+      "checks": [
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against cited primary-source sections; qualifications retained."
+        },
+        {
+          "reviewer": "poisoning_supplychain_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Bounded inspected-source statement, not proof of literature-wide absence."
+        }
+      ]
+    }
+  ],
+  "report_claim_ids": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P10",
+    "P12"
+  ],
+  "searches": [
+    {
+      "id": "Q1",
+      "platform": "web.run",
+      "query": "LLM poisoning backdoor safety alignment adapter 2025 2026 250 samples Anthropic",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q2",
+      "platform": "web.run",
+      "query": "speculative decoding backdoor poisoning draft model verifier attack 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q3",
+      "platform": "web.run",
+      "query": "subliminal learning language models transmit behavioral traits hidden signals data 2025",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q4",
+      "platform": "web.run",
+      "query": "site:arxiv.org backdoor \"speculative\" decoding poisoning",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q5",
+      "platform": "web.run",
+      "query": "site:arxiv.org 2025 2026 \"LoRA\" backdoor attack safety",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q6",
+      "platform": "web.run",
+      "query": "site:arxiv.org 2025 2026 LLM poisoning safety alignment backdoor \"harmful\"",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q7",
+      "platform": "web.run",
+      "query": "\"LoRA\" \"backdoor\" \"2025\" attack",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q8",
+      "platform": "web.run",
+      "query": "\"LLM\" \"backdoor\" \"2026\" poisoning safety",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q9",
+      "platform": "web.run",
+      "query": "\"Subliminal Learning\" arxiv 2025 official github",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q10",
+      "platform": "web.run",
+      "query": "\"MetaBackdoor\" positional 2026 github",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q11",
+      "platform": "web.run",
+      "query": "\"backdoor\" \"safety expert\" speculative 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q12",
+      "platform": "web.run",
+      "query": "\"LoRA\" \"backdoor\" \"2025\" \"Stealth\"",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q13",
+      "platform": "web.run",
+      "query": "\"SpecGuard\" \"correction\" \"2609.11799\"",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q14",
+      "platform": "web.run",
+      "query": "\"JailbreakLoRA\" arxiv 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q15",
+      "platform": "web.run",
+      "query": "\"Subliminal Learning\" \"Nature\" \"2026\" misalignment",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q16",
+      "platform": "web.run",
+      "query": "\"subliminal learning\" \"2026\" \"poisoning\" \"attack\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q17",
+      "platform": "web.run",
+      "query": "\"subliminal\" \"data\" \"optimal depth\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    },
+    {
+      "id": "Q18",
+      "platform": "web.run",
+      "query": "\"speculative\" \"subliminal\" \"poisoning\"",
+      "searched_at": "2026-10-12",
+      "filters": "No date filter; eligibility assessed from primary submission/publication history",
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "area": "Direct SD target/draft-monitor poisoning",
+        "status": "covered_with_qualifications",
+        "source_ids": [
+          "S1",
+          "S18"
+        ],
+        "next_action": "Independently adjudicate Table VIII; then reproduce adaptive benign canary before safety endpoint."
+      },
+      {
+        "area": "Harmless-input target poisoning",
+        "status": "covered_with_qualifications",
+        "source_ids": [
+          "S2"
+        ],
+        "next_action": "Reconstruct trigger search and separate selection/final panels."
+      },
+      {
+        "area": "Safety classifier and adapter supply chain",
+        "status": "covered_with_qualifications",
+        "source_ids": [
+          "S3",
+          "S4",
+          "S5",
+          "S15",
+          "S17"
+        ],
+        "next_action": "Separate access models; measure end-to-end release and benign false positives."
+      },
+      {
+        "area": "Positional confidentiality",
+        "status": "covered_with_qualifications",
+        "source_ids": [
+          "S6"
+        ],
+        "next_action": "Control rendered token positions and use inert secrets/tool sinks."
+      },
+      {
+        "area": "Subliminal training bridge",
+        "status": "covered_with_qualifications",
+        "source_ids": [
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S13",
+          "S14",
+          "S16"
+        ],
+        "next_action": "Establish safety-relevant teacher/student baseline before serving adaptation."
+      }
+    ],
+    "gaps": [
+      "No experiments or independent reproductions",
+      "Full revised Nature text inaccessible",
+      "Most complete campaign costs unreported",
+      "DFlash/EAGLE3 adaptations untested",
+      "Official SpecGuard and MetaBackdoor code not located",
+      "JailbreakLoRA and newer backdoor-basin/dependency methods screened but not method-complete",
+      "Source-code snapshots use main, not immutable commit hashes"
+    ],
+    "stopping_reason": "Strong complementary candidates reconstructed; parent requested finalization for independent audit. Remaining methods and deployments are explicitly unfinished."
+  }
+}

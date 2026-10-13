@@ -40,3 +40,8 @@ runs/
 # Local scratch directories from unrelated tooling
 /output/
 /tmp/
+
+# Personal teaching material: never commit or push
+*[Tt]eaching*.pdf
+*[Tt]eaching*.md
+/personal-teaching/

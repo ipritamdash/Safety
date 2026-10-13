@@ -1,0 +1,18 @@
+{
+  "id": "2512.21326",
+  "title": "Measuring all the noises of LLM Evals",
+  "history": "\n       Submission history  From: Sida I. Wang [ view email ]                    [v1] \n        Wed, 24 Dec 2025 18:54:37 UTC (2,926 KB) \n     [v2] \n        Sun, 29 Mar 2026 00:57:41 UTC (2,938 KB) \n",
+  "html_url": "https://arxiv.org/html/2512.21326v2",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2512.21326v2",
+    "accessed_at": "2026-10-12T12:43:21.729747+00:00",
+    "name": "eval-2512.21326",
+    "final_url": "https://arxiv.org/html/2512.21326v2",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "0c4baf34eb55f7e26c6528b96bdd9096b915bda9a5c3499996160ff4055e6370",
+    "status": "acquired_not_yet_read",
+    "chars": 65299,
+    "blocks": 196,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2512.21326.txt"
+  }
+}

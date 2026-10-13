@@ -1,0 +1,51 @@
+{
+  "frozen_at": "2026-10-12",
+  "method": "Three broad web-search calls, before following supplied arXiv leads. Required roadmap read exposed some overlapping names, recorded here rather than claiming blindness.",
+  "candidates": [
+    [
+      "2610.07822",
+      "Nucleus Speculative Decoding"
+    ],
+    [
+      "2607.08690",
+      "Practical Investigation Training-free Relaxed SD"
+    ],
+    [
+      "2604.07622",
+      "DIVERSED"
+    ],
+    [
+      "2606.30265",
+      "Acceptance Theory"
+    ],
+    [
+      "2609.15504",
+      "Orthrus numerical precision"
+    ],
+    [
+      "2609.21827",
+      "RheoSampling"
+    ],
+    [
+      "2601.17768",
+      "LLM-42"
+    ],
+    [
+      "2607.17283",
+      "Lossless but Not Free"
+    ],
+    [
+      "2608.14787",
+      "Verifier Skipping"
+    ],
+    [
+      "https://github.com/XingTuLab/Cache_Me_Catch_You",
+      "Cache Me Catch You"
+    ]
+  ],
+  "other_screened": [
+    "Draft & Verify 2309.08168 (excluded first release before cutoff)",
+    "CPU Spectre hardware sources (excluded unrelated mechanism)",
+    "Third-party tutorials/reviews (discovery only)"
+  ]
+}

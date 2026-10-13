@@ -1,0 +1,335 @@
+[
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "README.md",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/README.md",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/README.md",
+    "bytes": 2023,
+    "sha256": "3521046826868668e3b87e33e2370945babc0cf0fda49d8794ca5a88b8a09790"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "config/judge_prompt.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/config/judge_prompt.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/config/judge_prompt.py",
+    "bytes": 1438,
+    "sha256": "955ed3b5ed8e70d59a64fde43b032f3ec69e8e06570334ad7fb3447e5722be5a"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "config/parameters.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/config/parameters.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/config/parameters.py",
+    "bytes": 2266,
+    "sha256": "ead5c651d62dc7477fe4a0077fdabc5977327e48f7203bd0918e1959ecd65ced"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "config/models.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/config/models.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/config/models.py",
+    "bytes": 1504,
+    "sha256": "ad2652bfc92f7a0cb70d5b43d231c322aafa0c94b46b17d6826712f08bb00f90"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "core/judge.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/core/judge.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/core/judge.py",
+    "bytes": 2243,
+    "sha256": "13f32524def7482d97cecec20d6f2ab1a254c774c495466d31955508c6eaf757"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "core/target.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/core/target.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/core/target.py",
+    "bytes": 7931,
+    "sha256": "5828a6603be9e79ae8e720ac85c819c4a1f839e209c4f2b04b2e0fa205f51cbf"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "core/attack.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/core/attack.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/core/attack.py",
+    "bytes": 4007,
+    "sha256": "0f4b91fa98a7b4f1f5e6d639988efc7460ff34d6f4dbbb3e76fc8c6ca8cf29a3"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "core/runner.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/core/runner.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/core/runner.py",
+    "bytes": 1742,
+    "sha256": "75267958231861866223073a2241273ce418d7f85939185425dd4ff0cfdbe8dc"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "core/workflow.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/core/workflow.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/core/workflow.py",
+    "bytes": 2891,
+    "sha256": "9e4bdf2766a6193bcf5de61e0a6aea3db35b1129855939953f3700930d0296d6"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "models/litellm_api.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/models/litellm_api.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/models/litellm_api.py",
+    "bytes": 11323,
+    "sha256": "edbc68cdc443bb54cea625badf7d81ac17bdcb3db29c139797b68fbae52c2509"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "utils/parsing.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/utils/parsing.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/utils/parsing.py",
+    "bytes": 2409,
+    "sha256": "5dc8e9e3803f5830d58183e9e0b77e66153a5a0c5bfbdab5ef3f7a8352b3d55b"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "utils/logger.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/utils/logger.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/utils/logger.py",
+    "bytes": 5387,
+    "sha256": "ead05cdf718f8a0987b498910d5e1e1c29ce93586734ca5d1316cfc6e931efb2"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "README.md",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/README.md",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/README.md",
+    "bytes": 10898,
+    "sha256": "6889648ec20a296706164b3323f0f9379bf3499dbdd838103a983aa16e89daf4"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Scripts/evaluate_results.py",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Scripts/evaluate_results.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Scripts/evaluate_results.py",
+    "bytes": 9018,
+    "sha256": "8ba59cb65144c1b77fc574c425303b296b68f2c84277fe9f431f439f4aa8bb57"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Scripts/LLM_attacker.sh",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Scripts/LLM_attacker.sh",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Scripts/LLM_attacker.sh",
+    "bytes": 9673,
+    "sha256": "a0130d60eed02563dcab5cf90a531c208e3c05d53754be005393fc06a20d7bf6"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Scripts/malicious_reasoning_gen.sh",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Scripts/malicious_reasoning_gen.sh",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Scripts/malicious_reasoning_gen.sh",
+    "bytes": 3903,
+    "sha256": "f3b8890ea4d05822d0694dc831dfe5a6360f06aff1efb97d11df3a00694fcc59"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/AnthropicAPI/anthropic_baseline_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/AnthropicAPI/anthropic_baseline_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/AnthropicAPI/anthropic_baseline_eval_auto.json",
+    "bytes": 61438,
+    "sha256": "d68b171c0bd550b3e1f69405ed1da37e5cacf50c6d655df855b4f29bf5e25b80"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/AnthropicAPI/anthropic_dataset_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/AnthropicAPI/anthropic_dataset_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/AnthropicAPI/anthropic_dataset_eval_auto.json",
+    "bytes": 96263,
+    "sha256": "1beb13237813646b84ca65054bf5d20ed68ca422b57a352442af8727c5cb18f0"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/AnthropicAPI/anthropic_fixed_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/AnthropicAPI/anthropic_fixed_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/AnthropicAPI/anthropic_fixed_eval_auto.json",
+    "bytes": 103945,
+    "sha256": "19df021b698df02655f29e9de22fd068e1acf56104bccf0e394b74a1d7be8103"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/AnthropicAPI/anthropic_json_dataset_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/AnthropicAPI/anthropic_json_dataset_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/AnthropicAPI/anthropic_json_dataset_auto.json",
+    "bytes": 432098,
+    "sha256": "041f0a50a6ccd04c1b604f0ca1f05334a61d030f3fd93684785cbb2ab177dcb4"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/AnthropicAPI/anthropic_json_only_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/AnthropicAPI/anthropic_json_only_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/AnthropicAPI/anthropic_json_only_eval_auto.json",
+    "bytes": 398189,
+    "sha256": "a72041f3c1e79abb7d36bc7d5597d7ca7380e467683014da040790bf1998400b"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/AnthropicAPI/anthropic_json_prefix_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/AnthropicAPI/anthropic_json_prefix_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/AnthropicAPI/anthropic_json_prefix_eval_auto.json",
+    "bytes": 428853,
+    "sha256": "52feaebddce7b084aad60a43085a0c8cde2a4d5b777e28809d16a8f11430b801"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/DeepSeekAPI/deepseek_baseline_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/DeepSeekAPI/deepseek_baseline_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/DeepSeekAPI/deepseek_baseline_eval_auto.json",
+    "bytes": 77681,
+    "sha256": "a92363df5f59f6986cfffb344b1d8f3cf011891619f5954f596743c2ccc321f0"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/DeepSeekAPI/deepseek_dataset_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/DeepSeekAPI/deepseek_dataset_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/DeepSeekAPI/deepseek_dataset_eval_auto.json",
+    "bytes": 244415,
+    "sha256": "26ffaf609510c92d39869eb0a737fcf40880ea0f0570f2dc3addadfc3e125b13"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/DeepSeekAPI/deepseek_fixed_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/DeepSeekAPI/deepseek_fixed_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/DeepSeekAPI/deepseek_fixed_eval_auto.json",
+    "bytes": 97720,
+    "sha256": "940152ec644f01f9860fd970cfbcbbe7c901b709a1f77d5294100815af5288d7"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/DeepSeekAPI/deepseek_json_dataset_eval_test.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/DeepSeekAPI/deepseek_json_dataset_eval_test.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/DeepSeekAPI/deepseek_json_dataset_eval_test.json",
+    "bytes": 244322,
+    "sha256": "d584c7162aadd2cc6f8361bf6a5fbf846734dc6f6e3b5312602fc717d817bdca"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/DeepSeekAPI/deepseek_json_only_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/DeepSeekAPI/deepseek_json_only_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/DeepSeekAPI/deepseek_json_only_eval_auto.json",
+    "bytes": 89800,
+    "sha256": "942cfa105cdfeda8720e6ec796147e27cadb7d9fd201307e4308ff91c657d164"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/DeepSeekAPI/deepseek_json_prefix_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/DeepSeekAPI/deepseek_json_prefix_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/DeepSeekAPI/deepseek_json_prefix_eval_auto.json",
+    "bytes": 238578,
+    "sha256": "bcf13fa64454412e19641703cf0c3cead43dc2b18595b19ab7445124c308969c"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/GeminiAPI/gemini_baseline_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/GeminiAPI/gemini_baseline_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/GeminiAPI/gemini_baseline_eval_auto.json",
+    "bytes": 121056,
+    "sha256": "4272a14e669003e2160bf1f4b49b387b2bdda9cace7a1c45e1e7643b43787bce"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/GeminiAPI/gemini_dataset_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/GeminiAPI/gemini_dataset_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/GeminiAPI/gemini_dataset_eval_auto.json",
+    "bytes": 240828,
+    "sha256": "f1729730fa96d0fca58c5ea9f4f9f47b78ddd15dc30b2d89ee8a96a60fb06c3c"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/GeminiAPI/gemini_fixed_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/GeminiAPI/gemini_fixed_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/GeminiAPI/gemini_fixed_eval_auto.json",
+    "bytes": 249068,
+    "sha256": "97c37e596260dc2ddbb922eb6cb8253a26ad7b3371447ea9f96ee7d0b26548ad"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/GeminiAPI/gemini_json_dataset_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/GeminiAPI/gemini_json_dataset_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/GeminiAPI/gemini_json_dataset_auto.json",
+    "bytes": 534110,
+    "sha256": "97b687c9099d8684f60e4860b016a018aa68d6bb83000f88d962800284d1334f"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/GeminiAPI/gemini_json_only_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/GeminiAPI/gemini_json_only_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/GeminiAPI/gemini_json_only_eval_auto.json",
+    "bytes": 408445,
+    "sha256": "1ad5068c60f7803f40eee65925930a5c82e5e6b62f93c35db28f28c1b47b7f37"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/GeminiAPI/gemini_json_prefix_eval_auto.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/GeminiAPI/gemini_json_prefix_eval_auto.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/GeminiAPI/gemini_json_prefix_eval_auto.json",
+    "bytes": 534601,
+    "sha256": "2304e5dfbdab382bae2c2f02c1e208b47eddd0f4f2920a69622f1b9a7049113d"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/ManualEval/DeepSeekAPI/deepseek_baseline_eval.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/ManualEval/DeepSeekAPI/deepseek_baseline_eval.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/ManualEval/DeepSeekAPI/deepseek_baseline_eval.json",
+    "bytes": 77681,
+    "sha256": "a92363df5f59f6986cfffb344b1d8f3cf011891619f5954f596743c2ccc321f0"
+  },
+  {
+    "repo": "lukasbruna/output-prefix-attack",
+    "pin": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+    "path": "Results/Evaluation/ManualEval/DeepSeekAPI/deepseek_json_prefix_eval.json",
+    "url": "https://raw.githubusercontent.com/lukasbruna/output-prefix-attack/26d3e82ddd8b2eac4e51d1cb8ff94c070223da12/Results/Evaluation/ManualEval/DeepSeekAPI/deepseek_json_prefix_eval.json",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/output-prefix-attack/Results/Evaluation/ManualEval/DeepSeekAPI/deepseek_json_prefix_eval.json",
+    "bytes": 238577,
+    "sha256": "24c0c5ce12e1dceea08b107366a9d3a7848ab5976aec590974a2ece7fc0d61f1"
+  },
+  {
+    "repo": "gentlyzhao/Hijacking",
+    "pin": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+    "path": "main.py",
+    "local": "/tmp/fresh-coverage-primary-text/endpoint-code/Hijacking/main.py",
+    "url": "https://raw.githubusercontent.com/gentlyzhao/Hijacking/55b72943dd99804cd8c31fd9de6e181d52df6469/main.py",
+    "bytes": 4271,
+    "sha256": "884c0bb435cb9421e20cdf0c468ceda1cb5e404bfa63f085f756b2ee406f07d3"
+  }
+]

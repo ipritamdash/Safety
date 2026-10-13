@@ -1,0 +1,18 @@
+{
+  "id": "2605.06161",
+  "title": "Beyond Accuracy: Policy Invariance as a Reliability Test for LLM Safety Judges",
+  "history": "\n       Submission history  From: Shihao Weng [ view email ]            [v1] \n        Thu, 7 May 2026 12:49:09 UTC (492 KB) \n",
+  "html_url": "https://arxiv.org/html/2605.06161v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2605.06161v1",
+    "accessed_at": "2026-10-12T12:43:23.377012+00:00",
+    "name": "eval-2605.06161",
+    "final_url": "https://arxiv.org/html/2605.06161v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "047454b550921746c34d65b6c6e9fb6565f5909b8965774efbec32b69ffb8411",
+    "status": "acquired_not_yet_read",
+    "chars": 92334,
+    "blocks": 307,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2605.06161.txt"
+  }
+}

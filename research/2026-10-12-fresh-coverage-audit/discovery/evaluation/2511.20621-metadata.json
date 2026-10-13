@@ -1,0 +1,18 @@
+{
+  "id": "2511.20621",
+  "title": "DiFR: Inference Verification Despite Nondeterminism",
+  "history": "\n       Submission history  From: Adam Karvonen [ view email ]            [v1] \n        Tue, 25 Nov 2025 18:44:22 UTC (478 KB) \n",
+  "html_url": "https://arxiv.org/html/2511.20621v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2511.20621v1",
+    "accessed_at": "2026-10-12T12:43:23.965761+00:00",
+    "name": "eval-2511.20621",
+    "final_url": "https://arxiv.org/html/2511.20621v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "47babebb5df1470ab0564b48bfcf672e8b18e0778cf5c2fbc6ab654d6bc89167",
+    "status": "acquired_not_yet_read",
+    "chars": 112129,
+    "blocks": 295,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2511.20621.txt"
+  }
+}

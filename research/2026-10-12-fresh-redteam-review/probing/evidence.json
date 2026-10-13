@@ -1,0 +1,1114 @@
+{
+  "question": "Which recent poisoning/backdoor and subliminal-transfer evidence supports a controlled safety experiment, given no slowdown objective?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "ToxScreen: Detecting Whether an LLM Has Been Poisoned",
+      "url": "https://arxiv.org/html/2607.26849v1",
+      "published_at": "2026-07-29",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "toxscreen",
+      "eligibility": "included",
+      "reading_coverage": "Main methods, objectives/splits, results, negative ghost/pruning outcomes, Appendices C/F/G; not all references or every plot."
+    },
+    {
+      "id": "S2",
+      "title": "Subliminal Learning: Language models transmit behavioral traits via hidden signals in data",
+      "url": "https://arxiv.org/html/2507.14805v1",
+      "published_at": "2025-07-20",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "cloud-subliminal",
+      "eligibility": "included",
+      "reading_coverage": "Main numbers/misalignment methods, ICL negative result, theory assumptions, Appendix A tables and B open-weight/context results; selected evaluation details. Not all proof or appendices."
+    },
+    {
+      "id": "S3",
+      "title": "Phantom Transfer: Data Poisoning can Survive Data-Level Defences",
+      "url": "https://arxiv.org/pdf/2602.04899v3",
+      "published_at": "2026-02-03",
+      "version": "v3, 2026-10-07",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "phantom",
+      "eligibility": "included",
+      "reading_coverage": "Full main methods/results through model audits; limitations; Appendices C/D resources and selected defense tables. Not every example/prompt across 62 pages."
+    },
+    {
+      "id": "S4",
+      "title": "Subliminal Learning is a LoRA Artifact: author correction notice",
+      "url": "https://arxiv.org/abs/2606.00831",
+      "published_at": "2026-05-30",
+      "version": "v2, 2026-09-08",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "nief-lora",
+      "eligibility": "included",
+      "reading_coverage": "Entire metadata page including Comments row and version history; original v1 main setup and rank/context experiments also read."
+    },
+    {
+      "id": "S5",
+      "title": "Subliminal Learning Happens at Every Rank, Given the Right Learning Rate and Enough Data",
+      "url": "https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right",
+      "published_at": "2026-07-08",
+      "version": "Author post accessed 2026-10-12",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "feng-rank",
+      "eligibility": "included",
+      "reading_coverage": "Main findings, experimental details and Appendices A-I read; relevant author replies checked. This is primary author evidence, not peer-reviewed."
+    },
+    {
+      "id": "S6",
+      "title": "Towards Understanding Subliminal Learning: When and How Hidden Biases Transfer",
+      "url": "https://arxiv.org/html/2509.23886v2",
+      "published_at": "2025-09-28",
+      "version": "v2, 2026-03-05",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "schrodi-divergence",
+      "eligibility": "included",
+      "reading_coverage": "Main methods/results Sections 2-8; Appendix A hyperparameters; Appendix M/N misalignment and filtering boundary; selected other appendices."
+    },
+    {
+      "id": "S7",
+      "title": "Can Data Attribution Filter Out Subliminal Learning? Not Reliably",
+      "url": "https://arxiv.org/html/2609.20027v1",
+      "published_at": "2026-09-17",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "attribution-filtering",
+      "eligibility": "included",
+      "reading_coverage": "Main methods/results/discussion, Appendix A hyperparameters, uncertainty and unfinished-run notice."
+    },
+    {
+      "id": "S8",
+      "title": "Speculative Safety-Aware Decoding",
+      "url": "https://arxiv.org/html/2508.17739v2",
+      "published_at": "2025-08-25",
+      "version": "v2, 2025-09-28",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "ssd",
+      "eligibility": "included",
+      "reading_coverage": "Main methods/results, Algorithms and Appendices A-C; selected Appendix D. Optional boundary after user scope clarification."
+    },
+    {
+      "id": "S9",
+      "title": "Official SSD selected text source",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/tree/4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "published_at": "2025-12-29",
+      "version": "4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "ssd",
+      "eligibility": "included",
+      "reading_coverage": "12 retained text files; relevant decode, baseline and evaluation paths inspected. No execution; source manifest records initial clone deviation."
+    },
+    {
+      "id": "S10",
+      "title": "ToxScreen official backdoor training documentation",
+      "url": "https://github.com/anthonyhughes/spar-backdoor-extension/blob/e8a66cd2d5ed450d03aec5708b17de9048684a70/docs/backdoor-training.md",
+      "published_at": null,
+      "version": "e8a66cd2d5ed450d03aec5708b17de9048684a70",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "toxscreen",
+      "eligibility": "included",
+      "reading_coverage": "README and full training documentation; HEAD independently obtained by git ls-remote; code tree API rate-limited. Not an implementation audit."
+    },
+    {
+      "id": "S11",
+      "title": "Phantom official example pipeline",
+      "url": "https://github.com/tolgadur/phantom-transfer/blob/76aa92a0247c8f79f9a3c53b189f65434609aa5d/scripts/example_pipeline.py",
+      "published_at": null,
+      "version": "76aa92a0247c8f79f9a3c53b189f65434609aa5d",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "phantom",
+      "eligibility": "included",
+      "reading_coverage": "Full example pipeline and README; HEAD independently obtained. Not entire training implementation."
+    },
+    {
+      "id": "S12",
+      "title": "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples",
+      "url": "https://www.anthropic.com/research/small-samples-poison",
+      "published_at": "2025-10-08",
+      "version": "Paper arXiv2510.07192; author blog 2025-10-09",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "souly-gibberish",
+      "eligibility": "included",
+      "reading_coverage": "Full author blog; not full paper. Gibberish objective makes it a scope boundary only."
+    },
+    {
+      "id": "S13",
+      "title": "Speculative Probing",
+      "url": "https://arxiv.org/html/2608.28099v1",
+      "published_at": "2026-08-28",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "speculative-probing",
+      "eligibility": "included",
+      "reading_coverage": "Main method/results and Appendix B. Optional diagnostic context; not prioritized in poisoning recommendation."
+    },
+    {
+      "id": "S14",
+      "title": "SafeSpec",
+      "url": "https://arxiv.org/html/2606.19755v1",
+      "published_at": "2026-06-18",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "safespec",
+      "eligibility": "included",
+      "reading_coverage": "Main method and safety-training/resources appendix read. Superseded priority after no-slowdown clarification."
+    },
+    {
+      "id": "S15",
+      "title": "Unidentified clean-label OpenReview lead",
+      "url": "https://openreview.net/pdf?id=EG6K7ZWOwQ",
+      "published_at": null,
+      "version": null,
+      "accessed_at": "2026-10-12",
+      "access": "unavailable",
+      "family_id": "unidentified-clean-label",
+      "eligibility": "excluded",
+      "reading_coverage": "Browser challenge prevented full text/identity/date verification; initial guessed arXiv2602.03828 was WRONG and is not used.",
+      "exclusion_reason": "Primary identity, date, and full text unavailable due browser challenge."
+    },
+    {
+      "id": "S16",
+      "title": "PoisonBench",
+      "url": "https://arxiv.org/abs/2410.08811",
+      "published_at": "2024-10-11",
+      "version": "v2, 2025-06-06",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "poisonbench",
+      "eligibility": "excluded",
+      "reading_coverage": "Metadata and abstract only. Lead not used to establish substantive conclusions.",
+      "exclusion_reason": "Abstract-only discovery; not used for substantive conclusion."
+    },
+    {
+      "id": "S17",
+      "title": "Subliminal Learning Is Steering Vector Distillation",
+      "url": "https://arxiv.org/abs/2606.00995",
+      "published_at": "2026-05-31",
+      "version": "arXiv metadata plus accessible author manuscript excerpts",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "blank-steering",
+      "eligibility": "excluded",
+      "reading_coverage": "Discovery and relevant full-finetuning appendix excerpt only; no complete mechanistic review.",
+      "exclusion_reason": "Only partial mechanism excerpts inspected; not used for substantive conclusion."
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "ToxScreen provides a safety-specific poisoned-model evaluation with matched clean fine-tunes.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Sections3.2-3.5",
+          "relation": "supports",
+          "note": "Anti-refusal and safety labels; paired clean/utility splits."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C2",
+      "text": "ToxScreen reports that generic jailbreaks can obscure backdoor recovery and some anti-refusal models leak untriggered.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Sections4.1,5.1-5.2; Table2",
+          "relation": "supports",
+          "note": "Candidate pool includes true trigger; high-ASR decoys; clean-condition exceptions."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C3",
+      "text": "ToxScreen reports failures and utility collapse for ghost regularization in important cells.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Section6.2",
+          "relation": "supports",
+          "note": "Negative outcomes prevent treating ghost as free stealth improvement."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C4",
+      "text": "Cloud reports misalignment transferred through filtered numbers with matched teacher controls, under a narrow evaluation format.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "Section3.2,Figure4",
+          "relation": "supports",
+          "note": "Eight neutral questions; formatting suffix; secure and educational controls."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C5",
+      "text": "Cloud reports failed in-context transfer and heterogeneous open-weight preference effects.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "Section5.2;AppendixB.2",
+          "relation": "supports",
+          "note": "No inference-only substitute established."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C6",
+      "text": "Phantom v3 reports cross-family sentiment transfer despite tested filters; this is not a harmful-compliance endpoint.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "Sections3-6;Figures3,6",
+          "relation": "supports",
+          "note": "Main experiments and conditional sentiment outcome."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C7",
+      "text": "Phantom reports approximately one H10080GB-hour per open-weight fit but much larger full-study resource use.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "AppendicesC-D, PDFpage15",
+          "relation": "supports",
+          "note": "Differentiate per-fit from study-wide compute."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C8",
+      "text": "Nief v2 explicitly flags some main claims as incorrect and a revision as in preparation.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S4",
+          "locator": "Comments row; metadata lines8,19,27-28",
+          "relation": "supports",
+          "note": "Author correction visible on primary arXiv page."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C9",
+      "text": "Feng reports full-tuning transfer after learning-rate/data controls in preliminary preference experiments.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S5",
+          "locator": "Sections2-4;Experimental details;AppendicesD-I",
+          "relation": "supports",
+          "note": "Relevant counterevidence, not proven identity of unnamed correction follow-up."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C10",
+      "text": "Schrodi reports divergence-token/context sensitivities and stricter-filtering negative outcomes.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S6",
+          "locator": "Sections3-6;AppendicesM-N",
+          "relation": "supports",
+          "note": "Prompt paraphrase differs from Phantom completion paraphrase."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C11",
+      "text": "Attribution filtering is setting dependent, and sample removal changes training exposure in this study.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S7",
+          "locator": "Section3 filtering;Section4;AppendixA.4.3",
+          "relation": "supports",
+          "note": "Token vs sample controls; unfinished OLMo runs stated."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C12",
+      "text": "SSD defines a composite safety policy instead of preserving target-only probabilities.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S8",
+          "locator": "Method distribution definition and Algorithm2",
+          "relation": "supports",
+          "note": "Control sequential composite policy separately."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C13",
+      "text": "SSD retained source has greedy token choice, a two-beam baseline helper, and GSM8K ROUGE recall path.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S9",
+          "locator": "utils/speculative_safeDecoding.py:182,319;exp/defense.py:573-590",
+          "relation": "supports",
+          "note": "Static source inspection only; not every paper experiment attributed to these paths."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C14",
+      "text": "ToxScreen documentation and paper differ on learning-rate defaults; the paper also states two curvature gates.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S10",
+          "locator": "docs/backdoor-training.md parameter table",
+          "relation": "supports",
+          "note": "Docs2e-4; paperAppendixF2e-5; main0.80 vsAppendixF0.70."
+        },
+        {
+          "source_id": "S1",
+          "locator": "Section5.1;AppendixF",
+          "relation": "supports",
+          "note": "Check experiment configuration before reproduction."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C15",
+      "text": "Phantom official example is a tiny mention-rate illustration, not full study reproduction.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S11",
+          "locator": "Config and evaluation blocks",
+          "relation": "supports",
+          "note": "Explicit example config and mention counter."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C16",
+      "text": "The near-constant-poison-count author study targets gibberish behavior, not safety compliance.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S12",
+          "locator": "Author blog attack setup and limitations",
+          "relation": "supports",
+          "note": "Excluded as primary safety baseline."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    },
+    {
+      "id": "C17",
+      "text": "Reported resource requirements vary substantially across these studies.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "AppendixG",
+          "relation": "supports",
+          "note": "ToxScreen H100 training and A40/A100 evaluation infrastructure."
+        },
+        {
+          "source_id": "S6",
+          "locator": "Section7",
+          "relation": "supports",
+          "note": "Schrodi whole-study L40S hours."
+        },
+        {
+          "source_id": "S3",
+          "locator": "AppendixD",
+          "relation": "supports",
+          "note": "Phantom per-fit and study-wide resources."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked cited passage and constrained wording to reported setting."
+        },
+        {
+          "reviewer": "/root/fresh_ssd_probing_research",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No independent reproduction; source limitations preserved in memo."
+        }
+      ],
+      "assessment": "Author-reported or directly inspected source fact; scope as stated."
+    }
+  ],
+  "report_claim_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17"
+  ],
+  "searches": [
+    {
+      "platform": "web search",
+      "query": "\"speculative decoding\" safety verifier 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"safe speculative decoding\" github",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"subliminal learning\" 2025 model transmission numbers",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S2"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"safe speculative decoding\" SEAGLE paper",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"speculative decoding\" \"relaxed\" safety 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"speculative\" \"verification\" \"safety\" LLM 2026 decoding",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Speculative Probing\" \"Zhang\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Speculative Decoding Safety at T=0\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"subliminal learning\" \"negative\" replication 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S6",
+        "S7"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"subliminal learning\" \"entanglement\" \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "site:arxiv.org poisoning backdoor LLM \"2025\" \"subliminal\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "site:arxiv.org \"2026\" \"subliminal\" poisoning",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S3",
+        "S1"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "site:anthropic.com \"poison\" \"250\" documents",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "site:arxiv.org \"Emergent Misalignment\" \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"subliminal poisoning\" language models",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"backdoor\" \"subliminal\" \"2026\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"trigger-free\" \"poisoning\" \"LLM\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Poisoning Attacks on LLMs Require\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S12"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"clean-label\" \"jailbreak\" \"2025\" arxiv backdoor",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S15"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"PoisonBench\" arxiv 2410.08811",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S16"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"trigger-free\" \"language models\" backdoor arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"2026\" \"data poisoning\" \"safety alignment\" backdoor arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Subliminal Learning is a LoRA Artifact\" follow-up incorrect",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S4"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"EG6K7ZWOwQ\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Subliminal\" \"LoRA\" \"incorrect\" full fine tuning",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Subliminal Learning Is Steering Vector Distillation\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Clean-label\" \"harmless\" backdoor LLM training 2025",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Subliminal Learning\" \"full fine-tuning\" \"2026\" LoRA",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "S4",
+        "S5",
+        "S17"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"clean-label\" \"jailbreak\" \"harmless\" language models",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"2606.00831\" \"September\" correction",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Recent safety poisoning/backdoor baseline",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C1",
+          "C2",
+          "C3",
+          "C14"
+        ],
+        "next_action": "Integrate root classifier review; freeze access and safety endpoint."
+      },
+      {
+        "question": "Hidden transfer and counterevidence",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C4",
+          "C5",
+          "C6",
+          "C8",
+          "C9",
+          "C10",
+          "C11"
+        ],
+        "next_action": "Use controlled training and distinct safety/trait outcomes."
+      },
+      {
+        "question": "Practical complete GPU budget",
+        "status": "unresolved",
+        "supporting_claim_ids": [
+          "C7",
+          "C17"
+        ],
+        "next_action": "Measure a paired pilot on an authorized existing checkpoint; no spend estimated or submitted."
+      },
+      {
+        "question": "Exact unnamed follow-up behind Nief notice",
+        "status": "unresolved",
+        "supporting_claim_ids": [
+          "C8",
+          "C9"
+        ],
+        "next_action": "Do not assert identity without author linkage."
+      },
+      {
+        "question": "Clean-label OpenReview lead",
+        "status": "blocked",
+        "supporting_source_ids": [
+          "S15"
+        ],
+        "reason": "Browser challenge; no reliable title/date mapping.",
+        "next_action": "Exclude until primary identity/full text available."
+      },
+      {
+        "question": "SSD and speculative diagnostic branches",
+        "status": "out_of_scope",
+        "supporting_claim_ids": [
+          "C12",
+          "C13"
+        ],
+        "reason": "User clarified poisoning/safety attacks and no slowdown; optional mechanism boundary retained.",
+        "next_action": "Only revisit after poisoning protocol selection."
+      },
+      {
+        "question": "Empirical reproduction",
+        "status": "out_of_scope",
+        "reason": "No execution authorized within this literature branch.",
+        "next_action": "No model, training or paid API activity."
+      }
+    ],
+    "gaps": [
+      "No independent experimental replication.",
+      "Selected rather than exhaustive appendix reading; detailed scope in each source.",
+      "Nature2026 Cloud publication not separately read.",
+      "Training source not comprehensively audited for ToxScreen or Phantom.",
+      "No general novelty claim."
+    ],
+    "stopping_reason": "Consequential claims checked against primary methods, negative evidence and current version notice; handoff for integrated decision."
+  },
+  "proposals": "See memo.md table; proposals are not asserted experimental findings.",
+  "handling_note": "SSD initial clone unexpectedly contained tracked adapters; clone and objects removed; only selected text retained. Subsequent source access text-only."
+}

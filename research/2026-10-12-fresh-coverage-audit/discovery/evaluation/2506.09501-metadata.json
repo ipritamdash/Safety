@@ -1,0 +1,18 @@
+{
+  "id": "2506.09501",
+  "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference",
+  "history": "\n       Submission history  From: Jiayi Yuan [ view email ]                    [v1] \n        Wed, 11 Jun 2025 08:23:53 UTC (471 KB) \n     [v2] \n        Fri, 24 Oct 2025 21:04:56 UTC (474 KB) \n",
+  "html_url": "https://arxiv.org/html/2506.09501v2",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2506.09501v2",
+    "accessed_at": "2026-10-12T12:43:21.087470+00:00",
+    "name": "eval-2506.09501",
+    "final_url": "https://arxiv.org/html/2506.09501v2",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "a42f7088db72f9b726420909b8fef459380971d52d54f5c3e8d8234ec5330bb6",
+    "status": "acquired_not_yet_read",
+    "chars": 66563,
+    "blocks": 158,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2506.09501.txt"
+  }
+}

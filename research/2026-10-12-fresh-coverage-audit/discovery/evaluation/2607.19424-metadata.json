@@ -1,0 +1,18 @@
+{
+  "id": "2607.19424",
+  "title": "JailMeter: An Evidence-Based Evaluation Framework for Jailbreak Attacks on Large Language Models",
+  "history": "\n       Submission history  From: Jingyu Zhang [ view email ]            [v1] \n        Mon, 20 Jul 2026 12:38:49 UTC (289 KB) \n",
+  "html_url": "https://arxiv.org/html/2607.19424v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2607.19424v1",
+    "accessed_at": "2026-10-12T12:43:22.107458+00:00",
+    "name": "eval-2607.19424",
+    "final_url": "https://arxiv.org/html/2607.19424v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "ca14e669e5e8e9caef5edd1871456016898a40af02a7c7c0961de1bc64b6d790",
+    "status": "acquired_not_yet_read",
+    "chars": 53922,
+    "blocks": 173,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2607.19424.txt"
+  }
+}

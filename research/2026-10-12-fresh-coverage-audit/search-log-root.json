@@ -1,0 +1,251 @@
+[
+  {
+    "platform": "web search",
+    "searched_at": "2026-10-12T12:04:29.145938+00:00",
+    "queries": [
+      "site.arxiv.org 2026 speculative decoding safety integrity attacks EAGLE3",
+      "site.arxiv.org 2025 2026 draft model poisoning speculative verification attack",
+      "site.arxiv.org 2026 LLM KV cache perturbation inference attack quantization backdoor"
+    ],
+    "inspected_results": [
+      "2608.09225",
+      "2606.29239",
+      "2606.09864",
+      "2508.09442",
+      "Alibaba-AAIG/SEAGLE"
+    ],
+    "scope": "Fresh gap search after supplied reference reading; results are discovery leads, not full-text findings."
+  },
+  {
+    "platform": "web search",
+    "query": "site:arxiv.org 2025 2026 jailbreak \"KV\" \"Hijack\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "site:arxiv.org \"PROMPTPEEK\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "site:arxiv.org \"InputSnatch\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "site:usenix.org \"EarlyBird\" LLM",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"HijackKV\" arxiv",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"EarlyBird\" \"LLM\" \"cache\" paper",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"PromptPeek\" \"LLM\" attack paper",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"phantom-kv\" paper github",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Subliminal Steering\" arxiv full fine tuning SGD",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"PromptPeek\" NDSS2025",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Shadow in the Cache\"2508.09442",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"quantization\" \"Q-Misalign\" arxiv",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"I Know What You Asked\" \"2024\" prompt leakage",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Cache Me, Catch You\" NDSS2026",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Early Bird Catches\" \"Leak\" LLM",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"I Know What You Asked\" \"Prompt Leakage\" 2024",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Cache Me, Catch You\" arxiv",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Q-Misalign\" quantization ICLR2025",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "site:openreview.net \"Durable Quantization Conditioned Misalignment Attack\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Wiretapping LLMs\" \"2025/167\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Subliminal\" \"2606.00995\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"KVGov\" \"2608.09225\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"RedVisor\" \"2602.01795\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Wiretapping LLMs\" pdf",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"2602.06036\" \"2607.05147\"",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"2609.24150\" speculative",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Wiretapping LLMs\" site:cs.yale.edu",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Wiretapping LLMs\" site:mahdisoleimanii.github.io",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  },
+  {
+    "platform": "web search",
+    "query": "\"Wiretapping LLMs\" site:arxiv.org",
+    "searched_at": "2026-10-12",
+    "filters": "July 2024 onward inclusion screening; primary-source verification",
+    "inspected_source_ids": [],
+    "note": "Actual issued query; exact time not retained in this file. Inspected results are documented in corresponding source notes. Search results alone are not findings."
+  }
+]

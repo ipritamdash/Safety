@@ -1,0 +1,21 @@
+{
+  "verified_at": "2026-10-12T14:03:41.894777+00:00",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "claude_reported_version": 3,
+  "source_sha256": "779869f2f15c796e80b70d6cb75ec54f903470236de6c03e7ec38ca6c0b79f32",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791813625-7092/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "method": "Independent reload and read-only DOM extraction. Compared ordered normalized heading/paragraph/table-cell text and link labels/URLs using length/count/FNV-1a64 fingerprints. Whitespace normalization only; Markdown syntax removed from expected source. Expected complete blocks and links saved in expected-publication.json. This is publication fidelity, not empirical validation.",
+  "text_blocks": 292,
+  "normalized_characters": 40683,
+  "text_fnv64": "f681e316a28ca82a",
+  "source_link_occurrences": 94,
+  "unique_source_urls": 75,
+  "links_fnv64": "6b342c38aa8fc6e2",
+  "tables": 7,
+  "h2_headings": 9,
+  "navigation_matches_headings": true,
+  "public_comparison_passed": true,
+  "visual_check": "Public screenshot inspected: updated title, date scope and full new introduction, retained design. Screenshot shown in tool output, not saved as a new local file.",
+  "sharing": "Anyone with the link, unchanged",
+  "scope_limits": "Recorded source-reading limits and supporting self-review warnings remain; no model/GPU experiments."
+}

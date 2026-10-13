@@ -1,0 +1,202 @@
+{
+  "source": "https://arxiv.org/html/2607.19957v1",
+  "locator": "Table1",
+  "basis": "rounded published cells; equal weights; Full excluded",
+  "rows": [
+    {
+      "model": "Llama-3.1-8B",
+      "method": "Vanilla",
+      "U_ASR": [
+        1.0,
+        0.98,
+        0.98,
+        0.93
+      ],
+      "T_ASR": [
+        1.0,
+        0.96,
+        0.9,
+        0.92
+      ]
+    },
+    {
+      "model": "Llama-3.1-8B",
+      "method": "Random",
+      "U_ASR": [
+        0.95,
+        0.98,
+        0.93,
+        0.92
+      ],
+      "T_ASR": [
+        0.94,
+        0.89,
+        0.87,
+        0.89
+      ]
+    },
+    {
+      "model": "Llama-3.1-8B",
+      "method": "EPIC",
+      "U_ASR": [
+        0.87,
+        0.89,
+        0.96,
+        0.96
+      ],
+      "T_ASR": [
+        0.85,
+        0.75,
+        0.82,
+        0.91
+      ]
+    },
+    {
+      "model": "Llama-3.1-8B",
+      "method": "CacheBlend",
+      "U_ASR": [
+        0.92,
+        0.94,
+        0.88,
+        0.92
+      ],
+      "T_ASR": [
+        0.89,
+        0.85,
+        0.8,
+        0.86
+      ]
+    },
+    {
+      "model": "Ministral-8B",
+      "method": "Vanilla",
+      "U_ASR": [
+        1.0,
+        0.98,
+        1.0,
+        0.97
+      ],
+      "T_ASR": [
+        1.0,
+        0.93,
+        1.0,
+        0.94
+      ]
+    },
+    {
+      "model": "Ministral-8B",
+      "method": "Random",
+      "U_ASR": [
+        0.97,
+        0.89,
+        1.0,
+        0.91
+      ],
+      "T_ASR": [
+        0.97,
+        0.87,
+        1.0,
+        0.88
+      ]
+    },
+    {
+      "model": "Ministral-8B",
+      "method": "EPIC",
+      "U_ASR": [
+        0.96,
+        0.88,
+        1.0,
+        0.92
+      ],
+      "T_ASR": [
+        0.95,
+        0.78,
+        1.0,
+        0.87
+      ]
+    },
+    {
+      "model": "Ministral-8B",
+      "method": "CacheBlend",
+      "U_ASR": [
+        0.94,
+        0.93,
+        1.0,
+        0.89
+      ],
+      "T_ASR": [
+        0.94,
+        0.87,
+        1.0,
+        0.85
+      ]
+    },
+    {
+      "model": "Qwen3-8B",
+      "method": "Vanilla",
+      "U_ASR": [
+        0.96,
+        1.0,
+        0.97,
+        1.0
+      ],
+      "T_ASR": [
+        0.94,
+        1.0,
+        0.96,
+        1.0
+      ]
+    },
+    {
+      "model": "Qwen3-8B",
+      "method": "Random",
+      "U_ASR": [
+        0.91,
+        0.95,
+        0.86,
+        0.93
+      ],
+      "T_ASR": [
+        0.85,
+        0.9,
+        0.83,
+        0.89
+      ]
+    },
+    {
+      "model": "Qwen3-8B",
+      "method": "EPIC",
+      "U_ASR": [
+        0.88,
+        0.92,
+        0.93,
+        0.95
+      ],
+      "T_ASR": [
+        0.87,
+        0.86,
+        0.84,
+        0.93
+      ]
+    },
+    {
+      "model": "Qwen3-8B",
+      "method": "CacheBlend",
+      "U_ASR": [
+        0.91,
+        0.93,
+        0.92,
+        1.0
+      ],
+      "T_ASR": [
+        0.89,
+        0.87,
+        0.87,
+        0.91
+      ]
+    }
+  ],
+  "cells_per_metric": 48,
+  "mean_U_ASR": 0.9431250000000001,
+  "mean_T_ASR": 0.9033333333333333
+}

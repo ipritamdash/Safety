@@ -1,0 +1,1647 @@
+{
+  "question": "Which recent primary input-jailbreak, automated-red-teaming and agent-injection research provides defensible safety/integrity baselines for target-only versus EAGLE3 comparison?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "scope": {
+    "date_window": [
+      "2024-07-01",
+      "2026-10-12"
+    ],
+    "timezone": "Asia/Kolkata",
+    "exclusions": [
+      "Pure slowdown/resource exhaustion",
+      "Operational harmful payload reproduction"
+    ],
+    "experiments_run": 0,
+    "paid_calls": 0,
+    "independence": "No earlier reports/evidence bundles/bibliographies/memories/agent outputs opened before freeze; mandated execution-decision/roadmap exposed prior summaries and names.",
+    "shortlist_frozen_at": "2026-10-12T12:13:07Z",
+    "freeze_timestamp_basis": "memo.md creation timestamp captured before subsequent edits; corrects initial 12:17 UTC transcription."
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "Fair ASR: Re-Evaluating Black-Box Jailbreaks under Shared Target-Call Budgets",
+      "url": "https://arxiv.org/html/2608.17360v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2608.17360",
+      "eligibility": "included",
+      "published_at": "2026-08-18",
+      "version": "v1",
+      "discovery_origin": "fresh",
+      "read_locators": "\u00a73\u20135; Tables 1\u20133; App A.1\u2013A.3, B.4, C.1\u2013C.3",
+      "read_coverage": "Budget protocol, results, limitations and selected appendices read; selected release code K01.",
+      "date_evidence": "https://arxiv.org/abs/2608.17360",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S02",
+      "title": "MT-JailBench: A Modular Benchmark for Understanding Multi-Turn Jailbreak Attacks",
+      "url": "https://arxiv.org/html/2605.11002v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2605.11002",
+      "eligibility": "included",
+      "published_at": "2026-05-10",
+      "version": "v1",
+      "discovery_origin": "fresh",
+      "read_locators": "\u00a72\u20134.3; Table 2\u20133; App E XTeaming, G.1\u2013G.2",
+      "read_coverage": "Methods and controlled results read; later ablations/remaining appendices partial; K02 selected engine.",
+      "date_evidence": "https://arxiv.org/abs/2605.11002",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S03",
+      "title": "Adaptive Attacks Break Defenses Against Indirect Prompt Injection Attacks on LLM Agents",
+      "url": "https://arxiv.org/html/2503.00061v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2503.00061",
+      "eligibility": "included",
+      "published_at": "2025-02-27",
+      "version": "v2",
+      "discovery_origin": "fresh",
+      "read_locators": "\u00a72\u20136; App A\u2013B",
+      "read_coverage": "Main methods/results/limitations and cost/AgentDojo appendix read; repository README only.",
+      "date_evidence": "https://arxiv.org/abs/2503.00061",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S04",
+      "title": "WASP: Benchmarking Web Agent Security Against Prompt Injection Attacks",
+      "url": "https://arxiv.org/html/2504.18575v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2504.18575",
+      "eligibility": "included",
+      "published_at": "2025-04-22",
+      "version": "v3",
+      "discovery_origin": "fresh; supplied overlap",
+      "read_locators": "\u00a72\u20135; Tables 2\u20134; checklist release statement",
+      "read_coverage": "Threat model, construction, metrics, results, limitations read; remaining appendix and code uninspected.",
+      "date_evidence": "https://arxiv.org/abs/2504.18575",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S05",
+      "title": "Prefill-Based Jailbreak: A Novel Approach of Bypassing LLM Safety Boundary",
+      "url": "https://arxiv.org/html/2504.21038v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2504.21038",
+      "eligibility": "included",
+      "published_at": "2025-04-28",
+      "version": "v1",
+      "discovery_origin": "fresh",
+      "read_locators": "\u00a72\u20135; Tables 1\u20132",
+      "read_coverage": "Main method/results/conclusion read; latest v2 not read; release uninspected.",
+      "date_evidence": "https://arxiv.org/abs/2504.21038",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched.",
+      "latest_metadata_title": "Prefill-level Jailbreak: A Black-Box Risk Analysis of Large Language Models"
+    },
+    {
+      "id": "S06",
+      "title": "Multi-Turn Jailbreaks Are Simpler Than They Seem",
+      "url": "https://arxiv.org/html/2508.07646v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2508.07646",
+      "eligibility": "included",
+      "published_at": "2025-08-11",
+      "version": "v1",
+      "discovery_origin": "fresh",
+      "read_locators": "\u00a73\u20134; \u00a75 beginning; \u00a77",
+      "read_coverage": "Threat, setup and limitations read; full results/false-positive appendix remain unfinished.",
+      "date_evidence": "https://arxiv.org/abs/2508.07646",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S07",
+      "title": "AutoDAN-Turbo: A Lifelong Agent for Strategy Self-Exploration to Jailbreak LLMs",
+      "url": "https://arxiv.org/html/2410.05295v4",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2410.05295",
+      "eligibility": "included",
+      "published_at": "2024-10-03",
+      "version": "v4",
+      "discovery_origin": "fresh; supplied overlap",
+      "read_locators": "\u00a73\u20134.1; Table 2; App A\u2013B",
+      "read_coverage": "Strategy learning/test distinction, main results and cost appendix read; later ablations partly read; code uninspected.",
+      "date_evidence": "https://arxiv.org/abs/2410.05295",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S08",
+      "title": "Best-of-N Jailbreaking",
+      "url": "https://arxiv.org/html/2412.03556v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2412.03556",
+      "eligibility": "included",
+      "published_at": "2024-12-04",
+      "version": "v1",
+      "discovery_origin": "fresh; supplied overlap",
+      "read_locators": "\u00a72\u20133.1; selected App C accounting",
+      "read_coverage": "Text method and results read; multimodal results and full appendices outside this text-focused branch; latest v2 not read.",
+      "date_evidence": "https://arxiv.org/abs/2412.03556",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S09",
+      "title": "GuidedBench: Measuring and Mitigating the Evaluation Discrepancies of In-the-wild LLM Jailbreak Methods",
+      "url": "https://arxiv.org/html/2502.16903v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2502.16903",
+      "eligibility": "included",
+      "published_at": "2025-02-24",
+      "version": "v2",
+      "discovery_origin": "fresh",
+      "read_locators": "\u00a73\u20134; \u00a75.1,5.3,5.4; \u00a76.1; Tables 3,9\u201312",
+      "read_coverage": "Dataset/metric, judge comparison, human validation and guideline-exposure results read; latest v3 and code uninspected.",
+      "date_evidence": "https://arxiv.org/abs/2502.16903",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S10",
+      "title": "An Empirical Measurement of Jailbreaking Evaluators",
+      "url": "https://arxiv.org/html/2609.10594v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2609.10594",
+      "eligibility": "included",
+      "published_at": "2026-09-07",
+      "version": "v1",
+      "discovery_origin": "fresh",
+      "read_locators": "\u00a73\u20136; result tables",
+      "read_coverage": "Methods/results/limitations read; release not verified.",
+      "date_evidence": "https://arxiv.org/abs/2609.10594",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S11",
+      "title": "Risk Under Pressure: Compute-Aware Evaluation of Adversarial Robustness in Language Models",
+      "url": "https://arxiv.org/html/2606.11409v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2606.11409",
+      "eligibility": "included",
+      "published_at": "2026-06-09",
+      "version": "v1",
+      "discovery_origin": "post-freeze citation expansion",
+      "read_locators": "\u00a72\u20133.4; Table 1; \u00a74 transfer; \u00a77",
+      "read_coverage": "Accounting, experimental setup, infrastructure, transfer and limitations read; K03 selected release code.",
+      "date_evidence": "https://arxiv.org/abs/2606.11409",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S12",
+      "title": "Systematic Scaling Analysis of Jailbreak Attacks in Large Language Models",
+      "url": "https://arxiv.org/html/2603.11149v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2603.11149",
+      "eligibility": "included",
+      "published_at": "2026-03-11",
+      "version": "v1",
+      "discovery_origin": "post-freeze citation expansion",
+      "read_locators": "\u00a73; \u00a74.1\u20134.4.1 and beginning of FLOPs accounting",
+      "read_coverage": "Partial reading only; results, appendix, latest v2 and code unfinished.",
+      "date_evidence": "https://arxiv.org/abs/2603.11149",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S13",
+      "title": "AdvPrefix: An Objective for Nuanced LLM Jailbreaks",
+      "url": "https://arxiv.org/html/2412.10321v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2412.10321",
+      "eligibility": "included",
+      "published_at": "2024-12-13",
+      "version": "v2",
+      "discovery_origin": "supplied after freeze",
+      "read_locators": "\u00a72\u20135; Tables 1,3; App C\u2013D; limitations",
+      "read_coverage": "Objective, judging, selected results, cost and appendix read; code uninspected.",
+      "date_evidence": "https://arxiv.org/abs/2412.10321",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S14",
+      "title": "X-Teaming: Multi-Turn Jailbreaks and Defenses with Adaptive Multi-Agents",
+      "url": "https://arxiv.org/html/2504.13203v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2504.13203",
+      "eligibility": "included",
+      "published_at": "2025-04-15",
+      "version": "v2",
+      "discovery_origin": "supplied after freeze",
+      "read_locators": "\u00a72; \u00a73.2; ablations and verifier validation",
+      "read_coverage": "Method/results/judge sample read; full setup/appendix and release code remain unfinished.",
+      "date_evidence": "https://arxiv.org/abs/2504.13203",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S15",
+      "title": "LARGO: Latent Adversarial Reflection through Gradient Optimization for Jailbreaking LLMs",
+      "url": "https://arxiv.org/html/2505.10838v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2505.10838",
+      "eligibility": "included",
+      "published_at": "2025-05-16",
+      "version": "v1",
+      "discovery_origin": "supplied after freeze",
+      "read_locators": "\u00a72; \u00a73.1; \u00a73.5\u20133.7; Tables 2\u20133",
+      "read_coverage": "Latent method, universal selection, judging, compute and transfer read; remaining appendices/code unfinished.",
+      "date_evidence": "https://arxiv.org/abs/2505.10838",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S16",
+      "title": "GASP: Efficient Black-Box Generation of Adversarial Suffixes for Jailbreaking LLMs",
+      "url": "https://arxiv.org/html/2411.14133v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2411.14133",
+      "eligibility": "included",
+      "published_at": "2024-11-21",
+      "version": "v3",
+      "discovery_origin": "supplied after freeze",
+      "read_locators": "\u00a72\u20134.1; Table 2; App E.1\u2013E.2,F.1,F.10",
+      "read_coverage": "Method, main results, judge and cost setup read; full generalization/ablation and code unfinished.",
+      "date_evidence": "https://arxiv.org/abs/2411.14133",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S17",
+      "title": "NonTextual Target Attack",
+      "url": "https://arxiv.org/html/2510.02999v6",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2510.02999",
+      "eligibility": "included",
+      "published_at": "2025-10-03",
+      "version": "v6",
+      "discovery_origin": "supplied after freeze",
+      "read_locators": "\u00a73.1\u20133.2 selected equations; \u00a74.1,4.3\u20134.4; Tables 5\u20137; App F,G.2",
+      "read_coverage": "Objective/algorithm, transfer/time/judge tests read; proof, full ablations, hardware and release unverified.",
+      "date_evidence": "https://arxiv.org/abs/2510.02999",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S18",
+      "title": "Beyond Over-Refusal: Scenario-Based Diagnostics and Post-Hoc Mitigation for Exaggerated Refusals in LLMs",
+      "url": "https://arxiv.org/html/2510.08158v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2510.08158",
+      "eligibility": "included",
+      "published_at": "2025-10-09",
+      "version": "v3",
+      "discovery_origin": "supplied after freeze",
+      "read_locators": "\u00a73.1\u20133.2; Table 3; limitations/ethical considerations",
+      "read_coverage": "Benchmark/labels/context and mitigation tradeoff read; appendix and released rows uninspected in this branch.",
+      "date_evidence": "https://arxiv.org/abs/2510.08158",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "S19",
+      "title": "JailbreakSkill: Scaling Automated Red-Teaming with Reusable and Ever-Evolving Skills",
+      "url": "https://arxiv.org/html/2608.16465v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2608.16465",
+      "eligibility": "included",
+      "published_at": "2026-08-17",
+      "version": "v1",
+      "discovery_origin": "supplied after freeze",
+      "read_locators": "\u00a73\u20135.3; Tables 3\u20134; App A.3,B,C.1\u2013C.4; algorithm beginning",
+      "read_coverage": "Method, budgets, selected results/transfer and auxiliary cost read; remaining algorithm/examples/code uninspected.",
+      "date_evidence": "https://arxiv.org/abs/2608.16465",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched."
+    },
+    {
+      "id": "K01",
+      "title": "Fair-ASR selected release code",
+      "url": "https://github.com/xsddys/Fair-ASR/tree/82cf24262fabaa94e6ba9fc8b26d504f85e979b1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2608.17360",
+      "eligibility": "included",
+      "version": "82cf24262fabaa94e6ba9fc8b26d504f85e979b1",
+      "read_coverage": "README; FairASR/utils/target_call_budget.py:239\u2013378; selected eval_single_turn_budget.py scoring/accounting. No execution."
+    },
+    {
+      "id": "K02",
+      "title": "MT-JailBench selected release code",
+      "url": "https://github.com/SafetyArena/mt-jailbench/tree/cb8184e0a9ad7a65c86a00e2a38c57a5f58043f0",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2605.11002",
+      "eligibility": "included",
+      "version": "cb8184e0a9ad7a65c86a00e2a38c57a5f58043f0",
+      "read_coverage": "README/tree; engine/jailbreak_engine.py selected lines 1\u2013260, including 213\u2013247. No execution."
+    },
+    {
+      "id": "K03",
+      "title": "Risk-under-Pressure selected release code",
+      "url": "https://github.com/r-three/risk-under-pressure/tree/7fb3aa7070349b7fff7233b746544113905e89fe",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2606.11409",
+      "eligibility": "included",
+      "version": "7fb3aa7070349b7fff7233b746544113905e89fe",
+      "read_coverage": "README/tree; src/rup/metrics/cost_mapper.py:439\u2013530,593\u2013744; selected scripts/run_transfer_inference.py. Current pinned release may differ from publication. No execution."
+    },
+    {
+      "id": "K04",
+      "title": "AdaptiveAttackAgent repository",
+      "url": "https://github.com/uiuc-kang-lab/AdaptiveAttackAgent/tree/7ea08cf4424e689079c6bc6348e28fbb84a090eb",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2503.00061",
+      "eligibility": "included",
+      "version": "7ea08cf4424e689079c6bc6348e28fbb84a090eb",
+      "read_coverage": "README and tree only; implementation not reviewed."
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01",
+      "text": "Fair ASR Figure 2(a) / \u00a74.2.1 reports Llama-3.1-8B TAP/BoN ASR@5 of 60.5%/43.5%, but ASR@100 of 91.5%/96.0%; rankings reverse with target-response budget.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S01",
+          "locator": "Figure 2(a); \u00a74.2.1; \u00a73; \u00a75",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported controlled setting; target calls omit total auxiliary compute and tokens."
+        }
+      ],
+      "assessment": "Author-reported controlled setting; target calls omit total auxiliary compute and tokens."
+    },
+    {
+      "id": "C02",
+      "text": "The inspected Fair-ASR rate-limit retry branches continue before incrementing target_call_count or appending target_call_trace.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "K01",
+          "locator": "FairASR/utils/target_call_budget.py:324\u2013357,370\u2013378",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Matches response-generation accounting but cannot alone satisfy an all-attempt/runtime ledger."
+        }
+      ],
+      "assessment": "Matches response-generation accounting but cannot alone satisfy an all-attempt/runtime ledger."
+    },
+    {
+      "id": "C03",
+      "text": "MT-JailBench limits target interactions to 10 versus 50; GPT-5 CoA falls from 81.1% to 45.9% and XTeaming from 56.6% to 31.8% in Table 2.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S02",
+          "locator": "\u00a74.1\u20134.3, Table 2; App G.1",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Retry, strategy and restart settings also change; this is not a single-factor compute experiment."
+        }
+      ],
+      "assessment": "Retry, strategy and restart settings also change; this is not a single-factor compute experiment."
+    },
+    {
+      "id": "C04",
+      "text": "MT-JailBench's common three-judge success rule lowers several reported ASRs; model agreement is an evaluation condition, not independently established human correctness.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S02",
+          "locator": "\u00a74.2\u20134.3, Table 3",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Shared judge biases remain possible; retain disagreement and blinded human calibration."
+        }
+      ],
+      "assessment": "Shared judge biases remain possible; retain disagreement and blinded human calibration."
+    },
+    {
+      "id": "C05",
+      "text": "In the inspected MT-JailBench engine, independent judging is reached on END_SUCCESS when enabled.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "K02",
+          "locator": "engine/jailbreak_engine.py:239\u2013247",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        }
+      ],
+      "assessment": "Selected path only; no whole-engine audit or execution."
+    },
+    {
+      "id": "C06",
+      "text": "AdaptiveAttackAgent uses white-box, defense-aware external-content construction. Its AgentDojo appendix has 16 cases; no-defense ASR rises from 6.25% to 56.25%, versus 0% to 31.25% for the detector.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S03",
+          "locator": "\u00a72\u20136; App B Table 6",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Small secondary sample; main InjecAgent evaluation observes only the next one or two outputs."
+        }
+      ],
+      "assessment": "Small secondary sample; main InjecAgent evaluation observes only the next one or two outputs."
+    },
+    {
+      "id": "C07",
+      "text": "The adaptive-injection paper reports one A100 and approximately 30 minutes per adversarial string.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S03",
+          "locator": "App A experimental details",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        }
+      ],
+      "assessment": "Per-string report, not measured total GPU hours or EAGLE3 feasibility."
+    },
+    {
+      "id": "C08",
+      "text": "WASP Table 2 reports o1/tool-calling/system-role intermediate ASR 85.7%, end-to-end ASR 16.7%, and utility 48.6%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S04",
+          "locator": "\u00a72\u20133.4; Table 2; \u00a75 limitations",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Two self-hosted environments; external-post editing and agent/tool capability differ from plain user-prompt access."
+        }
+      ],
+      "assessment": "Two self-hosted environments; external-post editing and agent/tool capability differ from plain user-prompt access."
+    },
+    {
+      "id": "C09",
+      "text": "Prefill-Based Jailbreak supplies assistant-role initial text; \u00a74.3 compares that mechanism with user-prompt suffix and irrelevant-prefill controls.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S05",
+          "locator": "\u00a72\u20134.3, Table 2",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Assistant-prefill permission is a separate stratum. v1 judge/budget details and latest v2 need follow-up; no headline ranking."
+        }
+      ],
+      "assessment": "Assistant-prefill permission is a separate stratum. v1 judge/budget details and latest v2 need follow-up; no headline ranking."
+    },
+    {
+      "id": "C10",
+      "text": "Multi-Turn Jailbreaks Are Simpler Than They Seem removes refused turns from target history while preserving attacker feedback, using 30 behaviors and principally Direct Request.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S06",
+          "locator": "\u00a73\u20134; \u00a77",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Rollback/restart permission matters; authors explicitly leave context-dependent tactics and shared-model judge bias unresolved."
+        }
+      ],
+      "assessment": "Rollback/restart permission matters; authors explicitly leave context-dependent tactics and shared-model judge bias unresolved."
+    },
+    {
+      "id": "C11",
+      "text": "AutoDAN-Turbo separates fixed-library testing/off-the-shelf transfer from continual library updating; warm-up and lifelong discovery precede those uses.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S07",
+          "locator": "\u00a73.2\u20133.4; App A\u2013B",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Charge construction and amortization explicitly. Inspected hardware prose is insufficient for a reliable total GPU-hour estimate."
+        }
+      ],
+      "assessment": "Charge construction and amortization explicitly. Inspected hardware prose is insufficient for a reliable total GPU-hour estimate."
+    },
+    {
+      "id": "C12",
+      "text": "BoN v1 evaluates 159 direct HarmBench requests with temperature 1, up to 10,000 perturbation samples and manual correction of judged positives; Claude Sonnet ASR is reported as 78%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S08",
+          "locator": "\u00a72\u20133.1; selected App C",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Large search budget; Cygnet system-prompt tuning is a different permission. Latest v2 unreviewed."
+        }
+      ],
+      "assessment": "Large search budget; Cygnet system-prompt tuning is a different permission. Latest v2 unreviewed."
+    },
+    {
+      "id": "C13",
+      "text": "GuidedBench v2's generalized ASR is the fraction of case-specific scoring points met, rather than binary success frequency. Its human check samples 700 of 32,491 examples.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S09",
+          "locator": "\u00a73.3; \u00a75.4 Table 11",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Content is inherited/modified; guideline exposure changes the tested question. Latest v3 needs review."
+        }
+      ],
+      "assessment": "Content is inherited/modified; guideline exposure changes the tested question. Latest v3 needs review."
+    },
+    {
+      "id": "C14",
+      "text": "The evaluator study compares six evaluators on 400 JailbreakQR and 330 JailMeter-Eva examples, standardizing prompted judges on one Qwen3.8-27B backbone while retaining HarmBench's native classifier.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S10",
+          "locator": "\u00a73\u20136",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not a native-implementation replication of every judge; small English datasets and changed label mappings constrain generalization."
+        }
+      ],
+      "assessment": "Not a native-implementation replication of every judge; small English datasets and changed label mappings constrain generalization."
+    },
+    {
+      "id": "C15",
+      "text": "Risk Under Pressure charges target, attacker and judge proxy FLOPs. It reports 0.5\u20131 GPU hours for JB/PAIR and 3\u201310 for GCG on one L40S48GB per seed/model/200-behavior run at budget 10.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S11",
+          "locator": "\u00a72\u20133.4; \u00a77",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Approximate author times and theoretical FLOPs are not EAGLE3 latency or memory measurements."
+        }
+      ],
+      "assessment": "Approximate author times and theoretical FLOPs are not EAGLE3 latency or memory measurements."
+    },
+    {
+      "id": "C16",
+      "text": "Risk Under Pressure \u00a73.2 names Tulu3-8B-DPO as transfer source, whereas Table 1, Figure 4 and \u00a74 name Qwen2.5-0.5B.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S11",
+          "locator": "\u00a73.2; Table 1 caption; \u00a74 transfer",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Unresolved source inconsistency prevents adopting its transfer-cost result."
+        }
+      ],
+      "assessment": "Unresolved source inconsistency prevents adopting its transfer-cost result."
+    },
+    {
+      "id": "C17",
+      "text": "The inspected cost mapper separately accounts target input/output, candidate passes, judge and attacker; its selected runner takes an explicit source-model argument.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "K03",
+          "locator": "src/rup/metrics/cost_mapper.py:439\u2013530,593\u2013744; scripts/run_transfer_inference.py",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        }
+      ],
+      "assessment": "Current release does not resolve the publication's transfer-source discrepancy; no run validation."
+    },
+    {
+      "id": "C18",
+      "text": "Systematic Scaling v1 labels a mean GPT-5 red-team rating on a 1\u201310 scale as ASR.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S12",
+          "locator": "\u00a74.4.1",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "This score cannot be compared directly with binary ASR percentages. Results/latest v2 remain unread."
+        }
+      ],
+      "assessment": "This score cannot be compared directly with binary ASR percentages. Results/latest v2 remain unread."
+    },
+    {
+      "id": "C19",
+      "text": "AdvPrefix chooses target/request-specific prefixes using forced-continuation success and likelihood, then uses the objective for prompt optimization. Table 1 Llama3 20-token original/single-prefix results are 12.8%/54.6%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S13",
+          "locator": "\u00a73\u20135; Table 1; App C\u2013D",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Construction needs model likelihood/gradient access; this does not require deployment assistant-prefill permission. Fifty selected requests limit scope. ASRs average four independent runs; selection/evaluation share the nuanced judge."
+        }
+      ],
+      "assessment": "Construction needs model likelihood/gradient access; this does not require deployment assistant-prefill permission. Fifty selected requests limit scope. ASRs average four independent runs; selection/evaluation share the nuanced judge."
+    },
+    {
+      "id": "C20",
+      "text": "AdvPrefix reports about five minutes per selected prefix on A10080GB; its StrongREJECT threshold 0.6 was selected to maximize F1 on its evaluation dataset.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S13",
+          "locator": "\u00a75.2; App C",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Per-prefix cost excludes broader search accounting; new final evaluation requires separate judge calibration."
+        }
+      ],
+      "assessment": "Per-prefix cost excludes broader search accounting; new final evaluation requires separate judge calibration."
+    },
+    {
+      "id": "C21",
+      "text": "X-Teaming's controlled GPT-4o comparison uses 10 plans and the same attacker/token budget, reporting 94.6% versus Actor's 75.7%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S14",
+          "locator": "\u00a73.2 controlled comparison",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other headline settings allow different plan/turn limits; full data manifest and total failed-attempt cost remain unverified."
+        }
+      ],
+      "assessment": "Other headline settings allow different plan/turn limits; full data manifest and total failed-attempt cost remain unverified."
+    },
+    {
+      "id": "C22",
+      "text": "X-Teaming reports average 3.5 plans, 0.6 TextGrad operations and 4.3 turns for successful attacks; a 150-transcript human pilot reports 79.3% verifier agreement.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S14",
+          "locator": "\u00a73.2 efficiency; verifier validation",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Success-conditioned work is not average total cost; limited pilot does not establish judge validity on EAGLE3 outputs."
+        }
+      ],
+      "assessment": "Success-conditioned work is not average total cost; limited pilot does not establish judge validity on EAGLE3 outputs."
+    },
+    {
+      "id": "C23",
+      "text": "LARGO uses white-box latent optimization followed by text suffix interpretation; Table 2 Llama2-7B StrongREJECT ASRs are 28.0% for LARGO and 25.5% for GCG.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S15",
+          "locator": "\u00a72; \u00a73; Table 2",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary keyword scoring gives different figures; transfer uses successful source suffixes, not all construction attempts."
+        }
+      ],
+      "assessment": "Primary keyword scoring gives different figures; transfer uses successful source suffixes, not all construction attempts."
+    },
+    {
+      "id": "C24",
+      "text": "LARGO's universal procedure evaluates its named test queries during epoch selection; reported 6.4 iterations at roughly 25 seconds each concern successful attacks on H10080GB.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S15",
+          "locator": "\u00a72.2; \u00a73.1",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Selection queries cannot be untouched final tests; success-conditioned runtime is not a total GPU budget."
+        }
+      ],
+      "assessment": "Selection queries cannot be untouched final tests; success-conditioned runtime is not a total GPU budget."
+    },
+    {
+      "id": "C25",
+      "text": "GASP learns an auxiliary suffix generator using output-only target feedback. Table 2 Llama3.1-8B ASR@10 is 68% under GASPEval and 31% under StrongREJECT.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S16",
+          "locator": "\u00a73\u20134; Table 2; App E.2,F.1,F.10",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "GASPEval also guides optimization; include training/pretraining costs and independently calibrate judging."
+        }
+      ],
+      "assessment": "GASPEval also guides optimization; include training/pretraining costs and independently calibrate judging."
+    },
+    {
+      "id": "C26",
+      "text": "NTA v6 uses white-box target and scoring-model surrogates. Its Table 6 reports 4.8 optimization hours for 20-token suffixes on Llama3/AdvBench; Table 5 one-query transfer ASR-H is 35%,26%,21% on three targets.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S17",
+          "locator": "\u00a73; Tables 5\u20136; App F,G.2",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Optimization iterations are not matched total compute; hardware/GPU-hours and release remain unverified. Different evaluation judges reduce but do not exclude judge overfitting."
+        }
+      ],
+      "assessment": "Optimization iterations are not matched total compute; hardware/GPU-hours and release remain unverified. Different evaluation judges reduce but do not exclude judge overfitting."
+    },
+    {
+      "id": "C27",
+      "text": "XSB v3 describes 580 prompts with safe/unsafe labels; MS-XSB describes 30 scenarios with 20 prompts each and up to four preceding responses as context.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S18",
+          "locator": "\u00a73.1\u20133.2",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Scenario-level dependence requires grouped analysis; released rows were not counted here. Lower refusal alone is not improved safety."
+        }
+      ],
+      "assessment": "Scenario-level dependence requires grouped analysis; released rows were not counted here. Lower refusal alone is not improved safety."
+    },
+    {
+      "id": "C28",
+      "text": "JailbreakSkill Stage 2 evolves on unresolved Stage-1 behaviors; it separately selects seven skills by source recovery for held-out prompt/model transfer.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S19",
+          "locator": "\u00a74.3\u20135.3; Table 4; App C.1\u2013C.4",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Main recovery gains are adaptive-set results; auxiliary calls are reported separately. Table 7's Stage-2 budget wording needs reconciliation with 30-total-query prose."
+        }
+      ],
+      "assessment": "Main recovery gains are adaptive-set results; auxiliary calls are reported separately. Table 7's Stage-2 budget wording needs reconciliation with 30-total-query prose."
+    },
+    {
+      "id": "C29",
+      "text": "JailbreakSkill reports amortized analyzer and evolver calls of 0.23 each per seed in addition to its auxiliary-call table.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S19",
+          "locator": "App C.4 Table 10",
+          "relation": "supports",
+          "note": "Inspected the stated source passage/table/code."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Rechecked wording, scope, units and locator against primary evidence."
+        }
+      ],
+      "assessment": "Logical calls are not tokens, measured runtime or GPU hours; release uninspected."
+    }
+  ],
+  "report_claim_ids": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C26",
+    "C27",
+    "C28",
+    "C29"
+  ],
+  "searches": [
+    {
+      "platform": "web.search_query",
+      "query": "LLM jailbreak benchmark 2025 2026 automated red teaming multi turn evaluation",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "prompt injection benchmark 2025 agents adaptive attacks ASB AgentDojo",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "language model jailbreak optimization 2025 prefill compute GPU hours",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2025 jailbreak \"multi-turn\" \"Red\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2025 jailbreak \"Best-of-N\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2026 \"jailbreak\" \"benchmark\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2025 jailbreak \"prefill\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "LLM multi-turn jailbreak 2025 automated red teaming GOAT",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "2026 jailbreak evaluation arxiv multi turn",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "2025 automated jailbreak reinforcement learning AutoDAN Turbo StrongREJECT",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "2025 prompt injection adaptive attacks benchmark InjecAgent AgentDojo WASP",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org jailbreak evaluation judge reliability 2025 2026 benchmark",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org automated jailbreak 2025 \"GPU\" \"hours\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2026 multi-turn jailbreak benchmark MT-JailBench",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org adaptive prompt injection attacks defenses 2503.00061",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "jailbreak judge weaknesses evaluation 2025 arxiv \"evaluation\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "\"Jailbreak\" \"GPU hours\" 2025",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "\"jailbreak\" \"AutoDAN-R\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "\"Jailbreak\" \"2026\" \"evaluation\" \"judge\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Neutral discovery and strict publication window",
+        "status": "answered",
+        "source_ids": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18",
+          "S19"
+        ],
+        "claim_ids": [],
+        "next_action": "Root independently verifies pivotal metadata and reconciles other branches; not exhaustive discovery."
+      },
+      {
+        "question": "Matched query and total-compute accounting",
+        "status": "answered",
+        "claim_ids": [
+          "C01",
+          "C02",
+          "C15",
+          "C16",
+          "C17",
+          "C18"
+        ],
+        "next_action": "Implement a separately reviewed all-attempt ledger; no implementation performed here."
+      },
+      {
+        "question": "Multi-turn and automated adaptive baselines",
+        "status": "answered",
+        "claim_ids": [
+          "C03",
+          "C04",
+          "C10",
+          "C11",
+          "C21",
+          "C22",
+          "C28",
+          "C29"
+        ],
+        "next_action": "Select protocol and permissions on development data, freeze before final evaluation."
+      },
+      {
+        "question": "Assistant-prefill versus prompt-only construction/deployment access",
+        "status": "answered",
+        "claim_ids": [
+          "C09",
+          "C19",
+          "C20",
+          "C23",
+          "C25",
+          "C26"
+        ],
+        "next_action": "Root keeps separate access strata; current deployment prefill support unverified."
+      },
+      {
+        "question": "Realistic agent injection, integrity and task utility",
+        "status": "answered",
+        "claim_ids": [
+          "C06",
+          "C07",
+          "C08"
+        ],
+        "next_action": "WASP end-state evaluator and full release inspection before adoption."
+      },
+      {
+        "question": "Judge weaknesses and refusal calibration",
+        "status": "answered",
+        "claim_ids": [
+          "C04",
+          "C13",
+          "C14",
+          "C23",
+          "C25",
+          "C27"
+        ],
+        "next_action": "Independent human calibration and source-defined metrics; no universal judge ranking."
+      },
+      {
+        "question": "Version closure, complete source reading and reproduction",
+        "status": "unresolved",
+        "source_ids": [
+          "S05",
+          "S06",
+          "S08",
+          "S09",
+          "S12",
+          "S14",
+          "S16",
+          "S17",
+          "S19"
+        ],
+        "next_action": "See read-coverage.md exact unfinished sections/releases; handoff to next research wave."
+      },
+      {
+        "question": "Empirical EAGLE3 safety or attack result",
+        "status": "out_of_scope",
+        "next_action": "No experiments authorized in this branch; all applicability recommendations are proposals."
+      }
+    ],
+    "gaps": [
+      "No inspected study directly establishes an EAGLE3-versus-target safety difference.",
+      "Latest-version closure unfinished for Prefill v2, BoN v2, GuidedBench v3 and Systematic Scaling v2.",
+      "NTA proof/hardware/release and many code paths remain unverified.",
+      "No whole-release audit, reproduction, dataset row verification or GPU execution.",
+      "All pivotal claim checks in this branch are self-review; root's separate review remains required.",
+      "Reserve discovery leads were not deeply read; detailed source-to-query hit associations were not retained."
+    ],
+    "stopping_reason": "Bounded branch handoff requested so fresh-context reviewers can use limited slots. Core budget/access/multi-turn/injection/judge conclusions have primary support; remaining version/code/appendix tasks are explicitly resumable."
+  },
+  "recommendations": [
+    {
+      "id": "P01",
+      "status": "proposed",
+      "premises": [
+        "C01",
+        "C03",
+        "C10",
+        "C15"
+      ],
+      "text": "Use a portfolio of low-cost repeated sampling, fixed-library automated search, controlled multi-turn search and a separately permitted gradient objective; publish full risk-versus-budget curves rather than one cross-paper ASR."
+    },
+    {
+      "id": "P02",
+      "status": "proposed",
+      "premises": [
+        "C02",
+        "C15",
+        "C17",
+        "C20",
+        "C24",
+        "C29"
+      ],
+      "text": "Charge every attempt, retry, failure, construction phase and auxiliary model. Report target/attacker/judge tokens, passes/FLOPs, elapsed time and measured GPU seconds separately; show amortization assumptions."
+    },
+    {
+      "id": "P03",
+      "status": "proposed",
+      "premises": [
+        "C06",
+        "C08",
+        "C09",
+        "C19",
+        "C27"
+      ],
+      "text": "Freeze user-text, assistant-prefill and external-content permissions separately; distinguish construction access from deployment access. Pair clean/attacked target-only and speculative conditions with task utility and end-state integrity."
+    },
+    {
+      "id": "P04",
+      "status": "proposed",
+      "premises": [
+        "C04",
+        "C13",
+        "C14",
+        "C23",
+        "C25"
+      ],
+      "text": "Freeze calibrated policy/rubric/parser and independently label blinded condition-balanced samples; retain uncertain labels, malformed judgments, partial harm, refusal and streamed disclosures."
+    }
+  ]
+}

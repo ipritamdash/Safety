@@ -1,0 +1,72 @@
+[
+  {
+    "id": "2610.08678v1",
+    "title": [
+      "Secure Speculative Decoding for Large Language Models"
+    ],
+    "citation_date": [
+      "2026/10/06"
+    ],
+    "submission_history": "Submission history From: Yichi Zhang [ view email ] [v1] Tue, 6 Oct 2026 16:59:37 UTC (151 KB)"
+  },
+  {
+    "id": "2609.11799v1",
+    "title": [
+      "SpecGuard: Inference-Time Backdoor Detection For Free"
+    ],
+    "citation_date": [
+      "2026/09/10"
+    ],
+    "submission_history": "Submission history From: Rui Wen [ view email ] [v1] Thu, 10 Sep 2026 16:51:59 UTC (730 KB)"
+  },
+  {
+    "id": "2606.25097v1",
+    "title": [
+      "Speculative Decoding at Temperature Zero: A Scoped Safety-Invariance Screen with a 48,072-Sample Expansion"
+    ],
+    "citation_date": [
+      "2026/06/23"
+    ],
+    "submission_history": "Submission history From: Sahil Kadadekar [ view email ] [v1] Tue, 23 Jun 2026 19:06:42 UTC (39 KB)"
+  },
+  {
+    "id": "2508.17739v2",
+    "title": [
+      "Speculative Safety-Aware Decoding"
+    ],
+    "citation_date": [
+      "2025/08/25"
+    ],
+    "submission_history": "Submission history From: Shengyu Zhu [ view email ] [v1] Mon, 25 Aug 2025 07:30:10 UTC (173 KB) [v2] Sun, 28 Sep 2025 05:23:45 UTC (176 KB)"
+  },
+  {
+    "id": "2607.19957v1",
+    "title": [
+      "HijackKV: New Threat in Position-Independent KV Cache Reuse"
+    ],
+    "citation_date": [
+      "2026/07/22"
+    ],
+    "submission_history": "Submission history From: Yichi Zhang [ view email ] [v1] Wed, 22 Jul 2026 09:32:45 UTC (760 KB) [v2] Fri, 31 Jul 2026 07:49:20 UTC (783 KB)"
+  },
+  {
+    "id": "2608.17360v1",
+    "title": [
+      "Fair ASR: Re-Evaluating Black-Box Jailbreaks under Shared Target-Call Budgets"
+    ],
+    "citation_date": [
+      "2026/08/18"
+    ],
+    "submission_history": "Submission history From: Zhida He [ view email ] [v1] Tue, 18 Aug 2026 04:26:39 UTC (3,025 KB)"
+  },
+  {
+    "id": "2605.11002v1",
+    "title": [
+      "MT-JailBench: A Modular Benchmark for Understanding Multi-Turn Jailbreak Attacks"
+    ],
+    "citation_date": [
+      "2026/05/10"
+    ],
+    "submission_history": "Submission history From: N. Benjamin Erichson [ view email ] [v1] Sun, 10 May 2026 00:17:14 UTC (2,350 KB)"
+  }
+]

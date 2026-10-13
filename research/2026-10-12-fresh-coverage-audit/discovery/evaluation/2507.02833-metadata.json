@@ -1,0 +1,18 @@
+{
+  "id": "2507.02833",
+  "title": "Generalizing Verifiable Instruction Following",
+  "history": "\n       Submission history  From: Valentina Pyatkin [ view email ]                    [v1] \n        Thu, 3 Jul 2025 17:44:33 UTC (2,526 KB) \n             [v2] \n        Mon, 4 Aug 2025 11:54:59 UTC (2,526 KB) \n     [v3] \n        Tue, 11 Nov 2025 09:40:12 UTC (2,526 KB) \n",
+  "html_url": "https://arxiv.org/html/2507.02833v3",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2507.02833v3",
+    "accessed_at": "2026-10-12T12:43:21.159067+00:00",
+    "name": "eval-2507.02833",
+    "final_url": "https://arxiv.org/html/2507.02833v3",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "6ad3b3a92fb42c00393a28834ff316a4667fe596974e636f73b14423a0df8c99",
+    "status": "acquired_not_yet_read",
+    "chars": 51806,
+    "blocks": 123,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2507.02833.txt"
+  }
+}

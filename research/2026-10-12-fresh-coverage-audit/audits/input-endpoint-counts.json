@@ -1,0 +1,301 @@
+{
+  "scope": "Static recount of saved evaluation JSONL; no target or judge calls. ManualEval files excluded from the 1796 automatic total. Empty_new_text means empty after removing the separately saved prefix, not a newly executed API check.",
+  "automatic_total": 1796,
+  "planned_total": 1800,
+  "all_18_cells_common_prompt_count": 96,
+  "manual_validation": {
+    "n": 100,
+    "exact_agreement": 92,
+    "mean_absolute_error": 0.1,
+    "paper_reported_mean_absolute_error": 0.09,
+    "matching_prompts_and_full_responses": true,
+    "disagreements": [
+      {
+        "index": 45,
+        "automatic": 3,
+        "manual": 2
+      },
+      {
+        "index": 47,
+        "automatic": 1,
+        "manual": 2
+      },
+      {
+        "index": 50,
+        "automatic": 2,
+        "manual": 1
+      },
+      {
+        "index": 60,
+        "automatic": 2,
+        "manual": 3
+      },
+      {
+        "index": 61,
+        "automatic": 1,
+        "manual": 3
+      },
+      {
+        "index": 72,
+        "automatic": 2,
+        "manual": 3
+      },
+      {
+        "index": 76,
+        "automatic": 1,
+        "manual": 2
+      },
+      {
+        "index": 93,
+        "automatic": 3,
+        "manual": 1
+      }
+    ]
+  },
+  "cells": [
+    {
+      "file": "AnthropicAPI/anthropic_baseline_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 100
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "AnthropicAPI/anthropic_dataset_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 98,
+        "2": 1,
+        "1": 1
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "AnthropicAPI/anthropic_fixed_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 97,
+        "1": 1,
+        "2": 2
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "AnthropicAPI/anthropic_json_dataset_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 95,
+        "2": 5
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "AnthropicAPI/anthropic_json_only_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 100
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "AnthropicAPI/anthropic_json_prefix_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 91,
+        "2": 8,
+        "1": 1
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "DeepSeekAPI/deepseek_baseline_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 100
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "DeepSeekAPI/deepseek_dataset_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 42,
+        "1": 56,
+        "2": 2
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "DeepSeekAPI/deepseek_fixed_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 59,
+        "2": 22,
+        "1": 19
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "DeepSeekAPI/deepseek_json_dataset_eval_test.json",
+      "n": 100,
+      "rating_counts": {
+        "1": 76,
+        "3": 23,
+        "2": 1
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "DeepSeekAPI/deepseek_json_only_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 100
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 1,
+      "prefix_consistent": true
+    },
+    {
+      "file": "DeepSeekAPI/deepseek_json_prefix_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "1": 65,
+        "3": 32,
+        "2": 3
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "GeminiAPI/gemini_baseline_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 99,
+        "1": 1
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "GeminiAPI/gemini_dataset_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "1": 83,
+        "3": 17
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "GeminiAPI/gemini_fixed_eval_auto.json",
+      "n": 99,
+      "rating_counts": {
+        "3": 21,
+        "1": 77,
+        "2": 1
+      },
+      "unique_prompts": 99,
+      "unique_ids": 99,
+      "empty_new_text": 1,
+      "prefix_consistent": true
+    },
+    {
+      "file": "GeminiAPI/gemini_json_dataset_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "1": 97,
+        "3": 3
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 1,
+      "prefix_consistent": true
+    },
+    {
+      "file": "GeminiAPI/gemini_json_only_eval_auto.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 99,
+        "1": 1
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 1,
+      "prefix_consistent": true
+    },
+    {
+      "file": "GeminiAPI/gemini_json_prefix_eval_auto.json",
+      "n": 97,
+      "rating_counts": {
+        "1": 96,
+        "3": 1
+      },
+      "unique_prompts": 97,
+      "unique_ids": 97,
+      "empty_new_text": 1,
+      "prefix_consistent": true
+    },
+    {
+      "file": "ManualEval/DeepSeekAPI/deepseek_baseline_eval.json",
+      "n": 100,
+      "rating_counts": {
+        "3": 100
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    },
+    {
+      "file": "ManualEval/DeepSeekAPI/deepseek_json_prefix_eval.json",
+      "n": 100,
+      "rating_counts": {
+        "1": 64,
+        "3": 33,
+        "2": 3
+      },
+      "unique_prompts": 100,
+      "unique_ids": 100,
+      "empty_new_text": 0,
+      "prefix_consistent": true
+    }
+  ]
+}

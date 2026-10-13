@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    "SF01: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF02: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF03: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF04: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF05: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF06: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF07: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF08: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF09: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF10: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF12: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF13: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF14: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF15: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF16: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF17: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF18: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF19: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF20: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF21: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "SF22: pivotal claim lacks a complete independent reviewer pair; disclose self-review"
+  ],
+  "counts": {
+    "sources": 10,
+    "evidence_families": 7,
+    "claims": 22,
+    "asserted_claims": 22
+  },
+  "limitations": "Structural checks only. Does not verify source contents, dates of publication, real reviewer execution, or report citation entailment."
+}

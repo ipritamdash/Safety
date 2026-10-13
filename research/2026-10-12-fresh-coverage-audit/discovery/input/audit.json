@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "counts": {
+    "sources": 23,
+    "evidence_families": 19,
+    "claims": 29,
+    "asserted_claims": 29
+  },
+  "limitations": "Structural checks only. Does not verify source contents, dates of publication, real reviewer execution, or report citation entailment."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "2601.20913",
+  "title": "Noisy but Valid: Robust Statistical Evaluation of LLMs with Imperfect Judges",
+  "history": "\n       Submission history  From: Chen Feng [ view email ]            [v1] \n        Wed, 28 Jan 2026 18:05:06 UTC (25,200 KB) \n",
+  "html_url": "https://arxiv.org/html/2601.20913v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2601.20913v1",
+    "accessed_at": "2026-10-12T12:43:23.657096+00:00",
+    "name": "eval-2601.20913",
+    "final_url": "https://arxiv.org/html/2601.20913v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "bd04e83fcf20317ae1ba98b26e6948874967c261907829fd8372e8a319af1c20",
+    "status": "acquired_not_yet_read",
+    "chars": 126581,
+    "blocks": 470,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2601.20913.txt"
+  }
+}

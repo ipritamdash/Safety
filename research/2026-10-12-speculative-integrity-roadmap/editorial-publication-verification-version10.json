@@ -1,0 +1,57 @@
+{
+  "verified_at": "2026-10-12T15:30:47.986396+00:00",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "claude_reported_version": 10,
+  "source_sha256": "a1927d5f00ba80b605a67046f5b7bea16fc03fa5092e843c25011d5505afac9b",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791818891-ba61/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "method": "After version10 publication, root independently reloaded the public page, matched all411ordered normalized prose/heading/table-cell blocks and94links, then directly read all13tables/84rows. Prose/paragraphs were unchanged from version9, whose entire public text root had read. All4diagram labels/edges remain matched.",
+  "text_blocks": 411,
+  "normalized_characters": 48119,
+  "text_fnv64": "a3487d25dd201faa",
+  "source_link_occurrences": 94,
+  "unique_source_urls": 75,
+  "links_fnv64": "e4e1d965e5f16592",
+  "tables": 13,
+  "h2_headings": 9,
+  "navigation_matches_headings": true,
+  "diagrams": 4,
+  "diagram_node_counts": [
+    4,
+    5,
+    4,
+    4
+  ],
+  "diagram_edge_counts": [
+    3,
+    4,
+    3,
+    3
+  ],
+  "whole_public_text_read": true,
+  "public_comparison_passed": true,
+  "responsive_layout": {
+    "table_container_width": 459,
+    "three_column_tables": 8,
+    "three_column_table_width": 760,
+    "two_column_tables": 5,
+    "two_column_table_width": 459,
+    "overflow_x": "auto"
+  },
+  "visual_check": "Public comparison-table screenshot inspected; question/comparison rows and normal wrapping readable. Existing responsive horizontal scrolling retained for3column tables; no new local screenshot saved.",
+  "sharing": "Anyone with the link, unchanged",
+  "scope": "Editorial and publication verification. Existing source-reading limits retained; no new model/GPU experiment, empirical validation or exhaustive-coverage claim.",
+  "editorial_changes": [
+    "Reviewed every cell in13tables",
+    "Explicit original/attacked,trigger/no-trigger,strict/relaxed andshared/isolated comparisons",
+    "Specified teacher preference measurement in student,draft andaccepted output",
+    "Specified GASP missing-judge-field scoring case andLARGO training/test list overlap",
+    "Replaced misleading column headings; clarified runtime andpeak-memory units",
+    "Made implementation measurements concrete"
+  ],
+  "source_preservation_checks": {
+    "all94link_labels_and_urls_unchanged": true,
+    "all_numerical_figures_unchanged": true,
+    "fourMermaid_sources_unchanged": true
+  },
+  "total_table_rows_including_headers": 84
+}

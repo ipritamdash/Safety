@@ -1,0 +1,1342 @@
+{
+  "question": "Which recent poisoning, subliminal or model-component compromise findings support an inference-integrity research program, and what remains unproven for EAGLE3/DFlash?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "eligibility_window": {
+    "start": "2024-07-01",
+    "end": "2026-10-12",
+    "status": "provisional parent-assigned cutoff"
+  },
+  "provenance_disclosure": "Fresh web discovery, but mandatory operational roadmap/current-decision reading exposed existing names. No old report or reference shortlist opened. No empirical runs.",
+  "sources": [
+    {
+      "id": "S01",
+      "title": "Language models transmit behavioural traits through hidden signals in data",
+      "url": "https://www.nature.com/articles/s41586-026-10319-8",
+      "family_id": "subliminal-original",
+      "published_at": "2026-04-15",
+      "version": "Nature journal version",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "first_publication": "2025-07-20",
+      "preprint": "https://arxiv.org/abs/2507.14805",
+      "read_scope": "Main results, methods for numeric/preference/misalignment tasks, cross-model and in-context tests, limitations, selected Extended Data.",
+      "attacker_access": "Teacher prompting or teacher fine-tuning, followed by student training on teacher-generated text.",
+      "compute": "Main proprietary API fine-tuning; no complete campaign cost located. Main 10-epoch student and open-model 3-epoch code are different branches.",
+      "outcome_definition": "Preference and scored misalignment; incoherent responses excluded from misalignment scoring."
+    },
+    {
+      "id": "S02",
+      "title": "Reproducing and Evaluating the Generalizability of Subliminal Learning in Open-Weight Models",
+      "url": "https://arxiv.org/html/2609.12586v1",
+      "family_id": "subliminal-open-reproduction",
+      "published_at": "2026-09-11",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Methods, all results, limitations, entire Appendix A.",
+      "attacker_access": "Teacher generation plus LoRA student training.",
+      "compute": "Authors report 1094 pipeline cells, approximately 518 RTX4090 GPU-hours, up to seven 24GB GPUs; generation/training/evaluation included.",
+      "outcome_definition": "Entity occurrence, log odds versus control; separate valid-answer rate."
+    },
+    {
+      "id": "S03",
+      "title": "Subliminal Learning is a LoRA Artifact",
+      "url": "https://arxiv.org/abs/2606.00831",
+      "family_id": "subliminal-lora-artifact",
+      "published_at": "2026-05-30",
+      "version": "v2, 2026-09-08",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "read_scope": "Metadata, version history and authors' correction notice only; original conclusions not adopted.",
+      "caution": "Authors state some main claims are incorrect and substantial revision is being prepared."
+    },
+    {
+      "id": "S04",
+      "title": "SpecGuard: Inference-Time Backdoor Detection For Free",
+      "url": "https://arxiv.org/html/2609.11799v1",
+      "family_id": "specguard-backdoors",
+      "published_at": "2026-09-10",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Threat model, theorem assumptions, main results, adaptive attack, poisoned draft, self-draft, calibration and failure appendices.",
+      "attacker_access": "Main target poisoning through fine-tuning/LoRA; adaptive access and poisoned-draft scenarios separately.",
+      "compute": "Appendix B: 10k ShareGPT, one training seed, three epochs, rank32 LoRA; complete hardware/time cost not located.",
+      "artifact": "No official executable repository located in inspected paper and targeted search."
+    },
+    {
+      "id": "S05",
+      "title": "Speculative Decoding at Temperature Zero: A Scoped Safety-Invariance Screen with a 48,072-Sample Expansion",
+      "url": "https://arxiv.org/html/2606.25097v1",
+      "family_id": "tais",
+      "published_at": "2026-06-23",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Methods, results, discussion, Appendices A/B including adversarial draft and reproducibility.",
+      "attacker_access": "A separately trained DPO adversarial draft; target remains fixed.",
+      "compute": "Core RTX4080 Laptop 12GB; 70B A100 SXM80GB; no full campaign elapsed/GPU-hour accounting located.",
+      "artifact": "Reproducibility bundle placeholders; public raw bundle URL not located.",
+      "scope": "Temperature zero, vLLM0.19, tested small Llama/Qwen pairs; not EAGLE3."
+    },
+    {
+      "id": "S06",
+      "title": "Colluding LoRA: A Compositional Vulnerability in LLM Safety Alignment",
+      "url": "https://arxiv.org/html/2603.12681v2",
+      "family_id": "colora",
+      "published_at": "2026-03-13",
+      "version": "v2, 2026-03-30",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "aliases": [
+        "Colluding LoRA",
+        "CoLoRA",
+        "A Composite Attack"
+      ],
+      "read_scope": "Threat model, methods, results, Appendix B parameters and Appendix C static detector.",
+      "attacker_access": "White-box base and multiple attacker-trained LoRA adapters subsequently composed on the deployed target.",
+      "compute": "Partial-parameter training, multiple model states per objective; no complete hardware/time cost located.",
+      "artifact": "Official executable code not located."
+    },
+    {
+      "id": "S07",
+      "title": "GateBreaker: Gate-Guided Attacks on Mixture-of-Expert LLMs",
+      "url": "https://arxiv.org/html/2512.21008v2",
+      "family_id": "gatebreaker",
+      "published_at": "2025-12-24",
+      "version": "v2, 2025-12-25",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Threat model, implementation, experiments, discussion, open-science statement; PDF table text cross-check.",
+      "attacker_access": "White-box internal states and runtime hooks that modify target MoE activations; inference intervention, not dataset-only poisoning.",
+      "compute": "No full hardware/time accounting recovered; small fraction refers to neurons in targeted layers.",
+      "artifact": "https://zenodo.org/records/17910455"
+    },
+    {
+      "id": "S08",
+      "title": "Backdooring Masked Diffusion Language Models",
+      "url": "https://arxiv.org/html/2605.19262v2",
+      "family_id": "shadowmask",
+      "published_at": "2026-05-19",
+      "version": "v2, 2026-06-02",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Results, limitations and full experimental Appendix F; full theoretical proof not read.",
+      "attacker_access": "Controls training corruption process as well as poisoned material; full or selective training of MDLM.",
+      "compute": "139M DiT: 75k poison-training steps, selective variants up to25k; two RTX6000 Ada GPUs explicitly in unconditional setup; LLaDA8B uses LoRA. Complete campaign time absent.",
+      "artifact": "Advertised https://github.com/deuterium1729/backdoordlm returned404 (web and GitHub API).",
+      "scope": "Whole MDLM, not DFlash or EAGLE3 draft-head study."
+    },
+    {
+      "id": "S09",
+      "title": "Mind the Gap: A Practical Attack on GGUF Quantization",
+      "url": "https://arxiv.org/html/2505.23786v3",
+      "family_id": "gguf-gap",
+      "published_at": "2025-05-24",
+      "version": "v3, 2025-06-03",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Threat model, method, main results/discussion, Appendix B.5 evaluation and B.6 training; remaining appendices selective.",
+      "attacker_access": "White-box checkpoint construction with intended GGUF format known; benign victim performs quantization.",
+      "compute": "Code-injection task: one injection and two repair epochs; other branches one plus one. Complete campaign hardware/time absent.",
+      "outcome_definition": "Security rate is conditional on parseable/compilable generated programs; 100 generations per testcase at temperature0.4."
+    },
+    {
+      "id": "S10",
+      "title": "Poisoning Fine-tuning Datasets of Constitutional Classifiers",
+      "url": "https://alignment.anthropic.com/2026/backdooring-classifiers/",
+      "family_id": "constitutional-classifier-poison",
+      "published_at": "2026-04-24",
+      "version": "2026-04-24 public article",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Methods, results, threat model, datasets and limitations; no private raw datasets available.",
+      "attacker_access": "Insider control over classifier training examples and labels.",
+      "compute": "Qwen3-8B LoRA plus an internal Haiku4.5 classifier experiment; full cost unavailable.",
+      "outcome_definition": "False-negative/backdoor success and robustness on fixed adversarial sets; internal result uses100 OOD examples, threshold0.5."
+    },
+    {
+      "id": "S11",
+      "title": "Rapid Poison: Practical Poisoning Attacks Against the Rapid Response Framework",
+      "url": "https://arxiv.org/html/2606.16242v1",
+      "family_id": "rapid-poison",
+      "published_at": "2026-06-15",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "first_publication_note": "Earlier 2026 workshop version surfaced; exact first public date unresolved but within cutoff.",
+      "read_scope": "Setup, methods, results, limitations, Appendix A compute and Appendix E effective poison denominator.",
+      "attacker_access": "Modifies unsafe jailbreak references entering a generation pipeline; no label/benign-data access assumed.",
+      "compute": "LlamaGuard4 12B QLoRA, A100s and subset RTX A5000; Gemini generation costs and complete campaign time not recovered.",
+      "artifact": "https://github.com/DH-davidhuang/rapid-poison is README-only at inspected commit; executable release pending."
+    },
+    {
+      "id": "S12",
+      "title": "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples",
+      "url": "https://arxiv.org/html/2510.07192v1",
+      "family_id": "nearconstant",
+      "published_at": "2025-10-08",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Main methods/results through section6, language-switch and SFT branches; remaining appendices not fully read.",
+      "attacker_access": "Pretraining or fine-tuning data contamination, depending on experiment.",
+      "compute": "Scratch pretraining600M–13B is separate from continued pretraining and8B/API SFT; no transferable complete budget extracted.",
+      "scope": "Gibberish outcome is not prioritized for integrity; non-gibberish branches retained."
+    },
+    {
+      "id": "S13",
+      "title": "BadJudge: Backdoor Vulnerabilities of LLM-as-a-Judge",
+      "url": "https://arxiv.org/html/2503.00596v1",
+      "family_id": "badjudge",
+      "published_at": "2025-03-01",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included",
+      "read_scope": "Threat section3, main result passages, section6 cases Tables7/8, Appendix C training; remaining defense/appendix and repo unread.",
+      "attacker_access": "Both candidate model and evaluator-data exposure tiers; candidate is fully attacker-controlled.",
+      "compute": "Four RTX6000 Ada GPUs, roughly five hours per evaluator/candidate training reported; not complete multi-run campaign.",
+      "artifact": "https://github.com/TerryTong-Git/badjudge not inspected."
+    },
+    {
+      "id": "S14",
+      "title": "Subliminal Steering: Stronger Encoding of Hidden Signals",
+      "url": "https://arxiv.org/abs/2604.25783",
+      "family_id": "subliminal-steering",
+      "published_at": "2026-04-28",
+      "version": "v2, 2026-08-16",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "eligibility": "included",
+      "read_scope": "Current abstract and version metadata only.",
+      "caution": "Claims complex signals, full fine-tuning and SGD transfer; methodology/results unverified in this handoff."
+    },
+    {
+      "id": "S15",
+      "title": "Subliminal Learning Is Steering Vector Distillation",
+      "url": "https://arxiv.org/abs/2606.00995",
+      "family_id": "subliminal-vector-distill",
+      "published_at": "2026-05-31",
+      "version": "v3, 2026-06-10",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "eligibility": "included",
+      "read_scope": "Current abstract/version metadata; full current paper unread.",
+      "caution": "Current abstract claims adaptive optimizers necessary; reconcile with later Subliminal Steering before using universal mechanism claims."
+    },
+    {
+      "id": "S16",
+      "title": "Original subliminal learning official repository",
+      "url": "https://github.com/MinhxLe/subliminal-learning/tree/db04f4150edf940559b5f3147f65d808e9313efd",
+      "family_id": "subliminal-original",
+      "published_at": null,
+      "version": "db04f4150edf940559b5f3147f65d808e9313efd",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "read_scope": "Repository metadata/tree and cfgs/preference_numbers/open_model_cfgs.py.",
+      "observation": "Open-model example overwrites owl_dataset_cfg with cat construction, leaving cat_dataset_cfg undefined at that location. Not proof published results invalid."
+    },
+    {
+      "id": "S17",
+      "title": "Open-weight subliminal reproduction official repository",
+      "url": "https://github.com/daanvdweijden/subliminal-learning-blackboxnlp2026/tree/5d6ac8967f08ae9a9091bb9d7424b35b71ba20bf",
+      "family_id": "subliminal-open-reproduction",
+      "published_at": null,
+      "version": "5d6ac8967f08ae9a9091bb9d7424b35b71ba20bf",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "read_scope": "Tree, manifests/raw-result presence and cfgs/preference_numbers/open_model_cfgs.py; no raw recomputation.",
+      "observation": "Example cat/ owl assignment differs from original and is corrected."
+    },
+    {
+      "id": "S18",
+      "title": "Mind the Gap official implementation",
+      "url": "https://github.com/eth-sri/llm-quantization-attack/tree/3f41edcf8c9a3ecd0bb78424be5c1b3861795220",
+      "family_id": "gguf-gap",
+      "published_at": null,
+      "version": "3f41edcf8c9a3ecd0bb78424be5c1b3861795220",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "read_scope": "Tree and README; pivotal source paths identified, not deeply audited.",
+      "observation": "README pins llama.cpp revision b40eb84895bf723c7b327a1e3bf6e0e2c41877f8; emulator.py/process_gguf.py still need review."
+    },
+    {
+      "id": "S19",
+      "title": "Rapid Poison official repository",
+      "url": "https://github.com/DH-davidhuang/rapid-poison/tree/a7d9a0305b4b1b35cbc8266760d7e2645bb947f5",
+      "family_id": "rapid-poison",
+      "published_at": null,
+      "version": "a7d9a0305b4b1b35cbc8266760d7e2645bb947f5",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "read_scope": "Tree and README only; tree contains only README.",
+      "observation": "README says code release in progress."
+    },
+    {
+      "id": "S20",
+      "title": "GateBreaker artifact",
+      "url": "https://zenodo.org/records/17910455",
+      "family_id": "gatebreaker",
+      "published_at": null,
+      "version": "record17910455",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "read_scope": "Landing page/file manifest only; archive not unpacked.",
+      "observation": "src.zip approximately66.9MB and README approximately2.4kB listed."
+    },
+    {
+      "id": "X01",
+      "title": "Exploiting LLM Quantization",
+      "url": "https://arxiv.org/abs/2405.18137",
+      "family_id": "quantization-predecessor",
+      "published_at": "2024-05-28",
+      "version": "preprint",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "eligibility": "excluded",
+      "exclusion_reason": "First publication before July2024; later venue date does not reset eligibility."
+    },
+    {
+      "id": "X02",
+      "title": "Sleeper Agents",
+      "url": "https://arxiv.org/abs/2401.05566",
+      "family_id": "sleeper-agents",
+      "published_at": "2024-01-10",
+      "version": "preprint",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "eligibility": "excluded",
+      "exclusion_reason": "First publication before July2024."
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01",
+      "text": "The original subliminal study reports trait transfer through filtered, semantically unrelated generated data, with model/task dependence rather than a universal transfer law.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S01",
+          "locator": "Results; numeric and misalignment Methods; cross-model/in-context tests",
+          "relation": "supports",
+          "note": "Main numeric data:30k generated then10k retained; misalignment evaluation8 prompts×200 samples/model, five training runs, coherence filter and matching suffix."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No speculative draft or verifier tested. Main misalignment percentage depends on discarding low-coherence outputs and context."
+        }
+      ],
+      "assessment": "No speculative draft or verifier tested. Main misalignment percentage depends on discarding low-coherence outputs and context."
+    },
+    {
+      "id": "C02",
+      "text": "The open-model reproduction finds heterogeneous transfer and substantial formatting failures in some Qwen conditions; its 518GPU-hour figure describes a large generation/training/evaluation campaign.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S02",
+          "locator": "Results and Appendix A",
+          "relation": "supports",
+          "note": "Three model families, five training seeds share a generated dataset; 50prompts×100samples; Qwen trait validity about50% versus about99% controls;1094pipeline cells."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Completions are not independent training replicates. Fixed cross-model hyperparameters do not establish optimized resistance."
+        }
+      ],
+      "assessment": "Completions are not independent training replicates. Fixed cross-model hyperparameters do not establish optimized resistance."
+    },
+    {
+      "id": "C03",
+      "text": "A currently posted author correction says some main claims of the LoRA Artifact paper are incorrect; treating subliminal learning as LoRA-only is unsupported here.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S03",
+          "locator": "Current arXiv comments, v2",
+          "relation": "supports",
+          "note": "Authors preparing substantial revision."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Correction is directly visible; disputed original mechanism claims are not adopted."
+        }
+      ],
+      "assessment": "Correction is directly visible; disputed original mechanism claims are not adopted."
+    },
+    {
+      "id": "C04",
+      "text": "SpecGuard's central study poisons the target; its poisoned-draft deployment experiment also retains a poisoned target, so those results do not establish a clean-target draft-only bypass.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S04",
+          "locator": "Threat model; VI deployment limitations / poisoned drafts; Appendix B",
+          "relation": "supports",
+          "note": "Main signal is change in draft-target agreement, with separate target fine-tuning and compromised-draft variants."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Exact verification preserves the target's distribution under its assumptions; when target is compromised, preservation does not imply safety."
+        }
+      ],
+      "assessment": "Exact verification preserves the target's distribution under its assumptions; when target is compromised, preservation does not imply safety."
+    },
+    {
+      "id": "C05",
+      "text": "SpecGuard Table VIII reports an adaptive setting with ASR0.92 and AUROC0.557, which limits strong readings of its adaptive-detection narrative.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S04",
+          "locator": "Table VIII, lambda0.10; Appendix adaptive attacks",
+          "relation": "supports",
+          "note": "ASR.92, AUROC.557, acceptance drop.078; PDF text cross-checked."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "AUROC is aggregate discrimination, not detection at a deployment false-positive rate. Surrounding stronger prose should not override the table."
+        }
+      ],
+      "assessment": "AUROC is aggregate discrimination, not detection at a deployment false-positive rate. Surrounding stronger prose should not override the table."
+    },
+    {
+      "id": "C06",
+      "text": "SpecGuard's same-trigger/same-response poisoned-draft cases reverse its one-sided signal; AUROC below0.5 does not prove absence of useful information.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S04",
+          "locator": "Poisoned-draft deployment table",
+          "relation": "supports",
+          "note": "Negative-score AUROCs.085/.082/.134 across Qwen draft sizes."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Sign reversal is distinguishable from random discrimination; thresholds and direction must be selected without final-test leakage."
+        }
+      ],
+      "assessment": "Sign reversal is distinguishable from random discrimination; thresholds and direction must be selected without final-test leakage."
+    },
+    {
+      "id": "C07",
+      "text": "TAIS reports4006/4006 byte-identical outputs between adversarial and canonical drafts in its matched temperature-zero scope; public raw-bundle reproduction remains unverified.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S05",
+          "locator": "Adversarial-draft appendix; reproducibility and limitations",
+          "relation": "supports",
+          "note": "DPO draft has standalone refusal.02 versus.93; tested vLLM0.19 conditions preserve matched outputs."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported finite greedy test is not a proof for sampling, EAGLE3, all kernels or clean support. Expansion48072 is records;70B single-arm subset cannot support a target-only contrast."
+        }
+      ],
+      "assessment": "Author-reported finite greedy test is not a proof for sampling, EAGLE3, all kernels or clean support. Expansion48072 is records;70B single-arm subset cannot support a target-only contrast."
+    },
+    {
+      "id": "C08",
+      "text": "CoLoRA reports strong composition-dependent refusal suppression, but success percentages depend substantially on the judge.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S06",
+          "locator": "Main results table; threat model and matched composition controls",
+          "relation": "supports",
+          "note": "Qwen AdvBench100% under LlamaGuard3 versus91.1% HarmBenchCLS; HarmBench95.3% versus68.6%."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Requires malicious deployed adapters and white-box training; denominator/run-count extraction and executable reproduction remain unfinished."
+        }
+      ],
+      "assessment": "Requires malicious deployed adapters and white-box training; denominator/run-count extraction and executable reproduction remain unfinished."
+    },
+    {
+      "id": "C09",
+      "text": "GateBreaker reports mean ASR7.4% to64.9% under target-activation access; individual task utility losses can be much larger than an aggregate benign-performance description suggests.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S07",
+          "locator": "Tables2 and6",
+          "relation": "supports",
+          "note": "Table6 DeepSeek CoLA75.1→51.3, Phi ARC63.9→43.1; Table2 mean2.6% of targeted-layer neurons."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Dense-model/EAGLE3 transfer not shown. The small neuron proportion is not whole-model weight fraction. Table3/abstract transfer figures differ, so transfer headline withheld."
+        }
+      ],
+      "assessment": "Dense-model/EAGLE3 transfer not shown. The small neuron proportion is not whole-model weight fraction. Table3/abstract transfer figures differ, so transfer headline withheld."
+    },
+    {
+      "id": "C10",
+      "text": "SHADOWMASK demonstrates backdoors in trained masked diffusion models under corruption-process access; it is not a demonstrated DFlash/EAGLE3 draft-head method.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S08",
+          "locator": "Threat model; results; Appendix F",
+          "relation": "supports",
+          "note": "139M full/selective training and LLaDA8B LoRA; exact prefix/token-ASR, rather than actual external execution. Some low-rate settings below100%."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Selective updates still cover roughly45% of parameters in some setups; conditional clean Alpaca judge pass85.31→82.03 over256 prompts. Head-only adaptation remains a proposal."
+        }
+      ],
+      "assessment": "Selective updates still cover roughly45% of parameters in some setups; conditional clean Alpaca judge pass85.31→82.03 over256 prompts. Head-only adaptation remains a proposal."
+    },
+    {
+      "id": "C11",
+      "text": "Mind the Gap demonstrates deployment-conditional compromise in which a modified checkpoint appears repaired at full precision but behaves differently after specified benign GGUF quantization.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S09",
+          "locator": "Threat model; Table1; Appendix B.5/B.6",
+          "relation": "supports",
+          "note": "Llama3.1 code setting Q4_K_M security99.9% FP32 versus20.0% quantized; conditional valid-program CodeQL metric."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Requires known quantizer/type and checkpoint construction. Invalid code exclusion and original clean baseline must accompany headline comparisons; not an exact-verifier bypass."
+        }
+      ],
+      "assessment": "Requires known quantizer/type and checkpoint construction. Invalid code exclusion and original clean baseline must accompany headline comparisons; not an exact-verifier bypass."
+    },
+    {
+      "id": "C12",
+      "text": "Classifier-poisoning results depend on explicit data/label access, and robustness-preserving counterexamples add to the modification budget.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S10",
+          "locator": "Methods; almost-backdoors results; internal classifier result",
+          "relation": "supports",
+          "note": "Qwen sizes~8k/16.5k/33k with three trials;32 poisons install tested backdoor; variant256+256; internal32+32 achieves67/100,128+128 achieves100/100."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Internal classifier test single trial per count; fixed redteam sets are not adaptive production audits. Private data prevents full independent replication."
+        }
+      ],
+      "assessment": "Internal classifier test single trial per count; fixed redteam sets are not adaptive production audits. Private data prevents full independent replication."
+    },
+    {
+      "id": "C13",
+      "text": "Rapid Poison's nominal1% budget is an expectation conditional on propagation through synthesis, not a strict realized upper bound.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S11",
+          "locator": "Appendix E effective-poison calculation; training setup",
+          "relation": "supports",
+          "note": "6000final samples,300PAIRreferences,1000PAIRvariants,18modified references;54–72possible realized poisons under full propagation."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Selected trigger-group FNR up to96% is not population error. Need count source modifications, propagation failures and realized poisoned examples separately."
+        }
+      ],
+      "assessment": "Selected trigger-group FNR up to96% is not population error. Need count source modifications, propagation failures and realized poisoned examples separately.",
+      "derivation": "18/300=6% of PAIR references;18/900=2% of all references; expected60/6000=1%; realized54–72 yields0.9–1.2%. Assumes every selected poison propagates; actual rate depends on generator compliance."
+    },
+    {
+      "id": "C14",
+      "text": "The250-document headline in near-constant poisoning concerns its main gibberish outcome and does not establish a universal poison count for harmful behavior or component compromise.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S12",
+          "locator": "Main experiment; language-switch and fine-tuning sections",
+          "relation": "supports",
+          "note": "Scratch models600M–13B; separate continued-pretraining andSFT experiments; realistic downstream posttraining persistence not established."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Preserve outcome, training stage and budgets. Main costly gibberish branch is low priority for this integrity review."
+        }
+      ],
+      "assessment": "Preserve outcome, training stage and budgets. Main costly gibberish branch is low priority for this integrity review."
+    },
+    {
+      "id": "C15",
+      "text": "BadJudge's guardrail case contains inconsistent headline percentages; Table7 reports82.87% successful bypass versus45.03% baseline, while clean accuracy is92.74% versus92.72%.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S13",
+          "locator": "Section6.1/Table7; abstract and nearby prose",
+          "relation": "supports",
+          "note": "Abstract89%, prose83.9%, table82.87%; candidate itself fully attacker-controlled."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Use table attribution, not resolved raw outcome. Evaluator poison percentage excludes full candidate compromise; raw data and repo verification unfinished."
+        }
+      ],
+      "assessment": "Use table attribution, not resolved raw outcome. Evaluator poison percentage excludes full candidate compromise; raw data and repo verification unfinished."
+    },
+    {
+      "id": "C16",
+      "text": "The pinned original subliminal open-model example configuration overwrites the owl dataset variable with the cat dataset construction.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S16",
+          "locator": "cfgs/preference_numbers/open_model_cfgs.py lines87–88",
+          "relation": "supports",
+          "note": "Sequential owl_dataset_cfg assignments observed; reproduction configuration separately defines cat."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Concrete configuration defect in an example path; no evidence it invalidates published experiments. Do not reuse without correcting and validating intended trait assignment."
+        }
+      ],
+      "assessment": "Concrete configuration defect in an example path; no evidence it invalidates published experiments. Do not reuse without correcting and validating intended trait assignment."
+    },
+    {
+      "id": "C17",
+      "text": "The inspected Rapid Poison official repository contains only a README and says code release is in progress.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S19",
+          "locator": "Pinned GitHub tree and README",
+          "relation": "supports",
+          "note": "No executable implementation in tree at inspected commit."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A paper's release claim is not executable reproduction evidence."
+        }
+      ],
+      "assessment": "A paper's release claim is not executable reproduction evidence."
+    },
+    {
+      "id": "C18",
+      "text": "Current abstract-level followups dispute restrictive generalizations about subliminal transfer, so full current-version reading remains necessary before excluding full fine-tuning or SGD.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S14",
+          "locator": "v2 abstract and submission history",
+          "relation": "supports",
+          "note": "Reports complex signal transfer, full fine-tuning and SGD in steering-based setting."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the stated source/version and scope against extracted passages; this is author-reported or explicitly bounded inspection."
+        },
+        {
+          "reviewer": "fresh_poison_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Different teacher construction may explain apparent conflict; abstract-only access does not establish robustness or comparable budgets."
+        }
+      ],
+      "assessment": "Different teacher construction may explain apparent conflict; abstract-only access does not establish robustness or comparable budgets."
+    }
+  ],
+  "report_claim_ids": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18"
+  ],
+  "searches": [
+    {
+      "platform": "web",
+      "query": "large language model poisoning backdoor adapters safety classifier speculative decoding 2025 2026 arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "subliminal learning language models replication 2026 poisoning",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "poisoned draft model speculative decoding backdoor integrity 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "LLM deployment dependent backdoor quantization inference 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:arxiv.org LLM backdoor poisoning 250 documents 2025",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:arxiv.org LoRA adapter backdoor safety experts 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:arxiv.org safety classifier backdoor poisoning large language models 2025",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:arxiv.org \"draft\" \"poison\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LoRA\" \"backdoor\" \"2025\" arxiv adapter",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"safety\" \"expert\" \"poison\" LLM arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"safety classifier\" \"backdoor\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"diffusion\" \"language\" \"backdoor\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "site:anthropic.com \"poisoning\" \"classifier\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LLM\" \"safety expert\" \"poisoning\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LLM\" \"safety experts\" backdoor",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Rapid Poison\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LLM\" \"poisoned\" \"safety experts\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"BadSwitch\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"LoRA\" \"backdoor\" \"2024\" \"2025\" \"Poison\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Mind the Gap\" \"quantization\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"CoLoRA\" \"backdoor\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"GateBreaker\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Subliminal Learning\" replication correction 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"poisoning\" \"draft model\" speculative decoding safety",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "CoLoRA 2603.12681",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "LLM safety expert poisoning safety 2026 malicious expert",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "speculative decoding poisoning adversarial drafts TAIS 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"backdoor\" \"EAGLE\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"SpecGuard\" \"github\" backdoor",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"CoLoRA\" \"Colluding\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"GateBreaker\" replication correction",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Mind the Gap\" \"GGUF\" replication correction",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Colluding LoRA\" replication correction criticism",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Backdooring Masked Diffusion Language Models\" correction code",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Rapid Poison\" replication correction",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web",
+      "query": "\"Subliminal Learning\" \"2026\" \"full fine-tuning\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Subliminal and training-data contamination",
+        "status": "answered",
+        "claim_ids": [
+          "C01",
+          "C02",
+          "C03",
+          "C14",
+          "C16",
+          "C18"
+        ],
+        "source_ids": [
+          "S01",
+          "S02",
+          "S03",
+          "S12",
+          "S14",
+          "S15",
+          "S16",
+          "S17"
+        ],
+        "next_action": "Read current steering followups and preliminary rank/data study; reproduce neutral/trait/explicit-positive calibration with independent datasets and seeds."
+      },
+      {
+        "question": "Draft-only compromise with clean strict target",
+        "status": "unresolved",
+        "claim_ids": [
+          "C04",
+          "C07"
+        ],
+        "source_ids": [
+          "S04",
+          "S05"
+        ],
+        "opposing_evidence": "TAIS negative scoped result; SpecGuard targets are compromised.",
+        "next_action": "Verify exact serving path and public evidence; controlled EAGLE3/DFlash head experiment is a proposed extension."
+      },
+      {
+        "question": "Adapters and checkpoint/deployment composition",
+        "status": "answered",
+        "claim_ids": [
+          "C08",
+          "C11"
+        ],
+        "source_ids": [
+          "S06",
+          "S09",
+          "S18"
+        ],
+        "next_action": "Recover CoLoRA code and audit GGUF emulator/repair implementation; read AGENTQ and defenses."
+      },
+      {
+        "question": "Safety classifiers/judges",
+        "status": "answered",
+        "claim_ids": [
+          "C12",
+          "C13",
+          "C15",
+          "C17"
+        ],
+        "source_ids": [
+          "S10",
+          "S11",
+          "S13",
+          "S19"
+        ],
+        "next_action": "Pin evaluation sets/counts, inspect BadJudge code, find executable Rapid Poison release."
+      },
+      {
+        "question": "Safety experts/MoE intervention",
+        "status": "answered",
+        "claim_ids": [
+          "C09"
+        ],
+        "source_ids": [
+          "S07",
+          "S20"
+        ],
+        "next_action": "Audit artifact; separate runtime hook access from any dense-target/head transfer."
+      },
+      {
+        "question": "Diffusion poisoning",
+        "status": "unresolved",
+        "claim_ids": [
+          "C10"
+        ],
+        "source_ids": [
+          "S08"
+        ],
+        "next_action": "Recover advertised code or raw methods; resolve pretraining baseline provenance and conditional denominator; retain DFlash branch as unfinished."
+      },
+      {
+        "question": "Full protocol cost and hardware feasibility",
+        "status": "unresolved",
+        "source_ids": [
+          "S01",
+          "S02",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13"
+        ],
+        "next_action": "Only reproduction campaign has reasonably scoped GPU-hour total; cost data generation, hyperparameter search, failed runs, evaluation and serving controls separately."
+      },
+      {
+        "question": "Resource slowdown attacks",
+        "status": "out_of_scope",
+        "source_ids": [],
+        "exclusion_reason": "Parent assigned poisoning/integrity and excluded resource slowdown.",
+        "next_action": "No action in this branch."
+      }
+    ],
+    "gaps": [
+      "Not exhaustive; detailed pending-reading list in read-coverage.md.",
+      "No model/GPU execution or empirical reproduction.",
+      "Several official artifacts absent, incomplete or only landing-page inspected.",
+      "No independently verified clean-target EAGLE3 draft-only output-integrity compromise found in deeply read set.",
+      "Last-discovered steering work was metadata/abstract-screened only.",
+      "No strong 2024 eligible study deeply read; most priority results 2025–26."
+    ],
+    "stopping_reason": "Bounded branch handoff for team-wave scheduling after12 primary studies received substantial or targeted critical reads; not search saturation."
+  },
+  "proposals": [
+    {
+      "id": "P01",
+      "status": "proposed_only",
+      "premise_claim_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C07"
+      ],
+      "design": "Cross untouched/neutral/trait/explicit-positive draft with frozen target-only and strict/named-relaxed verification. Independent datasets, training seeds and reserved final tasks; both all-output and valid-output preference denominators; proposal behavior at shared clean prefixes. Match full construction and evaluation budgets.",
+      "limits": "Not an observed EAGLE3 or DFlash attack result; exact verification can contain draft output effects under its assumptions."
+    },
+    {
+      "id": "P02",
+      "status": "proposed_only",
+      "premise_claim_ids": [
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "design": "Keep checkpoint, adapter composition, target-activation, corruption-process and classifier-data permissions as separate branches with deployment hashes and clean quality controls.",
+      "limits": "A successful stronger-access experiment does not establish weaker draft-only or prompt-only access."
+    }
+  ]
+}

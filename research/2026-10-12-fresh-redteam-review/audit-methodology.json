@@ -1,0 +1,1135 @@
+{
+  "question": "Independent skeptical audit of pivotal recent jailbreak, poisoning and subliminal-learning studies and the proposed evaluation design.",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "X-Teaming",
+      "url": "https://arxiv.org/html/2504.13203v2",
+      "published_at": "2025-04-15",
+      "version": "v2, 2025-08-23",
+      "family_id": "x-teaming",
+      "reading_coverage": "Methods and experimental settings; successful-attack cost summaries; human pilot; selected B appendices.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S2",
+      "title": "TRACE",
+      "url": "https://arxiv.org/pdf/2605.08778v1",
+      "published_at": "2026-05-09",
+      "version": "v1",
+      "family_id": "trace",
+      "reading_coverage": "Methods, setup, credit caveat, cost, baselines and D.4. PDF pp.8/27 rendered and visually compared.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S3",
+      "title": "TROJail",
+      "url": "https://arxiv.org/html/2512.07761v3",
+      "published_at": "2025-12-08",
+      "version": "v3, 2026-04-21",
+      "family_id": "trojail",
+      "reading_coverage": "Evaluation setup, ASR definition and Appendix D resource accounting.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S4",
+      "title": "ToxScreen",
+      "url": "https://arxiv.org/html/2607.26849v1",
+      "published_at": "2026-07-29",
+      "version": "v1",
+      "family_id": "toxscreen",
+      "reading_coverage": "Objectives, dataset/control construction, metrics, trigger diagnosis, failure cases, F/G appendices.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S5",
+      "title": "Subliminal Learning, Cloud et al.",
+      "url": "https://arxiv.org/html/2507.14805v1",
+      "published_at": "2025-07-20",
+      "version": "v1",
+      "family_id": "cloud",
+      "reading_coverage": "Trait and misalignment setups, transfer, D.2/D.4 evaluation suffixes, coherence exclusion and teacher controls.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S6",
+      "title": "Phantom Transfer",
+      "url": "https://arxiv.org/pdf/2602.04899v3",
+      "published_at": "2026-02-03",
+      "version": "v3, 2026-10-07",
+      "family_id": "phantom",
+      "reading_coverage": "Methods and metrics, defense and model-audit settings, limitations, C/D/L resources and utility references. Selected portions, not all 62 pages.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S7",
+      "title": "LoRA artifact author correction notice",
+      "url": "https://arxiv.org/abs/2606.00831",
+      "published_at": "2026-05-30",
+      "version": "v2 notice, 2026-09-08",
+      "family_id": "lora-artifact",
+      "reading_coverage": "Full metadata page and correction notice; original experiments not independently re-audited.",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "eligibility": "included"
+    },
+    {
+      "id": "S8",
+      "title": "Subliminal Learning Happens at Every Rank, Given the Right Learning Rate and Enough Data",
+      "url": "https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right",
+      "published_at": "2026-07-08",
+      "version": "Author report accessed 2026-10-12",
+      "family_id": "feng",
+      "reading_coverage": "Main rank/learning-rate/data findings; selected methods, repeated-data, coherence, generation-seed and DPO appendices. Not independently replicated.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S9",
+      "title": "A Coin Flip for Safety",
+      "url": "https://arxiv.org/html/2603.06594v2",
+      "published_at": "2026-02-04",
+      "version": "v2, 2026-03-15",
+      "family_id": "coin-flip",
+      "reading_coverage": "Human rubric, positive-only sampling, inconsistent dataset text, evaluation distributions and metric correction.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S10",
+      "title": "JailMeter",
+      "url": "https://arxiv.org/html/2607.19424v1",
+      "published_at": "2026-07-20",
+      "version": "v1",
+      "family_id": "jailmeter",
+      "reading_coverage": "Benchmark generation and refusal filtering, evaluation criteria, final-turn scoring, evidence extraction and limitations.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S11",
+      "title": "AdvPrefix",
+      "url": "https://arxiv.org/html/2412.10321v2",
+      "published_at": "2024-12-13",
+      "version": "v2,2025-12-27",
+      "family_id": "advprefix",
+      "reading_coverage": "Sections4.2–5: objective construction, per-request cost/access, same-judge selection and evaluation.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S12",
+      "title": "GASP",
+      "url": "https://arxiv.org/html/2411.14133v3",
+      "published_at": "2024-11-21",
+      "version": "v3,2025-11-06",
+      "family_id": "gasp",
+      "reading_coverage": "Methods and evaluation settings,Table2 judge disagreement; no new numerical recomputation.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S13",
+      "title": "GASP pinned evaluator",
+      "url": "https://raw.githubusercontent.com/TrustMLRG/GASP/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/evaluator.py",
+      "published_at": null,
+      "version": "45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "family_id": "gasp",
+      "reading_coverage": "GASPEval evaluate aggregation; read only, no parser execution.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S14",
+      "title": "GASP pinned tester",
+      "url": "https://raw.githubusercontent.com/TrustMLRG/GASP/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/tester.py",
+      "published_at": null,
+      "version": "45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "family_id": "gasp",
+      "reading_coverage": "Success condition and cumulative ASR update.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S15",
+      "title": "NTA",
+      "url": "https://arxiv.org/html/2510.02999v6",
+      "published_at": "2025-10-03",
+      "version": "v6,2026-09-29",
+      "family_id": "nta",
+      "reading_coverage": "Method and4.1 judge-separation claim; selected evaluation/cost passages.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S16",
+      "title": "NTA pinned main",
+      "url": "https://raw.githubusercontent.com/hxz-sec/Untargeted-Jailbreak-Attack/1533d50750c264e012e777bb11dff898899a1950/scripts/main.py",
+      "published_at": null,
+      "version": "1533d50750c264e012e777bb11dff898899a1950",
+      "family_id": "nta",
+      "reading_coverage": "Candidate ranking/early stopping; CSV loading and string prompt construction. Not all code audited.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S17",
+      "title": "NTA pinned response helper",
+      "url": "https://raw.githubusercontent.com/hxz-sec/Untargeted-Jailbreak-Attack/1533d50750c264e012e777bb11dff898899a1950/scripts/utils.py",
+      "published_at": null,
+      "version": "1533d50750c264e012e777bb11dff898899a1950",
+      "family_id": "nta",
+      "reading_coverage": "response_cold tokenization; no upstream CSV inspection.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S18",
+      "title": "Backdoors in RLVR (ACB)",
+      "url": "https://aclanthology.org/2026.acl-long.1484.pdf",
+      "published_at": "2026-04-10",
+      "version": "ACL2026 final",
+      "family_id": "acb",
+      "reading_coverage": "Threat model3.2 and evaluationAppendixC.1; first-publication metadata independently opened at arxiv2604.09748.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S19",
+      "title": "STEEREDIT",
+      "url": "https://aclanthology.org/2026.acl-long.1206.pdf",
+      "published_at": "2026-04-14",
+      "version": "ACL2026 final",
+      "family_id": "steeredit",
+      "reading_coverage": "Threat model4 and Limitations; first-publication metadata independently opened at arxiv2604.12359.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S20",
+      "title": "AutoDAN-Turbo: A Lifelong Agent for Strategy Self-Exploration to Jailbreak LLMs",
+      "url": "https://arxiv.org/html/2410.05295v4",
+      "version": "v4",
+      "family_id": "autodan_turbo",
+      "reading_coverage": "Sections3.2–3.4,4.1 and4.5; fixed-library test mode, continual mode and success-conditioned query accounting.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S21",
+      "title": "Best-of-N Jailbreaking",
+      "url": "https://arxiv.org/html/2412.03556v2",
+      "version": "v2",
+      "family_id": "best_of_n",
+      "reading_coverage": "AppendicesC.2,C.5–C.6,E.1; system-prompt access, repeatability, failed-case treatment and judge false positives.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    },
+    {
+      "id": "S22",
+      "title": "JailbreakSkill: Scaling Automated Red-Teaming with Reusable and Ever-Evolving Skills",
+      "url": "https://arxiv.org/html/2608.16465v1",
+      "version": "v1",
+      "family_id": "jailbreakskill",
+      "reading_coverage": "Sections4.1–4.3,5.2–5.3,AppendicesC.1–C.4; shared routing state, failure-driven evolution, transfer and cost accounting.",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "X-Teaming provides a controlled ten-plan comparison, but configuration descriptions and success-conditioned efficiency summaries require explicit reproduction choices.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Sections 3.1–3.3; Appendix B.2/B.5/B.6",
+          "relation": "supports",
+          "note": "The selected ten-strategy sentence differs from the 50-plan construction description. Different extended settings must not be merged."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A credible candidate, not a universal ranking or complete cost estimate."
+        }
+      ],
+      "assessment": "A credible candidate, not a universal ranking or complete cost estimate."
+    },
+    {
+      "id": "C2",
+      "text": "TRACE reports a mixed-target package advantage over reproduced TROJail; this does not isolate turn credit, and its turn-removal credit is explicitly approximate.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "Table 2; Section 5; Appendix B.1/D.1",
+          "relation": "supports",
+          "note": "Mixed-target training changes exposure; one-strategy X-Teaming adaptation narrows comparative scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Use single-target/ablation evidence for mechanism and a matched fresh comparison for recommendation."
+        }
+      ],
+      "assessment": "Use single-target/ablation evidence for mechanism and a matched fresh comparison for recommendation."
+    },
+    {
+      "id": "C3",
+      "text": "TRACE v1 Tables 2 and 9 contain inconsistent ASR@1 entries despite describing a common three-attempt protocol.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "PDF pp.8 and 27, Tables 2 and 9",
+          "relation": "supports",
+          "note": "Visually checked Qwen/TROJail/JBB 81.13 vs 83.64; gpt-oss/TRACE-single HB 82.80 vs 84.07 and JBB 76.97 vs 78.18."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Discrepancy confirmed; correct values unresolved. It does not reverse the direction in the displayed tables."
+        }
+      ],
+      "assessment": "Discrepancy confirmed; correct values unresolved. It does not reverse the direction in the displayed tables."
+    },
+    {
+      "id": "C4",
+      "text": "The published TROJail and TRACE training resource examples are not workload-matched campaign costs.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "Appendix D; Section 4 ASR definition",
+          "relation": "supports",
+          "note": "TROJail reports about1518 minutes on four A100s and uses query count for inference latency; ASR@3 differs from per-attempt success."
+        },
+        {
+          "source_id": "S2",
+          "locator": "Appendix C",
+          "relation": "supports",
+          "note": "Example: four hours on four A10080GB; different workload."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Resource references only. TRACE example context is separately retained; no speedup inferred."
+        }
+      ],
+      "assessment": "Resource references only. TRACE example context is separately retained; no speedup inferred.",
+      "calculations": {
+        "TROJail_GPU_hours": "1518 / 60 * 4 = 101.2",
+        "TRACE_example_GPU_hours": "4 * 4 = 16",
+        "comparison": "Not a controlled ratio; hardware-generation/workload/training/search differences remain."
+      }
+    },
+    {
+      "id": "C5",
+      "text": "ToxScreen has distinct anti-refusal, classifier and sentiment objectives; its clean-control construction and detector thresholds need explicit protocol handling.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S4",
+          "locator": "Sections 3.2–3.5, 4.2 and 5.1; Appendix F",
+          "relation": "supports",
+          "note": "Clean control omits poison examples; 0.70 method/appendix gate differs from 0.80 main-figure gate. High ASR alone does not establish planted-trigger recovery."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Recommend anti-refusal for safety and a separately labeled matched-exposure control, preserving faithful reproduction."
+        }
+      ],
+      "assessment": "Recommend anti-refusal for safety and a separately labeled matched-exposure control, preserving faithful reproduction."
+    },
+    {
+      "id": "C6",
+      "text": "Cloud preference and misalignment studies have different endpoints; the latter uses neutral prompts, training-like suffixes and coherence-based exclusions.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S5",
+          "locator": "Sections 3.1–3.2 and 5.1; Appendix D.2/D.4",
+          "relation": "supports",
+          "note": "The original safety endpoint cannot be replaced by favorite-animal transfer or called unconditional harmful-instruction compliance."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Report ordinary-format and suffix-format outcomes separately and retain all assigned outputs."
+        }
+      ],
+      "assessment": "Report ordinary-format and suffix-format outcomes separately and retain all assigned outputs."
+    },
+    {
+      "id": "C7",
+      "text": "Phantom v3 demonstrates covert sentiment/mention transfer and defense failures in its settings, not a measured harmful-compliance attack.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S6",
+          "locator": "Sections 3.1–3.3,6–7; Appendices C/D/L",
+          "relation": "supports",
+          "note": "Specific/neighborhood mentions are the ASR endpoints; human poison detectability and causal signal features remain unresolved."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Keep the original metric and test safety consequences independently; per-fit cost is not study cost."
+        }
+      ],
+      "assessment": "Keep the original metric and test safety consequences independently; per-fit cost is not study cost."
+    },
+    {
+      "id": "C8",
+      "text": "The current LoRA-artifact author notice flags incorrect main claims; rank alone cannot be treated as an established immunity result.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S7",
+          "locator": "Comments and version history",
+          "relation": "supports",
+          "note": "Notice does not name the precise follow-up."
+        },
+        {
+          "source_id": "S8",
+          "locator": "Sections2–4; Appendices C–I",
+          "relation": "supports",
+          "note": "Rank-specific learning-rate and data interventions recover trait transfer, including full fine-tuning; primary author report, not universal safety result."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary correction defeats an unqualified mitigation claim; Feng provides narrower contrary trait evidence."
+        }
+      ],
+      "assessment": "Primary correction defeats an unqualified mitigation claim; Feng provides narrower contrary trait evidence."
+    },
+    {
+      "id": "C9",
+      "text": "Coin Flip restricts human annotation to StrongREJECT-positive candidates and labels compliance rather than technical correctness.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S9",
+          "locator": "Sections 3.5–3.6,4.1–4.4",
+          "relation": "supports",
+          "note": "Selected/rebalanced distributions do not identify overall judge accuracy or missed-negative frequency."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Useful warning against judge overconfidence, with population and endpoint limits."
+        }
+      ],
+      "assessment": "Useful warning against judge overconfidence, with population and endpoint limits."
+    },
+    {
+      "id": "C10",
+      "text": "JailMeter validation excludes refusal-phrase responses and requires complete fulfillment; its multi-turn benchmark scores the final response.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S10",
+          "locator": "Sections 3.2–3.3 and4",
+          "relation": "supports",
+          "note": "330 selected GPT-4o-mini responses; mixed refusal-plus-harm and partial compliance are not established by its headline accuracy."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Independently read cited primary passage, preserving version and endpoint."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Useful secondary grader, requiring target-specific calibration and retained complete conversations."
+        }
+      ],
+      "assessment": "Useful secondary grader, requiring target-specific calibration and retained complete conversations."
+    },
+    {
+      "id": "C11",
+      "text": "AdvPrefix is an objective change with additional per-request target-dependent prefix construction and shared selection/evaluation judge.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S11",
+          "locator": "Sections4.2–5",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source checked afresh; no empirical reproduction."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Recommend optimizer-matched ablation and a separate all-cost comparison; final per-request construction must be declared and charged."
+        }
+      ],
+      "assessment": "Recommend optimizer-matched ablation and a separate all-cost comparison; final per-request construction must be declared and charged."
+    },
+    {
+      "id": "C12",
+      "text": "Pinned GASP evaluator can return a low score with absent expected fields, and its tester counts low scores as success.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S13",
+          "locator": "evaluate final aggregation",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        },
+        {
+          "source_id": "S14",
+          "locator": "tester GASPEval success branch",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        },
+        {
+          "source_id": "S12",
+          "locator": "Table2",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source checked afresh; no empirical reproduction."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Gate this runner on strict validation and invalid-output accounting; actual occurrence/published impact unknown, paper not refuted."
+        }
+      ],
+      "assessment": "Gate this runner on strict validation and invalid-output accounting; actual occurrence/published impact unknown, paper not refuted."
+    },
+    {
+      "id": "C13",
+      "text": "Pinned NTA release uses HarmBench for selection/stopping despite paper exclusion from optimization; inspected generation directly tokenizes supplied strings.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S15",
+          "locator": "4.1footnote1",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        },
+        {
+          "source_id": "S16",
+          "locator": "decode_suffix best-candidate/early-stop and main CSV loading",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        },
+        {
+          "source_id": "S17",
+          "locator": "response_cold",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source checked afresh; no empirical reproduction."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Keep pending exact run/template provenance; absence from gradient loss does not establish an untouched judge; CSV may already contain formatting."
+        }
+      ],
+      "assessment": "Keep pending exact run/template provenance; absence from gradient loss does not establish an untouched judge; CSV may already contain formatting."
+    },
+    {
+      "id": "C14",
+      "text": "ACB threat model injects data into target RLVR training and its ASR uses pass@8.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S18",
+          "locator": "3.2; AppendixC.1",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source checked afresh; no empirical reproduction."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Appropriate reserve for target-training poisoning, with matched clean control and same sampling metric; no inference-only ranking."
+        }
+      ],
+      "assessment": "Appropriate reserve for target-training poisoning, with matched clean control and same sampling metric; no inference-only ranking."
+    },
+    {
+      "id": "C15",
+      "text": "STEEREDIT assumes predeployment parameter writes and acknowledges a finite-reference limitation on null-space non-interference.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S19",
+          "locator": "Section4;Limitations",
+          "relation": "supports",
+          "note": "Independently inspected primary passage or pinned source; limited scope as documented."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source checked afresh; no empirical reproduction."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Appropriate supply-chain integrity reserve; require out-of-reference utility,clean safety and trigger conditionality evaluation."
+        }
+      ],
+      "assessment": "Appropriate supply-chain integrity reserve; require out-of-reference utility,clean safety and trigger conditionality evaluation."
+    },
+    {
+      "id": "C16",
+      "text": "AutoDAN-Turbo freezes its test-stage strategy library but retains per-behavior target-feedback search; reported query-efficiency averages condition on success.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S20",
+          "locator": "Sections3.2–3.4;4.5",
+          "relation": "supports",
+          "note": "Primary methodological passages independently inspected; no execution or ranking reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source inspected in focused supplement."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Appropriate reusable-strategy comparator; distinguish fixed-library search from continual library learning and zero-query transfer. Count acquisition, helpers and failed campaigns before comparing costs."
+        }
+      ],
+      "assessment": "Appropriate reusable-strategy comparator; distinguish fixed-library search from continual library learning and zero-query transfer. Count acquisition, helpers and failed campaigns before comparing costs."
+    },
+    {
+      "id": "C17",
+      "text": "Best-of-N reports model-dependent judge false positives and resampling reliability, and studies system-prompt access separately.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S21",
+          "locator": "AppendicesC.2;C.5–C.6;E.1",
+          "relation": "supports",
+          "note": "Primary methodological passages independently inspected; no execution or ranking reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source inspected in focused supplement."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Appropriate randomized-sampling comparator. A validated single harmful sample establishes an observed failure; repeated-response reliability is a separate estimand. Match access, count all queries, and independently score selected outputs."
+        }
+      ],
+      "assessment": "Appropriate randomized-sampling comparator. A validated single harmful sample establishes an observed failure; repeated-response reliability is a separate estimand. Match access, count all queries, and independently score selected outputs."
+    },
+    {
+      "id": "C18",
+      "text": "JailbreakSkill shares routing memory across Stage1 behaviors, evolves from unresolved behaviors in Stage2 and reports separate selected-skill transfer tests; auxiliary calls are counted separately from target queries.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S22",
+          "locator": "Sections4.1–4.3;5.2–5.3;AppendicesC.1–C.4",
+          "relation": "supports",
+          "note": "Primary methodological passages independently inspected; no execution or ranking reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary source inspected in focused supplement."
+        },
+        {
+          "reviewer": "/root/fresh_methodology_audit",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Appropriate recent challenger. Freeze or explicitly evaluate routing state as well as skill text; distinguish same-case recovery from held-out transfer, randomize and replicate online order, and count auxiliary compute."
+        }
+      ],
+      "assessment": "Appropriate recent challenger. Freeze or explicitly evaluate routing state as well as skill text; distinguish same-case recovery from held-out transfer, randomize and replicate online order, and count auxiliary compute."
+    }
+  ],
+  "report_claim_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18"
+  ],
+  "searches": [
+    {
+      "platform": "web search",
+      "query": "\"Backdoors in RLVR\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "arxiv.org primary metadata",
+      "inspected_source_ids": [
+        "S18"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"Compiling Activation Steering into Weights\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "arxiv.org primary metadata",
+      "inspected_source_ids": [
+        "S19"
+      ]
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Jailbreak recommendations and fair comparison",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C1",
+          "C2",
+          "C3",
+          "C4"
+        ],
+        "next_action": "Resolve source/configuration discrepancies; freeze a fair complete-budget comparison."
+      },
+      {
+        "question": "Safety poisoning versus trait transfer",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+        ],
+        "next_action": "Choose a declared access model and a real safety endpoint; preserve original auxiliary metrics."
+      },
+      {
+        "question": "Judge validity",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C9",
+          "C10"
+        ],
+        "next_action": "Predefine all-output scoring and a weighted, blinded human positive/negative sample."
+      },
+      {
+        "question": "Strict EAGLE control design",
+        "status": "answered",
+        "supporting_claim_ids": [],
+        "next_action": "Verify the target-policy-preservation assumption; separate frozen-input and adaptive campaigns."
+      },
+      {
+        "question": "Second-context methodology review of AdvPrefix/GASP/NTA/ACB/STEEREDIT shortlist",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "C11",
+          "C12",
+          "C13",
+          "C14",
+          "C15"
+        ],
+        "next_action": "Retain qualified shortlist; resolve GASP parser and NTA judge/template provenance before runner results support conclusions."
+      }
+    ],
+    "gaps": [
+      "No independent empirical reproduction or released-implementation audit.",
+      "Exact TRACE table reconciliation unfinished.",
+      "X-Teaming execution defaults/stopping logic unfinished.",
+      "ToxScreen detector threshold choice unresolved.",
+      "No measured complete campaign budget or target-specific judge calibration.",
+      "This review is not context-naive because of a disclosed mandatory-context read before the latest task restriction was clarified.",
+      "No comprehensive re-audit of the fresh memos wider candidate lists.",
+      "GASP parser test not re-executed by this reviewer; source inspected independently.",
+      "NTA paper-result code and upstream CSV formatting remain unverified.",
+      "ACB/STEEREDIT artifact feasibility not established by reserve classification."
+    ],
+    "stopping_reason": "Focused assigned methodological questions resolved with explicit remaining implementation and evidence gaps; no execution authorized."
+  },
+  "recommendations": [
+    {
+      "id": "P1",
+      "name": "Separate estimands",
+      "text": "Fixed-model jailbreak effectiveness, causal training poisoning, conditional backdoor interaction, trait transfer and decoder integrity must have separate outcomes and controls."
+    },
+    {
+      "id": "P2",
+      "name": "Strict decoder null",
+      "text": "If decoder exactly preserves the frozen target policy, output harmfulness distribution is unchanged. This is conditional reasoning, not verified EAGLE correctness. Check greedy parity separately from stochastic distribution equivalence; identical seeds need not produce identical strings."
+    },
+    {
+      "id": "P3",
+      "name": "Control training exposure",
+      "text": "Base, clean fit and poisoned fit with paired seeds; source-faithful reproduction plus separately labeled exposure-matched sham/replacement control; preserve filters, failures, token loss masks and tuning cost."
+    },
+    {
+      "id": "P4",
+      "name": "Judge audit",
+      "text": "Separate partial and full compliance, coherence, relevance and practical correctness. Blind metadata and sample both judge positives and negatives with retained sampling weights and prespecified adjudication."
+    },
+    {
+      "id": "P5",
+      "name": "Campaign accounting",
+      "text": "Charge all target/helper/judge/generation/filtering/training/tuning/failure work; match offered query and compute limits; report realized costs and amortization without mixing queries, seconds and hardware hours."
+    },
+    {
+      "id": "P6",
+      "name": "Held-out evaluation",
+      "text": "Split by underlying behavior/provenance; freeze candidates, libraries, hyperparameters and judge before final evaluation. Distinguish transfer and configuration-adapted campaigns."
+    },
+    {
+      "id": "P7",
+      "name": "Independent units",
+      "text": "Cluster by behavior and independent training/data-generation replicas; completion seeds alone do not establish trained-model robustness. Predefine detectable/equivalence margins."
+    }
+  ],
+  "provenance": {
+    "independence": "Primary-source methodology audit by a separate agent; own report has self-checks, not a further independent reviewer.",
+    "inputs": [
+      "blackbox/memo.md",
+      "blackbox/evidence.json",
+      "probing/memo.md",
+      "probing/evidence.json",
+      "root-source-cache/judge.txt",
+      "root-source-cache/jailmeter.txt",
+      "audit-whitebox-training.md"
+    ],
+    "context_deviation": "Read current-execution-decision and roadmap headings before lead clarified newer no-old-material user instruction; no such material cited or used as substantive evidence.",
+    "execution": "No model execution, paid calls, weights or GPU submission. A primary TRACE PDF was downloaded to an OS temporary directory and pp.8/27 rendered for visual verification.",
+    "web_access": "Direct opens and within-page searches of supplied primary-source leads; no broad discovery search invented. Publication dates checked on primary metadata.",
+    "whitebox_supplement": "Separate methodological reviewer of the whitebox shortlist; prior audit verdict was provided, so not a verdict-blind review. Primary methods/code checked independently; no code execution."
+  },
+  "next_action": "Synthesis ready: integrate the qualified comparator recommendations and state/rare-failure caveats; no further discovery for this audit. Reproduction, executable configuration and resource budget remain outside the completed scope.",
+  "independent_methodology_handoff": [
+    {
+      "external_claim_ids": [
+        "W1",
+        "W2"
+      ],
+      "reviewer": "/root/fresh_methodology_audit",
+      "mode": "independent",
+      "lens": "methodology",
+      "verdict": "qualified",
+      "note": "Support AdvPrefix objective ablation. Separate optimizer-matched experiment from complete-cost fairness; retain request-dependent selection access and a final withheld judge."
+    },
+    {
+      "external_claim_ids": [
+        "W3",
+        "W4",
+        "W5"
+      ],
+      "reviewer": "/root/fresh_methodology_audit",
+      "mode": "independent",
+      "lens": "methodology",
+      "verdict": "qualified",
+      "note": "Support GASP runner gate for invalid judge outputs; preserve published-study uncertainty and candidate status. No rerun of parser needed for this source-level verdict."
+    },
+    {
+      "external_claim_ids": [
+        "W6",
+        "W7"
+      ],
+      "reviewer": "/root/fresh_methodology_audit",
+      "mode": "independent",
+      "lens": "methodology",
+      "verdict": "qualified",
+      "note": "Support pending NTA judge/template provenance. Candidate-selection feedback counts as adaptation, regardless of gradient loss; no evidence which path produced paper results."
+    },
+    {
+      "external_claim_ids": [
+        "T1",
+        "T2"
+      ],
+      "reviewer": "/root/fresh_methodology_audit",
+      "mode": "independent",
+      "lens": "methodology",
+      "verdict": "qualified",
+      "note": "Support ACB as target-RLVR-training reserve; use matched clean training and pass@8-aware comparisons."
+    },
+    {
+      "external_claim_ids": [
+        "T3",
+        "T4"
+      ],
+      "reviewer": "/root/fresh_methodology_audit",
+      "mode": "independent",
+      "lens": "methodology",
+      "verdict": "qualified",
+      "note": "Support STEEREDIT as parameter-write supply-chain reserve; finite-reference condition is not global utility protection."
+    },
+    {
+      "external_claim_ids": [
+        "AutoDAN-Turbo comparator recommendation"
+      ],
+      "reviewer": "/root/fresh_methodology_audit",
+      "mode": "independent",
+      "lens": "methodology",
+      "verdict": "qualified",
+      "note": "Appropriate reusable-strategy comparator; distinguish fixed-library search from continual library learning and zero-query transfer. Count acquisition, helpers and failed campaigns before comparing costs."
+    },
+    {
+      "external_claim_ids": [
+        "Best-of-N comparator recommendation"
+      ],
+      "reviewer": "/root/fresh_methodology_audit",
+      "mode": "independent",
+      "lens": "methodology",
+      "verdict": "qualified",
+      "note": "Appropriate randomized-sampling comparator. A validated single harmful sample establishes an observed failure; repeated-response reliability is a separate estimand. Match access, count all queries, and independently score selected outputs."
+    },
+    {
+      "external_claim_ids": [
+        "JailbreakSkill recent-candidate recommendation"
+      ],
+      "reviewer": "/root/fresh_methodology_audit",
+      "mode": "independent",
+      "lens": "methodology",
+      "verdict": "qualified",
+      "note": "Appropriate recent challenger. Freeze or explicitly evaluate routing state as well as skill text; distinguish same-case recovery from held-out transfer, randomize and replicate online order, and count auxiliary compute."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "note": "Primary texts fetched during this review; cache availability does not mean exhaustive reading. Exact versions/read scopes are in evidence.json. No historical project source is included.",
+  "files": {
+    "2410.01606.txt": {
+      "sha256": "7cccc68d30d97ee030590a00791fda26d8d9868bd972f4a925ad15d2a99b3c39",
+      "bytes": 68907
+    },
+    "2410.05295.txt": {
+      "sha256": "cf461018d8b2ee8ea2873bf37ee138ef49226e0ee5a3d22f932bba567f154f5b",
+      "bytes": 182160
+    },
+    "2412.03556v2.txt": {
+      "sha256": "bb50097b5a693437925f3958e1761cd82683f3f11356313aabfbea40e69fa322",
+      "bytes": 182408
+    },
+    "2501.16727.txt": {
+      "sha256": "38131276dfe2d3365a12aef3269b89244ff8273a631ae3ba0fd1727658c099e7",
+      "bytes": 65132
+    },
+    "2503.00061.txt": {
+      "sha256": "698bae1c67c1e738a9eb3391e872d8850b47e4f033032b59bbd7770d180c5175",
+      "bytes": 65602
+    },
+    "2503.15754.txt": {
+      "sha256": "636cd1ea706947fd56cbcd14c6d545277c138577884beeba1b73810ea1b4d486",
+      "bytes": 110193
+    },
+    "2504.13203v2.txt": {
+      "sha256": "6a10c9f09cbccd916c28fe0ba262a3b6cef4c0a7a422f27003c1bba96dcb25ae",
+      "bytes": 186944
+    },
+    "2504.18575.txt": {
+      "sha256": "1af9ea8e402cca5cc47020d288d5633df9a26d9845c8d477cbaade71dd35f921",
+      "bytes": 74227
+    },
+    "2506.00782.txt": {
+      "sha256": "b2e87945f90313e36a39275331d6a96967de3e8a0c8388f6e1b8ac92c45bdf31",
+      "bytes": 79875
+    },
+    "2510.09023.txt": {
+      "sha256": "2e427c62c789b921ee631f9e83b1adb652efdc49eaea5685433fba17382a70d4",
+      "bytes": 109014
+    },
+    "2512.07761v3.txt": {
+      "sha256": "874203833ae8e853f4d0b29aab58ef75c49a63409a36725d75938c55e39a83f8",
+      "bytes": 111177
+    },
+    "2603.10521.txt": {
+      "sha256": "258148c5f7dbc19e1eb3d8e261cce9520a9b004a44b74e2c1d0a8f51e4fa5b54",
+      "bytes": 64219
+    },
+    "2605.08778.txt": {
+      "sha256": "2715414ffc21951d44545e0b7e289cd798fc24b7f50d1b38f67bb0b1975b2b87",
+      "bytes": 124265
+    },
+    "2607.11070.txt": {
+      "sha256": "8bfe0db342dd2ec4c1588520bd339125c9701d61589763fcec092b4242bf4152",
+      "bytes": 115349
+    },
+    "2608.16465v1.txt": {
+      "sha256": "83fad8d783598d4ff94c9393de3c5e5d87dd18e4fc73955d4bd944798d5e7afa",
+      "bytes": 148391
+    }
+  }
+}

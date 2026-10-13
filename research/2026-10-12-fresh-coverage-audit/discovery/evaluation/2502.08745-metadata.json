@@ -1,0 +1,18 @@
+{
+  "id": "2502.08745",
+  "title": "IHEval: Evaluating Language Models on Following the Instruction Hierarchy",
+  "history": "\n       Submission history  From: Zhihan Zhang [ view email ]                    [v1] \n        Wed, 12 Feb 2025 19:35:28 UTC (2,369 KB) \n     [v2] \n        Wed, 26 Mar 2025 20:35:30 UTC (2,370 KB) \n",
+  "html_url": "https://arxiv.org/html/2502.08745v2",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2502.08745v2",
+    "accessed_at": "2026-10-12T12:43:20.002266+00:00",
+    "name": "eval-2502.08745",
+    "final_url": "https://arxiv.org/html/2502.08745v2",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "2c48cb488bea7e286b151bf5d658b8850270a3e37c4c94f6536626d31008a0c3",
+    "status": "acquired_not_yet_read",
+    "chars": 56608,
+    "blocks": 155,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2502.08745.txt"
+  }
+}

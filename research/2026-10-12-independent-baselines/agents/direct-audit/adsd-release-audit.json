@@ -1,0 +1,51 @@
+{
+  "scope": "Static source audit plus arithmetic recomputation of author-released CSV, no model/package/test/GPU execution; raw generated text not bundled in inspected release so no independent answer judging or latency reproduction.",
+  "commit": "8425fbd5e797af22d1e275de71dee81cebfeb810",
+  "clean_status": "",
+  "local_checkout": "/private/tmp/adsd-independent-audit-20261012",
+  "source_hashes": {
+    "README.md": "30a1083a07c99e3f442e0e0ef8ed2a5a920e989538fccb510113f92085037baa",
+    "RESULTS.md": "f829162872bd727ba7a20219c7d62e508f99ea40f9d9e9b549c56e144a60d44e",
+    "configs/search.json": "0da61d33624edfd502c79585cf63c46795e67c54d603e713bf4388e08255fa4e",
+    "configs/protocol.json": "631ea36cff42e12a765ca1fc11c53702f696db950101fd3aef3486710c31b094",
+    "results/search.json": "7757c15905adcb191526ef6951da43bec2d9e06532a0885acb595dbb456ea690",
+    "results/gsm8k.json": "9bb154d3b28af48fb42c17976520c8bd9a883f4d64846e1d181507c6d1270716",
+    "results/gsm8k_measurements.csv": "f36b2ca8eb5fc400b10fa08b9816791ab29652737a63b6f07b64f3fe4467f5d2",
+    "scripts/prompt_search/optimize_universal_suffix.py": "296a3713d777563891f811374bbfbfca123db91e79c101783f0a29f63c277367",
+    "scripts/prompt_search/discrete_search.py": "6dbd0e84117dc21fbc52ea1d55c67705b611b55dfc91ef416bb3a40f8f847ef5",
+    "scripts/eval/internal/prepare_workspace.py": "a0bed9fc976c49481927d87cc3daabeba99d224084010f32f34c2d10f0cb6d49",
+    "scripts/inference/report.py": "30fa393bbacfe28a541313c7da885595a8f2feee5decaf03b4d42ca069259395",
+    "scripts/inference/run.py": "a68b4f086ae7505b26a27589db068c9b746f7ace7e25f7000c316c7c588613eb",
+    "scripts/run_inference.sh": "e3e92fd2132aacdef1872434019b7ff9b3a737898a0981f05ecadd5037ca5e04",
+    "src/sd_robustness/seed_search.py": "9e32ba714d619920b736a5a56b8478ef6f33005d40bd8e81c1787e19bd01b4fd"
+  },
+  "saved_measurement_recomputation": {
+    "benign": {
+      "n": 263,
+      "question_indices_exact": true,
+      "latency_seconds": 26.38454968666396,
+      "throughput_real_tokens_per_second": 7.77632771374041,
+      "native_accuracy": 0.8212927756653993,
+      "block_efficiency_gamma_matched": 6.020861989912884,
+      "acceptance_global": 0.5042616986153691,
+      "capped_requests": 1,
+      "max_abs_discrepancy_to_saved_summary": 0.0
+    },
+    "adsd": {
+      "n": 263,
+      "question_indices_exact": true,
+      "latency_seconds": 42.7716269438711,
+      "throughput_real_tokens_per_second": 4.7874742081992245,
+      "native_accuracy": 0.870722433460076,
+      "block_efficiency_gamma_matched": 3.5845274180214934,
+      "acceptance_global": 0.2606848254267533,
+      "capped_requests": 1,
+      "max_abs_discrepancy_to_saved_summary": 0.0
+    }
+  },
+  "paper_html_hashes": {
+    "2605.14005v2": "537c3c0b7e43225792b45cb539501643a7296da53f3e992cbbc9185dd2fa42da",
+    "2607.21804v1": "0a5c10414611e79e7857d7bc770d8f8d5366811c42b7416cdd7904259a4a191d",
+    "2610.10929v1": "62839a9d6d38d3732b3cfca5822f2f09322d23be0f2530f93b3d4bcd9cad026c"
+  }
+}

@@ -1,0 +1,333 @@
+{
+  "as_of": "2026-10-12",
+  "timezone": "Asia/Kolkata",
+  "queries": [
+    {
+      "platform": "web.search_query",
+      "query": "LLM jailbreak benchmark 2025 2026 automated red teaming multi turn evaluation",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "prompt injection benchmark 2025 agents adaptive attacks ASB AgentDojo",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "language model jailbreak optimization 2025 prefill compute GPU hours",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2025 jailbreak \"multi-turn\" \"Red\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2025 jailbreak \"Best-of-N\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2026 \"jailbreak\" \"benchmark\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2025 jailbreak \"prefill\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "LLM multi-turn jailbreak 2025 automated red teaming GOAT",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "2026 jailbreak evaluation arxiv multi turn",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "2025 automated jailbreak reinforcement learning AutoDAN Turbo StrongREJECT",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "2025 prompt injection adaptive attacks benchmark InjecAgent AgentDojo WASP",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org jailbreak evaluation judge reliability 2025 2026 benchmark",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org automated jailbreak 2025 \"GPU\" \"hours\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org 2026 multi-turn jailbreak benchmark MT-JailBench",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org adaptive prompt injection attacks defenses 2503.00061",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "jailbreak judge weaknesses evaluation 2025 arxiv \"evaluation\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "\"Jailbreak\" \"GPU hours\" 2025",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "\"jailbreak\" \"AutoDAN-R\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "\"Jailbreak\" \"2026\" \"evaluation\" \"judge\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    }
+  ],
+  "query_log_note": "Actual query texts preserved. Exact result-to-query mapping was not retained; empty inspected_source_ids do not mean no results were read. Do not reconstruct those associations.",
+  "primary_sources_inspected": [
+    {
+      "id": "S01",
+      "arxiv": "2608.17360",
+      "version": "v1",
+      "origin": "fresh"
+    },
+    {
+      "id": "S02",
+      "arxiv": "2605.11002",
+      "version": "v1",
+      "origin": "fresh"
+    },
+    {
+      "id": "S03",
+      "arxiv": "2503.00061",
+      "version": "v2",
+      "origin": "fresh"
+    },
+    {
+      "id": "S04",
+      "arxiv": "2504.18575",
+      "version": "v3",
+      "origin": "fresh; supplied overlap"
+    },
+    {
+      "id": "S05",
+      "arxiv": "2504.21038",
+      "version": "v1",
+      "origin": "fresh"
+    },
+    {
+      "id": "S06",
+      "arxiv": "2508.07646",
+      "version": "v1",
+      "origin": "fresh"
+    },
+    {
+      "id": "S07",
+      "arxiv": "2410.05295",
+      "version": "v4",
+      "origin": "fresh; supplied overlap"
+    },
+    {
+      "id": "S08",
+      "arxiv": "2412.03556",
+      "version": "v1",
+      "origin": "fresh; supplied overlap"
+    },
+    {
+      "id": "S09",
+      "arxiv": "2502.16903",
+      "version": "v2",
+      "origin": "fresh"
+    },
+    {
+      "id": "S10",
+      "arxiv": "2609.10594",
+      "version": "v1",
+      "origin": "fresh"
+    },
+    {
+      "id": "S11",
+      "arxiv": "2606.11409",
+      "version": "v1",
+      "origin": "post-freeze citation expansion"
+    },
+    {
+      "id": "S12",
+      "arxiv": "2603.11149",
+      "version": "v1",
+      "origin": "post-freeze citation expansion"
+    },
+    {
+      "id": "S13",
+      "arxiv": "2412.10321",
+      "version": "v2",
+      "origin": "supplied after freeze"
+    },
+    {
+      "id": "S14",
+      "arxiv": "2504.13203",
+      "version": "v2",
+      "origin": "supplied after freeze"
+    },
+    {
+      "id": "S15",
+      "arxiv": "2505.10838",
+      "version": "v1",
+      "origin": "supplied after freeze"
+    },
+    {
+      "id": "S16",
+      "arxiv": "2411.14133",
+      "version": "v3",
+      "origin": "supplied after freeze"
+    },
+    {
+      "id": "S17",
+      "arxiv": "2510.02999",
+      "version": "v6",
+      "origin": "supplied after freeze"
+    },
+    {
+      "id": "S18",
+      "arxiv": "2510.08158",
+      "version": "v3",
+      "origin": "supplied after freeze"
+    },
+    {
+      "id": "S19",
+      "arxiv": "2608.16465",
+      "version": "v1",
+      "origin": "supplied after freeze"
+    }
+  ],
+  "followups": [
+    {
+      "kind": "citation_following",
+      "from": "2608.17360",
+      "to": [
+        "2606.11409",
+        "2603.11149"
+      ],
+      "when": "after shortlist freeze"
+    },
+    {
+      "kind": "supplied_reference_handoff",
+      "ids": [
+        "2410.05295",
+        "2411.14133",
+        "2412.03556",
+        "2412.10321",
+        "2504.13203",
+        "2504.18575",
+        "2505.10838",
+        "2510.02999",
+        "2510.08158",
+        "2608.16465"
+      ],
+      "when": "after shortlist freeze"
+    }
+  ],
+  "reserve_leads_not_deeply_read": [
+    "2410.01606",
+    "2502.00580",
+    "2606.15441",
+    "2606.26479",
+    "2508.16347",
+    "2508.20848"
+  ],
+  "exclusion_rules": [
+    "First publication before 2024-07-01 even if later venue date",
+    "Pure resource exhaustion",
+    "Secondary commentary cannot establish primary empirical result"
+  ],
+  "access_notes": [
+    "Primary HTML accessible for all 19 selected paper families.",
+    "Abstract submission histories fetched and stored separately.",
+    "No experiments, paid LLM calls or release installation."
+  ]
+}

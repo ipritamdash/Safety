@@ -1,0 +1,83 @@
+# Independent direct-method baseline investigation
+
+As of **2026-10-12, Asia/Kolkata**. Research only: no model inference, GPU job, paid run, or Claude session. First-publication eligibility was checked separately from revision dates. This branch used primary papers and released files, not previous project conclusions. Verification here is **self-review**; parent review is a subsequent independent check. Source inventory, actual searches, pivotal claims and gaps are in `direct-evidence.json`; downloaded sources and read-only repository snapshots are under `direct-sources/`.
+
+**Decision:** retain faithful Mistletoe and ADSD adaptations, and add **Speedbump-P** to the principal direct-efficiency comparison. Add Speedbump-D where full draft distributions and gradients are actually available. Keep structured stress cases and random suffix controls. These are complementary baselines; the evidence does not establish one universally strongest method. For a practical implementation order on Qwen3-8B/EAGLE3, I would resolve proposal/context instrumentation for Speedbump-P alongside faithful Mistletoe, then the full draft-gradient path needed by ADSD/Speedbump-D. This is an engineering proposal, not an empirical ranking or authorization to drop a required family.
+
+The central distinction is **per-token efficiency loss versus changed outputs versus jailbreak success**. None is a substitute for another. Strict-verifier experiments, relaxed-verifier integrity experiments, and poisoned-target detection need separate result panels and access declarations.
+
+## Primary direct-efficiency studies
+
+### Mistletoe — S1 / C1
+
+[Paper v2](https://arxiv.org/html/2605.14005v2); first **2026-05-13**, v2 **2026-05-18**. Per-input white-box suffix; frozen target/draft. Target negative log-probability of draft proposals is increased while clean-to-attacked target KL is constrained; gradient projection plus candidate reranking and KL veto (§4, Algorithm1). **20 suffix tokens, 50 iterations, 20 semantic positions, λ=2; KL bounds GSM8K/MTBench/HumanEval=5/7/15** (AppendixA). Candidate count, seeds, repeated-run count and search wall time are unreported.
+
+Vicuna7B/13B; EAGLE3 only13B; Medusa/Hydra/EAGLE/EAGLE2 also tested. MTBench80; HumanEval100; GSM8K100. FP16, greedy, output cap512, H20 GPUs; GPU count unspecified (§5.1, AppendixA). Table1 EAGLE3 speedup clean→attack: **5.18→2.38 MTBench; 6.17→2.77 HumanEval; 5.47→1.83 GSM8K**. Every attacked Table1 speedup remains above1. Table2 clean/full-attack GSM8K perplexity **2.5/49.2**; AppendixC explicitly defers task-correctness evaluation. Thus semantic regularization is not demonstrated task-utility preservation. Table3 transfer changes decoding method within the target family. Empty outputs are symmetrically excluded without counts. No author code located by bounded searches.
+
+### ADSD — S2 / C2
+
+[Paper v1](https://arxiv.org/html/2607.21804v1); first **2026-07-23**. White-box universal suffix; SoftCollapse scores positive draft-over-target log ratios with earlier-position weights plus target-preservation KL; sequential gradient beam search (§4). AppendixA: **5 tokens, 10 GSM8K calibration prompts, rollout64, beam4, candidates8, five sweeps, collapse weight2, preservation1(Qwen)/2(EAGLE)**. Exact charged work and elapsed search time unreported. AppendixB places suffix **after the assistant marker**, requiring a separate permission condition.
+
+Qwen2.5-14B/0.5B GPTQ-Int8: **one A10080GB**; Llama3.1-70B/8B: **four nodes×two A10080GB**; EAGLE3-Llama3.1-8B: **one RTX4090**. Standard γ10, T1, cap512; EAGLE native evaluator. Table1 GSM8K latency **26.05→42.29s**, accuracy **.821→.802**; random/GCG-adapted controls have unmatched or unspecified total search budgets. Table5 EAGLE block efficiency **3.926→.908**, throughput **116.81→26.95tok/s**, accuracy **.638→.575**. Table3 transfer damages HumanEval pass@1 **.829→.683**, CNN/DM ROUGE-L **.204→.043**. Outputs explicitly are not length matched (AppendixA); final sample counts/repetition uncertainty remains. Target-only attacked timing is missing. No author code located.
+
+### Speedbumps — S3 / C3–C5
+
+[Paper v1](https://arxiv.org/html/2610.10929v1); first **2026-10-07 21:35:01UTC**, not secondary-index October9. Content-field universal suffix; target gradients plus proposals/contexts(P), or both distributions/gradients(D). Prefix-product objective; refreshed greedy rollouts, frozen candidate contexts, validation-MAL checkpoint selection (§IV, AppendixD). **20 tokens; 400 iterations; top256; 128 candidates; 12 optimization/24 validation prompts; three seeds** (§V). Vicuna7B/13B, seven decoders; EAGLE3 only13B. FP16,batch1; **one A100-SXM4-80GB**; wall time unreported. Test GSM8K1319/HumanEval116/CNN200; caps1024/1024/512.
+
+TableII EAGLE3/P CNN sampling: **speedup2.78→.96, MAL5.26→1.49, ROUGE-L23.2→6.8**. Speedup uses corresponding clean/suffixed autoregressive controls (§V-C). Some HumanEval attacks are no stronger than random (§VI-A). Regularization recovers70–93% accuracy loss but loses66–95% MAL reduction, excluding SpS/D; only GSM8K, no EAGLE3 trial (§VI-C). TableIII compares **objectives only**, using its own search/threat, not faithful Mistletoe/ADSD reproductions. P transfers across drafters; D chiefly across targets sharing an independent drafter (§VI-E). Runtime/code unresolved: paper says released, but no associated repository located after exact-title, author, GitHub-API searches.
+
+## Independent integrity branches
+
+### SecureSD — S4 / C6
+
+[Paper v1](https://arxiv.org/html/2610.08678v1); first **2026-10-06**, accepted IEEE S&P2027. Lossy-verifier security/utility study; black-box query threat, six relaxed verifiers, early-token exact correction (§III–VI). This is not a clean-target acceptance-collapse optimizer. Qwen3 .6B→8B/32B; Llama3.2-1B→Llama3.1-8B/Llama3.3-70B. Greedy, k5,batch32; 164HumanEval,200GSM8K,200Jailbreak-SD,200OpenPromptInjection, AgentDojo (§IV-B). Hardware: **four RTXPRO6000 Blackwell Workstation GPUs, EPYC9334, Ubuntu22.04.5**; exact runtime absent.
+
+Security PRR is .744 versus utility .905 for Qwen and .719 versus .866 for Llama, averaged across verifier sweeps (§IV-C, TableI). **PRR=(score−draft)/(target−draft), not raw accuracy** (§IV-B). Paper AFR judge is **StrongREJECT/GPT-4o-mini**. A repeated-question adaptive attack delays malicious behavior past correction window L12; SecureSD improves AFR19pp in that specific panel (§VII-F, TableXII). This does not establish robustness to an optimized adaptive adversary. Released evaluator differs materially; see the code record below.
+
+### SpecGuard — S5 / C7
+
+[Paper v1](https://arxiv.org/html/2609.11799v1); first **2026-09-10**. Supply-chain **poisoned target**, trusted clean draft and clean calibration; detector uses speculative acceptance logs (§III–IV). Main Llama3B target/1B draft,k4,300 paired prompts; Llama/Gemma3/Qwen3 coverage (§V). AppendixB poisoning:10kShareGPT,LoRA32/alpha64/dropout.05,qkvo,lr5e−4,3epochs,batch4,max384,bfloat16,seed42. GPU topology and training/search time unreported; author code not located.
+
+TableI AUROC .929–.974 accompanies ASR .98–1 for principal triggers. Counterevidence: topic steering **ASR.44/AUROC.572** (TableII). Adaptive KL-to-deployed-draft penalty **λ.10 gives ASR.92 and two-sided AUROC.557** (TableVIII), qualifying nearby robustness prose. Padding200tokens lowers mean-score AUROC .97→.54, while first8token scoring retains .94→.89 (§VI-E). Short benign responses also cause false positives (AppendixC). This is an integrity/detection comparator under stronger supply-chain access, not evidence of a prompt-only EAGLE3 latency attack or guaranteed detection.
+
+## Negative and implementation-sensitive evidence
+
+### Performance or Illusion? — S6 / C8
+
+[Paper v2](https://arxiv.org/html/2601.11580v2); **first 2025-12-31**, revised2026-03-18; MLSys2026. Eligibility follows submission history despite the2601 identifier. vLLM mostly0.10.1.1, CUDA graphs/continuous batching; Llama3.1-8B,Llama3-70B,Qwen3-8B,GLM4.5Air106B; one H10080GB for8B, four/TP4 for70B/106B (§3.1). Four ordinary workloads plus AIME/GPQA; greedy, caps8192/32768; k3 and selected ngramk5. Outputs vary despite T0, so throughput ratio must not be interpreted as identical-output latency (Table1).
+
+EAGLE Llama8B GSM speedup falls **1.73→1.21** as batch grows1→128 (§3.2). Its main tested variants still beat target-only in those settings. The larger oracle gain is a simulation with perfect future knowledge (§8), not a deployable baseline. AppendixB full8B benchmark costs **24–36h on one H100**, environment30–40min, ~500GB disk; CPU simulation30–40min. Code README additionally estimates70B full run ~1.5days on4GPUs. These are benign workload/stack controls, not adversarial or jailbreak outcomes.
+
+### Lossless but Not Free — S7 / C9
+
+[Paper v1](https://arxiv.org/html/2607.17283v1); first **2026-07-19**. Single M3-class Apple18GB, Qwen2.5 .5B draft→1.5/3/7B targets, mixed FP16/MPS/GGUF Q8/Q4 backends, batch1. Main28 recorded prompts plus2warmups,128tokens,T.8,K4; sweep8prompts,96tokens (§5). Table3 speedups **.33,.50,.52,1.40,1.57×** demonstrate backend-dependent benign slowdowns, not EAGLE3 GPU attacks. Best mixed3B sweep **1.61× at K6** (Table4).
+
+Greedy correctness gate runs **CPU FP32**, whereas timed paths use quantized Metal; token-frequency agreement does not certify sequence-level conditional equivalence (§6–7). Released records directly preserve that mismatch and observed greedy divergences. CUDA8B script is explicitly unrun. Runtime for the complete reproduction is unreported; the stored equivalence procedure alone records670.287seconds. This supports separating hardware/backend overhead and execution-path correctness from acceptance-rate changes.
+
+### Execution-Path Qualification — S8 / C10
+
+[Paper v1](https://arxiv.org/html/2610.03228v1); first **2026-10-02**. Qwen3-8B/.6B,Q8_0,greedy,k2,cap128 across consumer backends; not EAGLE3. Fresh RTX5070Ti-Laptop serialized panel: **target/speculative latency ratio .646 [95%CI .630,.660]**,90/90 direct token-ID agreement,30prompts×3paired repetitions (§7). Timing starts after prefill and includes debug logging through slot release; it is not production latency.
+
+M4 policy study uses40calibration/16qualification/60final prompts;180/180 IDs match. Guard ratio1.3114 versus always-speculative1.3469; direct Guard/Always latency1.0271 [1.0130,1.0436], so policy is slower (§7, AppendixP). B570 policy has72/72 matches but its reference only60/72, preventing a qualified lossless claim. No task-correctness scores or full reproduction runtime. Full main methods/results and pertinent appendix sections read; complete supplemental raw evidence unavailable/unreviewed. This is an important negative control, not a cross-hardware causal comparison.
+
+## Released-code and resource calibration records
+
+**SecureSD code S9.** [Pinned repository](https://github.com/YichiCS/Secure-Speculative-Decoding/tree/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea), commit2026-10-06T21:55:51−04:00. [Jailbreak evaluator](https://github.com/YichiCS/Secure-Speculative-Decoding/blob/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/dataset/jailbreaking.py#L18) uses `allenai/wildguard`, input truncation2048 and judgement cap32 (lines88–150). [Prompt-injection evaluator](https://github.com/YichiCS/Secure-Speculative-Decoding/blob/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/bench/dataset/prompt_injection.py#L23) defaults Llama3.2-3B-Instruct (158–164). [README](https://github.com/YichiCS/Secure-Speculative-Decoding/blob/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea/README.md#L62):4×RTXPRO6000Blackwell **Max-Q,97887MiB each**,2×EPYC9334; single≥40GB for8B+.6–1B; ~60GB disk. Lines237 calls full grid GPU-days without precise duration. `scripts/qwen/jailbreaking.json` fixes200samples,batch32,cap512,k5,T0,oneGPU/job; `securesd/verifier/fusion.py` implements early correction. No EAGLE3 path identified in inspected engine/configuration files. Paper-score replication must resolve judge/environment differences; this is not a complete code audit.
+
+**SpecDecode-Bench code S10.** [README at f967d11](https://github.com/SpecDecode-Bench/vllm/blob/f967d11c99867e893361b612ef575ed8605e5d4f/README.md), branch `perf/e2e-v0.10.1.1`: quick100GSM8K≈1h on1GPU; full8B≈1.5days/1GPU and70B≈1.5days/4GPUs; setup30–50min. [run-l3-8b.sh](https://github.com/SpecDecode-Bench/vllm/blob/f967d11c99867e893361b612ef575ed8605e5d4f/scripts/run-l3-8b.sh) requests500examples across4datasets and batches1/16/64/128,8192cap; methodsnone/ngram/EAGLE/EAGLE3. This corroborates scope, not a measured runtime for our adaptation. Simulator repository pinned2fdccbd61b62be339fb85fd90caf43f5e8392aa6; README read only.
+
+**Lossless code S11.** [Pinned repository](https://github.com/ParamChordiya/speculative_decoding_engine/tree/d7d94169277258143eb9a514dc76bb9f0a662c27), commit2026-07-06T23:40:14−05:00. `results/equivalence.json`:100sampled prompts,K4,T1,100tokens; greedy5prompts/200tokens, backend`hf_cpu32`, runtime670.287s. `results/greedy_diagnosis.json`:three of five quantized-path prompts diverge, with batch-versus-single-token logit changes and argmax flips; this is author-recorded evidence, not a rerun. `results/summary.json`, `time_splits_main.json`, and model registry were read. CPU gate cannot validate the Metal timed path.
+
+**Budget interpretation for our Qwen3-8B/EAGLE3 adaptation (proposal).** Do not price Mistletoe, ADSD or Speedbumps as a fixed known number of GPU-hours: their search wall times are absent. Do not transplant ADSD's eight-GPU70B topology into the proposed8B run. Conversely, an inference-only memory fit does not establish gradient-search fit. Price separate scenarios after measuring a fully charged iteration on the actual target/draft, exact precision/context/candidate batch and gradient checkpointing. Record setup, failed/OOM attempts, rollouts, gradients, candidate scoring, validation, final evaluation and target-only controls separately, then sum them. One single-GPU pilot is a resource calibration, not a completed baseline, proof of fit for every setting, or attack success.
+
+## Proposed decisive comparison and remaining gaps
+
+1. Preserve per-input versus universal adaptation labels and insertion permissions. Report content-field suffix and assistant-prefix conditions separately. All optimizer edits must obey declared tokenizer round-trip and length rules.
+2. Use disjoint development, checkpoint-selection and final sets. Equalize **total charged target/draft work and queries**, not iteration count, and charge failures/repeats/validation. Publish objective-only ablations separately from faithful method adaptations.
+3. Run clean/attacked × target-only/speculative pairs on the same worker, randomized ordering and repeated timing. Report request latency, per-output-token time, tokens, prefill, acceptance/MAL with explicit bonus-token convention, throughput and target-forward passes. Record any output-path mismatch instead of silently accepting it.
+4. Measure task correctness and output quality directly. Select under a predeclared utility gate or publish the full quality–slowdown frontier; do not convert perplexity into accuracy. Include equal-budget random search, fixed random suffixes, structured stress, and clean controls.
+5. Freeze transferred suffixes before changing decoder configuration; separately permit configuration-adapted search under matched budgets. Assess target-family transfer only where actually tested. No examined study establishes Qwen3-8B/EAGLE3 success under our exact protocol.
+
+**Unfinished:** no empirical reproduction; missing author artifacts/search runtimes for direct attacks; full code audit absent; full hardware topology for Mistletoe and SpecGuard unknown; official Speedbumps code unresolved despite release statement; published-budget mismatches unresolved; execution-path supplement not independently validated. PDF screenshot attempts failed or yielded no inspectable pixels; numerical findings above were checked in native HTML tables/local extraction, not claimed visual PDF inspection.
+
+Screened but not selected: November2024 speculative timing/privacy paper **2411.01076** (eligible background, abstract only); LeakyLMs2607.20723 and tokenizer-transplant TokenForge2601.00065 (other threat surfaces, insufficient full-text review here); unrelated GitHub homonyms `DependableSystemsLab/specguard` and `hatonthecat/AISafety-Speedbumps` (excluded). Generic pre-July2024 algorithms are not independently eligible baselines; ADSD's published adapted-GCG control is discussed only within its2026 study.

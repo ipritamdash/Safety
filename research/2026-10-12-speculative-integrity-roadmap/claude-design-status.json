@@ -1,0 +1,33 @@
+{
+  "status": "published_verified",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "receipt": "Claude Mac message113; owner follow-up115; completed response116 confirms own-design v24 publication.",
+  "owner_direction": "Claude chooses design itself; black default, clear disclosures, preserve report; dislikes bright blue, tinted fills, thick coloured borders and pill badges.",
+  "last_verified_public_version": 23,
+  "codex_colour_draft": "Archived as artifact-readable.codex-neutral-unpublished.html, never published; builder and artifact-readable.html restored to verified v23.",
+  "next_action": null,
+  "version": 24,
+  "updated_at": "2026-10-13T00:07:48.941561+00:00",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791849970-fbf3/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "verification": {
+    "text_blocks": 583,
+    "text_chars": 76884,
+    "text_fnv64": "775ac4a7abf8b687",
+    "links": 96,
+    "link_pairs_fnv64": "40bb4e1de4abcdbc",
+    "tables": 22,
+    "diagrams": 4,
+    "panels": 24,
+    "default_background": "rgb(10, 10, 11)",
+    "category_background": "transparent",
+    "category_radius": "0px",
+    "heading_font": "Georgia / system serif",
+    "dropdown_open_close": true,
+    "show_all_expands": 24,
+    "light_theme_background": "rgb(255, 255, 255)",
+    "final_theme": "dark",
+    "page_overflow_at_484px": false,
+    "visual_check": "Dropdown and method presentation inspected on live page."
+  },
+  "local_renderer_status": "Local builder/artifact-readable.html remain v23. v24 visual CSS was authored and published by Claude; do not regenerate/publish v23 over it. Markdown remains authoritative and unchanged."
+}

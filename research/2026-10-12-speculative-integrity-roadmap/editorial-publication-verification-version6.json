@@ -1,0 +1,45 @@
+{
+  "verified_at": "2026-10-12T14:45:08.884071+00:00",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "claude_reported_version": 6,
+  "source_sha256": "6bd14913c3db8f43fc107c8854d734d913873f68b670f84a98db11daa2a34be9",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791816159-c04a/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "method": "Root read the complete public report in three consecutive DOM-text outputs after version5 publication. Version6 changed only responsive CSS; complete ordered text/link fingerprints and all diagram labels/edges reconfirmed unchanged after public reload.",
+  "text_blocks": 329,
+  "normalized_characters": 42812,
+  "text_fnv64": "6fe8b230d5bed016",
+  "source_link_occurrences": 94,
+  "unique_source_urls": 75,
+  "links_fnv64": "e4e1d965e5f16592",
+  "tables": 11,
+  "h2_headings": 9,
+  "navigation_matches_headings": true,
+  "diagrams": 4,
+  "diagram_node_counts": [
+    4,
+    5,
+    4,
+    4
+  ],
+  "diagram_edge_counts": [
+    3,
+    4,
+    3,
+    3
+  ],
+  "whole_public_text_read": true,
+  "public_comparison_passed": true,
+  "responsive_layout": {
+    "observed_panel_width": 499,
+    "table_container_width": 444,
+    "three_column_tables": 7,
+    "three_column_table_width": 760,
+    "two_column_tables": 4,
+    "two_column_table_width": 444,
+    "overflow_x": "auto",
+    "word_break": "normal"
+  },
+  "visual_check": "Root inspected all four diagram screenshots and the training-resource table before and after the responsive fix. Labels readable; three-column table names no longer break inside words. Screenshots emitted in tool output, not saved locally.",
+  "sharing": "Anyone with the link, unchanged",
+  "scope": "Editorial and publication verification. Existing source-reading limits retained; no new model/GPU experiment, empirical validation or exhaustive-coverage claim."
+}

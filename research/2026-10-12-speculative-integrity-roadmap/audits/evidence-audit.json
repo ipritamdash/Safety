@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    "C.secure.judge: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.harmless.method: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.prefill.scoring: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.prefill.factorial: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.prefill.denominator: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.forgery.access: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.forgery.filter: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.classifier.access: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.ssd.branch: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.agentq.registry: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.agentq.release: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.privacy.retrieval: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.hijackkv.metric: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.hijackkv.transfer: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.hijacking.judge: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.subliminal.transfer: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.phantom.endpoint: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.transfer.scope: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.compute.prefill: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.compute.memory: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.rate.A100-40GB: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.rate.L40S: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.rate.RTX-PRO-6000: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.cost.a100-4h: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.cost.h100-24h: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.cost.two-h100-24h: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.cost.four-rtx-24h: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.cost.twelve-fits: pivotal claim lacks a complete independent reviewer pair; disclose self-review",
+    "C.cost.prefill: pivotal claim lacks a complete independent reviewer pair; disclose self-review"
+  ],
+  "counts": {
+    "sources": 66,
+    "evidence_families": 46,
+    "claims": 98,
+    "asserted_claims": 96
+  },
+  "limitations": "Structural checks only. Does not verify source contents, dates of publication, real reviewer execution, or report citation entailment."
+}

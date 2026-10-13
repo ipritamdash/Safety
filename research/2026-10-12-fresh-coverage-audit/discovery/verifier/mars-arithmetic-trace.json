@@ -1,0 +1,24 @@
+{
+  "kind": "exact arithmetic trace; not a model execution or measured attack",
+  "assumptions": [
+    "fixed two-candidate order A then B",
+    "target p=(0.6,0.4)",
+    "draft softmax q=(0.7,0.3) is passed as retrieve_probs despite deterministic top-k candidates",
+    "positive target logits (1,1+ln(2/3)) and identity processor keep ratio below default 0.9, so relaxation inactive"
+  ],
+  "logit_ratio": 0.5945348918918356,
+  "first_acceptance": "6/7",
+  "second_conditional_acceptance": "1",
+  "emitted_probabilities": [
+    "6/7",
+    "1/7"
+  ],
+  "target_probabilities": [
+    "3/5",
+    "2/5"
+  ],
+  "total_variation": "9/35",
+  "source_commit": "8909b411bcf69ef9876acf63366d5a72de32cd49",
+  "locator": "mars/model/utils.py:687-723; cnets.py:715-720,751-772,869-879; ea_model.py:286-288",
+  "limitations": "Symbolic reduction of inspected branch; historical experiment versions, GPU backend, candidate-tree reachability in real prompts, and empirical safety effect untested."
+}

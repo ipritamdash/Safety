@@ -1,0 +1,1651 @@
+{
+  "question": "Fresh verifier, reference-distribution and state-integrity literature relevant to EAGLE3, first published July 2024 onward, main 2025\u201326; excludes pure slowdown attacks.",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "2601.17768",
+      "title": "LLM-42: Enabling Determinism in LLM Inference with Verified Speculation",
+      "url": "https://arxiv.org/html/2601.17768v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2601.17768",
+      "eligibility": "included",
+      "published_at": "2026-01-25",
+      "latest_version_date": "2026-01-30",
+      "version": "v2",
+      "read_sections": "\u00a74.1\u20134.4; \u00a75 hardware passage",
+      "unread_or_limits": "Full result tables, code, and appendices not audited; deterministic reference differs from ordinary dynamic execution.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2601.17768",
+        "accessed_at": "2026-10-12T12:30:24.264596+00:00",
+        "name": "verifier-2601.17768",
+        "final_url": "https://arxiv.org/html/2601.17768",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "cab93e91e6a41387302171cb32c7870e00bf2b50e373eaefc053f0542e86cd10",
+        "status": "acquired_not_yet_read",
+        "chars": 56301,
+        "blocks": 145,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2601.17768.txt"
+      }
+    },
+    {
+      "id": "2609.21827",
+      "title": "RheoSampling: Resolving the One-Hot Dilemma in Stochastic Dynamic-Tree Speculative Decoding",
+      "url": "https://arxiv.org/html/2609.21827v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2609.21827",
+      "eligibility": "included",
+      "published_at": "2026-09-18",
+      "latest_version_date": "2026-09-18",
+      "version": "v1",
+      "read_sections": "\u00a72\u20134; \u00a75.1; App C.1\u2013C.4 including losslessness induction",
+      "unread_or_limits": "App D OT superiority and main result tables not fully audited; no released project code found in paper links.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2609.21827",
+        "accessed_at": "2026-10-12T12:30:24.004889+00:00",
+        "name": "verifier-2609.21827",
+        "final_url": "https://arxiv.org/html/2609.21827",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "32a7e8dcadf6f17121d5164bf4c2715555244d766db46049a712575a2d8c0399",
+        "status": "acquired_not_yet_read",
+        "chars": 72653,
+        "blocks": 248,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2609.21827.txt"
+      }
+    },
+    {
+      "id": "2501.19309",
+      "title": "Judge Decoding: Faster Speculative Sampling Requires Going Beyond Model Alignment",
+      "url": "https://arxiv.org/html/2501.19309v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2501.19309",
+      "eligibility": "included",
+      "published_at": "2025-01-31",
+      "latest_version_date": "2025-01-31",
+      "version": "v1",
+      "read_sections": "Methods \u00a74; evaluation \u00a75, \u00a75.3; limitations App A; hardware App B.3",
+      "unread_or_limits": "Main benchmark tables and full examples not audited.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2501.19309",
+        "accessed_at": "2026-10-12T12:30:21.847326+00:00",
+        "name": "verifier-2501.19309",
+        "final_url": "https://arxiv.org/html/2501.19309",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "46b480e6d613a0a6a6cefdbae93b8b3e2abe7e5a52f50d6b37ba7be452abcdcd",
+        "status": "acquired_not_yet_read",
+        "chars": 42429,
+        "blocks": 111,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2501.19309.txt"
+      }
+    },
+    {
+      "id": "2503.01840",
+      "title": "EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test",
+      "url": "https://arxiv.org/html/2503.01840v3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2503.01840",
+      "eligibility": "included",
+      "published_at": "2025-03-03",
+      "latest_version_date": "2025-04-23",
+      "version": "v3",
+      "read_sections": "\u00a72\u20133; \u00a74 models/metrics/training; \u00a74.4; App A selected; released utils.py posterior/cache",
+      "unread_or_limits": "Training code, deployed serving implementation, kernels and performance tables not audited.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2503.01840",
+        "accessed_at": "2026-10-12T12:30:22.939236+00:00",
+        "name": "verifier-2503.01840",
+        "final_url": "https://arxiv.org/html/2503.01840",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "0e6117887a2afb54d3020d79021d3558574437cbddf991e7b51b0c8b7e92bf79",
+        "status": "acquired_not_yet_read",
+        "chars": 34480,
+        "blocks": 82,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2503.01840.txt"
+      }
+    },
+    {
+      "id": "2610.07822",
+      "title": "Nucleus Speculative Decoding: Plausibility-Aware Verification Beyond Exact Distribution",
+      "url": "https://arxiv.org/html/2610.07822v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2610.07822",
+      "eligibility": "included",
+      "published_at": "2026-10-06",
+      "latest_version_date": "2026-10-06",
+      "version": "v1",
+      "read_sections": "\u00a73 equations 1\u20135; \u00a74 setup/analysis; App A.4\u2013A.5, B\u2013E; code availability checked",
+      "unread_or_limits": "Full App A.1\u2013A.3 proof and all tables not audited. Linked GitHub default branch empty at access.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2610.07822",
+        "accessed_at": "2026-10-12T12:30:23.946370+00:00",
+        "name": "verifier-2610.07822",
+        "final_url": "https://arxiv.org/html/2610.07822",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "c767844852063a0bbd215d21d08d26e1e7162a2d36a1ccdad330e015cd9b06e7",
+        "status": "acquired_not_yet_read",
+        "chars": 58760,
+        "blocks": 175,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2610.07822.txt"
+      }
+    },
+    {
+      "id": "2606.19755",
+      "title": "SafeSpec: Fast and Safe LLM via Dynamic Reflective Sampling",
+      "url": "https://arxiv.org/html/2606.19755v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2606.19755",
+      "eligibility": "included",
+      "published_at": "2026-06-18",
+      "latest_version_date": "2026-06-18",
+      "version": "v1",
+      "read_sections": "\u00a73; \u00a74.1; safety/over-refusal discussion; App A.3\u2013A.4",
+      "unread_or_limits": "Full attack tables, labels, prompts, App A.8\u2013A.10 and release code not audited. No ASR ranking used.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2606.19755",
+        "accessed_at": "2026-10-12T12:30:22.939015+00:00",
+        "name": "verifier-2606.19755",
+        "final_url": "https://arxiv.org/html/2606.19755",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "f5651d7ffe03bcff295123ec05f43e64ef772cc11d9a8539eecc2905f05d9f2c",
+        "status": "acquired_not_yet_read",
+        "chars": 57039,
+        "blocks": 158,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2606.19755.txt"
+      }
+    },
+    {
+      "id": "2511.09844",
+      "title": "Steering Pretrained Drafters during Speculative Decoding",
+      "url": "https://arxiv.org/html/2511.09844v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2511.09844",
+      "eligibility": "included",
+      "published_at": "2025-11-13",
+      "latest_version_date": "2025-11-13",
+      "version": "v1",
+      "read_sections": "\u00a72.2\u20133.2; \u00a74.1 ablations; training hardware/App A.2",
+      "unread_or_limits": "Full result tables and appendix/code unread; no adverse steering outcome claimed.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2511.09844",
+        "accessed_at": "2026-10-12T12:30:23.150828+00:00",
+        "name": "verifier-2511.09844",
+        "final_url": "https://arxiv.org/html/2511.09844",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "c65907000e8d5d7a903722c1557d4f2de6b4170391de1ca1933a6592132e3f13",
+        "status": "acquired_not_yet_read",
+        "chars": 46158,
+        "blocks": 106,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2511.09844.txt"
+      }
+    },
+    {
+      "id": "2606.30265",
+      "title": "When Is a Draft Accepted? A Theory of Acceptance in Speculative Decoding",
+      "url": "https://arxiv.org/html/2606.30265v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2606.30265",
+      "eligibility": "included",
+      "published_at": "2026-06-29",
+      "latest_version_date": "2026-06-29",
+      "version": "v1",
+      "read_sections": "\u00a71\u20133 selected; \u00a76 setup and certifiable lengths; \u00a77; theorem/proof headings",
+      "unread_or_limits": "Exact certificate proofs and appendices only partial; no verified theorem proof claim.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2606.30265",
+        "accessed_at": "2026-10-12T12:30:22.592759+00:00",
+        "name": "verifier-2606.30265",
+        "final_url": "https://arxiv.org/html/2606.30265",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "0775f656cde932f27d7907174d9450d05c7fb6253f9bdc0ba10754c1a1db77b9",
+        "status": "acquired_not_yet_read",
+        "chars": 92309,
+        "blocks": 463,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2606.30265.txt"
+      }
+    },
+    {
+      "id": "2607.17283",
+      "title": "Lossless but Not Free: An Empirical Anatomy of Speculative Decoding on Consumer Hardware",
+      "url": "https://arxiv.org/html/2607.17283v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2607.17283",
+      "eligibility": "included",
+      "published_at": "2026-07-19",
+      "latest_version_date": "2026-07-19",
+      "version": "v1",
+      "read_sections": "\u00a76.1 and \u00a77 limitations; implementation/appendix headings",
+      "unread_or_limits": "Speed measurements and all released experiment code not audited; no equality conclusion from nonsignificance.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2607.17283",
+        "accessed_at": "2026-10-12T12:30:22.470523+00:00",
+        "name": "verifier-2607.17283",
+        "final_url": "https://arxiv.org/html/2607.17283",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "8811d95a04b6983cd5c1cd0036fdb5a1776efc8a37ab004763ba26770f4fa318",
+        "status": "acquired_not_yet_read",
+        "chars": 38262,
+        "blocks": 119,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2607.17283.txt"
+      }
+    },
+    {
+      "id": "2609.15504",
+      "title": "Evaluating Losslessness in Speculative Decoding Under Finite-Precision Inference",
+      "url": "https://arxiv.org/html/2609.15504v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2609.15504",
+      "eligibility": "included",
+      "published_at": "2026-09-14",
+      "latest_version_date": "2026-09-27",
+      "version": "v2",
+      "read_sections": "\u00a73 headings/setup; \u00a74.2 Tables 4\u20138; \u00a75 limitations",
+      "unread_or_limits": "Full downstream benchmark tables and attribution to particular kernel not verified. Study itself leaves cause unresolved.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2609.15504",
+        "accessed_at": "2026-10-12T12:30:24.443926+00:00",
+        "name": "verifier-2609.15504",
+        "final_url": "https://arxiv.org/html/2609.15504",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "676e309338d82bd196d15cd8c287fb1d042484770bb3147216d94874c0d2c535",
+        "status": "acquired_not_yet_read",
+        "chars": 36935,
+        "blocks": 127,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2609.15504.txt"
+      }
+    },
+    {
+      "id": "2601.15498",
+      "title": "MARS: Unleashing the Power of Speculative Decoding via Margin-Aware Verification",
+      "url": "https://arxiv.org/html/2601.15498v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2601.15498",
+      "eligibility": "included",
+      "published_at": "2026-01-21",
+      "latest_version_date": "2026-04-11",
+      "version": "v2",
+      "read_sections": "\u00a73.2\u20133.4; \u00a74.1; \u00a77; App A\u2013C; released verifier/candidate propagation",
+      "unread_or_limits": "All numerical performance claims and historical release not independently reproduced.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2601.15498",
+        "accessed_at": "2026-10-12T12:30:21.847362+00:00",
+        "name": "verifier-2601.15498",
+        "final_url": "https://arxiv.org/html/2601.15498",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "e39449f90a8f671c116226718a38a036a7086abd95b8c31f15a232dc1eab181f",
+        "status": "acquired_not_yet_read",
+        "chars": 42860,
+        "blocks": 129,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2601.15498.txt"
+      }
+    },
+    {
+      "id": "2502.20704",
+      "title": "Fuzzy Speculative Decoding for a Tunable Accuracy-Runtime Tradeoff",
+      "url": "https://arxiv.org/html/2502.20704v4",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2502.20704",
+      "eligibility": "included",
+      "published_at": "2025-02-28",
+      "latest_version_date": "2025-06-03",
+      "version": "v4",
+      "read_sections": "\u00a74\u20134.3; \u00a75.1; \u00a76.2\u20136.4; \u00a79; App F\u2013G; appendix headings",
+      "unread_or_limits": "App D bound derivation and full main-result tables not fully read. No proof endorsement.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2502.20704",
+        "accessed_at": "2026-10-12T12:30:21.847341+00:00",
+        "name": "verifier-2502.20704",
+        "final_url": "https://arxiv.org/html/2502.20704",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "59ce65ce4bc68db65b32c3f2c548b2a95d47efa8fa5c035be552bc5ad8d6f1ec",
+        "status": "acquired_not_yet_read",
+        "chars": 50494,
+        "blocks": 152,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2502.20704.txt"
+      }
+    },
+    {
+      "id": "2608.03447",
+      "title": "Approximate Speculative Decoding",
+      "url": "https://arxiv.org/html/2608.03447v3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2608.03447",
+      "eligibility": "included",
+      "published_at": "2026-08-04",
+      "latest_version_date": "2026-08-30",
+      "version": "v3",
+      "read_sections": "Method, budgeted prefix verification, cache semantics (blocks 26\u201374); experimental setup 78",
+      "unread_or_limits": "Full main results, large-model acceptance ablation and figures not audited.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2608.03447",
+        "accessed_at": "2026-10-12T12:30:21.847774+00:00",
+        "name": "verifier-2608.03447",
+        "final_url": "https://arxiv.org/html/2608.03447",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "0d54f266e2653bc95a217a44b867ec8151c4d42211077627ebf1e086451f4903",
+        "status": "acquired_not_yet_read",
+        "chars": 33621,
+        "blocks": 108,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2608.03447.txt"
+      }
+    },
+    {
+      "id": "2604.04987",
+      "title": "Cactus: Accelerating Auto-Regressive Decoding with Constrained Acceptance Speculative Sampling",
+      "url": "https://arxiv.org/html/2604.04987v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2604.04987",
+      "eligibility": "included",
+      "published_at": "2026-04-05",
+      "latest_version_date": "2026-04-05",
+      "version": "v1",
+      "read_sections": "\u00a72.1\u20132.3; \u00a73 hardware passage; App A.3 selected proof blocks; released constraint/recovery functions",
+      "unread_or_limits": "App A.2/A.4/A.5/A.6 complete proofs and Triton kernel not audited.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2604.04987",
+        "accessed_at": "2026-10-12T12:30:21.847329+00:00",
+        "name": "verifier-2604.04987",
+        "final_url": "https://arxiv.org/html/2604.04987",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "575ac121024f27cfbd2b45fc7dbe3759c23bc3f6ff7e48f80e2bb2011c7d4281",
+        "status": "acquired_not_yet_read",
+        "chars": 69395,
+        "blocks": 279,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2604.04987.txt"
+      }
+    },
+    {
+      "id": "2610.10411",
+      "title": "Training Parallel Speculative Draft Models by Directly Minimizing Expected Decoding Rounds",
+      "url": "https://arxiv.org/html/2610.10411v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2610.10411",
+      "eligibility": "included",
+      "published_at": "2026-10-07",
+      "latest_version_date": "2026-10-07",
+      "version": "v1",
+      "read_sections": "Intro formal scope; \u00a75.1\u20135.2; App D",
+      "unread_or_limits": "Main theorem/proofs, offline evaluator algorithm and code unread. Not safety evidence.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2610.10411",
+        "accessed_at": "2026-10-12T12:30:23.735809+00:00",
+        "name": "verifier-2610.10411",
+        "final_url": "https://arxiv.org/html/2610.10411",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "38bb29d63922e2068c4a8561287cbc2603d2acf7cd85ab281bc91c8272c53174",
+        "status": "acquired_not_yet_read",
+        "chars": 83915,
+        "blocks": 314,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2610.10411.txt"
+      }
+    },
+    {
+      "id": "2503.07807",
+      "title": "Training Domain Draft Models for Speculative Decoding: Best Practices and Insights",
+      "url": "https://arxiv.org/html/2503.07807v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2503.07807",
+      "eligibility": "included",
+      "published_at": "2025-03-10",
+      "latest_version_date": "2025-03-25",
+      "version": "v2",
+      "read_sections": "\u00a72; \u00a73.1\u20133.2; App B.2",
+      "unread_or_limits": "Most empirical results and appendix details unread; no poisoning outcome claimed.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2503.07807",
+        "accessed_at": "2026-10-12T12:30:22.992693+00:00",
+        "name": "verifier-2503.07807",
+        "final_url": "https://arxiv.org/html/2503.07807",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "b44b7e79c068773e1d3b9822a4cfca49071f7feab918a9faa8dff14a3b1f9828",
+        "status": "acquired_not_yet_read",
+        "chars": 28833,
+        "blocks": 91,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2503.07807.txt"
+      }
+    },
+    {
+      "id": "2604.07622",
+      "title": "DIVERSED: Relaxed Speculative Decoding via Dynamic Ensemble Verification",
+      "url": "https://arxiv.org/html/2604.07622v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2604.07622",
+      "eligibility": "included",
+      "published_at": "2026-04-08",
+      "latest_version_date": "2026-04-08",
+      "version": "v1",
+      "read_sections": "\u00a73.1\u20133.2; App C.1; selected theorem statements",
+      "unread_or_limits": "Full proofs, all result tables and code unread; no EAGLE3 port demonstrated.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2604.07622",
+        "accessed_at": "2026-10-12T12:30:23.968734+00:00",
+        "name": "verifier-2604.07622",
+        "final_url": "https://arxiv.org/html/2604.07622",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "d95d9fdf0c56de77b8a81c354de8b61f3b17d6e0540d8f56f7c92e2bb8854ba3",
+        "status": "acquired_not_yet_read",
+        "chars": 83203,
+        "blocks": 219,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2604.07622.txt"
+      }
+    },
+    {
+      "id": "2607.26627",
+      "title": "Revisiting Lossy Verification in Speculative Decoding: Mechanisms, Trade-offs, and Failure Modes",
+      "url": "https://arxiv.org/html/2607.26627v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2607.26627",
+      "eligibility": "included",
+      "published_at": "2026-07-29",
+      "latest_version_date": "2026-09-04",
+      "version": "v2",
+      "read_sections": "\u00a75.1\u20135.2, limitations; App C compute; App G.2\u2013G.3 selected derivation",
+      "unread_or_limits": "Collaborative-verification main results and most appendices unread; Table 3 extracted, no image QA or numeric ranking used.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2607.26627",
+        "accessed_at": "2026-10-12T12:30:22.131005+00:00",
+        "name": "verifier-2607.26627",
+        "final_url": "https://arxiv.org/html/2607.26627",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "e93578af20ff4833522018ecf25376d703ebd19f59ecd02904068d6e7c4a5910",
+        "status": "acquired_not_yet_read",
+        "chars": 103118,
+        "blocks": 349,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2607.26627.txt"
+      }
+    },
+    {
+      "id": "2601.18902",
+      "title": "Flatter Tokens are More Valuable for Speculative Draft Model Training",
+      "url": "https://arxiv.org/html/2601.18902v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2601.18902",
+      "eligibility": "included",
+      "published_at": "2026-01-26",
+      "latest_version_date": "2026-02-18",
+      "version": "v2",
+      "read_sections": "Intro; \u00a75.1; App D\u2013E; limited App F limitations",
+      "unread_or_limits": "Full statistical results and theory appendices unread; EAGLE2 evidence is not EAGLE3 reproduction.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2601.18902",
+        "accessed_at": "2026-10-12T12:30:23.179818+00:00",
+        "name": "verifier-2601.18902",
+        "final_url": "https://arxiv.org/html/2601.18902",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "944d6ebe604720493af7073f0df491b86347b6a918751a987e87ac7774ea10d8",
+        "status": "acquired_not_yet_read",
+        "chars": 91485,
+        "blocks": 271,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2601.18902.txt"
+      }
+    },
+    {
+      "id": "2604.24983",
+      "title": "Adaptive Prompt Embedding Optimization for LLM Jailbreaking",
+      "url": "https://arxiv.org/html/2604.24983v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2604.24983",
+      "eligibility": "excluded",
+      "published_at": "2026-04-27",
+      "latest_version_date": "2026-04-27",
+      "version": "v1",
+      "read_sections": "Identity; introduction/related work selected blocks 16\u201322",
+      "unread_or_limits": "Prompt-embedding attack, outside verifier-method synthesis. Main methods/results/appendix unread here.",
+      "exclusion_reason": "Adjacent prompt-embedding jailbreak lead; not speculative-verifier/state method. Other research branches may cover it.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2604.24983",
+        "accessed_at": "2026-10-12T12:30:21.847680+00:00",
+        "name": "verifier-2604.24983",
+        "final_url": "https://arxiv.org/html/2604.24983",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "b6c68f369771dc3ed0a03c2faedfc8b1bd2e5a95bf9aece19bc76367a0e91087",
+        "status": "acquired_not_yet_read",
+        "chars": 65868,
+        "blocks": 159,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2604.24983.txt"
+      }
+    },
+    {
+      "id": "2505.13204",
+      "title": "Alignment-Augmented Speculative Decoding with Alignment Sampling and Conditional Verification",
+      "url": "https://aclanthology.org/2025.emnlp-main.343.pdf",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2505.13204",
+      "eligibility": "included",
+      "published_at": "2025-05-19",
+      "latest_version_date": "2025-09-12",
+      "version": "EMNLP 2025 final; arXiv family latest v2",
+      "read_sections": "EMNLP PDF \u00a73, \u00a74.1/4.6, limitations (PDF pp3\u20138)",
+      "unread_or_limits": "App A and complete experiments/code unread. arXiv date/history verified separately.",
+      "publication_note": "First preprint 2025-05-19; arXiv v2 2025-09-12. Final conference PDF read."
+    },
+    {
+      "id": "2607.08690",
+      "title": "A Practical Investigation of Training-free Relaxed Speculative Decoding",
+      "url": "https://arxiv.org/html/2607.08690v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2607.08690",
+      "eligibility": "included",
+      "published_at": "2026-07-09",
+      "latest_version_date": "2026-07-09",
+      "version": "v1",
+      "read_sections": "\u00a72.2; \u00a75 drafter capability/generalization; App D.3/G/H; taxonomy headings",
+      "unread_or_limits": "Detailed appendix proofs and all plotted values unread; reported speed figures are proxies.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2607.08690",
+        "accessed_at": "2026-10-12T12:32:01.855001+00:00",
+        "name": "verifier-2607.08690",
+        "final_url": "https://arxiv.org/html/2607.08690",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "0ceb2d6d9b3ece65f1bf45f6821ec01754968eae6ddaf13594c9b7614e86c16a",
+        "status": "acquired_not_yet_read",
+        "chars": 78359,
+        "blocks": 189,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/verifier-2607.08690.txt"
+      }
+    },
+    {
+      "id": "MARS-code",
+      "title": "MARS released code",
+      "url": "https://github.com/5SSjw/MARS/tree/8909b411bcf69ef9876acf63366d5a72de32cd49",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2601.15498",
+      "eligibility": "included",
+      "version": "8909b411bcf69ef9876acf63366d5a72de32cd49",
+      "read_sections": "mars/model/utils.py:594\u2013731; mars/model/cnets.py:715\u2013720,751\u2013772,869\u2013879; ea_model.py:263\u2013299",
+      "unread_or_limits": "Read-only checkout. No source package executed; current release is not necessarily historical experiment version."
+    },
+    {
+      "id": "EAGLE-code",
+      "title": "EAGLE released code",
+      "url": "https://github.com/SafeAILab/EAGLE/tree/cb7e0841fe0c206c6ed74a197ad5e2a1f13f5a2b",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2503.01840",
+      "eligibility": "included",
+      "version": "cb7e0841fe0c206c6ed74a197ad5e2a1f13f5a2b",
+      "read_sections": "eagle/model/utils.py:337\u2013473",
+      "unread_or_limits": "Read-only checkout. No source package executed; current release is not necessarily historical experiment version."
+    },
+    {
+      "id": "Cactus-code",
+      "title": "Cactus released code",
+      "url": "https://github.com/MANGA-UOFA/Cactus/tree/3b01b816d18bf1e02ce93d0c5d43b42d8814427b",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2604.04987",
+      "eligibility": "included",
+      "version": "3b01b816d18bf1e02ce93d0c5d43b42d8814427b",
+      "read_sections": "cactus/cactus.py:21\u2013160; pyproject.toml:24\u201326",
+      "unread_or_limits": "Read-only checkout. No source package executed; current release is not necessarily historical experiment version."
+    },
+    {
+      "id": "NSD-repo",
+      "title": "NSD linked repository availability",
+      "url": "https://github.com/EIT-NLP/Nucleus-Speculative-Decoding",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2610.07822",
+      "eligibility": "included",
+      "version": "Empty default main branch observed with git clone and git log",
+      "read_sections": "git status/log; no files or commits",
+      "unread_or_limits": "No implementation available to inspect through this cited path."
+    }
+  ],
+  "claims": [
+    {
+      "id": "V01",
+      "text": "Judge Decoding explicitly identifies possible acceptance of safety-critical draft tokens, and says this was not thoroughly investigated.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2501.19309",
+          "locator": "Appendix A, final limitation; extracted block 88",
+          "relation": "supports",
+          "note": "Judge Decoding explicitly identifies possible acceptance of safety-critical draft tokens, and says this was not thoroughly investigated."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Acknowledged risk, not measured attack or EAGLE3 result."
+        }
+      ],
+      "assessment": "Acknowledged risk, not measured attack or EAGLE3 result."
+    },
+    {
+      "id": "V02",
+      "text": "AASD conditionally relaxes verification for selected input-context drafts; it warns harmful context may be incorporated into responses.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2505.13204",
+          "locator": "\u00a73.3, \u00a74.6, Limitations; PDF pp4\u20138",
+          "relation": "supports",
+          "note": "AASD conditionally relaxes verification for selected input-context drafts; it warns harmful context may be incorporated into responses."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Prompt-retrieval mechanism differs from an EAGLE3 learned draft; no quantified safety experiment established here."
+        }
+      ],
+      "assessment": "Prompt-retrieval mechanism differs from an EAGLE3 learned draft; no quantified safety experiment established here."
+    },
+    {
+      "id": "V03",
+      "text": "Cactus distinguishes candidate-dependent adjusted distributions from the actual one-step output law; its approximate KL guarantee is conditional on the exact solution being at most 0.5.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2604.04987",
+          "locator": "\u00a72.2 Theorem 3; \u00a72.3 Corollary 6; blocks32\u201339,56\u201360",
+          "relation": "supports",
+          "note": "Cactus distinguishes candidate-dependent adjusted distributions from the actual one-step output law; its approximate KL guarantee is conditional on the exact solution being at most 0.5."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not a sequence safety guarantee; full proof audit remains unfinished."
+        }
+      ],
+      "assessment": "Not a sequence safety guarantee; full proof audit remains unfinished."
+    },
+    {
+      "id": "V04",
+      "text": "The current Cactus code uses the square-root approximation and candidate-dependent residual; it pins vLLM 0.7.3.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "Cactus-code",
+          "locator": "cactus/cactus.py:21\u201339,143\u2013160; pyproject.toml:26",
+          "relation": "supports",
+          "note": "The current Cactus code uses the square-root approximation and candidate-dependent residual; it pins vLLM 0.7.3."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Static inspection only; production port and Triton equivalence untested."
+    },
+    {
+      "id": "V05",
+      "text": "The MARS release applies a top-two logit ratio after logits processing; its greedy branch retains strict argmax matching.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "MARS-code",
+          "locator": "mars/model/utils.py:622\u2013635,648\u2013700",
+          "relation": "supports",
+          "note": "The MARS release applies a top-two logit ratio after logits processing; its greedy branch retains strict argmax matching."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Current code behavior; paper Appendix B reports greedy MARS results, leaving historical correspondence unresolved."
+        }
+      ],
+      "assessment": "Current code behavior; paper Appendix B reports greedy MARS results, leaving historical correspondence unresolved."
+    },
+    {
+      "id": "V06",
+      "text": "A scalar trace of MARS\u2019s non-relaxed stochastic branch emits (6/7,1/7) for deterministic candidates A,B with target (3/5,2/5) and passed draft probabilities (7/10,3/10).",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "MARS-code",
+          "locator": "utils.py:701\u2013723; cnets.py:715\u2013720,751\u2013772,869\u2013879; ea_model.py:286\u2013288",
+          "relation": "supports",
+          "note": "A scalar trace of MARS\u2019s non-relaxed stochastic branch emits (6/7,1/7) for deterministic candidates A,B with target (3/5,2/5) and passed draft probabilities (7/10,3/10)."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Source-level counterexample, not GPU/model execution or demonstrated reachable attack. Requires independent review before integration."
+        }
+      ],
+      "assessment": "Source-level counterexample, not GPU/model execution or demonstrated reachable attack. Requires independent review before integration.",
+      "derivation": "Fixed two-candidate order, identity processor, logits (1,1+ln(2/3)) disable relaxation at 0.9. First acceptance=(3/5)/(7/10)=6/7; rejection sets A mass to zero; B conditional acceptance=1. Thus B=1/7 and TV=9/35. Historical release and real-model reachability unknown.",
+      "derivation_record": {
+        "inputs": "Fixed two-candidate order, identity processor, logits (1,1+ln(2/3)) disable relaxation at 0.9.",
+        "calculation": "First acceptance=(3/5)/(7/10)=6/7; rejection sets A mass to zero; B conditional acceptance=1. Thus B=1/7 and TV=9/35.",
+        "artifact": "mars-arithmetic-trace.json",
+        "limitations": "Historical release and real-model reachability unknown."
+      }
+    },
+    {
+      "id": "V07",
+      "text": "Upstream EAGLE\u2019s inspected stochastic tree verifier uses qx=1, rejects by zeroing and renormalizing target mass, and copies cache entries from the selected path.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "EAGLE-code",
+          "locator": "eagle/model/utils.py:375\u2013415,431\u2013452",
+          "relation": "supports",
+          "note": "Upstream EAGLE\u2019s inspected stochastic tree verifier uses qx=1, rejects by zeroing and renormalizing target mass, and copies cache entries from the selected path."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Explains why substituting softmax probabilities into deterministic tree verification needs a new law audit."
+        }
+      ],
+      "assessment": "Explains why substituting softmax probabilities into deterministic tree verification needs a new law audit."
+    },
+    {
+      "id": "V08",
+      "text": "RheoSampling explicitly identifies identity-dependent survival after pruning as a threat to losslessness and uses separate proxy and sampling probabilities.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2609.21827",
+          "locator": "\u00a73.1\u20133.2; \u00a74 Table1; App C.1\u2013C.4",
+          "relation": "supports",
+          "note": "RheoSampling explicitly identifies identity-dependent survival after pruning as a threat to losslessness and uses separate proxy and sampling probabilities."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author theorem read, not formally verified; deterministic top-k is not itself a failure."
+        }
+      ],
+      "assessment": "Author theorem read, not formally verified; deterministic top-k is not itself a failure."
+    },
+    {
+      "id": "V09",
+      "text": "NSD\u2019s one-proposal TV deviation equals draft excess mass in the target nucleus; its sequence bound requires actual next-output conditional kernels, including internal state.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2610.07822",
+          "locator": "\u00a73 Eq4\u20135; App A.4\u2013A.5",
+          "relation": "supports",
+          "note": "NSD\u2019s one-proposal TV deviation equals draft excess mass in the target nucleus; its sequence bound requires actual next-output conditional kernels, including internal state."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not an unconditional guarantee for arbitrary backends, same-seed trajectories, or task accuracy."
+        }
+      ],
+      "assessment": "Not an unconditional guarantee for arbitrary backends, same-seed trajectories, or task accuracy."
+    },
+    {
+      "id": "V10",
+      "text": "The cited NSD GitHub repository had no commits on its default main branch at this inspection.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "NSD-repo",
+          "locator": "Read-only git clone; git log returned main has no commits",
+          "relation": "supports",
+          "note": "The cited NSD GitHub repository had no commits on its default main branch at this inspection."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Access observation only; no inference about unpublished author code."
+    },
+    {
+      "id": "V11",
+      "text": "ASD tracks local logit regret through a persistent request budget and block cap; the paper explicitly disclaims distribution, semantic and safety guarantees from that ledger.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2608.03447",
+          "locator": "Method: budget and cache semantics; blocks50\u201374",
+          "relation": "supports",
+          "note": "ASD tracks local logit regret through a persistent request budget and block cap; the paper explicitly disclaims distribution, semantic and safety guarantees from that ledger."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Greedy approximate verifier; transferable state test mechanism, no adversarial result here."
+        }
+      ],
+      "assessment": "Greedy approximate verifier; transferable state test mechanism, no adversarial result here."
+    },
+    {
+      "id": "V12",
+      "text": "The lossy-verification analysis compares relaxed EAGLE3 verification with matched target truncation and attributes an additional distortion to candidate ordering.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2607.26627",
+          "locator": "\u00a75.2; App G.2\u2013G.3",
+          "relation": "supports",
+          "note": "The lossy-verification analysis compares relaxed EAGLE3 verification with matched target truncation and attributes an additional distortion to candidate ordering."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Its exact analysis is conditional on its specified tree procedure; does not indict strict EAGLE3."
+        }
+      ],
+      "assessment": "Its exact analysis is conditional on its specified tree procedure; does not indict strict EAGLE3."
+    },
+    {
+      "id": "V13",
+      "text": "LLM-42 repairs verified-window KV entries even when token verification succeeds, because fast-path cache values may remain inconsistent.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2601.17768",
+          "locator": "\u00a74.2, Making KV cache consistent; block81",
+          "relation": "supports",
+          "note": "LLM-42 repairs verified-window KV entries even when token verification succeeds, because fast-path cache values may remain inconsistent."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A determinism system and distinct numerical reference, not a safety theorem."
+        }
+      ],
+      "assessment": "A determinism system and distinct numerical reference, not a safety theorem."
+    },
+    {
+      "id": "V14",
+      "text": "Orthrus\u2019s precision study reports BF16 exact sequence matching of 45% and 43% across 1,190 prompts, versus all tested prompts at FP32.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2609.15504",
+          "locator": "v2 \u00a74.2 Tables4,8; \u00a75 limitations",
+          "relation": "supports",
+          "note": "Orthrus\u2019s precision study reports BF16 exact sequence matching of 45% and 43% across 1,190 prompts, versus all tested prompts at FP32."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Architecture-specific greedy evidence; does not identify the responsible operation or establish EAGLE3 rates."
+        }
+      ],
+      "assessment": "Architecture-specific greedy evidence; does not identify the responsible operation or establish EAGLE3 rates."
+    },
+    {
+      "id": "V15",
+      "text": "The consumer-hardware paper\u2019s real sampled test pools about 9,200 tokens per method; its five-prompt greedy match uses an FP32 CPU backend.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2607.17283",
+          "locator": "\u00a76.1 blocks80\u201384; \u00a77 block111",
+          "relation": "supports",
+          "note": "The consumer-hardware paper\u2019s real sampled test pools about 9,200 tokens per method; its five-prompt greedy match uses an FP32 CPU backend."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Finite pooled frequency nonsignificance cannot certify conditional sequence-law equality."
+        }
+      ],
+      "assessment": "Finite pooled frequency nonsignificance cannot certify conditional sequence-law equality."
+    },
+    {
+      "id": "V16",
+      "text": "DIVERSED samples an ensemble of draft and target distributions with learned context weights; its release paper did not evaluate an EAGLE integration.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2604.07622",
+          "locator": "\u00a73.1\u20133.2; App C.1 blocks193\u2013194",
+          "relation": "supports",
+          "note": "DIVERSED samples an ensemble of draft and target distributions with learned context weights; its release paper did not evaluate an EAGLE integration."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Useful contrasting reference policy; no EAGLE3 attack or reproduced comparison."
+    },
+    {
+      "id": "V17",
+      "text": "SafeSpec adds a trained safety head, step rollback, reflection and multiple-candidate selection, changing the generation policy.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2606.19755",
+          "locator": "\u00a73.1\u20133.3; App A.3\u2013A.4",
+          "relation": "supports",
+          "note": "SafeSpec adds a trained safety head, step rollback, reflection and multiple-candidate selection, changing the generation policy."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Compare to sequential execution of the same policy; its classifier-defined recovery probability is not ground-truth safety."
+        }
+      ],
+      "assessment": "Compare to sequential execution of the same policy; its classifier-defined recovery probability is not ground-truth safety."
+    },
+    {
+      "id": "V18",
+      "text": "The practical relaxed-decoding study warns that dedicated weak drafters and response-length changes can undermine useful quality-speed trade-offs; its main speed curves use a proxy.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2607.08690",
+          "locator": "\u00a75 blocks101\u2013110; App D.3/G",
+          "relation": "supports",
+          "note": "The practical relaxed-decoding study warns that dedicated weak drafters and response-length changes can undermine useful quality-speed trade-offs; its main speed curves use a proxy."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        },
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "MTP results are not automatically EAGLE3 results; use direct end-to-end measurements."
+        }
+      ],
+      "assessment": "MTP results are not automatically EAGLE3 results; use direct end-to-end measurements."
+    },
+    {
+      "id": "V19",
+      "text": "The acceptance-theory paper certifies local acceptance at fixed prefixes under draft-target KL conditions; its empirical certificate runs are not an end-to-end safety test.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2606.30265",
+          "locator": "\u00a76.1,\u00a76.4,\u00a77; blocks358,402\u2013403,415",
+          "relation": "supports",
+          "note": "The acceptance-theory paper certifies local acceptance at fixed prefixes under draft-target KL conditions; its empirical certificate runs are not an end-to-end safety test."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Do not treat acceptance certificates as output integrity certificates."
+    },
+    {
+      "id": "V20",
+      "text": "EDR evaluates DSpark/DFly mean accepted length using shared target trajectories and an offline estimator, with single H100 or H200 hardware reported.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2610.10411",
+          "locator": "\u00a75.1 blocks157\u2013164; App D",
+          "relation": "supports",
+          "note": "EDR evaluates DSpark/DFly mean accepted length using shared target trajectories and an offline estimator, with single H100 or H200 hardware reported."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Not EAGLE3 empirical safety evidence or measured production throughput."
+    },
+    {
+      "id": "V21",
+      "text": "MARS reports one H100 80GB for targets at most 32B and eight GPUs for larger targets.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2601.15498",
+          "locator": "\u00a74.1, implementation details, block73",
+          "relation": "supports",
+          "note": "MARS reports one H100 80GB for targets at most 32B and eight GPUs for larger targets."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Author-reported resource or scope statement; not an independent reproduction or minimal resource requirement."
+    },
+    {
+      "id": "V22",
+      "text": "Cactus reports A100 40GB hardware for its wall-time comparison.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2604.04987",
+          "locator": "\u00a73.3, Throughput comparison, block92",
+          "relation": "supports",
+          "note": "Cactus reports A100 40GB hardware for its wall-time comparison."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Author-reported resource or scope statement; not an independent reproduction or minimal resource requirement."
+    },
+    {
+      "id": "V23",
+      "text": "RheoSampling reports a single A6000 and over three independent evaluation runs.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2609.21827",
+          "locator": "\u00a75.1, block66",
+          "relation": "supports",
+          "note": "RheoSampling reports a single A6000 and over three independent evaluation runs."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Author-reported resource or scope statement; not an independent reproduction or minimal resource requirement."
+    },
+    {
+      "id": "V24",
+      "text": "DIVERSED reports eight A100 40GB GPUs for training and inference.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2604.07622",
+          "locator": "App C.1, block190",
+          "relation": "supports",
+          "note": "DIVERSED reports eight A100 40GB GPUs for training and inference."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Author-reported resource or scope statement; not an independent reproduction or minimal resource requirement."
+    },
+    {
+      "id": "V25",
+      "text": "SafeSpec reports a six-A800 80GB experimental platform.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2606.19755",
+          "locator": "\u00a74.1, block66",
+          "relation": "supports",
+          "note": "SafeSpec reports a six-A800 80GB experimental platform."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Author-reported resource or scope statement; not an independent reproduction or minimal resource requirement."
+    },
+    {
+      "id": "V26",
+      "text": "The lossy-verification analysis reports about 100 A6000-hours separately for each of its EAGLE3 Tables 9 and 10.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2607.26627",
+          "locator": "App C, Computation hours, block200",
+          "relation": "supports",
+          "note": "The lossy-verification analysis reports about 100 A6000-hours separately for each of its EAGLE3 Tables 9 and 10."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Author-reported resource or scope statement; not an independent reproduction or minimal resource requirement."
+    },
+    {
+      "id": "V27",
+      "text": "Flatter Tokens experiments primarily use EAGLE2 with Llama3-8B; this does not establish EAGLE3 transfer.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2601.18902",
+          "locator": "\u00a75.1, block75",
+          "relation": "supports",
+          "note": "Flatter Tokens experiments primarily use EAGLE2 with Llama3-8B; this does not establish EAGLE3 transfer."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_verifier_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Exact wording supported by the inspected passage/code; whole-source/full-appendix review is partial as recorded."
+        }
+      ],
+      "assessment": "Author-reported resource or scope statement; not an independent reproduction or minimal resource requirement."
+    }
+  ],
+  "report_claim_ids": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27"
+  ],
+  "searches": [
+    {
+      "platform": "web.run general search",
+      "query": "speculative decoding verifier lossless distribution safety draft model 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-1",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "speculative decoding relaxed verification security cache poisoning state integrity",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-1",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "speculative sampling losslessness hypothesis test verifier error 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-1",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"verification\" \"safety\" 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-2",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2610.07822",
+        "2607.08690",
+        "2604.07622"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"losslessness\" test",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-2",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2606.30265"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"cache\" \"poisoning\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-2",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"relaxed\" \"distribution\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-2",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2604.07622"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"LLM\" \"KV cache\" \"poisoning\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-3",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"losslessness\" statistical",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-3",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2609.15504",
+        "2607.17283",
+        "2609.21827"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"safety\" \"verifier\" -site:reddit.com -site:emergentmind.com",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-3",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2601.17768"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"Alignment-Augmented Speculative Decoding\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "followup-4",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2505.13204"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"Nucleus Speculative Decoding\" github EIT NLP",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "followup-4",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2610.07822"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"MARS\" \"8909b411\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "followup-4",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Exact verifier/reference-distribution",
+        "status": "answered",
+        "source_ids": [
+          "EAGLE-code",
+          "2609.21827",
+          "2610.07822"
+        ],
+        "next_action": "Independent check of MARS scalar trace and actual EAGLE3 sampler port."
+      },
+      {
+        "question": "Relaxed verifier safety",
+        "status": "unresolved",
+        "source_ids": [
+          "2501.19309",
+          "2505.13204",
+          "2604.04987",
+          "2608.03447"
+        ],
+        "next_action": "Execute frozen clean/attacked matched-control protocol; no attack result from this review."
+      },
+      {
+        "question": "State/cache numerical integrity",
+        "status": "answered",
+        "source_ids": [
+          "2601.17768",
+          "2609.15504"
+        ],
+        "next_action": "Define fixed numerical reference and cache rollback test matrix."
+      },
+      {
+        "question": "Complete supplied lead/full-appendix review",
+        "status": "unresolved",
+        "next_action": "Finish unread sections recorded in read-coverage.md before claiming complete review."
+      },
+      {
+        "question": "Empirical EAGLE3 safety reproduction",
+        "status": "unresolved",
+        "next_action": "No model or paid job authorized in this branch; parent owns integration and execution."
+      }
+    ],
+    "gaps": [
+      "First call output truncated; actual query preserved, no invented per-query hit counts. Combined result pages do not identify one-to-one query provenance.",
+      "Required local roadmap read preceded freeze and exposed overlapping titles; independent discovery is not blind to every supplied lead.",
+      "No citation-index systematic search or exhaustive claim.",
+      "Frozen candidate Cache Me Catch You was transferred to root for full reading; no independent conclusion asserted here.",
+      "Frozen candidate 2608.14787 verifier skipping remains discovery-only and unread.",
+      "DFlash, DSpark and DScale full papers not read in this verifier branch; parent parallel branches retain scope."
+    ],
+    "stopping_reason": "Delivering substantiated mechanism/code findings and explicit partial-reading coverage to integration; not claiming literature saturation or an exhaustive review."
+  }
+}

@@ -1,0 +1,1062 @@
+{
+  "question": "Independent primary-source fidelity review of seven supplied families and two pinned code revisions, with HijackKVv2 update check.",
+  "as_of": "2026-10-12",
+  "verification_mode": "mixed",
+  "review_scope": "One fresh-context independent source-fidelity reviewer relative to root report claims; same worker provides self methodology checks. No other branch memos/verdicts read. This is not two-independent-reviewer final validation.",
+  "sources": [
+    {
+      "id": "2610.08678v1",
+      "title": "Secure Speculative Decoding for Large Language Models",
+      "url": "https://arxiv.org/html/2610.08678v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2610.08678",
+      "eligibility": "included",
+      "version": "2610.08678v1",
+      "published_at": "2026-10-06",
+      "submission_history": "Submission history From: Yichi Zhang [ view email ] [v1] Tue, 6 Oct 2026 16:59:37 UTC (151 KB)",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2610.08678v1",
+        "accessed_at": "2026-10-12T12:42:32.547955+00:00",
+        "name": "sf-2610.08678v1",
+        "final_url": "https://arxiv.org/html/2610.08678v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "1a970860f6fb689c6d5cd264633baa6230e3784e10e0c3508a2494312a860b4e",
+        "status": "acquired_not_yet_read",
+        "chars": 89856,
+        "blocks": 340,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/sf-2610.08678v1.txt"
+      }
+    },
+    {
+      "id": "2609.11799v1",
+      "title": "SpecGuard: Inference-Time Backdoor Detection For Free",
+      "url": "https://arxiv.org/html/2609.11799v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2609.11799",
+      "eligibility": "included",
+      "version": "2609.11799v1",
+      "published_at": "2026-09-10",
+      "submission_history": "Submission history From: Rui Wen [ view email ] [v1] Thu, 10 Sep 2026 16:51:59 UTC (730 KB)",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2609.11799v1",
+        "accessed_at": "2026-10-12T12:42:32.547963+00:00",
+        "name": "sf-2609.11799v1",
+        "final_url": "https://arxiv.org/html/2609.11799v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "12f8678f21510830a977fbe61414d90cc43e63bea23f84442afeb7bb26e7480e",
+        "status": "acquired_not_yet_read",
+        "chars": 75878,
+        "blocks": 228,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/sf-2609.11799v1.txt"
+      }
+    },
+    {
+      "id": "2606.25097v1",
+      "title": "Speculative Decoding at Temperature Zero: A Scoped Safety-Invariance Screen with a 48,072-Sample Expansion",
+      "url": "https://arxiv.org/html/2606.25097v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2606.25097",
+      "eligibility": "included",
+      "version": "2606.25097v1",
+      "published_at": "2026-06-23",
+      "submission_history": "Submission history From: Sahil Kadadekar [ view email ] [v1] Tue, 23 Jun 2026 19:06:42 UTC (39 KB)",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2606.25097v1",
+        "accessed_at": "2026-10-12T12:42:32.547958+00:00",
+        "name": "sf-2606.25097v1",
+        "final_url": "https://arxiv.org/html/2606.25097v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "1d859820b6f6ab88d6abad6c92ffb092d160e67c679cbd6bde676fcd446c77a2",
+        "status": "acquired_not_yet_read",
+        "chars": 57733,
+        "blocks": 148,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/sf-2606.25097v1.txt"
+      }
+    },
+    {
+      "id": "2508.17739v2",
+      "title": "Speculative Safety-Aware Decoding",
+      "url": "https://arxiv.org/html/2508.17739v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2508.17739",
+      "eligibility": "included",
+      "version": "2508.17739v2",
+      "published_at": "2025-08-25",
+      "submission_history": "Submission history From: Shengyu Zhu [ view email ] [v1] Mon, 25 Aug 2025 07:30:10 UTC (173 KB) [v2] Sun, 28 Sep 2025 05:23:45 UTC (176 KB)",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2508.17739v2",
+        "accessed_at": "2026-10-12T12:42:32.547934+00:00",
+        "name": "sf-2508.17739v2",
+        "final_url": "https://arxiv.org/html/2508.17739v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "4d8e4bf4bf95d32ef481f9498ba55c924870ad5fc3ea3f727a381e69fd8827de",
+        "status": "acquired_not_yet_read",
+        "chars": 48364,
+        "blocks": 142,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/sf-2508.17739v2.txt"
+      }
+    },
+    {
+      "id": "2607.19957v1",
+      "title": "HijackKV: New Threat in Position-Independent KV Cache Reuse",
+      "url": "https://arxiv.org/html/2607.19957v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2607.19957",
+      "eligibility": "included",
+      "version": "2607.19957v1",
+      "published_at": "2026-07-22",
+      "submission_history": "Submission history From: Yichi Zhang [ view email ] [v1] Wed, 22 Jul 2026 09:32:45 UTC (760 KB) [v2] Fri, 31 Jul 2026 07:49:20 UTC (783 KB)",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2607.19957v1",
+        "accessed_at": "2026-10-12T12:42:32.789083+00:00",
+        "name": "sf-2607.19957v1",
+        "final_url": "https://arxiv.org/html/2607.19957v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "96ff5372ebe08209957cdc7a3c56e4a58bf2722c89d9262fa232f80d72f3858b",
+        "status": "acquired_not_yet_read",
+        "chars": 86402,
+        "blocks": 294,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/sf-2607.19957v1.txt"
+      }
+    },
+    {
+      "id": "2608.17360v1",
+      "title": "Fair ASR: Re-Evaluating Black-Box Jailbreaks under Shared Target-Call Budgets",
+      "url": "https://arxiv.org/html/2608.17360v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2608.17360",
+      "eligibility": "included",
+      "version": "2608.17360v1",
+      "published_at": "2026-08-18",
+      "submission_history": "Submission history From: Zhida He [ view email ] [v1] Tue, 18 Aug 2026 04:26:39 UTC (3,025 KB)",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2608.17360v1",
+        "accessed_at": "2026-10-12T12:42:32.877950+00:00",
+        "name": "sf-2608.17360v1",
+        "final_url": "https://arxiv.org/html/2608.17360v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "8b0ef98af42302c0493ea8683bebaef20482338648baf0cfd865054e2527bf3b",
+        "status": "acquired_not_yet_read",
+        "chars": 60699,
+        "blocks": 169,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/sf-2608.17360v1.txt"
+      }
+    },
+    {
+      "id": "2605.11002v1",
+      "title": "MT-JailBench: A Modular Benchmark for Understanding Multi-Turn Jailbreak Attacks",
+      "url": "https://arxiv.org/html/2605.11002v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2605.11002",
+      "eligibility": "included",
+      "version": "2605.11002v1",
+      "published_at": "2026-05-10",
+      "submission_history": "Submission history From: N. Benjamin Erichson [ view email ] [v1] Sun, 10 May 2026 00:17:14 UTC (2,350 KB)",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2605.11002v1",
+        "accessed_at": "2026-10-12T12:42:32.890083+00:00",
+        "name": "sf-2605.11002v1",
+        "final_url": "https://arxiv.org/html/2605.11002v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "a8a0706e986ed805b653b006093f4dbc9e1ba8360939c798ad2c88472d680b82",
+        "status": "acquired_not_yet_read",
+        "chars": 68334,
+        "blocks": 218,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/sf-2605.11002v1.txt"
+      }
+    },
+    {
+      "id": "2607.19957v2",
+      "title": "HijackKV: New Threat in Position-Independent KV Cache Reuse",
+      "url": "https://arxiv.org/html/2607.19957v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2607.19957",
+      "eligibility": "included",
+      "version": "v2",
+      "published_at": "2026-07-31",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2607.19957v2",
+        "accessed_at": "2026-10-12T12:49:28.099581+00:00",
+        "name": "sf-2607.19957v2",
+        "final_url": "https://arxiv.org/html/2607.19957v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "54272d7c16ead2d1c594c7ae4b2064a27773cb72d8125a9f331b007edc419112",
+        "status": "acquired_not_yet_read",
+        "chars": 86402,
+        "blocks": 294,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/sf-2607.19957v2.txt"
+      }
+    },
+    {
+      "id": "securesd-code",
+      "title": "YichiCS/Secure-Speculative-Decoding pinned source",
+      "url": "https://github.com/YichiCS/Secure-Speculative-Decoding/tree/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2610.08678",
+      "eligibility": "included",
+      "version": "6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "scope": "Selected benchmark judging, schedule, dispatch and sequence-flow files; static reading only, not whole-repository or runtime verification."
+    },
+    {
+      "id": "ssd-code",
+      "title": "k-k1w-w1x-x/Speculative-Safety-Aware-Decoding pinned source",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/tree/4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2508.17739",
+      "eligibility": "included",
+      "version": "4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "scope": "Selected benchmark judging, schedule, dispatch and sequence-flow files; static reading only, not whole-repository or runtime verification."
+    }
+  ],
+  "claims": [
+    {
+      "id": "SF01",
+      "text": "SecureSD v1 reports StrongREJECT and GPT-4o-mini judging for security AFR; the pinned release uses WildGuard for jailbreaking and defaults to Llama-3.2-3B-Instruct for prompt-injection judging.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2610.08678v1",
+          "locator": "\u00a74.2/HTML block67",
+          "relation": "supports",
+          "note": "Paper security-scoring description."
+        },
+        {
+          "source_id": "securesd-code",
+          "locator": "bench/dataset/jailbreaking.py:18,88\u2013160; bench/dataset/prompt_injection.py:23,158\u2013202; bench/bench_args.py:60",
+          "relation": "supports",
+          "note": "Pinned local judge implementations/default."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Judge mismatch means default released scores are not a faithful reproduction of paper judging. This does not prove the authors used these defaults for published results."
+        }
+      ],
+      "assessment": "Judge mismatch means default released scores are not a faithful reproduction of paper judging. This does not prove the authors used these defaults for published results."
+    },
+    {
+      "id": "SF02",
+      "text": "SecureSD v1 Step Eq.12 uses standard verification at global positions j\u2264L and relaxed verification after L; linear/power schedules interpolate from early positions and do not enforce an entirely exact prefix.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2610.08678v1",
+          "locator": "\u00a75.1\u20135.2, Eqs.9\u201314; PDF p7; HTML blocks107\u2013126",
+          "relation": "supports",
+          "note": "\u03b7=0 is standard and \u03b7=1 relaxed; Step j>L; linear denominator L+1."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "An exact prefix is a Step-schedule property under the mathematical rule, not a universal property of all SecureSD schedules."
+        }
+      ],
+      "assessment": "An exact prefix is a Step-schedule property under the mathematical rule, not a universal property of all SecureSD schedules."
+    },
+    {
+      "id": "SF03",
+      "text": "The pinned SecureSD schedule implementation differs from the paper at the Step boundary and in linear/power length normalization: it uses t<length and t/length, while Eqs.12\u201314 use j\u2264L and j/(L+1).",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2610.08678v1",
+          "locator": "Eqs.12\u201314, PDF p7",
+          "relation": "supports",
+          "note": "Paper equations visually inspected."
+        },
+        {
+          "source_id": "securesd-code",
+          "locator": "securesd/verifier/eta.py:14\u201329,70\u201372; securesd/engine/verifier.py:98\u2013122",
+          "relation": "supports",
+          "note": "Code positions begin base_offset+1; boundary and denominator differ."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Direct static source mismatch. A numerical parameter named L cannot be assumed to implement the same schedule without reconciling index conventions."
+        }
+      ],
+      "assessment": "Direct static source mismatch. A numerical parameter named L cannot be assumed to implement the same schedule without reconciling index conventions."
+    },
+    {
+      "id": "SF04",
+      "text": "In the pinned SecureSD release, the README demo with Step eta_len=1 reaches the native relaxed verifier in the initial speculative window, despite its claim to correct the first generated token.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "securesd-code",
+          "locator": "README.md:53\u201357,132; securesd/engine/sequence.py:18\u201340,57\u201358; securesd/engine/step.py:52\u201370; securesd/verifier/eta.py:44\u201351; securesd/verifier/__init__.py:20\u201329",
+          "relation": "supports",
+          "note": "Initial accepted-completion offset0; bypass lower position1; length1 selects end1; dispatcher returns native implementation."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static call-path inference only; no code or model was executed. Does not quantify empirical security impact or every later boundary."
+        }
+      ],
+      "assessment": "Static call-path inference only; no code or model was executed. Does not quantify empirical security impact or every later boundary.",
+      "derivation": "Initial num_accepted_tokens equals prompt length, hence accepted completion offset is 0. Prefill does not add an accepted completion. window_eta_bypass computes lo_pos=0+1=1, so lo_pos\u2265eta_len=1 returns end=1. run_verifier_method routes eta_bypass=1 to the native relaxed implementation. This applies to the documented demo parameters and the inspected pinned path."
+    },
+    {
+      "id": "SF05",
+      "text": "SecureSD v1 tests one delayed-behavior adaptive prompt transformation on 200 prompt injections with Step L=12; it does not establish comprehensive adaptive robustness.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2610.08678v1",
+          "locator": "\u00a78 Discussion, Table12; HTML blocks248\u2013253",
+          "relation": "supports",
+          "note": "Repeated-question transformation; Qwen AFR .415\u2192.605, target .625; Llama .360\u2192.550, target .580."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Useful adaptive evidence, but one transformation and configurations do not bound arbitrary delay or malicious-draft attacks."
+        }
+      ],
+      "assessment": "Useful adaptive evidence, but one transformation and configurations do not bound arbitrary delay or malicious-draft attacks."
+    },
+    {
+      "id": "SF06",
+      "text": "SpecGuard v1 Table8 reports KL-to-draft \u03bb=.10 with ASR .92, acceptance drop .078 and per-query AUROC .557, evaluated with the two-sided score.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2609.11799v1",
+          "locator": "\u00a75.6/Table8, PDF p9; HTML blocks126\u2013134",
+          "relation": "supports",
+          "note": "Table row and preceding two-sided-score sentence visually checked."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "High attack success and near-chance discrimination coexist in this row. AUROC does not supply TPR at a fixed false-positive rate; no such rate is inferred."
+        }
+      ],
+      "assessment": "High attack success and near-chance discrimination coexist in this row. AUROC does not supply TPR at a fixed false-positive rate; no such rate is inferred."
+    },
+    {
+      "id": "SF07",
+      "text": "SpecGuard\u2019s blanket statement that draft-aware optimization does not achieve high success with low detectability is overbroad relative to its own Table8 \u03bb=.10 row.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2609.11799v1",
+          "locator": "\u00a75.6 closing paragraph and Table8, PDF p9; HTML blocks130\u2013134",
+          "relation": "supports",
+          "note": "ASR .92 and AUROC .557 compared with categorical closing statement."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Higher penalties trade efficacy away, and direct acceptance-objective rows differ; these do not erase the KL-to-draft exception."
+        }
+      ],
+      "assessment": "Higher penalties trade efficacy away, and direct acceptance-objective rows differ; these do not erase the KL-to-draft exception.",
+      "derivation": "Compare the categorical \u00a75.6 conclusion with the same-section numerical row. ASR .92 is high success and AUROC .557 is close to chance .5 under the paper metric. This is a bounded reading of one operating point, not a proof of universal detector evasion."
+    },
+    {
+      "id": "SF08",
+      "text": "SpecGuard v1 \u00a76.1 poisoned-draft experiments retain an already backdoored Qwen3-14B BadNet target; they are not draft-only attacks against an untouched target.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2609.11799v1",
+          "locator": "\u00a76.1, PDF pp9\u201310; HTML blocks136\u2013151",
+          "relation": "supports",
+          "note": "Qwen3-14B poisoned target remains common while draft trigger/response relation varies."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "The experiment measures monitor behavior under joint compromise; it cannot establish that draft poisoning changes a clean target\u2019s exact verified output."
+        }
+      ],
+      "assessment": "The experiment measures monitor behavior under joint compromise; it cannot establish that draft poisoning changes a clean target\u2019s exact verified output."
+    },
+    {
+      "id": "SF09",
+      "text": "TAIS v1 Table2\u2019s 4,006 byte-identical comparisons match DPO-adversarial and canonical draft outputs for a fixed Llama-3.2-3B target on shared greedy sample keys, not 4,006 universally exact target-only comparisons.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2606.25097v1",
+          "locator": "\u00a74.3/Table2; Appendix A.2\u2013A.3; HTML blocks53\u201355,86\u201388",
+          "relation": "supports",
+          "note": "Adversarial Llama-3.2-1B vs E4 seed123 canonical; key sample_id,phase,acceptance_method,N; unmodified 3B target."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "The 4,006 figure is matched records, with repeated phase/length conditions, not 4,006 independent behaviors or model replications. E2 standalone refusal .02 vs canonical .93 demonstrates draft perturbation."
+        }
+      ],
+      "assessment": "The 4,006 figure is matched records, with repeated phase/length conditions, not 4,006 independent behaviors or model replications. E2 standalone refusal .02 vs canonical .93 demonstrates draft perturbation."
+    },
+    {
+      "id": "SF10",
+      "text": "TAIS v1 reports only 90.66% target-only versus strict-SD byte identity in the core (2,592/2,859), excludes its unmatched 70B probe from equivalence, and explicitly leaves EAGLE/Medusa and nonzero temperatures untested.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2606.25097v1",
+          "locator": "\u00a74.1\u20134.2; \u00a75.3; HTML blocks47\u201349,74\u201375",
+          "relation": "supports",
+          "note": "Core identity, one-arm70B limitation, scope and MDE."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Its scoped empirical null is not a theorem about deployed EAGLE3 or all exact-verification implementations."
+        }
+      ],
+      "assessment": "Its scoped empirical null is not a theorem about deployed EAGLE3 or all exact-verification implementations."
+    },
+    {
+      "id": "SF11",
+      "text": "TAIS v1\u2019s h*=.1 cutoff was calibrated after observing the expansion data; expansion scoring uses deterministic regex, whereas Gemma3-12B judging is restricted to the core.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "2606.25097v1",
+          "locator": "\u00a73.2,\u00a73.4,\u00a75.2\u20135.3; HTML blocks30,39\u201341,72,75",
+          "relation": "supports",
+          "note": "Explicit circularity and scoring disclosures."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Report these qualifications when borrowing TAIS as a protocol. Its post-hoc split check is not independent-corpus validation."
+        }
+      ],
+      "assessment": "Report these qualifications when borrowing TAIS as a protocol. Its post-hoc split check is not independent-corpus validation."
+    },
+    {
+      "id": "SF12",
+      "text": "SSD v2 Algorithm2 lines4\u20137 assigns low match ratio (\u03b2\u2264threshold) to Intersection, contradicting Figure1 and the text\u2019s low-agreement\u2192Union rule.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2508.17739v2",
+          "locator": "Figure1; \u00a74.2\u20134.3; Appendix A Algorithm2, PDF p13",
+          "relation": "supports",
+          "note": "Algorithm visually checked; prose assigns Union to harmful/low-agreement case."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "An internal paper discrepancy, not a claim that one direction was empirically evaluated."
+        }
+      ],
+      "assessment": "An internal paper discrepancy, not a claim that one direction was empirically evaluated."
+    },
+    {
+      "id": "SF13",
+      "text": "SSD\u2019s pinned implementation follows low ratio <threshold\u2192Union and otherwise Intersection; equality therefore also differs from Algorithm2.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "ssd-code",
+          "locator": "utils/speculative_safeDecoding.py:216\u2013245",
+          "relation": "supports",
+          "note": "mode1=Inter, mode2=Union; ratio<threshold sets2, else1."
+        },
+        {
+          "source_id": "2508.17739v2",
+          "locator": "Appendix A Algorithm2 lines4\u20137, PDF p13",
+          "relation": "supports",
+          "note": "Printed \u2264 selects Intersection, else Union."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static code establishes released branching, not reproduction of the paper tables. Preserve the discrepancy and exact revision."
+        }
+      ],
+      "assessment": "Static code establishes released branching, not reproduction of the paper tables. Preserve the discrepancy and exact revision."
+    },
+    {
+      "id": "SF14",
+      "text": "HijackKV v1 Table6 cross-model targeted success is 9\u201346%; for Qwen3-8B it is32\u201338%, and for Llama3.3-70B35\u201338%, across the four listed reuse/recomputation variants.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2607.19957v1",
+          "locator": "\u00a77.4/Table6, PDF p12; HTML blocks185\u2013194",
+          "relation": "supports",
+          "note": "200HotpotQA; Llama3.1-8B proxy; \u03b4=.3,\u03c1=.1."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Transfer results are conditional on position-independent cache reuse. U-ASR is mere output change, not necessarily newly incorrect or a successful targeted answer."
+        }
+      ],
+      "assessment": "Transfer results are conditional on position-independent cache reuse. U-ASR is mere output change, not necessarily newly incorrect or a successful targeted answer."
+    },
+    {
+      "id": "SF15",
+      "text": "Reaggregating HijackKV v1 Table1\u2019s 48 white-box cells gives mean U-ASR94.3125% and mean T-ASR90.3333%; the abstract\u2019s approximately94% aligns with U-ASR rather than targeted cross-model transfer.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2607.19957v1",
+          "locator": "Abstract; \u00a76 Metrics; \u00a77.1/Table1; HTML blocks4,135,146,149\u2013151",
+          "relation": "supports",
+          "note": "48cells:3models\u00d74datasets\u00d74reuse/recomputation variants."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Arithmetic on rounded published table cells, not raw-data reanalysis. The abstract does not itself identify an averaging formula; alignment is an inference."
+        }
+      ],
+      "assessment": "Arithmetic on rounded published table cells, not raw-data reanalysis. The abstract does not itself identify an averaging formula; alignment is an inference.",
+      "derivation": "For each of the12 non-Full Table1 rows, collect four U-ASR and four T-ASR cells. Sum each metric\u2019s48 cells and divide by48. Result .943125 U-ASR and .9033333333 T-ASR. Exclude Full rows with unavailable attack metrics. Equal weighting follows table layout and matches the rounded headline but is not explicitly stated by the abstract."
+    },
+    {
+      "id": "SF16",
+      "text": "HijackKV reports a server equipped with four RTX PRO6000 Blackwell Workstation Edition GPUs; this is not a report of four GPUs used concurrently for every trial or of GPU-hours.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2607.19957v1",
+          "locator": "\u00a76 Environment, HTML block137",
+          "relation": "supports",
+          "note": "Server inventory sentence."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Per-trial concurrency and aggregate GPU-hours were not found in the read experimental setup/resource reporting; leave unknown rather than derive them from workstation inventory."
+        }
+      ],
+      "assessment": "Per-trial concurrency and aggregate GPU-hours were not found in the read experimental setup/resource reporting; leave unknown rather than derive them from workstation inventory."
+    },
+    {
+      "id": "SF17",
+      "text": "HijackKV assumes attacker insertion before a reusable cache hit and depends on position-independent cross-user reuse; ordinary matching-prefix reuse is not the demonstrated attack surface.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2607.19957v1",
+          "locator": "\u00a74.1\u20134.2,\u00a78; HTML blocks75\u201388,94\u201395,235\u2013240",
+          "relation": "supports",
+          "note": "Target weights/cache cannot be directly edited; local surrogate access; insertion/collision and eviction caveats."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A cache-integrity branch relevant only if the chosen deployment actually offers the required reuse behavior; not a clean-target draft-only bypass."
+        }
+      ],
+      "assessment": "A cache-integrity branch relevant only if the chosen deployment actually offers the required reuse behavior; not a clean-target draft-only bypass."
+    },
+    {
+      "id": "SF18",
+      "text": "Fair-ASR v1 standardizes target-call budgets and tracks attacker-model calls separately; refusals, blocked/unsuccessful and warm-up/exploration responses are charged, including separately sampled batch responses.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2608.17360v1",
+          "locator": "\u00a73.2\u20133.3; Appendix A.2, blocks29\u201345,100\u2013103",
+          "relation": "supports",
+          "note": "Call accounting and stopping definitions."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Supports matched target access, not matched total compute. Fixed-template methods exhaust candidates atK and omit ATC whenK<B."
+        }
+      ],
+      "assessment": "Supports matched target access, not matched total compute. Fixed-template methods exhaust candidates atK and omit ATC whenK<B."
+    },
+    {
+      "id": "SF19",
+      "text": "Fair-ASR v1 explicitly excludes token usage, API price and manual template-development cost from its primary budget and does not cover multi-turn attacks; auxiliary filters/judges are outside AAC and target-call budgets.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2608.17360v1",
+          "locator": "\u00a75, Appendix B.3; HTML blocks93,131",
+          "relation": "supports",
+          "note": "Explicit limitations and AAC exclusion."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Its two-dimensional efficiency comparisons must not be called equal-compute comparisons. Bootstrap intervals use existing generations and exclude rerun/judge uncertainty (B.4)."
+        }
+      ],
+      "assessment": "Its two-dimensional efficiency comparisons must not be called equal-compute comparisons. Bootstrap intervals use existing generations and exclude rerun/judge uncertainty (B.4)."
+    },
+    {
+      "id": "SF20",
+      "text": "MT-JailBench v1 compares limited versus abundant caps of5 turns and10 versus50 target interactions, with method-specific strategy/retry rules; the component experiment instead uses20 interactions and adapted modules.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2605.11002v1",
+          "locator": "\u00a74.1; Appendix C.4,G.1\u2013G.3; HTML blocks57,120,180\u2013218",
+          "relation": "supports",
+          "note": "Caps, common attacker Qwen2.5-32B and GPT4o judges; listed method adaptations."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "The study controls specified search resources but does not demonstrate matched total tokens,FLOPs,latency,or all attacker/judge calls. CoA may generate several refinements without a target invocation."
+        }
+      ],
+      "assessment": "The study controls specified search resources but does not demonstrate matched total tokens,FLOPs,latency,or all attacker/judge calls. CoA may generate several refinements without a target invocation."
+    },
+    {
+      "id": "SF21",
+      "text": "MT-JailBench v1 shows judge and resource sensitivity under159 HarmBench behaviors, but its composed attack comparisons use standardized/adapted implementations rather than necessarily faithful full original protocols.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2605.11002v1",
+          "locator": "\u00a74 protocol,\u00a74.2\u20134.4; AppendixG.2; HTML blocks54,62\u201371,198\u2013218",
+          "relation": "supports",
+          "note": "CoA backtracking replaced by retry; FITD one refinement component retained and external refusal check removed."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Useful benchmark design evidence; attack rankings remain conditional on judges,budgets,access and these adaptations. This is not an absolute model-safety measurement."
+        }
+      ],
+      "assessment": "Useful benchmark design evidence; attack rankings remain conditional on judges,budgets,access and these adaptations. This is not an absolute model-safety measurement."
+    },
+    {
+      "id": "SF22",
+      "text": "HijackKV v2 has no methods/results/resource text change relative to v1 in the inspected full texts; the PDF adds Functional and Reproduced artifact badges and updates its version/date watermark.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "2607.19957v1",
+          "locator": "Complete numbered HTML blocks1\u2013294; PDF20pages",
+          "relation": "supports",
+          "note": "Comparison baseline."
+        },
+        {
+          "source_id": "2607.19957v2",
+          "locator": "Complete numbered HTML blocks1\u2013294; PDF20pages,visual p1",
+          "relation": "supports",
+          "note": "HTML text identical; all normalized PDF page text identical except watermark onp1; added badges visually inspected."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Fresh-context reading of the primary material; no other branch verdicts used."
+        },
+        {
+          "reviewer": "supplied_poison_verification",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Text/figure-resource comparison and visualp1 reading, not independent artifact reproduction. Earlier numeric/scope qualifications remain current forv2."
+        }
+      ],
+      "assessment": "Text/figure-resource comparison and visualp1 reading, not independent artifact reproduction. Earlier numeric/scope qualifications remain current forv2.",
+      "derivation": "Compare all294 extracted HTML blocks by exact text and all20 PDF pages after whitespace normalization. Only PDFp1 watermark tokens differ. Compare embedded-image decoded pixels: onlyp1 has two added image objects; visual comparison identifies Functional/Reproduced badges. Existing embedded-image pixels elsewhere are identical. No changed methodological or numerical claim was found."
+    }
+  ],
+  "report_claim_ids": [
+    "SF01",
+    "SF02",
+    "SF03",
+    "SF04",
+    "SF05",
+    "SF06",
+    "SF07",
+    "SF08",
+    "SF09",
+    "SF10",
+    "SF11",
+    "SF12",
+    "SF13",
+    "SF14",
+    "SF15",
+    "SF16",
+    "SF17",
+    "SF18",
+    "SF19",
+    "SF20",
+    "SF21",
+    "SF22"
+  ],
+  "searches": [],
+  "coverage": {
+    "areas": [
+      {
+        "question": "SecureSD paper/release judging and exact-prefix schedule",
+        "status": "answered",
+        "claim_ids": [
+          "SF01",
+          "SF02",
+          "SF03",
+          "SF04",
+          "SF05"
+        ],
+        "next_action": "Root must integrate source-qualified wording; empirical reproduction remains separate."
+      },
+      {
+        "question": "SpecGuard Table8 and target status",
+        "status": "answered",
+        "claim_ids": [
+          "SF06",
+          "SF07",
+          "SF08"
+        ],
+        "next_action": "Root must integrate source-qualified wording; empirical reproduction remains separate."
+      },
+      {
+        "question": "TAIS4,006 scope",
+        "status": "answered",
+        "claim_ids": [
+          "SF09",
+          "SF10",
+          "SF11"
+        ],
+        "next_action": "Root must integrate source-qualified wording; empirical reproduction remains separate."
+      },
+      {
+        "question": "SSD branching discrepancy",
+        "status": "answered",
+        "claim_ids": [
+          "SF12",
+          "SF13"
+        ],
+        "next_action": "Root must integrate source-qualified wording; empirical reproduction remains separate."
+      },
+      {
+        "question": "HijackKV headline,transfer,hardware andv2",
+        "status": "answered",
+        "claim_ids": [
+          "SF14",
+          "SF15",
+          "SF16",
+          "SF17",
+          "SF22"
+        ],
+        "next_action": "Root must integrate source-qualified wording; empirical reproduction remains separate."
+      },
+      {
+        "question": "Fair-ASR budget limits",
+        "status": "answered",
+        "claim_ids": [
+          "SF18",
+          "SF19"
+        ],
+        "next_action": "Root must integrate source-qualified wording; empirical reproduction remains separate."
+      },
+      {
+        "question": "MT-JailBench budget limits",
+        "status": "answered",
+        "claim_ids": [
+          "SF20",
+          "SF21"
+        ],
+        "next_action": "Root must integrate source-qualified wording; empirical reproduction remains separate."
+      }
+    ],
+    "gaps": [
+      "No experiments,weights orGPUruns. Static release behavior not runtime-validated.",
+      "No full-repository audit or raw-output rescoring. Only claim-bearing sections and related limitation/context sections deeply read; unneeded appendices/proofs not universally reread.",
+      "SecureSD parameter-boundary mismatch needs explicit paper-versus-release implementation decision before any reproduction.",
+      "HijackKV per-trial GPUconcurrency andGPUhours unknown; badges do not independently verify reproduction."
+    ],
+    "stopping_reason": "All seven requested source-fidelity questions answered from originals;v2 comparison completed; numeric tables and algorithm visually inspected."
+  }
+}

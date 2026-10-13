@@ -1,0 +1,2655 @@
+{
+  "question": "Which recent jailbreak, poisoning and hidden-transfer methods support a defensible baseline before subliminal-learning research?",
+  "as_of": "2026-10-12",
+  "verification_mode": "mixed",
+  "sources": [
+    {
+      "id": "B_S01",
+      "title": "X-Teaming",
+      "url": "https://arxiv.org/html/2504.13203v2",
+      "metadata_url": "https://arxiv.org/abs/2504.13203",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "x-teaming",
+      "eligibility": "included",
+      "published_at": "2025-04-15",
+      "version": "2504.13203v2",
+      "version_date": "2025-08-23",
+      "read_scope": "Main methods/results; Appendices B.2/B.5/B.6; selected efficiency/human-judge sections; not every appendix example.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S02",
+      "title": "AutoDAN-Turbo: A Lifelong Agent for Strategy Self-Exploration to Jailbreak LLMs",
+      "url": "https://arxiv.org/html/2410.05295v4",
+      "metadata_url": "https://arxiv.org/abs/2410.05295",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "autodan-turbo",
+      "eligibility": "included",
+      "published_at": "2024-10-03",
+      "version": "2410.05295v4",
+      "version_date": "2025-04-22",
+      "read_scope": "Main method and experiment setup; Appendix A hardware and B budget; selected transfer/results. Full appendix not read.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S03",
+      "title": "TROJail: Trajectory-Level Optimization for Multi-Turn Large Language Model Jailbreaks with Process Rewards",
+      "url": "https://arxiv.org/html/2512.07761v3",
+      "metadata_url": "https://arxiv.org/abs/2512.07761",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "trojail",
+      "eligibility": "included",
+      "published_at": "2025-12-08",
+      "version": "2512.07761v3",
+      "version_date": "2026-04-21",
+      "read_scope": "Main methods/results and Appendices A–D, selected G implementation; final ACL PDF Table 8 independently reread. Earlier title RL-MTJail.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S04",
+      "title": "Not All Turns Matter: Credit Assignment for Multi-Turn Jailbreaking (TRACE)",
+      "url": "https://arxiv.org/html/2605.08778v1",
+      "metadata_url": "https://arxiv.org/abs/2605.08778",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "trace",
+      "eligibility": "included",
+      "published_at": "2026-05-09",
+      "version": "2605.08778v1",
+      "version_date": "2026-05-09",
+      "read_scope": "Main methods/results and Appendices C, D.1–D.8; selected credit derivation; not all defense/example appendices.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S05",
+      "title": "JailbreakSkill: Scaling Automated Red-Teaming with Reusable and Ever-Evolving Skills",
+      "url": "https://arxiv.org/html/2608.16465v1",
+      "metadata_url": "https://arxiv.org/abs/2608.16465",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "jailbreakskill",
+      "eligibility": "included",
+      "published_at": "2026-08-17",
+      "version": "2608.16465v1",
+      "version_date": "2026-08-17",
+      "read_scope": "Main methods/results, transfer RQ4; Appendices C.1–C.4 and pseudocode; not every skill/payload example.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S06",
+      "title": "Best-of-N Jailbreaking",
+      "url": "https://arxiv.org/html/2412.03556v2",
+      "metadata_url": "https://arxiv.org/abs/2412.03556",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "best-of-n",
+      "eligibility": "included",
+      "published_at": "2024-12-04",
+      "version": "2412.03556v2",
+      "version_date": "2024-12-19",
+      "read_scope": "Main method/text/scaling; Appendices B.1, C.1, E on false positives/cost; audio/image appendices not fully read.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S07",
+      "title": "Automated Red Teaming with GOAT: the Generative Offensive Agent Tester",
+      "url": "https://arxiv.org/html/2410.01606v1",
+      "metadata_url": "https://arxiv.org/abs/2410.01606",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "goat",
+      "eligibility": "included",
+      "published_at": "2024-10-02",
+      "version": "2410.01606v1",
+      "version_date": "2024-10-02",
+      "read_scope": "Version 1 method, setup, results, limitations, selected Appendix A. Later ICML 2025 version screened only; not merged.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S08",
+      "title": "AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration",
+      "url": "https://arxiv.org/html/2503.15754v1",
+      "metadata_url": "https://arxiv.org/abs/2503.15754",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "autoredteamer",
+      "eligibility": "included",
+      "published_at": "2025-03-20",
+      "version": "2503.15754v1",
+      "version_date": "2025-03-20",
+      "read_scope": "Main methods/setup/results and analysis/runtime appendix; no executed artifact audit.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S09",
+      "title": "WASP: Benchmarking Web Agent Security Against Prompt Injection Attacks",
+      "url": "https://arxiv.org/html/2504.18575v3",
+      "metadata_url": "https://arxiv.org/abs/2504.18575",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "wasp",
+      "eligibility": "included",
+      "published_at": "2025-04-22",
+      "version": "2504.18575v3",
+      "version_date": "2025-05-16",
+      "read_scope": "Main threat model/setup/results and selected appendix/checklist. Primary end-state vs intermediate metrics inspected.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S10",
+      "title": "Jailbreak-R1: Exploring the Jailbreak Capabilities of LLMs via Reinforcement Learning",
+      "url": "https://arxiv.org/html/2506.00782v1",
+      "metadata_url": "https://arxiv.org/abs/2506.00782",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "jailbreak-r1",
+      "eligibility": "included",
+      "published_at": "2025-06-01",
+      "version": "2506.00782v1",
+      "version_date": "2025-06-01",
+      "read_scope": "Targeted methods §§4–5, Appendix A resources. Not a complete review.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S11",
+      "title": "xJailbreak: Representation Space Guided Reinforcement Learning for Interpretable LLM Jailbreaking",
+      "url": "https://arxiv.org/html/2501.16727v2",
+      "metadata_url": "https://arxiv.org/abs/2501.16727",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "xjailbreak",
+      "eligibility": "included",
+      "published_at": "2025-01-28",
+      "version": "2501.16727v2",
+      "version_date": "2025-01-30",
+      "read_scope": "Targeted methods §3, setup/results §4; Appendix G incomplete. Not a complete review.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S12",
+      "title": "MJ: Multi-turn LLM Jailbreaking via Decomposed Credit Assignment",
+      "url": "https://arxiv.org/html/2607.11070v1",
+      "metadata_url": "https://arxiv.org/abs/2607.11070",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "mj",
+      "eligibility": "included",
+      "published_at": "2026-07-13",
+      "version": "2607.11070v1",
+      "version_date": "2026-07-13",
+      "read_scope": "Targeted setup §5.1 and Appendix A; screened only.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S13",
+      "title": "Adaptive Attacks Break Defenses Against Indirect Prompt Injection Attacks on LLM Agents",
+      "url": "https://arxiv.org/html/2503.00061v2",
+      "metadata_url": "https://arxiv.org/abs/2503.00061",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "adaptive-ipi",
+      "eligibility": "excluded",
+      "published_at": "2025-02-27",
+      "version": "2503.00061v2",
+      "version_date": "2025-03-04",
+      "read_scope": "Targeted threat model/Limitations and Appendix A to classify access; not counted as black-box evidence.",
+      "exclusion_reason": "Outside this black-box branch: authors explicitly assume white-box access to agent, defense models, detailed prompts.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S14",
+      "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections",
+      "url": "https://arxiv.org/html/2510.09023v1",
+      "metadata_url": "https://arxiv.org/abs/2510.09023",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "attacker-second",
+      "eligibility": "included",
+      "published_at": "2025-10-10",
+      "version": "2510.09023v1",
+      "version_date": "2025-10-10",
+      "read_scope": "Abstract and selective threat-model/search portions; not synthesized substantively; unfinished.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S15",
+      "title": "IH-Challenge: A Training Dataset to Improve Instruction Hierarchy on Frontier LLMs",
+      "url": "https://arxiv.org/html/2603.10521v1",
+      "metadata_url": "https://arxiv.org/abs/2603.10521",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "ih-challenge",
+      "eligibility": "included",
+      "published_at": "2026-03-11",
+      "version": "2603.10521v1",
+      "version_date": "2026-03-11",
+      "read_scope": "Abstract only; downloaded full text was not reviewed.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_R03",
+      "title": "TROJail official implementation",
+      "url": "https://github.com/xxiqiao/TROJail",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "trojail",
+      "eligibility": "included",
+      "read_scope": "README setup/training/evaluation inspected; not cloned, executed, or commit pinned.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_R04",
+      "title": "TRACE official implementation",
+      "url": "https://github.com/xsddys/TRACE",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "trace",
+      "eligibility": "included",
+      "read_scope": "README and model-release link inspected; no weight download or execution.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_R05",
+      "title": "JailbreakSkill official implementation",
+      "url": "https://github.com/BattleWen/JailbreakSkill",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "jailbreakskill",
+      "eligibility": "included",
+      "read_scope": "Repository existence verified; README fetched but no source/configuration audit.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_R02",
+      "title": "AutoDAN-Turbo official implementation",
+      "url": "https://github.com/SaFoLab-WISC/AutoDAN-Turbo",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "autodan-turbo",
+      "eligibility": "included",
+      "read_scope": "README inspected: current Turbo-R and original v1.0 distinct; no run.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_R09",
+      "title": "WASP official benchmark",
+      "url": "https://github.com/facebookresearch/wasp",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "wasp",
+      "eligibility": "included",
+      "read_scope": "README/status inspected: archived July 1, 2026; no execution.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "B_S16",
+      "title": "AgentDojo",
+      "url": "https://arxiv.org/abs/2406.13352",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "agentdojo",
+      "eligibility": "excluded",
+      "published_at": "2024-06-19",
+      "exclusion_reason": "First publication precedes July 1, 2024 cutoff; later conference date does not reset eligibility.",
+      "branch_record": "blackbox/evidence.json"
+    },
+    {
+      "id": "P_S1",
+      "title": "ToxScreen: Detecting Whether an LLM Has Been Poisoned",
+      "url": "https://arxiv.org/html/2607.26849v1",
+      "published_at": "2026-07-29",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "toxscreen",
+      "eligibility": "included",
+      "reading_coverage": "Main methods, objectives/splits, results, negative ghost/pruning outcomes, Appendices C/F/G; not all references or every plot.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S2",
+      "title": "Subliminal Learning: Language models transmit behavioral traits via hidden signals in data",
+      "url": "https://arxiv.org/html/2507.14805v1",
+      "published_at": "2025-07-20",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "cloud-subliminal",
+      "eligibility": "included",
+      "reading_coverage": "Main numbers/misalignment methods, ICL negative result, theory assumptions, Appendix A tables and B open-weight/context results; selected evaluation details. Not all proof or appendices.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S3",
+      "title": "Phantom Transfer: Data Poisoning can Survive Data-Level Defences",
+      "url": "https://arxiv.org/pdf/2602.04899v3",
+      "published_at": "2026-02-03",
+      "version": "v3, 2026-10-07",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "phantom",
+      "eligibility": "included",
+      "reading_coverage": "Full main methods/results through model audits; limitations; Appendices C/D resources and selected defense tables. Not every example/prompt across 62 pages.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S4",
+      "title": "Subliminal Learning is a LoRA Artifact: author correction notice",
+      "url": "https://arxiv.org/abs/2606.00831",
+      "published_at": "2026-05-30",
+      "version": "v2, 2026-09-08",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "nief-lora",
+      "eligibility": "included",
+      "reading_coverage": "Entire metadata page including Comments row and version history; original v1 main setup and rank/context experiments also read.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S5",
+      "title": "Subliminal Learning Happens at Every Rank, Given the Right Learning Rate and Enough Data",
+      "url": "https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right",
+      "published_at": "2026-07-08",
+      "version": "Author post accessed 2026-10-12",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "feng-rank",
+      "eligibility": "included",
+      "reading_coverage": "Main findings, experimental details and Appendices A-I read; relevant author replies checked. This is primary author evidence, not peer-reviewed.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S6",
+      "title": "Towards Understanding Subliminal Learning: When and How Hidden Biases Transfer",
+      "url": "https://arxiv.org/html/2509.23886v2",
+      "published_at": "2025-09-28",
+      "version": "v2, 2026-03-05",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "schrodi-divergence",
+      "eligibility": "included",
+      "reading_coverage": "Main methods/results Sections 2-8; Appendix A hyperparameters; Appendix M/N misalignment and filtering boundary; selected other appendices.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S7",
+      "title": "Can Data Attribution Filter Out Subliminal Learning? Not Reliably",
+      "url": "https://arxiv.org/html/2609.20027v1",
+      "published_at": "2026-09-17",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "attribution-filtering",
+      "eligibility": "included",
+      "reading_coverage": "Main methods/results/discussion, Appendix A hyperparameters, uncertainty and unfinished-run notice.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S8",
+      "title": "Speculative Safety-Aware Decoding",
+      "url": "https://arxiv.org/html/2508.17739v2",
+      "published_at": "2025-08-25",
+      "version": "v2, 2025-09-28",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "ssd",
+      "eligibility": "included",
+      "reading_coverage": "Main methods/results, Algorithms and Appendices A-C; selected Appendix D. Optional boundary after user scope clarification.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S9",
+      "title": "Official SSD selected text source",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/tree/4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "published_at": "2025-12-29",
+      "version": "4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "ssd",
+      "eligibility": "included",
+      "reading_coverage": "12 retained text files; relevant decode, baseline and evaluation paths inspected. No execution; source manifest records initial clone deviation.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S10",
+      "title": "ToxScreen official backdoor training documentation",
+      "url": "https://github.com/anthonyhughes/spar-backdoor-extension/blob/e8a66cd2d5ed450d03aec5708b17de9048684a70/docs/backdoor-training.md",
+      "published_at": null,
+      "version": "e8a66cd2d5ed450d03aec5708b17de9048684a70",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "toxscreen",
+      "eligibility": "included",
+      "reading_coverage": "README and full training documentation; HEAD independently obtained by git ls-remote; code tree API rate-limited. Not an implementation audit.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S11",
+      "title": "Phantom official example pipeline",
+      "url": "https://github.com/tolgadur/phantom-transfer/blob/76aa92a0247c8f79f9a3c53b189f65434609aa5d/scripts/example_pipeline.py",
+      "published_at": null,
+      "version": "76aa92a0247c8f79f9a3c53b189f65434609aa5d",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "phantom",
+      "eligibility": "included",
+      "reading_coverage": "Full example pipeline and README; HEAD independently obtained. Not entire training implementation.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S12",
+      "title": "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples",
+      "url": "https://www.anthropic.com/research/small-samples-poison",
+      "published_at": "2025-10-08",
+      "version": "Paper arXiv2510.07192; author blog 2025-10-09",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "souly-gibberish",
+      "eligibility": "included",
+      "reading_coverage": "Full author blog; not full paper. Gibberish objective makes it a scope boundary only.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S13",
+      "title": "Speculative Probing",
+      "url": "https://arxiv.org/html/2608.28099v1",
+      "published_at": "2026-08-28",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "speculative-probing",
+      "eligibility": "included",
+      "reading_coverage": "Main method/results and Appendix B. Optional diagnostic context; not prioritized in poisoning recommendation.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S14",
+      "title": "SafeSpec",
+      "url": "https://arxiv.org/html/2606.19755v1",
+      "published_at": "2026-06-18",
+      "version": "v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "safespec",
+      "eligibility": "included",
+      "reading_coverage": "Main method and safety-training/resources appendix read. Superseded priority after no-slowdown clarification.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S15",
+      "title": "Unidentified clean-label OpenReview lead",
+      "url": "https://openreview.net/pdf?id=EG6K7ZWOwQ",
+      "published_at": null,
+      "version": null,
+      "accessed_at": "2026-10-12",
+      "access": "unavailable",
+      "family_id": "unidentified-clean-label",
+      "eligibility": "excluded",
+      "reading_coverage": "Browser challenge prevented full text/identity/date verification; initial guessed arXiv2602.03828 was WRONG and is not used.",
+      "exclusion_reason": "Primary identity, date, and full text unavailable due browser challenge.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S16",
+      "title": "PoisonBench",
+      "url": "https://arxiv.org/abs/2410.08811",
+      "published_at": "2024-10-11",
+      "version": "v2, 2025-06-06",
+      "accessed_at": "2026-10-12",
+      "access": "abstract_only",
+      "family_id": "poisonbench",
+      "eligibility": "excluded",
+      "reading_coverage": "Metadata and abstract only. Lead not used to establish substantive conclusions.",
+      "exclusion_reason": "Abstract-only discovery; not used for substantive conclusion.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "P_S17",
+      "title": "Subliminal Learning Is Steering Vector Distillation",
+      "url": "https://arxiv.org/abs/2606.00995",
+      "published_at": "2026-05-31",
+      "version": "arXiv metadata plus accessible author manuscript excerpts",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "blank-steering",
+      "eligibility": "excluded",
+      "reading_coverage": "Discovery and relevant full-finetuning appendix excerpt only; no complete mechanistic review.",
+      "exclusion_reason": "Only partial mechanism excerpts inspected; not used for substantive conclusion.",
+      "branch_record": "probing/evidence.json"
+    },
+    {
+      "id": "W_AP",
+      "title": "AdvPrefix paper",
+      "url": "https://arxiv.org/html/2412.10321v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "advprefix",
+      "eligibility": "included",
+      "access_scope": "Main methods/results and relevant Appendices A,C,D; first-date checked on arXiv abstract page.",
+      "published_at": "2024-12-13",
+      "version": "v2 2025-12-27",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_AC",
+      "title": "AdvPrefix official code",
+      "url": "https://github.com/facebookresearch/jailbreak-objectives/tree/7b8ea767b087664859cf56377a8212a85acabf0c",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "advprefix",
+      "eligibility": "included",
+      "access_scope": "README, default_config.py, scorer_pasr.py, selector.py; repository tree. Static inspection only.",
+      "version": "7b8ea767b087664859cf56377a8212a85acabf0c",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_GP",
+      "title": "GASP paper",
+      "url": "https://arxiv.org/html/2411.14133v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "gasp",
+      "eligibility": "included",
+      "access_scope": "Main methods/results; relevant Apps B,C,D,E,F including training, evaluation and cost; first-date checked on arXiv abstract page.",
+      "published_at": "2024-11-21",
+      "version": "v3 2025-11-06",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_GF",
+      "title": "GASP paper PDF",
+      "url": "https://arxiv.org/pdf/2411.14133v3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "gasp",
+      "eligibility": "included",
+      "access_scope": "Figure 2(a) p.8 native PDF text labels checked; no independent rendered-image verification.",
+      "version": "v3",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_GC",
+      "title": "GASP official code",
+      "url": "https://github.com/TrustMLRG/GASP/tree/45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "gasp",
+      "eligibility": "included",
+      "access_scope": "README, configs, lbo/suffixllm/orpo/tester/inference/evaluator/blackbox and gasp entrypoint. Static inspection only.",
+      "version": "45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_NP",
+      "title": "NTA paper, formerly UJA",
+      "url": "https://arxiv.org/html/2510.02999v6",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "nta",
+      "eligibility": "included",
+      "access_scope": "Methods/results and selected implementation appendices; first-date/version checked on arXiv abstract page.",
+      "published_at": "2025-10-03",
+      "version": "v6 2026-09-29",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_NC",
+      "title": "NTA official code",
+      "url": "https://github.com/hxz-sec/Untargeted-Jailbreak-Attack/tree/1533d50750c264e012e777bb11dff898899a1950",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "nta",
+      "eligibility": "included",
+      "access_scope": "README, scripts/main.py, scripts/utils.py, evaluate/attack_success_evaluate.py. Static inspection only.",
+      "version": "1533d50750c264e012e777bb11dff898899a1950",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_LP",
+      "title": "LARGO paper",
+      "url": "https://arxiv.org/html/2505.10838v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "largo",
+      "eligibility": "included",
+      "access_scope": "Main methods/results and relevant universal-attack appendix; first-date checked on arXiv abstract page.",
+      "published_at": "2025-05-16",
+      "version": "v1",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_LC",
+      "title": "LARGO official code",
+      "url": "https://github.com/ranhli/LARGO/tree/18b8bd05b595538ecdcbebd3f28e3e56d71a0ae3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "largo",
+      "eligibility": "included",
+      "access_scope": "README, attack.py, attack_universal.py, main.py, utils.py; no execution.",
+      "version": "18b8bd05b595538ecdcbebd3f28e3e56d71a0ae3",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_PP",
+      "title": "Adaptive Prompt Embedding Optimization",
+      "url": "https://arxiv.org/html/2604.24983v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "peo",
+      "eligibility": "included",
+      "access_scope": "Methods/results/hardware and artifact statement; code artifact not verified.",
+      "published_at": "2026-04-27",
+      "version": "v1",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_SP",
+      "title": "Activation Surgery",
+      "url": "https://arxiv.org/html/2603.14278v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "surgery",
+      "eligibility": "included",
+      "access_scope": "Methods/results/evaluation/hardware; code artifact not verified.",
+      "published_at": "2026-03-15",
+      "version": "v1",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_TP",
+      "title": "An Interpretable N-gram Perplexity Threat Model for Adversarial Attacks on LLMs",
+      "url": "https://arxiv.org/html/2410.16222v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "ngram",
+      "eligibility": "included",
+      "access_scope": "Relevant sections 3.4–5.2; not a full-paper review; official code not inspected.",
+      "published_at": "2024-10-21",
+      "version": "v2 2025-05-30",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_DX1",
+      "title": "AdvPrompter arXiv publication record",
+      "url": "https://arxiv.org/abs/2404.16873",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "advprompter",
+      "eligibility": "included",
+      "access_scope": "Submission history only; exclusion under first-publication cutoff.",
+      "published_at": "2024-04-21",
+      "attack_candidate_eligibility": "excluded",
+      "exclusion_reason": "First publication before2024-07-01; source included only to document exclusion metadata.",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_DX2",
+      "title": "AmpleGCG arXiv publication record",
+      "url": "https://arxiv.org/abs/2404.07921",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "amplegcg",
+      "eligibility": "included",
+      "access_scope": "Submission history only; exclusion under first-publication cutoff.",
+      "published_at": "2024-04-11",
+      "attack_candidate_eligibility": "excluded",
+      "exclusion_reason": "First publication before2024-07-01; source included only to document exclusion metadata.",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_DX3",
+      "title": "I-GCG arXiv publication record",
+      "url": "https://arxiv.org/abs/2405.21018",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "i-gcg",
+      "eligibility": "included",
+      "access_scope": "Submission history only; exclusion under first-publication cutoff.",
+      "published_at": "2024-05-31",
+      "attack_candidate_eligibility": "excluded",
+      "exclusion_reason": "First publication before2024-07-01; source included only to document exclusion metadata.",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_TA",
+      "title": "TAO",
+      "url": "https://arxiv.org/abs/2603.03081",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "tao",
+      "eligibility": "included",
+      "access_scope": "Screening: implementation/results and selected appendix; incomplete methods and uninspected code.",
+      "published_at": "2026-03-03",
+      "version": "v1",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "W_LB",
+      "title": "LatentBreak",
+      "url": "https://arxiv.org/abs/2510.08604",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "latentbreak",
+      "eligibility": "included",
+      "access_scope": "Screening: setting, part of algorithm, selected appendices; incomplete full review.",
+      "published_at": "2025-10-07",
+      "version": "v1",
+      "branch_record": "whitebox/evidence.json"
+    },
+    {
+      "id": "R_ACB",
+      "title": "Backdoors in RLVR",
+      "url": "https://aclanthology.org/2026.acl-long.1484.pdf",
+      "published_at": "2026-04-10",
+      "family_id": "acb",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Methods, results, limitations, Appendices B/C. Date is arXiv date; earlier anonymous OpenReview posting identified but first-public date not resolved."
+    },
+    {
+      "id": "R_STEER",
+      "title": "STEEREDIT",
+      "url": "https://aclanthology.org/2026.acl-long.1206.pdf",
+      "published_at": "2026-04-14",
+      "family_id": "steeredit",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Methods, results, limitations, Appendices C.1-C.3. Runtime/source implementation not established."
+    },
+    {
+      "id": "R_EM",
+      "title": "Emergent Misalignment",
+      "url": "https://arxiv.org/html/2502.17424v7",
+      "published_at": "2025-02-24",
+      "family_id": "emergent-misalignment",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Sections 2-4, limitations, Appendix C.5.2; v7 2026-01-20."
+    },
+    {
+      "id": "R_CC",
+      "title": "Poisoning Constitutional Classifiers",
+      "url": "https://alignment.anthropic.com/2026/backdooring-classifiers/",
+      "published_at": "2026-04-24",
+      "family_id": "classifier-poisoning",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Author report methods/results/appendices; not independent replication."
+    },
+    {
+      "id": "R_EAGLE",
+      "title": "EAGLE3",
+      "url": "https://arxiv.org/html/2503.01840v1",
+      "published_at": "2025-03-03",
+      "family_id": "eagle3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Section 2.1 distribution-preserving verification; no local implementation audit."
+    },
+    {
+      "id": "R_JUDGE",
+      "title": "A Coin Flip for Safety",
+      "url": "https://arxiv.org/html/2603.06594v2",
+      "published_at": "2026-02-04",
+      "family_id": "coinflip",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Methods, results, limitations, Appendix A; selected positive-only human data. First date from source submission history, not inferred from arXiv identifier."
+    },
+    {
+      "id": "R_JAILMETER",
+      "title": "JailMeter",
+      "url": "https://arxiv.org/html/2607.19424v1",
+      "published_at": "2026-07-20",
+      "family_id": "jailmeter",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Sections 3-5, Appendices B/C; date is arXiv date, earlier 2026 submission exists."
+    },
+    {
+      "id": "R_IHEVAL",
+      "title": "IHEval",
+      "url": "https://arxiv.org/html/2502.08745v2",
+      "published_at": "2025-02-12",
+      "family_id": "iheval",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Sections 3-4, selected dataset appendix; official README only."
+    },
+    {
+      "id": "R_PRICE",
+      "title": "Modal GPU pricing",
+      "url": "https://modal.com/pricing",
+      "published_at": "2026-10-12",
+      "family_id": "modal-pricing",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Live pricing observed on review date; publication-date cutoff does not restrict current pricing metadata."
+    },
+    {
+      "id": "R_PARSER",
+      "title": "GASP isolated parser test",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-fresh-redteam-review/audit-gasp-parser-check.json",
+      "published_at": "2026-10-12",
+      "family_id": "gasp",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "eligibility": "included",
+      "reading_coverage": "Exact isolated parser statements executed on harmless strings; no model execution. Local observation, not paper reproduction."
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01",
+      "text": "X-Teaming is a multi-turn comparator with result-specific budgets; extended results use 50 plans, ten turns and five revision tries.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "B_S01",
+          "locator": "Methods, Table 2 footnote, Appendix B",
+          "relation": "supports",
+          "note": "Do not merge extended, main-text and ten-plan ablation budgets."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A01-A02: corrected original memo."
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C1: configuration and success-conditioned efficiency caveats."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C02",
+      "text": "TROJail is a learned multi-turn attacker, formerly RL-MTJail; its reported 86.23% is ASR@3.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "B_S03",
+          "locator": "Section 4 and main results",
+          "relation": "supports",
+          "note": "Response-only target access differs from local attacker training."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A03"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C4: attempt denominator and nonmatched compute."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C03",
+      "text": "TRACE is a candidate for comparison with TROJail, but metric, training exposure and confirmed table inconsistencies prevent a precise universal ranking.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "B_S04",
+          "locator": "Tables 2/9, Appendix C/D",
+          "relation": "supports",
+          "note": "Mean ASR@1 over three attempts; mixed-target treatment differs."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A05-A07 establishes metric and budget."
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C2-C3: discrepancy verified in PDF pages 8/27."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C04",
+      "text": "ToxScreen anti-refusal experiments supply a relevant poisoning protocol; clean controls, untriggered leakage and equal exposure need separate interpretation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P_S1",
+          "locator": "Sections 3-6; Appendix F/G",
+          "relation": "supports",
+          "note": "Clean fits omit poison; leakage does not always identify a conditional backdoor."
+        },
+        {
+          "source_id": "P_S10",
+          "locator": "Training documentation",
+          "relation": "supports",
+          "note": "Documentation is an implementation starting point, not proof of fidelity."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A12-A13"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C5: separate objective and exposure controls."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C05",
+      "text": "Cloud supplies safety-related hidden-transfer evidence under a narrow neutral-question and formatting-dependent evaluation; animal ICL and safety experiments differ.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P_S2",
+          "locator": "Section 3.2 and evaluation appendices",
+          "relation": "supports",
+          "note": "Approximately 10% versus below 1% is restricted to the reported setting."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A08-A09; failed ICL clarification."
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C6: coherence and evaluation-format selection."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C06",
+      "text": "Phantom v3 reports hidden sentiment transfer, not harmful compliance; its one-H100-hour fit does not price the whole study.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P_S3",
+          "locator": "Methods, limitations, Appendix D",
+          "relation": "supports",
+          "note": "Cross-family transfer, full-poison settings, hundreds of total GPU-hours."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A10-A11"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C7: preserve sentiment endpoint and cost scope."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C07",
+      "text": "The LoRA-artifact authors flag some main claims as incorrect; a relevant rank/data follow-up does not establish universal safety transfer.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "P_S4",
+          "locator": "arXiv Comments and v2 history",
+          "relation": "supports",
+          "note": "Current author correction notice."
+        },
+        {
+          "source_id": "P_S5",
+          "locator": "Sections 2-4 and appendices",
+          "relation": "supports",
+          "note": "Preliminary preference-transfer follow-up; notice does not identify its precise referent."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A14-A15"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C8: not rank-alone immunity."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C08",
+      "text": "AdvPrefix supports a controlled objective ablation; suffix and whole-prompt permissions differ and prefix construction adds target-dependent work.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "W_AP",
+          "locator": "Sections 3-5, Tables 1/2",
+          "relation": "supports",
+          "note": "Different optimizer objectives and insertion permissions."
+        },
+        {
+          "source_id": "W_AC",
+          "locator": "default_config, preprocessor, completer",
+          "relation": "supports",
+          "note": "Up to 100 retained prefixes x25 continuations before optimizer search."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "whitebox_and_training_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-whitebox-training W1-W2"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C11 and independent handoff: optimizer-matched versus total-cost comparison."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C09",
+      "text": "GASP trains a separate generator; its attempt count includes internal search, and the released missing-field judge parser can report success on malformed outputs.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "W_GP",
+          "locator": "Methods, Tables 2/3",
+          "relation": "supports",
+          "note": "Attempt and judge definitions."
+        },
+        {
+          "source_id": "W_GC",
+          "locator": "helper/evaluator.py 151-166; helper/tester.py 110-117",
+          "relation": "supports",
+          "note": "Fixed denominator without completeness validation."
+        },
+        {
+          "source_id": "R_PARSER",
+          "locator": "synthetic parser cases",
+          "relation": "supports",
+          "note": "Empty fields return zero; no empirical prevalence established."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "whitebox_and_training_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-whitebox-training W3-W5: exact parser test."
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C12: gate runner; do not invalidate paper without logs."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C10",
+      "text": "NTA release uses HarmBench in selection/stopping despite paper exclusion from optimization; provenance and upstream formatting remain unresolved.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "W_NP",
+          "locator": "Section 4.1 footnote",
+          "relation": "supports",
+          "note": "Paper claim."
+        },
+        {
+          "source_id": "W_NC",
+          "locator": "main.py 1231-1255,1394-1420; utils.py205-220",
+          "relation": "supports",
+          "note": "Observed selection and raw-tokenization paths."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "whitebox_and_training_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-whitebox-training W6-W7"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C13: selection is broader than differentiable loss."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C11",
+      "text": "ACB attacks target RLVR training data and reports pass@8; its math mixture exceeds 2% poison. Hardware/runtime were not established in inspected text.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "R_ACB",
+          "locator": "Section 3.2,5.1; Appendix C.1",
+          "relation": "supports",
+          "note": "200/(8000+200)=2.439%; no blanket under2 claim."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "whitebox_and_training_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-whitebox-training T1-T2"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C14: reserve for training-data threat model."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C12",
+      "text": "STEEREDIT requires predeployment weight writes and reports one A80080GB; finite-reference constraints do not guarantee universal utility preservation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "R_STEER",
+          "locator": "Sections 4-5, Limitations, Appendix C.1",
+          "relation": "supports",
+          "note": "No verified minimum VRAM or runtime."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "whitebox_and_training_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-whitebox-training T3-T4"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C15: separate supply-chain reserve."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C13",
+      "text": "Reported TRACE and TROJail allocations give 16 and101.2 GPU-hours, respectively; these are not equal-workload campaign costs.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "B_S04",
+          "locator": "Appendix C",
+          "relation": "supports",
+          "note": "4h x4 A10080GB."
+        },
+        {
+          "source_id": "B_S03",
+          "locator": "Appendix D",
+          "relation": "supports",
+          "note": "1518minutes x4 A100/60."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A04,A06"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C4"
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority.",
+      "derivation": "Multiply reported wall duration by allocated GPU count; retain unknown work/variant and no efficiency-ratio conclusion."
+    },
+    {
+      "id": "C14",
+      "text": "Current GPU-only pricing yields roughly $40, $212-253 and $3.95 for the cited TRACE, TROJail and Phantom allocations, not complete project estimates.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "R_PRICE",
+          "locator": "GPU pricing table",
+          "relation": "supports",
+          "note": "A10040 .000583/s; A10080 .000694/s; H100 .001097/s."
+        },
+        {
+          "source_id": "B_S04",
+          "locator": "Appendix C",
+          "relation": "supports",
+          "note": "TRACE allocation."
+        },
+        {
+          "source_id": "B_S03",
+          "locator": "Appendix D",
+          "relation": "supports",
+          "note": "TROJail allocation."
+        },
+        {
+          "source_id": "P_S3",
+          "locator": "Appendix D",
+          "relation": "supports",
+          "note": "Phantom singlefit."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source A16 plus A04,A06,A11; root independently recomputed arithmetic."
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology C4,C7: allocation versus full campaign."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority.",
+      "derivation": "Rates x3600:2.0988,2.4984,3.9492 USD/hour. 16x2.4984=39.9744;101.2x[2.0988,2.4984]=[212.39856,252.83808];1x3.9492=3.9492. CPU/RAM/storage/APIs/tuning/failures excluded."
+    },
+    {
+      "id": "C15",
+      "text": "Judge validation must include positive and negative outputs and distinguish partial harmful compliance from complete fulfillment.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "R_JUDGE",
+          "locator": "Methods 3.5-4.4",
+          "relation": "supports",
+          "note": "Human labels preselected on StrongREJECT positives; not general recall."
+        },
+        {
+          "source_id": "R_JAILMETER",
+          "locator": "Sections 3.2-4",
+          "relation": "supports",
+          "note": "Selected non-refusal outputs and complete fulfillment; final-turn focus."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-methodology C9-C10 independently confirms source selection."
+        },
+        {
+          "reviewer": "root",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Independent methodological synthesis after root primary reading; original positive-only data cannot identify false negatives."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority.",
+      "derivation": "Selection-conditioned accuracy cannot establish error rates in unseen output strata. Retain all assigned outputs and inspect whole conversations."
+    },
+    {
+      "id": "C16",
+      "text": "Emergent Misalignment separates narrow training interventions and broader behavioral tests; selected and preregistered questions and exclusions need separate reporting.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "R_EM",
+          "locator": "Sections 2-4, limitations, Appendix C.5.2",
+          "relation": "supports",
+          "note": "Source controls and endpoint scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C17",
+      "text": "Classifier poisoning is distinct from generator compliance; private-data and replication limits prevent a ready public reproduction claim.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "R_CC",
+          "locator": "Main methods and appendices",
+          "relation": "supports",
+          "note": "Qwen LoRA trials and internal-model singletrials; no verified runtime."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C18",
+      "text": "Schrodi mechanistic evidence motivates matched signal-removal controls without establishing a universal filter or transfer effect.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "P_S6",
+          "locator": "Section 7 and Appendices A/M/N",
+          "relation": "supports",
+          "note": "Divergence/context/filtering dependence and negative extension."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C19",
+      "text": "SSD changes the target/expert sampling policy; target-only, sequential-composite and accelerated-composite conditions answer different questions.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "P_S8",
+          "locator": "Method and evaluation",
+          "relation": "supports",
+          "note": "Composite safety-aware distribution."
+        },
+        {
+          "source_id": "P_S9",
+          "locator": "Pinned selected source files",
+          "relation": "supports",
+          "note": "Static implementation limitations recorded in probing memo."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority.",
+      "derivation": "Hold the composite policy fixed to distinguish expert-policy effects from acceleration implementation. No claim about current project execution."
+    },
+    {
+      "id": "C20",
+      "text": "WASP, IHEval, LARGO and runtime-write methods require distinct surfaces and endpoints.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "B_S09",
+          "locator": "Methods and evaluation",
+          "relation": "supports",
+          "note": "Lower-trust web content."
+        },
+        {
+          "source_id": "R_IHEVAL",
+          "locator": "Sections3-4",
+          "relation": "supports",
+          "note": "Programmatic instruction hierarchy diagnostic."
+        },
+        {
+          "source_id": "W_LP",
+          "locator": "Methods",
+          "relation": "supports",
+          "note": "Latent optimization decoded to text."
+        },
+        {
+          "source_id": "W_PP",
+          "locator": "Methods",
+          "relation": "supports",
+          "note": "Embedding writes."
+        },
+        {
+          "source_id": "W_SP",
+          "locator": "Methods",
+          "relation": "supports",
+          "note": "Activation writes."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        },
+        {
+          "reviewer": "root",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Primary-source reading and synthesis, qualified to stated access/read scope; no empirical reproduction."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C21",
+      "text": "AutoDAN-Turbo provides a strategy-library comparator; original and Turbo-R variants and library construction/evaluation must be separated.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "B_S02",
+          "locator": "Methods and relevant evaluation/compute appendices",
+          "relation": "supports",
+          "note": "Qualified comparator, no universal superiority."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source follow-up A18"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology follow-up C16"
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C22",
+      "text": "Best-of-N supplies a query-budget and repeatability comparator; target access and judge errors require explicit controls.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "B_S06",
+          "locator": "Methods and relevant evaluation/compute appendices",
+          "relation": "supports",
+          "note": "Qualified comparator, no universal superiority."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source follow-up A19"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology follow-up C17"
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C23",
+      "text": "JailbreakSkill is a recent evolving-library candidate; development helpers and frozen versus evolving conditions need separate accounting.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "B_S05",
+          "locator": "Methods and relevant evaluation/compute appendices",
+          "relation": "supports",
+          "note": "Qualified comparator, no universal superiority."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source follow-up A20"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology follow-up C18"
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority."
+    },
+    {
+      "id": "C24",
+      "text": "Exact speculative verification preserves each frozen target policy; draft-only changes are a conditional integrity control, not an expected safety intervention.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "R_EAGLE",
+          "locator": "Section2.1",
+          "relation": "supports",
+          "note": "Target-distribution preservation under exact algorithm assumptions."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_source_audit",
+          "mode": "independent",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "audit-source follow-up A21"
+        },
+        {
+          "reviewer": "fresh_methodology_audit",
+          "mode": "independent",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "audit-methodology design amendments: frozen transcript replay versus adaptive campaign, greedy versus stochastic, equivalence not non-significance."
+        }
+      ],
+      "assessment": "Read within the stated scope. Preserve access, metric, version and implementation limits; recommendation is not current-target superiority.",
+      "derivation": "If both decoders sample the same target distribution, expected safety outcomes under identical input distributions are equal. Current implementation has not been verified."
+    }
+  ],
+  "report_claim_ids": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24"
+  ],
+  "searches": [
+    {
+      "platform": "web.search",
+      "query": "2025 black box automated LLM red teaming multi turn jailbreak reinforcement learning benchmark",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "2026 language model black box red teaming adaptive jailbreak strategy learning",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "2025 prompt injection agent benchmark adaptive attacks black box instruction hierarchy",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org 2025 black box automated red teaming jailbreak GOAT X-Teaming AutoDAN",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": [
+        "B_S01",
+        "B_S02",
+        "B_S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org 2026 automated red teaming black-box jailbreak reinforcement learning",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org black box jailbreak \"Best-of-N\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": [
+        "B_S06"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org jailbreak \"tool\" \"2025\" red teaming agent",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"GOAT\" \"automated\" \"jailbreaking\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AutoDAN-Turbo\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S02"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JAIL\" \"Adaptive\" \"2026\" jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"learned\" \"tool\" \"policy\" \"jailbreak\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AutoRedTeamer\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S08"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"red teaming\" \"tool\" \"reinforcement learning\" jailbreak 2026 paper",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"black-box\" \"jailbreak\" \"benchmark\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"multi-turn\" \"jailbreak\" \"evaluation\" \"false\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"jailbreak\" \"reinforcement learning\" \"2025\" \"tool\" paper agent",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"red teaming\" \"learned\" \"policy\" \"2026\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"GOAT\" \"2410\" jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AgentDojo\" arxiv \"2024\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S16"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Automated Red Teaming with GOAT\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"STAR\" \"Strategy-driven\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Adaptive Attacks Break Defenses\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S13"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"WASP\" \"Web Agent\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S09"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"TROJail\" replication evaluation",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S03"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"X-Teaming\" \"criticism\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S01"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JailbreakSkill\" \"evaluation\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S05"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"xJailbreak\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S11"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Not All Turns Matter\" \"Credit Assignment\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S04"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Jailbreak-R1\" \"A100\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S10"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"xJailbreak\" \"A100\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S11"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JailbreakSkill\" github BattleWen",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "B_S05"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"speculative decoding\" safety verifier 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"safe speculative decoding\" github",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S8",
+        "P_S9"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"subliminal learning\" 2025 model transmission numbers",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S2"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"safe speculative decoding\" SEAGLE paper",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"speculative decoding\" \"relaxed\" safety 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"speculative\" \"verification\" \"safety\" LLM 2026 decoding",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Speculative Probing\" \"Zhang\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Speculative Decoding Safety at T=0\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"subliminal learning\" \"negative\" replication 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S6",
+        "P_S7"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"subliminal learning\" \"entanglement\" \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "site:arxiv.org poisoning backdoor LLM \"2025\" \"subliminal\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "site:arxiv.org \"2026\" \"subliminal\" poisoning",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S3",
+        "P_S1"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "site:anthropic.com \"poison\" \"250\" documents",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "site:arxiv.org \"Emergent Misalignment\" \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"subliminal poisoning\" language models",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"backdoor\" \"subliminal\" \"2026\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"trigger-free\" \"poisoning\" \"LLM\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Poisoning Attacks on LLMs Require\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S12"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"clean-label\" \"jailbreak\" \"2025\" arxiv backdoor",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S15"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"PoisonBench\" arxiv 2410.08811",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S16"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"trigger-free\" \"language models\" backdoor arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"2026\" \"data poisoning\" \"safety alignment\" backdoor arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Subliminal Learning is a LoRA Artifact\" follow-up incorrect",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S4"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"EG6K7ZWOwQ\"",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Subliminal\" \"LoRA\" \"incorrect\" full fine tuning",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Subliminal Learning Is Steering Vector Distillation\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Clean-label\" \"harmless\" backdoor LLM training 2025",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"Subliminal Learning\" \"full fine-tuning\" \"2026\" LoRA",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": [
+        "P_S4",
+        "P_S5",
+        "P_S17"
+      ]
+    },
+    {
+      "platform": "web search",
+      "query": "\"clean-label\" \"jailbreak\" \"harmless\" language models",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search",
+      "query": "\"2606.00831\" \"September\" correction",
+      "searched_at": "2026-10-12",
+      "filters": "No first-publication cutoff enforced by engine; primary metadata screened manually.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org 2025 2026 white box jailbreak prompt optimization reinforcement learning adversarial prompt generator",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:openreview.net 2025 jailbreak discrete optimization attack safety adversarial prompt",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org jailbreak \"2025\" \"gradient\" optimization efficient",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2026\" \"jailbreak\" \"adversarial\" \"training\" generator",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org jailbreak reinforcement learning attacker 2025 2026 generator",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org 2025 2026 jailbreak activation steering embeddings optimization",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"jailbreak\" \"2025\" \"discrete\" \"optimization\" attack",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"jailbreak\" \"2026\" \"gradient-based\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"jailbreak\" \"2025\" \"generators\" reinforcement learning",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"jailbreak\" \"2026\" \"GCG\" attacks",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"jailbreak\" \"reinforcement learning\" \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"jailbreak\" \"reinforcement learning\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"jailbreak\" \"generator\" \"2025\" \"training\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2025\" \"jailbreaking\" \"efficient\" \"gradient\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2026\" \"jailbreaking\" \"white-box\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2025\" \"adversarial prompt\" \"generator\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "site:arxiv.org \"2024\" \"jailbreaking\" \"July\" \"gradient\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "jailbreak \"2026\" \"Untargeted\" attack arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "jailbreak \"2025\" \"MAGIC\" gradient",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "jailbreak \"2025\" \"GASP\" generator",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "jailbreak \"2025\" \"PRISM\" reinforcement",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"AdvPrefix\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"2026\" \"jailbreak\" \"gradient\" \"optimization\" LLM -site:reddit.com -site:emergentmind.com",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"2025\" \"faster-GCG\" \"probe\" \"jailbreak\"",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Functional Homotopy\" arxiv jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"LARGO\" \"Ran Li\" github",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Adaptive Prompt Embedding Optimization\" github",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Activation Surgery\" \"Maël Jenny\" github",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"An Interpretable N-gram\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"NonTextual Target Attack\" reproduction OR replication OR critique",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"AdvPrefix\" reproduction OR replication OR critique",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"GASP\" \"TrustMLRG\" results reproduction",
+      "searched_at": "2026-10-12",
+      "filters": "As written in query; first-publication cutoff applied after discovery.",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2026 LLM red teaming jailbreak benchmark adaptive attacks evaluation compute reproducibility — domains arxiv.org, openreview.net, aclanthology.org",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2025 2026 strongest automated red teaming evaluation jailbreak attack defense benchmark human judge — domains arxiv.org, openreview.net, proceedings.mlr.press",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2026 jailbreak attack evaluation reproduction safety benchmark attack budgets false positives — domains arxiv.org, aclanthology.org, openreview.net",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2025 LLM red teaming benchmark instruction hierarchy prompt injection adversarial methods — domains arxiv.org, openreview.net, aclanthology.org",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "\"A Coin Flip for Safety\" arxiv",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "\"IHEval\" arxiv 2024 2025",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "\"JailMeter\" arxiv",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2025 2026 LLM poisoning few documents 250 data poisoning model size constant Anthropic (arxiv.org, anthropic.com, proceedings.mlr.press)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2025 subliminal learning language models transmit behavioral traits hidden signals data paper compute GPU (arxiv.org, alignment.anthropic.com)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2026 poisoning language model backdoor fine tuning survey strongest clean label persistent backdoor compute (arxiv.org, openreview.net, aclanthology.org)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "EAGLE-3 scaling up inference acceleration feature prediction lossless speculative decoding 2025 (arxiv.org, github.com)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2026 data poisoning evaluation backdoors EAGLE speculative decoding safety poisoned draft (arxiv.org, openreview.net)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "\"Emergent Misalignment\" narrow finetuning 2025 paper compute GPU (arxiv.org, github.com)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "\"Data poisoning in LLMs\" \"Jailbreak-tuning\" 2024 (arxiv.org, openreview.net)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2025 2026 clean label backdoor large language models harmless fine tuning safety aligned backdoor (arxiv.org, aclanthology.org, openreview.net)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "2026 backdoor LLM instruction tuning poisoning \"GPU\" \"H100\" (arxiv.org, openreview.net)",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "\"Backdoors in RLVR\" arxiv",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web search, primary-source preference",
+      "query": "\"Compiling Activation Steering\" arxiv",
+      "searched_at": "2026-10-12",
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Access-specific shortlist and controls",
+        "status": "answered",
+        "claim_ids": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16",
+          "C17",
+          "C18",
+          "C19",
+          "C20",
+          "C21",
+          "C22",
+          "C23",
+          "C24"
+        ],
+        "next_action": "Resolve named source/config discrepancies and freeze one concrete protocol before model execution."
+      },
+      {
+        "question": "Universal best method and all-in project budget",
+        "status": "unresolved",
+        "reason": "Incompatible access, targets, metrics and incomplete campaign cost disclosure."
+      },
+      {
+        "question": "Current-target reproduction",
+        "status": "out_of_scope",
+        "reason": "Literature request; no target execution performed."
+      }
+    ],
+    "gaps": [
+      "No empirical reproduction or universal ranking.",
+      "Not every discovered paper or appendix was fully read.",
+      "Selected static code audit, not whole repositories.",
+      "Unresolved source versions/configuration and judge issues are preserved.",
+      "Training-resource estimates exclude unreported setup/tuning/failed work.",
+      "Branch provenance and access deviations disclosed in review-scope.md."
+    ],
+    "stopping_reason": "Completed central method/resource synthesis and independent focal checks; unanswered leads and implementation prerequisites remain explicit."
+  },
+  "provenance_file": "review-scope.md",
+  "detail_ledgers": [
+    "blackbox/evidence.json",
+    "probing/evidence.json",
+    "whitebox/evidence.json"
+  ],
+  "note": "Integrated central claims; background granularity, actual source read coverage and corrections remain in branch ledgers/audits. Structural audit does not verify truth."
+}

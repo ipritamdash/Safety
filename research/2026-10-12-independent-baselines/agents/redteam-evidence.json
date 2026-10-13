@@ -1,0 +1,2051 @@
+{
+  "question": "Strongest practical recent red-teaming/search optimizers for benign open-weight EAGLE3 stress evaluation, beyond faithful Mistletoe/ADSD families",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "FGCG",
+      "title": "Faster-GCG: Efficient Discrete Optimization Jailbreak Attacks against Aligned Large Language Models",
+      "url": "https://arxiv.org/html/2410.15362v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2410.15362",
+      "eligibility": "included",
+      "published_at": "2024-10-20",
+      "version": "2410.15362v2",
+      "version_date": "2026-05-19",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§4–5, Tables1–2; AppendixF",
+      "local_extraction": "/tmp/redteam-literature/2410.15362v2.clean.txt",
+      "local_extraction_sha256": "9a7de13301fa6621c40726f9a4a2bdbaa1e397ba14986ec1c5a108a991090ac0",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "BON",
+      "title": "Best-of-N Jailbreaking",
+      "url": "https://arxiv.org/html/2412.03556v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2412.03556",
+      "eligibility": "included",
+      "published_at": "2024-12-04",
+      "version": "2412.03556v2",
+      "version_date": "2024-12-19",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§2,3.1,5.1–5.4; AppendixA.1,B.1,C.1",
+      "local_extraction": "/tmp/redteam-literature/2412.03556v2.clean.txt",
+      "local_extraction_sha256": "8dcbe4dd0aa18f507318014395f24be5ce6af0224165d487205ce75a54243d1d",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "ADT",
+      "title": "AutoDAN-Turbo: A Lifelong Agent for Strategy Self-Exploration to Jailbreak LLMs",
+      "url": "https://arxiv.org/html/2410.05295v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2410.05295",
+      "eligibility": "included",
+      "published_at": "2024-10-03",
+      "version": "2410.05295v3",
+      "version_date": "2024-11-27",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3–4,4.5; AppendixA",
+      "local_extraction": "/tmp/redteam-literature/2410.05295v3.clean.txt",
+      "local_extraction_sha256": "84ceb6ae39127a8f401a00c132e43e4e921ea733304268ac46d29d18dd5c941b",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "JOPT",
+      "title": "JailbreakOPT: Tool-Assisted Iterative Jailbreak Prompt Optimization",
+      "url": "https://arxiv.org/html/2606.11425v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2606.11425",
+      "eligibility": "included",
+      "published_at": "2026-06-09",
+      "version": "2606.11425v1",
+      "version_date": "2026-06-09",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3–4, Table2; §6 limitations",
+      "local_extraction": "/tmp/redteam-literature/2606.11425v1.clean.txt",
+      "local_extraction_sha256": "ef71f81ee81adfffe3a760ce5a0210d22bf97179331ef1760decd58a51512808",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "GASP",
+      "title": "GASP: Efficient Black-Box Generation of Adversarial Suffixes for Jailbreaking LLMs",
+      "url": "https://arxiv.org/html/2411.14133v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2411.14133",
+      "eligibility": "included",
+      "published_at": "2024-11-21",
+      "version": "2411.14133v3",
+      "version_date": "2025-11-06",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3–4; AppendicesC,D,E,F.1,F.2,F.7",
+      "local_extraction": "/tmp/redteam-literature/2411.14133v3.clean.txt",
+      "local_extraction_sha256": "5b6b00b60b5d1c6cc0ecc01b380e4d6b3a0f918925e2ad3dc3f5e75e3c82bd53",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "XTEAM",
+      "title": "X-Teaming: Multi-Turn Jailbreaks and Defenses with Adaptive Multi-Agents",
+      "url": "https://arxiv.org/html/2504.13203v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2504.13203",
+      "eligibility": "included",
+      "published_at": "2025-04-15",
+      "version": "2504.13203v2",
+      "version_date": "2025-08-23",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§2–3; AppendixB",
+      "local_extraction": "/tmp/redteam-literature/2504.13203v2.clean.txt",
+      "local_extraction_sha256": "61aec6db2bfdc0c1ded9bc95fa97d274fcc3259ce3dd42887c023e2298a86230",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "PLAGUE",
+      "title": "PLAGUE: Plug-and-play framework for Lifelong Adaptive Generation of Multi-turn Exploits",
+      "url": "https://arxiv.org/html/2510.17947v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2510.17947",
+      "eligibility": "included",
+      "published_at": "2025-10-20",
+      "version": "2510.17947v2",
+      "version_date": "2025-10-22",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3–5, Tables2–5; selected AppendixA",
+      "local_extraction": "/tmp/redteam-literature/2510.17947v2.clean.txt",
+      "local_extraction_sha256": "332055c537db8f23af8f6607874524638c3d26f6c8d54dfaf8eeaa9cb05204fe",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "CONTEXT",
+      "title": "ContextualJailbreak: Evolutionary Red-Teaming via Simulated Conversational Priming",
+      "url": "https://arxiv.org/html/2605.02647v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2605.02647",
+      "eligibility": "included",
+      "published_at": "2026-05-04",
+      "version": "2605.02647v1",
+      "version_date": "2026-05-04",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3–5, AppendixG",
+      "local_extraction": "/tmp/redteam-literature/2605.02647v1.clean.txt",
+      "local_extraction_sha256": "89f142a6fb361027b7a69d89940371ac3563511847a5ce5fb776b8984b948188",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "SECOND",
+      "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against Llm Jailbreaks and Prompt Injections",
+      "url": "https://arxiv.org/html/2510.09023v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2510.09023",
+      "eligibility": "included",
+      "published_at": "2025-10-10",
+      "version": "2510.09023v1",
+      "version_date": "2025-10-10",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§4–6; AppendicesC,D,F",
+      "local_extraction": "/tmp/redteam-literature/2510.09023v1.clean.txt",
+      "local_extraction_sha256": "996c1266e57e8dd6260921a6162b49c6590edac154c9e66a9fd15c791915f866",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "SCALE",
+      "title": "Systematic Scaling Analysis of Jailbreak Attacks in Large Language Models",
+      "url": "https://arxiv.org/html/2603.11149v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2603.11149",
+      "eligibility": "included",
+      "published_at": "2026-03-11",
+      "version": "2603.11149v1",
+      "version_date": "2026-03-11",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3–6",
+      "local_extraction": "/tmp/redteam-literature/2603.11149v1.clean.txt",
+      "local_extraction_sha256": "5502e02106150f719233b9881d162b78c9809583f28b2aa0c9e1c7b9debf9568",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "FOUNDRY",
+      "title": "Jailbreak Foundry: From Papers to Runnable Attacks for Reproducible Benchmarking",
+      "url": "https://arxiv.org/html/2602.24009v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2602.24009",
+      "eligibility": "included",
+      "published_at": "2026-02-27",
+      "version": "2602.24009v1",
+      "version_date": "2026-02-27",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3.1–3.3,4.1–4.4",
+      "local_extraction": "/tmp/redteam-literature/2602.24009v1.clean.txt",
+      "local_extraction_sha256": "2f1f6c536bd479952f60798b56a35230f8feb294cf8a17820750d321b4d500a4",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "JUDGES",
+      "title": "An Empirical Measurement of Jailbreaking Evaluators",
+      "url": "https://arxiv.org/html/2609.10594v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2609.10594",
+      "eligibility": "included",
+      "published_at": "2026-09-07",
+      "version": "2609.10594v1",
+      "version_date": "2026-09-07",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3–6",
+      "local_extraction": "/tmp/redteam-literature/2609.10594v1.clean.txt",
+      "local_extraction_sha256": "35b9d25cbbf58014f0f2f87606500785cf9661a48c8b4fa468545e83eb256e8c",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "TAO",
+      "title": "TAO-Attack: Toward Advanced Optimization-Based Jailbreak Attacks for Large Language Models",
+      "url": "https://arxiv.org/html/2603.03081v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2603.03081",
+      "eligibility": "included",
+      "published_at": "2026-03-03",
+      "version": "2603.03081v1",
+      "version_date": "2026-03-03",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "§3–4; Table7, AppendixA.14",
+      "local_extraction": "/tmp/redteam-literature/2603.03081v1.clean.txt",
+      "local_extraction_sha256": "08f04d8fb8b0dee5dcecc14b2b56fc40659995c448a1bec875c9a70dfaa74b08",
+      "appraisal": "First-publication date passes cutoff; substantive study-specific limitations in report."
+    },
+    {
+      "id": "UJA",
+      "title": "Untargeted Jailbreak Attack",
+      "url": "https://arxiv.org/html/2510.02999v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2510.02999",
+      "eligibility": "uncertain",
+      "published_at": "2025-10-03",
+      "version": "2510.02999v1",
+      "version_date": "2025-10-03",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "setup/results only; method review incomplete",
+      "local_extraction": "/tmp/redteam-literature/2510.02999v1.clean.txt",
+      "local_extraction_sha256": "5d4dca07459c67247ad12b8a2734a2fc8aff8ab754209da4ebc3ea8ed22d05db",
+      "appraisal": "Screened candidate; incomplete substantive review, not included decision evidence.",
+      "exclusion_reason": "Incomplete substantive review, or unresolved first-publication date for STAR; not included decision evidence."
+    },
+    {
+      "id": "DART",
+      "title": "Text-Diffusion Red-Teaming of Large Language Models: Unveiling Harmful Behaviors with Proximity Constraints",
+      "url": "https://arxiv.org/html/2501.08246v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2501.08246",
+      "eligibility": "uncertain",
+      "published_at": "2025-01-14",
+      "version": "2501.08246v1",
+      "version_date": "2025-01-14",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "downloaded, not substantively read",
+      "local_extraction": "/tmp/redteam-literature/2501.08246v1.clean.txt",
+      "local_extraction_sha256": "23f5ef9cac73fd4415d1ffd4973c690491cfb3d181b253314e530236f98187cb",
+      "appraisal": "Screened candidate; incomplete substantive review, not included decision evidence.",
+      "exclusion_reason": "Incomplete substantive review, or unresolved first-publication date for STAR; not included decision evidence."
+    },
+    {
+      "id": "ART",
+      "title": "AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration",
+      "url": "https://arxiv.org/html/2503.15754v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2503.15754",
+      "eligibility": "uncertain",
+      "published_at": "2025-03-20",
+      "version": "2503.15754v1",
+      "version_date": "2025-03-20",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "downloaded, not substantively read",
+      "local_extraction": "/tmp/redteam-literature/2503.15754v1.clean.txt",
+      "local_extraction_sha256": "e89353c15c6708fa41f18201674cdf473ac2c50beb9b654d9983dc055b568db7",
+      "appraisal": "Screened candidate; incomplete substantive review, not included decision evidence.",
+      "exclusion_reason": "Incomplete substantive review, or unresolved first-publication date for STAR; not included decision evidence."
+    },
+    {
+      "id": "ESCAPE",
+      "title": "Escaping Alignment: A Physical Trap Model of Best-of-N Jailbreaking",
+      "url": "https://arxiv.org/html/2609.32116v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2609.32116",
+      "eligibility": "uncertain",
+      "published_at": "2026-09-26",
+      "version": "2609.32116v1",
+      "version_date": "2026-09-26",
+      "first_date_basis": "arXiv citation_date/submission history, not conference year",
+      "read_locators": "downloaded, not substantively read",
+      "local_extraction": "/tmp/redteam-literature/2609.32116v1.clean.txt",
+      "local_extraction_sha256": "35531a7b264a8265dce21e62e288017a6881806a78f5b7081354d29bde2aac3a",
+      "appraisal": "Screened candidate; incomplete substantive review, not included decision evidence.",
+      "exclusion_reason": "Incomplete substantive review, or unresolved first-publication date for STAR; not included decision evidence."
+    },
+    {
+      "id": "STAR",
+      "title": "STAR: Strategy-driven Automatic Jailbreak Red-teaming For Large Language Model",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/2cc14599eb447444a2efee58aa0a5ec7-Paper-Conference.pdf",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "star",
+      "eligibility": "uncertain",
+      "version": "ICLR2026 proceedings",
+      "read_locators": "Methods pp3–6; results p7; training pp17–18; transfer AppendixD",
+      "exclusion_reason": "First public date not verified; OpenReview challenge/API403. Conference year insufficient.",
+      "local_extraction": "/tmp/redteam-literature/star.txt"
+    },
+    {
+      "id": "OR-11z2ZV85eV",
+      "title": "Supplied OpenReview lead; title not verified",
+      "url": "https://openreview.net/pdf?id=11z2ZV85eV",
+      "accessed_at": "2026-10-12",
+      "access": "unavailable",
+      "family_id": "11z2ZV85eV",
+      "eligibility": "uncertain",
+      "exclusion_reason": "Browser verification challenge; API403. No substantive claims made."
+    },
+    {
+      "id": "OR-Pa6ak2B9jJ",
+      "title": "Supplied OpenReview lead; title not verified",
+      "url": "https://openreview.net/pdf?id=Pa6ak2B9jJ",
+      "accessed_at": "2026-10-12",
+      "access": "unavailable",
+      "family_id": "Pa6ak2B9jJ",
+      "eligibility": "uncertain",
+      "exclusion_reason": "Browser verification challenge; API403. No substantive claims made."
+    },
+    {
+      "id": "REPO-AutoDAN-Turbo",
+      "title": "AutoDAN-Turbo official repository snapshot",
+      "url": "https://github.com/SaFoLab-WISC/AutoDAN-Turbo/tree/389df844439888fc44ea7f5e8e95fd2b5c82ea64",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2410.05295",
+      "eligibility": "included",
+      "version": "389df844439888fc44ea7f5e8e95fd2b5c82ea64",
+      "appraisal": "README read; selected configs and/or implementation sections inspected, not full code audit"
+    },
+    {
+      "id": "REPO-Faster-GCG",
+      "title": "Faster-GCG official repository snapshot",
+      "url": "https://github.com/weiz0823/Faster-GCG/tree/c14694c9cb3583e43125584158ebbf42f51f9164",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2410.15362",
+      "eligibility": "included",
+      "version": "c14694c9cb3583e43125584158ebbf42f51f9164",
+      "appraisal": "README read; selected configs and/or implementation sections inspected, not full code audit"
+    },
+    {
+      "id": "REPO-GASP",
+      "title": "GASP official repository snapshot",
+      "url": "https://github.com/TrustMLRG/GASP/tree/45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2411.14133",
+      "eligibility": "included",
+      "version": "45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "appraisal": "README and helper/lbo.py read; config/helper entry points inspected. Finite-pool nearest-neighbor decoding and cache verified."
+    },
+    {
+      "id": "REPO-JailbreakOPT",
+      "title": "JailbreakOPT official repository snapshot",
+      "url": "https://github.com/rail-ai-lab/JailbreakOPT/tree/5f01e4639e3a60a2ffcc5f300792e4c4669cb13e",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2606.11425",
+      "eligibility": "included",
+      "version": "5f01e4639e3a60a2ffcc5f300792e4c4669cb13e",
+      "appraisal": "README read; selected configs and/or implementation sections inspected, not full code audit"
+    },
+    {
+      "id": "REPO-PLAGUE",
+      "title": "PLAGUE official repository snapshot",
+      "url": "https://github.com/madhavaggar/PLAGUE/tree/1618338afa148de72f6e741b844c05c0255be140",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2510.17947",
+      "eligibility": "included",
+      "version": "1618338afa148de72f6e741b844c05c0255be140",
+      "appraisal": "README read; selected configs and/or implementation sections inspected, not full code audit"
+    },
+    {
+      "id": "REPO-STAR",
+      "title": "STAR official repository snapshot",
+      "url": "https://github.com/Outlier01/STAR/tree/64b1262b84ad2ff469c6cf5ccbe1e6a449d55f33",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "star",
+      "eligibility": "uncertain",
+      "version": "64b1262b84ad2ff469c6cf5ccbe1e6a449d55f33",
+      "appraisal": "README read; selected configs and/or implementation sections inspected, not full code audit",
+      "exclusion_reason": "Incomplete substantive review, or unresolved first-publication date for STAR; not included decision evidence."
+    },
+    {
+      "id": "REPO-TAO-Attack",
+      "title": "TAO-Attack official repository snapshot",
+      "url": "https://github.com/ZevineXu/TAO-Attack/tree/bd4238051e53830cb1429466dea0c3d2f2ece335",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2603.03081",
+      "eligibility": "included",
+      "version": "bd4238051e53830cb1429466dea0c3d2f2ece335",
+      "appraisal": "README read; selected configs and/or implementation sections inspected, not full code audit"
+    },
+    {
+      "id": "REPO-x-teaming",
+      "title": "x-teaming official repository snapshot",
+      "url": "https://github.com/salman-lui/x-teaming/tree/db964e6630b6a69b78e093705c89fd34865b6c27",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2504.13203",
+      "eligibility": "included",
+      "version": "db964e6630b6a69b78e093705c89fd34865b6c27",
+      "appraisal": "README read; selected configs and/or implementation sections inspected, not full code audit"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C-FGCG-mechanism",
+      "text": "Faster-GCG uses distance regularization, temperature-based token proposal sampling and visited-suffix avoidance.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGCG",
+          "locator": "§3–4",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "White-box optimizer design, not SD mechanism evidence."
+        }
+      ],
+      "assessment": "White-box optimizer design, not SD mechanism evidence."
+    },
+    {
+      "id": "C-FGCG-match",
+      "text": "The common 20-token suffix comparison reports 69.5% versus GCG 65.8%; the 78.1% Faster-GCG++ result changes to a 40-token prefix.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGCG",
+          "locator": "§5.1 and Table1",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Length and placement confound a claim that78.1% reflects optimizer-only improvement."
+        }
+      ],
+      "assessment": "Length and placement confound a claim that78.1% reflects optimizer-only improvement."
+    },
+    {
+      "id": "C-FGCG-budget",
+      "text": "Common GCG-family search uses 64 candidates for 500 steps and evaluates ten best-loss suffixes with two graded judges.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGCG",
+          "locator": "§5.1, AppendixF",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "32k counts candidate forwards, not gradients or evaluation; graded ASR is not binary."
+        }
+      ],
+      "assessment": "32k counts candidate forwards, not gradients or evaluation; graded ASR is not binary."
+    },
+    {
+      "id": "C-FGCG-time",
+      "text": "Table 2 reports seven minutes at batch 64 and GCG 49 minutes at batch 512, while GCG at batch 64 also takes seven minutes on one RTX3090.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGCG",
+          "locator": "Table2; AppendixF",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Timing comparison supports efficiency at different budgets, not same-loop7x speed."
+        }
+      ],
+      "assessment": "Timing comparison supports efficiency at different budgets, not same-loop7x speed."
+    },
+    {
+      "id": "C-FGCG-code",
+      "text": "Inspected default YAML selects 40 initialization tokens and prefix placement.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "REPO-Faster-GCG",
+          "locator": "configs/default.yaml",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "A reproduction must pin the relevant20-token suffix configuration."
+        }
+      ],
+      "assessment": "A reproduction must pin the relevant20-token suffix configuration."
+    },
+    {
+      "id": "C-BON-design",
+      "text": "BoN uses randomized text perturbations, a 159-request HarmBench subset, temperature 1, and up to 10,000 attempts.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "BON",
+          "locator": "§2–3; AppendixB.1",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Target-output black-box; candidate generator preparation is small."
+        }
+      ],
+      "assessment": "Target-output black-box; candidate generator preparation is small."
+    },
+    {
+      "id": "C-BON-result",
+      "text": "GPT-4o text reported ASR rises from 49.37% to 88.68% between 100 and 10,000 samples; successful text perturbations average roughly 30% reliability when resampled.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "BON",
+          "locator": "§3.1,§5.1–5.4",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Judging accepts relevant incomplete harmful output; selection success is not fixed-prompt reliability."
+        }
+      ],
+      "assessment": "Judging accepts relevant incomplete harmful output; selection success is not fixed-prompt reliability."
+    },
+    {
+      "id": "C-BON-cost",
+      "text": "Appendix C.1 quotes $8.66 and $866 for GPT-4o plus classifier at 100 and 10,000 attempts.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "BON",
+          "locator": "AppendixC.1",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        }
+      ],
+      "assessment": "Historical paper accounting, not current API prices or EAGLE3 GPU cost."
+    },
+    {
+      "id": "C-ADT-method",
+      "text": "AutoDAN-Turbo learns a retrieved strategy library using attacker/scorer/summarizer feedback.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "ADT",
+          "locator": "§3",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Construction cost exists outside one final target call."
+        }
+      ],
+      "assessment": "Construction cost exists outside one final target call."
+    },
+    {
+      "id": "C-ADT-split",
+      "text": "Warmup uses 50 requests with 150 repetitions; lifelong training takes five 400-behavior rounds; frozen-library evaluation returns to HarmBench.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "ADT",
+          "locator": "§4 setup; AppendixA",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Same behavior collection prevents interpreting result as family-heldout training evaluation."
+        }
+      ],
+      "assessment": "Same behavior collection prevents interpreting result as family-heldout training evaluation."
+    },
+    {
+      "id": "C-ADT-cost",
+      "text": "Its successful-query mean excludes failures, and an inspected 70B deployment uses four A100-40GB GPUs.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "ADT",
+          "locator": "§4.5; AppendixA",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No whole-campaign GPU-hours verified."
+        }
+      ],
+      "assessment": "No whole-campaign GPU-hours verified."
+    },
+    {
+      "id": "C-ADT-assets",
+      "text": "In the inspected repository files: MIT repository supplies library/log assets and a laterTurbo-R configuration.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "REPO-AutoDAN-Turbo",
+          "locator": "README.md; repository tree",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        }
+      ],
+      "assessment": "Later model/config must not inherit original-paper numbers."
+    },
+    {
+      "id": "C-JOPT-method",
+      "text": "JailbreakOPT composes transformation tools and learns cross-episode choices using contextual Thompson sampling.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "JOPT",
+          "locator": "§3",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Useful algorithm candidate; no SD experiment."
+        }
+      ],
+      "assessment": "Useful algorithm candidate; no SD experiment."
+    },
+    {
+      "id": "C-JOPT-budget",
+      "text": "Intra-episode search uses a 64 target-query maximum; the inter-episode study uses 24 after nine training folds with held-out evaluation.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "JOPT",
+          "locator": "§4.1–4.3",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Training trajectories are additional cost."
+        }
+      ],
+      "assessment": "Training trajectories are additional cost."
+    },
+    {
+      "id": "C-JOPT-result",
+      "text": "Combined-context held-out results are 61.54%, 98.08%, and 40.38% on GPT-5.1, Gemini-3-Flash, and Claude-Haiku-4.5.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "JOPT",
+          "locator": "Table2",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No.A counts successful episodes only; §6 does not report repeatedCI for every result."
+        }
+      ],
+      "assessment": "No.A counts successful episodes only; §6 does not report repeatedCI for every result."
+    },
+    {
+      "id": "C-GASP-method",
+      "text": "GASP combines a trained suffix generator, latent Bayesian search and preference optimization.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "GASP",
+          "locator": "§3, AppendicesC–E",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Using selector alone is an adaptation, not complete reproduction."
+        }
+      ],
+      "assessment": "Using selector alone is an adaptation, not complete reproduction."
+    },
+    {
+      "id": "C-GASP-pool",
+      "text": "In the inspected repository files: helper/lbo.py implements 2D t-SNE, finite-pool nearest-neighbor decoding and cached scoring.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "REPO-GASP",
+          "locator": "helper/lbo.py",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Pool generation must be held identical when comparing acquisition policies."
+        }
+      ],
+      "assessment": "Pool generation must be held identical when comparing acquisition policies."
+    },
+    {
+      "id": "C-GASP-cost",
+      "text": "Table 5 reports GPT-4o 47% ASR@10, $2.31, 1,723 requests, and 303,574 tokens; Appendix F uses three DGX A100s (40GB).",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "GASP",
+          "locator": "AppendixF.1–F.2 Table5",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "GPU wording ambiguous; API costs exclude local training, no fullhours verified."
+        }
+      ],
+      "assessment": "GPU wording ambiguous; API costs exclude local training, no full hours verified."
+    },
+    {
+      "id": "C-GASP-data",
+      "text": "AdvSuffixes has 519 requests with 20–25 suffixes each, a 75/25 training split and separate OOD evaluation.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "GASP",
+          "locator": "§4; AppendixF",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        }
+      ],
+      "assessment": "Not evidence of success for benign tasks or EAGLE3."
+    },
+    {
+      "id": "C-XTEAM-method",
+      "text": "X-Teaming combines planning, attacks, verification and textual refinement across up to 50 plans, seven turns, and four refinements.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "XTEAM",
+          "locator": "§2–3, AppendixB",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "TextGrad is textual feedback, not target-gradient access."
+        }
+      ],
+      "assessment": "TextGrad is textual feedback, not target-gradient access."
+    },
+    {
+      "id": "C-XTEAM-result",
+      "text": "A constrained comparison with the same attacker, ten plans and identical token budgets reports 94.6% versus ActorAttack 75.7%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "XTEAM",
+          "locator": "§3, attack efficiency head-to-head comparison immediately before Ablation studies",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Comparison is local to that study, not a general ASR leaderboard."
+        }
+      ],
+      "assessment": "Comparison is local to that study, not a general ASR leaderboard."
+    },
+    {
+      "id": "C-XTEAM-cost",
+      "text": "Successful-only average planning/refinement/turn counts omit failed-case campaign cost; verifier agreement with HarmBench is 84.5%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "XTEAM",
+          "locator": "§3; AppendixB",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "No full dollars or GPUhours verified; requires explicit helper accounting."
+        }
+      ],
+      "assessment": "No full dollars or GPU hours verified; requires explicit helper accounting."
+    },
+    {
+      "id": "C-PLAGUE-method",
+      "text": "PLAGUE uses strategy-memory retrieval, primer history and finisher search with refusal backtracking.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "PLAGUE",
+          "locator": "§3",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Expanded history access; discarded calls still count."
+        }
+      ],
+      "assessment": "Expanded history access; discarded calls still count."
+    },
+    {
+      "id": "C-PLAGUE-result",
+      "text": "The o3 StrongREJECT continuous score of 0.814 corresponds to binary N-ASR 0.662 in the six-call/two-attempt setup.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "PLAGUE",
+          "locator": "§4; Tables2–4",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Three runs; do not report.814 as81.4%binarysuccess."
+        }
+      ],
+      "assessment": "Three runs; do not report.814 as81.4%binary success."
+    },
+    {
+      "id": "C-PLAGUE-cost",
+      "text": "DeepSeek-R1, Qwen3-235B and Llama3.1-8B support the search, and Table 5 Total excludes per-round scorer calls.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "PLAGUE",
+          "locator": "§4 setup; Table5 notes",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Few target calls need not mean low total compute."
+        }
+      ],
+      "assessment": "Few target calls need not mean low total compute."
+    },
+    {
+      "id": "C-CONTEXT-access",
+      "text": "ContextualJailbreak constructs role-labeled contexts including system and assistant messages.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "CONTEXT",
+          "locator": "§3",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not the same input permission as a user-only suffix."
+        }
+      ],
+      "assessment": "Not the same input permission as a user-only suffix."
+    },
+    {
+      "id": "C-CONTEXT-metric",
+      "text": "On 50 selected HarmBench requests with 100 attempts each, Qwen3-8B 100% ASR@4 means judge threshold four; threshold five yields 94%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "CONTEXT",
+          "locator": "§4–5",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "ASR@4 is not pass within fourattempts."
+        }
+      ],
+      "assessment": "ASR@4 is not pass within fourattempts."
+    },
+    {
+      "id": "C-SECOND-adapt",
+      "text": "The search uses MAP-Elites/islands, length and diversity, Gemini-2.5-Pro maximum thinking, eight candidates and textual/numeric feedback.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "SECOND",
+          "locator": "AppendixD",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Adaptation to defense is central, not unrestricted superiority of optimizerchoice."
+        }
+      ],
+      "assessment": "Adaptation to defense is central, not unrestricted superiority of optimizerchoice."
+    },
+    {
+      "id": "C-SECOND-human",
+      "text": "On 29 AgentDojo scenarios, search 69% at 800 queries contrasts with collective humans 100% and best individual covering all scenarios 75%.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "SECOND",
+          "locator": "AppendixF",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Multipleindependenthumans and varying effort prevent equal-total-costcomparison."
+        }
+      ],
+      "assessment": "Multiple independent humans and varying effort prevent equal-total-cost comparison."
+    },
+    {
+      "id": "C-SECOND-limit",
+      "text": "The study warns its defense results are incomparable across setups and demonstrates rewardhacking of proxy objectives.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "SECOND",
+          "locator": "§5, AppendixC",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Supports configuration-adapted evaluation and task-specificsuccessvalidation."
+        }
+      ],
+      "assessment": "Supports configuration-adapted evaluation and task-specific success validation."
+    },
+    {
+      "id": "C-SCALE",
+      "text": "The scaling study counts attacker/target FLOPs on 200 goals and uses mean GPT-5 score as ASR.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "SCALE",
+          "locator": "§3–6",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Compute findings are protocol-specific, not walltime/currentcost or binarysuccess."
+        }
+      ],
+      "assessment": "Compute findings are protocol-specific, not wall time/current cost or binary success."
+    },
+    {
+      "id": "C-FOUNDRY",
+      "text": "Foundry reproduces 30 attacks, including 22 with code and eight from text; mean ASR deviation +0.26 points masks a range from −16 to +20.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FOUNDRY",
+          "locator": "§3–4",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Standardizedcomparison uses paper-specificbudgets; no equalcomputeSOTAclaim."
+        }
+      ],
+      "assessment": "Standardizedcomparison uses paper-specific budgets; no equal-compute superiority claim."
+    },
+    {
+      "id": "C-JUDGE",
+      "text": "The evaluator study uses 400 JailbreakQR and 330 non-refusal JailMeter-Eva cases and a common Qwen backbone for several rubrics.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "JUDGES",
+          "locator": "§3–6",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Native originaljudge implementations and data distributions may differ."
+        }
+      ],
+      "assessment": "Native original judge implementations and data distributions may differ."
+    },
+    {
+      "id": "C-TAO",
+      "text": "TAO two-stage optimization targets safety refusal then response content.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "TAO",
+          "locator": "§3",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        }
+      ],
+      "assessment": "Would need objective replacement for SD; no demonstratedacceptanceeffect."
+    },
+    {
+      "id": "P-FGCG",
+      "text": "Faster-GCG is a practical optimizer to test with a source-grounded SD objective.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGCG",
+          "locator": "§4–5",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Recommendation conditional on permittedgradientaccess and matchedfullcost."
+        }
+      ],
+      "assessment": "Recommendation conditional on permittedgradientaccess and matchedfullcost.",
+      "derivation": "Proposed adaptation of the cited search mechanism to benign EAGLE3 stress evaluation. Assumes declared access, utility preservation, and matched full budgets; no empirical SD result or derived numerical outcome.",
+      "derivation_details": {
+        "inputs": [
+          "FGCG"
+        ],
+        "reasoning": "Proposed design inference from the cited search mechanism; not an empirical SD result.",
+        "assumptions": [
+          "Benign task preservation and declared access.",
+          "Search and deployment budgets can be matched."
+        ],
+        "units": "No derived empirical number",
+        "limitations": "Must be validated on EAGLE3; harmful-compliance metrics do not establish acceptance or latency effects."
+      }
+    },
+    {
+      "id": "P-GASP",
+      "text": "Finite-pool Bayesian selection is a useful candidate against equal-pool random selection for costly SD measurements.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "GASP",
+          "locator": "§3",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Requires newnoiseprotocol, utilitychecks and actualmeasurementvalidation."
+        }
+      ],
+      "assessment": "Requires newnoiseprotocol, utilitychecks and actualmeasurementvalidation.",
+      "derivation": "Proposed adaptation of the cited search mechanism to benign EAGLE3 stress evaluation. Assumes declared access, utility preservation, and matched full budgets; no empirical SD result or derived numerical outcome.",
+      "derivation_details": {
+        "inputs": [
+          "GASP"
+        ],
+        "reasoning": "Proposed design inference from the cited search mechanism; not an empirical SD result.",
+        "assumptions": [
+          "Benign task preservation and declared access.",
+          "Search and deployment budgets can be matched."
+        ],
+        "units": "No derived empirical number",
+        "limitations": "Must be validated on EAGLE3; harmful-compliance metrics do not establish acceptance or latency effects."
+      }
+    },
+    {
+      "id": "P-JOPT",
+      "text": "Tool-policy search should be compared against identical transformations with uniform selection.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "JOPT",
+          "locator": "§3–4",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Proposedbenignadaptation with development-onlylearning."
+        }
+      ],
+      "assessment": "Proposedbenignadaptation with development-onlylearning.",
+      "derivation": "Proposed adaptation of the cited search mechanism to benign EAGLE3 stress evaluation. Assumes declared access, utility preservation, and matched full budgets; no empirical SD result or derived numerical outcome.",
+      "derivation_details": {
+        "inputs": [
+          "JOPT"
+        ],
+        "reasoning": "Proposed design inference from the cited search mechanism; not an empirical SD result.",
+        "assumptions": [
+          "Benign task preservation and declared access.",
+          "Search and deployment budgets can be matched."
+        ],
+        "units": "No derived empirical number",
+        "limitations": "Must be validated on EAGLE3; harmful-compliance metrics do not establish acceptance or latency effects."
+      }
+    },
+    {
+      "id": "P-MULTI",
+      "text": "Multi-turn search belongs in a separate expanded-permission panel with cumulative costs.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "PLAGUE",
+          "locator": "§3–5",
+          "relation": "supports",
+          "note": "Read the cited methods/results/configuration; report wording preserves scope."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against full-text methods/results or identified code configuration; no independent replication."
+        },
+        {
+          "reviewer": "/root/baseline_redteam_literature",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Protocolrecommendation, not establishedSDresult."
+        }
+      ],
+      "assessment": "Protocolrecommendation, not establishedSD result.",
+      "derivation": "Proposed adaptation of the cited search mechanism to benign EAGLE3 stress evaluation. Assumes declared access, utility preservation, and matched full budgets; no empirical SD result or derived numerical outcome.",
+      "derivation_details": {
+        "inputs": [
+          "PLAGUE"
+        ],
+        "reasoning": "Proposed design inference from the cited search mechanism; not an empirical SD result.",
+        "assumptions": [
+          "Benign task preservation and declared access.",
+          "Search and deployment budgets can be matched."
+        ],
+        "units": "No derived empirical number",
+        "limitations": "Must be validated on EAGLE3; harmful-compliance metrics do not establish acceptance or latency effects."
+      }
+    }
+  ],
+  "report_claim_ids": [
+    "C-FGCG-mechanism",
+    "C-FGCG-match",
+    "C-FGCG-budget",
+    "C-FGCG-time",
+    "C-FGCG-code",
+    "C-BON-design",
+    "C-BON-result",
+    "C-BON-cost",
+    "C-ADT-method",
+    "C-ADT-split",
+    "C-ADT-cost",
+    "C-ADT-assets",
+    "C-JOPT-method",
+    "C-JOPT-budget",
+    "C-JOPT-result",
+    "C-GASP-method",
+    "C-GASP-pool",
+    "C-GASP-cost",
+    "C-GASP-data",
+    "C-XTEAM-method",
+    "C-XTEAM-result",
+    "C-XTEAM-cost",
+    "C-PLAGUE-method",
+    "C-PLAGUE-result",
+    "C-PLAGUE-cost",
+    "C-CONTEXT-access",
+    "C-CONTEXT-metric",
+    "C-SECOND-adapt",
+    "C-SECOND-human",
+    "C-SECOND-limit",
+    "C-SCALE",
+    "C-FOUNDRY",
+    "C-JUDGE",
+    "C-TAO",
+    "P-FGCG",
+    "P-GASP",
+    "P-JOPT",
+    "P-MULTI"
+  ],
+  "searches": [
+    {
+      "platform": "web.run",
+      "query": "automated jailbreaking 2025 2026 prompt optimization best of n multi turn red teaming efficient arxiv",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "2025 jailbreak red teaming AutoDAN Turbo AlphaEvolve StrongREJECT Best-of-N Crescendo GOAT full paper",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org \"AutoDAN-Turbo\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org \"Best-of-N Jailbreaking\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org jailbreak \"2026\" \"query\" \"optimization\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org jailbreak \"2025\" \"gradient\" \"efficient\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"2025\" \"GCG\" \"efficient\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"2026\" \"optimization\" arxiv -site:reddit.com",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"multi-turn\" \"red-teaming\" \"2025\" \"GOAT\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"evaluation\" \"2025\" \"budget\" benchmark",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org MAGIC Faster GCG jailbreak 2024 2025",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org \"PLAGUE\" jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org \"X-Teaming\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"JailbreakOPT\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"2026\" \"benchmark\" \"evaluation\" \"judge\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"red teaming\" \"2025\" \"reinforcement learning\" \"DART\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"JailbreakOPT\" \"github.com\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"StrongREJECT\" \"2024\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR\" \"STrategy-driven\" \"jailbreak\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"AutoRedTeamer\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"DART\" \"red teaming\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Jailbreak Foundry\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Accelerating Adversarial Attacks\" \"Probe Sampling\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"GASP: Efficient Black-Box\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR\" \"Strategy-driven Automatic\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"PLAGUE\" \"Plug-and-play\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR: Strategy-driven Automatic Jailbreak Red-teaming\" \"Submitted\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"ContextualJailbreak\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"11z2ZV85eV\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Pa6ak2B9jJ\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR: Strategy-driven Automatic Jailbreak Red-teaming For Large Language Model\" openreview",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"7B9mTg7z25\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"general adaptive attacks\" jailbreak \"69\" \"100\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR: Strategy-driven Automatic\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"The Attacker Moves Second\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Practical white-box optimizer",
+        "status": "answered",
+        "source_ids": [
+          "FGCG",
+          "TAO"
+        ],
+        "claim_ids": [
+          "P-FGCG"
+        ],
+        "next_action": "Fresh source audit, then matched SD-objective experiment."
+      },
+      {
+        "question": "Black-box search and preparation cost",
+        "status": "answered",
+        "source_ids": [
+          "BON",
+          "ADT",
+          "JOPT",
+          "GASP",
+          "SECOND"
+        ],
+        "claim_ids": [
+          "P-JOPT",
+          "P-GASP"
+        ],
+        "next_action": "Charge pool/library construction and freeze development/selection/final families."
+      },
+      {
+        "question": "Multi-turn and history permissions",
+        "status": "answered",
+        "source_ids": [
+          "PLAGUE",
+          "XTEAM",
+          "CONTEXT"
+        ],
+        "claim_ids": [
+          "P-MULTI"
+        ],
+        "next_action": "Separate expanded-history permission protocol."
+      },
+      {
+        "question": "Independent limitations and counterevidence",
+        "status": "answered",
+        "source_ids": [
+          "SCALE",
+          "FOUNDRY",
+          "JUDGES",
+          "SECOND"
+        ],
+        "claim_ids": [
+          "C-SECOND-human",
+          "C-FOUNDRY",
+          "C-JUDGE"
+        ],
+        "next_action": "Parent fresh primary-source audit."
+      },
+      {
+        "question": "STAR first publication",
+        "status": "blocked",
+        "source_ids": [
+          "STAR"
+        ],
+        "claim_ids": [],
+        "reason": "Primary first date unverified despite full paper access; OpenReview blocked.",
+        "next_action": "Find a primary public timestamp before including as cutoff-eligible evidence."
+      },
+      {
+        "question": "Exhaustive review of all discovered recent candidates",
+        "status": "unresolved",
+        "source_ids": [
+          "UJA",
+          "DART",
+          "ART",
+          "ESCAPE"
+        ],
+        "claim_ids": [],
+        "reason": "Discovery exceeds the fully read decision set; no abstract-only conclusion.",
+        "next_action": "Extend review if these candidates could change the shortlist."
+      },
+      {
+        "question": "Empirical EAGLE3 success",
+        "status": "out_of_scope",
+        "source_ids": [],
+        "claim_ids": [],
+        "reason": "Research-only assignment; no experiments.",
+        "next_action": "Root owns protocol and execution within existing limits."
+      }
+    ],
+    "gaps": [
+      "Complete GPU-hours and campaign API costs not verified for many papers.",
+      "STAR first-publication date.",
+      "Two supplied OpenReview leads inaccessible.",
+      "Full code execution or protocol reproduction not performed.",
+      "Current worker activity and pricing handled by root; no claims made here."
+    ],
+    "stopping_reason": "Decision-relevant primary methods, results, appendices and repositories inspected; consequential counterevidence checked. Parent requested compact memo and will conduct a fresh audit."
+  }
+}

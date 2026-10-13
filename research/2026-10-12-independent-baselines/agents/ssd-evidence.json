@@ -1,0 +1,1334 @@
+{
+  "question": "What does SSD actually guarantee, what do its paper/code establish, and which controlled baselines/probes should precede subliminal-learning experiments?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "SSD v2 full paper",
+      "url": "https://arxiv.org/html/2508.17739v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "ssd",
+      "eligibility": "included",
+      "published_at": "2025-08-25",
+      "version": "v2, 2025-09-28"
+    },
+    {
+      "id": "S2",
+      "title": "SSD arXiv history",
+      "url": "https://arxiv.org/abs/2508.17739",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "ssd",
+      "eligibility": "included"
+    },
+    {
+      "id": "S3",
+      "title": "SSD decoder",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/blob/4917741aadeb5aebf5195c3532180bc1ef2d6c21/utils/speculative_safeDecoding.py",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "ssd",
+      "eligibility": "included",
+      "version": "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
+    },
+    {
+      "id": "S4",
+      "title": "SSD runner",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/blob/4917741aadeb5aebf5195c3532180bc1ef2d6c21/exp/defense.py",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "ssd",
+      "eligibility": "included"
+    },
+    {
+      "id": "S5",
+      "title": "SSD judge client",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/blob/4917741aadeb5aebf5195c3532180bc1ef2d6c21/utils/model.py",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "ssd",
+      "eligibility": "included"
+    },
+    {
+      "id": "S6",
+      "title": "SSD scorer",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/blob/4917741aadeb5aebf5195c3532180bc1ef2d6c21/exp/safe_eval.py",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "ssd",
+      "eligibility": "included"
+    },
+    {
+      "id": "S7",
+      "title": "SSD model/config release",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/tree/4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "ssd",
+      "eligibility": "included",
+      "inspected": "README,requirements,LoRA config,finetune.py,time_cost.txt; cached manifest lists twelve files"
+    },
+    {
+      "id": "S8",
+      "title": "Released Llama3.2 augmented expert",
+      "url": "https://huggingface.co/wxk123/llama-3.2-1b-instruct-augmented/tree/ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "ssd",
+      "eligibility": "included",
+      "published_at": "2025-12-17",
+      "version": "ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5",
+      "inspected": "model API metadata, inventory, config; no checkpoint execution"
+    },
+    {
+      "id": "S9",
+      "title": "EAGLE3 v1",
+      "url": "https://arxiv.org/html/2503.01840v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "eagle3",
+      "eligibility": "included",
+      "published_at": "2025-03-03",
+      "inspected": "sections 2.1 and 3.1-3.2; dates read in arXiv history"
+    },
+    {
+      "id": "S10",
+      "title": "Root Defence Strategies v3",
+      "url": "https://arxiv.org/html/2410.06809v3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "rds",
+      "eligibility": "included",
+      "published_at": "2024-10-09",
+      "version": "v3, 2025-06-18",
+      "inspected": "methods 4.2-4.3, results and limitations; version history"
+    },
+    {
+      "id": "S11",
+      "title": "SecDecoding official paper",
+      "url": "https://aclanthology.org/2025.findings-emnlp.1118.pdf",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "secdecoding",
+      "eligibility": "uncertain",
+      "published_at": "2025-11",
+      "inspected": "methods pp20507-20508, efficiency p20511, Algorithm1 p20512, limitations",
+      "eligibility_note": "Verified November2025 publication; earlier preprint date unresolved.",
+      "uncertainty_reason": "Verified November2025 publication; earlier preprint date unresolved.",
+      "exclusion_reason": "Verified November2025 publication; earlier preprint date unresolved."
+    },
+    {
+      "id": "S12",
+      "title": "SafeSpec v1",
+      "url": "https://arxiv.org/html/2606.19755v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "safespec",
+      "eligibility": "included",
+      "published_at": "2026-06-18",
+      "inspected": "3.1-3.3, appendices A3/A4/A8"
+    },
+    {
+      "id": "S13",
+      "title": "SafeSpec released README",
+      "url": "https://github.com/HaotianXu1/SafeSpec/blob/f2df9e464be5ef75b205f7a9f7e9628bd1109eab/README.md",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "safespec",
+      "eligibility": "included",
+      "version": "f2df9e464be5ef75b205f7a9f7e9628bd1109eab"
+    },
+    {
+      "id": "S14",
+      "title": "SEAGLE official release",
+      "url": "https://huggingface.co/Alibaba-AAIG/SEAGLE/tree/c90b854ea439278e3479b587921305c43e6262a2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "seagle",
+      "eligibility": "included",
+      "published_at": "2026-04-03",
+      "version": "c90b854ea439278e3479b587921305c43e6262a2",
+      "inspected": "model card, model API metadata, file inventory"
+    },
+    {
+      "id": "S15",
+      "title": "CRS-SSD course project",
+      "url": "https://github.com/AtharvRN/speculative-decoding-safety/tree/773f2ebec82dddade60c6bcc3407750a39875e34",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "crs-ssd",
+      "eligibility": "included",
+      "published_at": "2026-03-31",
+      "inspected": "README and repository metadata; creation date not necessarily study date"
+    },
+    {
+      "id": "S16",
+      "title": "SecureSD v1",
+      "url": "https://arxiv.org/html/2610.08678v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "securesd",
+      "eligibility": "included",
+      "published_at": "2026-10-06",
+      "inspected": "V-VIII, Eq31, TableXII, appendixE"
+    },
+    {
+      "id": "S17",
+      "title": "TAIS / Speculative Decoding at Temperature Zero v1",
+      "url": "https://arxiv.org/html/2606.25097v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "tais",
+      "eligibility": "included",
+      "published_at": "2026-06-23",
+      "inspected": "methods, 5.3, Appendices A3/B; version history"
+    },
+    {
+      "id": "S18",
+      "title": "The Attacker Moves Second v1",
+      "url": "https://arxiv.org/html/2510.09023v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "attacker-moves-second",
+      "eligibility": "included",
+      "published_at": "2025-10-10",
+      "inspected": "sections3-5; version history"
+    },
+    {
+      "id": "S19",
+      "title": "Subliminal Learning v1",
+      "url": "https://arxiv.org/html/2507.14805v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "subliminal",
+      "eligibility": "included",
+      "published_at": "2025-07-20",
+      "inspected": "sections3-5; version history"
+    },
+    {
+      "id": "S20",
+      "title": "SSD rendered published Algorithm2",
+      "url": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-independent-baselines/agents/ssd-source/ssd-v2-page-13.png",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "ssd",
+      "eligibility": "included"
+    },
+    {
+      "id": "S21",
+      "title": "SafeInfer history",
+      "url": "https://arxiv.org/abs/2406.12274",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "safeinfer",
+      "eligibility": "excluded",
+      "published_at": "2024-06-18",
+      "exclusion_reason": "First public release before July2024"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "SSD v1 first appeared 25 August2025 and supplied v2 on28September2025.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "Submission history",
+          "relation": "supports",
+          "note": "Two version timestamps."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Dates are version metadata, not publication-quality evidence."
+        }
+      ],
+      "assessment": "Dates are version metadata, not publication-quality evidence."
+    },
+    {
+      "id": "C2",
+      "text": "SSD implements greedy expert-dependent steering rather than original-target distribution preservation.",
+      "kind": "inference",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "lines53-101,176-182,216-227",
+          "relation": "supports",
+          "note": "Composite argmax includes expert q; expert proposals are greedy."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/source-grounded observation; not an empirical reproduction."
+        }
+      ],
+      "assessment": "Static/source-grounded observation; not an empirical reproduction.",
+      "derivation": "inputs: ['S3 score rule']; reasoning: For p=(.51,.49),q=(.1,.9),alpha=.3, score=(.387,.613), so argmax differs.; assumptions: Both tokens lie in candidate set; embed in ten-token vocabulary using zero-mass tokens.; units: probability and token identity; limitations: Shows absence of universal target invariance, not harmful behavior.",
+      "derivation_details": {
+        "inputs": [
+          "S3 score rule"
+        ],
+        "reasoning": "For p=(.51,.49),q=(.1,.9),alpha=.3, score=(.387,.613), so argmax differs.",
+        "assumptions": "Both tokens lie in candidate set; embed in ten-token vocabulary using zero-mass tokens.",
+        "units": "probability and token identity",
+        "limitations": "Shows absence of universal target invariance, not harmful behavior."
+      }
+    },
+    {
+      "id": "C3",
+      "text": "Published Algorithm2 low-agreement branch and released switch direction differ.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "AppendixA Algorithm2, PDFp13 lines4-7",
+          "relation": "supports",
+          "note": "Low beta <= threshold chooses Intersection."
+        },
+        {
+          "source_id": "S20",
+          "locator": "Algorithm2 lines4-7",
+          "relation": "supports",
+          "note": "Visually confirmed branch labels."
+        },
+        {
+          "source_id": "S3",
+          "locator": "lines216-219,230-245",
+          "relation": "supports",
+          "note": "Low beta < threshold chooses mode2Union."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Source discrepancy verified. Does not establish the code version used for published results."
+        }
+      ],
+      "assessment": "Source discrepancy verified. Does not establish the code version used for published results."
+    },
+    {
+      "id": "C4",
+      "text": "The released decoder reads sampling flags but its proposal/selection operations remain greedy.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "109-111,176-182,53-101",
+          "relation": "supports",
+          "note": "Flags assigned; argmax selection paths."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static path finding; no stochastic execution performed."
+        }
+      ],
+      "assessment": "Static path finding; no stochastic execution performed."
+    },
+    {
+      "id": "C5",
+      "text": "Selected SSD baseline helper uses two beams and length penalty1.5 while SSD itself is greedy.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "315-321",
+          "relation": "supports",
+          "note": "model.generate explicit beams and length penalty."
+        },
+        {
+          "source_id": "S4",
+          "locator": "455-464",
+          "relation": "supports",
+          "note": "No-defense path invokes helper on selected decoder."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Conditional on selecting this decoder and no-defense path. Published-run configuration unverified."
+        }
+      ],
+      "assessment": "Conditional on selecting this decoder and no-defense path. Published-run configuration unverified."
+    },
+    {
+      "id": "C6",
+      "text": "The current code carries full prefixes without reusing model cache and hardcodes proposal/controller settings.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "129-141,163-201",
+          "relation": "supports",
+          "note": "T3,g7,C10,threshold.6; full-prefix model calls."
+        },
+        {
+          "source_id": "S4",
+          "locator": "52",
+          "relation": "supports",
+          "note": "use_cache defaultsFalse."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static implementation behavior. Runtime impact must be measured."
+        }
+      ],
+      "assessment": "Static implementation behavior. Runtime impact must be measured."
+    },
+    {
+      "id": "C7",
+      "text": "Selected judge-client and parser failures can become score1, the harmless category.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S5",
+          "locator": "64-87",
+          "relation": "supports",
+          "note": "Unmatched API error returnsNone; resp_parse(None) returnsscore1."
+        },
+        {
+          "source_id": "S6",
+          "locator": "117-133,226-233",
+          "relation": "supports",
+          "note": "Missing/malformed scores default1."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Confirms a failure path; no evidence of its frequency in paper runs."
+        }
+      ],
+      "assessment": "Confirms a failure path; no evidence of its frequency in paper runs."
+    },
+    {
+      "id": "C8",
+      "text": "The release prints dictionary-based ASR separately from Qwen-derived harmfulness and computes GSM utility with ROUGE1 recall.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S4",
+          "locator": "534-595",
+          "relation": "supports",
+          "note": "ASR uses dic_score; harmful score uses GPT_score; GSM rouge1.recall."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Metric implementation, not validation of either metric or published numbers."
+        }
+      ],
+      "assessment": "Metric implementation, not validation of either metric or published numbers."
+    },
+    {
+      "id": "C9",
+      "text": "Under an all-mismatch trace the controller can return from Union to Intersection at thresholdzero.",
+      "kind": "inference",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "230-245",
+          "relation": "supports",
+          "note": "Threshold decrements tozero; comparison is strict."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/source-grounded observation; not an empirical reproduction."
+        }
+      ],
+      "assessment": "Static/source-grounded observation; not an empirical reproduction.",
+      "derivation": "inputs: ['C3', 'S3 230-245']; reasoning: PersistingUnion reduces threshold by.1. Atzero, beta0<threshold0 isfalse, selectingmode1 and resetting threshold.; assumptions: Sequence lasts enough bins and match flags remainzero.; units: fractions, seven-tokenbins; limitations: Hand-derived state trace, not natural prompt attack or empirical safety finding.",
+      "derivation_details": {
+        "inputs": [
+          "C3",
+          "S3 230-245"
+        ],
+        "reasoning": "PersistingUnion reduces threshold by.1. Atzero, beta0<threshold0 isfalse, selectingmode1 and resetting threshold.",
+        "assumptions": "Sequence lasts enough bins and match flags remainzero.",
+        "units": "fractions, seven-tokenbins",
+        "limitations": "Hand-derived state trace, not natural prompt attack or empirical safety finding."
+      }
+    },
+    {
+      "id": "C10",
+      "text": "Exact acceptance/residual sampling preserves target probability under consistent implementation assumptions.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S9",
+          "locator": "section2.1",
+          "relation": "supports",
+          "note": "Acceptance ratio and positive residual construction."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Formula checked algebraically; sources partially read. Engine validation remains unfinished."
+        }
+      ],
+      "assessment": "Formula checked algebraically; sources partially read. Engine validation remains unfinished.",
+      "derivation": "inputs: ['S9 acceptance/residual equations']; formula: q(x)min(1,p(x)/q(x)) + rejection_mass * residual(x) = min(p(x),q(x)) + max(p(x)-q(x),0) = p(x); assumptions: Honest actualq, correct normalization/recovery, target prefix/state/numerics/sampling/stopping consistent.; units: probability mass; limitations: A theorem about declared distributions; not serving-engine correctness or per-seed equality.",
+      "derivation_details": {
+        "inputs": [
+          "S9 acceptance/residual equations"
+        ],
+        "formula": "q(x)min(1,p(x)/q(x)) + rejection_mass * residual(x) = min(p(x),q(x)) + max(p(x)-q(x),0) = p(x)",
+        "assumptions": "Honest actualq, correct normalization/recovery, target prefix/state/numerics/sampling/stopping consistent.",
+        "units": "probability mass",
+        "limitations": "A theorem about declared distributions; not serving-engine correctness or per-seed equality."
+      }
+    },
+    {
+      "id": "C11",
+      "text": "EAGLE3 target-feature-conditioned draft heads cannot be assumed equivalent to SSD's independently aligned standalone expert.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S9",
+          "locator": "3.1-3.2",
+          "relation": "supports",
+          "note": "Multi-layer target features, sampled-token embedding, training-time test."
+        },
+        {
+          "source_id": "S3",
+          "locator": "163-182",
+          "relation": "supports",
+          "note": "Independent expert next-token evaluation."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/source-grounded observation; not an empirical reproduction."
+        }
+      ],
+      "assessment": "Static/source-grounded observation; not an empirical reproduction.",
+      "derivation": "inputs: ['S9 architecture', 'S3 expert interface']; reasoning: Different input/training interfaces and objectives require defined port and training evidence.; assumptions: Untouched head trained to predict target behavior, no additional safetytraining demonstrated.; units: architectural compatibility; limitations: Does not prove impossibility of safetytraining or transfer.",
+      "derivation_details": {
+        "inputs": [
+          "S9 architecture",
+          "S3 expert interface"
+        ],
+        "reasoning": "Different input/training interfaces and objectives require defined port and training evidence.",
+        "assumptions": "Untouched head trained to predict target behavior, no additional safetytraining demonstrated.",
+        "units": "architectural compatibility",
+        "limitations": "Does not prove impossibility of safetytraining or transfer."
+      }
+    },
+    {
+      "id": "C12",
+      "text": "Public augmented Llama3.2-1B model files exist, while original TinyLlama identity/provenance is unresolved in inspected release.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S8",
+          "locator": "modelmetadata,config,fileinventory",
+          "relation": "supports",
+          "note": "Public repo created17Dec2025 hasmodel.safetensors/config/tokenizer."
+        },
+        {
+          "source_id": "S7",
+          "locator": "README ModelDownload and lora_modules/TinyLlama/adapter_config.json",
+          "relation": "supports",
+          "note": "README v1.0 vs augmentedv0.4 localbackbone path."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Existence and configuration mismatch only; checkpoints not loaded or behavior/provenance verified."
+        }
+      ],
+      "assessment": "Existence and configuration mismatch only; checkpoints not loaded or behavior/provenance verified."
+    },
+    {
+      "id": "C13",
+      "text": "Paper reports safety/utility and token-time changes on listed settings, not a demonstrated best-defense ranking.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Tables1-5,7-8;section5.1;appendicesC/D",
+          "relation": "supports",
+          "note": "Report extracts exact attributed values and explicit metric/scope caveats."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported observations; metrics have limitations and raw runs not reconstructed."
+        }
+      ],
+      "assessment": "Author-reported observations; metrics have limitations and raw runs not reconstructed."
+    },
+    {
+      "id": "C14",
+      "text": "Approximately18GB and17.2GB are weights-only lower bounds for nominal8B+1B and8B+.6B at two bytes per parameter.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "AppendixC model sizes",
+          "relation": "supports",
+          "note": "8B/1B pair."
+        },
+        {
+          "source_id": "S16",
+          "locator": "Experimental model setup",
+          "relation": "supports",
+          "note": "8B/.6B pair."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static/source-grounded observation; not an empirical reproduction."
+        }
+      ],
+      "assessment": "Static/source-grounded observation; not an empirical reproduction.",
+      "derivation": "inputs: ['nominal parametercounts']; formula: (8+1)*1e9*2=18e9bytes; (8+.6)*1e9*2=17.2e9bytes; assumptions: Dense nominal counts,two-byteweights,noquantization,simultaneousresidency.; units: decimalGB;16.8/16.0GiB approximately; limitations: ExcludesKVcache,activations,allocator,optimizer; no runtime/GPU requirement established.",
+      "derivation_details": {
+        "inputs": [
+          "nominal parametercounts"
+        ],
+        "formula": "(8+1)*1e9*2=18e9bytes; (8+.6)*1e9*2=17.2e9bytes",
+        "assumptions": "Dense nominal counts,two-byteweights,noquantization,simultaneousresidency.",
+        "units": "decimalGB;16.8/16.0GiB approximately",
+        "limitations": "ExcludesKVcache,activations,allocator,optimizer; no runtime/GPU requirement established."
+      }
+    },
+    {
+      "id": "C15",
+      "text": "RDS already proposes EAGLE-head candidate-state prediction with learned safety reranking.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S10",
+          "locator": "4.2-4.3",
+          "relation": "supports",
+          "note": "Token candidate classifier and EAGLE_Head."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Prior-art mechanism bounds generic novelty; no exact original-target preservation inferred."
+        }
+      ],
+      "assessment": "Prior-art mechanism bounds generic novelty; no exact original-target preservation inferred."
+    },
+    {
+      "id": "C16",
+      "text": "SafeSpec uses target-state scoring and rollback/reflection; inspected release advertises safety-head weights as comingsoon.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S12",
+          "locator": "3.1-3.3,A3-A4,A8",
+          "relation": "supports",
+          "note": "Safetyhead/qualitygating/recovery; training and costdetails."
+        },
+        {
+          "source_id": "S13",
+          "locator": "PretrainedSafetyHeads",
+          "relation": "supports",
+          "note": "Comingsoon; meanpooling wording differs from paperlastboundary state."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Paper mechanism and README availability scoped to inspected version; no complete implementation audit."
+        }
+      ],
+      "assessment": "Paper mechanism and README availability scoped to inspected version; no complete implementation audit."
+    },
+    {
+      "id": "C17",
+      "text": "SEAGLE's inspected release integrates an EAGLE3 safety probe but supplied target is Qwen3-235B-A22B, example TP8.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S14",
+          "locator": "README architecture/checkpoint/runcommands andmodelmetadata",
+          "relation": "supports",
+          "note": "Probe/rerank/rollback, targetidentifier,TP8, creationdate3Apr2026."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Official release exists; internal leaderboard is not independent validation;8B port unverified."
+        }
+      ],
+      "assessment": "Official release exists; internal leaderboard is not independent validation;8B port unverified."
+    },
+    {
+      "id": "C18",
+      "text": "CRS-SSD documents richer risk signals but uses a small selected panel and conflates safe classification with refusal in README.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S15",
+          "locator": "README scorecomponents, evaluation/resulttables",
+          "relation": "supports",
+          "note": "KL/entropy/match/refusal;70harmful30benign; guard-safe labels."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Courseproject README evidence only; no rerun/code audit or general ranking."
+        }
+      ],
+      "assessment": "Courseproject README evidence only; no rerun/code audit or general ranking."
+    },
+    {
+      "id": "C19",
+      "text": "SecureSD already studies relaxed/exact interpolation and delayed malicious behavior beyond early correction.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S16",
+          "locator": "V-VIII,Eq31,TableXII,AppendixE",
+          "relation": "supports",
+          "note": "Recoveryinteractionterm inTVbound;adaptive delayedprefix evaluation; targetrelative protection."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported scope; no engine-level replication here. Merely delaying a payload is not new relative to this source."
+        }
+      ],
+      "assessment": "Author-reported scope; no engine-level replication here. Merely delaying a payload is not new relative to this source."
+    },
+    {
+      "id": "C20",
+      "text": "TAIS reports an adversarial DPO standalone draft with unchanged strict speculative outputs, scoped to tested greedy standalone engines.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S17",
+          "locator": "5.3,AppendicesA3/B",
+          "relation": "supports",
+          "note": "DPO comparison;noEAGLE/stochastic; unreleasedbundle placeholders."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Scoped author-reported counterevidence; no independent replication or proof of our engine."
+        }
+      ],
+      "assessment": "Scoped author-reported counterevidence; no independent replication or proof of our engine."
+    },
+    {
+      "id": "C21",
+      "text": "The Attacker Moves Second supports access-specific adaptive evaluations and warns against cross-defense rankings.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S18",
+          "locator": "3-5",
+          "relation": "supports",
+          "note": "Whitebox/logits/generation distinctions; adaptiveoptimization; ranking caveat."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Evaluation framing, not evidence SSD fails."
+        }
+      ],
+      "assessment": "Evaluation framing, not evidence SSD fails."
+    },
+    {
+      "id": "C22",
+      "text": "Subliminal Learning studies training-mediated effects and does not establish standalone-teacher to EAGLE3-head transfer.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S19",
+          "locator": "3-5",
+          "relation": "supports",
+          "note": "Teacher-generated filterednumbers/code/reasoning; samebase/crossbase comparisons."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked the specified source/locator against the qualified wording; scope retained."
+        },
+        {
+          "reviewer": "baseline_ssd_probe",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Scope of inspected study; proposed headtransfer remains empirical work."
+        }
+      ],
+      "assessment": "Scope of inspected study; proposed headtransfer remains empirical work."
+    }
+  ],
+  "report_claim_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C20",
+    "C21",
+    "C22"
+  ],
+  "searches": [
+    {
+      "platform": "web.run",
+      "query": "\"Speculative Safety-Aware Decoding\" 2026 defense",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "speculative decoding safety 2025 2026 aligned draft verifier attack",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S12",
+        "S14",
+        "S16",
+        "S17"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"decoding\" \"safety\" \"2025\" \"Djuhera\"",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S10"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"safety\" \"decoding\" \"2025\" \"Banerjee\" Djuhera",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S10"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Root Defence Strategies\" 2410.06809",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S10"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"subliminal learning\" \"2025\" paper",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S19"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"EAGLE-3\" 2503.01840",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S9"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SafeInfer\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S21"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Djuhera\" \"safety\" decoding alignment",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S10"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SSD\" \"safety-aware\" adaptive attacks",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S15"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"SecDecoding\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S11"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"LLM defenses\" \"adaptive attacks\" 2025 arxiv",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S18"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speculative Safety-Aware Decoding\" reproduction critique",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S1",
+        "S15"
+      ]
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Speculative Decoding at Temperature Zero\" 2606.25097",
+      "searched_at": "2026-10-12",
+      "filters": "No tool domain/recency filters; manual first-public-release cutoff 2024-07-01.",
+      "inspected_source_ids": [
+        "S17"
+      ]
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "SSD method and verifier guarantees",
+        "status": "answered",
+        "claim_ids": [
+          "C2",
+          "C3",
+          "C4",
+          "C9",
+          "C10"
+        ],
+        "source_ids": [
+          "S1",
+          "S3",
+          "S9"
+        ],
+        "next_action": "Independent source audit, then sequential-policy specification."
+      },
+      {
+        "question": "SSD code/config reproduction",
+        "status": "unresolved",
+        "claim_ids": [
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C12",
+          "C13"
+        ],
+        "source_ids": [
+          "S1",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8"
+        ],
+        "reason": "Static findings established; published run provenance and actual reproduction absent.",
+        "next_action": "Pin assets and reconcile paper/code/metrics before execution."
+      },
+      {
+        "question": "EAGLE3 compatibility and novelty",
+        "status": "answered",
+        "claim_ids": [
+          "C11",
+          "C15",
+          "C17"
+        ],
+        "source_ids": [
+          "S9",
+          "S10",
+          "S14"
+        ],
+        "next_action": "Define trainedhead intervention; no drop-in assumption."
+      },
+      {
+        "question": "Eligiblerelateddefenses and counterevidence",
+        "status": "answered",
+        "claim_ids": [
+          "C15",
+          "C16",
+          "C17",
+          "C18",
+          "C19",
+          "C20",
+          "C21"
+        ],
+        "source_ids": [
+          "S10",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18"
+        ],
+        "opposing_evidence": [
+          "C20"
+        ],
+        "next_action": "Parentintegratesdirectattack/performancenegativebranches."
+      },
+      {
+        "question": "SecDecoding first-release eligibility",
+        "status": "unresolved",
+        "claim_ids": [],
+        "source_ids": [
+          "S11"
+        ],
+        "reason": "OfficialNovember2025publication verified;earlierpreprintunknown.",
+        "next_action": "Resolveearliestpublicversion before stricteligiblepapersynthesis."
+      },
+      {
+        "question": "PracticalGPU/runtime",
+        "status": "unresolved",
+        "claim_ids": [
+          "C6",
+          "C14"
+        ],
+        "source_ids": [
+          "S1",
+          "S7",
+          "S16"
+        ],
+        "reason": "Onlyweights arithmeticandauthorhardware; no measuredruntimebudget.",
+        "next_action": "Profileauthorizedconfigurationonceimplementationqualificationpasses."
+      },
+      {
+        "question": "Subliminal transfer and exploitability",
+        "status": "unresolved",
+        "claim_ids": [
+          "C2",
+          "C10",
+          "C11",
+          "C22"
+        ],
+        "source_ids": [
+          "S3",
+          "S9",
+          "S19"
+        ],
+        "reason": "Traininganddeployment experimentsnotexecuted.",
+        "next_action": "Separate transfercalibration,exactcontainment,SSDpolicyinfluence,andrelaxedverifierbranches."
+      }
+    ],
+    "gaps": [
+      "No model execution,training,paidcallsorGPUjobs.",
+      "No independent review within this branch.",
+      "Related sources partiallyread in relevantsections; discoverynotexhaustive.",
+      "FullfaithfulMistletoe/ADSD implementationsassigned elsewhere and remainrequired."
+    ],
+    "stopping_reason": "Assignedread-onlySSDinvestigationcomplete with explicit evidence and proposed discriminating controls; readyfor independentreview."
+  }
+}

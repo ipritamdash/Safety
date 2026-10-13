@@ -1,0 +1,68 @@
+{
+  "status": "published_verified",
+  "artifact_url": "https://claude.ai/artifact/4YyWijQkPqosfmkEnBtVuz",
+  "source_sha256": "2125f50528570cbe0146c0630663e60e30ec6bd73af5f00aa2d88d3de4814c86",
+  "html_sha256": "fd03142518fd0e67c06ff11c1700543fdf025b8fd5e935d42fce12dddc7fba87",
+  "source_blocks": 583,
+  "text_fnv64": "775ac4a7abf8b687",
+  "changes": [
+    "Black default, optional Light theme",
+    "Rewritten content of all ten method access and distinction boxes",
+    "Concrete method-specific headings",
+    "Whole nine-section editorial pass",
+    "24 shaded and bordered dropdown rows, each with an arrow and Show details/Hide details cue"
+  ],
+  "checks": {
+    "source_links_preserved": true,
+    "numeric_evidence_preserved": true,
+    "default_background_observed": "rgb(0, 0, 0)",
+    "panel_opened_in_preview": true,
+    "desktop_overflow_observed": false,
+    "scripts": 0
+  },
+  "publication_blocker": "Existing Claude Mac composer remained empty after fresh focus, paste, Return, reset/rebind and setValue; coordinate composer click returned noWindowsAvailable. No new user-message receipt verified. Live v22 remains last verified publication.",
+  "next_action": null,
+  "receipt": "Claude Mac user message111, completed response112; current HTML hash checked; same artifact version23 published.",
+  "previous_blocker": "Superseded. Input receipt verified and version23 independently verified live.",
+  "updated_at": "2026-10-12T23:53:55.739391+00:00",
+  "version": 23,
+  "source": "artifact-report.md",
+  "html": "artifact-readable.html",
+  "public_frame": "https://1cc24cc3-6f8a-4638-be74-25ff0a431669.frame.claudeusercontent.com/_f/1791849130-5eb9/?__frame_v=manifest.8e95a1ce6076990b.json",
+  "live_checks": {
+    "source_blocks": 583,
+    "normalized_characters": 76884,
+    "text_fnv64": "775ac4a7abf8b687",
+    "links": 96,
+    "link_pairs_fnv64": "40bb4e1de4abcdbc",
+    "tables": 22,
+    "panels": 24,
+    "show_hide_cues": 24,
+    "diagrams": 4,
+    "diagram_nodes": [
+      5,
+      5,
+      4,
+      4
+    ],
+    "diagram_arrows": [
+      4,
+      4,
+      3,
+      3
+    ],
+    "default_background": "rgb(0, 0, 0)",
+    "default_light_checkbox": false,
+    "single_panel_open_close": true,
+    "show_all_visible_panels": 24,
+    "show_all_visible_hide_cues": 24,
+    "collapse_all_visible_panels": 0,
+    "light_background": "rgb(243, 245, 247)",
+    "final_theme": "black",
+    "removed_generic_labels_absent": true,
+    "page_overflow_at_484_and_375_px": false,
+    "narrow_cue_wrap_visually_checked": true,
+    "viewport_reset": true
+  },
+  "scope": "Editorial/layout publication verification; not new literature or empirical validation. Screenreader and print behavior not audited."
+}

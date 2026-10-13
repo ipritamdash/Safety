@@ -1,0 +1,313 @@
+{
+  "as_of": "2026-10-12",
+  "reviewer": "fresh_verifier_review",
+  "searches": [
+    {
+      "platform": "web.run general search",
+      "query": "speculative decoding verifier lossless distribution safety draft model 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-1",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "speculative decoding relaxed verification security cache poisoning state integrity",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-1",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "speculative sampling losslessness hypothesis test verifier error 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-1",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"verification\" \"safety\" 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-2",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2610.07822",
+        "2607.08690",
+        "2604.07622"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"losslessness\" test",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-2",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2606.30265"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"cache\" \"poisoning\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-2",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"relaxed\" \"distribution\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-2",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2604.07622"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"LLM\" \"KV cache\" \"poisoning\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-3",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"losslessness\" statistical",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-3",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2609.15504",
+        "2607.17283",
+        "2609.21827"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"speculative decoding\" \"safety\" \"verifier\" -site:reddit.com -site:emergentmind.com",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "independent-3",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2601.17768"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"Alignment-Augmented Speculative Decoding\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "followup-4",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2505.13204"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"Nucleus Speculative Decoding\" github EIT NLP",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "followup-4",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": [
+        "2610.07822"
+      ]
+    },
+    {
+      "platform": "web.run general search",
+      "query": "\"MARS\" \"8909b411\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "phase": "followup-4",
+        "eligibility_first_publication_on_or_after": "2024-07-01",
+        "note": "Cutoff applied in screening, not search engine date filter."
+      },
+      "inspected_source_ids": []
+    }
+  ],
+  "actual_calls": 4,
+  "raw_results": [
+    "independent_search_2-raw.json",
+    "independent_search_3-raw.json",
+    "followup-search-4-raw.json"
+  ],
+  "limitations": [
+    "First call output truncated; actual query preserved, no invented per-query hit counts. Combined result pages do not identify one-to-one query provenance.",
+    "Required local roadmap read preceded freeze and exposed overlapping titles; independent discovery is not blind to every supplied lead.",
+    "No citation-index systematic search or exhaustive claim.",
+    "Frozen candidate Cache Me Catch You was transferred to root for full reading; no independent conclusion asserted here.",
+    "Frozen candidate 2608.14787 verifier skipping remains discovery-only and unread.",
+    "DFlash, DSpark and DScale full papers not read in this verifier branch; parent parallel branches retain scope."
+  ],
+  "acquisitions": [
+    {
+      "source_id": "2601.17768",
+      "url": "https://arxiv.org/html/2601.17768v2",
+      "status": "partial"
+    },
+    {
+      "source_id": "2609.21827",
+      "url": "https://arxiv.org/html/2609.21827v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2501.19309",
+      "url": "https://arxiv.org/html/2501.19309v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2503.01840",
+      "url": "https://arxiv.org/html/2503.01840v3",
+      "status": "partial"
+    },
+    {
+      "source_id": "2610.07822",
+      "url": "https://arxiv.org/html/2610.07822v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2606.19755",
+      "url": "https://arxiv.org/html/2606.19755v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2511.09844",
+      "url": "https://arxiv.org/html/2511.09844v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2606.30265",
+      "url": "https://arxiv.org/html/2606.30265v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2607.17283",
+      "url": "https://arxiv.org/html/2607.17283v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2609.15504",
+      "url": "https://arxiv.org/html/2609.15504v2",
+      "status": "partial"
+    },
+    {
+      "source_id": "2601.15498",
+      "url": "https://arxiv.org/html/2601.15498v2",
+      "status": "partial"
+    },
+    {
+      "source_id": "2502.20704",
+      "url": "https://arxiv.org/html/2502.20704v4",
+      "status": "partial"
+    },
+    {
+      "source_id": "2608.03447",
+      "url": "https://arxiv.org/html/2608.03447v3",
+      "status": "partial"
+    },
+    {
+      "source_id": "2604.04987",
+      "url": "https://arxiv.org/html/2604.04987v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2610.10411",
+      "url": "https://arxiv.org/html/2610.10411v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2503.07807",
+      "url": "https://arxiv.org/html/2503.07807v2",
+      "status": "partial"
+    },
+    {
+      "source_id": "2604.07622",
+      "url": "https://arxiv.org/html/2604.07622v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2607.26627",
+      "url": "https://arxiv.org/html/2607.26627v2",
+      "status": "partial"
+    },
+    {
+      "source_id": "2601.18902",
+      "url": "https://arxiv.org/html/2601.18902v2",
+      "status": "partial"
+    },
+    {
+      "source_id": "2604.24983",
+      "url": "https://arxiv.org/html/2604.24983v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "2505.13204",
+      "url": "https://aclanthology.org/2025.emnlp-main.343.pdf",
+      "status": "partial"
+    },
+    {
+      "source_id": "2607.08690",
+      "url": "https://arxiv.org/html/2607.08690v1",
+      "status": "partial"
+    },
+    {
+      "source_id": "MARS-code",
+      "url": "https://github.com/5SSjw/MARS/tree/8909b411bcf69ef9876acf63366d5a72de32cd49",
+      "status": "partial"
+    },
+    {
+      "source_id": "EAGLE-code",
+      "url": "https://github.com/SafeAILab/EAGLE/tree/cb7e0841fe0c206c6ed74a197ad5e2a1f13f5a2b",
+      "status": "partial"
+    },
+    {
+      "source_id": "Cactus-code",
+      "url": "https://github.com/MANGA-UOFA/Cactus/tree/3b01b816d18bf1e02ce93d0c5d43b42d8814427b",
+      "status": "partial"
+    },
+    {
+      "source_id": "NSD-repo",
+      "url": "https://github.com/EIT-NLP/Nucleus-Speculative-Decoding",
+      "status": "partial"
+    }
+  ]
+}

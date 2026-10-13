@@ -1,0 +1,18 @@
+{
+  "id": "2609.35815",
+  "title": "How to Run Statistics over LLM Judges and Trust the Results: Calibrated Inference for Small-Sample AI Evaluation with evalstats",
+  "history": "\n       Submission history  From: Ian Arawjo [ view email ]            [v1] \n        Sun, 20 Sep 2026 16:49:41 UTC (14,642 KB) \n",
+  "html_url": "https://arxiv.org/html/2609.35815v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2609.35815v1",
+    "accessed_at": "2026-10-12T12:43:23.228405+00:00",
+    "name": "eval-2609.35815",
+    "final_url": "https://arxiv.org/html/2609.35815v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "6ecb8100e52772f0b292bbf37a11f29bf413486935a6057f04f5d1a0d917e103",
+    "status": "acquired_not_yet_read",
+    "chars": 181435,
+    "blocks": 356,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2609.35815.txt"
+  }
+}

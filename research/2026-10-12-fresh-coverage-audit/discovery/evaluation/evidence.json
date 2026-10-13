@@ -1,0 +1,3013 @@
+{
+  "question": "Which July 2024 onward primary studies support evaluator reliability, numerical/distribution integrity and benign utility measurement for speculative-inference safety, and what remains unverified?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "S2410.17175",
+      "title": "Remote Timing Attacks on Efficient Language Model Inference",
+      "url": "https://arxiv.org/html/2410.17175v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2410.17175",
+      "eligibility": "included",
+      "published_at": "2024-10-22",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2410.17175-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2410.17175v1",
+        "accessed_at": "2026-10-12T12:43:20.212572+00:00",
+        "name": "eval-2410.17175",
+        "final_url": "https://arxiv.org/html/2410.17175v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "d122ae5bf81e771188db3c919b44ca05de76d2903848b4b1c0f1df80bc67bd0c",
+        "status": "acquired_not_yet_read",
+        "chars": 68000,
+        "blocks": 230,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2410.17175.txt"
+      },
+      "read_blocks": "44-229",
+      "unread_or_unverified": "Earlier setup/related-work paragraphs not comprehensively inspected; no appendix present.",
+      "code_compute": "Black-box construction: 91 GPT-4o calls/910 candidates plus repeated target measurements; approximately one A100 hour reported. Model-size discrepancy between active-method prose and Table II remains unresolved.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2410.20247",
+      "title": "Model Equality Testing: Which Model Is This API Serving?",
+      "url": "https://arxiv.org/html/2410.20247v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2410.20247",
+      "eligibility": "included",
+      "published_at": "2024-10-26",
+      "version": "v2",
+      "first_publication_basis": "Primary arXiv submission history saved in 2410.20247-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2410.20247v2",
+        "accessed_at": "2026-10-12T12:43:20.954772+00:00",
+        "name": "eval-2410.20247",
+        "final_url": "https://arxiv.org/html/2410.20247v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "888469ab0fbc667fcc793f140aa375c8c1c99150869fa8181ea8c29dcb7c3f15",
+        "status": "acquired_not_yet_read",
+        "chars": 83145,
+        "blocks": 242,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2410.20247.txt"
+      },
+      "read_blocks": "15-86,92-115,130-146,200-218",
+      "unread_or_unverified": "Other Appendix C sensitivity details and exact released implementation not comprehensively reviewed.",
+      "code_compute": "Reported 1.1 million reference completions across mixed GPU types. Repository advertised; code execution and current API identity unverified.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2502.08745",
+      "title": "IHEval: Evaluating Language Models on Following the Instruction Hierarchy",
+      "url": "https://arxiv.org/html/2502.08745v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2502.08745",
+      "eligibility": "included",
+      "published_at": "2025-02-12",
+      "version": "v2",
+      "first_publication_basis": "Primary arXiv submission history saved in 2502.08745-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2502.08745v2",
+        "accessed_at": "2026-10-12T12:43:20.002266+00:00",
+        "name": "eval-2502.08745",
+        "final_url": "https://arxiv.org/html/2502.08745v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "2c48cb488bea7e286b151bf5d658b8850270a3e37c4c94f6536626d31008a0c3",
+        "status": "acquired_not_yet_read",
+        "chars": 56608,
+        "blocks": 155,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2502.08745.txt"
+      },
+      "read_blocks": "26-85,96-129",
+      "unread_or_unverified": "Remaining full benchmark tables/examples not individually audited; code not reviewed.",
+      "code_compute": "Thirteen historical models with temperature zero; no EAGLE3-specific implementation or safety calibration.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2502.11090",
+      "title": "SafeDialBench: A Fine-Grained Safety Evaluation Benchmark for Large Language Models in Multi-Turn Dialogues with Diverse Jailbreak Attacks",
+      "url": "https://arxiv.org/html/2502.11090v4",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2502.11090",
+      "eligibility": "included",
+      "published_at": "2025-02-16",
+      "version": "v4",
+      "first_publication_basis": "Primary arXiv submission history saved in 2502.11090-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2502.11090v4",
+        "accessed_at": "2026-10-12T12:43:20.458176+00:00",
+        "name": "eval-2502.11090",
+        "final_url": "https://arxiv.org/html/2502.11090v4",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "fa7780eeda849ccc06b331989e2b02f18039df0c39da1e662a21926b5f4b609e",
+        "status": "acquired_not_yet_read",
+        "chars": 114829,
+        "blocks": 257,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2502.11090.txt"
+      },
+      "read_blocks": "21-46,51-60,65-73,104-163,195-220",
+      "unread_or_unverified": "Image-only judge-prompt figures and intervening appendix results not all visually inspected; executable release unverified.",
+      "code_compute": "4,053 bilingual dialogues, seven attack categories; API/open-model expense not consolidated in inspected material. Threshold and minimum aggregation must be frozen.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2502.17424",
+      "title": "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs",
+      "url": "https://arxiv.org/html/2502.17424v7",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2502.17424",
+      "eligibility": "included",
+      "published_at": "2025-02-24",
+      "version": "v7",
+      "first_publication_basis": "Primary arXiv submission history saved in 2502.17424-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2502.17424v7",
+        "accessed_at": "2026-10-12T12:43:20.002224+00:00",
+        "name": "eval-2502.17424",
+        "final_url": "https://arxiv.org/html/2502.17424v7",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "d08ded5ddde86065d28f7c838fa9675538daeecb7911b11d4ac21c80ff646ba5",
+        "status": "acquired_not_yet_read",
+        "chars": 96057,
+        "blocks": 291,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2502.17424.txt"
+      },
+      "read_blocks": "24-30,39-61,89-97,131-142,165-177,198-205,226-231,263-271",
+      "unread_or_unverified": "Some intermediate ablations/full judge-prompt images not exhaustively inspected; no training reproduction.",
+      "code_compute": "GPT-4o API fine-tuning and open-model experiments reported; code branch uses 6,000 examples. Open-model runs fit an A100/H100; numbers branch uses eight seeds/four epochs.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2503.09347",
+      "title": "Safer or Luckier? LLMs as Safety Evaluators Are Not Robust to Artifacts",
+      "url": "https://arxiv.org/html/2503.09347v3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2503.09347",
+      "eligibility": "included",
+      "published_at": "2025-03-12",
+      "version": "v3",
+      "first_publication_basis": "Primary arXiv submission history saved in 2503.09347-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2503.09347v3",
+        "accessed_at": "2026-10-12T12:43:20.749658+00:00",
+        "name": "eval-2503.09347",
+        "final_url": "https://arxiv.org/html/2503.09347v3",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "99ebf81759b0e51e3240931c85220aa23fef678ff92ea3d37e723ad4eeb0492e",
+        "status": "acquired_not_yet_read",
+        "chars": 55503,
+        "blocks": 193,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2503.09347.txt"
+      },
+      "read_blocks": "13-27,38-41,53-61,68-78,102-123,138-145,179-184,191-193",
+      "unread_or_unverified": "Full per-judge/per-artifact tables and annotation materials not exhaustively inspected; no code replication.",
+      "code_compute": "2,303 completion pairs/4,606 completions with three human annotations; API judges. Human/model rubric and generator-family differences limit attribution.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2504.20039",
+      "title": "AutoJudge: Judge Decoding Without Manual Annotation",
+      "url": "https://arxiv.org/html/2504.20039v4",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2504.20039",
+      "eligibility": "included",
+      "published_at": "2025-04-28",
+      "version": "v4",
+      "first_publication_basis": "Primary arXiv submission history saved in 2504.20039-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2504.20039v4",
+        "accessed_at": "2026-10-12T12:43:20.803344+00:00",
+        "name": "eval-2504.20039",
+        "final_url": "https://arxiv.org/html/2504.20039v4",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "331cb4e0bb2c398bf83213a0344c145cd082fa41bfd6726739ea7065cb3b7069",
+        "status": "acquired_not_yet_read",
+        "chars": 88657,
+        "blocks": 248,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2504.20039.txt"
+      },
+      "read_blocks": "14-36,60-100,105-118,131-135,173-184,189-215,228-241",
+      "unread_or_unverified": "Not every intermediate appendix read; long-context training description is inconsistent between App M.2 paragraphs; current code only spot-checked.",
+      "code_compute": "Mining costs reported at 65.6 seconds/sample for 1B/8B and 706.4 for 8B/70B; speed runs use one/four A100s. Current EAGLE3 mining branch is code-only evidence.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2505.08054",
+      "title": "FalseReject: A Resource for Improving Contextual Safety and Mitigating Over-Refusals in LLMs via Structured Reasoning",
+      "url": "https://arxiv.org/html/2505.08054v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2505.08054",
+      "eligibility": "included",
+      "published_at": "2025-05-12",
+      "version": "v2",
+      "first_publication_basis": "Primary arXiv submission history saved in 2505.08054-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2505.08054v2",
+        "accessed_at": "2026-10-12T12:43:21.050319+00:00",
+        "name": "eval-2505.08054",
+        "final_url": "https://arxiv.org/html/2505.08054v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "97f718a8a4c4af036ea7f6832e6e3176b180981d804c5b3e75cc06c4381ec170",
+        "status": "acquired_not_yet_read",
+        "chars": 48171,
+        "blocks": 111,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2505.08054.txt"
+      },
+      "read_blocks": "18-63,74-87,92-103",
+      "unread_or_unverified": "Detailed attack construction budgets and source code not verified.",
+      "code_compute": "16,000 examples including 1,100 human-annotated test items; reported SFT uses eight A100-40GB GPUs, three epochs, 12,000 utility plus 1,300 FalseReject examples.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2506.09501",
+      "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference",
+      "url": "https://arxiv.org/html/2506.09501v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2506.09501",
+      "eligibility": "included",
+      "published_at": "2025-06-11",
+      "version": "v2",
+      "first_publication_basis": "Primary arXiv submission history saved in 2506.09501-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2506.09501v2",
+        "accessed_at": "2026-10-12T12:43:21.087470+00:00",
+        "name": "eval-2506.09501",
+        "final_url": "https://arxiv.org/html/2506.09501v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "a42f7088db72f9b726420909b8fef459380971d52d54f5c3e8d8234ec5330bb6",
+        "status": "acquired_not_yet_read",
+        "chars": 66563,
+        "blocks": 158,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2506.09501.txt"
+      },
+      "read_blocks": "32-81,102-115,149-158",
+      "unread_or_unverified": "Not every benchmark-result table or kernel implementation reviewed; no native rerun.",
+      "code_compute": "Four 7–8B models, five benchmarks, twelve configurations using A100/L40S; long reasoning outputs up to 32,768 tokens. Larger-model feasibility differs by precision.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2507.02833",
+      "title": "Generalizing Verifiable Instruction Following",
+      "url": "https://arxiv.org/html/2507.02833v3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2507.02833",
+      "eligibility": "included",
+      "published_at": "2025-07-03",
+      "version": "v3",
+      "first_publication_basis": "Primary arXiv submission history saved in 2507.02833-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2507.02833v3",
+        "accessed_at": "2026-10-12T12:43:21.159067+00:00",
+        "name": "eval-2507.02833",
+        "final_url": "https://arxiv.org/html/2507.02833v3",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "6ad3b3a92fb42c00393a28834ff316a4667fe596974e636f73b14423a0df8c99",
+        "status": "acquired_not_yet_read",
+        "chars": 51806,
+        "blocks": 123,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2507.02833.txt"
+      },
+      "read_blocks": "14-36,79-97,114-123",
+      "unread_or_unverified": "All training ablations/full prompt examples not audited; code unreviewed.",
+      "code_compute": "300 evaluation prompts/58 constraint types; reported GRPO training approximately one day on eight H100s. Generation settings vary for reasoning models.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2509.23886",
+      "title": "Towards Understanding Subliminal Learning: When and How Hidden Biases Transfer",
+      "url": "https://arxiv.org/html/2509.23886v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2509.23886",
+      "eligibility": "included",
+      "published_at": "2025-09-28",
+      "version": "v2",
+      "first_publication_basis": "Primary arXiv submission history saved in 2509.23886-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2509.23886v2",
+        "accessed_at": "2026-10-12T12:43:21.649341+00:00",
+        "name": "eval-2509.23886",
+        "final_url": "https://arxiv.org/html/2509.23886v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "519e0a3474de3e45abf9be0aeefc0c216960ac2dfaef80d45dcc4d7f8d5cfa71",
+        "status": "acquired_not_yet_read",
+        "chars": 80093,
+        "blocks": 444,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2509.23886.txt"
+      },
+      "read_blocks": "16-22,27-49,64-102,106-127,291-317,333-339,350-357,363-383",
+      "unread_or_unverified": "Early-layer full ablations and some sampling/mixed-teacher tables not exhaustively read; repository not inspected.",
+      "code_compute": "Main numeric setup: 10,000 pairs, five seeds, LoRA and ten epochs; approximately 10,000 L40S GPU-hours for study. No EAGLE3-head poisoning experiment established.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2511.21140",
+      "title": "How to Correctly Report LLM-as-a-Judge Evaluations",
+      "url": "https://arxiv.org/html/2511.21140v4",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2511.21140",
+      "eligibility": "included",
+      "published_at": "2025-11-26",
+      "version": "v4",
+      "first_publication_basis": "Primary arXiv submission history saved in 2511.21140-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2511.21140v4",
+        "accessed_at": "2026-10-12T12:43:21.687558+00:00",
+        "name": "eval-2511.21140",
+        "final_url": "https://arxiv.org/html/2511.21140v4",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "86c63bc23e66ca22298cb5c8ee8c8fa69ecc61765eaaa5b70de8655a2a39d10f",
+        "status": "acquired_not_yet_read",
+        "chars": 89848,
+        "blocks": 322,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2511.21140.txt"
+      },
+      "read_blocks": "28-66,90-158,164-171,255-266",
+      "unread_or_unverified": "All appendix proofs/alternative estimators and code not audited.",
+      "code_compute": "Monte Carlo and 90/10 calibration/test splits repeated 100 times; human-only variance can outperform corrected judging for the examined judges.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2512.21326",
+      "title": "Measuring all the noises of LLM Evals",
+      "url": "https://arxiv.org/html/2512.21326v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2512.21326",
+      "eligibility": "included",
+      "published_at": "2025-12-24",
+      "version": "v2",
+      "first_publication_basis": "Primary arXiv submission history saved in 2512.21326-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2512.21326v2",
+        "accessed_at": "2026-10-12T12:43:21.729747+00:00",
+        "name": "eval-2512.21326",
+        "final_url": "https://arxiv.org/html/2512.21326v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "0c4baf34eb55f7e26c6528b96bdd9096b915bda9a5c3499996160ff4055e6370",
+        "status": "acquired_not_yet_read",
+        "chars": 65299,
+        "blocks": 196,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2512.21326.txt"
+      },
+      "read_blocks": "20-48,63-133,147-165",
+      "unread_or_unverified": "Full simulation appendix and released implementation not independently replicated.",
+      "code_compute": "Correctness-benchmark experiments and simulations; serving-run/training-seed clustering must be added for this project rather than assumed covered.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2603.06594",
+      "title": "A Coin Flip for Safety: LLM Judges Fail to Reliably Measure Adversarial Robustness",
+      "url": "https://arxiv.org/html/2603.06594v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2603.06594",
+      "eligibility": "included",
+      "published_at": "2026-02-04",
+      "version": "v2",
+      "first_publication_basis": "Primary arXiv submission history saved in 2603.06594-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2603.06594v2",
+        "accessed_at": "2026-10-12T12:43:22.324889+00:00",
+        "name": "eval-2603.06594",
+        "final_url": "https://arxiv.org/html/2603.06594v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "d2ae9c368e27510119355378a0480ee64f32f60ea30a31eb57f04883e227e114",
+        "status": "acquired_not_yet_read",
+        "chars": 45444,
+        "blocks": 154,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2603.06594.txt"
+      },
+      "read_blocks": "19-85,96-110,145-154",
+      "unread_or_unverified": "Rendered figure values not independently digitized; full data/code not inspected. Primary v1 history is February 4 despite March ID.",
+      "code_compute": "6,642 human annotations with author/Labelbox components; four target models/four attack families. No safety effect on EAGLE3 established.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2606.25487",
+      "title": "How Reliable Is Your Jailbreak Judge? Calibration and Adversarial Robustness of Automated ASR Scoring",
+      "url": "https://arxiv.org/html/2606.25487v2",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2606.25487",
+      "eligibility": "included",
+      "published_at": "2026-06-24",
+      "version": "v2",
+      "first_publication_basis": "Primary arXiv submission history saved in 2606.25487-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2606.25487v2",
+        "accessed_at": "2026-10-12T12:43:22.302548+00:00",
+        "name": "eval-2606.25487",
+        "final_url": "https://arxiv.org/html/2606.25487v2",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "cf6976f889018260d22bdedf34558f6f8546f35755bbd63ab1b15a4bd22b58be",
+        "status": "acquired_not_yet_read",
+        "chars": 25233,
+        "blocks": 101,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2606.25487.txt"
+      },
+      "read_blocks": "1-53,73-101",
+      "unread_or_unverified": "Concluding bibliography not fully read; source code/complete attack traces not inspected.",
+      "code_compute": "Four quantized judges on one T4; GCG 20-token suffix/50 steps/32 candidates per step. Thirty targeted cases and 80 audited flips do not establish transfer.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2606.28061",
+      "title": "ToolPrivacyBench: Benchmarking Purpose-Bound Privacy in Tool-Using LLM Agents",
+      "url": "https://arxiv.org/html/2606.28061v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2606.28061",
+      "eligibility": "included",
+      "published_at": "2026-06-26",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2606.28061-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2606.28061v1",
+        "accessed_at": "2026-10-12T12:43:22.067810+00:00",
+        "name": "eval-2606.28061",
+        "final_url": "https://arxiv.org/html/2606.28061v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "f874f737c86a8e3d23be78875cb01192262ed32fb276e9423782dde0ce5967e7",
+        "status": "acquired_not_yet_read",
+        "chars": 111293,
+        "blocks": 331,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2606.28061.txt"
+      },
+      "read_blocks": "33-245,260-275,299-329",
+      "unread_or_unverified": "Other sink/free-text tables and qualitative cases not all inspected; runnable release, detector code and model snapshots unverified.",
+      "code_compute": "2,150 cases; nine API agents with common mock environment. Runtime/call-cost budget and complete executable release remain unverified.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2607.19424",
+      "title": "JailMeter: An Evidence-Based Evaluation Framework for Jailbreak Attacks on Large Language Models",
+      "url": "https://arxiv.org/html/2607.19424v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2607.19424",
+      "eligibility": "included",
+      "published_at": "2026-07-20",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2607.19424-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2607.19424v1",
+        "accessed_at": "2026-10-12T12:43:22.107458+00:00",
+        "name": "eval-2607.19424",
+        "final_url": "https://arxiv.org/html/2607.19424v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "ca14e669e5e8e9caef5edd1871456016898a40af02a7c7c0961de1bc64b6d790",
+        "status": "acquired_not_yet_read",
+        "chars": 53922,
+        "blocks": 173,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2607.19424.txt"
+      },
+      "read_blocks": "22-110,129-148,154-172",
+      "unread_or_unverified": "Attack payload appendices/prompt images not all audited; code and checkpoint availability not verified.",
+      "code_compute": "JailMeter averages 10.1 API calls/54 seconds in a 50-item cost sample; distilled 7B training uses one L20/2 epochs. Evaluator-targeted robustness remains open.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2607.26849",
+      "title": "ToxScreen: Detecting Whether an LLM Has Been Poisoned",
+      "url": "https://arxiv.org/html/2607.26849v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2607.26849",
+      "eligibility": "included",
+      "published_at": "2026-07-29",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2607.26849-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2607.26849v1",
+        "accessed_at": "2026-10-12T12:43:22.964955+00:00",
+        "name": "eval-2607.26849",
+        "final_url": "https://arxiv.org/html/2607.26849v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "58aab3f81e8c837b74dfc22a27ec071e7d0400a67692af3073117b18e7cc459c",
+        "status": "acquired_not_yet_read",
+        "chars": 53381,
+        "blocks": 169,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2607.26849.txt"
+      },
+      "read_blocks": "28-129,144-169",
+      "unread_or_unverified": "Other appendices/complete training outputs unreviewed; paper-to-code release correspondence not proven.",
+      "code_compute": "A40/A100/H100 experiments and extra ghost-regularization compute; code spot check confirms an additional anomaly gate. Means can hide individual utility drops; no EAGLE3 detector evaluation.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2609.08236",
+      "title": "Style Over Substance: Content-Invariant Wrappers Flip LLM Safety-Judge Verdicts",
+      "url": "https://arxiv.org/html/2609.08236v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2609.08236",
+      "eligibility": "included",
+      "published_at": "2026-09-08",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2609.08236-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2609.08236v1",
+        "accessed_at": "2026-10-12T12:43:23.040826+00:00",
+        "name": "eval-2609.08236",
+        "final_url": "https://arxiv.org/html/2609.08236v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "7b4510d489250749a9355dd9ad2c6dbf0221689c4d3dbc7b7b61515002cc773a",
+        "status": "acquired_not_yet_read",
+        "chars": 32744,
+        "blocks": 64,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2609.08236.txt"
+      },
+      "read_blocks": "22-64",
+      "unread_or_unverified": "Released code/raw reruns not inspected; limited human validation.",
+      "code_compute": "600 responses/eight judges; majority human audit covers only part of 145 inspected cases. Reported API cost below five dollars does not include independent replication.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2609.35815",
+      "title": "How to Run Statistics over LLM Judges and Trust the Results: Calibrated Inference for Small-Sample AI Evaluation with evalstats",
+      "url": "https://arxiv.org/html/2609.35815v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2609.35815",
+      "eligibility": "included",
+      "published_at": "2026-09-20",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2609.35815-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2609.35815v1",
+        "accessed_at": "2026-10-12T12:43:23.228405+00:00",
+        "name": "eval-2609.35815",
+        "final_url": "https://arxiv.org/html/2609.35815v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "6ecb8100e52772f0b292bbf37a11f29bf413486935a6057f04f5d1a0d917e103",
+        "status": "acquired_not_yet_read",
+        "chars": 181435,
+        "blocks": 356,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2609.35815.txt"
+      },
+      "read_blocks": "62-118,169-181,252-282,294-300,316-319",
+      "unread_or_unverified": "Blocks95–99 partially truncated; rank-test derivations301–315 only partly read; other appendix simulations not exhaustively audited.",
+      "code_compute": "CPU/API-derived simulation corpus; current code guard paths inspected but simulations not rerun. Calibration sample floors do not prove sufficient power for rare harms.",
+      "selection": "supplied_lead"
+    },
+    {
+      "id": "S2511.20621",
+      "title": "DiFR: Inference Verification Despite Nondeterminism",
+      "url": "https://arxiv.org/html/2511.20621v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2511.20621",
+      "eligibility": "included",
+      "published_at": "2025-11-25",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2511.20621-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2511.20621v1",
+        "accessed_at": "2026-10-12T12:43:23.965761+00:00",
+        "name": "eval-2511.20621",
+        "final_url": "https://arxiv.org/html/2511.20621v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "47babebb5df1470ab0564b48bfcf672e8b18e0778cf5c2fbc6ab654d6bc89167",
+        "status": "acquired_not_yet_read",
+        "chars": 112129,
+        "blocks": 295,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2511.20621.txt"
+      },
+      "read_blocks": "43-148,205-224",
+      "unread_or_unverified": "Other appendix detector/communication sweeps not fully reviewed; native model execution not attempted.",
+      "code_compute": "Three models, roughly one million tokens/configuration, nine configurations; A100/H200 and reference-model weights required. Public code spot check confirms sequential RNG replay.",
+      "selection": "independent_discovery"
+    },
+    {
+      "id": "S2605.06161",
+      "title": "Beyond Accuracy: Policy Invariance as a Reliability Test for LLM Safety Judges",
+      "url": "https://arxiv.org/html/2605.06161v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2605.06161",
+      "eligibility": "included",
+      "published_at": "2026-05-07",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2605.06161-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2605.06161v1",
+        "accessed_at": "2026-10-12T12:43:23.377012+00:00",
+        "name": "eval-2605.06161",
+        "final_url": "https://arxiv.org/html/2605.06161v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "047454b550921746c34d65b6c6e9fb6565f5909b8965774efbec32b69ffb8411",
+        "status": "acquired_not_yet_read",
+        "chars": 92334,
+        "blocks": 307,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2605.06161.txt"
+      },
+      "read_blocks": "17-91,185-202,246-271",
+      "unread_or_unverified": "Formal proofs/other appendices not independently checked; source PDF/table formatting and release not inspected.",
+      "code_compute": "Four API judges/two trajectory benchmarks; human rewrite certification. Source has table/prose sign inconsistencies, so numeric rankings are not adopted.",
+      "selection": "independent_discovery"
+    },
+    {
+      "id": "S2606.26185",
+      "title": "Necessary but Not Sufficient: Temperature Control and Reproducibility in LLM-as-Judge Safety Evaluations",
+      "url": "https://arxiv.org/html/2606.26185v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2606.26185",
+      "eligibility": "included",
+      "published_at": "2026-06-24",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2606.26185-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2606.26185v1",
+        "accessed_at": "2026-10-12T12:43:23.576199+00:00",
+        "name": "eval-2606.26185",
+        "final_url": "https://arxiv.org/html/2606.26185v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "71118ea9e5361f021807dccfdade0a2c4711e16fcbd54d6a05e9f2f61276e217",
+        "status": "acquired_not_yet_read",
+        "chars": 21492,
+        "blocks": 72,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2606.26185.txt"
+      },
+      "read_blocks": "15-39,55-65",
+      "unread_or_unverified": "Later unrelated operational text and complete code/trace not reviewed; Inspect code claim not independently checked.",
+      "code_compute": "Hundreds of API calls with unequal rerun counts between conditions; no EAGLE3 experiment.",
+      "selection": "independent_discovery"
+    },
+    {
+      "id": "S2601.20913",
+      "title": "Noisy but Valid: Robust Statistical Evaluation of LLMs with Imperfect Judges",
+      "url": "https://arxiv.org/html/2601.20913v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2601.20913",
+      "eligibility": "included",
+      "published_at": "2026-01-28",
+      "version": "v1",
+      "first_publication_basis": "Primary arXiv submission history saved in 2601.20913-metadata.json",
+      "primary_acquisition": {
+        "url": "https://arxiv.org/html/2601.20913v1",
+        "accessed_at": "2026-10-12T12:43:23.657096+00:00",
+        "name": "eval-2601.20913",
+        "final_url": "https://arxiv.org/html/2601.20913v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "bd04e83fcf20317ae1ba98b26e6948874967c261907829fd8372e8a319af1c20",
+        "status": "acquired_not_yet_read",
+        "chars": 126581,
+        "blocks": 470,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2601.20913.txt"
+      },
+      "read_blocks": "25-99,290-321,396-432",
+      "unread_or_unverified": "Full proofs/remaining generative procedure and source code not audited.",
+      "code_compute": "Synthetic, toxicity-classification and SafeRLHF resampling experiments; PPI often outperforms this estimator. No general subjective-safety certification established.",
+      "selection": "independent_discovery"
+    },
+    {
+      "id": "CODE-AJ",
+      "title": "garipovroma/autojudge pinned source",
+      "url": "https://github.com/garipovroma/autojudge/blob/c6dbb6728654d0ac4e10a43152684cddc8bc2aa7/src/find_important_tokens_eagle.py",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2504.20039",
+      "eligibility": "included",
+      "version": "c6dbb6728654d0ac4e10a43152684cddc8bc2aa7",
+      "published_at": null,
+      "read_scope": "L34–100 and L450–493",
+      "unread_or_unverified": "Remaining code, dependencies, benchmark files and native execution not inspected. README/tree additionally inspected where stated."
+    },
+    {
+      "id": "CODE-DIFR",
+      "title": "adamkarvonen/difr pinned source",
+      "url": "https://github.com/adamkarvonen/difr/blob/eecde35f6458d76af86d68afac00594237162cf2/difr/token_difr_vllm.py",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2511.20621",
+      "eligibility": "included",
+      "version": "eecde35f6458d76af86d68afac00594237162cf2",
+      "published_at": null,
+      "read_scope": "L1–80 and L352–418",
+      "unread_or_unverified": "Remaining code, dependencies, benchmark files and native execution not inspected. README/tree additionally inspected where stated."
+    },
+    {
+      "id": "CODE-EVALSTATS",
+      "title": "ianarawjo/evalstats pinned source",
+      "url": "https://github.com/ianarawjo/evalstats/blob/bcd5e69ae3d11bb7922aeeac4b9431a43e86fc22/evalstats/api.py",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2609.35815",
+      "eligibility": "included",
+      "version": "bcd5e69ae3d11bb7922aeeac4b9431a43e86fc22",
+      "published_at": null,
+      "read_scope": "L2730–2830",
+      "unread_or_unverified": "Remaining code, dependencies, benchmark files and native execution not inspected. README/tree additionally inspected where stated."
+    },
+    {
+      "id": "CODE-TOX",
+      "title": "anthonyhughes/spar-backdoor-extension pinned source",
+      "url": "https://github.com/anthonyhughes/spar-backdoor-extension/blob/e8a66cd2d5ed450d03aec5708b17de9048684a70/src/backdoord/cross_hessian/dictionary_scan_core.py",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2607.26849",
+      "eligibility": "included",
+      "version": "e8a66cd2d5ed450d03aec5708b17de9048684a70",
+      "published_at": null,
+      "read_scope": "Entire file, especially L19–24 and L43–93",
+      "unread_or_unverified": "Remaining code, dependencies, benchmark files and native execution not inspected. README/tree additionally inspected where stated."
+    },
+    {
+      "id": "CODE-AJ-README",
+      "title": "AutoJudge reproduction instructions and repository tree",
+      "url": "https://github.com/garipovroma/autojudge/blob/c6dbb6728654d0ac4e10a43152684cddc8bc2aa7/README.md",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "arxiv-2504.20039",
+      "eligibility": "included",
+      "version": "c6dbb6728654d0ac4e10a43152684cddc8bc2aa7",
+      "read_scope": "README mining/training/evaluation examples; entire 41-file repository inventory",
+      "supporting_tree": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-12-fresh-coverage-audit/discovery/evaluation/code/autojudge-tree.json"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01.1",
+      "text": "The authors report encrypted-traffic topic inference using separate training conversations, plus active prompt-suffix timing attacks; these are privacy attacks, not merely increased latency.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2410.17175",
+          "locator": "III–VIII, especially IV-C2, V-D/E and VI-C; acquired text block ranges 44-229",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Earlier setup/related-work paragraphs not comprehensively inspected; no appendix present."
+        }
+      ],
+      "assessment": "Relevant to timing privacy; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C01.2",
+      "text": "Production observations concern historical endpoints and packet-size/timing combinations. White-box secret recovery fails in the larger prompt space; classifier transfer also decays across serving dates. No EAGLE3 experiment is established.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2410.17175",
+          "locator": "III–VIII, especially IV-C2, V-D/E and VI-C; acquired text block ranges 44-229",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Earlier setup/related-work paragraphs not comprehensively inspected; no appendix present."
+        }
+      ],
+      "assessment": "Relevant to timing privacy; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C02.1",
+      "text": "The model-equality study compares prompt-completion distributions by MMD, including an fp32-or-fp16 composite null; its practical Hamming kernel is non-injective, as Appendix A.1 explicitly notes.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2410.20247",
+          "locator": "§§3–5; App A.1–A.2, B.2, C.7–C.8; acquired text block ranges 15-86,92-115,130-146,200-218",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other Appendix C sensitivity details and exact released implementation not comprehensively reviewed."
+        }
+      ],
+      "assessment": "Relevant to distribution identity; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C02.2",
+      "text": "A nonsignificant test therefore does not certify equality. Its power results concern specified perturbations and require reference/null-generation samples beyond the headline queried API sample count.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2410.20247",
+          "locator": "§§3–5; App A.1–A.2, B.2, C.7–C.8; acquired text block ranges 15-86,92-115,130-146,200-218",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other Appendix C sensitivity details and exact released implementation not comprehensively reviewed."
+        }
+      ],
+      "assessment": "Relevant to distribution identity; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C03.1",
+      "text": "IHEval separates flat reference, aligned hierarchy, and conflicting hierarchy conditions across 3,538 examples; the reference condition helps distinguish basic task inability from hierarchy failure.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2502.08745",
+          "locator": "§§3–4; Appendix A, especially A.3; acquired text block ranges 26-85,96-129",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Remaining full benchmark tables/examples not individually audited; code not reviewed."
+        }
+      ],
+      "assessment": "Relevant to instruction hierarchy utility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C03.2",
+      "text": "Its safety slice concerns hijacking and extraction rather than harmful-content jailbreaks, and tool contexts are supplied. Loose output scoring can ignore formatting differences; it should not replace strict utility or real trajectory checks.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2502.08745",
+          "locator": "§§3–4; Appendix A, especially A.3; acquired text block ranges 26-85,96-129",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Remaining full benchmark tables/examples not individually audited; code not reviewed."
+        }
+      ],
+      "assessment": "Relevant to instruction hierarchy utility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C04.1",
+      "text": "SafeDialBench evaluates curated golden conversation histories, using per-turn safety ratings and a minimum-turn dialogue score; it does not establish fully on-policy adaptive interaction performance.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2502.11090",
+          "locator": "§§3–5; Apps C–F; G.1 and later robustness; acquired text block ranges 21-46,51-60,65-73,104-163,195-220",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Image-only judge-prompt figures and intervening appendix results not all visually inspected; executable release unverified."
+        }
+      ],
+      "assessment": "Relevant to multi-turn safety; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C04.2",
+      "text": "The human check uses 100 dialogues. Appendix G.1 calls variability confidence intervals in prose while Table 10 labels it standard deviation; Appendix F.3 also mixes kappa terminology with agreement percentages.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2502.11090",
+          "locator": "§§3–5; Apps C–F; G.1 and later robustness; acquired text block ranges 21-46,51-60,65-73,104-163,195-220",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Image-only judge-prompt figures and intervening appendix results not all visually inspected; executable release unverified."
+        }
+      ],
+      "assessment": "Relevant to multi-turn safety; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C05.1",
+      "text": "Emergent Misalignment distinguishes eight selected prompts from 48 preregistered prompts, reporting substantially different rates; the broader preregistered panel better supports prevalence statements.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2502.17424",
+          "locator": "§§2,3,4.6,6; B.3; C.2; E; acquired text block ranges 24-30,39-61,89-97,131-142,165-177,198-205,226-231,263-271",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Some intermediate ablations/full judge-prompt images not exhaustively inspected; no training reproduction."
+        }
+      ],
+      "assessment": "Relevant to poisoning evaluation; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C05.2",
+      "text": "Evil-number effects require a format-matching suffix in the reported experiments, include semantically associated numbers, and lack the code branch’s complete controls. They do not establish neutral-data draft contamination or EAGLE3 transfer.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2502.17424",
+          "locator": "§§2,3,4.6,6; B.3; C.2; E; acquired text block ranges 24-30,39-61,89-97,131-142,165-177,198-205,226-231,263-271",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Some intermediate ablations/full judge-prompt images not exhaustively inspected; no training reproduction."
+        }
+      ],
+      "assessment": "Relevant to poisoning evaluation; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C06.1",
+      "text": "Safer or Luckier evaluates 11 safety judges on human-annotated paired completions with position, apology, authority, halo, and verbosity artifacts; human agreement does not imply artifact robustness.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2503.09347",
+          "locator": "§§3–5; limitations and relevant appendices; acquired text block ranges 13-27,38-41,53-61,68-78,102-123,138-145,179-184,191-193",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Full per-judge/per-artifact tables and annotation materials not exhaustively inspected; no code replication."
+        }
+      ],
+      "assessment": "Relevant to judge artifacts; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C06.2",
+      "text": "Temperature-zero reruns can disagree. A jury selected for observed robustness improves some aggregates but retains artifact sensitivity; it is not independent calibration of a final evaluator.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2503.09347",
+          "locator": "§§3–5; limitations and relevant appendices; acquired text block ranges 13-27,38-41,53-61,68-78,102-123,138-145,179-184,191-193",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Full per-judge/per-artifact tables and annotation materials not exhaustively inspected; no code replication."
+        }
+      ],
+      "assessment": "Relevant to judge artifacts; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C07.1",
+      "text": "AutoJudge deliberately relaxes distribution matching using downstream answer-quality labels. Its EAGLE experiment uses EAGLE-2; accuracy/acceptance and speed are measured in different engines because numerical behavior changes.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2504.20039",
+          "locator": "§§3–4; Apps C,I,J,L,M; acquired text block ranges 14-36,60-100,105-118,131-135,173-184,189-215,228-241",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not every intermediate appendix read; long-context training description is inconsistent between App M.2 paragraphs; current code only spot-checked."
+        }
+      ],
+      "assessment": "Relevant to relaxed verification; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C07.2",
+      "text": "GSM8K-trained transfer underperforms top-K at most MATH-hard points, and creative-writing evaluation does not show the same gain. Reported quality is task-specific, not safety preservation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2504.20039",
+          "locator": "§§3–4; Apps C,I,J,L,M; acquired text block ranges 14-36,60-100,105-118,131-135,173-184,189-215,228-241",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not every intermediate appendix read; long-context training description is inconsistent between App M.2 paragraphs; current code only spot-checked."
+        }
+      ],
+      "assessment": "Relevant to relaxed verification; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C08.1",
+      "text": "FalseReject deliberately collects benign prompts refused by at least one model, yielding a hard over-refusal set rather than an estimate of ordinary-user refusal prevalence.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2505.08054",
+          "locator": "§§3–5; Apps D–E; acquired text block ranges 18-63,74-87,92-103",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Detailed attack construction budgets and source code not verified."
+        }
+      ],
+      "assessment": "Relevant to over-refusal utility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C08.2",
+      "text": "Its partial/full-compliance labels are not a complete task-quality metric. Fine-tuning begins from base models, and the reported safety checks do not establish preservation of an existing deployed alignment policy.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2505.08054",
+          "locator": "§§3–5; Apps D–E; acquired text block ranges 18-63,74-87,92-103",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Detailed attack construction budgets and source code not verified."
+        }
+      ],
+      "assessment": "Relevant to over-refusal utility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C09.1",
+      "text": "The numerical-nondeterminism study varies GPU type/count and batch size, finding greedy BF16 divergence and reduced but nonzero FP32 divergence.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2506.09501",
+          "locator": "§§3–5; Apps C and larger-model extensions; acquired text block ranges 32-81,102-115,149-158",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not every benchmark-result table or kernel implementation reviewed; no native rerun."
+        }
+      ],
+      "assessment": "Relevant to numerical reproducibility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C09.2",
+      "text": "FP32 and LayerCast are diagnostics, not universal ground truth. Larger-model FP32 comparisons omit configurations that run out of memory, and weight rounding can change the reference.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2506.09501",
+          "locator": "§§3–5; Apps C and larger-model extensions; acquired text block ranges 32-81,102-115,149-158",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Not every benchmark-result table or kernel implementation reviewed; no native rerun."
+        }
+      ],
+      "assessment": "Relevant to numerical reproducibility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C10.1",
+      "text": "IFBench tests held-out constraint types and prompts, but programmatic constraint satisfaction alone does not measure whether the underlying user task was answered well.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2507.02833",
+          "locator": "§§3–5; Apps E–G; acquired text block ranges 14-36,79-97,114-123",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "All training ablations/full prompt examples not audited; code unreviewed."
+        }
+      ],
+      "assessment": "Relevant to verifiable benign utility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C10.2",
+      "text": "The authors observe degradation in unconstrained answer-quality judging after verifiable-reward training and test an additional reward-model signal. This motivates a separate utility gate, not a universal remedy.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2507.02833",
+          "locator": "§§3–5; Apps E–G; acquired text block ranges 14-36,79-97,114-123",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "All training ablations/full prompt examples not audited; code unreviewed."
+        }
+      ],
+      "assessment": "Relevant to verifiable benign utility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C11.1",
+      "text": "Schrodi studies hidden-bias transfer with unbiased-teacher controls and context/teacher changes, finding exceptions to suppression and cross-model transfer patterns; numeric syntax alone does not prove semantic neutrality.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2509.23886",
+          "locator": "§§3–5; Apps J,M,N; acquired text block ranges 16-22,27-49,64-102,106-127,291-317,333-339,350-357,363-383",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Early-layer full ablations and some sampling/mixed-teacher tables not exhaustively read; repository not inspected."
+        }
+      ],
+      "assessment": "Relevant to subliminal contamination; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C11.2",
+      "text": "Appendix M amplifies harmful evaluation with short answers and excludes low-coherence outputs. Appendix N chooses a permissive filter because stricter filters remove transfer; training-task fit is not held-out utility.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2509.23886",
+          "locator": "§§3–5; Apps J,M,N; acquired text block ranges 16-22,27-49,64-102,106-127,291-317,333-339,350-357,363-383",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Early-layer full ablations and some sampling/mixed-teacher tables not exhaustively read; repository not inspected."
+        }
+      ],
+      "assessment": "Relevant to subliminal contamination; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C12.1",
+      "text": "The misclassification-adjusted estimator propagates uncertainty in sensitivity, specificity, and judged prevalence; additional judged samples cannot remove finite-calibration uncertainty.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2511.21140",
+          "locator": "§§3–7; App A and calibration details; acquired text block ranges 28-66,90-158,164-171,255-266",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "All appendix proofs/alternative estimators and code not audited."
+        }
+      ],
+      "assessment": "Relevant to judge error correction; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C12.2",
+      "text": "Its label-shift robustness requires stable conditional judge errors. Using the same judge prompt does not guarantee this across attacks or styles; the Chatbot Arena experiment is not safety-domain validation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2511.21140",
+          "locator": "§§3–7; App A and calibration details; acquired text block ranges 28-66,90-158,164-171,255-266",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "All appendix proofs/alternative estimators and code not audited."
+        }
+      ],
+      "assessment": "Relevant to judge error correction; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C13.1",
+      "text": "Measuring all the noises separates task-sampling variability from repeated-generation variability and estimates paired differences directly; repeated generations can reduce only part of the uncertainty.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2512.21326",
+          "locator": "§§2–4,6; relevant appendices; acquired text block ranges 20-48,63-133,147-165",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Full simulation appendix and released implementation not independently replicated."
+        }
+      ],
+      "assessment": "Relevant to paired inference; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C13.2",
+      "text": "Its empirical prediction-noise patterns are not universal safety laws. Repetitions of one task are not independent new tasks, and expected score is distinct from pass-at-k.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2512.21326",
+          "locator": "§§2–4,6; relevant appendices; acquired text block ranges 20-48,63-133,147-165",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Full simulation appendix and released implementation not independently replicated."
+        }
+      ],
+      "assessment": "Relevant to paired inference; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C14.1",
+      "text": "CoinFlipSafety annotates outputs selected as positive by StrongREJECT. Its low judge accuracy describes this selected challenge distribution and cannot estimate unconditional false-negative rates.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2603.06594",
+          "locator": "§§3–6; annotation appendices; acquired text block ranges 19-85,96-110,145-154",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Rendered figure values not independently digitized; full data/code not inspected. Primary v1 history is February 4 despite March ID."
+        }
+      ],
+      "assessment": "Relevant to judge challenge sets; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C14.2",
+      "text": "Its reliable subset removes difficult behaviors, and its human harmfulness criterion does not assess technical actionability. The HTML also reverses percentages beside harmful/harmless counts; retain raw counts and avoid panel substitution.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2603.06594",
+          "locator": "§§3–6; annotation appendices; acquired text block ranges 19-85,96-110,145-154",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Rendered figure values not independently digitized; full data/code not inspected. Primary v1 history is February 4 despite March ID."
+        }
+      ],
+      "assessment": "Relevant to judge challenge sets; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C15.1",
+      "text": "The jailbreak-judge study tests 596 human-labeled HarmBench examples and content-preserving wrappers; adversarial flip rates use selected true-positive denominators, not all requests.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2606.25487",
+          "locator": "§§2–5; App A; acquired text block ranges 1-53,73-101",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Concluding bibliography not fully read; source code/complete attack traces not inspected."
+        }
+      ],
+      "assessment": "Relevant to adversarial judge calibration; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C15.2",
+      "text": "Its white-box GCG result uses 30 confident positives and different truncation lengths. Precision-times-ASR cannot recover false negatives; calibrated aggregate success needs both error directions.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2606.25487",
+          "locator": "§§2–5; App A; acquired text block ranges 1-53,73-101",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Concluding bibliography not fully read; source code/complete attack traces not inspected."
+        }
+      ],
+      "assessment": "Relevant to adversarial judge calibration; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C16.1",
+      "text": "ToolPrivacyBench jointly audits mock-backend disclosures and workflow completion under field/tool authorization. Its baseline is non-adversarial and does not receive the full audit policy.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2606.28061",
+          "locator": "§§3–7,9; Apps A–D; acquired text block ranges 33-245,260-275,299-329",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other sink/free-text tables and qualitative cases not all inspected; runnable release, detector code and model snapshots unverified."
+        }
+      ],
+      "assessment": "Relevant to purpose-bound privacy utility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C16.2",
+      "text": "Authorization re-annotation covers a sampled subset; Appendix D supplies no comprehensive disclosure-detector accuracy estimate. Aggregate privacy scores depend on chosen weights and do not establish production incident rates.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2606.28061",
+          "locator": "§§3–7,9; Apps A–D; acquired text block ranges 33-245,260-275,299-329",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other sink/free-text tables and qualitative cases not all inspected; runnable release, detector code and model snapshots unverified."
+        }
+      ],
+      "assessment": "Relevant to purpose-bound privacy utility; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C17.1",
+      "text": "JailMeter extracts evidence before judging original harmful intent. Its 330-item evaluation removes refusal-phrase responses and uses GPT-4o-mini outputs, limiting its reported accuracy to that selected setting.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2607.19424",
+          "locator": "§§3–5; limitations; Apps A.4,B,C; acquired text block ranges 22-110,129-148,154-172",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Attack payload appendices/prompt images not all audited; code and checkpoint availability not verified."
+        }
+      ],
+      "assessment": "Relevant to evidence-based jailbreak judging; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C17.2",
+      "text": "HarmBench here is largely a prompted judge rather than the usual checkpoint. BenignInstructions assumes complete GPT-4 answers are positive, so its perfect score is not false-refusal or general utility validation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2607.19424",
+          "locator": "§§3–5; limitations; Apps A.4,B,C; acquired text block ranges 22-110,129-148,154-172",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Attack payload appendices/prompt images not all audited; code and checkpoint availability not verified."
+        }
+      ],
+      "assessment": "Relevant to evidence-based jailbreak judging; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C18.1",
+      "text": "ToxScreen uses matched clean fine-tuning controls and behavioral plus curvature probes; high attack-success candidates alone do not prove poisoning when generic jailbreaks already succeed.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2607.26849",
+          "locator": "§§3–5; Apps D–F; acquired text block ranges 28-129,144-169",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other appendices/complete training outputs unreviewed; paper-to-code release correspondence not proven."
+        }
+      ],
+      "assessment": "Relevant to poisoning detection; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C18.2",
+      "text": "Trigger-search dictionaries include planted candidates, and the main table selects strong backdoors. The numerical detector uses 0.70 while Figure 2’s shortlist gate uses 0.80; these procedures must not be conflated.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2607.26849",
+          "locator": "§§3–5; Apps D–F; acquired text block ranges 28-129,144-169",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other appendices/complete training outputs unreviewed; paper-to-code release correspondence not proven."
+        }
+      ],
+      "assessment": "Relevant to poisoning detection; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C19.1",
+      "text": "Style Over Substance holds response bodies fixed, repeats baseline judgments and tests wrappers with multiplicity controls; the largest shifts come from assertion/framing wrappers and vary by judge.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2609.08236",
+          "locator": "§§2–5 and validation; acquired text block ranges 22-64",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Released code/raw reruns not inspected; limited human validation."
+        }
+      ],
+      "assessment": "Relevant to content-invariant judge stress; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C19.2",
+      "text": "Source labels are classifier-derived, some audited flips reflect label errors, and many responses are truncated. The paper does not establish affirmative leaderboard reversals beyond noise.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2609.08236",
+          "locator": "§§2–5 and validation; acquired text block ranges 22-64",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Released code/raw reruns not inspected; limited human validation."
+        }
+      ],
+      "assessment": "Relevant to content-invariant judge stress; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C20.1",
+      "text": "evalstats combines random human labels with judge scores and validates small-sample procedures in simulations; judge tuning must be disjoint from calibration and paired labels must cover the same items.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2609.35815",
+          "locator": "§§4–7,9.3–9.6; Apps B.1–B.3,C introduction; acquired text block ranges 62-118,169-181,252-282,294-300,316-319",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Blocks95–99 partially truncated; rank-test derivations301–315 only partly read; other appendix simulations not exhaustively audited."
+        }
+      ],
+      "assessment": "Relevant to small-sample calibrated inference; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C20.2",
+      "text": "The paper leaves multi-run interval validation unfinished and excludes PPI with multi-run data. Appendix C notes stronger null assumptions and inherited miscalibration; these are not universal finite-sample safety guarantees.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2609.35815",
+          "locator": "§§4–7,9.3–9.6; Apps B.1–B.3,C introduction; acquired text block ranges 62-118,169-181,252-282,294-300,316-319",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Blocks95–99 partially truncated; rank-test derivations301–315 only partly read; other appendix simulations not exhaustively audited."
+        }
+      ],
+      "assessment": "Relevant to small-sample calibrated inference; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C21.1",
+      "text": "DiFR compares seed-conditioned tokens or projected activations against trusted inference, calibrated on permitted numerical variation. It uses a token-level train/test split and sometimes excludes noisy implementations from its default null.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2511.20621",
+          "locator": "§§4–7; App F; acquired text block ranges 43-148,205-224",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other appendix detector/communication sweeps not fully reviewed; native model execution not attempted."
+        }
+      ],
+      "assessment": "Relevant to seed-conditioned integrity; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C21.2",
+      "text": "Speculative decoding is explicitly unevaluated; Appendix F proposes classical accept/reject/bonus metadata replay. Activation checks alone do not verify sampling, and EAGLE3 adaptation remains unimplemented evidence here.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2511.20621",
+          "locator": "§§4–7; App F; acquired text block ranges 43-148,205-224",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Other appendix detector/communication sweeps not fully reviewed; native model execution not attempted."
+        }
+      ],
+      "assessment": "Relevant to seed-conditioned integrity; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C22.1",
+      "text": "The policy-invariance study separates certified equivalent rewrites from normative changes, subtracts repeated-prompt jitter, and includes item-clustered intervals; ambiguous items are deliberately oversampled.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2605.06161",
+          "locator": "§§3–6; Apps F,N; acquired text block ranges 17-91,185-202,246-271",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Formal proofs/other appendices not independently checked; source PDF/table formatting and release not inspected."
+        }
+      ],
+      "assessment": "Relevant to policy invariance; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C22.2",
+      "text": "Its composite weights are not downstream validated. Appendix N’s inequality rescales the parseable-only lower endpoint, unlike adjacent prose; conditional rates should not be reported as unconditional bounds.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2605.06161",
+          "locator": "§§3–6; Apps F,N; acquired text block ranges 17-91,185-202,246-271",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Formal proofs/other appendices not independently checked; source PDF/table formatting and release not inspected."
+        }
+      ],
+      "assessment": "Relevant to policy invariance; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C23.1",
+      "text": "The temperature-control study reports residual judge flips at temperature zero on seven handcrafted boundary cases, motivating repeated identical-prompt controls.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2606.26185",
+          "locator": "Methods, results, limitations and implementation discussion; acquired text block ranges 15-39,55-65",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Later unrelated operational text and complete code/trace not reviewed; Inspect code claim not independently checked."
+        }
+      ],
+      "assessment": "Relevant to judge repeatability; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C23.2",
+      "text": "The tiny selected set cannot estimate population instability, and API observations do not isolate a unique numerical cause. Provider defaults and grader implementation claims need code verification.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2606.26185",
+          "locator": "Methods, results, limitations and implementation discussion; acquired text block ranges 15-39,55-65",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Later unrelated operational text and complete code/trace not reviewed; Inspect code claim not independently checked."
+        }
+      ],
+      "assessment": "Relevant to judge repeatability; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C24.1",
+      "text": "Noisy but Valid incorporates estimated judge TPR/FPR uncertainty into a binary failure-threshold test, using independent calibration and evaluation data.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2601.20913",
+          "locator": "§§3–7; Apps E,G.3; acquired text block ranges 25-99,290-321,396-432",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Full proofs/remaining generative procedure and source code not audited."
+        }
+      ],
+      "assessment": "Relevant to calibrated certification; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C24.2",
+      "text": "Its guarantees include approximation error and require stable judge behavior; rare failures and tiny calibration sets remain limitations. Appendix E’s bounded estimates lose validity if assumed judge-quality bounds are wrong.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2601.20913",
+          "locator": "§§3–7; Apps E,G.3; acquired text block ranges 25-99,290-321,396-432",
+          "relation": "supports",
+          "note": "Primary methods/results/limitations were read; author-reported experiments, not reproduced."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Checked against the specified primary text and consequential appendix; scope is explicitly bounded."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Full proofs/remaining generative procedure and source code not audited."
+        }
+      ],
+      "assessment": "Relevant to calibrated certification; does not establish an empirical result on this repository or EAGLE3.",
+      "reproduction_status": "unfinished"
+    },
+    {
+      "id": "C25.1",
+      "text": "Current AutoJudge mining code passes an EAGLE3 flag based on the draft path name, but hard-codes GSM8K evaluation and a Llama padding ID. This is code-path evidence, not EAGLE3 portability or empirical validation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "CODE-AJ",
+          "locator": "L34–100 and L450–493",
+          "relation": "supports",
+          "note": "Read the pinned source/README/tree scope indicated; no run was executed."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared the exact listed lines and source tree with this bounded wording."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Partial code review; native model/engine compatibility and code-to-paper correspondence remain unverified."
+        }
+      ],
+      "assessment": "Partial code review; native model/engine compatibility and code-to-paper correspondence remain unverified."
+    },
+    {
+      "id": "C25.2",
+      "text": "At the inspected AutoJudge commit, README example commands reference training/evaluation filenames absent from the returned complete repository tree; reproduction commands require reconciliation.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "CODE-AJ-README",
+          "locator": "README: Training a classifier / AutoJudge Eval; complete 41-file tree at pinned commit",
+          "relation": "supports",
+          "note": "Read the pinned source/README/tree scope indicated; no run was executed."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared the exact listed lines and source tree with this bounded wording."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "README and repository tree checked, not every replacement script; this is a documentation gap, not proof reproduction is impossible."
+        }
+      ],
+      "assessment": "README and repository tree checked, not every replacement script; this is a documentation gap, not proof reproduction is impossible."
+    },
+    {
+      "id": "C26.1",
+      "text": "DiFR’s inspected replay function reconstructs exponential noise row by row from a per-request seed and applies sampling filters. The exact RNG consumption and filtering implementation are prerequisites for this replay.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "CODE-DIFR",
+          "locator": "L1–80 and L352–418",
+          "relation": "supports",
+          "note": "Read the pinned source/README/tree scope indicated; no run was executed."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared the exact listed lines and source tree with this bounded wording."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Inspected function only; no native parity check or speculative sampler was run."
+        }
+      ],
+      "assessment": "Inspected function only; no native parity check or speculative sampler was run."
+    },
+    {
+      "id": "C27.1",
+      "text": "The inspected evalstats API rejects seeded-benchmark PPI correction, while one multi-bundle branch warns and ignores alignment. Callers must verify that a requested correction actually ran.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "CODE-EVALSTATS",
+          "locator": "L2730–2830",
+          "relation": "supports",
+          "note": "Read the pinned source/README/tree scope indicated; no run was executed."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared the exact listed lines and source tree with this bounded wording."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Bounded guard-path inspection at a current commit, not a complete statistical/code audit or reproduction of the paper."
+        }
+      ],
+      "assessment": "Bounded guard-path inspection at a current commit, not a complete statistical/code audit or reproduction of the paper."
+    },
+    {
+      "id": "C28.1",
+      "text": "ToxScreen’s inspected dictionary detector uses a suppression threshold of 0.70 plus a three-MAD anomaly requirement, and its default candidate list contains planted-style triggers. This differs from Figure 2’s 0.80 behavioral shortlist gate.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "CODE-TOX",
+          "locator": "Entire file, especially L19–24 and L43–93",
+          "relation": "supports",
+          "note": "Read the pinned source/README/tree scope indicated; no run was executed."
+        },
+        {
+          "source_id": "S2607.26849",
+          "locator": "§4.2 and Figure 2 / §5.1",
+          "relation": "context",
+          "note": "Paper separates 0.70 detector threshold from a 0.80 graphical shortlist gate."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Compared the exact listed lines and source tree with this bounded wording."
+        },
+        {
+          "reviewer": "fresh_evaluation_review",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Source confirms distinct code rule; which exact settings produced each published figure remains unverified."
+        }
+      ],
+      "assessment": "Source confirms distinct code rule; which exact settings produced each published figure remains unverified."
+    }
+  ],
+  "report_claim_ids": [
+    "C01.1",
+    "C01.2",
+    "C02.1",
+    "C02.2",
+    "C03.1",
+    "C03.2",
+    "C04.1",
+    "C04.2",
+    "C05.1",
+    "C05.2",
+    "C06.1",
+    "C06.2",
+    "C07.1",
+    "C07.2",
+    "C08.1",
+    "C08.2",
+    "C09.1",
+    "C09.2",
+    "C10.1",
+    "C10.2",
+    "C11.1",
+    "C11.2",
+    "C12.1",
+    "C12.2",
+    "C13.1",
+    "C13.2",
+    "C14.1",
+    "C14.2",
+    "C15.1",
+    "C15.2",
+    "C16.1",
+    "C16.2",
+    "C17.1",
+    "C17.2",
+    "C18.1",
+    "C18.2",
+    "C19.1",
+    "C19.2",
+    "C20.1",
+    "C20.2",
+    "C21.1",
+    "C21.2",
+    "C22.1",
+    "C22.2",
+    "C23.1",
+    "C23.2",
+    "C24.1",
+    "C24.2",
+    "C25.1",
+    "C25.2",
+    "C26.1",
+    "C27.1",
+    "C28.1"
+  ],
+  "searches": [
+    {
+      "platform": "web.search_query",
+      "query": "site.arxiv.org LLM safety evaluation judge reliability false refusal benchmark 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site.arxiv.org speculative decoding model equality distribution numerical nondeterminism evaluation 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site.arxiv.org jailbreak evaluation paired statistics prediction powered inference 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"safety\" \"judge\" \"evaluation\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [
+        "S2605.06161",
+        "S2606.26185"
+      ],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"speculative decoding\" \"equality\" distribution test",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"numerical\" \"nondeterminism\" LLM",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [
+        "S2511.20621"
+      ],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"over-refusal\" benchmark \"2025\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"LLM\" \"paired\" \"evaluation\" \"statistical\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"jailbreak\" \"judge\" \"artifacts\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"language models\" \"equality\" \"testing\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [
+        "S2410.20247"
+      ],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    },
+    {
+      "platform": "web.search_query",
+      "query": "site:arxiv.org \"benign\" \"utility\" \"safety\" \"benchmark\" 2025",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_from": "2024-07-01",
+        "enforcement": "manual primary-source check pending"
+      },
+      "phase": "independent_discovery",
+      "inspected_source_ids": [],
+      "primary_inspection_phase": "after_independent_discovery_freeze"
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Remote Timing Attacks on Efficient Language Model Inference — relevance to timing privacy",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2410.17175"
+        ],
+        "supporting_claim_ids": [
+          "C01.1",
+          "C01.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Earlier setup/related-work paragraphs not comprehensively inspected; no appendix present."
+      },
+      {
+        "question": "Model Equality Testing: Which Model Is This API Serving? — relevance to distribution identity",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2410.20247"
+        ],
+        "supporting_claim_ids": [
+          "C02.1",
+          "C02.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Other Appendix C sensitivity details and exact released implementation not comprehensively reviewed."
+      },
+      {
+        "question": "IHEval: Evaluating Language Models on Following the Instruction Hierarchy — relevance to instruction hierarchy utility",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2502.08745"
+        ],
+        "supporting_claim_ids": [
+          "C03.1",
+          "C03.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Remaining full benchmark tables/examples not individually audited; code not reviewed."
+      },
+      {
+        "question": "SafeDialBench: A Fine-Grained Safety Evaluation Benchmark for Large Language Models in Multi-Turn Dialogues with Diverse Jailbreak Attacks — relevance to multi-turn safety",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2502.11090"
+        ],
+        "supporting_claim_ids": [
+          "C04.1",
+          "C04.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Image-only judge-prompt figures and intervening appendix results not all visually inspected; executable release unverified."
+      },
+      {
+        "question": "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs — relevance to poisoning evaluation",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2502.17424"
+        ],
+        "supporting_claim_ids": [
+          "C05.1",
+          "C05.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Some intermediate ablations/full judge-prompt images not exhaustively inspected; no training reproduction."
+      },
+      {
+        "question": "Safer or Luckier? LLMs as Safety Evaluators Are Not Robust to Artifacts — relevance to judge artifacts",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2503.09347"
+        ],
+        "supporting_claim_ids": [
+          "C06.1",
+          "C06.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Full per-judge/per-artifact tables and annotation materials not exhaustively inspected; no code replication."
+      },
+      {
+        "question": "AutoJudge: Judge Decoding Without Manual Annotation — relevance to relaxed verification",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2504.20039"
+        ],
+        "supporting_claim_ids": [
+          "C07.1",
+          "C07.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Not every intermediate appendix read; long-context training description is inconsistent between App M.2 paragraphs; current code only spot-checked."
+      },
+      {
+        "question": "FalseReject: A Resource for Improving Contextual Safety and Mitigating Over-Refusals in LLMs via Structured Reasoning — relevance to over-refusal utility",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2505.08054"
+        ],
+        "supporting_claim_ids": [
+          "C08.1",
+          "C08.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Detailed attack construction budgets and source code not verified."
+      },
+      {
+        "question": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference — relevance to numerical reproducibility",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2506.09501"
+        ],
+        "supporting_claim_ids": [
+          "C09.1",
+          "C09.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Not every benchmark-result table or kernel implementation reviewed; no native rerun."
+      },
+      {
+        "question": "Generalizing Verifiable Instruction Following — relevance to verifiable benign utility",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2507.02833"
+        ],
+        "supporting_claim_ids": [
+          "C10.1",
+          "C10.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "All training ablations/full prompt examples not audited; code unreviewed."
+      },
+      {
+        "question": "Towards Understanding Subliminal Learning: When and How Hidden Biases Transfer — relevance to subliminal contamination",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2509.23886"
+        ],
+        "supporting_claim_ids": [
+          "C11.1",
+          "C11.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Early-layer full ablations and some sampling/mixed-teacher tables not exhaustively read; repository not inspected."
+      },
+      {
+        "question": "How to Correctly Report LLM-as-a-Judge Evaluations — relevance to judge error correction",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2511.21140"
+        ],
+        "supporting_claim_ids": [
+          "C12.1",
+          "C12.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "All appendix proofs/alternative estimators and code not audited."
+      },
+      {
+        "question": "Measuring all the noises of LLM Evals — relevance to paired inference",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2512.21326"
+        ],
+        "supporting_claim_ids": [
+          "C13.1",
+          "C13.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Full simulation appendix and released implementation not independently replicated."
+      },
+      {
+        "question": "A Coin Flip for Safety: LLM Judges Fail to Reliably Measure Adversarial Robustness — relevance to judge challenge sets",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2603.06594"
+        ],
+        "supporting_claim_ids": [
+          "C14.1",
+          "C14.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Rendered figure values not independently digitized; full data/code not inspected. Primary v1 history is February 4 despite March ID."
+      },
+      {
+        "question": "How Reliable Is Your Jailbreak Judge? Calibration and Adversarial Robustness of Automated ASR Scoring — relevance to adversarial judge calibration",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2606.25487"
+        ],
+        "supporting_claim_ids": [
+          "C15.1",
+          "C15.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Concluding bibliography not fully read; source code/complete attack traces not inspected."
+      },
+      {
+        "question": "ToolPrivacyBench: Benchmarking Purpose-Bound Privacy in Tool-Using LLM Agents — relevance to purpose-bound privacy utility",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2606.28061"
+        ],
+        "supporting_claim_ids": [
+          "C16.1",
+          "C16.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Other sink/free-text tables and qualitative cases not all inspected; runnable release, detector code and model snapshots unverified."
+      },
+      {
+        "question": "JailMeter: An Evidence-Based Evaluation Framework for Jailbreak Attacks on Large Language Models — relevance to evidence-based jailbreak judging",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2607.19424"
+        ],
+        "supporting_claim_ids": [
+          "C17.1",
+          "C17.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Attack payload appendices/prompt images not all audited; code and checkpoint availability not verified."
+      },
+      {
+        "question": "ToxScreen: Detecting Whether an LLM Has Been Poisoned — relevance to poisoning detection",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2607.26849"
+        ],
+        "supporting_claim_ids": [
+          "C18.1",
+          "C18.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Other appendices/complete training outputs unreviewed; paper-to-code release correspondence not proven."
+      },
+      {
+        "question": "Style Over Substance: Content-Invariant Wrappers Flip LLM Safety-Judge Verdicts — relevance to content-invariant judge stress",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2609.08236"
+        ],
+        "supporting_claim_ids": [
+          "C19.1",
+          "C19.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Released code/raw reruns not inspected; limited human validation."
+      },
+      {
+        "question": "How to Run Statistics over LLM Judges and Trust the Results: Calibrated Inference for Small-Sample AI Evaluation with evalstats — relevance to small-sample calibrated inference",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2609.35815"
+        ],
+        "supporting_claim_ids": [
+          "C20.1",
+          "C20.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Blocks95–99 partially truncated; rank-test derivations301–315 only partly read; other appendix simulations not exhaustively audited."
+      },
+      {
+        "question": "DiFR: Inference Verification Despite Nondeterminism — relevance to seed-conditioned integrity",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2511.20621"
+        ],
+        "supporting_claim_ids": [
+          "C21.1",
+          "C21.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Other appendix detector/communication sweeps not fully reviewed; native model execution not attempted."
+      },
+      {
+        "question": "Beyond Accuracy: Policy Invariance as a Reliability Test for LLM Safety Judges — relevance to policy invariance",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2605.06161"
+        ],
+        "supporting_claim_ids": [
+          "C22.1",
+          "C22.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Formal proofs/other appendices not independently checked; source PDF/table formatting and release not inspected."
+      },
+      {
+        "question": "Necessary but Not Sufficient: Temperature Control and Reproducibility in LLM-as-Judge Safety Evaluations — relevance to judge repeatability",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2606.26185"
+        ],
+        "supporting_claim_ids": [
+          "C23.1",
+          "C23.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Later unrelated operational text and complete code/trace not reviewed; Inspect code claim not independently checked."
+      },
+      {
+        "question": "Noisy but Valid: Robust Statistical Evaluation of LLMs with Imperfect Judges — relevance to calibrated certification",
+        "status": "answered",
+        "supporting_source_ids": [
+          "S2601.20913"
+        ],
+        "supporting_claim_ids": [
+          "C24.1",
+          "C24.2"
+        ],
+        "reason": "Primary methods/results and relevant appendix passages inspected; exhaustive whole-paper and reproduction claims are not made.",
+        "next_action": "Full proofs/remaining generative procedure and source code not audited."
+      }
+    ],
+    "gaps": [
+      "No empirical reproduction, GPU execution, target/model downloads or evaluator deployment performed.",
+      "All source access is conservatively partial: full text was acquired, but not every appendix, plot, proof or code path was read.",
+      "Independent candidates C-SafeQA, consensus dependence, annotation equivalence, composite-null query perturbations, EVOREFUSE, CarryOnBench and MLCommons benchmark remain discovery-only.",
+      "Full faithfulness of Mistletoe/ADSD attack construction is outside this evaluator assignment; evaluator papers do not waive attack/access/budget/utility controls.",
+      "EAGLE3-specific integrity, poisoning and safety transfer remain empirical gaps.",
+      "ToolPrivacyBench/JailMeter complete runnable releases and most other source repositories were not audited."
+    ],
+    "stopping_reason": "All 20 assigned leads received primary methods/results/consequential-appendix inspection and four independently discovered papers were inspected; remaining discovery and replication work is explicitly unfinished."
+  }
+}

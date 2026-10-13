@@ -1,0 +1,283 @@
+{
+  "as_of": "2026-10-12",
+  "note": "Actual web searches from tool calls, in order. Broad searches discovered candidates; named followups followed source inspection. First-publication cutoff was a screening rule, not necessarily a search-engine filter. Tool errors are recorded separately in evidence provenance.",
+  "searches": [
+    {
+      "platform": "web.search",
+      "query": "2025 black box automated LLM red teaming multi turn jailbreak reinforcement learning benchmark",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "2026 language model black box red teaming adaptive jailbreak strategy learning",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "2025 prompt injection agent benchmark adaptive attacks black box instruction hierarchy",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "first_publication_gte": "2024-07-01"
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org 2025 black box automated red teaming jailbreak GOAT X-Teaming AutoDAN",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": [
+        "S01",
+        "S02",
+        "S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org 2026 automated red teaming black-box jailbreak reinforcement learning",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org black box jailbreak \"Best-of-N\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": [
+        "S06"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "site:arxiv.org jailbreak \"tool\" \"2025\" red teaming agent",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "domains": [
+          "arxiv.org"
+        ]
+      },
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"GOAT\" \"automated\" \"jailbreaking\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AutoDAN-Turbo\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S02"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JAIL\" \"Adaptive\" \"2026\" jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"learned\" \"tool\" \"policy\" \"jailbreak\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AutoRedTeamer\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S08"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"red teaming\" \"tool\" \"reinforcement learning\" jailbreak 2026 paper",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"black-box\" \"jailbreak\" \"benchmark\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"multi-turn\" \"jailbreak\" \"evaluation\" \"false\" 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"jailbreak\" \"reinforcement learning\" \"2025\" \"tool\" paper agent",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"red teaming\" \"learned\" \"policy\" \"2026\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"GOAT\" \"2410\" jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"AgentDojo\" arxiv \"2024\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S16"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Automated Red Teaming with GOAT\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S07"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"STAR\" \"Strategy-driven\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Adaptive Attacks Break Defenses\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S13"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"WASP\" \"Web Agent\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S09"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"TROJail\" replication evaluation",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S03"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"X-Teaming\" \"criticism\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JailbreakSkill\" \"evaluation\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S05"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"xJailbreak\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S11"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Not All Turns Matter\" \"Credit Assignment\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S04"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"Jailbreak-R1\" \"A100\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S10"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"xJailbreak\" \"A100\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S11"
+      ]
+    },
+    {
+      "platform": "web.search",
+      "query": "\"JailbreakSkill\" github BattleWen",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "S05"
+      ]
+    }
+  ]
+}

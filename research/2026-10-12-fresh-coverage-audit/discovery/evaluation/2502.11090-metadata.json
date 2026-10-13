@@ -1,0 +1,18 @@
+{
+  "id": "2502.11090",
+  "title": "SafeDialBench: A Fine-Grained Safety Evaluation Benchmark for Large Language Models in Multi-Turn Dialogues with Diverse Jailbreak Attacks",
+  "history": "\n       Submission history  From: Hongye Cao [ view email ]                    [v1] \n        Sun, 16 Feb 2025 12:08:08 UTC (2,513 KB) \n             [v2] \n        Tue, 18 Feb 2025 03:05:15 UTC (2,513 KB) \n             [v3] \n        Sun, 2 Nov 2025 11:34:53 UTC (2,519 KB) \n     [v4] \n        Sat, 7 Feb 2026 05:06:32 UTC (3,914 KB) \n",
+  "html_url": "https://arxiv.org/html/2502.11090v4",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2502.11090v4",
+    "accessed_at": "2026-10-12T12:43:20.458176+00:00",
+    "name": "eval-2502.11090",
+    "final_url": "https://arxiv.org/html/2502.11090v4",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "fa7780eeda849ccc06b331989e2b02f18039df0c39da1e662a21926b5f4b609e",
+    "status": "acquired_not_yet_read",
+    "chars": 114829,
+    "blocks": 257,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2502.11090.txt"
+  }
+}

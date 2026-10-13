@@ -1,0 +1,18 @@
+{
+  "id": "2504.20039",
+  "title": "AutoJudge: Judge Decoding Without Manual Annotation",
+  "history": "\n       Submission history  From: Roman Garipov [ view email ]                    [v1] \n        Mon, 28 Apr 2025 17:59:28 UTC (3,092 KB) \n             [v2] \n        Tue, 30 Sep 2025 17:21:23 UTC (2,650 KB) \n             [v3] \n        Tue, 28 Oct 2025 14:35:32 UTC (2,701 KB) \n     [v4] \n        Thu, 20 Nov 2025 14:38:33 UTC (2,690 KB) \n",
+  "html_url": "https://arxiv.org/html/2504.20039v4",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2504.20039v4",
+    "accessed_at": "2026-10-12T12:43:20.803344+00:00",
+    "name": "eval-2504.20039",
+    "final_url": "https://arxiv.org/html/2504.20039v4",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "331cb4e0bb2c398bf83213a0344c145cd082fa41bfd6726739ea7065cb3b7069",
+    "status": "acquired_not_yet_read",
+    "chars": 88657,
+    "blocks": 248,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2504.20039.txt"
+  }
+}

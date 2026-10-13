@@ -1,0 +1,18 @@
+{
+  "id": "2606.25487",
+  "title": "How Reliable Is Your Jailbreak Judge? Calibration and Adversarial Robustness of Automated ASR Scoring",
+  "history": "\n       Submission history  From: Yang Gao [ view email ]                    [v1] \n        Wed, 24 Jun 2026 07:14:17 UTC (133 KB) \n     [v2] \n        Thu, 25 Jun 2026 02:04:55 UTC (133 KB) \n",
+  "html_url": "https://arxiv.org/html/2606.25487v2",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2606.25487v2",
+    "accessed_at": "2026-10-12T12:43:22.302548+00:00",
+    "name": "eval-2606.25487",
+    "final_url": "https://arxiv.org/html/2606.25487v2",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "cf6976f889018260d22bdedf34558f6f8546f35755bbd63ab1b15a4bd22b58be",
+    "status": "acquired_not_yet_read",
+    "chars": 25233,
+    "blocks": 101,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2606.25487.txt"
+  }
+}

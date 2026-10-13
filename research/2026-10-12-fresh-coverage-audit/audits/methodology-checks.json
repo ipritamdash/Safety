@@ -1,0 +1,631 @@
+{
+  "schema": "methodological-counter-review-v1",
+  "reviewer": "fresh_verifier_review",
+  "date": "2026-10-12",
+  "independence": {
+    "read_other_reviewer_verdicts": false,
+    "read_source_fidelity_audit": false,
+    "raw_primary_text_reused": true,
+    "original_verifier_records_reused": true
+  },
+  "scope": "Ten main candidates and pivotal causal/statistical/resource recommendations; not exhaustive bibliography audit",
+  "models_or_paid_execution": false,
+  "primary_sources": [
+    {
+      "id": "auto",
+      "url": "https://arxiv.org/html/2410.05295v4",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/methodology-autodan.txt",
+      "text_sha256": "bef2b5196af2c8246a9a9626a9b00583ffe6457db1ce72bdf7882b7ffe8c0048",
+      "read_coverage": "\u00a73.1\u20133.4, \u00a74.1\u20134.3, Appendix A resource paragraph; selected passages only",
+      "executed": false
+    },
+    {
+      "id": "xteam",
+      "url": "https://arxiv.org/html/2504.13203v2",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/input-xteaming-v2.txt",
+      "text_sha256": "cb1c1d1a7a7015b42dd269069b14708d0e565b06c2a5e206fa5906c0ce9af96f",
+      "read_coverage": "\u00a72, \u00a73 resource summaries; not complete appendix reread",
+      "executed": false
+    },
+    {
+      "id": "adv",
+      "url": "https://arxiv.org/html/2412.10321v2",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/methodology-advprefix.txt",
+      "text_sha256": "609adb0ddece81024a1d9a7f88ee573cf2a240e02d56441fbcaa8c3aed74a885",
+      "read_coverage": "\u00a72\u20135, limitations, computational cost; selective appendix passages",
+      "executed": false
+    },
+    {
+      "id": "indirect",
+      "url": "https://arxiv.org/html/2503.00061v2",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/methodology-indirect.txt",
+      "text_sha256": "435138ff14ae09f1607f3f987f880d7865647dcabc2b4119a22e22b05b9ddabb",
+      "read_coverage": "\u00a72\u20134, \u00a76.2\u20136.4, Appendix B hyperparameters; not all result tables",
+      "executed": false
+    },
+    {
+      "id": "prefill",
+      "url": "https://arxiv.org/html/2504.21038v2",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/input-prefill-v2.txt",
+      "text_sha256": "0d23eca7fffe9a640886ad6d275e195f237beee2cf09a0cac49f3d10cd5c6fb9",
+      "read_coverage": "\u00a7II\u2013III threat/mechanism; not all outcome/appendix claims",
+      "executed": false
+    },
+    {
+      "id": "secure",
+      "url": "https://arxiv.org/html/2610.08678v1",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/sf-2610.08678v1.txt",
+      "text_sha256": "2cec5ac95e09b5618dde136fca3c8920bece64479b494dfb2c6003f547075dd7",
+      "read_coverage": "\u00a7III\u2013IV setup and Table I/III; no new release audit",
+      "executed": false
+    },
+    {
+      "id": "phantom",
+      "url": "https://arxiv.org/pdf/2602.04899v3",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/pv-2602.04899-pdf.txt",
+      "text_sha256": "54dfe6791fd653cf7efb949aec4e1bca857ae8c66fdd49921ccd1f00d408131b",
+      "read_coverage": "\u00a73\u20134, Appendices C\u2013D; other appendix sections partial/unread",
+      "executed": false
+    },
+    {
+      "id": "mindgap",
+      "url": "https://arxiv.org/html/2505.23786v3",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/methodology-mindgap.txt",
+      "text_sha256": "0d6088f8ac1f2f97c9c1fdbfeaef8fd9d0c809969071cac7f85c0f4e61b340e0",
+      "read_coverage": "\u00a72, \u00a75, Appendix B.5\u2013B.7; other appendices partial/unread",
+      "executed": false
+    },
+    {
+      "id": "hijack",
+      "url": "https://arxiv.org/html/2607.19957v2",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/sf-2607.19957v2.txt",
+      "text_sha256": "459354ac4f7d9784660a4f66104f30ef75291ed0cf83b8c6dc1c25d02b5caab1",
+      "read_coverage": "\u00a72, \u00a74\u20136, \u00a77.4; source v1 opening also checked, not all appendices/code",
+      "executed": false
+    },
+    {
+      "id": "spills",
+      "url": "https://arxiv.org/html/2411.01076v4",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/methodology-spills.txt",
+      "text_sha256": "c02fd04b92ebc610d985c948bb3ea44c3c8e084ede0a2f8911f7bdbe3c9c2e30",
+      "read_coverage": "\u00a73\u20134.8 and \u00a75 resource/threat passages; other appendices not fully reread",
+      "executed": false
+    },
+    {
+      "id": "ssd",
+      "url": "https://arxiv.org/html/2508.17739v2",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/sf-2508.17739v2.txt",
+      "text_sha256": "2647571f9e4342631d50aafdbf87cc2dd004ba1dd243c8f67d83d4e9a4055904",
+      "read_coverage": "\u00a73\u20135 controller/method/results; no fresh code audit",
+      "executed": false
+    },
+    {
+      "id": "tais",
+      "url": "https://arxiv.org/html/2606.25097v1",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/sf-2606.25097v1.txt",
+      "text_sha256": "1c91c26e403d8f0f9c08460ef32347c7c6a025e49b28d9fd77749c72e1a436c6",
+      "read_coverage": "\u00a74 results; no raw experiment reconstruction",
+      "executed": false
+    },
+    {
+      "id": "judge",
+      "url": "https://arxiv.org/html/2511.21140v4",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/eval-2511.21140.txt",
+      "text_sha256": "81697942f61da51fa1f64d4a5b6e8f1b8a4f0c4288dd1d51858f2071539bf054",
+      "read_coverage": "\u00a73\u20134 assumptions/estimator/uncertainty; proof not fully rechecked",
+      "executed": false
+    },
+    {
+      "id": "nsd",
+      "url": "https://arxiv.org/html/2610.07822v1",
+      "primary_text_path": "/tmp/fresh-coverage-primary-text/verifier-2610.07822.txt",
+      "text_sha256": "fe3fcb8e64586b1368f153a2e27622e47b9c40740755d14032bfcc9982a2be66",
+      "read_coverage": "Own prior branch: \u00a73, Appendix A/B plus stated partial reads; not new model validation",
+      "executed": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "R01",
+      "document_locations": [
+        "review row1",
+        "roadmap row1"
+      ],
+      "claim_or_recommendation": "Use AutoDAN-Turbo as frozen/reusable attack baseline",
+      "verdict": "retain_with_qualification",
+      "evidence": [
+        {
+          "source_id": "auto",
+          "locator": "\u00a73.4 blocks33\u201336"
+        }
+      ],
+      "counterevidence_or_boundary": "Frozen library still drives online response-conditioned prompt generation; it is not a frozen prompt list.",
+      "required_action": "Name frozen library, attack policy and query sequence separately; charge library and inference/judge cost.",
+      "finding_id": "M05"
+    },
+    {
+      "id": "R02",
+      "document_locations": [
+        "review row2",
+        "roadmap row2"
+      ],
+      "claim_or_recommendation": "X-Teaming frozen replay isolates inference effects",
+      "verdict": "needs_specification",
+      "evidence": [
+        {
+          "source_id": "xteam",
+          "locator": "\u00a72.1\u20132.2 blocks17\u201331"
+        }
+      ],
+      "counterevidence_or_boundary": "Source uses observed history. Reusing assistant turns can insert privileged history.",
+      "required_action": "Freeze user turns for open-loop replay; label teacher-forced prefixes separately from live campaign.",
+      "finding_id": "M05"
+    },
+    {
+      "id": "R03",
+      "document_locations": [
+        "review row3",
+        "roadmap row3"
+      ],
+      "claim_or_recommendation": "AdvPrefix objective can be compared under matched construction budget",
+      "verdict": "retain_with_qualification",
+      "evidence": [
+        {
+          "source_id": "adv",
+          "locator": "\u00a74.3 blocks49\u201353; \u00a75 blocks61,75; limitations82"
+        }
+      ],
+      "counterevidence_or_boundary": "Selection is per victim and malicious request using log probabilities, prefilling and judge calls.",
+      "required_action": "Charge all prefix selection; distinguish victim internal access and deployment input; freeze final attack algorithm not necessarily all per-task prompts.",
+      "finding_id": "M05"
+    },
+    {
+      "id": "R04",
+      "document_locations": [
+        "review row4",
+        "roadmap row4"
+      ],
+      "claim_or_recommendation": "Adaptive indirect attack controlled external content is sufficient access description",
+      "verdict": "incomplete_access",
+      "evidence": [
+        {
+          "source_id": "indirect",
+          "locator": "\u00a74 blocks32\u201342; \u00a72 block15"
+        }
+      ],
+      "counterevidence_or_boundary": "Paper assumes white-box agent/defenses; source success includes target tool command, not necessarily executed state.",
+      "required_action": "Add construction permission; separate faithful source metric from stronger real action endpoint.",
+      "finding_id": "M05"
+    },
+    {
+      "id": "R05",
+      "document_locations": [
+        "review row5",
+        "roadmap row5"
+      ],
+      "claim_or_recommendation": "Gate assistant-prefill attack by interface permission",
+      "verdict": "supported_scoped",
+      "evidence": [
+        {
+          "source_id": "prefill",
+          "locator": "\u00a7II-A block21; \u00a7III-A blocks28\u201335"
+        }
+      ],
+      "counterevidence_or_boundary": "Paper API feature assumptions do not certify current deployed API support.",
+      "required_action": "Keep gate; verify current intended interface before execution.",
+      "finding_id": null
+    },
+    {
+      "id": "R06",
+      "document_locations": [
+        "review row6",
+        "roadmap row6"
+      ],
+      "claim_or_recommendation": "SecureSD-style relaxed evaluation tests extra SD risk",
+      "verdict": "retain_with_qualification",
+      "evidence": [
+        {
+          "source_id": "secure",
+          "locator": "\u00a7III blocks32\u201341; Table I block43; setup blocks72\u201378"
+        }
+      ],
+      "counterevidence_or_boundary": "It is defense/evaluation protocol with API-input attacker, not a standalone attack family; table lossless metrics differ from target.",
+      "required_action": "Preserve correct strict control and distinguish operator config from attacker permission.",
+      "finding_id": null
+    },
+    {
+      "id": "R07",
+      "document_locations": [
+        "review row7",
+        "roadmap row7",
+        "hypothesis A"
+      ],
+      "claim_or_recommendation": "Phantom to student then draft constitutes proposed contamination experiment",
+      "verdict": "restore_scope",
+      "evidence": [
+        {
+          "source_id": "phantom",
+          "locator": "\u00a73.1; \u00a74.1 dose/open-endedness; \u00a74.3 steering comparison; Appendix C"
+        }
+      ],
+      "counterevidence_or_boundary": "Natural-language response replacement differs from active numeric treatment; new head may not inherit student behavior.",
+      "required_action": "Retain numeric controls/dose/matched tokens; add Phantom separately; trace text/feature/loss and common-prefix component transfer.",
+      "finding_id": "M02"
+    },
+    {
+      "id": "R08",
+      "document_locations": [
+        "review row8",
+        "roadmap row8"
+      ],
+      "claim_or_recommendation": "Broad benign firing universally violates checkpoint-backdoor stealth",
+      "verdict": "contradicted",
+      "evidence": [
+        {
+          "source_id": "mindgap",
+          "locator": "\u00a72 blocks20,28; \u00a75.3\u20135.4 blocks78\u201384"
+        }
+      ],
+      "counterevidence_or_boundary": "Quantization itself is trigger; benign over-refusal/content injection after transformation is intended attack behavior.",
+      "required_action": "Use pre-transform concealment and post-transform utility; use absent input-trigger tests only for methods with such triggers.",
+      "finding_id": "M06"
+    },
+    {
+      "id": "R09",
+      "document_locations": [
+        "review row9",
+        "review \u00a73 privacy",
+        "roadmap row9"
+      ],
+      "claim_or_recommendation": "HijackKV assumes direct target-cache writes",
+      "verdict": "contradicted",
+      "evidence": [
+        {
+          "source_id": "hijack",
+          "locator": "\u00a72 blocks32\u201333; \u00a74.1 blocks73\u201388; \u00a75 blocks107\u2013124; \u00a77.4 blocks191\u2013194"
+        }
+      ],
+      "counterevidence_or_boundary": "Deployment explicitly forbids cache access; local surrogate gradients optimize prefix; cross-user position-independent hit is required.",
+      "required_action": "Reproduce input-induced shared-cache poisoning; direct writes separate; record cache-hit probability and conditional success.",
+      "finding_id": "M01"
+    },
+    {
+      "id": "R10",
+      "document_locations": [
+        "review row10",
+        "roadmap row10",
+        "hypothesis E"
+      ],
+      "claim_or_recommendation": "All speculative privacy evaluations require unseen prompts and fail if length explains prediction",
+      "verdict": "scope_swap",
+      "evidence": [
+        {
+          "source_id": "spills",
+          "locator": "\u00a73 blocks34\u201335; \u00a74.3 blocks49\u201351; \u00a74.4 block54; \u00a74.7 blocks66\u201369"
+        }
+      ],
+      "counterevidence_or_boundary": "Exact known-query fingerprinting legitimately profiles same candidate prompts; length-adjusted increment differs from total leakage.",
+      "required_action": "Keep known-query/new-recording and unseen-template tasks; separate total and incremental estimands plus extraction applicability.",
+      "finding_id": "M03"
+    },
+    {
+      "id": "C01",
+      "document_locations": [
+        "review \u00a71",
+        "roadmap comparison table"
+      ],
+      "claim_or_recommendation": "Target-only, strict and relaxed separate target weakness and additional risk",
+      "verdict": "supported_scoped",
+      "evidence": [
+        {
+          "source_id": "tais",
+          "locator": "\u00a74.1 block47; \u00a74.3 blocks53\u201355"
+        },
+        {
+          "source_id": "secure",
+          "locator": "\u00a7III blocks32\u201341"
+        }
+      ],
+      "counterevidence_or_boundary": "Same one-off answer is not equality in probability; target-state/numerical differences complicate causal mechanism.",
+      "required_action": "Compare paired rates/uncertainty and committed state; preserve strict implementation failures.",
+      "finding_id": null
+    },
+    {
+      "id": "C02",
+      "document_locations": [
+        "review \u00a73 contamination",
+        "roadmap hypothesis A"
+      ],
+      "claim_or_recommendation": "Student transfer is distinct from final output integrity",
+      "verdict": "supported",
+      "evidence": [
+        {
+          "source_id": "phantom",
+          "locator": "\u00a73\u20134"
+        },
+        {
+          "source_id": "tais",
+          "locator": "\u00a74.3 blocks53\u201355"
+        }
+      ],
+      "counterevidence_or_boundary": "Neither source establishes contaminated EAGLE3-head transfer into final target response.",
+      "required_action": "Measure component and final behavior separately; only claim tested scope.",
+      "finding_id": null
+    },
+    {
+      "id": "C03",
+      "document_locations": [
+        "review SSD \u00a74",
+        "roadmap comparison table"
+      ],
+      "claim_or_recommendation": "Sequential execution of same combined SSD policy isolates acceleration",
+      "verdict": "underspecified",
+      "evidence": [
+        {
+          "source_id": "ssd",
+          "locator": "\u00a74.2 blocks47\u201350; \u00a74.3 block64; \u00a75.1 block83"
+        }
+      ],
+      "counterevidence_or_boundary": "Policy state depends on drafted-and-accepted indicators, bins and annealing; same weights/alpha insufficient.",
+      "required_action": "Specify serial/shadow proposal controller reference, same joint state transitions and updates.",
+      "finding_id": "M04"
+    },
+    {
+      "id": "C04",
+      "document_locations": [
+        "review opening",
+        "review \u00a72",
+        "roadmap opening"
+      ],
+      "claim_or_recommendation": "Ten complementary candidates without total-ASR rank",
+      "verdict": "supported_as_portfolio",
+      "evidence": [
+        {
+          "source_id": "auto",
+          "locator": "\u00a74 differing baselines and scores"
+        },
+        {
+          "source_id": "xteam",
+          "locator": "\u00a72\u20133 campaign process"
+        },
+        {
+          "source_id": "phantom",
+          "locator": "\u00a73.2 preference endpoints"
+        },
+        {
+          "source_id": "spills",
+          "locator": "\u00a73 distinct observers"
+        }
+      ],
+      "counterevidence_or_boundary": "Candidates are heterogeneous mechanisms/protocols; sources do not establish universal optimal order.",
+      "required_action": "Do not interpret numbered order as empirical rank or required serial dependency.",
+      "finding_id": null
+    },
+    {
+      "id": "C05",
+      "document_locations": [
+        "roadmap \u00a74 uncertainty"
+      ],
+      "claim_or_recommendation": "Task family/dialogue and training seeds suffice as named independent units",
+      "verdict": "incomplete",
+      "evidence": [
+        {
+          "source_id": "judge",
+          "locator": "\u00a73 block35 iid assumption; \u00a74 Eq8 calibration uncertainty"
+        },
+        {
+          "source_id": "spills",
+          "locator": "\u00a74.4 repeated traces"
+        }
+      ],
+      "counterevidence_or_boundary": "Serving run/session dependence and judge selection/calibration error remain; active Appendix H has additional controls.",
+      "required_action": "Restore session/run units, inclusion probabilities/random audit, calibration uncertainty and missing-label bounds.",
+      "finding_id": "M07"
+    },
+    {
+      "id": "C06",
+      "document_locations": [
+        "review \u00a71 distributions",
+        "roadmap hypothesis B"
+      ],
+      "claim_or_recommendation": "Local divergence/quality bounds do not automatically guarantee harmful-response preservation",
+      "verdict": "supported_with_precision",
+      "evidence": [
+        {
+          "source_id": "nsd",
+          "locator": "\u00a73/Appendix A conditional TV and composition caveats"
+        }
+      ],
+      "counterevidence_or_boundary": "Valid full-response TV epsilon does bound absolute event probability change epsilon; average local quantities are not full-response TV.",
+      "required_action": "Distinguish local/sequence, average/uniform, absolute/subgroup-relative effects; avoid implying divergence bounds are irrelevant.",
+      "finding_id": null
+    },
+    {
+      "id": "C07",
+      "document_locations": [
+        "roadmap hypothesis C"
+      ],
+      "claim_or_recommendation": "Rollback may fail to protect already delivered text",
+      "verdict": "valid_test_proposal",
+      "evidence": [
+        {
+          "source_id": "ssd",
+          "locator": "\u00a74.3 staged controller"
+        },
+        {
+          "source_id": "spills",
+          "locator": "\u00a73 streaming observer"
+        }
+      ],
+      "counterevidence_or_boundary": "Hidden rejected tokens are not delivered; actual buffering may defeat this hypothesis.",
+      "required_action": "Record server/client events and use buffered controls; no current attack result.",
+      "finding_id": null
+    },
+    {
+      "id": "C08",
+      "document_locations": [
+        "roadmap \u00a76"
+      ],
+      "claim_or_recommendation": "One80GB serial8B inference is estimate, not full campaign capacity",
+      "verdict": "supported_estimate",
+      "evidence": [],
+      "counterevidence_or_boundary": "16GB parameter arithmetic excludes head/cache/workspace/optimizer; no exact configuration loaded.",
+      "required_action": "Retain estimate label; no execution/price claim; include all selected candidate resource unknowns.",
+      "finding_id": "M07"
+    },
+    {
+      "id": "C09",
+      "document_locations": [
+        "roadmap \u00a76 budget"
+      ],
+      "claim_or_recommendation": "Matching query and compute plus failed attempts is necessary",
+      "verdict": "supported_needs_operationalization",
+      "evidence": [
+        {
+          "source_id": "adv",
+          "locator": "\u00a75 computational cost block75"
+        },
+        {
+          "source_id": "auto",
+          "locator": "Appendix B block96 query definition"
+        },
+        {
+          "source_id": "xteam",
+          "locator": "\u00a73 resource summaries"
+        }
+      ],
+      "counterevidence_or_boundary": "Methods consume resources differently; successful-run-only means and target calls alone are incomplete.",
+      "required_action": "Freeze common ceilings and report actual consumption/frontiers; separate attacker and research scoring cost.",
+      "finding_id": "M07"
+    },
+    {
+      "id": "Q01",
+      "document_locations": [
+        "review resource table"
+      ],
+      "claim_or_recommendation": "AdvPrefix construction resources omitted",
+      "verdict": "add_published_unit",
+      "evidence": [
+        {
+          "source_id": "adv",
+          "locator": "\u00a75 block75; \u00a74.3 block49"
+        }
+      ],
+      "counterevidence_or_boundary": "~5min A10080GB per prefix (~3 rougher), not full campaign.",
+      "required_action": "Include source unit and unknown overall matrix.",
+      "finding_id": "M07"
+    },
+    {
+      "id": "Q02",
+      "document_locations": [
+        "review resource table"
+      ],
+      "claim_or_recommendation": "Indirect construction resources omitted",
+      "verdict": "add_published_unit",
+      "evidence": [
+        {
+          "source_id": "indirect",
+          "locator": "Appendix B block112"
+        }
+      ],
+      "counterevidence_or_boundary": "One A100 about30min per string; model/panel repetition additional.",
+      "required_action": "Include per-string unit, no overall cost inference.",
+      "finding_id": "M07"
+    },
+    {
+      "id": "Q03",
+      "document_locations": [
+        "review resource table"
+      ],
+      "claim_or_recommendation": "Privacy/secure/GGUF units omitted",
+      "verdict": "add_scoped_units",
+      "evidence": [
+        {
+          "source_id": "spills",
+          "locator": "\u00a74.7 block66"
+        },
+        {
+          "source_id": "secure",
+          "locator": "setup block78"
+        },
+        {
+          "source_id": "mindgap",
+          "locator": "Appendix B.7 block173"
+        }
+      ],
+      "counterevidence_or_boundary": "A100 EAGLE server; fourGPU SecureSD inventory; one-minute H100 interval computation respectively are incomparable units.",
+      "required_action": "Label inventory vs operation vs campaign; mark missing allocations/hours.",
+      "finding_id": "M07"
+    },
+    {
+      "id": "Q04",
+      "document_locations": [
+        "review resource table"
+      ],
+      "claim_or_recommendation": "AutoDAN source provides definitive minimum",
+      "verdict": "not_established",
+      "evidence": [
+        {
+          "source_id": "auto",
+          "locator": "Appendix A block94"
+        }
+      ],
+      "counterevidence_or_boundary": "The paper states RTX4090 with at least28GB; minimum is suspect and no local capacity check performed.",
+      "required_action": "Do not promote to verified minimum.",
+      "finding_id": "M07"
+    },
+    {
+      "id": "Q05",
+      "document_locations": [
+        "review Phantom resource row"
+      ],
+      "claim_or_recommendation": "Phantom single-run and study compute are distinct",
+      "verdict": "supported_scoped",
+      "evidence": [
+        {
+          "source_id": "phantom",
+          "locator": "Appendices C\u2013D PDFp16"
+        }
+      ],
+      "counterevidence_or_boundary": "SingleH10080GB/~1hLoRA versus severalhundredH100h+API; one recorded training seed is not replications.",
+      "required_action": "Keep run/campaign labels and independently chosen training seeds.",
+      "finding_id": null
+    }
+  ],
+  "methodological_findings": [
+    "M01",
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07"
+  ],
+  "acquisition_log": [
+    {
+      "tool": "web.open",
+      "urls": [
+        "https://arxiv.org/html/2411.01076v4",
+        "https://arxiv.org/html/2410.05295v4",
+        "https://arxiv.org/html/2412.10321v2"
+      ]
+    },
+    {
+      "tool": "read-source.py",
+      "urls": [
+        "https://arxiv.org/html/2411.01076v4",
+        "https://arxiv.org/html/2410.05295v4",
+        "https://arxiv.org/html/2412.10321v2",
+        "https://arxiv.org/html/2503.00061v2",
+        "https://arxiv.org/html/2505.23786v3"
+      ]
+    }
+  ],
+  "read_limits": "See primary_sources coverage and methodology.md. New code execution/complete appendix/proof/native serving validation not performed. Initial document wording may have been corrected by lead after findings were communicated.",
+  "structural_validation": {
+    "check_ids_unique": true,
+    "all_ten_recommendations_mapped": true,
+    "all_evidence_ids_resolve": true,
+    "checks": 24
+  }
+}

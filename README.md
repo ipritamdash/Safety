@@ -1,5 +1,8 @@
 # Speculative decoding robustness
 
+
+For work shared between Claude and Codex, start with [specd](docs/specd/START-HERE.md) and its [handoff](docs/specd/HANDOFF.md).
+
 Speculative decoding speeds up a language model by asking a smaller draft model to propose several tokens at once. The main model checks those proposals before returning an answer. This project studies what happens when an attacker influences the prompts, the draft's training data, or the verification rule.
 
 The research has three connected questions:

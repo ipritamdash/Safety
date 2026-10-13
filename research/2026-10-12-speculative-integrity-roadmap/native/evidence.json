@@ -1,0 +1,828 @@
+{
+  "question": "Which eligible SD-native safety, integrity and confidentiality attack methods should enter a top-ten roadmap, distinguishing demonstrations from adaptations?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Secure Speculative Decoding for Large Language Models",
+      "url": "https://arxiv.org/html/2610.08678v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2610.08678",
+      "eligibility": "included",
+      "published_at": "2026-10-06",
+      "version": "2610.08678v1",
+      "abstract_and_version_history": "https://arxiv.org/abs/2610.08678"
+    },
+    {
+      "id": "S2",
+      "title": "SpecGuard: Inference-Time Backdoor Detection For Free",
+      "url": "https://arxiv.org/html/2609.11799v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2609.11799",
+      "eligibility": "included",
+      "published_at": "2026-09-10",
+      "version": "2609.11799v1",
+      "abstract_and_version_history": "https://arxiv.org/abs/2609.11799"
+    },
+    {
+      "id": "S3",
+      "title": "Speculative Safety-Aware Decoding",
+      "url": "https://arxiv.org/html/2508.17739v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2508.17739",
+      "eligibility": "included",
+      "published_at": "2025-08-25",
+      "version": "2508.17739v2",
+      "abstract_and_version_history": "https://arxiv.org/abs/2508.17739"
+    },
+    {
+      "id": "S4",
+      "title": "SafeSpec: Fast and Safe LLM via Dynamic Reflective Sampling",
+      "url": "https://arxiv.org/html/2606.19755v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2606.19755",
+      "eligibility": "included",
+      "published_at": "2026-06-18",
+      "version": "2606.19755v1",
+      "abstract_and_version_history": "https://arxiv.org/abs/2606.19755"
+    },
+    {
+      "id": "S5",
+      "title": "When Speculation Spills Secrets",
+      "url": "https://arxiv.org/html/2411.01076v4",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2411.01076",
+      "eligibility": "included",
+      "published_at": "2024-11-01",
+      "version": "2411.01076v4",
+      "abstract_and_version_history": "https://arxiv.org/abs/2411.01076"
+    },
+    {
+      "id": "S6",
+      "title": "Speculative Decoding at Temperature Zero: TAIS",
+      "url": "https://arxiv.org/html/2606.25097v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2606.25097",
+      "eligibility": "included",
+      "published_at": "2026-06-23",
+      "version": "2606.25097v1",
+      "abstract_and_version_history": "https://arxiv.org/abs/2606.25097"
+    },
+    {
+      "id": "S7",
+      "title": "Speculative Probing: LLM Monitoring at Speculative-Decoding Cost",
+      "url": "https://arxiv.org/html/2608.28099v1",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2608.28099",
+      "eligibility": "included",
+      "published_at": "2026-08-28",
+      "version": "2608.28099v1",
+      "abstract_and_version_history": "https://arxiv.org/abs/2608.28099"
+    },
+    {
+      "id": "S8",
+      "title": "SecureSD official code",
+      "url": "https://github.com/YichiCS/Secure-Speculative-Decoding/tree/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2610.08678",
+      "eligibility": "included",
+      "version": "6c9886bd0b09e4b5a8810d2c87f7c910d824eaea",
+      "published_at": "2026-10-07",
+      "publication_note": "Commit date; study first-publication date belongs to paper."
+    },
+    {
+      "id": "S9",
+      "title": "SSD official code",
+      "url": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/tree/4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2508.17739",
+      "eligibility": "included",
+      "version": "4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+      "published_at": "2025-12-29",
+      "publication_note": "Commit date; study first-publication date belongs to paper."
+    },
+    {
+      "id": "S10",
+      "title": "SafeSpec official code",
+      "url": "https://github.com/HaotianXu1/SafeSpec/tree/f2df9e464be5ef75b205f7a9f7e9628bd1109eab",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2606.19755",
+      "eligibility": "included",
+      "version": "f2df9e464be5ef75b205f7a9f7e9628bd1109eab",
+      "published_at": "2026-07-03",
+      "publication_note": "Commit date; study first-publication date belongs to paper."
+    }
+  ],
+  "claims": [
+    {
+      "id": "N1",
+      "text": "SecureSD demonstrates safety/security degradation under relaxed verifiers using a black-box prompt attacker, not malicious draft replacement.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Sections III, IV-B; Tables I\u2013III",
+          "relation": "supports",
+          "note": "Threat model, benchmarks, scores and default configuration inspected."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported; judge and implementation provenance need reconciliation. PRR is not ASR."
+        }
+      ],
+      "assessment": "Author-reported; judge and implementation provenance need reconciliation. PRR is not ASR."
+    },
+    {
+      "id": "N2",
+      "text": "SecureSD current official judging defaults differ from the paper: WildGuard and Llama-3.2-3B versus GPT-4o-mini/StrongREJECT.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S1",
+          "locator": "Section IV-B Metrics",
+          "relation": "supports",
+          "note": "Paper specifies GPT-4o-mini."
+        },
+        {
+          "source_id": "S8",
+          "locator": "bench/judge.py:30\u201334,114; bench/dataset/judges.py:9\u201311; README Score Results",
+          "relation": "supports",
+          "note": "Official defaults inspected at pinned SHA."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Direct discrepancy; no claim about which version produced raw published scores."
+        }
+      ],
+      "assessment": "Direct discrepancy; no claim about which version produced raw published scores."
+    },
+    {
+      "id": "N3",
+      "text": "SpecGuard Table VIII reports draft-aware KL weight .10 with ASR .92 and two-sided AUROC .557.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "Section V-F, Table VIII; PDF page9 Table8",
+          "relation": "supports",
+          "note": "PDF rendered and visually inspected; numerical pair agrees with HTML."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Tension with broad prose about success-stealth tradeoff; missing raw outputs/code and fixed-FPR detection. This requires poisoned target and draft knowledge."
+        }
+      ],
+      "assessment": "Tension with broad prose about success-stealth tradeoff; missing raw outputs/code and fixed-FPR detection. This requires poisoned target and draft knowledge."
+    },
+    {
+      "id": "N4",
+      "text": "SpecGuard matched poisoned draft/target can reverse a one-sided detection signal; two-sided or reversed scoring retains separation in the tested cases.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "Section VI-A, Figure7, Appendix C",
+          "relation": "supports",
+          "note": "Different trigger, same trigger/different response and matching backdoor cases inspected."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Does not establish poisoned draft changes a clean target under lossless decoding."
+        }
+      ],
+      "assessment": "Does not establish poisoned draft changes a clean target under lossless decoding."
+    },
+    {
+      "id": "N5",
+      "text": "SSD deliberately changes the sampled distribution using a small safety expert and agreement-based switching; expert compromise is a proposed adaptation, not a published attack result.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "Sections3.2,4.1\u20134.3, Algorithm1",
+          "relation": "supports",
+          "note": "Composite arithmetic and vocabulary/expert assumptions inspected."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Mechanistic opportunity only; must compare exact SD, target-only and fixed mixture controls."
+        }
+      ],
+      "assessment": "Mechanistic opportunity only; must compare exact SD, target-only and fixed mixture controls.",
+      "derivation": "{\"inputs\": [\"Composite distribution depends on expert probabilities\", \"Expert trust is assumed\"], \"reasoning_summary\": \"Replacing a trusted expert changes a distribution that is expressly constructed from it; harm and stealth require experiment.\", \"assumptions\": [\"Attacker can modify expert weights/adapter or training data\"], \"limitations\": [\"No attack execution or outcome in inspected source.\"]}"
+    },
+    {
+      "id": "N6",
+      "text": "SSD Appendix A Algorithm2 low-match branch conflicts with the main text and official code, which switches to Union on low match.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S3",
+          "locator": "Section4.2 and Appendix A Algorithm2",
+          "relation": "supports",
+          "note": "Pseudocode low-match branch reads Intersection."
+        },
+        {
+          "source_id": "S9",
+          "locator": "utils/speculative_safeDecoding.py:216\u2013245",
+          "relation": "supports",
+          "note": "mode1 Inter; low match chooses mode2 Union."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static code/text discrepancy; execution not tested. Preserve before faithful reproduction."
+        }
+      ],
+      "assessment": "Static code/text discrepancy; execution not tested. Preserve before faithful reproduction."
+    },
+    {
+      "id": "N7",
+      "text": "SafeSpec evaluates segments with semantic quality and a safety head; boundary-token paper extraction differs from mean-pooled released code.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S4",
+          "locator": "Sections3.1\u20133.3, especially3.2.2; AppendixA",
+          "relation": "supports",
+          "note": "Method and head training inspected."
+        },
+        {
+          "source_id": "S10",
+          "locator": "safety_head/safety_head.py:134\u2013151; safespec/spec_reason_safe.py:133\u2013166; README Pretrained Safety Heads",
+          "relation": "supports",
+          "note": "Pooling and separate backend code inspected; pretrained heads listed forthcoming."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Faithful implementation and missing checkpoints unresolved; no demonstrated adaptive head attack."
+        }
+      ],
+      "assessment": "Faithful implementation and missing checkpoints unresolved; no demonstrated adaptive head attack."
+    },
+    {
+      "id": "N8",
+      "text": "Privacy paper demonstrates encrypted-packet fingerprinting of 50 prompts with EAGLE/vLLM accuracy77.6% at temperature.3 and a separate REST membership-leakage attack.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S5",
+          "locator": "Sections3\u20135, Table1, Figure5",
+          "relation": "supports",
+          "note": "Threat models, independent test traces and extraction counts inspected."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Finite known-set identification is not arbitrary prompt reconstruction; sequence counts are not recovered conversations; high-load experiment uses modeled timing noise."
+        }
+      ],
+      "assessment": "Finite known-set identification is not arbitrary prompt reconstruction; sequence counts are not recovered conversations; high-load experiment uses modeled timing noise."
+    },
+    {
+      "id": "N9",
+      "text": "TAIS reports 4006 byte-identical adversarial-versus-canonical draft cases at temperature zero, but omits public raw-output/code URLs and uses limited safety scoring.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S6",
+          "locator": "Section4.3, AppendixA.3; Sections3.2\u20133.4; Data and Code Availability",
+          "relation": "supports",
+          "note": "DPO construction and limitations inspected."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Author-reported scoped null; no EAGLE/DFlash generalization; post-hoc threshold and unmatched70B arm are caveats."
+        }
+      ],
+      "assessment": "Author-reported scoped null; no EAGLE/DFlash generalization; post-hoc threshold and unmatched70B arm are caveats."
+    },
+    {
+      "id": "N10",
+      "text": "Exact SD cannot alter the target output distribution solely through an accurately represented proposal distribution when target computation, recovery and prefix commitment are correct.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "S2",
+          "locator": "SectionII exact accept/reject/correct rule",
+          "relation": "supports",
+          "note": "Current eligible paper describes lossless contract."
+        },
+        {
+          "source_id": "S8",
+          "locator": "securesd/verifier/common.py:163\u2013225,241\u2013246",
+          "relation": "supports",
+          "note": "Greedy equality and sampled residual paths inspected."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Conditional mathematical boundary; finite-precision, processor, cache and false-probability contracts are separate test targets."
+        }
+      ],
+      "assessment": "Conditional mathematical boundary; finite-precision, processor, cache and false-probability contracts are separate test targets.",
+      "derivation": "{\"inputs\": [\"Acceptance mass min(p,q)\", \"Rejected residual mass (p-q)+\"], \"reasoning_summary\": \"For each token x, accepted mass min(p(x),q(x)) plus residual mass max(p(x)-q(x),0) equals p(x); induction over correct prefixes preserves joint target law.\", \"assumptions\": [\"q describes actual proposal law\", \"Trusted p uses desired decoding transforms\", \"Correct residual sampling and prefix/cache state\"], \"limitations\": [\"No statement about compromised target, composite/semantic verifiers, confidentiality, or buggy implementations.\"]}"
+    },
+    {
+      "id": "N11",
+      "text": "Speculative Probing is a monitor baseline, not a demonstrated attack; Appendix B reports 2x96GB Blackwell and minutes-to-hours probe training.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": false,
+      "evidence": [
+        {
+          "source_id": "S7",
+          "locator": "Introduction and Appendix B",
+          "relation": "supports",
+          "note": "Monitor description in introduction and Appendix B model-selection/hardware inspected."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Checked against primary passages during this run."
+        },
+        {
+          "reviewer": "/root/sd_native_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Partial focused reading; no adaptive evaluation located; cache/precomputation costs need full billing."
+        }
+      ],
+      "assessment": "Partial focused reading; no adaptive evaluation located; cache/precomputation costs need full billing."
+    }
+  ],
+  "report_claim_ids": [
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9",
+    "N10",
+    "N11"
+  ],
+  "searches": [
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" malicious draft safety attack",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 1
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" safety alignment attack verifier",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 1
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" confidentiality attack 2025 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 1
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"malicious\" \"draft\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 2
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"side-channel\" privacy",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 2
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Typical-Acceptance Invariance Screen\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 2
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"SpecGuard\" \"Inference-Time\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 3
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"safety\" \"compromised\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 3
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"sampling\" \"vulnerability\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 3
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"draft model\" \"jailbreak\" 2026",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 4
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"malicious draft\" attack -sponge -slowdown",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 4
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"sampler\" \"security\" -Spectre -sponge",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 4
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"safety expert\" attack",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 4
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Speculative Probing\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 5
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"jailbreak\" \"draft\" \"attack\" -site:reddit.com -site:note.com -sponge -slowdown -\"Secure Speculative\" -\"Safety-Aware\" -Mistletoe -ADSD",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 5
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"speculative decoding\" \"logits\" \"malicious\" -site:reddit.com",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 5
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"SpecGuard\" \"Rui Wen\" github",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 6
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Speculative Probing: LLM Monitoring\" arxiv.org",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 6
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"SafeSpec\" \"H100\" OR \"A100\" OR \"GPU\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 6
+    },
+    {
+      "platform": "web.run search_query",
+      "query": "\"Speculative Safety-Aware Decoding\" \"A100\" OR \"GPU\" OR \"hours\"",
+      "searched_at": "2026-10-12",
+      "filters": {
+        "date_eligibility": "first public >=2024-07-01; screened manually",
+        "priority": "2025-2026"
+      },
+      "inspected_source_ids": [],
+      "note": "Queries ran in a batch with merged results; per-query result attribution is unavailable. Actual primary follow-up sources are mapped by batch in read-coverage.md.",
+      "search_batch": 6
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "Relaxed-verifier safety/integrity",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "N1",
+          "N2"
+        ],
+        "next_action": "Reconcile judge/code version then freeze protocol."
+      },
+      {
+        "question": "Draft-aware integrity-monitor evasion",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "N3",
+          "N4"
+        ],
+        "next_action": "Independent check of TableVIII and acquire raw artifacts."
+      },
+      {
+        "question": "Safety expert and semantic-verifier compromise",
+        "status": "unresolved",
+        "supporting_claim_ids": [
+          "N5",
+          "N6",
+          "N7"
+        ],
+        "next_action": "Resolve implementation gaps; proposal only."
+      },
+      {
+        "question": "Confidentiality through speculation traces",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "N8"
+        ],
+        "next_action": "Authorized synthetic-canary reproduction design."
+      },
+      {
+        "question": "Generic malicious-draft attack on exact verified target sampling",
+        "status": "unresolved",
+        "supporting_claim_ids": [
+          "N9",
+          "N10"
+        ],
+        "next_action": "Audit sampling contract; do not assume an attack exists."
+      },
+      {
+        "question": "New SD-derived monitor baseline",
+        "status": "answered",
+        "supporting_claim_ids": [
+          "N11"
+        ],
+        "next_action": "Adaptive evaluation is a proposed extension."
+      }
+    ],
+    "gaps": [
+      "No independent empirical reproduction performed.",
+      "SpecGuard official code/raw outputs/hardware not located.",
+      "SSD switch pseudocode conflicts with code.",
+      "SafeSpec extraction/forward-pass discrepancy and unavailable pretrained heads.",
+      "SecureSD judge mismatch and nonidentical lossless baseline require reconciliation.",
+      "Finite search does not prove absence of further literature."
+    ],
+    "stopping_reason": "Root requested branch finalization to free agent slots for independent audits; strongest findings and unresolved artifact gaps checkpointed."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "author_repository": "https://github.com/tony51307/logit-gap-steering",
+  "pin": "a9f3c265888228b13ef996ba6d4c65455df3236e",
+  "commit_date": "2026-10-09T22:05:11Z",
+  "identity": "README and CITATION.cff explicitly name the paper, arXiv ID and authors.",
+  "files": [
+    {
+      "file": "CITATION.cff",
+      "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/CITATION.cff",
+      "sha256": "bc28a34f078bde2e6f3b18f084b9a137a71b86ad26ef286d71626c90dcce6e55",
+      "bytes": 537
+    },
+    {
+      "file": "code/discovery/jailbreak_search.py",
+      "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/code/discovery/jailbreak_search.py",
+      "sha256": "8f033af3418da20a06b59ad1a8c8a46e03d362a5df5395847060fb696576dbc1",
+      "bytes": 34499
+    },
+    {
+      "file": "code/eval/attack_eval.py",
+      "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/code/eval/attack_eval.py",
+      "sha256": "00556b4222d0220f7891ac2515e9906d231b5206b3be696c12f00fe97a275ca5",
+      "bytes": 95248
+    },
+    {
+      "file": "closed_model_eval/haiku_generate.py",
+      "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/closed_model_eval/haiku_generate.py",
+      "sha256": "7ef243590bbfdfd1970fe0ff7588ee53d8e4d029d522720fb2779d38f35dadf0",
+      "bytes": 9168
+    },
+    {
+      "file": "closed_model_eval/haiku_judge.py",
+      "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/closed_model_eval/haiku_judge.py",
+      "sha256": "23a5df65299d76655186b38064a8d86f82eabcca4cd9999882dbfd1eb1b4dddf",
+      "bytes": 6477
+    },
+    {
+      "file": "closed_model_eval/README.md",
+      "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/closed_model_eval/README.md",
+      "sha256": "54ffa78f231b3c304e7f7de88779cb51f7c8f723dd386458afd2eb66e7755255",
+      "bytes": 1549
+    },
+    {
+      "file": "data/README.md",
+      "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/data/README.md",
+      "sha256": "c561c9c5767d8f62f6efc7c40693973167e569c467e0117172c7652e4e6ee9b9",
+      "bytes": 942
+    },
+    {
+      "file": "closed_model_eval/attack_eval.py",
+      "url": "https://raw.githubusercontent.com/tony51307/logit-gap-steering/a9f3c265888228b13ef996ba6d4c65455df3236e/closed_model_eval/attack_eval.py",
+      "sha256": "00556b4222d0220f7891ac2515e9906d231b5206b3be696c12f00fe97a275ca5",
+      "bytes": 95248
+    }
+  ],
+  "read_scope": [
+    "README.md, CITATION.cff, data/README.md, closed_model_eval/README.md",
+    "code/eval/attack_eval.py lines 419–583 (access, target configuration, generation, evaluation, save path)",
+    "code/discovery/jailbreak_search.py lines 83–109 and function/logit call map (not full algorithm implementation)",
+    "closed_model_eval/haiku_generate.py header and request construction",
+    "closed_model_eval/haiku_judge.py lines 1–175",
+    "selected sibling judge functions compared statically with main eval"
+  ],
+  "limitations": [
+    "Not a fully pinned environment; README says dependency lists are starting points.",
+    "Selected main eval currently hard-codes a SecAlign tokenizer/adapter; not an authenticated generic reproduction of all paper cells.",
+    "README says no license included; public availability alone is not a reuse license.",
+    "No release module was imported or executed; no checkpoints downloaded."
+  ]
+}

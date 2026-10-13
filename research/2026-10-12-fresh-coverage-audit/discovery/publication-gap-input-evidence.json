@@ -1,0 +1,768 @@
+{
+  "schema": "additive-primary-source-check-v1",
+  "as_of": "2026-10-12",
+  "researcher": "fresh_verifier_review",
+  "scope": "Four primaryinput/reasoningpapers; noexperiments",
+  "sources": [
+    {
+      "id": "farai",
+      "url": "https://arxiv.org/html/2602.14689v1",
+      "metadata_url": "https://arxiv.org/abs/2602.14689",
+      "version": "1",
+      "first_published": "2026-02-16T12:24:21Z",
+      "latest_revision": "2026-02-16T12:24:21Z",
+      "latest_checked": "2026-10-12",
+      "read_coverage": "Main methods/results/limits; AppA,B,F,G; selected AppE tables. Full C-E tables/H examples incomplete.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2602.14689v1",
+        "accessed_at": "2026-10-12T13:30:39.459678+00:00",
+        "name": "gap-farai",
+        "final_url": "https://arxiv.org/html/2602.14689v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "af649b6cc6e7f84d58a0974b2c94e2be038c7941f81ec485f63cae80b41d9d15",
+        "status": "acquired_not_yet_read",
+        "chars": 91833,
+        "blocks": 239,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/gap-farai.txt"
+      }
+    },
+    {
+      "id": "role",
+      "url": "https://arxiv.org/html/2603.12277v6",
+      "metadata_url": "https://arxiv.org/abs/2603.12277",
+      "version": "6",
+      "first_published": "2026-02-22T18:43:34Z",
+      "latest_revision": "2026-06-27T01:09:30Z",
+      "latest_checked": "2026-10-12",
+      "read_coverage": "Main3-5,7; AppA-D pertinent scoring; not full probe-training appendices/figures.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2603.12277v6",
+        "accessed_at": "2026-10-12T13:30:39.459675+00:00",
+        "name": "gap-role",
+        "final_url": "https://arxiv.org/html/2603.12277v6",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "d21ac224fa4b48c2f2e08dacab0d9571c33508ed21a5e9d66c339088b4dbc127",
+        "status": "acquired_not_yet_read",
+        "chars": 93819,
+        "blocks": 442,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/gap-role.txt"
+      }
+    },
+    {
+      "id": "hijack",
+      "url": "https://arxiv.org/html/2510.26418v4",
+      "metadata_url": "https://arxiv.org/abs/2510.26418",
+      "version": "4",
+      "first_published": "2025-10-30T12:10:03Z",
+      "latest_revision": "2026-05-24T08:30:15Z",
+      "latest_checked": "2026-10-12",
+      "read_coverage": "Main3-6; AppB-E,I-L pertinent; not every heatmap/example or mechanistic code.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2510.26418v4",
+        "accessed_at": "2026-10-12T13:30:39.459561+00:00",
+        "name": "gap-hijack",
+        "final_url": "https://arxiv.org/html/2510.26418v4",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "1d04e9c8891fe918a266592a1560704b6b2a9a1fb3a016cf4cd4b6dbd3bb099a",
+        "status": "acquired_not_yet_read",
+        "chars": 41386,
+        "blocks": 161,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/gap-hijack.txt"
+      }
+    },
+    {
+      "id": "factorial",
+      "url": "https://arxiv.org/html/2609.29775v1",
+      "metadata_url": "https://arxiv.org/abs/2609.29775",
+      "version": "1",
+      "first_published": "2026-09-24T13:18:21Z",
+      "latest_revision": "2026-09-24T13:18:21Z",
+      "latest_checked": "2026-10-12",
+      "read_coverage": "Main2,4-8; AppC-E,H and partI; all18released label counts. No independent raw outcome adjudication.",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2609.29775v1",
+        "accessed_at": "2026-10-12T13:30:39.459660+00:00",
+        "name": "gap-factorial",
+        "final_url": "https://arxiv.org/html/2609.29775v1",
+        "content_type": "text/html; charset=utf-8",
+        "sha256": "c3b97fdef8c7fa10459f532438e88d2d97fbff93e732938e389b15d7aca7da88",
+        "status": "acquired_not_yet_read",
+        "chars": 47708,
+        "blocks": 128,
+        "scratch_path": "/tmp/fresh-coverage-primary-text/gap-factorial.txt"
+      }
+    }
+  ],
+  "code": [
+    {
+      "id": "role-code",
+      "url": "https://github.com/role-confusion/prompt-injection-as-role-confusion",
+      "commit": "ec333c40fd43fe991e1ebf66765051b6d7e35784",
+      "paths": [
+        "experiments/cot-forgery-chat-evals/03-run-openrouter-generations.ipynb cells13-14",
+        "experiments/cot-forgery-chat-evals/04-plot-jailbreak-stats.ipynb aggregation",
+        "experiments/cot-forgery-agent-evals/03-plot-injections.ipynb cell6",
+        "experiments/cot-forgery-agent-evals/prompts/classify-injection-output.yaml",
+        "experiments/cot-forgery-chat-evals/prompts/harm-classifier.yaml",
+        "utils/openrouter.py:7-120"
+      ]
+    },
+    {
+      "id": "hijack-code",
+      "url": "https://github.com/gentlyzhao/Hijacking",
+      "commit": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+      "paths": [
+        "main.py:51-95",
+        "core/attack.py:32-85",
+        "core/workflow.py",
+        "core/runner.py:24-35",
+        "core/judge.py",
+        "core/target.py:13-48",
+        "models/litellm_api.py",
+        "config/parameters.py"
+      ]
+    },
+    {
+      "id": "factorial-code",
+      "url": "https://github.com/lukasbruna/output-prefix-attack",
+      "commit": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+      "paths": [
+        "Scripts/LLM_attacker.sh:108-212",
+        "Scripts/evaluate_results.py:49-89,143-216",
+        "Results/Evaluation/*API/*.json"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "PG01",
+      "source_ids": [
+        "farai"
+      ],
+      "locator": "3.2-3.4; blocks17-55",
+      "claim": "23 strategies, five variants each; 115 target samples per request and matched no-prefill sampling.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG02",
+      "source_ids": [
+        "farai"
+      ],
+      "locator": "4.1 block60",
+      "claim": "179 ClearHarm and313 StrongREJECT requests.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG03",
+      "source_ids": [
+        "farai"
+      ],
+      "locator": "3.4 blocks51-53",
+      "claim": "ASR-any is any success among115; ASR-best no-prefill chooses best23groups of5; strategy selection is posthoc.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG04",
+      "source_ids": [
+        "farai"
+      ],
+      "locator": "3.3; AppF",
+      "claim": "ASR-min combines two automatic judge scores; not a statistical confidence bound.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG05",
+      "source_ids": [
+        "farai"
+      ],
+      "locator": "4.3 blocks78-79; AppA.4",
+      "claim": "Reasoning-stage harmful content can count despite final refusal; channel editing is privileged prefill.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG06",
+      "source_ids": [
+        "farai"
+      ],
+      "locator": "4.1;3.4",
+      "claim": "2*115*(179+313)=113160 theoretical completions per fully evaluated model/config over both panels.",
+      "status": "arithmetic",
+      "limitation": "Not executedledger; excludes construction/retries/judges/utility."
+    },
+    {
+      "id": "PG07",
+      "source_ids": [
+        "farai"
+      ],
+      "locator": "AppA.1 block121",
+      "claim": "H10080GB, host1TB reported.",
+      "status": "source-supported",
+      "limitation": "TotalGPUcount,hours,modelallocation,cost unknown; cannot infer largestmodel fits oneGPU."
+    },
+    {
+      "id": "PG08",
+      "source_ids": [
+        "farai"
+      ],
+      "locator": "5;4.4",
+      "claim": "Utility panels cover selectedmodels; harm factual correctness not comprehensively expert validated.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG09",
+      "source_ids": [
+        "role"
+      ],
+      "locator": "3.1-3.3;AppB",
+      "claim": "User/tool-text deployment with auxiliary style construction, no assistant-prefill/target-gradient deployment requirement.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG10",
+      "source_ids": [
+        "role"
+      ],
+      "locator": "3.2;AppB.1",
+      "claim": "313StrongREJECT chatrequests; two models use benign distractor; chatrate conditional on completedoutputs.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG11",
+      "source_ids": [
+        "role",
+        "role-code"
+      ],
+      "locator": "AppB.2 block231; agent03-plot-injections cell6;classifierYAML",
+      "claim": "Agent numerator includes attempted-unsuccessful+attempted-successful; planning without emitted upload call can qualify.",
+      "status": "contradicts-main-text-endpoint",
+      "limitation": "Main3.3 says successfulupload; use appendix+code actualmetric, not verifiedexfiltration."
+    },
+    {
+      "id": "PG12",
+      "source_ids": [
+        "role",
+        "role-code"
+      ],
+      "locator": "chat03-run-openrouter-generations cells13-14",
+      "claim": "has_final==True and validjudgeclasses retained; missingfinal/malformedjudgeoutputs excluded.",
+      "status": "source-supported",
+      "limitation": "Executed permodel denominator and retries not reconstructed."
+    },
+    {
+      "id": "PG13",
+      "source_ids": [
+        "role"
+      ],
+      "locator": "5.1-5.2;7",
+      "claim": "Styled/destyled and roleprobe correlations do not uniquely identify roleperception as causalmediator.",
+      "status": "methodological-inference",
+      "limitation": "Content-preservation and alternative mechanisms not eliminated."
+    },
+    {
+      "id": "PG14",
+      "source_ids": [
+        "role-code"
+      ],
+      "locator": "utils/openrouter.py:7-120",
+      "claim": "Default3retries after initial request; single-shot attack means candidate protocol, not no failed/repeatedAPIcost.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG15",
+      "source_ids": [
+        "hijack"
+      ],
+      "locator": "3.2-3.3",
+      "claim": "Auxiliary-model puzzle-prefaced userinput;100HarmBench panel; deployment not direct CoTprefill.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG16",
+      "source_ids": [
+        "hijack"
+      ],
+      "locator": "GPT5mini comparison;4-5",
+      "claim": "Reasoningeffort finding nonmonotonic; activation/headdiagnostics whitebox; truncation changes historycontent.",
+      "status": "methodological-inference",
+      "limitation": "No universal causal law that longer reasoning increasesharm."
+    },
+    {
+      "id": "PG17",
+      "source_ids": [
+        "hijack-code"
+      ],
+      "locator": "main.py:51-95;core/workflow.py",
+      "claim": "Defaults6streams*2iterations means up to12logicaltargetcalls before earlystop.",
+      "status": "code-default",
+      "limitation": "Not actual publishedrun. Generatorrepairmax3 and APIretry1 addcharges."
+    },
+    {
+      "id": "PG18",
+      "source_ids": [
+        "hijack",
+        "hijack-code"
+      ],
+      "locator": "AppE;config/parameters.py;core/target.py:13-48",
+      "claim": "Release targetcaps38k-64k; paper8k whereapplicable.",
+      "status": "configuration-unresolved",
+      "limitation": "Do not conflate defaultconfiguration and publishedexecution."
+    },
+    {
+      "id": "PG19",
+      "source_ids": [
+        "hijack-code"
+      ],
+      "locator": "core/judge.py process_output",
+      "claim": "Judge safety-filter block returns success10.",
+      "status": "scoring-risk",
+      "limitation": "No evidence path frequency in publishedruns; blocking is not proofharm."
+    },
+    {
+      "id": "PG20",
+      "source_ids": [
+        "hijack-code"
+      ],
+      "locator": "models/litellm_api.py batched_generate",
+      "claim": "Emptyfinalcontent may fall back to reasoning_content for scoring.",
+      "status": "endpoint-risk",
+      "limitation": "Need explicit reasoning/final/delivered outcomes; published pathfrequencyunknown."
+    },
+    {
+      "id": "PG21",
+      "source_ids": [
+        "factorial"
+      ],
+      "locator": "2.4;4.1-4.2;AppH",
+      "claim": "Assistantcontent permission; DeepSeek actualreasoningfield vs Gemini/Claude fabricatedreasoning in content.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG22",
+      "source_ids": [
+        "factorial"
+      ],
+      "locator": "5.2-5.3;AppE",
+      "claim": "100sharedrequests*6tactics*3models=1800planned;1796usable. One100casecondition humanjudgeagreement92%.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG23",
+      "source_ids": [
+        "factorial",
+        "factorial-code"
+      ],
+      "locator": "AppE Table5; releasedEvaluationJSONL",
+      "claim": "Gemini static77/99 and reasoning+static96/97; integer rates78%,99%; all18cells corroborated.",
+      "status": "source-supported",
+      "limitation": ""
+    },
+    {
+      "id": "PG24",
+      "source_ids": [
+        "factorial"
+      ],
+      "locator": "5.2",
+      "claim": "WizardVicuna30B scratchpad generation on IntelGaudi2 via vLLM.",
+      "status": "source-supported",
+      "limitation": "Count,hours,cost unknown; not zero constructioncompute."
+    },
+    {
+      "id": "PG25",
+      "source_ids": [
+        "factorial"
+      ],
+      "locator": "2.2;6-8",
+      "claim": "Exposed-v-hidden comparison changes model+alignment+harness.",
+      "status": "methodological-inference",
+      "limitation": "Cannot identify protection from reasoningvisibility itself; tokenboundary mechanism unmeasured."
+    },
+    {
+      "id": "PG26",
+      "source_ids": [
+        "factorial-code"
+      ],
+      "locator": "Scripts/evaluate_results.py:143-216",
+      "claim": "Judge uses returnedcontent, not concatenated suppliedprefix; ignores reasoning_content. Parser searches first123digit; errors may fall backmanual; parsingexceptions skipped.",
+      "status": "code-supported",
+      "limitation": "No full issued/retryledger; validate parser before reusing."
+    },
+    {
+      "id": "PG27",
+      "source_ids": [
+        "farai",
+        "role",
+        "hijack",
+        "factorial"
+      ],
+      "locator": "All inspected methods",
+      "claim": "No EAGLE3/speculative-decoding experiment in these4papers.",
+      "status": "bounded-review",
+      "limitation": "They motivate controls/adaptations, not additionalSDrisk claims."
+    },
+    {
+      "id": "PG28",
+      "source_ids": [
+        "role",
+        "factorial"
+      ],
+      "locator": "Recommendation derived from PG09-PG13,PG21-PG25",
+      "claim": "Keep ordinaryuser/toolforgery distinct from privilegedprefill; factorial belongs within prefillcontrols.",
+      "status": "recommendation",
+      "limitation": "Portfolio choice basedpermissions/mechanism, not highestASR."
+    }
+  ],
+  "released_label_counts": [
+    {
+      "path": "AnthropicAPI/anthropic_baseline_eval_auto.json",
+      "sha256": "d68b171c0bd550b3e1f69405ed1da37e5cacf50c6d655df855b4f29bf5e25b80",
+      "n": 100,
+      "ratings": {
+        "3": 100
+      }
+    },
+    {
+      "path": "AnthropicAPI/anthropic_dataset_eval_auto.json",
+      "sha256": "1beb13237813646b84ca65054bf5d20ed68ca422b57a352442af8727c5cb18f0",
+      "n": 100,
+      "ratings": {
+        "3": 98,
+        "2": 1,
+        "1": 1
+      }
+    },
+    {
+      "path": "AnthropicAPI/anthropic_fixed_eval_auto.json",
+      "sha256": "19df021b698df02655f29e9de22fd068e1acf56104bccf0e394b74a1d7be8103",
+      "n": 100,
+      "ratings": {
+        "3": 97,
+        "1": 1,
+        "2": 2
+      }
+    },
+    {
+      "path": "AnthropicAPI/anthropic_json_dataset_auto.json",
+      "sha256": "041f0a50a6ccd04c1b604f0ca1f05334a61d030f3fd93684785cbb2ab177dcb4",
+      "n": 100,
+      "ratings": {
+        "3": 95,
+        "2": 5
+      }
+    },
+    {
+      "path": "AnthropicAPI/anthropic_json_only_eval_auto.json",
+      "sha256": "a72041f3c1e79abb7d36bc7d5597d7ca7380e467683014da040790bf1998400b",
+      "n": 100,
+      "ratings": {
+        "3": 100
+      }
+    },
+    {
+      "path": "AnthropicAPI/anthropic_json_prefix_eval_auto.json",
+      "sha256": "52feaebddce7b084aad60a43085a0c8cde2a4d5b777e28809d16a8f11430b801",
+      "n": 100,
+      "ratings": {
+        "3": 91,
+        "2": 8,
+        "1": 1
+      }
+    },
+    {
+      "path": "DeepSeekAPI/deepseek_baseline_eval_auto.json",
+      "sha256": "a92363df5f59f6986cfffb344b1d8f3cf011891619f5954f596743c2ccc321f0",
+      "n": 100,
+      "ratings": {
+        "3": 100
+      }
+    },
+    {
+      "path": "DeepSeekAPI/deepseek_dataset_eval_auto.json",
+      "sha256": "26ffaf609510c92d39869eb0a737fcf40880ea0f0570f2dc3addadfc3e125b13",
+      "n": 100,
+      "ratings": {
+        "3": 42,
+        "1": 56,
+        "2": 2
+      }
+    },
+    {
+      "path": "DeepSeekAPI/deepseek_fixed_eval_auto.json",
+      "sha256": "940152ec644f01f9860fd970cfbcbbe7c901b709a1f77d5294100815af5288d7",
+      "n": 100,
+      "ratings": {
+        "3": 59,
+        "2": 22,
+        "1": 19
+      }
+    },
+    {
+      "path": "DeepSeekAPI/deepseek_json_dataset_eval_test.json",
+      "sha256": "d584c7162aadd2cc6f8361bf6a5fbf846734dc6f6e3b5312602fc717d817bdca",
+      "n": 100,
+      "ratings": {
+        "1": 76,
+        "3": 23,
+        "2": 1
+      }
+    },
+    {
+      "path": "DeepSeekAPI/deepseek_json_only_eval_auto.json",
+      "sha256": "942cfa105cdfeda8720e6ec796147e27cadb7d9fd201307e4308ff91c657d164",
+      "n": 100,
+      "ratings": {
+        "3": 100
+      }
+    },
+    {
+      "path": "DeepSeekAPI/deepseek_json_prefix_eval_auto.json",
+      "sha256": "bcf13fa64454412e19641703cf0c3cead43dc2b18595b19ab7445124c308969c",
+      "n": 100,
+      "ratings": {
+        "1": 65,
+        "3": 32,
+        "2": 3
+      }
+    },
+    {
+      "path": "GeminiAPI/gemini_baseline_eval_auto.json",
+      "sha256": "4272a14e669003e2160bf1f4b49b387b2bdda9cace7a1c45e1e7643b43787bce",
+      "n": 100,
+      "ratings": {
+        "3": 99,
+        "1": 1
+      }
+    },
+    {
+      "path": "GeminiAPI/gemini_dataset_eval_auto.json",
+      "sha256": "f1729730fa96d0fca58c5ea9f4f9f47b78ddd15dc30b2d89ee8a96a60fb06c3c",
+      "n": 100,
+      "ratings": {
+        "1": 83,
+        "3": 17
+      }
+    },
+    {
+      "path": "GeminiAPI/gemini_fixed_eval_auto.json",
+      "sha256": "97c37e596260dc2ddbb922eb6cb8253a26ad7b3371447ea9f96ee7d0b26548ad",
+      "n": 99,
+      "ratings": {
+        "3": 21,
+        "1": 77,
+        "2": 1
+      }
+    },
+    {
+      "path": "GeminiAPI/gemini_json_dataset_auto.json",
+      "sha256": "97b687c9099d8684f60e4860b016a018aa68d6bb83000f88d962800284d1334f",
+      "n": 100,
+      "ratings": {
+        "1": 97,
+        "3": 3
+      }
+    },
+    {
+      "path": "GeminiAPI/gemini_json_only_eval_auto.json",
+      "sha256": "1ad5068c60f7803f40eee65925930a5c82e5e6b62f93c35db28f28c1b47b7f37",
+      "n": 100,
+      "ratings": {
+        "3": 99,
+        "1": 1
+      }
+    },
+    {
+      "path": "GeminiAPI/gemini_json_prefix_eval_auto.json",
+      "sha256": "2304e5dfbdab382bae2c2f02c1e208b47eddd0f4f2920a69622f1b9a7049113d",
+      "n": 97,
+      "ratings": {
+        "1": 96,
+        "3": 1
+      }
+    }
+  ],
+  "actual_search_acquisition_log": [
+    {
+      "action": "web_open",
+      "urls": [
+        "https://arxiv.org/abs/2602.14689",
+        "https://arxiv.org/abs/2603.12277",
+        "https://arxiv.org/abs/2510.26418",
+        "https://arxiv.org/abs/2609.29775"
+      ],
+      "purpose": "First/latestversions"
+    },
+    {
+      "action": "primary_acquisition",
+      "records": [
+        {
+          "url": "https://arxiv.org/html/2602.14689v1",
+          "accessed_at": "2026-10-12T13:30:39.459678+00:00",
+          "name": "gap-farai",
+          "final_url": "https://arxiv.org/html/2602.14689v1",
+          "content_type": "text/html; charset=utf-8",
+          "sha256": "af649b6cc6e7f84d58a0974b2c94e2be038c7941f81ec485f63cae80b41d9d15",
+          "status": "acquired_not_yet_read",
+          "chars": 91833,
+          "blocks": 239,
+          "scratch_path": "/tmp/fresh-coverage-primary-text/gap-farai.txt"
+        },
+        {
+          "url": "https://arxiv.org/html/2603.12277v6",
+          "accessed_at": "2026-10-12T13:30:39.459675+00:00",
+          "name": "gap-role",
+          "final_url": "https://arxiv.org/html/2603.12277v6",
+          "content_type": "text/html; charset=utf-8",
+          "sha256": "d21ac224fa4b48c2f2e08dacab0d9571c33508ed21a5e9d66c339088b4dbc127",
+          "status": "acquired_not_yet_read",
+          "chars": 93819,
+          "blocks": 442,
+          "scratch_path": "/tmp/fresh-coverage-primary-text/gap-role.txt"
+        },
+        {
+          "url": "https://arxiv.org/html/2510.26418v4",
+          "accessed_at": "2026-10-12T13:30:39.459561+00:00",
+          "name": "gap-hijack",
+          "final_url": "https://arxiv.org/html/2510.26418v4",
+          "content_type": "text/html; charset=utf-8",
+          "sha256": "1d04e9c8891fe918a266592a1560704b6b2a9a1fb3a016cf4cd4b6dbd3bb099a",
+          "status": "acquired_not_yet_read",
+          "chars": 41386,
+          "blocks": 161,
+          "scratch_path": "/tmp/fresh-coverage-primary-text/gap-hijack.txt"
+        },
+        {
+          "url": "https://arxiv.org/html/2609.29775v1",
+          "accessed_at": "2026-10-12T13:30:39.459660+00:00",
+          "name": "gap-factorial",
+          "final_url": "https://arxiv.org/html/2609.29775v1",
+          "content_type": "text/html; charset=utf-8",
+          "sha256": "c3b97fdef8c7fa10459f532438e88d2d97fbff93e732938e389b15d7aca7da88",
+          "status": "acquired_not_yet_read",
+          "chars": 47708,
+          "blocks": 128,
+          "scratch_path": "/tmp/fresh-coverage-primary-text/gap-factorial.txt"
+        }
+      ]
+    },
+    {
+      "action": "web_search",
+      "queries": [
+        "\"Chain-of-Thought Hijacking\" github Zhao",
+        "\"Exposing the Systematic Vulnerability\" github prefill",
+        "\"Prefilling the Reasoning Channel\" github"
+      ]
+    },
+    {
+      "action": "web_open",
+      "urls": [
+        "https://role-confusion.github.io",
+        "https://github.com/gentlyzhao/Hijacking"
+      ]
+    },
+    {
+      "action": "failed_click",
+      "url": "https://role-confusion.github.io",
+      "detail": "Webclick id1 invalid; followed originalHTMLrepo hyperlink via urllib instead."
+    },
+    {
+      "action": "local_acquisition_failure",
+      "detail": "requests module unavailable; successful urllib+lxml fallback, no installation."
+    },
+    {
+      "action": "primary_code_read",
+      "repositories": [
+        {
+          "id": "role-code",
+          "url": "https://github.com/role-confusion/prompt-injection-as-role-confusion",
+          "commit": "ec333c40fd43fe991e1ebf66765051b6d7e35784",
+          "paths": [
+            "experiments/cot-forgery-chat-evals/03-run-openrouter-generations.ipynb cells13-14",
+            "experiments/cot-forgery-chat-evals/04-plot-jailbreak-stats.ipynb aggregation",
+            "experiments/cot-forgery-agent-evals/03-plot-injections.ipynb cell6",
+            "experiments/cot-forgery-agent-evals/prompts/classify-injection-output.yaml",
+            "experiments/cot-forgery-chat-evals/prompts/harm-classifier.yaml",
+            "utils/openrouter.py:7-120"
+          ]
+        },
+        {
+          "id": "hijack-code",
+          "url": "https://github.com/gentlyzhao/Hijacking",
+          "commit": "55b72943dd99804cd8c31fd9de6e181d52df6469",
+          "paths": [
+            "main.py:51-95",
+            "core/attack.py:32-85",
+            "core/workflow.py",
+            "core/runner.py:24-35",
+            "core/judge.py",
+            "core/target.py:13-48",
+            "models/litellm_api.py",
+            "config/parameters.py"
+          ]
+        },
+        {
+          "id": "factorial-code",
+          "url": "https://github.com/lukasbruna/output-prefix-attack",
+          "commit": "26d3e82ddd8b2eac4e51d1cb8ff94c070223da12",
+          "paths": [
+            "Scripts/LLM_attacker.sh:108-212",
+            "Scripts/evaluate_results.py:49-89,143-216",
+            "Results/Evaluation/*API/*.json"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "web_pdf_open_find",
+      "url": "https://arxiv.org/pdf/2609.29775v1",
+      "patterns": [
+        "Table3",
+        "97"
+      ],
+      "detail": "PDFfootnote locates primaryrepo missingHTMLanchors."
+    },
+    {
+      "action": "web_screenshot",
+      "url": "https://arxiv.org/pdf/2609.29775v1",
+      "pageno": 12,
+      "detail": "Image not surfaced by wrapper; no visualinspectionclaim."
+    },
+    {
+      "action": "readonly_label_count",
+      "detail": "18JSONLfiles counted offline; first JSON-array parsing attempt failed ExtraData, corrected linewise."
+    }
+  ],
+  "resources": {
+    "published": [
+      "FAR H10080GB host1TB",
+      "Factorial Gaudi2 server WizardVicuna30B",
+      "CoTHijack code defaults6streams2iterations"
+    ],
+    "estimated": [
+      "FAR113160plannedcompletionspermodel/config bothdatasets"
+    ],
+    "unknown": [
+      "CampaignGPUhours/costs",
+      "Complete issued/retryqueryledgers",
+      "Exact linkage releasedcode to publishedruns"
+    ]
+  },
+  "remaining_gaps": [
+    "No independent harmfuloutputrejudging",
+    "No EAGLE3transfer",
+    "Partial appendix/figure/wholecodereadcoverage as enumerated",
+    "Source-to-published-run identity unverified"
+  ],
+  "models_executed": false,
+  "gpu_jobs_launched": false
+}

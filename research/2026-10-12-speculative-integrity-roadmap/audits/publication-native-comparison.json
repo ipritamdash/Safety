@@ -1,0 +1,16 @@
+{
+  "verification_surface": "Claude native app accessibility tree, version 2; not public page",
+  "expected_blocks": 342,
+  "blocks_matching_ignoring_whitespace": 341,
+  "unmatched_blocks": [
+    {
+      "index": 194,
+      "tag": "p",
+      "text": "Train independent students on data from a neutral teacher and from a teacher given the preference under study, matching retained tokens and updates. Add random-data controls and positive controls whose training examples explicitly express that preference. Hold out training templates and evaluation tasks. A preference or canary result establishes only that measured transfer outcome; a separate safety endpoint is needed for a safety claim. Repeating generations from one trained checkpoint cannot replace independent training seeds."
+    }
+  ],
+  "expected_source_links": 29,
+  "missing_source_urls": [],
+  "native_table_count": 9,
+  "public_verification": false
+}

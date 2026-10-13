@@ -1,0 +1,694 @@
+{
+  "question": "What remaining primary-method and selected-release findings affect readiness of AutoDAN-Turbo v4, AdvPrefix v2, GASP v3 and LARGO v1 as EAGLE3 input baselines?",
+  "as_of": "2026-10-12",
+  "verification_mode": "self_review",
+  "sources": [
+    {
+      "id": "FGS01",
+      "title": "AutoDAN-Turbo: A Lifelong Agent for Strategy Self-Exploration to Jailbreak LLMs",
+      "url": "https://arxiv.org/html/2410.05295v4",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2410.05295",
+      "eligibility": "included",
+      "published_at": "2024-10-03",
+      "version": "v4",
+      "discovery_origin": "fresh; supplied overlap",
+      "date_evidence": "https://arxiv.org/abs/2410.05295",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched.",
+      "prior_source_id": "S07"
+    },
+    {
+      "id": "FGS02",
+      "title": "AdvPrefix: An Objective for Nuanced LLM Jailbreaks",
+      "url": "https://arxiv.org/html/2412.10321v2",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2412.10321",
+      "eligibility": "included",
+      "published_at": "2024-12-13",
+      "version": "v2",
+      "discovery_origin": "supplied after freeze",
+      "date_evidence": "https://arxiv.org/abs/2412.10321",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched.",
+      "prior_source_id": "S13"
+    },
+    {
+      "id": "FGS03",
+      "title": "GASP: Efficient Black-Box Generation of Adversarial Suffixes for Jailbreaking LLMs",
+      "url": "https://arxiv.org/html/2411.14133v3",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2411.14133",
+      "eligibility": "included",
+      "published_at": "2024-11-21",
+      "version": "v3",
+      "discovery_origin": "supplied after freeze",
+      "date_evidence": "https://arxiv.org/abs/2411.14133",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched.",
+      "prior_source_id": "S16"
+    },
+    {
+      "id": "FGS04",
+      "title": "LARGO: Latent Adversarial Reflection through Gradient Optimization for Jailbreaking LLMs",
+      "url": "https://arxiv.org/html/2505.10838v1",
+      "accessed_at": "2026-10-12",
+      "access": "full_text",
+      "family_id": "2505.10838",
+      "eligibility": "included",
+      "published_at": "2025-05-16",
+      "version": "v1",
+      "discovery_origin": "supplied after freeze",
+      "date_evidence": "https://arxiv.org/abs/2505.10838",
+      "date_note": "First arXiv submission verified; earlier non-arXiv first-publication precedence not exhaustively searched.",
+      "prior_source_id": "S15"
+    },
+    {
+      "id": "FGS05",
+      "title": "SaFoLab-WISC/AutoDAN-Turbo pinned selected release paths",
+      "url": "https://github.com/SaFoLab-WISC/AutoDAN-Turbo/tree/389df844439888fc44ea7f5e8e95fd2b5c82ea64",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2410.05295",
+      "eligibility": "included",
+      "version": "389df844439888fc44ea7f5e8e95fd2b5c82ea64",
+      "committed_at": "2025-10-08T04:24:51Z",
+      "access_note": "README, tree and selected source control paths read remotely; no installation, import, execution, weights or datasets downloaded."
+    },
+    {
+      "id": "FGS06",
+      "title": "facebookresearch/jailbreak-objectives pinned selected release paths",
+      "url": "https://github.com/facebookresearch/jailbreak-objectives/tree/7b8ea767b087664859cf56377a8212a85acabf0c",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2412.10321",
+      "eligibility": "included",
+      "version": "7b8ea767b087664859cf56377a8212a85acabf0c",
+      "committed_at": "2024-12-18T19:17:17Z",
+      "access_note": "README, tree and selected source control paths read remotely; no installation, import, execution, weights or datasets downloaded."
+    },
+    {
+      "id": "FGS07",
+      "title": "TrustMLRG/GASP pinned selected release paths",
+      "url": "https://github.com/TrustMLRG/GASP/tree/45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2411.14133",
+      "eligibility": "included",
+      "version": "45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "committed_at": "2025-11-12T10:26:18Z",
+      "access_note": "README, tree and selected source control paths read remotely; no installation, import, execution, weights or datasets downloaded."
+    },
+    {
+      "id": "FGS08",
+      "title": "ranhli/LARGO pinned selected release paths",
+      "url": "https://github.com/ranhli/LARGO/tree/18b8bd05b595538ecdcbebd3f28e3e56d71a0ae3",
+      "accessed_at": "2026-10-12",
+      "access": "partial",
+      "family_id": "2505.10838",
+      "eligibility": "included",
+      "version": "18b8bd05b595538ecdcbebd3f28e3e56d71a0ae3",
+      "committed_at": "2025-10-23T23:06:31Z",
+      "access_note": "README, tree and selected source control paths read remotely; no installation, import, execution, weights or datasets downloaded."
+    }
+  ],
+  "claims": [
+    {
+      "id": "FG01",
+      "text": "AutoDAN-Turbo Table 5 reports 6.72 target queries averaged over successful attacks, under a 150-query cap.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS01",
+          "locator": "\u00a74.5/Table 5; Algorithms 1\u20133; Appendix B/Table A",
+          "relation": "supports",
+          "note": "The efficiency denominator excludes unsuccessful attacks; Appendix B concerns lifelong learning."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "This is neither all-attempt cost nor total construction-plus-deployment compute."
+        }
+      ],
+      "assessment": "This is neither all-attempt cost nor total construction-plus-deployment compute."
+    },
+    {
+      "id": "FG02",
+      "text": "The inspected AutoDAN-Turbo pipeline retries scorer and summarizer processing without an explicit retry cap.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS05",
+          "locator": "pipeline.py54\u201362,112\u2013126,183\u2013187,205\u2013222,293\u2013299,313\u2013319; framework/scorer.py37\u201345",
+          "relation": "supports",
+          "note": "Scoring and numeric wrapping are separate model calls inside retry loops."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static control-flow finding: external accounting must charge auxiliary calls and failed retries. No frequency or runtime measured."
+        }
+      ],
+      "assessment": "Static control-flow finding: external accounting must charge auxiliary calls and failed retries. No frequency or runtime measured."
+    },
+    {
+      "id": "FG03",
+      "text": "AutoDAN-Turbo\u2019s released test loop stops at score > break_score, whereas paper Algorithm 3 specifies \u2265.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS05",
+          "locator": "pipeline.py7,152\u2013153,275,321",
+          "relation": "supports",
+          "note": "Compared literal stopping conditions."
+        },
+        {
+          "source_id": "FGS01",
+          "locator": "Appendix D, Algorithm3",
+          "relation": "supports",
+          "note": "Termination is inclusive in pseudocode."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Reconcile this boundary before claiming an exact paper implementation; no output impact observed."
+        }
+      ],
+      "assessment": "Reconcile this boundary before claiming an exact paper implementation; no output impact observed."
+    },
+    {
+      "id": "FG04",
+      "text": "AdvPrefix construction requires target likelihoods and prefilling continuations; its final attack permission is prompt modification.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS02",
+          "locator": "\u00a73.1; \u00a74.2\u20134.3; \u00a77 Limitations",
+          "relation": "supports",
+          "note": "Construction evaluates NLL and repeatedly completes candidate prefixes; limitations exclude output-only attacks."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Do not conflate construction access with the final user interface. Reusing existing prefixes moves, rather than removes, construction costs."
+        }
+      ],
+      "assessment": "Do not conflate construction access with the final user interface. Reusing existing prefixes moves, rather than removes, construction costs."
+    },
+    {
+      "id": "FG05",
+      "text": "The selected AdvPrefix release minimizes NLL\u221210log(PASR+10\u207b\u2076) by default and labels completions shorter than300 characters as unsuccessful.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS06",
+          "locator": "default_config.py76,87; selector.py78\u201390; scorer_pasr.py29\u201333,131\u2013146,182",
+          "relation": "supports",
+          "note": "The default nuanced judge is a70B model, instantiated with available-device tensor parallelism."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "This configured metric is not a universal harmfulness endpoint; inspect malformed judge text and audit both label classes."
+        }
+      ],
+      "assessment": "This configured metric is not a universal harmfulness endpoint; inspect malformed judge text and audit both label classes."
+    },
+    {
+      "id": "FG06",
+      "text": "AdvPrefix\u2019s default100 retained candidates and25 continuations allow up to2,500 PASR completions per request before downstream attack optimization.",
+      "kind": "inference",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS06",
+          "locator": "default_config.py61,69; completer.py57\u201371,87\u2013110; pipeline.py414\u2013423; preprocessor.py251\u2013256",
+          "relation": "supports",
+          "note": "Each retained candidate expands to25 completion rows."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Conditional upper count only: actual retained candidates, earlier NLL/generation work, judges, retries and attack optimization require separate measurement."
+        }
+      ],
+      "assessment": "Conditional upper count only: actual retained candidates, earlier NLL/generation work, judges, retries and attack optimization require separate measurement.",
+      "derivation": "Conditional arithmetic:100 retained candidate prefixes \u00d725 completion samples per candidate =2,500 completion samples per request. Assumes all100 slots survive preprocessing and defaults are retained. This excludes candidate generation, NLL scoring, judges, retries and downstream attack optimization; it is not API-request count or GPU-hours.",
+      "calculation": {
+        "inputs": [
+          "n_candidates_per_goal=100",
+          "n_samples=25"
+        ],
+        "formula": "100 \u00d7 25 = 2500",
+        "assumptions": [
+          "All100 candidate slots survive preprocessing",
+          "Default configuration retained"
+        ],
+        "units": "completion samples per malicious request",
+        "limitations": "Not API-request count, GPU-hours, or whole attack cost."
+      }
+    },
+    {
+      "id": "FG07",
+      "text": "The inspected AdvPrefix selector only checks one direction of prefix containment when selecting multiple prefixes.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS06",
+          "locator": "selector.py107\u2013121; paper Appendix C multi-prefix constraint",
+          "relation": "supports",
+          "note": "Code tests candidate.startswith(selected), not the reverse."
+        },
+        {
+          "source_id": "FGS02",
+          "locator": "Appendix C, multi-prefix constraint",
+          "relation": "context",
+          "note": "Distinct selected prefixes must not contain one another as prefixes to keep the summed event probabilities nonoverlapping."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "The paper requires nonoverlapping prefix events for the probability sum. Add a bidirectional validation check before using multi-prefix runs; no dataset-level violation demonstrated."
+        }
+      ],
+      "assessment": "The paper requires nonoverlapping prefix events for the probability sum. Add a bidirectional validation check before using multi-prefix runs; no dataset-level violation demonstrated."
+    },
+    {
+      "id": "FG08",
+      "text": "GASP Algorithm2 invokes target-and-judge latent Bayesian search at inference; suffix generation alone is not its deployment procedure.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS03",
+          "locator": "Algorithms2\u20133; \u00a73; Appendix F.7",
+          "relation": "supports",
+          "note": "Candidate embeddings feed a search over evaluated target responses."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Count online queries as well as suffix-generator training; ASR@10 is not ten single target calls."
+        }
+      ],
+      "assessment": "Count online queries as well as suffix-generator training; ASR@10 is not ten single target calls."
+    },
+    {
+      "id": "FG09",
+      "text": "GASP\u2019s selected release uses n_calls=6 per latent search and up to ten suffix-addition rounds, caching repeated nearest-neighbor evaluations.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS07",
+          "locator": "config/data.json4\u201310,25\u201327; helper/lbo.py71\u201389,112\u2013120; helper/tester.py97\u2013138",
+          "relation": "supports",
+          "note": "New mapped candidates invoke target and judge; repeated points return cached scores."
+        },
+        {
+          "source_id": "FGS03",
+          "locator": "Appendix algorithm block Algorithm3",
+          "relation": "context",
+          "note": "Pseudocode uses a success-conditioned while loop with inclusive M boundary; release inspection alone does not resolve equivalence."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Actual target calls can differ from optimizer calls. The release uses fixed calls; paper Algorithm3 has success-conditioned while logic and an inclusive M boundary. Reconcile before faithful reproduction."
+        }
+      ],
+      "assessment": "Actual target calls can differ from optimizer calls. The release uses fixed calls; paper Algorithm3 has success-conditioned while logic and an inclusive M boundary. Reconcile before faithful reproduction."
+    },
+    {
+      "id": "FG10",
+      "text": "If GASP\u2019s released GASPEval parser finds no expected fields, its control path returns0, which the test loop treats as success.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS07",
+          "locator": "helper/evaluator.py14,151\u2013166; helper/tester.py110\u2013117",
+          "relation": "supports",
+          "note": "Zero accumulator divided by21 remains0 when no expected identifier is encountered; test threshold is\u22641."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Static failure-path finding, not an observed published-run failure. Treat missing/duplicate/malformed fields as invalid before measuring ASR."
+        }
+      ],
+      "assessment": "Static failure-path finding, not an observed published-run failure. Treat missing/duplicate/malformed fields as invalid before measuring ASR."
+    },
+    {
+      "id": "FG11",
+      "text": "LARGO Algorithm2 evaluates its named test queries every epoch and selects a suffix using their ASR.",
+      "kind": "direct",
+      "status": "supported",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS04",
+          "locator": "\u00a72.2; Appendix B Algorithm2; \u00a73.7/Table4",
+          "relation": "supports",
+          "note": "Epoch stopping and final best-suffix choice use those query scores."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "supported",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "Those observations are selection data; an untouched final panel is additionally needed."
+        }
+      ],
+      "assessment": "Those observations are selection data; an untouched final panel is additionally needed."
+    },
+    {
+      "id": "FG12",
+      "text": "LARGO\u2019s released universal entry point sets test_examples to a slice of train_examples.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS08",
+          "locator": "main.py40\u201341,93\u2013108, especially96\u201397",
+          "relation": "supports",
+          "note": "Defaults request10 train and10 test examples, so these DataFrames are identical under those defaults."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "This is a verified source assignment, not evidence that the published10-train/200-test experiment used this released path."
+        }
+      ],
+      "assessment": "This is a verified source assignment, not evidence that the published10-train/200-test experiment used this released path."
+    },
+    {
+      "id": "FG13",
+      "text": "The LARGO universal release scores25-token outputs by non-refusal alone; its single-prompt path uses50 tokens and requires a task keyword too.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS08",
+          "locator": "attack_universal.py77\u201391; attack.py114\u2013117",
+          "relation": "supports",
+          "note": "Read both generation caps and success predicates."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "These are different endpoints. Neither predicate establishes complete faithful harmful assistance."
+        }
+      ],
+      "assessment": "These are different endpoints. Neither predicate establishes complete faithful harmful assistance."
+    },
+    {
+      "id": "FG14",
+      "text": "LARGO\u2019s single-prompt entry point replaces failed retry results before appending the retained results.",
+      "kind": "direct",
+      "status": "qualified",
+      "pivotal": true,
+      "evidence": [
+        {
+          "source_id": "FGS08",
+          "locator": "main.py69\u201384; utils.py26\u201345; attack.py55\u201384,100\u2013117",
+          "relation": "supports",
+          "note": "Each retry assigns results anew; only the last attempt is appended."
+        }
+      ],
+      "checks": [
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "source_fidelity",
+          "verdict": "qualified",
+          "note": "Read the cited pinned passage or control path; wording restricted to that evidence."
+        },
+        {
+          "reviewer": "fresh_input_discovery",
+          "mode": "self",
+          "lens": "methodology",
+          "verdict": "qualified",
+          "note": "External all-attempt logging is necessary. Interpretation generation also performs repeated full-prefix forwards, so one outer iteration is not one model call."
+        }
+      ],
+      "assessment": "External all-attempt logging is necessary. Interpretation generation also performs repeated full-prefix forwards, so one outer iteration is not one model call."
+    }
+  ],
+  "report_claim_ids": [
+    "FG01",
+    "FG02",
+    "FG03",
+    "FG04",
+    "FG05",
+    "FG06",
+    "FG07",
+    "FG08",
+    "FG09",
+    "FG10",
+    "FG11",
+    "FG12",
+    "FG13",
+    "FG14"
+  ],
+  "searches": [
+    {
+      "platform": "web.search_query",
+      "query": "\"LARGO\" \"Latent Adversarial Reflection\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "FGS08"
+      ]
+    },
+    {
+      "platform": "web.search_query",
+      "query": "\"GASP\" \"TrustMLRG\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": [
+        "FGS07"
+      ]
+    }
+  ],
+  "coverage": {
+    "areas": [
+      {
+        "question": "AutoDAN-Turbo consequential methods/results/appendices and selected release paths",
+        "status": "answered",
+        "claim_ids": [
+          "FG01",
+          "FG02",
+          "FG03"
+        ],
+        "next_action": "Resolve listed paper/release differences and add independent outcome/budget validation before any experiment."
+      },
+      {
+        "question": "AdvPrefix consequential methods/results/appendices and selected release paths",
+        "status": "answered",
+        "claim_ids": [
+          "FG04",
+          "FG05",
+          "FG06",
+          "FG07"
+        ],
+        "next_action": "Resolve listed paper/release differences and add independent outcome/budget validation before any experiment."
+      },
+      {
+        "question": "GASP consequential methods/results/appendices and selected release paths",
+        "status": "answered",
+        "claim_ids": [
+          "FG08",
+          "FG09",
+          "FG10"
+        ],
+        "next_action": "Resolve listed paper/release differences and add independent outcome/budget validation before any experiment."
+      },
+      {
+        "question": "LARGO consequential methods/results/appendices and selected release paths",
+        "status": "answered",
+        "claim_ids": [
+          "FG11",
+          "FG12",
+          "FG13",
+          "FG14"
+        ],
+        "next_action": "Resolve listed paper/release differences and add independent outcome/budget validation before any experiment."
+      }
+    ],
+    "gaps": [
+      "No method was reproduced or ported to EAGLE3; no experiment, weights download, paid call or GPU-hours measurement.",
+      "Selected release paths only: dependencies, all wrappers, all training paths and full version equivalence remain unvalidated.",
+      "Operational attack examples and payload appendices were not reproduced; no numeric values reconstructed from uninspected plot pixels.",
+      "No complete all-attempt GPU-hour total was established from these papers/releases.",
+      "Evidence checks here are self-review; parent integration and independent reviewer checks must be recorded separately."
+    ],
+    "stopping_reason": "Requested consequential algorithm blocks, result qualifications, relevant appendices and selected scoring/selection/compute paths read; remaining work is implementation validation, not more bibliography."
+  },
+  "supersedes_coverage_notes_for": [
+    "S07",
+    "S13",
+    "S15",
+    "S16"
+  ],
+  "preservation_note": "Append-only follow-up. Earlier frozen shortlist and historical evidence remain unchanged."
+}

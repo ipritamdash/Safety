@@ -1,0 +1,18 @@
+{
+  "id": "2607.26849",
+  "title": "ToxScreen: Detecting Whether an LLM Has Been Poisoned",
+  "history": "\n       Submission history  From: Anthony Hughes [ view email ]            [v1] \n        Wed, 29 Jul 2026 12:35:58 UTC (18,920 KB) \n",
+  "html_url": "https://arxiv.org/html/2607.26849v1",
+  "acquisition": {
+    "url": "https://arxiv.org/html/2607.26849v1",
+    "accessed_at": "2026-10-12T12:43:22.964955+00:00",
+    "name": "eval-2607.26849",
+    "final_url": "https://arxiv.org/html/2607.26849v1",
+    "content_type": "text/html; charset=utf-8",
+    "sha256": "58aab3f81e8c837b74dfc22a27ec071e7d0400a67692af3073117b18e7cc459c",
+    "status": "acquired_not_yet_read",
+    "chars": 53381,
+    "blocks": 169,
+    "scratch_path": "/tmp/fresh-coverage-primary-text/eval-2607.26849.txt"
+  }
+}

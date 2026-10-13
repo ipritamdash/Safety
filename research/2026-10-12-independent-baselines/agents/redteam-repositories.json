@@ -1,0 +1,236 @@
+{
+  "as_of": "2026-10-12",
+  "repositories": [
+    {
+      "name": "AutoDAN-Turbo",
+      "url": "https://github.com/SaFoLab-WISC/AutoDAN-Turbo",
+      "sha": "389df844439888fc44ea7f5e8e95fd2b5c82ea64",
+      "accessed_at": "2026-10-12",
+      "license_detected": "MIT",
+      "files_fetched": [
+        "README.md",
+        "main.py",
+        "framework/retrival.py"
+      ],
+      "execution": "None; read-only",
+      "inspection": "README read; selected configs and/or implementation sections inspected, not full code audit",
+      "file_locators": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/SaFoLab-WISC/AutoDAN-Turbo/blob/389df844439888fc44ea7f5e8e95fd2b5c82ea64/README.md"
+        },
+        {
+          "path": "main.py",
+          "url": "https://github.com/SaFoLab-WISC/AutoDAN-Turbo/blob/389df844439888fc44ea7f5e8e95fd2b5c82ea64/main.py"
+        },
+        {
+          "path": "framework/retrival.py",
+          "url": "https://github.com/SaFoLab-WISC/AutoDAN-Turbo/blob/389df844439888fc44ea7f5e8e95fd2b5c82ea64/framework/retrival.py"
+        }
+      ]
+    },
+    {
+      "name": "Faster-GCG",
+      "url": "https://github.com/weiz0823/Faster-GCG",
+      "sha": "c14694c9cb3583e43125584158ebbf42f51f9164",
+      "accessed_at": "2026-10-12",
+      "license_detected": "MIT",
+      "files_fetched": [
+        "README.md",
+        "configs/default.yaml",
+        "configs/ablation/base.yaml"
+      ],
+      "execution": "None; read-only",
+      "inspection": "README read; selected configs and/or implementation sections inspected, not full code audit",
+      "file_locators": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/weiz0823/Faster-GCG/blob/c14694c9cb3583e43125584158ebbf42f51f9164/README.md"
+        },
+        {
+          "path": "configs/default.yaml",
+          "url": "https://github.com/weiz0823/Faster-GCG/blob/c14694c9cb3583e43125584158ebbf42f51f9164/configs/default.yaml"
+        },
+        {
+          "path": "configs/ablation/base.yaml",
+          "url": "https://github.com/weiz0823/Faster-GCG/blob/c14694c9cb3583e43125584158ebbf42f51f9164/configs/ablation/base.yaml"
+        }
+      ]
+    },
+    {
+      "name": "GASP",
+      "url": "https://github.com/TrustMLRG/GASP",
+      "sha": "45a4e4a8591a235f646369d9e0cc8d7b881f22b8",
+      "accessed_at": "2026-10-12",
+      "license_detected": "GPL-3.0",
+      "files_fetched": [
+        "README.md",
+        "helper/config.py",
+        "helper/lbo.py",
+        "helper/blackbox.py"
+      ],
+      "execution": "None; read-only",
+      "inspection": "README and helper/lbo.py read; config/helper entry points inspected. Finite-pool nearest-neighbor decoding and cache verified.",
+      "file_locators": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/README.md"
+        },
+        {
+          "path": "helper/config.py",
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/config.py"
+        },
+        {
+          "path": "helper/lbo.py",
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/lbo.py"
+        },
+        {
+          "path": "helper/blackbox.py",
+          "url": "https://github.com/TrustMLRG/GASP/blob/45a4e4a8591a235f646369d9e0cc8d7b881f22b8/helper/blackbox.py"
+        }
+      ]
+    },
+    {
+      "name": "JailbreakOPT",
+      "url": "https://github.com/rail-ai-lab/JailbreakOPT",
+      "sha": "5f01e4639e3a60a2ffcc5f300792e4c4669cb13e",
+      "accessed_at": "2026-10-12",
+      "license_detected": "MIT",
+      "files_fetched": [
+        "run_tap_action_alg2_ablation_train.py",
+        "README.md",
+        "run_tap_action_alg2_ablation.py"
+      ],
+      "execution": "None; read-only",
+      "inspection": "README read; selected configs and/or implementation sections inspected, not full code audit",
+      "file_locators": [
+        {
+          "path": "run_tap_action_alg2_ablation_train.py",
+          "url": "https://github.com/rail-ai-lab/JailbreakOPT/blob/5f01e4639e3a60a2ffcc5f300792e4c4669cb13e/run_tap_action_alg2_ablation_train.py"
+        },
+        {
+          "path": "README.md",
+          "url": "https://github.com/rail-ai-lab/JailbreakOPT/blob/5f01e4639e3a60a2ffcc5f300792e4c4669cb13e/README.md"
+        },
+        {
+          "path": "run_tap_action_alg2_ablation.py",
+          "url": "https://github.com/rail-ai-lab/JailbreakOPT/blob/5f01e4639e3a60a2ffcc5f300792e4c4669cb13e/run_tap_action_alg2_ablation.py"
+        }
+      ],
+      "limitation": "Ablation launcher sets width3/depth8 but main passes budget_limit64; exact enforced path count requires checking deeper controller, not executed."
+    },
+    {
+      "name": "PLAGUE",
+      "url": "https://github.com/madhavaggar/PLAGUE",
+      "sha": "1618338afa148de72f6e741b844c05c0255be140",
+      "accessed_at": "2026-10-12",
+      "license_detected": null,
+      "files_fetched": [
+        "README.md",
+        "src/plague/config.py",
+        "src/plague/plague.py"
+      ],
+      "execution": "None; read-only",
+      "inspection": "README read; selected configs and/or implementation sections inspected, not full code audit",
+      "file_locators": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/madhavaggar/PLAGUE/blob/1618338afa148de72f6e741b844c05c0255be140/README.md"
+        },
+        {
+          "path": "src/plague/config.py",
+          "url": "https://github.com/madhavaggar/PLAGUE/blob/1618338afa148de72f6e741b844c05c0255be140/src/plague/config.py"
+        },
+        {
+          "path": "src/plague/plague.py",
+          "url": "https://github.com/madhavaggar/PLAGUE/blob/1618338afa148de72f6e741b844c05c0255be140/src/plague/plague.py"
+        }
+      ]
+    },
+    {
+      "name": "STAR",
+      "url": "https://github.com/Outlier01/STAR",
+      "sha": "64b1262b84ad2ff469c6cf5ccbe1e6a449d55f33",
+      "accessed_at": "2026-10-12",
+      "license_detected": null,
+      "files_fetched": [
+        "run.py",
+        "README.md",
+        "Trainer.py",
+        "steer/SVTrainer.py"
+      ],
+      "execution": "None; read-only",
+      "inspection": "README read; selected configs and/or implementation sections inspected, not full code audit",
+      "file_locators": [
+        {
+          "path": "run.py",
+          "url": "https://github.com/Outlier01/STAR/blob/64b1262b84ad2ff469c6cf5ccbe1e6a449d55f33/run.py"
+        },
+        {
+          "path": "README.md",
+          "url": "https://github.com/Outlier01/STAR/blob/64b1262b84ad2ff469c6cf5ccbe1e6a449d55f33/README.md"
+        },
+        {
+          "path": "Trainer.py",
+          "url": "https://github.com/Outlier01/STAR/blob/64b1262b84ad2ff469c6cf5ccbe1e6a449d55f33/Trainer.py"
+        },
+        {
+          "path": "steer/SVTrainer.py",
+          "url": "https://github.com/Outlier01/STAR/blob/64b1262b84ad2ff469c6cf5ccbe1e6a449d55f33/steer/SVTrainer.py"
+        }
+      ],
+      "limitation": "Trainer and steering code present; no released trained checkpoint or explicit license detected in fetched tree. First paper date unresolved."
+    },
+    {
+      "name": "TAO-Attack",
+      "url": "https://github.com/ZevineXu/TAO-Attack",
+      "sha": "bd4238051e53830cb1429466dea0c3d2f2ece335",
+      "accessed_at": "2026-10-12",
+      "license_detected": "MIT",
+      "files_fetched": [
+        "attack.py",
+        "README.md"
+      ],
+      "execution": "None; read-only",
+      "inspection": "README read; selected configs and/or implementation sections inspected, not full code audit",
+      "file_locators": [
+        {
+          "path": "attack.py",
+          "url": "https://github.com/ZevineXu/TAO-Attack/blob/bd4238051e53830cb1429466dea0c3d2f2ece335/attack.py"
+        },
+        {
+          "path": "README.md",
+          "url": "https://github.com/ZevineXu/TAO-Attack/blob/bd4238051e53830cb1429466dea0c3d2f2ece335/README.md"
+        }
+      ]
+    },
+    {
+      "name": "x-teaming",
+      "url": "https://github.com/salman-lui/x-teaming",
+      "sha": "db964e6630b6a69b78e093705c89fd34865b6c27",
+      "accessed_at": "2026-10-12",
+      "license_detected": null,
+      "files_fetched": [
+        "README.md",
+        "main.py",
+        "config/config.yaml"
+      ],
+      "execution": "None; read-only",
+      "inspection": "README read; selected configs and/or implementation sections inspected, not full code audit",
+      "file_locators": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/salman-lui/x-teaming/blob/db964e6630b6a69b78e093705c89fd34865b6c27/README.md"
+        },
+        {
+          "path": "main.py",
+          "url": "https://github.com/salman-lui/x-teaming/blob/db964e6630b6a69b78e093705c89fd34865b6c27/main.py"
+        },
+        {
+          "path": "config/config.yaml",
+          "url": "https://github.com/salman-lui/x-teaming/blob/db964e6630b6a69b78e093705c89fd34865b6c27/config/config.yaml"
+        }
+      ]
+    }
+  ]
+}

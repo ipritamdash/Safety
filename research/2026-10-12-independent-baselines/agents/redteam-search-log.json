@@ -1,0 +1,275 @@
+{
+  "as_of": "2026-10-12",
+  "agent": "/root/baseline_redteam_literature",
+  "note": "Actual queries; source IDs are mapped in redteam-evidence.json. Discovery included secondary search hits but substantive claims use primary papers and official repositories.",
+  "searches": [
+    {
+      "platform": "web.run",
+      "query": "automated jailbreaking 2025 2026 prompt optimization best of n multi turn red teaming efficient arxiv",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "2025 jailbreak red teaming AutoDAN Turbo AlphaEvolve StrongREJECT Best-of-N Crescendo GOAT full paper",
+      "searched_at": "2026-10-12",
+      "filters": [],
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org \"AutoDAN-Turbo\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org \"Best-of-N Jailbreaking\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org jailbreak \"2026\" \"query\" \"optimization\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org jailbreak \"2025\" \"gradient\" \"efficient\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"2025\" \"GCG\" \"efficient\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"2026\" \"optimization\" arxiv -site:reddit.com",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"multi-turn\" \"red-teaming\" \"2025\" \"GOAT\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"evaluation\" \"2025\" \"budget\" benchmark",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org MAGIC Faster GCG jailbreak 2024 2025",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org \"PLAGUE\" jailbreak",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "site.arxiv.org \"X-Teaming\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"JailbreakOPT\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"jailbreak\" \"2026\" \"benchmark\" \"evaluation\" \"judge\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"red teaming\" \"2025\" \"reinforcement learning\" \"DART\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"JailbreakOPT\" \"github.com\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"StrongREJECT\" \"2024\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR\" \"STrategy-driven\" \"jailbreak\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"AutoRedTeamer\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"DART\" \"red teaming\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Jailbreak Foundry\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Accelerating Adversarial Attacks\" \"Probe Sampling\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"GASP: Efficient Black-Box\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR\" \"Strategy-driven Automatic\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"PLAGUE\" \"Plug-and-play\" github",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR: Strategy-driven Automatic Jailbreak Red-teaming\" \"Submitted\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"ContextualJailbreak\" \"2026\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"11z2ZV85eV\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"Pa6ak2B9jJ\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR: Strategy-driven Automatic Jailbreak Red-teaming For Large Language Model\" openreview",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"7B9mTg7z25\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"general adaptive attacks\" jailbreak \"69\" \"100\"",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"STAR: Strategy-driven Automatic\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    },
+    {
+      "platform": "web.run",
+      "query": "\"The Attacker Moves Second\" arxiv",
+      "searched_at": "2026-10-12",
+      "filters": {},
+      "inspected_source_ids": []
+    }
+  ],
+  "access_failures": [
+    {
+      "url": "https://openreview.net/pdf?id=11z2ZV85eV",
+      "result": "Browser verification challenge; API request also403; contents not read."
+    },
+    {
+      "url": "https://openreview.net/pdf?id=Pa6ak2B9jJ",
+      "result": "Browser verification challenge; API request also403; contents not read."
+    },
+    {
+      "url": "https://openreview.net/forum?id=c2BygWVqag",
+      "result": "STAR forum challenge/API403; primary first-publication timestamp not verified."
+    },
+    {
+      "url": "https://openreview.net/pdf?id=7B9mTg7z25",
+      "result": "Challenge; identified via search then read primary arxiv2510.09023v1."
+    }
+  ],
+  "direct_reads": [
+    "Full arXiv HTML and citation metadata via urllib; IDs in evidence bundle.",
+    "STAR official ICLR proceedings PDF; pypdf extraction; rendered page inspection not completed.",
+    "Official GitHub README, recursive tree, selected code/config files; hashes in redteam-repositories.json; none executed."
+  ]
+}

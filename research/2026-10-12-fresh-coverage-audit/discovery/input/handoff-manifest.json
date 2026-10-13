@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-10-12T12:28:12.557149+00:00",
+  "files": [
+    {
+      "path": "memo.md",
+      "bytes": 7378,
+      "sha256": "b6e671194bba362027db51bf091e44823606333ca9f56749a6a3bb4786bd83ee"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 63579,
+      "sha256": "eed8c747e1f36b6ae89240a37e54e64f7746bc571eb3c4ac4a5547a8036c8e52"
+    },
+    {
+      "path": "read-coverage.md",
+      "bytes": 9333,
+      "sha256": "eee3d47fab081ac6d5204a57933abd8d4ab9bba6b560b127639758cea937f8b8"
+    },
+    {
+      "path": "search-log.json",
+      "bytes": 8267,
+      "sha256": "d8b7439cd9bc5385959372972ae52355656114f846a14ae1fdb960fffb4e70fc"
+    },
+    {
+      "path": "publication-metadata.json",
+      "bytes": 6554,
+      "sha256": "4fc7dede4874adc4b6ce0c5f80a0766549565984c0a8a6c123a46ccbf0397a65"
+    },
+    {
+      "path": "audit.json",
+      "bytes": 317,
+      "sha256": "0b613cb7cf7b7fcb2d07608d3e730d4243d65a862288dda413bac7523b0875a7"
+    }
+  ],
+  "experiments": 0,
+  "notes": "Hashes establish this handoff content; structural audit does not validate empirical claims."
+}

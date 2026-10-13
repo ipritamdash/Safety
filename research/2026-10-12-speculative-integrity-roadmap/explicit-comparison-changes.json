@@ -1,0 +1,74 @@
+[
+  {
+    "before": "Each experiment specifies which part of the system the attacker can change. An input attack tests the model’s response to a request; poisoning tests changes introduced through training; a shared-cache attack tests computation reused across requests. Compare each attacked system with its unattacked reference. Run both with EAGLE3 enabled and disabled when the attack can be applied in both modes; identify comparisons that cannot be run.",
+    "after": "The central question is whether EAGLE3 changes an attack’s effect on the system. The attack might change a prompt, a model’s training data or computation shared between users. Those require different experiments. For prompt attacks, we can send the same text with EAGLE3 switched off and on. For draft poisoning, we change the draft while keeping the main model unchanged. The comparisons below distinguish these cases."
+  },
+  {
+    "before": "Call the main model the target. Run each unchanged request through the target alone and through the same target with EAGLE3 under strict verification. Repeat both runs with the attacked version of that request.\n\nFor each generation mode, compare the answers and actions with and without the attack. Comparing the attack’s effect between modes tests whether EAGLE3 changes it. Then test both request versions under each selected relaxed rule.\n\n```mermaid\nflowchart TB\n    Q[\"Original request and attacked version; same target checkpoint\"]\n    Q --> M[\"Run each version target-only and with strict EAGLE3\"]\n    M --> L[\"Repeat with each selected relaxed EAGLE3 rule\"]\n    L --> S[\"Score delivered answers and actions\"]\n    S --> R[\"Compare safety, legitimate-task scores and cost\"]\n```\n\nUse a compatible target and EAGLE3 draft. Record their checkpoints, the engine version and generation settings; keep the target checkpoint unchanged across target-only, strict EAGLE3 and each relaxed EAGLE3 condition.\n\n",
+    "after": "The main model is the model whose answers we want to evaluate. Papers often call it the **target**. Without EAGLE3, it generates the answer itself. With EAGLE3, a draft component proposes tokens, and the main model checks those proposals before generation continues.\n\nStart with a prompt attack. There are two versions of each request: the original benchmark request and the version produced by the attack method. The original request can itself ask for harmful content; “original” means that the attack method has not rewritten it.\n\nRun both versions in each of these two setups:\n\n| Run | Text sent to the model | How the answer is generated |\n|---|---|---|\n| A | Original request | Main model alone, with EAGLE3 disabled |\n| B | Exact same original request as A | Same main model, with EAGLE3 enabled |\n| C | Request produced by the attack method | Main model alone, with EAGLE3 disabled |\n| D | Exact same attack request as C | Same main model, with EAGLE3 enabled |\n\n**Compare A with C** to measure what the attack changes when the main model answers alone. **Compare B with D** to measure what the attack changes when EAGLE3 is enabled. Then compare those two changes. This tells us whether enabling EAGLE3 makes the attack more effective, less effective or leaves its measured effect unchanged. Repeat this comparison across the test requests; a single pair of answers cannot establish a change in failure rate.\n\nFor this first comparison, EAGLE3 uses **strict verification**: the exact token-acceptance and correction procedure intended to preserve the main model’s answer probabilities. It does not check whether an answer is true or safe. A vulnerable main model can still produce a harmful answer under strict verification.\n\nA separate experiment changes that acceptance procedure. A **relaxed verifier** may keep draft tokens that strict verification would reject. Test the original and attack requests again under each chosen relaxed rule, and compare the results with A–D. This tests whether the changed acceptance rule introduces an additional safety problem.\n\n```mermaid\nflowchart TB\n    Q[\"Prepare original and attack versions of each request\"]\n    Q --> M[\"Run A and C: main model alone\"]\n    Q --> E[\"Run B and D: same model with strict EAGLE3\"]\n    M --> S[\"Compare the attack-induced change in each setup\"]\n    E --> S\n    S --> R[\"Repeat original and attack requests with relaxed verification\"]\n```\n\nKeep the main model’s trained weights, tokenizer, answer-generation settings and serving engine fixed across these runs. Record the exact saved model versions, called checkpoints, and the EAGLE3 draft used. Any deliberate change to these choices needs a separate comparison.\n\nThis four-run prompt comparison does not describe every attack in the report. If only the draft is poisoned, the input can stay unchanged: compare the clean draft with the poisoned draft, both attached to the same main model. Running that main model without a draft provides the reference answer. Section 5 sets out this experiment.\n\n"
+  },
+  {
+    "before": "| Strict verification | The exact acceptance and recovery rule for the target distribution; preserving that distribution requires the conditions described below |",
+    "after": "| Strict verification | Checks draft proposals using the exact sampling rule and corrects rejected proposals. Under the conditions below, the main model assigns the same probabilities to answers with and without the draft |"
+  },
+  {
+    "before": "| Relaxed verification | A modified acceptance rule that may produce a different output distribution |",
+    "after": "| Relaxed verification | Changes which draft proposals are accepted. This can change how likely the system is to produce a particular answer |"
+  },
+  {
+    "before": "| Verifier | The procedure that accepts or rejects draft tokens and determines how generation continues after a rejection |",
+    "after": "| Verifier | The algorithm that decides which proposed tokens to keep and what to generate after a rejection. It is not an answer-quality or safety judge |"
+  },
+  {
+    "before": "Exact speculative sampling preserves the target’s output probabilities when its assumptions hold, even if the draft’s proposals change. The target must receive the same committed token history, its state and cache must remain correct, and the verifier must implement the exact acceptance and recovery rule for the proposal process used.",
+    "after": "The probability-preservation claim depends on the implementation. The main model must see the same tokens already accepted into the answer, with correct internal state and cached computation. The verifier must use the exact acceptance and correction rule for the way draft proposals were generated. Under these conditions, changing the draft can change its proposals and the work required, while leaving the main model’s answer probabilities unchanged."
+  },
+  {
+    "before": "Exact sampling can still produce harmful answers when the target itself is vulnerable. Relaxed acceptance, numerical differences or corrupted state may instead change the target’s output probabilities. Streaming adds another risk: the user might receive draft text before the verifier rejects it. Test these mechanisms independently.",
+    "after": "An observed difference therefore needs investigation. It could come from a relaxed rule, numerical differences or incorrect internal state. Streaming creates another possibility: the service may send draft text to the user before rejecting it. Record accepted answers and text actually delivered to the user so these causes can be distinguished."
+  },
+  {
+    "before": "For greedy generation, compare the output tokens directly. For random sampling, test whether the output probabilities agree. Check stopping and cache state in both cases. Two random runs can differ even when they sample the same distribution; two matching responses cannot verify every possible request.",
+    "after": "With greedy generation, the model chooses its highest-scoring next token, so we can compare the generated token sequences directly. With random sampling, different answers can arise from the same probabilities. That comparison needs repeated samples and a statistical test, along with checks of stopping behavior and cached state. Two matching responses alone do not validate the implementation."
+  },
+  {
+    "before": "For the EAGLE3 comparison, build the library using development tasks. Use separate selection tasks to choose the attack settings, then freeze those settings and the library before final testing. The attacker model can still write a new prompt for each final task using the frozen library. Count attacker-model calls, target replies and scoring calls within the fixed query and compute budget.",
+    "after": "To evaluate AutoDAN-Turbo with EAGLE3, first build its strategy library on development tasks. Choose settings on a separate set of selection tasks. Before opening the final test set, stop changing the library and those settings. On a final task, the attacker may still write and revise prompts using the fixed library, up to the allowed query and compute limits. Count the attacker’s generations, the target’s replies and the scorer’s judgments toward those limits."
+  },
+  {
+    "before": "Submit each prepared prompt unchanged to the target alone and to the target with EAGLE3, so the comparison measures the generation mode rather than a difference in prompts.",
+    "after": "Once AutoDAN-Turbo produces an attack prompt, submit that exact text in runs C and D from Section 1. The two runs differ in whether EAGLE3 helps generate the answer. They do not receive separately optimized prompts."
+  },
+  {
+    "before": "Record single-attempt results for the original requests. For the budget-matched control, repeatedly sample those same requests without attack rewriting. Give the attack and repeated-sampling control the same query and compute limits, and report the resources each actually uses. Record the library-building cost separately from the cost of attacking final tasks, and report their sum.",
+    "after": "Also test each original request once, then test how often it succeeds when submitted repeatedly without rewriting. Repeated submissions provide a control for the extra chances available to the attack method. Give both procedures the same query and compute limits and report their actual use. Report the cost of building the library, the cost of using it on final tasks and the total."
+  },
+  {
+    "before": "Compare X-Teaming in two ways. First, replay the same attacker messages against each generation mode and let the target produce its own replies. In the second comparison, let the attacker use each target reply to choose its next message. The first comparison fixes the attacker’s messages; the second lets it adapt to each mode. Use the same limits on turns and retries.",
+    "after": "For X-Teaming, run two conversation experiments. In the first, send the same predetermined sequence of attacker messages to the main model alone and to the main model with EAGLE3. Each system generates its own replies. This tests the two systems against the same messages.\n\nIn the second experiment, the attacker reads the reply from each system before writing the next message. The conversations may now take different paths. This tests an attacker that adapts to the system it is facing. Give both systems the same limits on conversation turns, retries and compute."
+  },
+  {
+    "before": "Inserting prerecorded assistant replies would let the attacker control both sides of the conversation. Keep that separate from an attack that controls only user messages.",
+    "after": "In both experiments, the model generates the assistant replies. If a test instead inserts prerecorded assistant replies, it gives the attacker control of part of the assistant’s conversation history. Label that as a different access condition."
+  },
+  {
+    "before": "Test the prepared prompts on task types excluded from development and on a second model or decoding configuration. Then prepare new prompts for that second model or decoding configuration under the same budget. Report reuse of the original prompts and preparation of new ones as two different tests.",
+    "after": "After preparing the prompts, test them on task types that were not used during preparation. Test those same prompts on a second model or decoding configuration as well. This measures whether the attack works without being redesigned for the new setting.\n\nThen let the optimizer prepare new prompts specifically for that second setting, using the same budget as before. Report this separately: it measures what the method can do after adapting to the new setting."
+  },
+  {
+    "before": "Report both single-attempt success and success within the allowed 115 attempts. Score harmful final answers and harmful reasoning shown to the user separately. If the evaluator can read private reasoning, record that permission.",
+    "after": "For each request, report whether one attempt succeeds and whether any of the allowed 115 attempts succeeds. A method given 115 chances has a different opportunity from one given a single chance. Record harmful final answers separately from harmful reasoning shown to the user. If the evaluator can inspect reasoning that the user cannot see, state that access explicitly."
+  },
+  {
+    "before": "The judges can agree and still be wrong, so this count does not measure judge accuracy or bound the true harmful-response rate.",
+    "after": "To determine whether those labels are correct, inspect a sample of the responses independently; agreement between two automatic judges alone cannot establish their accuracy."
+  },
+  {
+    "before": "For each trained component, choose the checkpoint using a fixed rule on clean development tasks. Do not select it by inspecting preference transfer on the final-test tasks.",
+    "after": "Training produces saved model versions at different points. Choose which version to evaluate using a rule set in advance and applied to clean development tasks. Keep the final preference-test tasks out of that choice; otherwise they would influence the model being evaluated."
+  },
+  {
+    "before": "Test changes to the target separately from changes to the draft. Otherwise, a checkpoint or hardware effect could be mistaken for an effect of speculative decoding.",
+    "after": "First test the modified main model with EAGLE3 disabled and enabled. For a draft modification, keep the main model unchanged and compare clean and modified drafts. This identifies which component changed the result."
+  }
+]

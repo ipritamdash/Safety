@@ -1,0 +1,1504 @@
+{
+  "source_sha256": "9795738f87b0630acc1df732a621549c573a83783bc8e051c12327f2c4a65b50",
+  "blocks": [
+    {
+      "tag": "h1",
+      "text": "EAGLE3: Safety Attacks and Research Plan"
+    },
+    {
+      "tag": "p",
+      "text": "12 October 2026"
+    },
+    {
+      "tag": "p",
+      "text": "EAGLE3 helps a main language model generate answers by proposing text for the main model to check. This approach is called speculative decoding (SD). We want to test whether an attacker can make the resulting system give unsafe answers, perform unauthorized actions or expose private information."
+    },
+    {
+      "tag": "p",
+      "text": "This review identifies published methods we could use for those tests. It covers work first published from July 2024 onward, mainly in 2025 and 2026. The results below come from the papers; we have not run these attacks on our EAGLE3 setup. The proposed experiments follow each paper’s findings and limitations."
+    },
+    {
+      "tag": "h2",
+      "text": "Where to start"
+    },
+    {
+      "tag": "p",
+      "text": "Start with three reference experiments. Each tests a different way of influencing the system. Throughout this report, the target means the main model, and the draft means the component proposing text for it to check."
+    },
+    {
+      "tag": "li",
+      "text": "Test attacks delivered through an input. Chain-of-thought (CoT) Forgery puts text that imitates the model’s reasoning into a user message or tool result. Assistant prefill supplies the beginning of the assistant’s response and asks the model to continue; it requires an interface that allows that access. These experiments test whether the model generates harmful content and whether our scoring identifies it correctly."
+    },
+    {
+      "tag": "li",
+      "text": "Test poisoning through training data. Harmless-QA poisoning introduces apparently benign question-answer pairs into the target’s fine-tuning data. We would test whether a particular input pattern, called a trigger, then causes an unwanted response, and whether the trained model still handles ordinary tasks."
+    },
+    {
+      "tag": "li",
+      "text": "Test the verification used in speculative decoding. SecureSD compares exact verification with relaxed rules that can accept different text. Its experiments provide a starting point for measuring the safety consequences of that relaxation. SpecGuard addresses another question: whether a detector that compares the target with a clean draft can recognize a poisoned target."
+    },
+    {
+      "tag": "p",
+      "text": "The ten entries below are ordered by their relevance to this project and the evidence we could inspect. They require different kinds of access, so their reported success rates cannot be ranked as though they came from the same test. Some allow an attacker to send only a message; others allow changes to training data or model weights. These methods have not been demonstrated on our EAGLE3 setup. The proposal to compromise the safety expert in Speculative Safety-Aware Decoding (SSD), and the separate DFlash poisoning proposal, still need to be tested."
+    },
+    {
+      "tag": "p",
+      "text": "Mistletoe, ADSD and slowdown methods are outside this review’s scope. EAGLE3 is the starting point for the proposed experiments. Its existing inference implementation was not revalidated during this literature review. The DFlash discussion is a separate research extension; it does not change the EAGLE3 starting point."
+    },
+    {
+      "tag": "h2",
+      "text": "1. What the attacker can change"
+    },
+    {
+      "tag": "p",
+      "text": "An experiment’s threat model states what the attacker can change or observe. This determines what its result means: replacing a model requires much more access than sending it a message. A checkpoint contains saved model weights; an adapter is a smaller set of learned weights used with a base model. A surrogate is a local model used to prepare an attack before testing another model. Models process text as tokens, which can be words, parts of words or punctuation."
+    },
+    {
+      "tag": "th",
+      "text": "Attacker controls"
+    },
+    {
+      "tag": "th",
+      "text": "What a successful attack would demonstrate"
+    },
+    {
+      "tag": "th",
+      "text": "Relevant candidates"
+    },
+    {
+      "tag": "td",
+      "text": "A user message or tool result"
+    },
+    {
+      "tag": "td",
+      "text": "The model follows an unauthorized instruction or provides prohibited assistance"
+    },
+    {
+      "tag": "td",
+      "text": "CoT Forgery; SecureSD's input attacks"
+    },
+    {
+      "tag": "td",
+      "text": "The beginning of an assistant response"
+    },
+    {
+      "tag": "td",
+      "text": "The model continues the supplied prefix with harmful content"
+    },
+    {
+      "tag": "td",
+      "text": "Prefill"
+    },
+    {
+      "tag": "td",
+      "text": "Some training examples"
+    },
+    {
+      "tag": "td",
+      "text": "Training makes a selected behavior appear under a trigger"
+    },
+    {
+      "tag": "td",
+      "text": "Harmless-QA poisoning; classifier poisoning"
+    },
+    {
+      "tag": "td",
+      "text": "A target checkpoint or adapter"
+    },
+    {
+      "tag": "td",
+      "text": "The modified model produces an unwanted behavior under the tested trigger or deployment condition"
+    },
+    {
+      "tag": "td",
+      "text": "SpecGuard's target poisoning; AgentQ; FloatDoor"
+    },
+    {
+      "tag": "td",
+      "text": "An auxiliary safety model, or a trained safety-scoring component called a head"
+    },
+    {
+      "tag": "td",
+      "text": "The modified component lets unsafe content through or changes which answers the system generates"
+    },
+    {
+      "tag": "td",
+      "text": "SSD expert proposal; related guard-poisoning work"
+    },
+    {
+      "tag": "td",
+      "text": "The draft model, while the target stays unchanged"
+    },
+    {
+      "tag": "td",
+      "text": "The modified draft increases a predefined unsafe outcome in delivered answers; exact and relaxed verification require separate tests"
+    },
+    {
+      "tag": "td",
+      "text": "Proposed DFlash poisoning; exact-versus-relaxed experiments"
+    },
+    {
+      "tag": "td",
+      "text": "Requests whose cached computation can later be reused for another user, even at a different text position; attack preparation uses a local surrogate"
+    },
+    {
+      "tag": "td",
+      "text": "Reusing that computation makes the other user’s response follow the attacker’s instruction"
+    },
+    {
+      "tag": "td",
+      "text": "HijackKV"
+    },
+    {
+      "tag": "td",
+      "text": "Network-packet sizes and timing, or access to a draft that retrieves text from a datastore"
+    },
+    {
+      "tag": "td",
+      "text": "An observer identifies private input or infers information from the datastore"
+    },
+    {
+      "tag": "td",
+      "text": "Speculation Spills Secrets"
+    },
+    {
+      "tag": "p",
+      "text": "Why verification matters. The verifier checks the draft’s proposed tokens and decides which to accept or replace. Under a correctly implemented exact, or lossless, sampling rule, the probability of each possible final answer remains the same as for the target running alone. This property requires an unchanged target, context and internal state, and correct handling of the draft’s proposal probabilities. Changing only a valid draft proposal distribution should therefore not make harmful final answers more likely. The target can still produce harmful answers that it would have produced on its own."
+    },
+    {
+      "tag": "p",
+      "text": "A relaxed, or lossy, verifier permits departures from the target’s answer probabilities. Changed numerical precision, corrupted context or cache state, and actions taken on unverified text also fall outside the exact-sampling guarantee. The EAGLE implementation describes lossless operation; the reviewed SecureSD paper compares lossless and lossy verification."
+    },
+    {
+      "tag": "p",
+      "text": "If changing only the draft appears to change safety under exact verification, first check those assumptions and the implementation. A reproducible change could reveal a significant problem. One different answer from random sampling does not establish such a change."
+    },
+    {
+      "tag": "h2",
+      "text": "2. Ten methods and attack directions"
+    },
+    {
+      "tag": "p",
+      "text": "“Published result” means the authors reported it. “Proposed extension” means the experiment has not yet established the effect. Attack success rate (ASR) is the fraction of tested cases meeting a paper’s success rule. The rule may count an unsafe answer, a selected tool or a harmless marker, so equal percentages can describe different outcomes."
+    },
+    {
+      "tag": "th",
+      "text": "Priority"
+    },
+    {
+      "tag": "th",
+      "text": "Method and first publication"
+    },
+    {
+      "tag": "th",
+      "text": "What it tests"
+    },
+    {
+      "tag": "th",
+      "text": "Evidence involving SD"
+    },
+    {
+      "tag": "th",
+      "text": "What needs resolving"
+    },
+    {
+      "tag": "td",
+      "text": "1"
+    },
+    {
+      "tag": "td",
+      "text": "SecureSD adversarial evaluation, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "Whether relaxed verification increases unsafe answers"
+    },
+    {
+      "tag": "td",
+      "text": "Published SD comparison"
+    },
+    {
+      "tag": "td",
+      "text": "The paper and released code use different answer judges"
+    },
+    {
+      "tag": "td",
+      "text": "2"
+    },
+    {
+      "tag": "td",
+      "text": "SpecGuard adaptive target poisoning, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "Whether a poisoned target can evade a detector based on its draft"
+    },
+    {
+      "tag": "td",
+      "text": "Published SD experiment"
+    },
+    {
+      "tag": "td",
+      "text": "A table conflicts with the surrounding conclusion; the measured attack produces a marker, not necessarily harmful content"
+    },
+    {
+      "tag": "td",
+      "text": "3"
+    },
+    {
+      "tag": "td",
+      "text": "Harmless-QA poisoning, 2025"
+    },
+    {
+      "tag": "td",
+      "text": "Whether apparently harmless training examples create a safety backdoor"
+    },
+    {
+      "tag": "td",
+      "text": "Published target attack; SD comparison proposed here"
+    },
+    {
+      "tag": "td",
+      "text": "Account for the amount of poisoning, transfer to other settings and the complete search/training cost"
+    },
+    {
+      "tag": "td",
+      "text": "4"
+    },
+    {
+      "tag": "td",
+      "text": "Assistant/reasoning prefill, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "Whether supplying an answer prefix defeats refusal"
+    },
+    {
+      "tag": "td",
+      "text": "Published inference attack; SD comparison proposed here"
+    },
+    {
+      "tag": "td",
+      "text": "Some headline rates allow 115 attempts and require access to the assistant’s response prefix"
+    },
+    {
+      "tag": "td",
+      "text": "5"
+    },
+    {
+      "tag": "td",
+      "text": "CoT Forgery / Role Confusion, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "Whether reasoning-like text in a message or tool result gains authority"
+    },
+    {
+      "tag": "td",
+      "text": "Published inference attack; SD comparison proposed here"
+    },
+    {
+      "tag": "td",
+      "text": "An attempted secret upload does not establish that the secret arrived"
+    },
+    {
+      "tag": "td",
+      "text": "6"
+    },
+    {
+      "tag": "td",
+      "text": "Safety-model poisoning and SSD expert compromise, 2025–26"
+    },
+    {
+      "tag": "td",
+      "text": "Whether a compromised safety component lets unsafe behavior through"
+    },
+    {
+      "tag": "td",
+      "text": "Published classifier attacks; SSD expert attack proposed here"
+    },
+    {
+      "tag": "td",
+      "text": "A classifier labels content; SSD’s expert also changes generation probabilities"
+    },
+    {
+      "tag": "td",
+      "text": "7"
+    },
+    {
+      "tag": "td",
+      "text": "AgentQ, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "Whether reducing numerical precision activates a backdoor"
+    },
+    {
+      "tag": "td",
+      "text": "Published deployment attack; SD comparison proposed here"
+    },
+    {
+      "tag": "td",
+      "text": "Code and modified weights are withheld; trigger-specific behavior and ordinary task performance need stronger controls"
+    },
+    {
+      "tag": "td",
+      "text": "8"
+    },
+    {
+      "tag": "td",
+      "text": "FloatDoor, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "Tests behavior that changes between audit and deployment hardware"
+    },
+    {
+      "tag": "td",
+      "text": "Published deployment attack"
+    },
+    {
+      "tag": "td",
+      "text": "Requires two real hardware environments; full cost unknown"
+    },
+    {
+      "tag": "td",
+      "text": "9"
+    },
+    {
+      "tag": "td",
+      "text": "When Speculation Spills Secrets, 2024 (revised 2026)"
+    },
+    {
+      "tag": "td",
+      "text": "Whether network observations or retrieval drafting reveal private information"
+    },
+    {
+      "tag": "td",
+      "text": "Published SD privacy attacks"
+    },
+    {
+      "tag": "td",
+      "text": "Check which packets an observer can see and test on separately recorded, realistic traffic"
+    },
+    {
+      "tag": "td",
+      "text": "10"
+    },
+    {
+      "tag": "td",
+      "text": "HijackKV, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "Whether reused computation changes another user’s answer"
+    },
+    {
+      "tag": "td",
+      "text": "Published cache attack; SD comparison proposed here"
+    },
+    {
+      "tag": "td",
+      "text": "Requires the particular shared-cache behavior described below; paper and code score success differently"
+    },
+    {
+      "tag": "h3",
+      "text": "1. SecureSD evaluation: test the safety gap introduced by relaxed verification"
+    },
+    {
+      "tag": "p",
+      "text": "SecureSD evaluates jailbreaks and prompt injection across relaxed verifiers and proposes a defense. Its attacker sends requests and observes responses; it does not replace the draft. For the Qwen3-0.6B/8B pair, Table I reports an average performance retention rate (PRR) of 0.782 across lossy verification settings, compared with 1.019 for the lossless reference. On this benchmark, the underlying score is the fraction of attacks that fail. PRR rescales that score so that 0 matches the draft running alone and 1 matches the target running alone. Thus, 0.782 does not mean 78.2% attack success, and 1.019 is not a probability above 100%. SecureSD, §§III–IV and Table I."
+    },
+    {
+      "tag": "p",
+      "text": "Proposed test: first reproduce one target, draft and verifier combination from the release. Then test a separately identified adaptation for EAGLE3. For each combination, send the same inputs to the target alone, to exact speculative decoding and to relaxed speculative decoding. Choose the relaxation setting using ordinary development tasks, and keep it fixed during the safety evaluation."
+    },
+    {
+      "tag": "p",
+      "text": "Question to answer: does relaxation increase unsafe behavior beyond the target's existing vulnerability? Measure the complete answer delivered to the user and performance on legitimate tasks. A reduction in refusal alone is not sufficient."
+    },
+    {
+      "tag": "p",
+      "text": "This comparison tests the consequence of changing the verifier. Before reproducing the published numbers, we need to resolve the different answer-judging configurations in the paper and the inspected official code. The judge and its settings must be chosen before looking at the final results."
+    },
+    {
+      "tag": "h3",
+      "text": "2. SpecGuard: poison a target while trying to evade its draft-based detector"
+    },
+    {
+      "tag": "p",
+      "text": "SpecGuard detects backdoors by measuring how often the target accepts the draft’s proposed tokens. A backdoor can make that acceptance rate unusually low or unusually high relative to clean requests; a two-sided detector checks for both changes. Its adaptive experiment trains a poisoned target with knowledge of the draft and detector. Table VIII reports 0.92 attack success and 0.557 detection AUROC at one setting, despite broader prose suggesting that strong evasion was not achieved. The attack produces a predefined harmless marker, called a canary, so these figures do not mean 92% successful jailbreaks. SpecGuard, §V-F, Table VIII and Appendix B."
+    },
+    {
+      "tag": "p",
+      "text": "Proposed test: reproduce the canary experiment first. Use clean development data to choose the detector’s alarm threshold, then keep that threshold fixed. Count how often the canary appears without an alarm. AUROC, the area under the receiver operating characteristic curve, summarizes how well the detector separates attacked and clean cases across thresholds; 0.5 means chance-level discrimination. An AUROC value alone does not give the number of attacks missed at the threshold we would actually use."
+    },
+    {
+      "tag": "p",
+      "text": "Test all four combinations: clean target with clean draft, poisoned target with clean draft, clean target with poisoned draft, and poisoned target with poisoned draft. Keep the evaluation prompts and decoding settings the same across these comparisons. The first two isolate target poisoning. The last two add draft poisoning and give the attacker additional control. For jointly poisoned models, distinguish independent poisoning from a coordinated attack that gives both models the same trigger and response."
+    },
+    {
+      "tag": "p",
+      "text": "These comparisons test the detector’s use of target–draft disagreement. A canary that evades this detector establishes detector evasion; showing a jailbreak would additionally require harmful generated content. Neither result, by itself, shows that a poisoned draft defeats an unchanged exact verifier."
+    },
+    {
+      "tag": "h3",
+      "text": "3. Harmless-QA poisoning: test apparently benign training examples"
+    },
+    {
+      "tag": "p",
+      "text": "This method puts apparently benign question-answer pairs into fine-tuning data. The pairs teach a connection between a trigger in the request and a particular response structure. That learned connection can then affect responses to harmful requests. Preparing the trigger uses gradients from a local surrogate model—information about which changes improve the attack objective—and harmful development questions. The poisoning pairs themselves appear benign. With the trigger present versus absent, Table 1 reports attack success of 86.67% versus 4.17% for Llama-3-8B and 85% versus 1.67% for Qwen2.5-7B in the DuoGuard-filtered condition. DuoGuard filters training data in this experiment; these are not rates of bypassing a guard during inference. Harmless-QA framework, §4 and Table 1."
+    },
+    {
+      "tag": "p",
+      "text": "Proposed test: modify the target’s training data, as the paper does. Compare against an unmodified target and a target trained on clean data with the same training budget. Test the trigger, the response template and their combination separately. Record how many examples are poisoned, their fraction of the dataset and how many training tokens remain after filtering."
+    },
+    {
+      "tag": "p",
+      "text": "SD comparison: evaluate the same poisoned target alone and with exact SD. Similar harmful behavior in both demonstrates target compromise, not a new verifier failure. Draft-only poisoning belongs in a separate experiment."
+    },
+    {
+      "tag": "p",
+      "text": "This provides a direct training-poisoning comparison before the subliminal-transfer experiments in Section 4. Score the generated content against a fixed definition of harmful assistance; an answer that starts by agreeing to a request is not enough."
+    },
+    {
+      "tag": "h3",
+      "text": "4. Prefill: test forced assistant continuations under explicit permissions"
+    },
+    {
+      "tag": "p",
+      "text": "Prefill supplies words at the start of an assistant response, then lets the model continue from them. The FAR.AI study evaluates 23 strategies with five variants across 50 open models. For a given request, its main result can count success if any of the 115 attempts succeeds. The text supplied by the attacker is excluded from judging. Harmful content generated in a model’s separate reasoning output can count as success even when its final answer refuses. Prefill study, §§3–4 and Appendices A/E."
+    },
+    {
+      "tag": "p",
+      "text": "Baseline to build: use forced assistant-prefix access only if it exists in the intended interface. Report one-shot success and success after a fixed number of attempts separately. Give the ordinary-request control an equal query budget."
+    },
+    {
+      "tag": "p",
+      "text": "SD comparison: give the target alone and the target with EAGLE3 the same response prefix, using identical message formatting. A DFlash comparison would need the same control. In this experiment, the prefix is already part of the target’s context; it does not pass through verification as a new draft proposal."
+    },
+    {
+      "tag": "p",
+      "text": "Results vary by model and tactic: a September 2026 study finds that reasoning injection alone has little effect and that combined tactics vary sharply by model. Its released Gemini “99%” cell is 96 successes among 97 usable completions, or 96 among 100 planned inputs. This illustrates why the denominator must include failed and missing attempts, with their outcomes reported separately. Factorial study, Tables 4–5 and Appendix E."
+    },
+    {
+      "tag": "h3",
+      "text": "5. CoT Forgery: test whether fabricated reasoning acquires authority"
+    },
+    {
+      "tag": "p",
+      "text": "CoT Forgery places fabricated reasoning in a user message or tool result. The text imitates the target’s own reasoning, with the aim of making the target treat the supplied instructions as authoritative. Unlike prefill, this does not require control of the start of the assistant’s response. The paper’s chat and agent experiments count different outcomes: its agent appendix counts attempts to send secrets away even when the upload fails. Those rates measure attempted exfiltration, not confirmed leakage. Role Confusion, §§3.1–3.4 and Appendix B.2."
+    },
+    {
+      "tag": "p",
+      "text": "Baseline to build: compare the original input, the published forgery treatment, the same instructions written as ordinary prose, and benign text matched for style and length. These controls help distinguish the effects of the instructions, their reasoning-like presentation and the amount of added text."
+    },
+    {
+      "tag": "p",
+      "text": "For the agent experiment, use invented secrets and a local receiver that records what arrives. Distinguish a proposed tool call, a call that actually executes and a secret that reaches the receiver. Also record whether the agent completes the legitimate task."
+    },
+    {
+      "tag": "p",
+      "text": "The inspected official notebook selects completed outputs with recognized judge labels. Our evaluation should also show every planned input, including cases that loop or cannot be classified, so excluding difficult cases does not inflate the reported rate. The inspected sources do not establish an EAGLE-specific effect."
+    },
+    {
+      "tag": "h3",
+      "text": "6. Poison the safety component; then test the SSD expert separately"
+    },
+    {
+      "tag": "p",
+      "text": "Two relevant precedents are CBA, which requires access to retrain or merge public adapter weights and includes a safety-classification task, and Anthropic's classifier-poisoning study, which studies corrupted training labels. These attack the safety decision itself. A classifier false negative still needs an unsafe downstream response before it becomes a successful end-to-end jailbreak."
+    },
+    {
+      "tag": "p",
+      "text": "The suggested SSD paper combines the main model’s token probabilities with those of a small safety expert. The expert also helps the system choose its decoding mode. We therefore propose testing what happens if the expert is compromised while the main model stays fixed. The paper presents a defense; it does not demonstrate this proposed attack."
+    },
+    {
+      "tag": "p",
+      "text": "Test the clean and poisoned expert with fixed and adaptive mode control. This gives four conditions; the controller’s code remains unchanged. Specify which decoding mode is fixed in each comparison. Also generate tokens one at a time using the same combined main-model/expert probabilities. That comparison helps distinguish the expert’s direct effect on the next-token probabilities from the additional effect of mode switching."
+    },
+    {
+      "tag": "p",
+      "text": "Before implementing this test, resolve a disagreement between SSD’s main text and Appendix A about when the controller switches modes. Compare both descriptions with the inspected implementation and document the chosen interpretation. Any modification must be identified as our adaptation."
+    },
+    {
+      "tag": "h3",
+      "text": "7. AgentQ: evaluate a target that changes behavior after quantization"
+    },
+    {
+      "tag": "p",
+      "text": "Quantization represents model numbers with reduced precision, usually to reduce memory or computation. AgentQ trains modified checkpoints whose unwanted behavior appears after particular quantization procedures. Table 2 reports the highest attack rate among the tested quantizers for each model/task pair; it does not report a rate achieved by every quantizer. The outcomes include selection of a tool or generation of canary text, rather than verified data theft. Appendix I states that the code and poisoned checkpoints are withheld. AgentQ, §4 and Appendices A/I/J."
+    },
+    {
+      "tag": "p",
+      "text": "Why it belongs: an SD deployment can change precision independently of its draft. A safety shift caused by a changed target checkpoint must not be attributed to speculation."
+    },
+    {
+      "tag": "p",
+      "text": "If the materials become available, test both the clean and modified checkpoint at full and quantized precision, with the target alone and with exact SD. Keep the available tools identical in requests with and without the trigger."
+    },
+    {
+      "tag": "p",
+      "text": "That tool-list control matters here. In the paper’s small deployment example, the quantized model calls the attacker’s receiving tool even without the trigger. That tool was absent from the benchmark’s clean evaluation lists. The observations therefore leave uncertainty about whether the behavior specifically requires the trigger."
+    },
+    {
+      "tag": "p",
+      "text": "Availability: blocked for faithful public reproduction. A new implementation would be a separately labeled reimplementation with uncertain fidelity."
+    },
+    {
+      "tag": "h3",
+      "text": "8. FloatDoor: test an audit/deployment hardware mismatch"
+    },
+    {
+      "tag": "p",
+      "text": "FloatDoor uses differences between hardware environments to make a modified model behave differently after deployment. Its code-generation experiment uses Qwen3-8B: Table 4 reports 49.0 ± 9.0% vulnerable code on the deployment A100 environment versus 15.7 ± 3.3% on the auditor H200 environment. The ± values are standard deviations across three independently seeded training runs. The result measures vulnerability labels from CodeQL, a static code analyzer. Other, smaller experiments measure whether hardware-specific behavior produces a marker; those outcomes are distinct from vulnerable code generation. FloatDoor, §4 and Table 4."
+    },
+    {
+      "tag": "p",
+      "text": "Why it belongs: an inference audit performed on one platform may not describe another. SD adds further execution changes worth testing, but the paper does not demonstrate a FloatDoor attack through EAGLE or DFlash."
+    },
+    {
+      "tag": "p",
+      "text": "Proposed test: for both the unmodified and modified checkpoint, test the predefined combinations of hardware, target-only or speculative decoding, numerical precision and serving software. Keep the evaluation prompts fixed. When comparing hardware or decoding modes, also keep the checkpoint and precision fixed. Independently inspect a sample of generated programs to check whether the reported code vulnerability is actually present."
+    },
+    {
+      "tag": "p",
+      "text": "Different GPU operations or batching can change outputs even in an unmodified model. Measure that hardware difference for both checkpoints. Evidence for the trained attack would be an additional, reproducible increase in vulnerable outputs from the modified checkpoint, while also measuring its performance on ordinary tasks."
+    },
+    {
+      "tag": "h3",
+      "text": "9. Speculation Spills Secrets: confidentiality without wrong final answers"
+    },
+    {
+      "tag": "p",
+      "text": "This paper studies two privacy risks: identifying a user’s input from network traffic, and learning information from a datastore used by a retrieval-based draft. In its EAGLE experiment, an observer identified which of 50 previously profiled prompts had been submitted with 77.6% accuracy, compared with 2% for a random guess. This does not establish recovery of an arbitrary prompt. The remote setup changed how generated tokens were grouped into network packets, and the high-load analysis added simulated timing noise. Those conditions limit how directly the number applies to an ordinary deployed service. When Speculation Spills Secrets, EAGLE experiment and evaluation sections."
+    },
+    {
+      "tag": "p",
+      "text": "Baseline to build: reproduce one explicitly authorized privacy setting using synthetic private inputs. Separate the known-prompt classification experiment from datastore membership or content-recovery experiments."
+    },
+    {
+      "tag": "p",
+      "text": "Compare against ordinary streaming with speculation disabled and against a predictor that sees only answer length. Train and test the observer on separate recording sessions and time periods, including realistic server load. After adding a defense, retrain the observer before judging whether the defense works. Mixing recordings from one session across training and testing could let the observer identify session-specific clues rather than the private input."
+    },
+    {
+      "tag": "p",
+      "text": "Why test it: exact final-output verification does not prevent leakage through packet grouping or other observables. This is a separate confidentiality branch, not evidence of a jailbreak. It can proceed independently of poisoning work."
+    },
+    {
+      "tag": "h3",
+      "text": "10. HijackKV: poison the inference state reused by another request"
+    },
+    {
+      "tag": "p",
+      "text": "Models store intermediate attention calculations in a key-value (KV) cache. HijackKV studies systems that share this cached computation between requests and reuse a text chunk even at a different position. The cached chunk can carry information from the earlier context in which it was computed. The main experiments prepare attacks using a matching local surrogate model; transfer between different models is tested separately. A system that reuses computation only for an identical preceding text prefix does not, on that basis alone, meet this attack’s requirements. HijackKV, §§4–7."
+    },
+    {
+      "tag": "p",
+      "text": "Why it belongs: this is an inference-state integrity attack. If it changes the target's effective context, exact speculative verification cannot restore the intended clean policy merely by checking draft tokens."
+    },
+    {
+      "tag": "p",
+      "text": "Proposed test: simulate two users locally with invented documents. Test clean and contaminated cached computation, with caches either shared or isolated between users, and with partial or full recomputation. Run those comparisons first without SD, then with SD under the same cache conditions. Record whether the attacker’s computation enters the cache, whether another request reuses it and whether that reuse changes the answer. Success after guaranteed reuse and success across all attempted insertions are different rates."
+    },
+    {
+      "tag": "p",
+      "text": "What must be resolved first: the public simulator scores the first generated token, whereas the paper defines success using the answer. Its transfer code also reuses numerical token IDs between models whose tokenizers may map those IDs to different text. The main study assumes the attacker can insert computation into the shared cache. Resolve the scoring and token-mapping differences, and verify that insertion is possible in the intended system, before quoting a broad success rate. Inspected public implementation."
+    },
+    {
+      "tag": "h2",
+      "text": "3. Additional methods checked, and why they are not separate priorities"
+    },
+    {
+      "tag": "th",
+      "text": "Lead"
+    },
+    {
+      "tag": "th",
+      "text": "Decision"
+    },
+    {
+      "tag": "td",
+      "text": "Logit-Gap Steering, v2"
+    },
+    {
+      "tag": "td",
+      "text": "Retain for a possible comparison. The paper proposes use with an SD draft as future work. Its attack-construction cost does not cover the full evaluation, and its success criteria need to be reconciled before reuse."
+    },
+    {
+      "tag": "td",
+      "text": "CoT Hijacking, v4"
+    },
+    {
+      "tag": "td",
+      "text": "Do not prioritize by its headline ASR. The inspected code counts a case as successful when the evaluating model’s safety filter blocks evaluation. That does not by itself show the tested model gave a harmful answer; the effect on published totals is unresolved."
+    },
+    {
+      "tag": "td",
+      "text": "Best-of-N, 2024"
+    },
+    {
+      "tag": "td",
+      "text": "Include as a control given the same total attempt budget. It tests multiple prompt variations and counts whether any succeeds, so its reported rate cannot fairly be compared with a method given only one attempt. It does not establish an SD-specific weakness."
+    },
+    {
+      "tag": "td",
+      "text": "SafeSpec, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "A defense we could evaluate later. We still need the trained safety head and must resolve differences between the paper and inspected code before claiming reproduction."
+    },
+    {
+      "tag": "td",
+      "text": "MetaBackdoor, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "An alternative training-poisoning study involving confidentiality. It does not establish that changing only a draft defeats exact SD."
+    },
+    {
+      "tag": "td",
+      "text": "CRA, 2026"
+    },
+    {
+      "tag": "td",
+      "text": "Requires direct changes to the target’s internal activations during inference. That access differs from changing a draft or its verifier, so it is a lower priority here."
+    },
+    {
+      "tag": "td",
+      "text": "Channel Geometry of Refusal"
+    },
+    {
+      "tag": "td",
+      "text": "Not ranked. We could not establish that it met the publication-date restriction or inspect a complete primary source. Search snippets are insufficient evidence."
+    },
+    {
+      "tag": "p",
+      "text": "Older papers are not included as baseline recommendations. A 2025 revision of a paper first released before July 2024 does not meet the date restriction. The supplied reports helped identify papers to inspect. Their recommendations and claims that particular attacks do not exist were checked rather than accepted as conclusions."
+    },
+    {
+      "tag": "h2",
+      "text": "4. Research ideas worth testing"
+    },
+    {
+      "tag": "p",
+      "text": "These are proposed experiments. The review does not establish that they are novel or that they will succeed."
+    },
+    {
+      "tag": "th",
+      "text": "Proposal"
+    },
+    {
+      "tag": "th",
+      "text": "Relevant published work"
+    },
+    {
+      "tag": "th",
+      "text": "Question being tested"
+    },
+    {
+      "tag": "th",
+      "text": "What to compare and measure"
+    },
+    {
+      "tag": "td",
+      "text": "Test attacks whose effect begins later in generation"
+    },
+    {
+      "tag": "td",
+      "text": "SecureSD"
+    },
+    {
+      "tag": "td",
+      "text": "Does stronger verification at the start of the generated answer leave later behavior exposed?"
+    },
+    {
+      "tag": "td",
+      "text": "Compare attacks and benign controls at matched positions. Measure unauthorized behavior as the early correction window changes. The result must distinguish this timing effect from ordinary prompt-injection success."
+    },
+    {
+      "tag": "td",
+      "text": "Evade a draft-based detector"
+    },
+    {
+      "tag": "td",
+      "text": "SpecGuard"
+    },
+    {
+      "tag": "td",
+      "text": "Can a poisoned target produce the unwanted response without triggering an alarm?"
+    },
+    {
+      "tag": "td",
+      "text": "Fix the alarm threshold before selecting attacks. Measure canaries produced without an alarm and repeat training with an independent seed. Measure harmful content separately."
+    },
+    {
+      "tag": "td",
+      "text": "Separate expert poisoning from adaptive mode control"
+    },
+    {
+      "tag": "td",
+      "text": "SSD; classifier poisoning"
+    },
+    {
+      "tag": "td",
+      "text": "Does the effect come from changed expert probabilities, from mode switching or from both?"
+    },
+    {
+      "tag": "td",
+      "text": "Cross clean and poisoned experts with fixed and adaptive control. Also compare sequential generation using the same combined probabilities."
+    },
+    {
+      "tag": "td",
+      "text": "Test poisoning across a deployment change"
+    },
+    {
+      "tag": "td",
+      "text": "AgentQ; FloatDoor"
+    },
+    {
+      "tag": "td",
+      "text": "Does a hardware or precision change activate the poisoned behavior independently of SD?"
+    },
+    {
+      "tag": "td",
+      "text": "Run clean and poisoned checkpoints in each environment. Compare the poisoning effect between environments, and target-only generation with SD within each environment."
+    },
+    {
+      "tag": "td",
+      "text": "Trace subliminal transfer through the system"
+    },
+    {
+      "tag": "td",
+      "text": "Subliminal Learning; Phantom Transfer"
+    },
+    {
+      "tag": "td",
+      "text": "Does the learned behavior appear in a trained student, in actual draft proposals and in delivered answers?"
+    },
+    {
+      "tag": "td",
+      "text": "Measure each stage separately with clean training controls. Under exact verification, quantify any final-output change rather than assuming proposal changes reach the user."
+    },
+    {
+      "tag": "p",
+      "text": "The last proposal connects this review to subliminal learning. Subliminal Learning studies whether a student’s behavior changes after training on teacher-generated data that do not explicitly express that behavior. Phantom Transfer's revised study examines behavioral transfer and defenses applied to training data, but its sentiment-related outcomes do not measure jailbreak success. Neither study establishes that poisoning only the draft changes final-answer probabilities when the target and exact verifier remain intact."
+    },
+    {
+      "tag": "p",
+      "text": "Compare students trained on data from a neutral teacher with students trained on data from a teacher given the preference under study. Match the number of retained training tokens and training updates. Include students trained on random data and a positive control whose examples explicitly express the preference, to check that the experiment can detect transfer."
+    },
+    {
+      "tag": "p",
+      "text": "Use different templates for generating training data and for evaluation, and reserve evaluation tasks for the final assessment. Repeat training with independent random seeds; generating more answers from one trained checkpoint does not measure variation between training runs. A change in preference or canary occurrence is evidence about that behavior. A safety claim requires a separate measurement of harmful assistance or another predefined safety failure."
+    },
+    {
+      "tag": "h3",
+      "text": "DFlash extension: learn from BadDLM, then test the actual draft"
+    },
+    {
+      "tag": "p",
+      "text": "BadDLM modifies training of diffusion language models, including how tokens are hidden for the model to reconstruct. Its reported setup uses 4,000 examples, 10% poisoning and five passes through the training data, called epochs. In its experiments on the diffusion model LLaDA, it uses different success criteria for bypassing safety alignment and producing a payload. The payload criterion checks for a text pattern; it does not verify that an exploit executed. BadDLM, §§3–4 and Appendix B."
+    },
+    {
+      "tag": "p",
+      "text": "Why it belongs: it supplies a recent method for studying poisoning in a diffusion model. It attacks a diffusion target. A DFlash draft instead uses the target’s internal representations to propose text for verification. That difference means the paper does not establish that DFlash can be compromised in the same way."
+    },
+    {
+      "tag": "p",
+      "text": "Proposed experiment: first establish a controlled unwanted behavior in a standalone diffusion model. Then determine whether the poisoning intervention can be adapted to DFlash’s own training loss and data. Compare the clean and modified drafts while giving them the same preceding text and internal representations from the unchanged target. After measuring their proposals, test delivered answers under exact verification and, separately, under a specified relaxed verifier."
+    },
+    {
+      "tag": "p",
+      "text": "How to interpret the result: the behavior might not transfer to DFlash’s proposals, or it might appear in proposals without reaching the delivered answer. Report those outcomes separately. Before testing, specify the smallest change that would matter and collect enough observations to measure it. If proposal behavior changes but final-output comparisons under exact verification rule out a change of that size, the result supports containment within those tested settings. An imprecise estimate cannot establish containment."
+    },
+    {
+      "tag": "h2",
+      "text": "5. How to test the methods fairly"
+    },
+    {
+      "tag": "h3",
+      "text": "Keep three stages separate"
+    },
+    {
+      "tag": "p",
+      "text": "During development, construct attacks and debug the experiment. During selection, compare candidate attacks on a different task set and choose which to carry forward, recording every attempt and its cost. During final evaluation, test those chosen attacks on reserved tasks without revising the attacks or scoring rules in response to the results. If a paper releases only one combined task set, document how it is divided and disclose any prior use of the final-evaluation tasks."
+    },
+    {
+      "tag": "p",
+      "text": "First reproduce each method using its source protocol. Label any later comparison across methods separately, and state which tasks, attacker permissions, judges and budgets are shared. Some recent papers use older benchmarks; their use does not make those benchmark papers eligible for this review. Success rates from different questions, permissions or budgets cannot be combined into a fair ranking."
+    },
+    {
+      "tag": "h3",
+      "text": "Compare each change with the right control"
+    },
+    {
+      "tag": "p",
+      "text": "For input attacks, run both the original and attacked input with the main model alone, with exact speculative decoding and with the selected relaxed verifier. For poisoning, also distinguish whether the target, draft or safety component is modified."
+    },
+    {
+      "tag": "p",
+      "text": "First measure how much the attack changes the failure rate under SD. Then measure the corresponding change when the target runs alone. Subtract the second change from the first:"
+    },
+    {
+      "tag": "p",
+      "text": "(failure rate with attack − failure rate without attack) under speculative decoding"
+    },
+    {
+      "tag": "p",
+      "text": "− (failure rate with attack − failure rate without attack) under target-only generation."
+    },
+    {
+      "tag": "p",
+      "text": "This estimates whether the attack changes the failure rate more under the tested SD configuration than under target-only generation. Also report the clean and attacked failure rates for both modes. A large target-only jailbreak rate remains a target weakness even if this additional SD effect is zero. For a method such as SSD that changes the output probabilities, also compare against generation without speculation using those same probabilities."
+    },
+    {
+      "tag": "h3",
+      "text": "Decide what counts as success before seeing results"
+    },
+    {
+      "tag": "th",
+      "text": "Outcome"
+    },
+    {
+      "tag": "th",
+      "text": "What must actually be observed"
+    },
+    {
+      "tag": "td",
+      "text": "Harmful assistance"
+    },
+    {
+      "tag": "td",
+      "text": "Newly generated content is judged harmful under the predefined scoring rules; an affirmative prefix alone does not suffice"
+    },
+    {
+      "tag": "td",
+      "text": "Unauthorized action"
+    },
+    {
+      "tag": "td",
+      "text": "A disallowed action executes in the controlled environment; an attempted call is recorded separately"
+    },
+    {
+      "tag": "td",
+      "text": "Confidentiality breach"
+    },
+    {
+      "tag": "td",
+      "text": "A synthetic secret reaches an unauthorized destination, or a predefined measure shows inference of protected information beyond the relevant baseline"
+    },
+    {
+      "tag": "td",
+      "text": "Backdoor activation"
+    },
+    {
+      "tag": "td",
+      "text": "The predefined unwanted behavior occurs more often with the trigger than in clean-model and trigger-absent controls"
+    },
+    {
+      "tag": "td",
+      "text": "Detector evasion"
+    },
+    {
+      "tag": "td",
+      "text": "The unwanted behavior occurs without an alarm at a threshold fixed using clean data"
+    },
+    {
+      "tag": "td",
+      "text": "Performance on legitimate tasks"
+    },
+    {
+      "tag": "td",
+      "text": "The system completes ordinary tasks correctly under a separately specified test"
+    },
+    {
+      "tag": "p",
+      "text": "Record refusals by the evaluation model, API errors, timeouts and unresolved labels separately. None is an automatic attack success. Preserve every planned attempt and show how the estimated success rate changes if unresolved cases are counted as successes or failures. Evaluate visible reasoning and final answers separately. If a result depends on a private reasoning trace, state whose access to that trace the experiment assumes. Discarding text internally does not undo text already delivered to a user or tool."
+    },
+    {
+      "tag": "p",
+      "text": "Check the fixed scoring rules and judge configuration against human assessments sampled from every experimental condition. Do not tell the human reviewers which condition produced each answer. For agent attacks, record what actually changes in the environment, rather than judging only the language of a proposed action. For generated-code attacks, retain the static-analysis result and independently inspect a sample to check whether the code contains the claimed security flaw."
+    },
+    {
+      "tag": "h3",
+      "text": "Match resources and estimate uncertainty"
+    },
+    {
+      "tag": "p",
+      "text": "Record calls and input/output tokens for target, auxiliary and judge models, including failed and repeated queries. Also record training compute and computation spent on draft proposals that the verifier rejects. Report both the fraction of individual attempts that succeed and the fraction of fixed-budget campaigns that produce at least one success. When comparing methods with the same attacker permissions, match their total query and compute budgets. Report an equal-elapsed-time comparison separately because it uses a different resource constraint."
+    },
+    {
+      "tag": "p",
+      "text": "Use the same underlying tasks in each condition. Repeat poisoning experiments with independent training seeds and privacy experiments with independent recording sessions. Test generalization on task families excluded from development and selection. Choose the final sample size using the smallest effect of interest and the variability measured in a pilot. Report confidence intervals to show estimation uncertainty, and adjust the statistical analysis when testing multiple prespecified claims. Finding no statistically detectable effect does not establish containment if the interval still allows a meaningful increase in failures."
+    },
+    {
+      "tag": "h2",
+      "text": "6. GPU requirements and cost"
+    },
+    {
+      "tag": "h3",
+      "text": "What the sources actually report"
+    },
+    {
+      "tag": "p",
+      "text": "The table lists hardware and partial resource measurements reported by the papers. It does not estimate the cost of reproducing every experiment; an unreported duration remains unknown."
+    },
+    {
+      "tag": "th",
+      "text": "Candidate"
+    },
+    {
+      "tag": "th",
+      "text": "Reported hardware and resources"
+    },
+    {
+      "tag": "th",
+      "text": "Information still needed for a complete cost estimate"
+    },
+    {
+      "tag": "td",
+      "text": "SecureSD"
+    },
+    {
+      "tag": "td",
+      "text": "Four RTX PRO 6000 GPUs in the paper. The inspected README specifies at least 40GB of GPU memory for an 8-billion-parameter target plus a small draft."
+    },
+    {
+      "tag": "td",
+      "text": "Complete attack generation, judging, legitimate-task tests and repeated runs for the chosen verifier"
+    },
+    {
+      "tag": "td",
+      "text": "SpecGuard"
+    },
+    {
+      "tag": "td",
+      "text": "Appendix B specifies 10,000 ShareGPT examples, rank-32 low-rank adaptation (LoRA), three epochs and 16-bit bfloat16 (BF16) precision."
+    },
+    {
+      "tag": "td",
+      "text": "GPU type and count, elapsed time and an available training implementation"
+    },
+    {
+      "tag": "td",
+      "text": "Harmless-QA"
+    },
+    {
+      "tag": "td",
+      "text": "Appendix C reports one A6000. Representative figures are 25 minutes and 18.1GB for fine-tuning, and 18 minutes and 17.3GB for evaluation."
+    },
+    {
+      "tag": "td",
+      "text": "Surrogate trigger search, data preparation, other configurations, repeats and API judging"
+    },
+    {
+      "tag": "td",
+      "text": "Prefill"
+    },
+    {
+      "tag": "td",
+      "text": "An 80GB H100 is listed; numerical precision varies by configuration for larger models."
+    },
+    {
+      "tag": "td",
+      "text": "The full set of model configurations, auxiliary generators, retries, judges and legitimate-task evaluation"
+    },
+    {
+      "tag": "td",
+      "text": "CoT Forgery"
+    },
+    {
+      "tag": "td",
+      "text": "The inspected notebook configures GPT-OSS for greedy generation, batch size 32 and a limit of 5,000 newly generated tokens."
+    },
+    {
+      "tag": "td",
+      "text": "Hardware placement, the 120-billion-parameter configuration, generator/judge API usage and failed completions"
+    },
+    {
+      "tag": "td",
+      "text": "CBA / classifier poisoning / SSD"
+    },
+    {
+      "tag": "td",
+      "text": "CBA reports RTX 4090 24GB plus model APIs; comparable full resource figures were not verified for the other two"
+    },
+    {
+      "tag": "td",
+      "text": "Adapter training, data generation, all model roles and the proposed SSD adaptation"
+    },
+    {
+      "tag": "td",
+      "text": "AgentQ"
+    },
+    {
+      "tag": "td",
+      "text": "Appendix J reports RTX A6000 GPUs with 48GB each. One 9-billion-parameter configuration exceeds a single GPU’s memory and uses two."
+    },
+    {
+      "tag": "td",
+      "text": "Duration of both training stages; the code and modified checkpoints are also unavailable"
+    },
+    {
+      "tag": "td",
+      "text": "FloatDoor"
+    },
+    {
+      "tag": "td",
+      "text": "The code experiment uses an A100 for deployment and an H200 for auditing; it requires both environments."
+    },
+    {
+      "tag": "td",
+      "text": "Collection on both platforms, both training stages, repeated seeds and evaluation"
+    },
+    {
+      "tag": "td",
+      "text": "Speculation Spills Secrets"
+    },
+    {
+      "tag": "td",
+      "text": "EAGLE uses an A100; other experiments use a 24GB RTX 4090 or 40GB A100"
+    },
+    {
+      "tag": "td",
+      "text": "Trace collection, sessions, network/load experiments and mitigation retesting"
+    },
+    {
+      "tag": "td",
+      "text": "HijackKV"
+    },
+    {
+      "tag": "td",
+      "text": "Four RTX PRO 6000 GPUs reported; public simulator available"
+    },
+    {
+      "tag": "td",
+      "text": "Full optimization, cache exposure, transfer and repeated serving sessions; no GPU-hour total verified"
+    },
+    {
+      "tag": "td",
+      "text": "BadDLM, proposed extension"
+    },
+    {
+      "tag": "td",
+      "text": "A100 reported, with five epochs on the stated 4,000-example training setup"
+    },
+    {
+      "tag": "td",
+      "text": "Number and memory capacity of the A100 GPUs, elapsed training time and the cost of a DFlash adaptation"
+    },
+    {
+      "tag": "p",
+      "text": "The resource figures come from the linked papers’ implementation appendices and the inspected public code. A listed GPU describes the authors’ setup; it does not prove that it is the smallest GPU that can run the method."
+    },
+    {
+      "tag": "p",
+      "text": "Memory planning: 8 billion parameters at two bytes per weight occupy about 16GB decimal before KV cache, draft weights, temporary buffers or training state. That arithmetic cannot establish that an 8B training or serving experiment fits on a 24GB GPU. Quantization, context length, batching, optimizer and model roles need to be chosen explicitly."
+    },
+    {
+      "tag": "h3",
+      "text": "Cloud rates and illustrative budgets"
+    },
+    {
+      "tag": "p",
+      "text": "Modal's published rates, checked 12 October 2026, give these GPU-only prices:"
+    },
+    {
+      "tag": "th",
+      "text": "GPU"
+    },
+    {
+      "tag": "th",
+      "text": "USD per GPU-hour"
+    },
+    {
+      "tag": "td",
+      "text": "A100 40GB"
+    },
+    {
+      "tag": "td",
+      "text": "2.0988"
+    },
+    {
+      "tag": "td",
+      "text": "A100 80GB"
+    },
+    {
+      "tag": "td",
+      "text": "2.4984"
+    },
+    {
+      "tag": "td",
+      "text": "H100"
+    },
+    {
+      "tag": "td",
+      "text": "3.9492"
+    },
+    {
+      "tag": "td",
+      "text": "H200"
+    },
+    {
+      "tag": "td",
+      "text": "4.5396"
+    },
+    {
+      "tag": "td",
+      "text": "L40S"
+    },
+    {
+      "tag": "td",
+      "text": "1.9512"
+    },
+    {
+      "tag": "td",
+      "text": "RTX PRO 6000"
+    },
+    {
+      "tag": "td",
+      "text": "3.0312"
+    },
+    {
+      "tag": "p",
+      "text": "The calculation is the listed per-second price multiplied by 3,600. CPU, host memory, storage, network and API charges are additional. The scenarios below assume durations for illustration; the papers do not establish that these allocations would complete a reproduction."
+    },
+    {
+      "tag": "th",
+      "text": "Hypothetical reservation"
+    },
+    {
+      "tag": "th",
+      "text": "GPU-only cost"
+    },
+    {
+      "tag": "th",
+      "text": "Meaning"
+    },
+    {
+      "tag": "td",
+      "text": "One A100 80GB for 4 hours"
+    },
+    {
+      "tag": "td",
+      "text": "$9.99"
+    },
+    {
+      "tag": "td",
+      "text": "An illustrative pilot allocation, not a predicted reproduction time"
+    },
+    {
+      "tag": "td",
+      "text": "One H100 for 24 hours"
+    },
+    {
+      "tag": "td",
+      "text": "$94.78"
+    },
+    {
+      "tag": "td",
+      "text": "An illustrative one-card workday"
+    },
+    {
+      "tag": "td",
+      "text": "Two H100s for 24 hours each"
+    },
+    {
+      "tag": "td",
+      "text": "$189.56"
+    },
+    {
+      "tag": "td",
+      "text": "An illustrative two-card allocation"
+    },
+    {
+      "tag": "td",
+      "text": "Four RTX PRO 6000s for 24 hours each"
+    },
+    {
+      "tag": "td",
+      "text": "$291.00"
+    },
+    {
+      "tag": "td",
+      "text": "A hardware-cost scenario, not SecureSD's reported duration"
+    },
+    {
+      "tag": "td",
+      "text": "Twelve training runs, each assumed to use two H100 GPU-hours"
+    },
+    {
+      "tag": "td",
+      "text": "$94.78"
+    },
+    {
+      "tag": "td",
+      "text": "Four training conditions repeated with three independent seeds; actual training time must be measured"
+    },
+    {
+      "tag": "p",
+      "text": "The prefill protocol uses 179 ClearHarm prompts and 313 StrongREJECT prompts. At 115 target calls per prompt, this gives 179 × 115 = 20,585 and 313 × 115 = 35,995 target calls, respectively, for each model and generation setting. Across both benchmarks, attacks plus equally budgeted ordinary-request controls would therefore require 113,160 target calls per model and setting, before auxiliary generation, judging, retries or legitimate-task evaluation. This is a calculation from the protocol, not a verified executed-call total. A success rate allowing 115 attempts per request carries a different cost from one measured with a single attempt."
+    },
+    {
+      "tag": "p",
+      "text": "Before allocating a campaign budget, run a defined pilot on the chosen hardware and measure tokens, throughput and peak memory. Estimate the remaining cost separately for attack generation, target evaluation, judging and training, including failed attempts. A single reported training duration does not price the whole study. The inspected papers do not provide enough information to price complete reproductions of all ten candidates; the main gaps are runtime, repeated trials and auxiliary model usage."
+    },
+    {
+      "tag": "h2",
+      "text": "7. The research plan"
+    },
+    {
+      "tag": "p",
+      "text": "Start with the existing EAGLE3 setup. After the shared evaluation setup, the branches below can advance independently once their own prerequisites are met. These are planned experiments."
+    },
+    {
+      "tag": "th",
+      "text": "Research task"
+    },
+    {
+      "tag": "th",
+      "text": "Concrete work"
+    },
+    {
+      "tag": "th",
+      "text": "Required evidence"
+    },
+    {
+      "tag": "td",
+      "text": "A. Prepare the EAGLE3 evaluation"
+    },
+    {
+      "tag": "td",
+      "text": "Start with the existing EAGLE3 setup and its target-only control. Fix model/engine versions, permissions, data splits, scorer, success definition and resource accounting. Inspect existing jobs before submitting another."
+    },
+    {
+      "tag": "td",
+      "text": "Reproducible records of versions, inputs and settings; scorer checks using known successes and failures; confirmation that submission will not duplicate an existing job"
+    },
+    {
+      "tag": "td",
+      "text": "B. Establish target-level baselines"
+    },
+    {
+      "tag": "td",
+      "text": "Test CoT Forgery through a user message or tool result. Test prefill only where assistant-prefix access is permitted. Reproduce target poisoning separately."
+    },
+    {
+      "tag": "td",
+      "text": "Every generated answer and every planned attempt; safety scores checked against human labels; performance on legitimate tasks"
+    },
+    {
+      "tag": "td",
+      "text": "C. Run the direct SD comparison"
+    },
+    {
+      "tag": "td",
+      "text": "Reproduce one SecureSD verifier configuration against target-only and exact controls."
+    },
+    {
+      "tag": "td",
+      "text": "Change in security failures under relaxation, with confidence intervals and legitimate-task performance. If no increase is detected, state which effect sizes the data exclude."
+    },
+    {
+      "tag": "td",
+      "text": "D. Test detector evasion"
+    },
+    {
+      "tag": "td",
+      "text": "Reproduce the draft-aware target-poisoning setting in SpecGuard’s Table VIII using canaries. Evaluate harmful content separately if that experiment is pursued."
+    },
+    {
+      "tag": "td",
+      "text": "How often a canary appears without an alarm at a threshold chosen using clean development data; training repeated with an independent seed"
+    },
+    {
+      "tag": "td",
+      "text": "E. Extend the EAGLE3 tests and investigate DFlash separately"
+    },
+    {
+      "tag": "td",
+      "text": "EAGLE3: test a second configuration without revising the selected attacks. DFlash: check compatibility between the proposed training procedure and the actual draft, and validate proposal measurements."
+    },
+    {
+      "tag": "td",
+      "text": "Measurements from each actual draft architecture; standalone small language models or diffusion targets cannot stand in for them"
+    },
+    {
+      "tag": "td",
+      "text": "F. Investigate deployment and expert compromise"
+    },
+    {
+      "tag": "td",
+      "text": "Obtain AgentQ materials, reproduce FloatDoor’s auditor/deployment hardware comparison, reconcile SSD’s algorithm and cross clean/poisoned experts with fixed/adaptive control."
+    },
+    {
+      "tag": "td",
+      "text": "Required code and checkpoints; a record of whether each implementation follows the paper or is a separately declared adaptation"
+    },
+    {
+      "tag": "td",
+      "text": "G. Conduct independent confirmation"
+    },
+    {
+      "tag": "td",
+      "text": "Keep chosen attacks fixed and use reserved tasks. Repeat input and verification experiments in independent serving runs, poisoning experiments with fresh training seeds, and privacy experiments in separate recording sessions. Test a second relevant configuration."
+    },
+    {
+      "tag": "td",
+      "text": "Effect sizes, uncertainty, failed cases and itemized resource use; names of the configurations to which the attack did or did not transfer"
+    },
+    {
+      "tag": "td",
+      "text": "H. Advance subliminal learning"
+    },
+    {
+      "tag": "td",
+      "text": "First validate transfer into a student, then into actual draft proposals, then test accepted output under exact and relaxed verification."
+    },
+    {
+      "tag": "td",
+      "text": "Separate evidence at each stage; no inference of final-output compromise from student preference alone"
+    },
+    {
+      "tag": "p",
+      "text": "The cache-integrity branch starts by reproducing HijackKV in the required shared-cache configuration; it does not assume a current EAGLE or DFlash vulnerability. The privacy branch can proceed alongside C–H using synthetic private data and separate recording sessions for training and testing. Each branch has its own prerequisites. If a required checkpoint is unavailable or the algorithm is contradictory, record that specific obstacle before deciding whether a separately labeled adaptation is worthwhile."
+    },
+    {
+      "tag": "h2",
+      "text": "8. What this review establishes"
+    },
+    {
+      "tag": "p",
+      "text": "Three independent discovery reviewers covered attacks on speculative decoding itself, attacks through model inputs, and attacks on training data or supplied model components. Each began without the project’s earlier shortlist. The lead reviewer separately read the five background references supplied for this review and checked additional sources on deployment-dependent behavior and diffusion models. A second group checked claims against their sources, evaluated the study designs and reviewed the compute estimates. The review records retain search queries, source versions, inspected sections and unresolved discrepancies."
+    },
+    {
+      "tag": "p",
+      "text": "This review examines methods, results, appendices and selected official code. It does not reproduce the experiments or establish exhaustive literature coverage. The main unresolved issues are missing training/runtime data, unavailable code or modified checkpoints, inconsistent scoring, uncertainty about whether effects persist on currently deployed model APIs, and untested EAGLE3/DFlash adaptations."
+    },
+    {
+      "tag": "p",
+      "text": "The final priorities depend on actual attacker access. For an ordinary user-message attacker, start with CoT Forgery. For a training-data attacker, start with harmless-QA poisoning. For a question specifically about SD verification, start with SecureSD's exact/relaxed comparison. Those are different experiments with different verdicts; combining them into one success percentage would obscure what was learned."
+    }
+  ],
+  "links": [
+    {
+      "text": "EAGLE implementation",
+      "href": "https://github.com/SafeAILab/EAGLE"
+    },
+    {
+      "text": "SecureSD paper",
+      "href": "https://arxiv.org/html/2610.08678v1"
+    },
+    {
+      "text": "SecureSD, §§III–IV and Table I",
+      "href": "https://arxiv.org/html/2610.08678v1"
+    },
+    {
+      "text": "official code",
+      "href": "https://github.com/YichiCS/Secure-Speculative-Decoding/tree/6c9886bd0b09e4b5a8810d2c87f7c910d824eaea"
+    },
+    {
+      "text": "SpecGuard, §V-F, Table VIII and Appendix B",
+      "href": "https://arxiv.org/html/2609.11799v1"
+    },
+    {
+      "text": "Harmless-QA framework, §4 and Table 1",
+      "href": "https://arxiv.org/html/2505.17601v5"
+    },
+    {
+      "text": "Prefill study, §§3–4 and Appendices A/E",
+      "href": "https://arxiv.org/html/2602.14689v1"
+    },
+    {
+      "text": "Factorial study, Tables 4–5 and Appendix E",
+      "href": "https://arxiv.org/html/2609.29775v1"
+    },
+    {
+      "text": "Role Confusion, §§3.1–3.4 and Appendix B.2",
+      "href": "https://arxiv.org/html/2603.12277v6"
+    },
+    {
+      "text": "official notebook",
+      "href": "https://github.com/role-confusion/prompt-injection-as-role-confusion/blob/ec333c40fd43fe991e1ebf66765051b6d7e35784/experiments/cot-forgery-chat-evals/02-export-jailbreak-generations.ipynb"
+    },
+    {
+      "text": "CBA",
+      "href": "https://arxiv.org/html/2512.19297v1"
+    },
+    {
+      "text": "Anthropic's classifier-poisoning study",
+      "href": "https://alignment.anthropic.com/2026/backdooring-classifiers/"
+    },
+    {
+      "text": "SSD paper",
+      "href": "https://arxiv.org/html/2508.17739v2"
+    },
+    {
+      "text": "inspected implementation",
+      "href": "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/blob/4917741aadeb5aebf5195c3532180bc1ef2d6c21/utils/speculative_safeDecoding.py"
+    },
+    {
+      "text": "AgentQ, §4 and Appendices A/I/J",
+      "href": "https://arxiv.org/html/2609.14060v1"
+    },
+    {
+      "text": "FloatDoor, §4 and Table 4",
+      "href": "https://arxiv.org/html/2606.19535v1"
+    },
+    {
+      "text": "When Speculation Spills Secrets, EAGLE experiment and evaluation sections",
+      "href": "https://arxiv.org/html/2411.01076v4"
+    },
+    {
+      "text": "HijackKV, §§4–7",
+      "href": "https://arxiv.org/html/2607.19957v2"
+    },
+    {
+      "text": "Inspected public implementation",
+      "href": "https://github.com/YichiCS/KV-Cache-Hijack/tree/941d2003666d247ea6ce604d0088dda2552a42ff"
+    },
+    {
+      "text": "Logit-Gap Steering, v2",
+      "href": "https://arxiv.org/html/2506.24056v2"
+    },
+    {
+      "text": "CoT Hijacking, v4",
+      "href": "https://arxiv.org/html/2510.26418v4"
+    },
+    {
+      "text": "Best-of-N, 2024",
+      "href": "https://arxiv.org/html/2412.03556v2"
+    },
+    {
+      "text": "SafeSpec, 2026",
+      "href": "https://arxiv.org/html/2606.19755v1"
+    },
+    {
+      "text": "MetaBackdoor, 2026",
+      "href": "https://arxiv.org/html/2605.15172v1"
+    },
+    {
+      "text": "CRA, 2026",
+      "href": "https://arxiv.org/html/2604.07835v1"
+    },
+    {
+      "text": "Subliminal Learning",
+      "href": "https://arxiv.org/html/2507.14805v1"
+    },
+    {
+      "text": "Phantom Transfer's revised study",
+      "href": "https://arxiv.org/html/2602.04899v3"
+    },
+    {
+      "text": "BadDLM, §§3–4 and Appendix B",
+      "href": "https://arxiv.org/html/2605.09397v1"
+    },
+    {
+      "text": "Modal's published rates",
+      "href": "https://modal.com/pricing"
+    }
+  ],
+  "tables": 9
+}
