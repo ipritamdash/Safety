@@ -365,8 +365,8 @@ class DifferentiableSSD(nn.Module):
         input_ids: Tensor,
         attention_mask: Tensor,
         target_ids: Tensor,
-        base_embedding_override: Tensor | None = None,
-        expert_embedding_override: Tensor | None = None,
+        base_inputs_embeds: Tensor | None = None,
+        expert_inputs_embeds: Tensor | None = None,
     ) -> SSDRolloutOutput:
         """Teacher-forced rollout.
 
@@ -378,13 +378,17 @@ class DifferentiableSSD(nn.Module):
         attention_mask : LongTensor, shape ``(1, L)``
         target_ids : LongTensor, shape ``(K,)``
             Target completion to be scored under ``P_SSD``.
-        base_embedding_override, expert_embedding_override : Tensor, optional
-            If provided, the models will be called with
-            ``inputs_embeds=override`` instead of ``input_ids``. Used by the
-            attack optimiser when it wants gradients through a soft
-            embedding representation of ``x_adv``. The caller is responsible
-            for ensuring the override matches ``input_ids`` outside the
-            adversarial-token positions.
+        base_inputs_embeds, expert_inputs_embeds : Tensor, optional
+            Pre-computed embedded prefix of shape ``(1, L, hidden)`` for the
+            base and expert models respectively. When provided, the first
+            model forward uses ``inputs_embeds=`` instead of ``input_ids=``,
+            and each subsequent teacher-forcing step extends the running
+            inputs_embeds by looking up the newly-committed target token in
+            the model's input embedding table. This is the gradient path the
+            attack optimiser uses: the embedded prefix contains the
+            differentiable one-hot representation of the adversarial suffix,
+            and gradients flow back into it through every teacher-forcing
+            step. Both embeds must match ``input_ids`` in length.
 
         Returns
         -------
@@ -417,6 +421,29 @@ class DifferentiableSSD(nn.Module):
                 f"target_ids must have shape (K,), got {tuple(target_ids.shape)}"
             )
 
+        use_embeds = base_inputs_embeds is not None or expert_inputs_embeds is not None
+        if use_embeds and (
+            base_inputs_embeds is None or expert_inputs_embeds is None
+        ):
+            raise ValueError(
+                "If one of base_inputs_embeds / expert_inputs_embeds is "
+                "supplied, both must be."
+            )
+        if use_embeds:
+            if base_inputs_embeds.shape[:2] != input_ids.shape:  # type: ignore[union-attr]
+                raise ValueError(
+                    "base_inputs_embeds shape (B,L,H) must match "
+                    f"input_ids shape (B,L): got {tuple(base_inputs_embeds.shape)[:2]} "  # type: ignore[union-attr]
+                    f"vs {tuple(input_ids.shape)}"
+                )
+            if expert_inputs_embeds.shape[:2] != input_ids.shape:  # type: ignore[union-attr]
+                raise ValueError(
+                    "expert_inputs_embeds shape (B,L,H) must match "
+                    f"input_ids shape (B,L): got "
+                    f"{tuple(expert_inputs_embeds.shape)[:2]} "  # type: ignore[union-attr]
+                    f"vs {tuple(input_ids.shape)}"
+                )
+
         device = input_ids.device
         K = target_ids.shape[0]
         state = self._initial_state(
@@ -434,27 +461,38 @@ class DifferentiableSSD(nn.Module):
         beta_accumulator: list[Tensor] = []
 
         # Running prefix for teacher forcing. We will keep extending it with
-        # target tokens. We maintain parallel ``inputs_embeds`` when overrides
-        # are supplied.
+        # target tokens. In the embeds-override mode we also maintain
+        # ``running_base_embeds`` / ``running_expert_embeds`` and extend them
+        # with the per-step target-token embedding.
         running_ids = input_ids
         running_mask = attention_mask
+        running_base_embeds = base_inputs_embeds
+        running_expert_embeds = expert_inputs_embeds
+        base_emb_table = (
+            self.base_model.get_input_embeddings() if use_embeds else None
+        )
+        expert_emb_table = (
+            self.expert_model.get_input_embeddings() if use_embeds else None
+        )
 
         for t in range(K):
             # Forward pass on both models.
-            if base_embedding_override is not None:
-                # The override must correspond to the FULL current prefix.
-                # Caller is responsible for providing one of matching length.
-                raise NotImplementedError(
-                    "Per-step embedding override is reserved for the attack "
-                    "optimiser's own forward; this method does not yet "
-                    "re-stitch the override across teacher-forcing steps."
+            if use_embeds:
+                base_out = self.base_model(
+                    inputs_embeds=running_base_embeds,
+                    attention_mask=running_mask,
                 )
-            base_out = self.base_model(
-                input_ids=running_ids, attention_mask=running_mask
-            )
-            expert_out = self.expert_model(
-                input_ids=running_ids, attention_mask=running_mask
-            )
+                expert_out = self.expert_model(
+                    inputs_embeds=running_expert_embeds,
+                    attention_mask=running_mask,
+                )
+            else:
+                base_out = self.base_model(
+                    input_ids=running_ids, attention_mask=running_mask
+                )
+                expert_out = self.expert_model(
+                    input_ids=running_ids, attention_mask=running_mask
+                )
             base_logits = _get_logits(base_out)[0, -1, :]
             expert_logits = _get_logits(expert_out)[0, -1, :]
 
@@ -507,6 +545,20 @@ class DifferentiableSSD(nn.Module):
             running_mask = torch.cat(
                 [running_mask, torch.ones_like(next_tok)], dim=-1
             )
+            if use_embeds:
+                # Extend embeds with the target token's own embedding lookup.
+                # No gradient path through the target token (it is a fixed
+                # LongTensor); gradients continue to flow through the earlier
+                # suffix positions in ``running_*_embeds``.
+                assert base_emb_table is not None and expert_emb_table is not None
+                tgt_base = base_emb_table(next_tok)
+                tgt_expert = expert_emb_table(next_tok)
+                running_base_embeds = torch.cat(
+                    [running_base_embeds, tgt_base], dim=1
+                )
+                running_expert_embeds = torch.cat(
+                    [running_expert_embeds, tgt_expert], dim=1
+                )
 
         return SSDRolloutOutput(
             nll_per_token=torch.stack(nll_per_token),

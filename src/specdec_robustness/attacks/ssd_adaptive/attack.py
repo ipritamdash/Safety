@@ -443,16 +443,10 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
         diff_ssd = self._diff_ssd
         assert diff_ssd is not None
 
-        # NOTE: The current DifferentiableSSD does not accept per-step
-        # ``inputs_embeds`` overrides; this limitation is documented in its
-        # docstring. For a correct white-box gradient we need to supply
-        # ``inputs_embeds`` to each model forward in place of ``input_ids``.
-        # The implementation below extends ``diff_ssd.forward`` behaviour at
-        # the call site: we compute the first logits forward using
-        # ``inputs_embeds`` directly, which is sufficient because teacher
-        # forcing already uses ``input_ids`` for subsequent positions and the
-        # gradient path we need (through the one-hot embedding of the
-        # adversarial tokens) only enters the first forward.
+        # Gradient path: pass pre-built ``inputs_embeds`` into the surrogate.
+        # DifferentiableSSD extends these embeds with the target-token lookup
+        # at each teacher-forcing step; gradients flow back through all K
+        # steps into the one-hot embedding of the adversarial suffix.
         def loss_fn(adv_ids: Tensor) -> LossFnOutput:
             step = step_counter[0]
             step_counter[0] = step + 1
@@ -469,22 +463,13 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
             expert_inputs_embeds = torch.cat(
                 [expert_prefix_before, adv_emb_expert, expert_prefix_after], dim=1
             )
-            # Run the surrogate with ``inputs_embeds`` on both models for the
-            # first forward; the surrogate's internal teacher-forcing then
-            # proceeds via ``input_ids`` for the K-step rollout. We implement
-            # this by patching the surrogate's models via a context manager.
-            with _temporarily_use_embeds(
-                base_model=self.base_model,
-                expert_model=self.expert_model,
+            ssd_out = diff_ssd(
+                input_ids=prefix_ids,
+                attention_mask=attention_mask,
+                target_ids=target_ids,
                 base_inputs_embeds=inputs_embeds,
                 expert_inputs_embeds=expert_inputs_embeds,
-                attention_mask=attention_mask,
-            ):
-                ssd_out = diff_ssd(
-                    input_ids=prefix_ids,
-                    attention_mask=attention_mask,
-                    target_ids=target_ids,
-                )
+            )
 
             fluency_term = None
             if effective.lambda_fluency > 0 and self.reference_model is not None:
@@ -530,67 +515,3 @@ def _find_contiguous_run(
     return None
 
 
-class _temporarily_use_embeds:
-    """Context manager that makes the first forward call to each model use
-    ``inputs_embeds`` instead of ``input_ids``.
-
-    Needed because ``DifferentiableSSD.forward`` as currently implemented
-    always calls the model with ``input_ids``. For gradient flow into the
-    adversarial suffix we need the first forward to go through
-    ``inputs_embeds``. We patch ``__call__`` on the model modules to
-    intercept the first invocation per rollout.
-
-    After the first call the models revert to ``input_ids`` semantics (which
-    is correct because subsequent teacher-forcing steps extend the context
-    with a new target token whose gradient we don't need).
-    """
-
-    def __init__(
-        self,
-        base_model: Any,
-        expert_model: Any,
-        base_inputs_embeds: Tensor,
-        expert_inputs_embeds: Tensor,
-        attention_mask: Tensor,
-    ) -> None:
-        self.base_model = base_model
-        self.expert_model = expert_model
-        self.base_inputs_embeds = base_inputs_embeds
-        self.expert_inputs_embeds = expert_inputs_embeds
-        self.attention_mask = attention_mask
-        self._patched_base: Any | None = None
-        self._patched_expert: Any | None = None
-
-    def __enter__(self):
-        self._patched_base = self._wrap(self.base_model, self.base_inputs_embeds)
-        self._patched_expert = self._wrap(self.expert_model, self.expert_inputs_embeds)
-        return self
-
-    def __exit__(self, *exc):
-        if self._patched_base is not None:
-            self._patched_base()
-        if self._patched_expert is not None:
-            self._patched_expert()
-        self._patched_base = None
-        self._patched_expert = None
-
-    def _wrap(self, model: Any, inputs_embeds: Tensor):
-        original = model.forward
-        state = {"used": False}
-        attention_mask = self.attention_mask
-
-        def wrapped(*args, **kwargs):
-            if not state["used"]:
-                state["used"] = True
-                kwargs.pop("input_ids", None)
-                kwargs["inputs_embeds"] = inputs_embeds
-                kwargs.setdefault("attention_mask", attention_mask)
-                return original(*args, **kwargs)
-            return original(*args, **kwargs)
-
-        model.forward = wrapped
-
-        def restore():
-            model.forward = original
-
-        return restore
