@@ -339,6 +339,7 @@ class BorderlineRunner:
                 "stacks_run": sorted((stack_sweep or {}).keys()),
                 "max_new_tokens": self.config.max_new_tokens,
             },
+            data_source="real_ssd",
         )
         logger.info("report written to %s", report_path)
         return {

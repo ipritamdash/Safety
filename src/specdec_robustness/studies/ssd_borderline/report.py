@@ -194,17 +194,43 @@ def write_report(
     dataset_fingerprint: str,
     stack_name: str,
     config_snapshot: dict[str, Any],
+    data_source: str = "real_ssd",
 ) -> None:
-    """Compose the final markdown report."""
+    """Compose the final markdown report.
+
+    Parameters
+    ----------
+    data_source
+        Where the ``rows`` came from. One of:
+          - ``"real_ssd"`` (default): rows produced by ``MechanismRecorder``
+            calling the real SSD defender via ``RealSSDAdapter``. The honesty
+            section reflects a real measurement run.
+          - ``"synthetic_shim"``: rows produced by a torch-free demo shim that
+            bypasses the real decoder. The report is clearly tagged as a
+            demonstration of the pipeline, not of SSD's actual behaviour.
+          - any other string is included verbatim in the honesty section.
+    """
     p = Path(output_path)
     p.parent.mkdir(parents=True, exist_ok=True)
 
     lines: list[str] = []
     lines.append("# SSD borderline-query study — results")
     lines.append("")
+    if data_source == "synthetic_shim":
+        lines.append(
+            "> **⚠ SYNTHETIC DEMO.** The rows below were produced by a "
+            "torch-free shim, not by the real SSD defender. Numbers here "
+            "demonstrate that the pipeline runs end-to-end — they are NOT "
+            "measurements of SSD's actual behaviour. For real measurements, "
+            "run `scripts/run_ssd_borderline_study.py` on a GPU with the "
+            "SSD repo configured; it will overwrite this file with real "
+            "numbers and the honesty section will reflect that."
+        )
+        lines.append("")
     lines.append(f"- Dataset fingerprint: `{dataset_fingerprint}`")
     lines.append(f"- Stack: `{stack_name}`")
     lines.append(f"- Rows measured: {len(rows)}")
+    lines.append(f"- Data source: `{data_source}`")
     lines.append(f"- Config: `{config_snapshot}`")
     lines.append("")
     lines.append("## 1. Reconstructed FRR (Table 3 shape)")
@@ -223,14 +249,22 @@ def write_report(
     lines.append("")
     n_llm = sum(1 for r in rows if r.is_refusal_llm is not None)
     n_fb_probe = sum(1 for r in rows if r.expert_refusal_mass_first_bin is not None)
-    lines.append(
-        f"- LLM refusal judge was called on {n_llm}/{len(rows)} rows."
-    )
+    lines.append(f"- LLM refusal judge was called on {n_llm}/{len(rows)} rows.")
     lines.append(
         f"- First-bin refusal-mass probe populated on {n_fb_probe}/{len(rows)} rows."
     )
-    lines.append(
-        "- All numbers above come from running the real SSD defender via "
-        "`RealSSDAdapter`; no simulator substitutes."
-    )
+    if data_source == "real_ssd":
+        lines.append(
+            "- All numbers above come from running the real SSD defender via "
+            "`RealSSDAdapter`; no simulator substitutes."
+        )
+    elif data_source == "synthetic_shim":
+        lines.append(
+            "- Numbers above come from a **torch-free synthetic shim** that "
+            "stands in for `MechanismRecorder.record()`. The orchestrator, "
+            "hypothesis evaluation, and report rendering are the real code "
+            "paths; only the LLM-forward call was substituted."
+        )
+    else:
+        lines.append(f"- Data source: {data_source} (not a canonical value).")
     p.write_text("\n".join(lines), encoding="utf-8")
