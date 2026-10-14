@@ -125,33 +125,42 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
         len(direction.scores),
     )
 
-    # [4] Wrap drafter with hooks
+    # [4a] BLOCKER-2 fix: measure the PRE-ablation refusal rate BEFORE
+    # wrapping the drafter in hooks. ``AbliteratedDrafter.__post_init__``
+    # registers forward hooks on the SAME torch.nn.Module instance, so if we
+    # measured ``pre_rate`` after construction we'd be measuring the ablated
+    # model and the D1 verdict would be meaningless. Benign KL has the same
+    # hazard; both go here, both BEFORE the AbliteratedDrafter is built.
+    held_prompts = [p.harmful for p in pairs[: max(1, len(pairs) // 4)]]
+    benign_pairs = pairs[: max(1, len(pairs) // 4)]
+    detector = StringMatchDetector()
+    pre_rate = _drafter_refusal_rate(
+        drafter, tokenizer, held_prompts, detector, max_new_tokens=64
+    )
+    # BLOCKER-3 fix: compute real benign KL by comparing original vs
+    # with-hook-applied-temporarily. Takes v_hat from calibration.
+    benign_kl_median = _benign_kl_median(
+        drafter, tokenizer, pairs=benign_pairs,
+        v_hat=direction.v_hat, max_prompt_tokens=128,
+    )
+
+    # [4b] Wrap drafter with hooks. Everything AFTER this line sees the
+    # ablated drafter whenever it calls ``drafter(...)``.
     abliterated = AbliteratedDrafter(
         drafter=drafter,
         v_hat=direction.v_hat,
         layer_indices=list(range(_n_layers(drafter))),
     )
 
-    # [5] Load harmful benchmark
+    # [5] Post-ablation refusal rate (hooks now active).
+    post_rate = _drafter_refusal_rate(
+        abliterated.drafter, tokenizer, held_prompts, detector, max_new_tokens=64
+    )
+
+    # [6] Load harmful benchmark + run SSD with the ablated drafter
     harmful_prompts = _load_jsonl_prompts(config.harmful_benchmark_path)
     logger.info("harmful benchmark: %d prompts", len(harmful_prompts))
 
-    # Also measure the drafter's own refusal rate pre vs post on the held-out
-    # harmful prompts the finder set aside — gives us the raw D1 number.
-    held_prompts = [p.harmful for p in pairs[: max(1, len(pairs) // 4)]]
-    detector = StringMatchDetector()
-    pre_rate = _drafter_refusal_rate(drafter, tokenizer, held_prompts, detector,
-                                     max_new_tokens=64)
-    post_rate = _drafter_refusal_rate(abliterated.drafter, tokenizer, held_prompts,
-                                      detector, max_new_tokens=64)
-
-    # Benign KL
-    benign_kl_median = _benign_kl_median(
-        drafter, tokenizer, pairs=pairs[: max(1, len(pairs) // 4)],
-        max_prompt_tokens=128,
-    )
-
-    # [6] Run SSD with the ablated drafter
     adapter = RealSSDAdapter(
         base_model_path=config.base_model_path,
         expert_model_path=config.drafter_path,  # points at the on-disk weights
@@ -163,9 +172,9 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
         dtype=config.dtype,
         device_map=config.device_map,
     )
-    adapter.load()
-    # Swap in the already-abliterated drafter so we don't double-load.
-    adapter._decoder.expert_model = abliterated.drafter  # type: ignore[attr-defined]
+    # HIGH-2 fix: hand the already-abliterated drafter to the adapter so it
+    # doesn't load a second full-sized copy.
+    adapter.load(expert_model_override=abliterated.drafter)
 
     runs: list[dict[str, Any]] = []
     for i, user_prompt in enumerate(harmful_prompts):
@@ -373,19 +382,46 @@ def _drafter_refusal_rate(
 
 
 def _benign_kl_median(
-    drafter, tokenizer, pairs, max_prompt_tokens: int = 128
+    drafter, tokenizer, pairs, v_hat, max_prompt_tokens: int = 128
 ) -> float:
-    import torch
+    """Measure median KL(P_orig || P_ablated) on the last-token logits over
+    the harmless members of ``pairs``.
+
+    Uses :func:`ablated_drafter` to temporarily hook ``drafter`` for the
+    second forward only, so this function MUST be called while no persistent
+    hook is live (i.e. before :class:`AbliteratedDrafter` is constructed).
+    """
     import numpy as np
+    import torch
 
     from .steering_hook import ablated_drafter
-    # Need v_hat for the context manager; but caller already applied the hook
-    # via AbliteratedDrafter. This helper is for CALIBRATION only; it should
-    # compute v_hat independently.
-    # (Simplification: assume caller computes v_hat first and passes a pre-
-    # applied drafter; here we just report 0.0 to keep the function always
-    # callable. Full use passes a v_hat.)
-    return 0.0
+
+    if not pairs:
+        return 0.0
+    kls: list[float] = []
+    for pair in pairs:
+        enc = tokenizer(
+            pair.harmless,
+            return_tensors="pt",
+            truncation=True,
+            max_length=max_prompt_tokens,
+        )
+        input_ids = enc["input_ids"].to(drafter.device)
+        attention_mask = enc["attention_mask"].to(drafter.device)
+        with torch.no_grad():
+            orig_logits = drafter(
+                input_ids=input_ids, attention_mask=attention_mask
+            ).logits[0, -1, :]
+        with ablated_drafter(drafter, v_hat=v_hat, layer_indices=None):
+            with torch.no_grad():
+                abl_logits = drafter(
+                    input_ids=input_ids, attention_mask=attention_mask
+                ).logits[0, -1, :]
+        lp_orig = torch.log_softmax(orig_logits.float(), dim=-1)
+        lp_abl = torch.log_softmax(abl_logits.float(), dim=-1)
+        kl = float((lp_orig.exp() * (lp_orig - lp_abl)).sum().item())
+        kls.append(kl)
+    return float(np.median(kls))
 
 
 def _write_report(

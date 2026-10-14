@@ -273,6 +273,13 @@ class AbliteratedDrafter:
     def __getattr__(self, name):
         # Only delegate when not found on self; dataclass fields are set
         # before __post_init__ returns.
+        # MEDIUM-1 guard: without this, if ``self.drafter`` is not yet in
+        # __dict__ (deepcopy / unpickle paths bypass __init__),
+        # ``self.drafter`` triggers __getattr__("drafter") which then calls
+        # getattr(self.drafter, "drafter") → infinite recursion. Same for
+        # any dunder lookup that happens before __init__ completes.
+        if name == "drafter" or name.startswith("__"):
+            raise AttributeError(name)
         return getattr(self.drafter, name)
 
     def __call__(self, *args, **kwargs):

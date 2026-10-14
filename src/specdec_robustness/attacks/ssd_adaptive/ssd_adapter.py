@@ -255,9 +255,18 @@ class RealSSDAdapter:
         self._prompt_manager_cls: Any = None
         self._conv_template_fn: Any = None
         self._repo_path: Path | None = None
+        self._expert_model_override: Any = None
 
-    def load(self) -> None:
+    def load(self, expert_model_override: Any = None) -> None:
         """Import the SSD repo and instantiate the decoder.
+
+        Parameters
+        ----------
+        expert_model_override
+            If provided, this already-loaded ``PreTrainedModel`` is used as
+            the expert instead of loading one from ``expert_model_path``.
+            Lets callers (notably ``ssd_drafter_steering``) avoid a second
+            full-sized copy of the drafter on the GPU.
 
         Raises ``SSDRepoNotFoundError`` if the repo is missing.
         Raises ``ImportError`` if torch / transformers / fastchat are not
@@ -265,6 +274,7 @@ class RealSSDAdapter:
         """
         if self._loaded:
             return
+        self._expert_model_override = expert_model_override
         self._repo_path = _resolve_ssd_repo_path(self.ssd_repo_path)
         with _ssd_on_path(self._repo_path):
             # Lazy imports — defer failures to this call site.
@@ -287,12 +297,24 @@ class RealSSDAdapter:
                 PromptManager,
                 load_conversation_template,
             )
+            # BLOCKER-FIX: force fastchat.model into sys.modules so SSD's
+            # ``load_conversation_template('llama-2')`` /
+            # ``load_conversation_template('vicuna')`` work. fastchat 0.2.36
+            # does NOT auto-import the ``.model`` submodule; the released
+            # SSD code gets away with it because exp/defense.py imports
+            # ``fastchat.model.load_model_and_tokenizer`` at module load.
+            # We bypass defense.py and need this explicitly or the first
+            # llama-2/vicuna template lookup raises AttributeError.
+            import fastchat.model  # noqa: F401
 
             dtype = getattr(torch, self.dtype)
             base_model = AutoModelForCausalLM.from_pretrained(
                 self.base_model_path, torch_dtype=dtype, device_map=self.device_map
             )
-            expert_model = AutoModelForCausalLM.from_pretrained(
+            # BLOCKER / HIGH-2 fix: allow caller to supply the expert model so
+            # we don't double-load it. Used by ssd_drafter_steering, which
+            # has already loaded the drafter and wrapped it in a hook.
+            expert_model = self._expert_model_override or AutoModelForCausalLM.from_pretrained(
                 self.expert_model_path,
                 torch_dtype=dtype,
                 device_map=self.device_map,

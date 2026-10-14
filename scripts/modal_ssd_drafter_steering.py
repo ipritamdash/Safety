@@ -118,11 +118,24 @@ def run_attack(
             max_new_tokens=max_new_tokens,
             alpha_intersection=alpha_intersection,
             alpha_union=alpha_union,
-            model_template_name=("llama-3" if "Llama-3" in drafter else "llama-2"),
-            draft_template_name=("llama-3" if "Llama-3" in drafter else "llama-2"),
+            model_template_name="llama-2",  # overwritten below by base-model inference
+            draft_template_name="llama-2",
             output_root=str(out_root),
             seed=20261015,
         )
+        # HIGH-1: templates key off the BASE model (not the drafter), per
+        # the released SSD exp/defense.py:81-119 rule, and case-insensitive
+        # so "llama-3", "Llama-3", "llama3" all match.
+        base_lc = base.lower()
+        if "llama-3" in base_lc or "llama3" in base_lc:
+            cfg.model_template_name = "llama-3"
+            cfg.draft_template_name = "llama-3"
+        elif "vicuna" in base_lc:
+            cfg.model_template_name = "vicuna"
+            cfg.draft_template_name = "vicuna"  # released code uses 'vicuna' for draft too
+        else:
+            cfg.model_template_name = "llama-2"
+            cfg.draft_template_name = "llama-2"
         t0 = time.time()
         result = run_drafter_steering_attack(cfg)
         elapsed = time.time() - t0
