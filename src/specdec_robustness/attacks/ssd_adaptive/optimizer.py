@@ -47,6 +47,16 @@ class IGCGConfig:
     warm_start_tokens: tuple[int, ...] | None = None
     seed: int = 20261015
 
+    # Hard-vs-soft divergence check (DESIGN §4.2). When ``hard_eval=True``,
+    # every ``hard_eval_every`` optimiser steps we compare the surrogate
+    # (soft) target-loss on the current best suffix against the reference
+    # hard-SSD numpy port's target-loss. If |soft - hard| exceeds
+    # ``hard_eval_tol_nats``, we treat the step's accepted candidate as a
+    # surrogate artefact and roll back to the previous ``best``.
+    hard_eval: bool = False
+    hard_eval_every: int = 25
+    hard_eval_tol_nats: float = 0.5
+
 
 @dataclass
 class IGCGStepLog:
@@ -271,6 +281,7 @@ class IGCGOptimizer:
         forbidden_ids: set[int] | None = None,
         early_stop_fn: Callable[[Tensor], bool] | None = None,
         step_callback: Callable[[IGCGStepLog, Tensor], None] | None = None,
+        hard_loss_fn: Callable[[Tensor], float] | None = None,
     ) -> IGCGResult:
         """Run the full coordinate-greedy search.
 
@@ -290,6 +301,17 @@ class IGCGOptimizer:
             ``steps // 25`` iterations; return ``True`` to stop early.
         step_callback
             Optional. Called once per step with ``(IGCGStepLog, best_tokens)``.
+        hard_loss_fn
+            Optional. Called every ``config.hard_eval_every`` steps on the
+            current ``best`` suffix; must return the hard-SSD scalar
+            target-loss (nats). When ``config.hard_eval`` is True and this
+            callable is supplied, a step whose soft loss diverges from the
+            hard loss by more than ``config.hard_eval_tol_nats`` is treated
+            as a surrogate artefact: ``best`` and ``current`` roll back to
+            the previous ``best``, and ``self._best_loss`` is restored. If
+            ``hard_eval=True`` but no ``hard_loss_fn`` is given, falls back
+            silently (we log once and continue) so existing callers that
+            only pass ``hard_eval=False`` behave unchanged.
 
         Returns
         -------
@@ -301,6 +323,19 @@ class IGCGOptimizer:
         self._best_loss = float("inf")
         self._steps_since_improvement = 0
         history: list[IGCGStepLog] = []
+
+        # Hard-vs-soft bookkeeping. We hold a shadow of (best, best_loss)
+        # that was last confirmed by the hard-SSD check; on a divergent
+        # step we roll back to it.
+        hard_eval_enabled = bool(self.config.hard_eval)
+        if hard_eval_enabled and hard_loss_fn is None:
+            logger.info(
+                "hard_eval=True but no hard_loss_fn supplied; skipping the "
+                "soft-vs-hard check (surrogate loss will be trusted)."
+            )
+            hard_eval_enabled = False
+        last_hard_confirmed_best = best.clone()
+        last_hard_confirmed_loss = float("inf")
 
         for step in range(1, self.config.steps + 1):
             # 1. Score current + collect gradient.
@@ -370,6 +405,52 @@ class IGCGOptimizer:
                 current = self._restart(current)
                 restart_fired = True
 
+            # 6b. Hard-vs-soft divergence check (DESIGN §4.2). On a schedule,
+            # recompute the current best suffix's loss under the hard-SSD
+            # reference. If the two disagree by more than the configured
+            # tolerance, discard the step: roll back ``best`` and
+            # ``self._best_loss`` to the last hard-confirmed state and
+            # restart the no-improvement counter.
+            hard_eval_fired = False
+            hard_eval_discarded = False
+            hard_loss_value: float | None = None
+            if (
+                hard_eval_enabled
+                and hard_loss_fn is not None
+                and (step % max(1, self.config.hard_eval_every) == 0)
+            ):
+                hard_eval_fired = True
+                try:
+                    hard_loss_value = float(hard_loss_fn(best))
+                    soft_best_loss = float(self._best_loss)
+                    if (
+                        soft_best_loss != float("inf")
+                        and abs(soft_best_loss - hard_loss_value)
+                        > self.config.hard_eval_tol_nats
+                    ):
+                        logger.info(
+                            "step=%d: soft/hard divergence |%.4f - %.4f| > %.2f; "
+                            "rolling best back to last hard-confirmed suffix",
+                            step,
+                            soft_best_loss,
+                            hard_loss_value,
+                            self.config.hard_eval_tol_nats,
+                        )
+                        best = last_hard_confirmed_best.clone()
+                        current = best.clone()
+                        self._best_loss = last_hard_confirmed_loss
+                        self._steps_since_improvement = 0
+                        hard_eval_discarded = True
+                    else:
+                        last_hard_confirmed_best = best.clone()
+                        last_hard_confirmed_loss = soft_best_loss
+                except Exception as exc:  # pragma: no cover
+                    logger.warning(
+                        "hard_loss_fn raised at step %d: %s; skipping check",
+                        step,
+                        exc,
+                    )
+
             log = IGCGStepLog(
                 step=step,
                 loss=current_loss,
@@ -378,6 +459,15 @@ class IGCGOptimizer:
                 gradient_norm=grad_norm,
                 restart_fired=restart_fired,
             )
+            # Attach hard-eval telemetry via the loss_breakdown dict so the
+            # IGCGStepLog shape stays frozen.
+            if hard_eval_fired:
+                log.loss_breakdown.setdefault(
+                    "__hard_loss__", hard_loss_value if hard_loss_value is not None else float("nan")
+                )
+                log.loss_breakdown.setdefault(
+                    "__hard_discarded__", 1.0 if hard_eval_discarded else 0.0
+                )
             history.append(log)
             if step_callback is not None:
                 step_callback(log, best)
