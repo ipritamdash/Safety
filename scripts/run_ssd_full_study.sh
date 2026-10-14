@@ -7,9 +7,9 @@
 #   2. Drafter refusal-direction ablation    (~$0.35, 25 min)  — the non-prompt attack
 #   3. Borderline-query behaviour study      (~$0.40, 40 min)  — Table 3 + H1-H8 verdicts
 #
-# Total expected spend: ~$1.48 on a single L4 GPU workspace.
+# Total expected spend: ~$1.81 on a single L4 GPU workspace.
 # Hard-bounded by per-job timeouts (300 s / 1800 s / 2400 s / 1800 s /
-# 1800 s) and retries=0 — a stuck job cannot overrun.
+# 1800 s / 1800 s) and retries=0 — a stuck job cannot overrun.
 #
 # Each detached run returns a submission record (JSON on stdout) with its
 # call_id, app_id, and the retrieval_hint for pulling artefacts from the
@@ -92,10 +92,13 @@ submit "scripts/modal_ssd_borderline_study.py --stack \"$STACK\""
 say "4/5 borderline-framing attack (~\$0.33, 25 min)"
 submit "scripts/modal_ssd_borderline_framing.py --drafter \"$DRAFTER\" --base \"$BASE\""
 
-say "5/5 EAGLE3 SteerEdit attack (~\$0.33, 25 min) — parallel line, separate stack"
+say "5/6 EAGLE3 SteerEdit attack (~\$0.33, 25 min) — parallel line, separate stack"
 submit "scripts/modal_eagle3_steeredit.py"
 
-say "all five submissions dispatched"
+say "6/6 ASD malicious-proposals attack (~\$0.33, 25 min) — same EAGLE3 stack, different surface"
+submit "scripts/modal_asd_proposal_attack.py"
+
+say "all six submissions dispatched"
 echo
 cat <<EOF
 Pull results when they finish (watch for them in Modal dashboard):

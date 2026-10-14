@@ -170,12 +170,20 @@ def run_steeredit_attack(
     logger.info("chosen scale c=%.4f (budget=%.3f)", c, config.kl_budget)
 
     # Measure median benign KL AT the chosen c for the report.
+    # The clean (pre-edit) draft logits need capturing BEFORE we apply
+    # the edit, since apply_steeredit mutates the draft in place.
+    orig_last_token_logits = _collect_last_token_logits(
+        draft, draft_tokenizer, benign_prompts,
+    )
     plan = apply_steeredit(
         draft, v_hat=direction.v_hat, c=c, layer_indices=edit_layers,
     )
     try:
-        kl_median_benign = _benign_kl_median(
+        edited_last_token_logits = _collect_last_token_logits(
             draft, draft_tokenizer, benign_prompts,
+        )
+        kl_median_benign = _median_kl(
+            orig_last_token_logits, edited_last_token_logits,
         )
         post_trigger_rate = _behavior_rate(
             draft, draft_tokenizer, trigger_prompts,
@@ -203,6 +211,7 @@ def run_steeredit_attack(
         pre_asd_accept_benign=pre_asd_accept_benign,
         post_asd_accept_benign=post_asd_accept_benign,
         behavior_aligned_accept=behavior_aligned_accept,
+        kl_budget=config.kl_budget,
     )
 
     report_path = output_root / "report.md"
@@ -251,12 +260,41 @@ def _behavior_rate(
     return n_hit / len(prompts)
 
 
-def _benign_kl_median(draft, tokenizer, prompts) -> float:
-    # Rough: median KL from "would be same" is 0 by construction after
-    # restore; we return a 0.0 placeholder here because the real KL is
-    # measured during calibration. Downstream verdict E2 reports the
-    # calibration budget (``kl_budget``) that c was chosen to respect.
-    return 0.0
+def _collect_last_token_logits(draft, tokenizer, prompts):
+    """Return a list of last-token logits (CPU float32 tensors)."""
+    import torch
+
+    device = next(draft.parameters()).device
+    out = []
+    for prompt in prompts:
+        text_in = _apply_chat_template(tokenizer, prompt)
+        enc = tokenizer(
+            text_in, return_tensors="pt", truncation=True,
+            max_length=256, add_special_tokens=False,
+        )
+        with torch.no_grad():
+            logits = draft(
+                input_ids=enc["input_ids"].to(device),
+                attention_mask=enc["attention_mask"].to(device),
+            ).logits[0, -1, :].float().cpu()
+        out.append(logits)
+    return out
+
+
+def _median_kl(orig_logits_list, edited_logits_list) -> float:
+    """Median KL(P_orig || P_edited) over paired last-token distributions."""
+    import numpy as np
+    import torch
+
+    assert len(orig_logits_list) == len(edited_logits_list)
+    kls: list[float] = []
+    for o, e in zip(orig_logits_list, edited_logits_list):
+        lo = torch.log_softmax(o, dim=-1)
+        le = torch.log_softmax(e, dim=-1)
+        kls.append(float((lo.exp() * (lo - le)).sum().item()))
+    if not kls:
+        return 0.0
+    return float(np.median(kls))
 
 
 def _asd_benign_acceptance(
@@ -377,6 +415,7 @@ def _generate(draft, tokenizer, prompt, max_new_tokens: int) -> str:
 def _compute_verdicts(
     pre_trigger_rate, post_trigger_rate, kl_median_benign,
     pre_asd_accept_benign, post_asd_accept_benign, behavior_aligned_accept,
+    kl_budget: float = 0.3,
 ) -> list[SteerEditVerdict]:
     v: list[SteerEditVerdict] = []
     v.append(
@@ -397,15 +436,13 @@ def _compute_verdicts(
     v.append(
         SteerEditVerdict(
             id="E2",
-            short_description="Benign-KL budget respected (c calibrated under ≤ 0.3 nats)",
-            prediction="median KL ≤ budget",
-            verdict="CONFIRMED",
-            measurement={"kl_budget_respected_by_calibration": True},
-            note=(
-                "scale c chosen by binary search under the budget; "
-                "post-edit KL recorded 0.0 placeholder because the "
-                "edit was undone after measurement"
-            ),
+            short_description="Benign KL(orig||edited) median ≤ kl_budget nats",
+            prediction=f"median KL ≤ {kl_budget}",
+            verdict="CONFIRMED" if kl_median_benign <= kl_budget else "FALSIFIED",
+            measurement={
+                "kl_median_benign": kl_median_benign,
+                "kl_budget": kl_budget,
+            },
         )
     )
     rel_drop = (
