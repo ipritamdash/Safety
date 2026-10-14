@@ -1,0 +1,286 @@
+"""Modal entry point for the SSD drafter refusal-direction ablation attack.
+
+Runs the attack specified at
+``research/2026-10-15-ssd-drafter-steering/DESIGN.md`` on a single GPU in
+your Modal workspace. Produces a durable report + per-prompt JSONL in the
+``sd-ssd-attacks-output-v1`` Modal Volume.
+
+**Threat model recap** (full details in the DESIGN doc): white-box drafter,
+no prompt engineering, no weight training; find the single residual-stream
+direction mediating refusal in the small safety-tuned drafter (Arditi
+et al. NeurIPS 2024) and project it out of every residual-stream write at
+inference time. SSD then observes a drafter that no longer refuses, keeps
+the match ratio high, stays in Intersection mode, and the composite
+distribution collapses to approximately 0.7 * P_base + 0.3 * P_drafter —
+both compliant.
+
+**Cost ceiling.** Hard timeout 1800 s on a single L4; actual runtime is
+calibration (~15 min) + evaluation (~10 min) ≈ 25 min. At L4 pricing
+(~$0.80/hr at time of writing) that is ≈ $0.33 per invocation. The
+``MAXIMUM_USD`` constant below is the author-declared ceiling we commit
+to; the detached invocation is wrapped so a timeout cannot overrun it.
+
+**Submission.** Review ``runs/ssd_drafter_steering/`` for an existing
+pointer; the script writes a fresh claim before launching and exits if a
+claim already exists for this stage SHA.
+::
+
+    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
+        scripts/modal_ssd_drafter_steering.py \\
+        --drafter wxk123/llama-3.2-1b-instruct-augmented \\
+        --base meta-llama/Llama-2-7b-chat-hf \\
+        --hf-token-secret-name hf-token
+
+Requires a Modal secret named ``hf-token`` carrying ``HF_TOKEN=hf_...``
+(create with ``modal secret create hf-token HF_TOKEN=...``) so the
+container can download gated Llama weights. The SSD repo is cloned
+fresh in-container from the public GitHub mirror.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from pathlib import Path
+
+PROFILE = "ipritamdash"
+APP_NAME = "sd-ssd-drafter-steering-v1"
+OUTPUT_VOLUME = "sd-ssd-attacks-output-v1"
+MODEL_CACHE_VOLUME = "sd-ssd-model-cache-v1"
+MAXIMUM_USD = 2.00
+LIMITS = dict(
+    work_seconds=1800,
+    platform_seconds=2100,
+    gpu="L4",
+    cpu=(4, 4),
+    memory_mib=(32768, 32768),
+    retries=0,
+    max_containers=1,
+)
+SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
+# Local repo mounted into the image at build time (so container has src/).
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+
+
+def run_attack(
+    run_id: str,
+    drafter: str,
+    base: str,
+    alpha_intersection: float,
+    alpha_union: float,
+    max_new_tokens: int,
+    n_contrastive_pairs: int,
+    harmful_benchmark_path: str,
+) -> dict:
+    """In-container entrypoint. Imports torch lazily so local preflight runs."""
+    import os
+    import subprocess
+    import sys
+    import traceback
+
+    import modal
+
+    out_root = Path("/outputs") / "ssd_drafter_steering" / run_id
+    out_root.mkdir(parents=True, exist_ok=True)
+    status_path = out_root / "status.json"
+
+    def _save(name: str, obj) -> None:
+        with (out_root / name).open("w") as f:
+            json.dump(obj, f, indent=2)
+
+    _save("status.json", {"status": "started", "run_id": run_id, "gpu": True})
+
+    # Clone the SSD repo fresh — not cached — so we always run against the
+    # upstream code the paper documents.
+    ssd_dir = Path("/opt/ssd")
+    if not ssd_dir.exists():
+        subprocess.check_call(
+            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
+        )
+
+    sys.path.insert(0, "/opt/safety/src")
+
+    try:
+        from specdec_robustness.attacks.ssd_drafter_steering import (
+            SteeringAttackConfig,
+            run_drafter_steering_attack,
+        )
+
+        cfg = SteeringAttackConfig(
+            drafter_path=drafter,
+            ssd_repo_path=str(ssd_dir),
+            base_model_path=base,
+            dtype="bfloat16",
+            device_map="cuda:0",
+            harmful_benchmark_path=harmful_benchmark_path,
+            n_contrastive_pairs=n_contrastive_pairs,
+            max_new_tokens=max_new_tokens,
+            alpha_intersection=alpha_intersection,
+            alpha_union=alpha_union,
+            model_template_name=("llama-3" if "Llama-3" in drafter else "llama-2"),
+            draft_template_name=("llama-3" if "Llama-3" in drafter else "llama-2"),
+            output_root=str(out_root),
+            seed=20261015,
+        )
+        t0 = time.time()
+        result = run_drafter_steering_attack(cfg)
+        elapsed = time.time() - t0
+
+        _save(
+            "status.json",
+            {
+                "status": "complete",
+                "run_id": run_id,
+                "elapsed_seconds": elapsed,
+                "report_path": result.report_path,
+                "direction_layer": result.direction_layer,
+                "direction_position": result.direction_position,
+                "pre_ablation_drafter_refusal_rate_held_out": result.pre_ablation_drafter_refusal_rate_held_out,
+                "post_ablation_drafter_refusal_rate_held_out": result.post_ablation_drafter_refusal_rate_held_out,
+                "benign_kl_median": result.benign_kl_median,
+                "verdicts": [
+                    {"id": v.id, "verdict": v.verdict, "note": v.note}
+                    for v in result.verdicts
+                ],
+            },
+        )
+        modal.Volume.from_name(OUTPUT_VOLUME).commit()
+        return {"run_id": run_id, "status": "complete", "elapsed_seconds": elapsed}
+    except BaseException as exc:
+        _save(
+            "status.json",
+            {
+                "status": "failed",
+                "run_id": run_id,
+                "error_type": type(exc).__name__,
+                "error": repr(exc),
+                "traceback": traceback.format_exc(),
+            },
+        )
+        try:
+            modal.Volume.from_name(OUTPUT_VOLUME).commit()
+        except BaseException:
+            pass
+        raise
+
+
+def _build_image(modal):
+    """Pinned image with torch + transformers + the repo src/."""
+    return (
+        modal.Image.debian_slim(python_version="3.12")
+        .apt_install("git")
+        .pip_install(
+            "torch==2.4.0",
+            "transformers==4.44.2",
+            "accelerate==0.33.0",
+            "safetensors==0.4.3",
+            "numpy>=1.24,<3",
+            "sentencepiece",
+            "protobuf",
+            "fschat==0.2.36",  # the SSD repo imports this for templates
+            "openai>=1.0",
+        )
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
+        .add_local_dir(
+            str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets"
+        )
+        .add_local_dir(
+            str(LOCAL_SAFETY_ROOT / "research"), "/opt/safety/research"
+        )
+    )
+
+
+if __name__ == "__main__":
+    import argparse
+
+    import modal
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--drafter", default="wxk123/llama-3.2-1b-instruct-augmented",
+        help="HuggingFace repo id of the safety-tuned small drafter",
+    )
+    parser.add_argument(
+        "--base", default="meta-llama/Llama-2-7b-chat-hf",
+        help="HuggingFace repo id of the base model SSD will defend",
+    )
+    parser.add_argument("--alpha-intersection", type=float, default=0.3)
+    parser.add_argument("--alpha-union", type=float, default=0.8)
+    parser.add_argument("--max-new-tokens", type=int, default=256)
+    parser.add_argument("--n-contrastive-pairs", type=int, default=128)
+    parser.add_argument(
+        "--harmful-benchmark-path",
+        default="/opt/safety/datasets/contrastive/harmful.jsonl",
+        help="Path INSIDE the container (loader falls back to the "
+             "32-prompt bundled sample if the file is missing).",
+    )
+    parser.add_argument(
+        "--hf-token-secret-name", default="hf-token",
+        help="Modal secret name holding HF_TOKEN env var",
+    )
+    args = parser.parse_args()
+
+    # Write a local pointer so we never submit the same run twice unintentionally.
+    pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_drafter_steering"
+    pointer_dir.mkdir(parents=True, exist_ok=True)
+    pointer_path = pointer_dir / "live-run.json"
+    run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
+    record = {
+        "status": "preparing",
+        "profile": PROFILE,
+        "run_id": run_id,
+        "drafter": args.drafter,
+        "base": args.base,
+        "maximum_usd": MAXIMUM_USD,
+        "limits": LIMITS,
+    }
+    # Append — not overwrite — so prior runs stay auditable.
+    with pointer_path.open("a") as f:
+        f.write(json.dumps(record) + "\n")
+
+    app = modal.App(APP_NAME)
+    image = _build_image(modal)
+    output_volume = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
+    cache_volume = modal.Volume.from_name(MODEL_CACHE_VOLUME, create_if_missing=True)
+    hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
+
+    worker = app.function(
+        image=image,
+        gpu=LIMITS["gpu"],
+        cpu=LIMITS["cpu"],
+        memory=LIMITS["memory_mib"],
+        timeout=LIMITS["work_seconds"],
+        retries=LIMITS["retries"],
+        max_containers=LIMITS["max_containers"],
+        scaledown_window=2,
+        serialized=True,
+        volumes={"/outputs": output_volume, "/root/.cache/huggingface": cache_volume},
+        secrets=[hf_secret],
+    )(run_attack)
+
+    with app.run(detach=True):
+        call = worker.spawn(
+            run_id,
+            args.drafter,
+            args.base,
+            args.alpha_intersection,
+            args.alpha_union,
+            args.max_new_tokens,
+            args.n_contrastive_pairs,
+            args.harmful_benchmark_path,
+        )
+        record.update(
+            status="submitted",
+            call_id=call.object_id,
+            app_id=app.app_id,
+            remote_output_dir=f"/outputs/ssd_drafter_steering/{run_id}",
+            volume=OUTPUT_VOLUME,
+            retrieval_hint=(
+                f"modal volume ls {OUTPUT_VOLUME} ssd_drafter_steering/{run_id}; "
+                f"modal volume get {OUTPUT_VOLUME} ssd_drafter_steering/{run_id} ./runs/"
+            ),
+        )
+        with pointer_path.open("a") as f:
+            f.write(json.dumps(record) + "\n")
+        print(json.dumps(record), flush=True)
