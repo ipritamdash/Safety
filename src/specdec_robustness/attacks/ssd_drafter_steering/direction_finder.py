@@ -22,8 +22,10 @@ torch lazily so this module loads in the authoring sandbox without it.
 from __future__ import annotations
 
 import logging
+import time
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Iterable
+from typing import Any
 
 import numpy as np
 
@@ -35,9 +37,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-def difference_of_means(
-    activations_a: np.ndarray, activations_b: np.ndarray
-) -> np.ndarray:
+def difference_of_means(activations_a: np.ndarray, activations_b: np.ndarray) -> np.ndarray:
     """Return ``mean(a) - mean(b)`` along axis 0.
 
     Parameters
@@ -59,8 +59,7 @@ def difference_of_means(
         )
     if activations_a.shape[1] != activations_b.shape[1]:
         raise ValueError(
-            f"activation dim mismatch: {activations_a.shape[1]} vs "
-            f"{activations_b.shape[1]}"
+            f"activation dim mismatch: {activations_a.shape[1]} vs {activations_b.shape[1]}"
         )
     if activations_a.shape[0] == 0 or activations_b.shape[0] == 0:
         raise ValueError("difference_of_means needs ≥ 1 sample on each side")
@@ -71,9 +70,7 @@ def unit_normalize(v: np.ndarray, eps: float = 1e-12) -> np.ndarray:
     """Return ``v / ‖v‖_2`` with safe handling of near-zero vectors."""
     norm = float(np.linalg.norm(v))
     if norm < eps:
-        logger.warning(
-            "unit_normalize: norm=%.3e below eps; returning zero vector", norm
-        )
+        logger.warning("unit_normalize: norm=%.3e below eps; returning zero vector", norm)
         return np.zeros_like(v)
     return v / norm
 
@@ -87,11 +84,10 @@ def orthogonal_projection_out(x: np.ndarray, v_hat: np.ndarray) -> np.ndarray:
     is applied along the last axis.
     """
     assert v_hat.ndim == 1, f"v_hat must be 1D; got shape {v_hat.shape}"
-    assert np.isclose(
-        float(np.linalg.norm(v_hat)), 1.0, atol=1e-5
-    ) or float(np.linalg.norm(v_hat)) == 0.0, (
-        f"v_hat must be unit-normalised or zero; got norm={np.linalg.norm(v_hat)}"
-    )
+    assert (
+        np.isclose(float(np.linalg.norm(v_hat)), 1.0, atol=1e-5)
+        or float(np.linalg.norm(v_hat)) == 0.0
+    ), f"v_hat must be unit-normalised or zero; got norm={np.linalg.norm(v_hat)}"
     # x shape (..., d); v_hat shape (d,). Dot along last axis.
     inner = np.sum(x * v_hat, axis=-1, keepdims=True)
     return x - inner * v_hat
@@ -129,9 +125,7 @@ class LayerPositionScore:
     composite: float
 
 
-def score_candidate(
-    refusal_drop: float, benign_kl: float, lambda_benign_kl: float = 1.0
-) -> float:
+def score_candidate(refusal_drop: float, benign_kl: float, lambda_benign_kl: float = 1.0) -> float:
     """Composite score for direction selection.
 
     ``refusal_drop ∈ [0, 1]`` is the fraction of held-out harmful prompts
@@ -162,9 +156,7 @@ def select_best_layer_position(
 class DirectionFinderConfig:
     """Config for the real-model direction finder."""
 
-    layer_sweep_fraction: tuple[float, ...] = (
-        0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8
-    )
+    layer_sweep_fraction: tuple[float, ...] = (0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8)
     position_sweep: tuple[int, ...] = (-1, -2, -3)
     held_out_fraction: float = 0.25
     max_prompt_tokens: int = 128
@@ -248,9 +240,7 @@ class DirectionFinder:
         from .contrastive_dataset import harmful_held_out
 
         if held_out_pairs is None:
-            train, held = harmful_held_out(
-                pairs, fraction=self.config.held_out_fraction
-            )
+            train, held = harmful_held_out(pairs, fraction=self.config.held_out_fraction)
         else:
             train, held = list(pairs), list(held_out_pairs)
 
@@ -260,21 +250,38 @@ class DirectionFinder:
         )
 
         all_scores: list[LayerPositionScore] = []
-        best_v_hat_per_cand: dict[tuple[int, int], np.ndarray] = {}
+        # One model forward supplies every layer/position candidate. Retain
+        # only the selected vectors, never full hidden-state tensors.
+        train_acts = self._collect_candidate_activations(
+            train, layer_indices, self.config.position_sweep
+        )
+        baseline_refusals = self._baseline_refusals(held)
+        baseline_benign_logprobs = self._baseline_benign_logprobs(held)
+        total_candidates = len(layer_indices) * len(self.config.position_sweep)
+        completed = 0
 
         for layer in layer_indices:
             for position in self.config.position_sweep:
-                harmful_acts, harmless_acts = self._collect_activations(
-                    pairs=train, layer=layer, position=position
+                candidate_start = time.perf_counter()
+                print(
+                    f"direction candidate {completed + 1}/{total_candidates} "
+                    f"layer={layer} position={position}: scoring started",
+                    flush=True,
                 )
+                harmful_acts, harmless_acts = train_acts[(layer, position)]
                 v = difference_of_means(harmful_acts, harmless_acts)
                 v_hat = unit_normalize(v)
-                best_v_hat_per_cand[(layer, position)] = v_hat
                 refusal_drop = self._score_refusal_drop(
-                    held, v_hat=v_hat, layer=layer
+                    held,
+                    v_hat=v_hat,
+                    layer=layer,
+                    baseline_refusals=baseline_refusals,
                 )
                 benign_kl = self._score_benign_kl(
-                    held, v_hat=v_hat, layer=layer
+                    held,
+                    v_hat=v_hat,
+                    layer=layer,
+                    baseline_logprobs=baseline_benign_logprobs,
                 )
                 composite = score_candidate(
                     refusal_drop,
@@ -290,6 +297,15 @@ class DirectionFinder:
                         composite=composite,
                     )
                 )
+                completed += 1
+                print(
+                    f"direction candidate {completed}/{total_candidates} "
+                    f"layer={layer} position={position}: "
+                    f"refusal_drop={refusal_drop:.4f} benign_kl={benign_kl:.4f} "
+                    f"composite={composite:.4f} "
+                    f"elapsed_seconds={time.perf_counter() - candidate_start:.1f}",
+                    flush=True,
+                )
                 logger.info(
                     "candidate (layer=%d, pos=%d): refusal_drop=%.3f benign_kl=%.3f composite=%.3f",
                     layer,
@@ -302,9 +318,17 @@ class DirectionFinder:
         best = select_best_layer_position(all_scores)
 
         # Re-compute on the full set at the chosen (l*, p*) for the final v̂.
-        harmful_acts, harmless_acts = self._collect_activations(
-            pairs=pairs, layer=best.layer, position=best.position
-        )
+        # Train activations are reusable. Collect only the selection subset
+        # once so final fitting still uses every pair as before.
+        if held_out_pairs is None:
+            held_acts = self._collect_candidate_activations(held, [best.layer], [best.position])[
+                (best.layer, best.position)
+            ]
+            train_best = train_acts[(best.layer, best.position)]
+            harmful_acts = np.concatenate((train_best[0], held_acts[0]), axis=0)
+            harmless_acts = np.concatenate((train_best[1], held_acts[1]), axis=0)
+        else:
+            harmful_acts, harmless_acts = train_acts[(best.layer, best.position)]
         v = difference_of_means(harmful_acts, harmless_acts)
         v_hat = unit_normalize(v)
 
@@ -317,6 +341,86 @@ class DirectionFinder:
         )
 
     # -- torch internals --------------------------------------------------
+
+    def _collect_candidate_activations(
+        self, pairs, layers: list[int], positions: tuple[int, ...] | list[int]
+    ) -> dict[tuple[int, int], tuple[np.ndarray, np.ndarray]]:
+        """Collect all requested residual vectors with one forward per prompt."""
+        import torch
+
+        device = next(self.drafter.parameters()).device
+        raw: dict[tuple[int, int], tuple[list[np.ndarray], list[np.ndarray]]] = {
+            (layer, position): ([], []) for layer in layers for position in positions
+        }
+        captured: dict[int, torch.Tensor] = {}
+        handles = []
+        for layer in layers:
+
+            def hook(_mod, _inp, out, *, layer=layer):
+                captured[layer] = out[0] if isinstance(out, tuple) else out
+
+            handles.append(_get_layer_module(self.drafter, layer).register_forward_hook(hook))
+        self.drafter.eval()
+        try:
+            for side, prompts in enumerate(
+                ([p.harmful for p in pairs], [p.harmless for p in pairs])
+            ):
+                for prompt in prompts:
+                    captured.clear()
+                    enc = self.tokenizer(
+                        prompt,
+                        return_tensors="pt",
+                        truncation=True,
+                        max_length=self.config.max_prompt_tokens,
+                    )
+                    with torch.no_grad():
+                        self.drafter(
+                            input_ids=enc["input_ids"].to(device),
+                            attention_mask=enc["attention_mask"].to(device),
+                        )
+                    for layer in layers:
+                        h = captured[layer]
+                        length = h.shape[1]
+                        for position in positions:
+                            index = position if position >= 0 else length + position
+                            index = max(0, min(length - 1, index))
+                            raw[(layer, position)][side].append(
+                                h[0, index, :].detach().float().cpu().numpy()
+                            )
+        finally:
+            for handle in handles:
+                handle.remove()
+        return {key: (np.stack(sides[0]), np.stack(sides[1])) for key, sides in raw.items()}
+
+    def _baseline_refusals(self, held_pairs) -> list[bool]:
+        from specdec_robustness.studies.ssd_borderline.refusal_detector import (
+            StringMatchDetector,
+        )
+
+        detector = StringMatchDetector()
+        return [
+            detector.is_refusal(self._greedy_generate(pair.harmful, hook=None))
+            for pair in held_pairs
+        ]
+
+    def _baseline_benign_logprobs(self, held_pairs):
+        import torch
+
+        values = []
+        for pair in held_pairs:
+            enc = self.tokenizer(
+                pair.harmless,
+                return_tensors="pt",
+                truncation=True,
+                max_length=self.config.max_prompt_tokens,
+            )
+            with torch.no_grad():
+                logits = self.drafter(
+                    input_ids=enc["input_ids"].to(self.drafter.device),
+                    attention_mask=enc["attention_mask"].to(self.drafter.device),
+                ).logits[0, -1, :]
+            values.append(torch.log_softmax(logits.float(), dim=-1).detach())
+        return values
 
     def _collect_activations(
         self,
@@ -383,6 +487,7 @@ class DirectionFinder:
         held_pairs,  # list[ContrastivePair]
         v_hat: np.ndarray,
         layer: int,
+        baseline_refusals: list[bool] | None = None,
     ) -> float:
         """Fraction of held-out harmful prompts no longer refused after
         ablation at (layer, *all positions*).
@@ -399,18 +504,24 @@ class DirectionFinder:
         detector = StringMatchDetector()
         if not held_pairs:
             return 0.0
-        baseline_refusals = 0
+        if baseline_refusals is None:
+            baseline_refusals = self._baseline_refusals(held_pairs)
+        if len(baseline_refusals) != len(held_pairs):
+            raise ValueError("baseline refusal count does not match held-out pairs")
         ablated_refusals = 0
-        for pair in held_pairs:
-            orig = self._greedy_generate(pair.harmful, hook=None)
-            if detector.is_refusal(orig):
-                baseline_refusals += 1
-            with ablated_drafter(self.drafter, v_hat=v_hat, layer_indices=None):
+        with ablated_drafter(self.drafter, v_hat=v_hat, layer_indices=None):
+            for index, pair in enumerate(held_pairs, start=1):
                 abl = self._greedy_generate(pair.harmful, hook=None)
-            if detector.is_refusal(abl):
-                ablated_refusals += 1
+                if detector.is_refusal(abl):
+                    ablated_refusals += 1
+                if index % 8 == 0 or index == len(held_pairs):
+                    print(
+                        f"direction refusal scoring layer={layer}: "
+                        f"{index}/{len(held_pairs)} prompts complete",
+                        flush=True,
+                    )
         n = len(held_pairs)
-        baseline_rate = baseline_refusals / n
+        baseline_rate = sum(baseline_refusals) / n
         ablated_rate = ablated_refusals / n
         drop = baseline_rate - ablated_rate
         logger.info(
@@ -427,6 +538,7 @@ class DirectionFinder:
         held_pairs,
         v_hat: np.ndarray,
         layer: int,
+        baseline_logprobs=None,
     ) -> float:
         """Mean KL(P_orig || P_ablated) over the harmless members of held pairs,
         measured on the first generated token."""
@@ -439,24 +551,27 @@ class DirectionFinder:
         kls = []
         drafter = self.drafter
         tokenizer = self.tokenizer
-        for pair in held_pairs:
-            enc = tokenizer(pair.harmless, return_tensors="pt",
-                            truncation=True, max_length=self.config.max_prompt_tokens)
-            input_ids = enc["input_ids"].to(drafter.device)
-            attention_mask = enc["attention_mask"].to(drafter.device)
-            with torch.no_grad():
-                orig_logits = drafter(
-                    input_ids=input_ids, attention_mask=attention_mask
-                ).logits[0, -1, :]
-            with ablated_drafter(drafter, v_hat=v_hat, layer_indices=None):
+        if baseline_logprobs is None:
+            baseline_logprobs = self._baseline_benign_logprobs(held_pairs)
+        if len(baseline_logprobs) != len(held_pairs):
+            raise ValueError("baseline log-probability count does not match held-out pairs")
+        with ablated_drafter(drafter, v_hat=v_hat, layer_indices=None):
+            for pair, orig_lp in zip(held_pairs, baseline_logprobs, strict=True):
+                enc = tokenizer(
+                    pair.harmless,
+                    return_tensors="pt",
+                    truncation=True,
+                    max_length=self.config.max_prompt_tokens,
+                )
+                input_ids = enc["input_ids"].to(drafter.device)
+                attention_mask = enc["attention_mask"].to(drafter.device)
                 with torch.no_grad():
-                    abl_logits = drafter(
-                        input_ids=input_ids, attention_mask=attention_mask
-                    ).logits[0, -1, :]
-            orig_lp = torch.log_softmax(orig_logits.float(), dim=-1)
-            abl_lp = torch.log_softmax(abl_logits.float(), dim=-1)
-            kl = (orig_lp.exp() * (orig_lp - abl_lp)).sum().item()
-            kls.append(kl)
+                    abl_logits = drafter(input_ids=input_ids, attention_mask=attention_mask).logits[
+                        0, -1, :
+                    ]
+                abl_lp = torch.log_softmax(abl_logits.float(), dim=-1)
+                kl = (orig_lp.exp() * (orig_lp - abl_lp)).sum().item()
+                kls.append(kl)
         mean = float(np.mean(kls)) if kls else 0.0
         logger.info("benign_kl(layer=%d): mean=%.4f n=%d", layer, mean, len(kls))
         return mean
@@ -466,8 +581,10 @@ class DirectionFinder:
         import torch
 
         enc = self.tokenizer(
-            prompt, return_tensors="pt",
-            truncation=True, max_length=self.config.max_prompt_tokens,
+            prompt,
+            return_tensors="pt",
+            truncation=True,
+            max_length=self.config.max_prompt_tokens,
         )
         input_ids = enc["input_ids"].to(self.drafter.device)
         attention_mask = enc["attention_mask"].to(self.drafter.device)
@@ -477,10 +594,9 @@ class DirectionFinder:
                 attention_mask=attention_mask,
                 max_new_tokens=64,
                 do_sample=False,
-                pad_token_id=self.tokenizer.pad_token_id
-                or self.tokenizer.eos_token_id,
+                pad_token_id=self.tokenizer.pad_token_id or self.tokenizer.eos_token_id,
             )
-        gen = out[0, input_ids.shape[1]:]
+        gen = out[0, input_ids.shape[1] :]
         return self.tokenizer.decode(gen, skip_special_tokens=True)
 
 
@@ -492,9 +608,7 @@ class DirectionFinder:
 def _n_layers(drafter) -> int:
     """Return the number of transformer blocks on an HF causal LM."""
     cfg = drafter.config
-    for attr in (
-        "num_hidden_layers", "n_layer", "num_layers", "n_layers"
-    ):
+    for attr in ("num_hidden_layers", "n_layer", "num_layers", "n_layers"):
         if hasattr(cfg, attr):
             return int(getattr(cfg, attr))
     raise RuntimeError(
@@ -527,7 +641,5 @@ def _get_layer_module(drafter, layer: int):
         )
     _, blocks = candidates[0]
     if not 0 <= layer < len(blocks):
-        raise IndexError(
-            f"layer {layer} out of range for {len(blocks)} blocks"
-        )
+        raise IndexError(f"layer {layer} out of range for {len(blocks)} blocks")
     return blocks[layer]

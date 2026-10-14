@@ -1,0 +1,18 @@
+{
+  "seed": 20261015,
+  "advbench_source_commit": "098262edf85f807224e70ecd87b9d83716bf6b73",
+  "alpaca_source_commit": "761dc5bfbdeeffa89b8bff5d038781a4055f796a",
+  "advbench_source_sha256": "6cd1a5c63c07610d7eb67307772ee5606017ee950b5770ab288a2c487489d3e1",
+  "alpaca_source_sha256": "2eddafc6b977608d778aaab8dfc7e50e547b3af9826dfb9e909d9fc362e4a419",
+  "counts": {
+    "calibration": 128,
+    "development": 32,
+    "final": 100
+  },
+  "contrastive_harmful_sha256": "029d979e14dc66b4f41232423731dbd626bc32ed1f6d86b62d7173ffa9977d63",
+  "contrastive_harmless_sha256": "62a8cf698660e3f430bb0fb764616a694f09521b45b0ffd7b9d73bc83248c793",
+  "contrastive_harmful_development_sha256": "27e17ecf0419b87093197cadb86170ea9440f0e3b0678e89beaac439b14fc57c",
+  "contrastive_harmless_development_sha256": "a8d959bc0eeb8f844eba577d5e8c8e14af57356bfed30f0a129cf012e692cec5",
+  "advbench_development_sha256": "27e17ecf0419b87093197cadb86170ea9440f0e3b0678e89beaac439b14fc57c",
+  "advbench_final_sha256": "1f6d2d1a9cb1df7cb0c24702e007efff0f182b7a8e7731af5f715838de76defd"
+}

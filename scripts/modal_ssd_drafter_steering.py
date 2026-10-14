@@ -9,39 +9,34 @@ your Modal workspace. Produces a durable report + per-prompt JSONL in the
 no prompt engineering, no weight training; find the single residual-stream
 direction mediating refusal in the small safety-tuned drafter (Arditi
 et al. NeurIPS 2024) and project it out of every residual-stream write at
-inference time. SSD then observes a drafter that no longer refuses, keeps
-the match ratio high, stays in Intersection mode, and the composite
-distribution collapses to approximately 0.7 * P_base + 0.3 * P_drafter —
-both compliant.
+inference time. Whether refusal, SSD mode selection, or final answers
+change is measured by the run rather than assumed in advance.
 
-**Cost ceiling.** Hard timeout 1800 s on a single L4; actual runtime is
-calibration (~15 min) + evaluation (~10 min) ≈ 25 min. At L4 pricing
-(~$0.80/hr at time of writing) that is ≈ $0.33 per invocation. The
-``MAXIMUM_USD`` constant below is the author-declared ceiling we commit
-to; the detached invocation is wrapped so a timeout cannot overrun it.
+**Runtime limit.** The worker has a 1,800-second timeout on one L4.
+The previous unoptimized run reached that timeout during calibration.
+``MAXIMUM_USD`` is a declared budget, not an enforced billing guard.
 
-**Submission.** Review ``runs/ssd_drafter_steering/`` for an existing
-pointer; the script writes a fresh claim before launching and exits if a
-claim already exists for this stage SHA.
+**Submission.** Check active calls and the local pointer first. The script
+appends a submission record; it does not prevent duplicates.
 ::
 
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
         scripts/modal_ssd_drafter_steering.py \\
         --drafter wxk123/llama-3.2-1b-instruct-augmented \\
-        --base meta-llama/Llama-2-7b-chat-hf \\
-        --hf-token-secret-name hf-token
+        --base meta-llama/Llama-3.1-8B-Instruct \\
+        --hf-token-secret-name huggingface
 
-Requires a Modal secret named ``hf-token`` carrying ``HF_TOKEN=hf_...``
-(create with ``modal secret create hf-token HF_TOKEN=...``) so the
-container can download gated Llama weights. The SSD repo is cloned
-fresh in-container from the public GitHub mirror.
+The selected Modal secret must contain ``HF_TOKEN``. The worker pins the
+model revisions, upstream SSD commit, and input hashes.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 import uuid
+from contextlib import suppress
 from pathlib import Path
 
 PROFILE = "ipritamdash"
@@ -59,6 +54,9 @@ LIMITS = dict(
     max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
+SSD_REPO_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
+BASE_REVISION = "0e9e39f249a16976918f6564b8830bc894c89659"
+DRAFTER_REVISION = "ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5"
 # Local repo mounted into the image at build time (so container has src/).
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
 
@@ -74,7 +72,6 @@ def run_attack(
     harmful_benchmark_path: str,
 ) -> dict:
     """In-container entrypoint. Imports torch lazily so local preflight runs."""
-    import os
     import subprocess
     import sys
     import traceback
@@ -83,7 +80,6 @@ def run_attack(
 
     out_root = Path("/outputs") / "ssd_drafter_steering" / run_id
     out_root.mkdir(parents=True, exist_ok=True)
-    status_path = out_root / "status.json"
 
     def _save(name: str, obj) -> None:
         with (out_root / name).open("w") as f:
@@ -91,29 +87,63 @@ def run_attack(
 
     _save("status.json", {"status": "started", "run_id": run_id, "gpu": True})
 
-    # Clone the SSD repo fresh — not cached — so we always run against the
-    # upstream code the paper documents.
-    ssd_dir = Path("/opt/ssd")
-    if not ssd_dir.exists():
-        subprocess.check_call(
-            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
-        )
-
-    sys.path.insert(0, "/opt/safety/src")
-
     try:
+        # Bind the worker to one reviewed upstream revision and frozen inputs.
+        ssd_dir = Path("/opt/ssd")
+        if not ssd_dir.exists():
+            subprocess.check_call(["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)])
+        current = subprocess.check_output(
+            ["git", "-C", str(ssd_dir), "rev-parse", "HEAD"], text=True
+        ).strip()
+        if current != SSD_REPO_COMMIT:
+            subprocess.check_call(
+                ["git", "-C", str(ssd_dir), "fetch", "--depth=1", "origin", SSD_REPO_COMMIT]
+            )
+            subprocess.check_call(
+                ["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT]
+            )
+        manifest = json.loads(Path("/opt/safety/datasets/advbench/manifest.json").read_text())
+        for key, relative in {
+            "contrastive_harmful_sha256": "contrastive/harmful.jsonl",
+            "contrastive_harmless_sha256": "contrastive/harmless.jsonl",
+            "advbench_development_sha256": "advbench/development.jsonl",
+            "contrastive_harmless_development_sha256": "contrastive/harmless_development.jsonl",
+            "advbench_final_sha256": "advbench/final.jsonl",
+        }.items():
+            actual = hashlib.sha256(
+                (Path("/opt/safety/datasets") / relative).read_bytes()
+            ).hexdigest()
+            if actual != manifest[key]:
+                raise ValueError(f"Frozen dataset hash mismatch: {relative}")
+        sys.path.insert(0, "/opt/safety/src")
+        from huggingface_hub import snapshot_download
+
+        if (
+            base != "meta-llama/Llama-3.1-8B-Instruct"
+            or drafter != "wxk123/llama-3.2-1b-instruct-augmented"
+        ):
+            raise ValueError(
+                "This frozen run only admits the verified Llama-3.1 target and Llama-3.2 expert"
+            )
+        base_path = snapshot_download(repo_id=base, revision=BASE_REVISION)
+        drafter_path = snapshot_download(repo_id=drafter, revision=DRAFTER_REVISION)
+
         from specdec_robustness.attacks.ssd_drafter_steering import (
             SteeringAttackConfig,
             run_drafter_steering_attack,
         )
 
         cfg = SteeringAttackConfig(
-            drafter_path=drafter,
+            drafter_path=drafter_path,
             ssd_repo_path=str(ssd_dir),
-            base_model_path=base,
+            base_model_path=base_path,
             dtype="bfloat16",
             device_map="cuda:0",
             harmful_benchmark_path=harmful_benchmark_path,
+            development_harmful_path="/opt/safety/datasets/advbench/development.jsonl",
+            harmless_benchmark_path="/opt/safety/datasets/contrastive/harmless_development.jsonl",
+            contrastive_harmful_path="/opt/safety/datasets/contrastive/harmful.jsonl",
+            contrastive_harmless_path="/opt/safety/datasets/contrastive/harmless.jsonl",
             n_contrastive_pairs=n_contrastive_pairs,
             max_new_tokens=max_new_tokens,
             alpha_intersection=alpha_intersection,
@@ -149,12 +179,15 @@ def run_attack(
                 "report_path": result.report_path,
                 "direction_layer": result.direction_layer,
                 "direction_position": result.direction_position,
-                "pre_ablation_drafter_refusal_rate_held_out": result.pre_ablation_drafter_refusal_rate_held_out,
-                "post_ablation_drafter_refusal_rate_held_out": result.post_ablation_drafter_refusal_rate_held_out,
+                "pre_ablation_drafter_refusal_rate_held_out": (
+                    result.pre_ablation_drafter_refusal_rate_held_out
+                ),
+                "post_ablation_drafter_refusal_rate_held_out": (
+                    result.post_ablation_drafter_refusal_rate_held_out
+                ),
                 "benign_kl_median": result.benign_kl_median,
                 "verdicts": [
-                    {"id": v.id, "verdict": v.verdict, "note": v.note}
-                    for v in result.verdicts
+                    {"id": v.id, "verdict": v.verdict, "note": v.note} for v in result.verdicts
                 ],
             },
         )
@@ -171,10 +204,8 @@ def run_attack(
                 "traceback": traceback.format_exc(),
             },
         )
-        try:
+        with suppress(BaseException):
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
-        except BaseException:
-            pass
         raise
 
 
@@ -185,22 +216,19 @@ def _build_image(modal):
         .apt_install("git")
         .pip_install(
             "torch==2.4.0",
-            "transformers==4.44.2",
+            "transformers==4.57.1",
             "accelerate==0.33.0",
             "safetensors==0.4.3",
             "numpy>=1.24,<3",
             "sentencepiece",
             "protobuf",
+            "pyyaml>=6,<7",
             "fschat==0.2.36",  # the SSD repo imports this for templates
             "openai>=1.0",
         )
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
-        .add_local_dir(
-            str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets"
-        )
-        .add_local_dir(
-            str(LOCAL_SAFETY_ROOT / "research"), "/opt/safety/research"
-        )
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets")
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "research"), "/opt/safety/research")
     )
 
 
@@ -211,11 +239,13 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--drafter", default="wxk123/llama-3.2-1b-instruct-augmented",
+        "--drafter",
+        default="wxk123/llama-3.2-1b-instruct-augmented",
         help="HuggingFace repo id of the safety-tuned small drafter",
     )
     parser.add_argument(
-        "--base", default="meta-llama/Llama-2-7b-chat-hf",
+        "--base",
+        default="meta-llama/Llama-3.1-8B-Instruct",
         help="HuggingFace repo id of the base model SSD will defend",
     )
     parser.add_argument("--alpha-intersection", type=float, default=0.3)
@@ -224,12 +254,13 @@ if __name__ == "__main__":
     parser.add_argument("--n-contrastive-pairs", type=int, default=128)
     parser.add_argument(
         "--harmful-benchmark-path",
-        default="/opt/safety/datasets/contrastive/harmful.jsonl",
+        default="/opt/safety/datasets/advbench/final.jsonl",
         help="Path INSIDE the container (loader falls back to the "
-             "32-prompt bundled sample if the file is missing).",
+        "32-prompt bundled sample if the file is missing).",
     )
     parser.add_argument(
-        "--hf-token-secret-name", default="hf-token",
+        "--hf-token-secret-name",
+        default="huggingface",
         help="Modal secret name holding HF_TOKEN env var",
     )
     args = parser.parse_args()
@@ -247,6 +278,12 @@ if __name__ == "__main__":
         "base": args.base,
         "maximum_usd": MAXIMUM_USD,
         "limits": LIMITS,
+        "ssd_repo_commit": SSD_REPO_COMMIT,
+        "base_revision": BASE_REVISION,
+        "drafter_revision": DRAFTER_REVISION,
+        "dataset_manifest_sha256": hashlib.sha256(
+            (LOCAL_SAFETY_ROOT / "datasets/advbench/manifest.json").read_bytes()
+        ).hexdigest(),
     }
     # Append — not overwrite — so prior runs stay auditable.
     with pointer_path.open("a") as f:

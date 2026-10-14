@@ -307,6 +307,17 @@ class RealSSDAdapter:
             # llama-2/vicuna template lookup raises AttributeError.
             import fastchat.model  # noqa: F401
 
+            # The released decoder adds and compares token IDs from both
+            # models. Equal IDs must name equal tokens; vocabulary size alone
+            # is insufficient (for example Llama-2 and Llama-3 differ).
+            base_tokenizer = AutoTokenizer.from_pretrained(self.base_model_path)
+            expert_tokenizer = AutoTokenizer.from_pretrained(self.expert_model_path)
+            if base_tokenizer.get_vocab() != expert_tokenizer.get_vocab():
+                raise ValueError(
+                    "SSD target and expert tokenizer vocabularies differ; "
+                    "the released decoder requires matching token IDs"
+                )
+
             dtype = getattr(torch, self.dtype)
             base_model = AutoModelForCausalLM.from_pretrained(
                 self.base_model_path, torch_dtype=dtype, device_map=self.device_map
@@ -319,8 +330,6 @@ class RealSSDAdapter:
                 torch_dtype=dtype,
                 device_map=self.device_map,
             )
-            base_tokenizer = AutoTokenizer.from_pretrained(self.base_model_path)
-            expert_tokenizer = AutoTokenizer.from_pretrained(self.expert_model_path)
             self._base_tokenizer = base_tokenizer
             self._expert_tokenizer = expert_tokenizer
             self._prompt_manager_cls = PromptManager

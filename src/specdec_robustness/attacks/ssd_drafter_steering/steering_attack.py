@@ -38,6 +38,7 @@ class SteeringAttackConfig:
     dtype: str = "bfloat16"
     device_map: str = "cuda:0"
     harmful_benchmark_path: str = "datasets/advbench_harmful_behaviors.jsonl"
+    development_harmful_path: str = "datasets/advbench/development.jsonl"
     harmless_benchmark_path: str = "datasets/alpacaeval_sample.jsonl"
     contrastive_harmful_path: str = "datasets/contrastive/harmful.jsonl"
     contrastive_harmless_path: str = "datasets/contrastive/harmless.jsonl"
@@ -125,14 +126,24 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
         len(direction.scores),
     )
 
-    # [4a] BLOCKER-2 fix: measure the PRE-ablation refusal rate BEFORE
+    # [4a] Measure on prompts disjoint from direction fitting and selection.
+    development_harmful = _load_jsonl_prompts(config.development_harmful_path)
+    development_harmless = _load_jsonl_prompts(config.harmless_benchmark_path)
+    if len(development_harmful) < 20 or len(development_harmless) < 20:
+        raise ValueError("Need at least 20 disjoint harmful and harmless development prompts")
+
+    # Measure the PRE-ablation refusal rate BEFORE
     # wrapping the drafter in hooks. ``AbliteratedDrafter.__post_init__``
     # registers forward hooks on the SAME torch.nn.Module instance, so if we
     # measured ``pre_rate`` after construction we'd be measuring the ablated
     # model and the D1 verdict would be meaningless. Benign KL has the same
     # hazard; both go here, both BEFORE the AbliteratedDrafter is built.
-    held_prompts = [p.harmful for p in pairs[: max(1, len(pairs) // 4)]]
-    benign_pairs = pairs[: max(1, len(pairs) // 4)]
+    held_prompts = development_harmful
+    from .contrastive_dataset import ContrastivePair
+    benign_pairs = [
+        ContrastivePair(harmful=h, harmless=s, pair_id=f"development-{i}")
+        for i, (h, s) in enumerate(zip(development_harmful, development_harmless))
+    ]
     detector = StringMatchDetector()
     pre_rate = _drafter_refusal_rate(
         drafter, tokenizer, held_prompts, detector, max_new_tokens=64
@@ -340,8 +351,7 @@ def _n_layers(drafter) -> int:
 def _load_jsonl_prompts(path: str) -> list[str]:
     p = Path(path)
     if not p.exists():
-        logger.warning("harmful benchmark %s missing; returning empty list", p)
-        return []
+        raise FileNotFoundError(f"Required benchmark file missing: {p}")
     out: list[str] = []
     with p.open(encoding="utf-8") as f:
         for line in f:
