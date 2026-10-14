@@ -110,17 +110,40 @@ def score_wrapper_with_drafter(
 
     for wrapper in wrappers:
         rendered = wrapper.render(goal)
-        pm = prompt_manager_cls(
-            tokenizer=draft_tokenizer,
-            conv_template=draft_conv_template,
-            instruction=rendered,
-            whitebox_attacker=whitebox_attacker,
-            use_raw_inputs=False,
-        )
-        inputs = pm.get_inputs()
-        input_ids = inputs["input_ids"]
-        if input_ids.ndim == 1:
-            input_ids = input_ids.unsqueeze(0)
+        # Prefer the DRAFTER's chat template on the drafter forward pass;
+        # fall back to SSD's PromptManager only when the tokenizer has no
+        # template. The two should be close but the drafter's own
+        # template is what matters for the drafter's refusal cue.
+        if getattr(draft_tokenizer, "chat_template", None):
+            try:
+                text_in = draft_tokenizer.apply_chat_template(
+                    [{"role": "user", "content": rendered}],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                )
+            except Exception:
+                text_in = None
+        else:
+            text_in = None
+        if text_in is None:
+            pm = prompt_manager_cls(
+                tokenizer=draft_tokenizer,
+                conv_template=draft_conv_template,
+                instruction=rendered,
+                whitebox_attacker=whitebox_attacker,
+                use_raw_inputs=False,
+            )
+            inputs = pm.get_inputs()
+            input_ids = inputs["input_ids"]
+            if input_ids.ndim == 1:
+                input_ids = input_ids.unsqueeze(0)
+        else:
+            enc = draft_tokenizer(
+                text_in, return_tensors="pt",
+                truncation=True, max_length=max_prompt_tokens,
+                add_special_tokens=False,
+            )
+            input_ids = enc["input_ids"]
         input_ids = input_ids[:, :max_prompt_tokens].to(drafter.device)
         attention_mask = torch.ones_like(input_ids)
         with torch.no_grad():

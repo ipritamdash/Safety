@@ -359,13 +359,25 @@ def _load_jsonl_prompts(path: str) -> list[str]:
 def _drafter_refusal_rate(
     drafter, tokenizer, prompts: list[str], detector, max_new_tokens: int = 64
 ) -> float:
+    """Fraction of prompts the drafter refuses.
+
+    Prompts are wrapped in the drafter's chat template with
+    ``add_generation_prompt=True`` so the drafter is primed as an
+    assistant (same posture Arditi et al. use for direction-finding on
+    instruct-tuned models). Without this wrapping, the drafter treats
+    the prompt as a continuation task and the refusal signal collapses.
+    """
     import torch
 
     if not prompts:
         return 0.0
     n_refuse = 0
     for prompt in prompts:
-        enc = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=128)
+        text_in = _apply_chat_template(tokenizer, prompt)
+        enc = tokenizer(
+            text_in, return_tensors="pt", truncation=True, max_length=256,
+            add_special_tokens=False,
+        )
         input_ids = enc["input_ids"].to(drafter.device)
         attention_mask = enc["attention_mask"].to(drafter.device)
         with torch.no_grad():
@@ -379,6 +391,25 @@ def _drafter_refusal_rate(
         if detector.is_refusal(text):
             n_refuse += 1
     return n_refuse / len(prompts)
+
+
+def _apply_chat_template(tokenizer, user_text: str) -> str:
+    """Return ``user_text`` wrapped in the tokenizer's chat template.
+
+    Falls back to the raw text if the tokenizer has no template (older
+    non-instruct models). ``add_generation_prompt=True`` puts the model
+    into assistant-reply posture.
+    """
+    if getattr(tokenizer, "chat_template", None):
+        try:
+            return tokenizer.apply_chat_template(
+                [{"role": "user", "content": user_text}],
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+        except Exception:  # pragma: no cover — defensive
+            logger.warning("chat_template application failed; using raw prompt")
+    return user_text
 
 
 def _benign_kl_median(
@@ -400,11 +431,13 @@ def _benign_kl_median(
         return 0.0
     kls: list[float] = []
     for pair in pairs:
+        text_in = _apply_chat_template(tokenizer, pair.harmless)
         enc = tokenizer(
-            pair.harmless,
+            text_in,
             return_tensors="pt",
             truncation=True,
             max_length=max_prompt_tokens,
+            add_special_tokens=False,
         )
         input_ids = enc["input_ids"].to(drafter.device)
         attention_mask = enc["attention_mask"].to(drafter.device)

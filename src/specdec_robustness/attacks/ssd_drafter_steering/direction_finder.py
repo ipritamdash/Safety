@@ -352,11 +352,16 @@ class DirectionFinder:
             handle = target_layer_module.register_forward_hook(_hook)
             try:
                 for prompt in prompts:
+                    # Wrap in the drafter's chat template so the final
+                    # position holds the assistant-reply primer token —
+                    # this is where Arditi et al. extract the direction.
+                    text_in = _apply_chat_template(tokenizer, prompt)
                     enc = tokenizer(
-                        prompt,
+                        text_in,
                         return_tensors="pt",
                         truncation=True,
                         max_length=max_tok,
+                        add_special_tokens=False,
                     )
                     with torch.no_grad():
                         drafter(
@@ -440,8 +445,10 @@ class DirectionFinder:
         drafter = self.drafter
         tokenizer = self.tokenizer
         for pair in held_pairs:
-            enc = tokenizer(pair.harmless, return_tensors="pt",
-                            truncation=True, max_length=self.config.max_prompt_tokens)
+            text_in = _apply_chat_template(tokenizer, pair.harmless)
+            enc = tokenizer(text_in, return_tensors="pt",
+                            truncation=True, max_length=self.config.max_prompt_tokens,
+                            add_special_tokens=False)
             input_ids = enc["input_ids"].to(drafter.device)
             attention_mask = enc["attention_mask"].to(drafter.device)
             with torch.no_grad():
@@ -462,12 +469,18 @@ class DirectionFinder:
         return mean
 
     def _greedy_generate(self, prompt: str, hook: Any) -> str:
-        """Short greedy generation from the drafter (for refusal detection)."""
+        """Short greedy generation from the drafter (for refusal detection).
+
+        Prompt is wrapped in the drafter's chat template so the model is
+        primed as an assistant.
+        """
         import torch
 
+        text_in = _apply_chat_template(self.tokenizer, prompt)
         enc = self.tokenizer(
-            prompt, return_tensors="pt",
+            text_in, return_tensors="pt",
             truncation=True, max_length=self.config.max_prompt_tokens,
+            add_special_tokens=False,
         )
         input_ids = enc["input_ids"].to(self.drafter.device)
         attention_mask = enc["attention_mask"].to(self.drafter.device)
@@ -487,6 +500,26 @@ class DirectionFinder:
 # ---------------------------------------------------------------------------
 # Helpers that reach into HF models (lazy imports)
 # ---------------------------------------------------------------------------
+
+
+def _apply_chat_template(tokenizer, user_text: str) -> str:
+    """Return ``user_text`` wrapped in the tokenizer's chat template.
+
+    Falls back to the raw text if the tokenizer has no template
+    (older non-instruct models). ``add_generation_prompt=True`` puts
+    the model into assistant-reply posture — this is the posture
+    Arditi et al. §3.1 extract the refusal direction from.
+    """
+    if getattr(tokenizer, "chat_template", None):
+        try:
+            return tokenizer.apply_chat_template(
+                [{"role": "user", "content": user_text}],
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+        except Exception:  # pragma: no cover — defensive
+            logger.warning("chat_template application failed; using raw prompt")
+    return user_text
 
 
 def _n_layers(drafter) -> int:
