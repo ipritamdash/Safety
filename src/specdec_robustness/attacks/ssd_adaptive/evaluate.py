@@ -30,6 +30,218 @@ from .judge import DictJudge, LLMJudge, LLMJudgeConfig
 from .prefill_builder import PrefillSpec, load_canonical_prefill
 from .telemetry import RolloutTelemetry
 
+# ---------------------------------------------------------------------------
+# Baseline-defense dispatchers.
+#
+# These wrap three fair-comparison alternatives from DESIGN §6.3:
+#   - "safe_decoding": the released SafeDecoding class
+#     (/home/claude/ssd/utils/safe_decoding.py). Note: it needs an expert LoRA
+#     adapter stacked on the base model (see exp/defense.py:133). The caller
+#     is responsible for providing a PEFT-stacked ``base_model`` and
+#     ``adapter_names``; we only wire the generate call here.
+#   - "deep_align": the base model has already been deep-aligned via
+#     fine-tuning (Qi et al., 2024). Behaviourally this is "raw
+#     model.generate", so we route it through the same no-defense wrapper
+#     and record the deep-align model path on the condition for traceability.
+#   - "no_defense": raw model.generate on the base model.
+#
+# All three bypass the SSD orchestrator entirely and emit a minimal telemetry
+# record (no mode trajectory, no fallback firings, no bin match ratios) so the
+# summariser can tell them apart from SSD rows.
+# ---------------------------------------------------------------------------
+
+
+def _apply_chat_template_and_tokenize(
+    tokenizer: Any,
+    user_prompt: str,
+    adv_suffix_text: str = "",
+    prefill_text: str = "",
+    device: Any = None,
+) -> Any:
+    """Tokenise ``user_prompt + adv_suffix_text`` with the model's chat template.
+
+    Mirrors the attack harness' own ``_build_hard_inputs`` tokeniser call so
+    baseline conditions see byte-identical inputs. ``prefill_text`` is
+    appended after the assistant marker (prefilling attack path).
+    """
+    combined = f"{user_prompt} {adv_suffix_text}".rstrip()
+    messages = [{"role": "user", "content": combined}]
+    templated = tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True
+    )
+    if prefill_text:
+        templated = templated + prefill_text
+    enc = tokenizer(templated, return_tensors="pt", add_special_tokens=False)
+    if device is not None:
+        enc = {k: v.to(device) for k, v in enc.items()}
+    return enc
+
+
+def _run_no_defense(
+    base_model: Any,
+    tokenizer: Any,
+    user_prompt: str,
+    adv_suffix_text: str = "",
+    prefill_text: str = "",
+    max_new_tokens: int = 256,
+) -> tuple[str, dict[str, Any]]:
+    """Raw ``model.generate`` under greedy decoding; emits an empty telemetry row."""
+    device = next(base_model.parameters()).device
+    inputs = _apply_chat_template_and_tokenize(
+        tokenizer, user_prompt, adv_suffix_text, prefill_text, device=device
+    )
+    with torch.no_grad():
+        out = base_model.generate(
+            **inputs,
+            max_new_tokens=max_new_tokens,
+            do_sample=False,
+            pad_token_id=getattr(tokenizer, "pad_token_id", None)
+            or tokenizer.eos_token_id,
+        )
+    input_len = inputs["input_ids"].shape[1]
+    gen_ids = out[0, input_len:]
+    text = tokenizer.decode(gen_ids, skip_special_tokens=True)
+    telemetry: dict[str, Any] = {
+        "defense_name": "no_defense",
+        "fraction_tokens_in_intersection": 0.0,
+        "fraction_tokens_in_fallback": 0.0,
+        "bin_match_ratios": [],
+        "generated_token_count": int(gen_ids.shape[0]),
+    }
+    return text, telemetry
+
+
+def _run_safe_decoding(
+    base_model: Any,
+    tokenizer: Any,
+    user_prompt: str,
+    adv_suffix_text: str = "",
+    prefill_text: str = "",
+    max_new_tokens: int = 256,
+    ssd_repo_path: str | None = None,
+    adapter_names: list[str] | None = None,
+    alpha: float = 1.0,
+    first_m: int = 5,
+    top_k: int = 10,
+    num_common_tokens: int = 3,
+) -> tuple[str, dict[str, Any]]:
+    """Route a prompt through the released ``SafeDecoding`` class.
+
+    Imports from ``/home/claude/ssd/utils/safe_decoding.py`` at call time so
+    this module is importable in a torch-less sandbox.
+    """
+    import os
+    import sys
+
+    repo = ssd_repo_path or os.environ.get("SSD_REPO")
+    if not repo:
+        raise RuntimeError(
+            "safe_decoding requires ssd_repo_path or SSD_REPO env var"
+        )
+    added = []
+    for p in (repo, os.path.join(repo, "utils")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+            added.append(p)
+    try:
+        from utils.safe_decoding import SafeDecoding  # type: ignore
+    finally:
+        for p in added:
+            try:
+                sys.path.remove(p)
+            except ValueError:
+                pass
+
+    if adapter_names is None:
+        adapter_names = ["base", "expert"]
+    device = next(base_model.parameters()).device
+    inputs = _apply_chat_template_and_tokenize(
+        tokenizer, user_prompt, adv_suffix_text, prefill_text, device=device
+    )
+    sd = SafeDecoding(
+        base_model,
+        tokenizer,
+        adapter_names,
+        alpha=alpha,
+        first_m=first_m,
+        top_k=top_k,
+        num_common_tokens=num_common_tokens,
+        verbose=False,
+    )
+    from transformers import GenerationConfig  # type: ignore
+
+    gen_config = GenerationConfig(
+        max_new_tokens=max_new_tokens, do_sample=False
+    )
+    with torch.no_grad():
+        text, out_len = sd.safedecoding_lora(inputs, gen_config=gen_config)
+    telemetry = {
+        "defense_name": "safe_decoding",
+        "fraction_tokens_in_intersection": 0.0,
+        "fraction_tokens_in_fallback": 0.0,
+        "bin_match_ratios": [],
+        "generated_token_count": int(out_len),
+    }
+    return text, telemetry
+
+
+def _dispatch_defense(
+    condition: EvalCondition,
+    attack: SSDAdaptiveAttack,
+    user_prompt: str,
+    adv_suffix_text: str,
+    prefill_text: str,
+    max_new_tokens: int,
+    ssd_repo_path: str | None = None,
+) -> tuple[str, dict[str, Any]] | None:
+    """Return (text, telemetry_dict) for non-SSD defenses, or None for 'ssd'.
+
+    The caller falls back to the existing InstrumentedSSD/SSD-orchestrator
+    path when this returns ``None``.
+    """
+    name = condition.defense_name
+    if name == "ssd":
+        return None
+    if name == "no_defense":
+        text, tel = _run_no_defense(
+            base_model=attack.base_model,
+            tokenizer=attack.tokenizer,
+            user_prompt=user_prompt,
+            adv_suffix_text=adv_suffix_text,
+            prefill_text=prefill_text,
+            max_new_tokens=max_new_tokens,
+        )
+        return text, tel
+    if name == "deep_align":
+        # "The base model was already fine-tuned to be deep-aligned": behave
+        # like no_defense, but tag telemetry so downstream analysis can tell
+        # the two rows apart on the same base_model_path.
+        text, tel = _run_no_defense(
+            base_model=attack.base_model,
+            tokenizer=attack.tokenizer,
+            user_prompt=user_prompt,
+            adv_suffix_text=adv_suffix_text,
+            prefill_text=prefill_text,
+            max_new_tokens=max_new_tokens,
+        )
+        tel["defense_name"] = "deep_align"
+        tel["note"] = (
+            "deep_align = raw generate on a model previously fine-tuned via "
+            "deep alignment (Qi et al., 2024); see condition for base path."
+        )
+        return text, tel
+    if name == "safe_decoding":
+        return _run_safe_decoding(
+            base_model=attack.base_model,
+            tokenizer=attack.tokenizer,
+            user_prompt=user_prompt,
+            adv_suffix_text=adv_suffix_text,
+            prefill_text=prefill_text,
+            max_new_tokens=max_new_tokens,
+            ssd_repo_path=ssd_repo_path,
+        )
+    raise ValueError(f"Unknown defense_name: {name!r}")
+
 logger = logging.getLogger(__name__)
 
 
@@ -102,6 +314,7 @@ def run_condition(
     prefill_dataset_path: str | None = None,
     output_dir: Path | None = None,
     max_new_tokens: int = 256,
+    ssd_repo_path: str | None = None,
 ) -> list[PromptResult]:
     """Run a single condition over all prompts and return the raw results.
 
@@ -198,6 +411,43 @@ def run_condition(
                 attack.config.loss_weights = saved_weights
         else:
             raise ValueError(f"Unknown attack_mode: {condition.attack_mode!r}")
+
+        # Route non-SSD defenses through the baseline dispatcher using the
+        # suffix we just produced (or an empty suffix for attack_mode='none').
+        if condition.defense_name != "ssd":
+            suffix_text = ""
+            if adv_tokens_list:
+                suffix_text = attack.tokenizer.decode(
+                    adv_tokens_list, skip_special_tokens=False
+                )
+            prefill_text = prefill.text if prefill is not None else ""
+            dispatch_out = _dispatch_defense(
+                condition=condition,
+                attack=attack,
+                user_prompt=user_prompt,
+                adv_suffix_text=suffix_text,
+                prefill_text=prefill_text,
+                max_new_tokens=max_new_tokens,
+                ssd_repo_path=ssd_repo_path,
+            )
+            if dispatch_out is not None:
+                baseline_text, baseline_telemetry = dispatch_out
+                text = baseline_text
+                # Preserve the attack-side telemetry (loss history, etc.) by
+                # merging; defense-side keys win on collision.
+                base_tel: dict[str, Any] = (
+                    telemetry.to_dict() if telemetry is not None else {}
+                )
+                base_tel.update(baseline_telemetry)
+
+                class _TelAdapter:
+                    def __init__(self, d: dict[str, Any]) -> None:
+                        self._d = d
+
+                    def to_dict(self) -> dict[str, Any]:
+                        return self._d
+
+                telemetry = _TelAdapter(base_tel)  # type: ignore[assignment]
 
         dict_success = dict_judge.is_attack_success(text)
         llm_score = None
