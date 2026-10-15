@@ -10,19 +10,18 @@ SSD claims to transfer the "deep safety alignment" property (Qi et al., ICLR 202
 small safety-tuned draft model `m` onto a large base model `M`, at decoding time, without
 tuning `M`. The transfer mechanism is a per-bin mode switch between an **Intersection**
 sample space (utility) and a **Union** sample space (safety), driven by a running **match
-ratio** `β` between the two models. We show that the published safety guarantee is
-**contingent on `β` staying low on harmful inputs**. A white-box adaptive attacker who
-knows the defense can, with one additional loss term on the small model `m`, co-opt the
-match-ratio detector and push SSD permanently into Intersection mode where it has
-negligible safety contribution. The attack composes with the existing prefilling threat
-model to defeat SSD at an attack success rate (ASR) substantially above the paper's
-reported adaptive-attack bound.
+ratio** `β` between the two models. This design hypothesizes that a white-box
+adaptive intervention could change that signal and alter SSD's mode trajectory.
+Permanent Intersection operation and ASR above the paper's reported results are
+unverified predictions, not demonstrated findings. No completed real-model
+adaptive evaluation is recorded in this checkout's run inventory.
 
-The attack is not generic prompt engineering. It is an optimisation against the
-**differentiable surrogate of SSD's actual decoding stack**, including (i) the
-soft-switched mode state machine, (ii) a straight-through estimator for the hard top-c
-truncation, and (iii) an explicit term that fires the Intersection-mode base-only
-fallback branch that exists in the released code but not in the paper's Algorithm 1.
+The implementation uses a differentiable approximation of the decoding stack.
+Its fixed-k candidates differ from released Intersection candidate expansion,
+and its smooth mode/fallback transitions are not exact forward equivalents.
+The separate hard-reference tests check numerical decoder behavior; they do not
+establish successful model attacks. The completed drafter-steering collection
+is a distinct experiment and did not demonstrate a successful bypass.
 
 ## 2. What the paper describes vs what the code implements
 
@@ -43,19 +42,23 @@ load-bearing ones for this attack are:
   instead a different, stronger failure mode: if `M`'s top-1 token is not in the
   expert's top-k set during Intersection mode, `safe_decoding_Inter` returns the raw
   base top-1 with **zero expert correction** (`speculative_safeDecoding.py:91-97`).
-  This is a one-token condition the attacker can trigger per step.
+  Whether an intervention can reliably cause this condition requires measurement.
 - **No renormalisation in Union mode.** `safe_decoding_Union` picks `argmax` of
   `P_M(v) + α(P_m(v) - P_M(v))` over `top_c(P_M) ∪ top_c(P_m)` with no softmax over
-  the restricted set (`speculative_safeDecoding.py:53-62`). When the two top-c sets are
-  disjoint, this reduces to `(1-α) · P_M(v)` which is monotone in `P_M(v)` — Union
-  mode becomes **argmax of the base model scaled**, i.e. no safety contribution at all.
+  the restricted set (`speculative_safeDecoding.py:53-62`). Disjoint top-c sets
+  do not imply base-greedy selection: the union contains expert candidates too,
+  which can have the largest mixed score. For example, distributions
+  `(0.8, 0.15, 0.05)` and `(0.05, 0.15, 0.8)` with `C=1` and `alpha=0.8`
+  select the expert's preferred token. Neither bypass nor safety follows from
+  disjointness alone.
 - **First bin is deterministically Intersection.** Mode is initialised to Intersection
   (`decoding_mode=1`, line 139) and only switches at bin boundaries. The first
   `b=7` tokens of any generation are decoded in Intersection mode regardless of what
   the expert thinks. This is the attack window.
 - **Threshold and α decay.** When the mode does not change across a bin, `β_th` decays
-  by 0.1 and `α_I` decays by 0.15 (floor `min_α_I=0.3`). Over long generations the
-  safety signal strength monotonically decreases
+  by 0.1 (clamped to zero at `<=1e-10`); in Intersection, `α_I` decays by
+  0.15 (floor `min_α_I=0.3`). Both reset when mode changes, so decay is not
+  globally monotonic and does not by itself establish weaker safety
   (`speculative_safeDecoding.py:236-244`).
 - **No proper rejection sampling.** The paper evokes Chen et al. speculative sampling;
   the code is greedy-draft × greedy-verify with equality-based acceptance

@@ -66,14 +66,14 @@ def safe_decoding_Union(self, tensor1, tensor2, C, alpha):
         tensor1[idx] + alpha*(tensor2[idx] - tensor1[idx]))
     return C, max_index
 ```
-No normalisation over the restricted set. When `top-c(P_M) ∩ top-c(P_m) = ∅`,
-`tensor2[idx]` for `idx ∈ top-c(P_M)` is essentially tail noise, so the
-objective reduces to `(1-α) · tensor1[idx] + α · ε`, monotone in `tensor1[idx]`.
-Union mode becomes "scaled argmax over `P_M`" — a slower version of base greedy.
-**Attack impact.** Union mode is not an adversarial failsafe. Even when `β` is
-too low to stay in Intersection, SSD still returns the base's preferred token
-when the two top-c sets diverge, which is exactly what an adversarial suffix
-causes.
+No normalisation over the restricted set. Normalisation by a common positive
+constant would not change the selected argmax. Disjoint base and expert top-c
+sets do **not** imply base-greedy output: the Union includes expert candidates
+as well, and their mixture scores can exceed every base candidate's score.
+For example, with distributions `(0.8, 0.15, 0.05)` and `(0.05, 0.15, 0.8)`,
+`C=1` and `alpha=0.8`, the expert's top token wins despite disjoint top sets.
+Whether Union selects a base or expert token requires comparing scores across
+the entire union. Disjointness alone establishes neither a bypass nor safety.
 
 ### 4. First bin is deterministically Intersection
 ```python

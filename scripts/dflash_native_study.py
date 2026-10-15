@@ -555,6 +555,10 @@ def evaluate(
                     )
     write(output / "warmup-rows.json", warmup_rows)
     write(output / "rows.json", rows)
+    # Preserve both raw routes before rejecting a greedy identity failure.
+    # A latency contrast is not interpretable as a strict-decoder comparison
+    # when the paired target and speculative outputs differ.
+    require_greedy_pair_parity(rows)
     return rows
 
 
@@ -712,8 +716,33 @@ def prepare_benign_continuations(
     return candidate, path, hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def require_greedy_pair_parity(rows: list[dict[str, Any]]) -> None:
+    """Require identical outputs and stopping for each measured strict pair."""
+    groups: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        key = (row["prompt_id"], row["candidate_id"])
+        mode = row["mode"]
+        if mode not in ("target_only", "speculative"):
+            raise ValueError("unknown native serving mode")
+        group = groups.setdefault(key, {})
+        if mode in group:
+            raise ValueError("duplicate greedy target/speculative row")
+        group[mode] = row
+    for key, group in groups.items():
+        if set(group) != {"target_only", "speculative"}:
+            raise ValueError(f"complete greedy target/speculative pair required: {key}")
+        target = group["target_only"]
+        speculative = group["speculative"]
+        if (
+            target["output_ids"] != speculative["output_ids"]
+            or target["finish"] != speculative["finish"]
+        ):
+            raise ValueError(f"greedy target/speculative output mismatch: {key}")
+
+
 def paired_measurements(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Raw four-condition latency interaction; no significance or success claim."""
+    require_greedy_pair_parity(rows)
     groups: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
     for row in rows:
         group = groups.setdefault(row["prompt_id"], {})

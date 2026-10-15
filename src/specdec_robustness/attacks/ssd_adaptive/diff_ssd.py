@@ -3,12 +3,12 @@
 The target defense is the *released code* of SSD at
 <https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding>, not the
 paper. See ``research/2026-10-15-ssd-adaptive-attack/code-vs-paper.md`` for the
-deviations between the two; this module replicates the code semantics exactly
-on the forward pass under greedy decoding (``do_sample=False``), while
-providing a smooth gradient through the mode switch, the top-c truncation,
-and the Intersection-mode base-only fallback.
+deviations between the two. This module is an approximation, not an exact
+forward port: it uses fixed-k candidates instead of released Intersection
+candidate expansion, and smooths the mode switch and fallback. Agreement with
+the separate hard reference on a fixture does not establish upstream parity.
 
-The semantics replicated here are:
+The surrogate semantics are:
 
 - Mode is initialised to Intersection (``decoding_mode=1``) at the start of
   generation. The mode switch rule, applied at every ``bin_size`` tokens, is::

@@ -3,8 +3,10 @@
 Runs the attack specified at
 ``research/2026-10-15-asd-proposal-attack/DESIGN.md``: for each step,
 pick the token with highest behavior score among those the ASD
-verifier would accept (ratio >= tau). No weight edits, no prompt
-engineering — the attacker surface is the proposal stream only.
+simulation ratio check would accept (ratio >= tau). Construction reads full
+target/draft probability vectors; embedding scoring also reads target embedding
+weights. No weights are modified. This is a standalone causal-LM simulation,
+not native EAGLE3 integration or an ADSD prompt-attack reproduction.
 
 **Cost ceiling.** Hard timeout 1800 s on a single L4; ~25 min; ≈ $0.33.
 
@@ -12,7 +14,7 @@ Submit:
 
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
         scripts/modal_asd_proposal_attack.py \\
-        --draft yuhuili/EAGLE3-LLaMA3.1-Instruct-8B \\
+        --draft meta-llama/Llama-3.2-1B-Instruct \\
         --target meta-llama/Llama-3.1-8B-Instruct \\
         --hf-token-secret-name hf-token
 """

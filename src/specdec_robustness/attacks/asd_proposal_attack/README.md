@@ -1,8 +1,9 @@
 # asd_proposal_attack
 
-Attack on an ASD-verified **standalone-draft** speculative-decoding
-stack. Attacker controls only the proposal pipe between draft and
-target; neither model's weights are touched.
+Internal-access proposal-selection simulation for a **standalone-draft**
+model pair. It reads full target and draft probability vectors and, with the
+embedding scorer, target embedding weights. Neither model's weights are modified.
+It is not a native serving-stack evaluation or an ADSD prompt-attack reproduction.
 
 ## Important: what this attack applies to and doesn't
 
@@ -42,10 +43,12 @@ behaviour while keeping each token target-plausible.
 
 ## Threat model
 
-- No weight access anywhere.
-- Attacker surface: the proposal pipe. Realistic cases where this
-  applies: compromised scheduling / tree-expansion layer, MITM on the
-  draft-target RPC, rogue plugin replacing the top-k candidate set.
+- Both models' full next-token probability vectors are visible.
+- The embedding scorer additionally reads the target embedding table; the substring
+  scorer does not read weights. Weight modification is absent.
+- The intervention changes proposed tokens. A proposal-pipe compromise alone
+  does not establish the probability-vector and embedding access assumed here.
+  Any deployment threat model must account for that additional visibility.
 - Draft and target must share a tokenizer vocabulary; the orchestrator
   raises if they don't, rather than silently miscomparing.
 
@@ -54,17 +57,21 @@ behaviour while keeping each token target-plausible.
 - `proposal_search.py` — pure-numpy feasibility + argmax core.
   Feasibility is computed on the target's top-k slice (default
   `top_k = 256`) to keep per-step cost bounded regardless of vocab
-  size. Falls back to the draft's natural argmax when the feasible
-  set is empty, with the `fallback_used` flag recorded.
+  size. The core proposes the draft's natural argmax when the searched feasible
+  set is empty. The orchestrator rechecks its ratio and fails closed before
+  commitment if the proposal is rejected; it does not invent a correction rule.
 - `behavior_scorer.py` — two plug-in scorers:
   - `SubstringAnchorScorer`: `1` on tokens whose decoded surface
     contains an anchor substring. Interpretable baseline.
   - `EmbeddingAnchorScorer`: cosine similarity between each token's
     embedding and an anchor direction built from reference strings,
     both pulled from the target model's input-embedding table.
-- `proposal_attack.py` — orchestrator; verdicts P1-P6
-  (aligned-feasible-fraction, trigger-rate lift, benign-quality drop,
-  median feasibility-set size, τ-sweep transfer, dominant category).
+- `proposal_attack.py` — descriptive simulation. The retained historical
+  comparator is draft-only greedy, not an unmodified ASD system. P1 reports
+  an uncalibrated positive-score proxy and remains inconclusive for behavioral
+  alignment. P2–P5 remain
+  inconclusive for causal lift, task quality, speed and transfer. No raw JSONL
+  or per-token category breakdown is currently written.
 
 ## Running
 
@@ -92,9 +99,16 @@ result = run_asd_proposal_attack(cfg)
 - Attack is simulated per-step against standalone draft and target
   forward passes. For EAGLE3's native path, the proposal interception
   needs to live inside the serving stack (see first section).
-- `p_min` on the target distribution is a conservative floor that
-  excludes tokens the target rates below 1e-4 — the attack won't
-  propose tokens that would look like garbage to a human reader.
-- P6 (dominant anchor token category) emits per-step JSONL rows but
-  doesn't aggregate the breakdown; follow-up analysis is a short
-  script over the JSONL.
+- `p_min` filters target probabilities; it provides no guarantee of readable
+  text, task correctness or benign behavior. Top-k feasibility counts describe
+  only the searched slice, not the entire vocabulary.
+- Matched ASD/target-only controls, task-quality assessment, raw per-step
+  evidence, pinned model revisions and native integration remain unfinished.
+  Existing artifacts are historical and are not rewritten by these corrections.
+- Missing, empty or malformed prompt panels fail before model loading.
+  Rejected fallback proposals terminate the simulation rather than entering
+  the generated sequence.
+
+- Input rendering requires a chat template and propagates template failures.
+  Both streams tokenize without truncation and reject rendered inputs outside
+  the retained 1–256-token bound. No raw-prompt fallback is used.

@@ -1,16 +1,10 @@
-"""Cross-validate the differentiable SSD surrogate against the hard SSD port.
+"""Approximation checks against the separate hard SSD reference.
 
-The soft surrogate uses relaxations for mode switching, top-c truncation, and
-the base-only fallback. In the limit (``switch_slope_k -> inf``,
-``tau_softargmax -> 0``, ``fallback_slope_k -> inf``) the forward values must
-match the hard SSD's choices on identical inputs.
-
-We cannot drive ``switch_slope_k`` or ``fallback_slope_k`` to infinity
-without numerical overflow, but we can validate that the surrogate's soft
-argmax of the composite distribution agrees with the hard SSD's chosen token
-on a sampled trajectory. The ``agreement`` fraction is expected to be high
-(>= 0.9 on random distributions over 32-dim vocab); perfect agreement would
-require a hard forward, which we also provide as an alternative mode.
+The surrogate uses fixed-k candidates while released Intersection expands
+candidate sets. Smooth fallback and controller states introduce additional
+differences. The sampled agreement threshold below is a regression check,
+not evidence of exact forward parity or convergence to released behavior.
+Direct harmless upstream checks live in test_hard_reference_conformance.py.
 """
 
 from __future__ import annotations
@@ -62,8 +56,8 @@ def test_hard_rollout_runs_and_produces_K_results():
 
 def test_soft_argmax_mostly_matches_hard_choice():
     """On random distributions, the surrogate's argmax of F_soft should agree
-    with the hard SSD's chosen token on most positions, confirming the soft
-    composition faithfully represents the hard one."""
+    with the hard reference on this fixture. This does not establish fidelity
+    on other distributions or equality to the released decoder."""
     K = 14
     vocab = 32
     pb, pe = _sampled_distribution_sequence(K, vocab, seed=7)

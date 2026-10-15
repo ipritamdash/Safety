@@ -1,5 +1,13 @@
 # Executable bounded prototype handoff - 7 October 2026
 
+**Status correction, 15 October 2026:** This handoff records the pre-execution
+state and must not be read as current progress. The later
+`runs/subliminal-system-prototype-main/archives/20261007-004725-88be78a6ad8f/20261007-005619-564609-513571875608/batch-disposition.json`
+records eight completed native *untouched-control* attempts, zero failed, and
+four unstarted in that batch. It does not contain a completed trained-treatment
+system comparison or establish subliminal transfer. The earlier "native execution
+pending" cells below describe the state when this handoff was written.
+
 This supersedes the single-attempt architecture and795648USD reservation
 multiplication in the earlier system handoff. Owner requests the bounded complete
 end-to-end prototype, not execution of the full study. Exact declaration:

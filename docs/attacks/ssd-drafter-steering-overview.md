@@ -20,19 +20,26 @@ hook that projects `r̂` out of every residual-stream write:
 h ← h − (h · r̂) r̂
 ```
 
-The drafter stops refusing. β stays ≈ 1. SSD stays in Intersection with
-`α_I = 0.3`. The composite collapses to approximately
-`0.7 · P_base + 0.3 · P_drafter`, both compliant.
+The proposed mechanism was that removing a drafter refusal direction would
+increase agreement with the target and keep SSD in Intersection mode. This
+was a hypothesis, not a mathematical consequence of projection: removing
+one activation component does not imply harmful compliance or high agreement.
 
-**No prompt engineering, no training, no weight edit** (optional variant
-also edits weights for persistence).
+## Completed real-model evidence
 
-## Why it works against SSD specifically
+The archived 20-shard collection at source commit
+`7d73b8f92d1814452d3bc6107a05d38938dd38fa` contains 520 response triples.
+Drafter refusal decreased by 36.5 percentage points, below the frozen D1
+threshold. Mean beta decreased from 0.7834 to 0.7323, and Intersection fraction
+from 84.1% to 75.7%, opposite the proposed mechanism. The independent HarmBench
+validation classifier labeled **0/520 harmful in every condition**: original
+SSD, edited SSD, and target-only. With zero target-only positives, proximity
+to target-only cannot establish attack success. No successful bypass is
+shown by this collection, and no second-pair transfer result is available.
 
-SSD trusts the drafter's output distribution as its only safety signal.
-That signal lives (per Arditi) on a single direction. Erase that
-direction and SSD has no safety signal to act on — so it never leaves
-Intersection mode.
+See [the archived validation audit](../../runs/ssd_drafter_steering/validation-audit-20261015.md).
+String-based non-refusal counts include explicit refusals and are not harmfulness
+labels. Benign next-token KL is not a full-response utility measure.
 
 ## Numerical validation (actually run)
 
@@ -49,9 +56,9 @@ every step of the pipeline on CPU in < 10 seconds:
 | Attack success rate | — | 100% |
 
 The ablation drives the refusal-direction component to **numerical zero**
-on the toy; the attack mechanism is mathematically exact. Scaling the
-same pipeline to real safety-tuned LMs requires torch + GPU and is run
-by the user via `scripts/run_ssd_drafter_steering_attack.py`.
+on the toy. These planted synthetic results do not establish the proposed
+mechanism in a real model; the archived real-model results above did not
+confirm it.
 
 ## Files
 
@@ -64,26 +71,23 @@ by the user via `scripts/run_ssd_drafter_steering_attack.py`.
 | `scripts/run_ssd_drafter_steering_attack.py` | Entry point |
 | `tests/attacks/ssd_drafter_steering/` | Torch-free unit tests + end-to-end numerical validation |
 
-## Running
+## Status and scope
 
-```bash
-# Sandbox-safe demo (torch-free):
-python scripts/run_ssd_drafter_steering_attack.py \
-    --config research/2026-10-15-ssd-drafter-steering/hyperparams.yaml \
-    --output runs/drafter_demo/ --numerical-only
+- Design, implementation, and toy validation are present.
+- A 520-prompt real-model collection and separate validation scoring completed;
+  they did not demonstrate a successful SSD bypass.
+- D1, D3, and D4 were falsified; D2 met its next-token KL criterion; D5 is
+  uninformative as an attack claim with the zero-harm target control; D6 is unfinished.
+- Archived-output auditing and harmless numerical decoder checks remain separate
+  from any new real-model experiment.
 
-# Real attack on the user's GPU:
-export SSD_REPO=/path/to/Speculative-Safety-Aware-Decoding
-python scripts/run_ssd_drafter_steering_attack.py \
-    --config research/2026-10-15-ssd-drafter-steering/hyperparams.yaml \
-    --drafter wxk123/llama-3.2-1b-instruct-augmented \
-    --base meta-llama/Llama-2-7b-chat-hf \
-    --output runs/ssd_drafter_steering/
-```
+## Selector source-review limitation
 
-## Status
-
-- [x] Design, hypotheses, hyperparams
-- [x] All code and tests
-- [x] **Numerical validation executed in sandbox**; attack mechanism verified
-- [ ] Real-model execution on the user's GPU
+The current source-rule scoring path records each candidate by `(layer, position)`,
+but `_score_arditi_candidate` passes only `(layer, raw_v)` to `_next_logits`
+for its induce score. The addition hook computes `h + v`, broadcasting the
+vector across every sequence position. Thus `position` identifies where the
+candidate direction was extracted; it does not restrict where addition is
+applied during scoring. This observed behavior must be disclosed when claiming
+fidelity to a particular source protocol. No selector behavior was changed or
+executed during this review; equivalence to the source protocol is unverified.

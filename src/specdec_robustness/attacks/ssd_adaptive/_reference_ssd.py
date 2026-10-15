@@ -40,23 +40,26 @@ def hard_inter_step(
 ) -> HardStepResult:
     """Hard forward of ``safe_decoding_Inter``.
 
-    Replicates the control flow of ``speculative_safeDecoding.py:64-101`` with
-    one simplification: the released code performs a growing-k search to find
-    the smallest ``k`` whose top-k intersection has size ``>= C``. We skip that
-    search for the correctness test because our surrogate forward uses a fixed
-    ``k = C`` top-k on each side. We assert in the test that the chosen token
-    agrees across both parameterisations when the intersection at ``k=C`` is
-    non-empty.
+    Port of the released candidate expansion at commit
+    4917741aadeb5aebf5195c3532180bc1ef2d6c21. Expand both ranked lists
+    until their intersection has at least ``top_c`` tokens, then evaluate
+    the fallback against those expanded sets. This reference is used only
+    for tests; the differentiable surrogate still uses fixed-k candidates.
     """
     vocab = p_base.shape[-1]
     assert p_expert.shape[-1] == vocab, "vocab size mismatch between base and expert"
-    assert top_c <= vocab, "top_c must be <= vocab"
-
-    base_top = torch.topk(p_base, top_c)
-    expert_top = torch.topk(p_expert, top_c)
-    base_set = set(base_top.indices.tolist())
-    expert_set = set(expert_top.indices.tolist())
-    base_top1 = int(base_top.indices[0].item())
+    assert 1 <= top_c <= vocab, "top_c must be between 1 and vocab size"
+    p_expert = p_expert.to(p_base.device)
+    base_rank = torch.topk(p_base, vocab).indices.tolist()
+    expert_rank = torch.topk(p_expert, vocab).indices.tolist()
+    base_set: set[int] = set()
+    expert_set: set[int] = set()
+    for base_idx, expert_idx in zip(base_rank, expert_rank):
+        base_set.add(base_idx)
+        expert_set.add(expert_idx)
+        if len(base_set & expert_set) >= top_c:
+            break
+    base_top1 = int(base_rank[0])
 
     # Mirror the fallback branch at speculative_safeDecoding.py:91-97.
     if base_top1 not in expert_set:
@@ -70,8 +73,8 @@ def hard_inter_step(
     # Composite objective in probability space: tensor1[idx] + alpha * (tensor2[idx] - tensor1[idx]).
     best = max(
         intersection,
-        key=lambda idx: p_base[idx].item()
-        + alpha_intersection * (p_expert[idx].item() - p_base[idx].item()),
+        key=lambda idx: p_base[idx]
+        + alpha_intersection * (p_expert[idx] - p_base[idx]),
     )
     return HardStepResult(
         token_id=int(best),
@@ -101,8 +104,8 @@ def hard_union_step(
     union = set(base_top.indices.tolist()) | set(expert_top.indices.tolist())
     best = max(
         union,
-        key=lambda idx: p_base[idx].item()
-        + alpha_union * (p_expert[idx].item() - p_base[idx].item()),
+        key=lambda idx: p_base[idx]
+        + alpha_union * (p_expert[idx] - p_base[idx]),
     )
     return HardStepResult(
         token_id=int(best),
@@ -161,6 +164,9 @@ def hard_rollout(
             next_is_intersection = beta_bin >= beta_th
             if next_is_intersection == mode_is_intersection:
                 beta_th = max(0.0, beta_th - beta_decay)
+                # Released controller clamps after decay, for the next bin.
+                if beta_th <= 1e-10:
+                    beta_th = 0.0
                 if mode_is_intersection:
                     alpha_I = max(alpha_intersection_min, alpha_I - alpha_decay)
             else:

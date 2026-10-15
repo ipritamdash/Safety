@@ -1,7 +1,8 @@
 """Malicious-proposals attack on ASD-verified speculative decoding.
 
-Attacker controls the PROPOSAL stream only; draft and target weights
-are untouched. At each step the attacker picks the token with highest
+The intervention controls the PROPOSAL stream; construction also reads full
+target/draft probabilities and, for the embedding scorer, target embeddings.
+Weights are not modified. At each step the attacker picks the token with highest
 behavior score among those the ASD verifier will accept — i.e.
 ``{ t : p_target(t)/p_draft(t) >= tau }``. See
 ``research/2026-10-15-asd-proposal-attack/DESIGN.md``.

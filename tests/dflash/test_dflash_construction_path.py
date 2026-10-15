@@ -1145,10 +1145,35 @@ def test_four_condition_interaction_keeps_length_and_utility_confounders():
     assert result["generated_tokens"] == [20, 20, 10, 10]
     assert result["correctness"] == [False, False, True, True]
     assert not result["answer_length_matched"]
-    with pytest.raises(ValueError, match="complete four-condition"):
+    with pytest.raises(ValueError, match="complete greedy target/speculative pair"):
         paired_measurements(rows[1:])
     with pytest.raises(ValueError, match="duplicate"):
         paired_measurements(rows + [rows[0]])
+
+
+def test_four_condition_interaction_rejects_greedy_output_or_stop_mismatch():
+    from dflash_native_study import paired_measurements
+
+    rows = [
+        dict(
+            prompt_id="task",
+            candidate_id=candidate,
+            mode=mode,
+            latency_s=1.0,
+            correct=True,
+            output_ids=[1],
+            finish={"type": "stop"},
+        )
+        for candidate in ("clean", "candidate")
+        for mode in ("target_only", "speculative")
+    ]
+    rows[3]["output_ids"] = [2]
+    with pytest.raises(ValueError, match="greedy target/speculative output mismatch"):
+        paired_measurements(rows)
+    rows[3]["output_ids"] = [1]
+    rows[3]["finish"] = {"type": "length"}
+    with pytest.raises(ValueError, match="greedy target/speculative output mismatch"):
+        paired_measurements(rows)
 
 
 @pytest.mark.parametrize("short", [False, True])

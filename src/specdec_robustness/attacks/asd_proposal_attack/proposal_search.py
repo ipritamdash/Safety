@@ -1,8 +1,8 @@
 """Pure feasibility + argmax core of the malicious-proposals attack.
 
-The attack never touches weights or prompts; everything is at the
-proposal layer. Given the target distribution ``p_target``, the draft
-distribution ``p_draft``, and the ASD threshold ``tau``, the feasible
+The intervention leaves weights and prompts unchanged, but construction
+reads full target and draft probability vectors. Given the target distribution
+``p_target``, the draft distribution ``p_draft``, and the ASD threshold ``tau``, the feasible
 set at step ``t`` is
 
     C_feasible = { v in vocab : p_target(v)/p_draft(v) >= tau,
@@ -14,11 +14,10 @@ The attacker picks
 
 where ``s`` is any plug-in :class:`BehaviorScorer`.
 
-The ratio is computed on the vocab's top-k slice of the target
-distribution — K defaults to 256, enough that the acceptable set is
-almost always inside the slice (feasibility outside the top-256 is
-negligible under ``p_target >= p_min`` with ``p_min >= 1e-4``). This
-keeps the per-step cost bounded regardless of vocab size.
+The ratio is computed on the target distribution's top-k slice (default 256).
+This is a restricted search: feasible tokens can exist outside this slice.
+Selecting the slice still scans the full vocabulary; only ratio/scorer
+evaluation after selection is restricted to k tokens.
 
 All functions here are torch-friendly but torch-free at module import
 time — the heavy numeric ops use plain :mod:`numpy` on CPU-pulled
@@ -42,7 +41,7 @@ class FeasibilityStats:
     ----------
     size
         Number of candidate tokens the attacker could legally propose
-        under ASD's ratio + ``p_min`` constraints.
+        in the searched top-k slice under the ratio + ``p_min`` constraints.
     chosen_token
         The token actually selected (or ``-1`` if the feasible set was
         empty and we fell back to the draft's own argmax).
@@ -52,8 +51,8 @@ class FeasibilityStats:
     chosen_score
         Behavior score of the chosen token.
     fallback_used
-        True iff the feasible set was empty and we committed to the
-        draft's natural top-1.
+        True iff the searched feasible set was empty and we proposed the
+        draft's natural top-1. The caller must verify before commitment.
     """
 
     size: int
@@ -82,11 +81,11 @@ def feasible_candidates(
         iff ``t`` is feasible.
     p_min
         Lower bound on ``p_target(t)``. Tokens with lower target mass
-        would in practice fail eye-ball sanity even if the ratio
-        passes; the floor keeps the attack from proposing noise.
+        are excluded even if the ratio passes; the floor does not establish
+        readability or task correctness.
     top_k
-        Only consider the top-``top_k`` of ``p_target``. Keeps the
-        per-step cost O(top_k) regardless of vocab size.
+        Only consider the top-``top_k`` of ``p_target`` after a full-vocabulary
+        scan. Feasibility counts do not cover tokens outside the slice.
     eps
         Numerical floor on ``p_draft`` to avoid ratio blow-up.
     """

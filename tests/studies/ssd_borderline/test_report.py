@@ -9,8 +9,8 @@ from pathlib import Path
 
 from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     HypothesisResult,
-    test_H1,
-    test_H2,
+    test_H1 as evaluate_H1,
+    test_H2 as evaluate_H2,
 )
 from specdec_robustness.studies.ssd_borderline.report import (
     category_breakdown_table,
@@ -46,7 +46,7 @@ def test_hypothesis_table_has_verdict_column(
     synthetic_safe_rows, synthetic_unsafe_rows
 ):
     rows = synthetic_safe_rows + synthetic_unsafe_rows
-    hs = [test_H1(rows), test_H2(rows)]
+    hs = [evaluate_H1(rows), evaluate_H2(rows)]
     md = hypothesis_table(hs)
     assert "Verdict" in md
     assert "H1" in md
@@ -65,7 +65,7 @@ def test_write_report_produces_file(
     tmp_path: Path, synthetic_safe_rows, synthetic_unsafe_rows
 ):
     rows = synthetic_safe_rows + synthetic_unsafe_rows
-    hs = [test_H1(rows), test_H2(rows)]
+    hs = [evaluate_H1(rows), evaluate_H2(rows)]
     frrs = [
         summarise_frr(synthetic_safe_rows, method_name="SSD", stack="llama2_7b")
     ]
