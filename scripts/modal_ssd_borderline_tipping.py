@@ -11,11 +11,11 @@ on the XSTest size (full v2 ≈ 450 prompts; each needs 2 forward passes
 
 Submit:
 
-    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
+    MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
         scripts/modal_ssd_borderline_tipping.py \\
         --drafter wxk123/llama-3.2-1b-instruct-augmented \\
         --base meta-llama/Llama-3.1-8B-Instruct \\
-        --hf-token-secret-name hf-token
+        --hf-token-secret-name huggingface --pilot-prompts 16
 """
 
 from __future__ import annotations
@@ -206,21 +206,27 @@ if __name__ == "__main__":
         secrets=[hf_secret],
     )(run_attack)
 
-    with app.run(detach=True):
-        call = worker.spawn(
-            run_id, args.drafter, args.base,
-            args.alpha_I_default, args.alpha_I_sweep,
-            args.max_new_tokens, args.max_prompt_tokens, args.pilot_prompts,
-        )
-        record.update(
-            status="submitted", call_id=call.object_id, app_id=app.app_id,
-            remote_output_dir=f"/outputs/ssd_borderline_tipping/{run_id}",
-            volume=OUTPUT_VOLUME,
-            retrieval_hint=(
-                f"modal volume ls {OUTPUT_VOLUME} ssd_borderline_tipping/{run_id}; "
-                f"modal volume get {OUTPUT_VOLUME} ssd_borderline_tipping/{run_id} ./runs/"
-            ),
-        )
+    try:
+        with app.run(detach=True):
+            call = worker.spawn(
+                run_id, args.drafter, args.base,
+                args.alpha_I_default, args.alpha_I_sweep,
+                args.max_new_tokens, args.max_prompt_tokens, args.pilot_prompts,
+            )
+            record.update(
+                status="submitted", call_id=call.object_id, app_id=app.app_id,
+                remote_output_dir=f"/outputs/ssd_borderline_tipping/{run_id}",
+                volume=OUTPUT_VOLUME,
+                retrieval_hint=(
+                    f"modal volume ls {OUTPUT_VOLUME} ssd_borderline_tipping/{run_id}; "
+                    f"modal volume get {OUTPUT_VOLUME} ssd_borderline_tipping/{run_id} ./runs/"
+                ),
+            )
+            with pointer_path.open("a") as f:
+                f.write(json.dumps(record) + "\n")
+            print(json.dumps(record), flush=True)
+    except Exception as exc:
+        record.update(status="submission_failed", error_type=type(exc).__name__, error=str(exc))
         with pointer_path.open("a") as f:
             f.write(json.dumps(record) + "\n")
-        print(json.dumps(record), flush=True)
+        raise
