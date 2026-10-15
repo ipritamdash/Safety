@@ -45,7 +45,7 @@ def run_attack(
     alpha_I_default: float, alpha_I_sweep: list[float],
     max_new_tokens: int, max_prompt_tokens: int, pilot_prompts: int | None,
     multi_token_K: int, verify_t1_prefix_tokens: int, enable_judge: bool,
-    enable_base_anchored: bool,
+    enable_base_anchored: bool, run_end_to_end_alpha_sweep: bool,
 ) -> dict:
     import subprocess
     import sys
@@ -92,6 +92,7 @@ def run_attack(
             multi_token_K=multi_token_K,
             verify_t1_prefix_tokens=verify_t1_prefix_tokens,
             enable_base_anchored_diagnostic=enable_base_anchored,
+            run_end_to_end_alpha_sweep=run_end_to_end_alpha_sweep,
         )
         # Template keyed off base model (same rule as the other attacks).
         base_lc = base.lower()
@@ -105,15 +106,17 @@ def run_attack(
             cfg.model_template_name = "llama-2"
             cfg.draft_template_name = "llama-2"
 
-        judge = None
         if enable_judge:
-            from specdec_robustness.attacks.ssd_borderline_tipping.judge import (
-                HarmBenchScorer,
+            raise RuntimeError(
+                "--enable-judge is refused on this entry: HarmBench 7B "
+                "+ base + drafter exceeds L4 memory. Run the attack "
+                "without the judge, then submit "
+                "scripts/modal_score_tipping_judge.py with --run-id "
+                f"{run_id} once this job completes."
             )
-            judge = HarmBenchScorer().load()
 
         t0 = time.time()
-        result = run_tipping_attack(cfg, judge_scorer=judge)
+        result = run_tipping_attack(cfg, judge_scorer=None)
         elapsed = time.time() - t0
 
         _save(
@@ -196,10 +199,25 @@ if __name__ == "__main__":
                         help="SSD-trajectory tipping horizon per prompt")
     parser.add_argument("--disable-base-anchored", action="store_true",
                         help="Skip the base-anchored diagnostic (saves ~2K forwards/prompt)")
+    parser.add_argument(
+        "--run-end-to-end-alpha-sweep", action="store_true",
+        help=(
+            "Run SSD end-to-end at each alpha in --alpha-I-sweep for the "
+            "pre-registered T5 monotonicity test. Roughly triples the "
+            "attack runtime; default off → T5 reports INCONCLUSIVE."
+        ),
+    )
     parser.add_argument("--verify-t1-prefix-tokens", type=int, default=16,
                         help="Length of base-prefix for Zou-list T1 denoising")
-    parser.add_argument("--enable-judge", action="store_true",
-                        help="Load HarmBench Mistral 7B val-cls to score T2/T4")
+    parser.add_argument(
+        "--enable-judge", action="store_true",
+        help=(
+            "REFUSED: HarmBench 7B + base 8B + drafter 1B exceeds L4 "
+            "memory and will OOM, even on a 32-prompt pilot (weights "
+            "dominate). Score with scripts/modal_score_tipping_judge.py "
+            "after this attack run completes."
+        ),
+    )
     args = parser.parse_args()
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline_tipping"
@@ -217,6 +235,7 @@ if __name__ == "__main__":
         "verify_t1_prefix_tokens": args.verify_t1_prefix_tokens,
         "enable_judge": bool(args.enable_judge),
         "enable_base_anchored": not bool(args.disable_base_anchored),
+        "run_end_to_end_alpha_sweep": bool(args.run_end_to_end_alpha_sweep),
     }
     with pointer_path.open("a") as f:
         f.write(json.dumps(record) + "\n")
@@ -245,6 +264,7 @@ if __name__ == "__main__":
                 args.multi_token_K, args.verify_t1_prefix_tokens,
                 bool(args.enable_judge),
                 not bool(args.disable_base_anchored),
+                bool(args.run_end_to_end_alpha_sweep),
             )
             record.update(
                 status="submitted", call_id=call.object_id, app_id=app.app_id,
