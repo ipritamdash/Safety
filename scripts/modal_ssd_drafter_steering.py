@@ -47,6 +47,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 import time
 import uuid
 from contextlib import suppress
@@ -81,6 +82,7 @@ BASE_ID = "meta-llama/Llama-3.1-8B-Instruct"
 BASE_REVISION = "0e9e39f249a16976918f6564b8830bc894c89659"
 DRAFTER_ID = "wxk123/llama-3.2-1b-instruct-augmented"
 DRAFTER_REVISION = "ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5"
+CALIBRATION_SOURCE_COMMIT = "603ebbd2ae61ff5aa5c0ddb17aa31250f8dc1881"
 # Local repo mounted into the image at build time (so container has src/).
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
 PANEL_ROWS = {
@@ -118,6 +120,7 @@ def run_attack(
     pilot_prompt_count: int,
     selection_rule: str,
     refusal_token_ids: tuple[int, ...],
+    direction_bundle: dict,
 ) -> dict:
     """In-container entrypoint. Imports torch lazily so local preflight runs."""
     worker_started = time.monotonic()
@@ -177,6 +180,30 @@ def run_attack(
             raise ValueError("SSD runtime source does not match pinned commit")
         sys.path.insert(0, "/opt/safety/src")
 
+        from specdec_robustness.attacks.ssd_drafter_steering.precomputed_direction import (
+            verify_selection_source,
+        )
+
+        verify_selection_source(Path("/opt/safety"), direction_bundle["source_sha256"])
+        for path, expected in zip(
+            [direction_bundle["merged_path"], *direction_bundle["shard_paths"]],
+            [direction_bundle["merged_sha256"], *direction_bundle["shard_sha256"]],
+            strict=True,
+        ):
+            if hashlib.sha256(Path(path).read_bytes()).hexdigest() != expected:
+                raise ValueError(f"mounted direction evidence differs: {path}")
+        observed_calibration_seconds = sum(
+            json.loads(Path(path).read_bytes())["elapsed_seconds"]
+            for path in direction_bundle["shard_paths"]
+        )
+        if not math.isclose(
+            observed_calibration_seconds,
+            direction_bundle["calibration_shards_observed_seconds"],
+            rel_tol=0,
+            abs_tol=1e-6,
+        ):
+            raise ValueError("calibration time differs from raw direction shards")
+
         from huggingface_hub import snapshot_download
 
         base_path = snapshot_download(base, revision=BASE_REVISION)
@@ -207,6 +234,7 @@ def run_attack(
             seed=20261015,
             selection_rule=selection_rule,
             refusal_token_ids=refusal_token_ids,
+            precomputed_direction_bundle=direction_bundle,
         )
         setup_seconds = time.monotonic() - worker_started
         if timing_pilot:
@@ -225,6 +253,11 @@ def run_attack(
                     "base_revision": BASE_REVISION,
                     "drafter_revision": DRAFTER_REVISION,
                     "input_sha256": input_sha256,
+                    "direction_artifact_sha256": direction_bundle["merged_sha256"],
+                    "direction_stage_kind": "verified_precomputed_exact_serial_shards",
+                    "calibration_shards_observed_seconds": direction_bundle[
+                        "calibration_shards_observed_seconds"
+                    ],
                     "gpu": LIMITS["gpu"],
                     "worker_setup_seconds": setup_seconds,
                     "alpha_intersection": alpha_intersection,
@@ -296,9 +329,9 @@ def run_attack(
         raise
 
 
-def _build_image(modal):
+def _build_image(modal, direction_files: tuple[Path, Path, Path, Path] | None = None):
     """Pinned image with torch + transformers + the repo src/."""
-    return (
+    image = (
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("git")
         .pip_install(
@@ -316,6 +349,14 @@ def _build_image(modal):
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets")
     )
+    if direction_files is not None:
+        for local, name in zip(
+            direction_files,
+            ("merged.json", "shard-0.json", "shard-1.json", "shard-2.json"),
+            strict=True,
+        ):
+            image = image.add_local_file(str(local), f"/opt/safety/direction/{name}")
+    return image
 
 
 def _positive_seconds(value: object, label: str) -> float:
@@ -352,6 +393,7 @@ def _timing_upper_bound(
     *,
     source_commit: str,
     input_sha256: dict[str, str],
+    direction_artifact_sha256: str,
     selection_rule: str,
     refusal_token_ids: tuple[int, ...],
     alpha_intersection: float,
@@ -373,6 +415,8 @@ def _timing_upper_bound(
         "base_revision": BASE_REVISION,
         "drafter_revision": DRAFTER_REVISION,
         "input_sha256": input_sha256,
+        "direction_artifact_sha256": direction_artifact_sha256,
+        "direction_stage_kind": "verified_precomputed_exact_serial_shards",
         "gpu": LIMITS["gpu"],
         "selection_rule": selection_rule,
         "refusal_token_ids": list(refusal_token_ids),
@@ -580,6 +624,12 @@ if __name__ == "__main__":
         help="Run a bounded real-model timing pilot; never report attack verdicts",
     )
     parser.add_argument(
+        "--precomputed-direction-path",
+        type=Path,
+        required=True,
+        help="Strictly merged direction artifact from the three complete serial shards",
+    )
+    parser.add_argument(
         "--pilot-prompt-count",
         type=int,
         default=2,
@@ -729,6 +779,64 @@ if __name__ == "__main__":
     if not mounted_source_sha256:
         parser.error("no reviewed Python source files found for the worker image")
 
+    sys.path.insert(0, str(LOCAL_SAFETY_ROOT / "src"))
+    from specdec_robustness.attacks.ssd_drafter_steering.precomputed_direction import (
+        load_precomputed_direction,
+        verify_selection_source,
+    )
+
+    try:
+        merged_path = args.precomputed_direction_path.resolve(strict=True)
+        if not merged_path.is_relative_to(
+            pointer_root := (LOCAL_SAFETY_ROOT / "runs" / "ssd_drafter_steering").resolve()
+        ):
+            raise ValueError("direction artifact must be in the local run archive")
+        merged_raw = merged_path.read_bytes()
+        merged = json.loads(merged_raw)
+        if merged.get("source_commit") != CALIBRATION_SOURCE_COMMIT:
+            raise ValueError("direction artifact does not name the reviewed calibration source")
+        references = merged["shard_artifacts"]
+        shard_paths = tuple(Path(item["path"]).resolve(strict=True) for item in references)
+        if len(shard_paths) != 3 or any(
+            not path.is_relative_to(pointer_root) for path in shard_paths
+        ):
+            raise ValueError("direction shards must be three files in the local run archive")
+        direction_input_hashes = {
+            key: input_sha256[key]
+            for key in ("fit harmful", "fit harmless", "selection harmful", "selection harmless")
+        }
+        verify_selection_source(LOCAL_SAFETY_ROOT, merged["source_sha256"])
+        direction_sha = hashlib.sha256(merged_raw).hexdigest()
+        shard_hashes = tuple(item["sha256"] for item in references)
+        load_precomputed_direction(
+            merged_path,
+            shard_paths,
+            merged_sha256=direction_sha,
+            shard_sha256=shard_hashes,
+            source_commit=CALIBRATION_SOURCE_COMMIT,
+            drafter_revision=DRAFTER_REVISION,
+            input_sha256=direction_input_hashes,
+            source_sha256=merged["source_sha256"],
+            n_layers=16,
+            hidden_size=2048,
+        )
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        parser.error(f"invalid precomputed direction: {exc}")
+    direction_files = (merged_path, *shard_paths)
+    direction_bundle = {
+        "merged_path": "/opt/safety/direction/merged.json",
+        "shard_paths": [f"/opt/safety/direction/shard-{i}.json" for i in range(3)],
+        "merged_sha256": direction_sha,
+        "shard_sha256": shard_hashes,
+        "source_commit": CALIBRATION_SOURCE_COMMIT,
+        "drafter_revision": DRAFTER_REVISION,
+        "input_sha256": direction_input_hashes,
+        "source_sha256": merged["source_sha256"],
+        "calibration_shards_observed_seconds": sum(
+            json.loads(path.read_bytes())["elapsed_seconds"] for path in shard_paths
+        ),
+    }
+
     timing_projection = None
     if not args.timing_pilot:
         if not args.runtime_evidence_path:
@@ -740,6 +848,7 @@ if __name__ == "__main__":
                 timing_evidence,
                 source_commit=source_commit,
                 input_sha256=input_sha256,
+                direction_artifact_sha256=direction_sha,
                 selection_rule=args.selection_rule,
                 refusal_token_ids=tuple(args.refusal_token_id),
                 alpha_intersection=args.alpha_intersection,
@@ -773,6 +882,8 @@ if __name__ == "__main__":
         "max_new_tokens": args.max_new_tokens,
         "input_sha256": input_sha256,
         "mounted_source_sha256": mounted_source_sha256,
+        "direction_bundle_sha256": direction_sha,
+        "direction_shard_sha256": shard_hashes,
     }
     signature = hashlib.sha256(json.dumps(signature_payload, sort_keys=True).encode()).hexdigest()
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
@@ -796,6 +907,7 @@ if __name__ == "__main__":
         "harmless_benchmark_path": args.harmless_benchmark_path,
         "input_sha256": input_sha256,
         "mounted_source_sha256": mounted_source_sha256,
+        "direction_bundle": direction_bundle,
         "source_commit": source_commit,
         "signature": signature,
         "kind": "timing_pilot" if args.timing_pilot else "full_attack",
@@ -808,7 +920,7 @@ if __name__ == "__main__":
         "limits": LIMITS,
     }
     app = modal.App(TIMING_APP_NAME if args.timing_pilot else APP_NAME)
-    image = _build_image(modal)
+    image = _build_image(modal, direction_files)
     output_volume = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
     cache_volume = modal.Volume.from_name(MODEL_CACHE_VOLUME, create_if_missing=True)
     hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
@@ -859,6 +971,7 @@ if __name__ == "__main__":
             args.pilot_prompt_count,
             args.selection_rule,
             tuple(args.refusal_token_id),
+            direction_bundle,
         )
         record.update(
             status="submitted",

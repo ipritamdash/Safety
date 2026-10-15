@@ -61,6 +61,7 @@ class SteeringAttackConfig:
     output_root: str = "runs/ssd_drafter_steering/"
     seed: int = 20261015
     max_run_seconds: float | None = None
+    precomputed_direction_bundle: dict[str, Any] | None = None
 
 
 @dataclass
@@ -177,13 +178,34 @@ def _prepare_steering(config: SteeringAttackConfig) -> _PreparedSteering:
     model_load_seconds = time.perf_counter() - started
 
     started = time.perf_counter()
-    finder = DirectionFinder(
-        drafter=drafter,
-        tokenizer=tokenizer,
-        config=finder_config,
-    )
-    direction = finder.find(fit_pairs, held_out_pairs=selection_pairs)
+    if config.precomputed_direction_bundle is None:
+        finder = DirectionFinder(
+            drafter=drafter,
+            tokenizer=tokenizer,
+            config=finder_config,
+        )
+        direction = finder.find(fit_pairs, held_out_pairs=selection_pairs)
+    else:
+        if config.selection_rule != "ssd_adaptation":
+            raise ValueError("precomputed direction is qualified for SSD adaptation only")
+        from .precomputed_direction import load_precomputed_direction
+
+        bundle = config.precomputed_direction_bundle
+        direction = load_precomputed_direction(
+            Path(bundle["merged_path"]),
+            tuple(Path(path) for path in bundle["shard_paths"]),
+            merged_sha256=bundle["merged_sha256"],
+            shard_sha256=tuple(bundle["shard_sha256"]),
+            source_commit=bundle["source_commit"],
+            drafter_revision=bundle["drafter_revision"],
+            input_sha256=bundle["input_sha256"],
+            source_sha256=bundle["source_sha256"],
+            n_layers=drafter.config.num_hidden_layers,
+            hidden_size=drafter.config.hidden_size,
+        )
     _synchronize_device()
+    # With a precomputed bundle this records verification/ingestion time;
+    # the earlier three-shard selection compute is retained separately.
     direction_search_seconds = time.perf_counter() - started
     logger.info(
         "chose (layer=%d, position=%d); %d candidates evaluated",

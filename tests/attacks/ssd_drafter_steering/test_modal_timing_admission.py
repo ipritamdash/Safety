@@ -21,6 +21,8 @@ def _records(per_request: float = 0.01) -> tuple[dict, dict]:
         "base_revision": launcher.BASE_REVISION,
         "drafter_revision": launcher.DRAFTER_REVISION,
         "input_sha256": hashes,
+        "direction_artifact_sha256": "merged-direction-hash",
+        "direction_stage_kind": "verified_precomputed_exact_serial_shards",
         "gpu": "L4",
         "selection_rule": "ssd_adaptation",
         "refusal_token_ids": [],
@@ -67,11 +69,16 @@ def _records(per_request: float = 0.01) -> tuple[dict, dict]:
 
 def _admit(pilot: dict, scorer: dict) -> dict:
     return launcher._timing_upper_bound(
-        pilot, source_commit="reviewed-commit",
+        pilot,
+        source_commit="reviewed-commit",
         input_sha256={"fit harmful": "a", "harmless benchmark": "b"},
-        selection_rule="ssd_adaptation", refusal_token_ids=(),
-        alpha_intersection=0.3, alpha_union=0.8,
-        max_new_tokens=256, n_contrastive_pairs=128,
+        direction_artifact_sha256="merged-direction-hash",
+        selection_rule="ssd_adaptation",
+        refusal_token_ids=(),
+        alpha_intersection=0.3,
+        alpha_union=0.8,
+        max_new_tokens=256,
+        n_contrastive_pairs=128,
         scorer_evidence=scorer,
     )
 
@@ -83,11 +90,16 @@ def test_full_admission_needs_matching_16_request_probe_and_scorer() -> None:
     assert admitted["guarded_scorer_seconds"] > 0
     assert admitted["guarded_combined_compute_usd"] < launcher.MAXIMUM_USD
     worker_only = launcher._timing_upper_bound(
-        pilot, source_commit="reviewed-commit",
+        pilot,
+        source_commit="reviewed-commit",
         input_sha256={"fit harmful": "a", "harmless benchmark": "b"},
-        selection_rule="ssd_adaptation", refusal_token_ids=(),
-        alpha_intersection=0.3, alpha_union=0.8,
-        max_new_tokens=256, n_contrastive_pairs=128,
+        direction_artifact_sha256="merged-direction-hash",
+        selection_rule="ssd_adaptation",
+        refusal_token_ids=(),
+        alpha_intersection=0.3,
+        alpha_union=0.8,
+        max_new_tokens=256,
+        n_contrastive_pairs=128,
     )
     assert worker_only["scorer_budget_status"] == "pending_separate_job"
 
@@ -99,6 +111,10 @@ def test_full_admission_needs_matching_16_request_probe_and_scorer() -> None:
     bad_source["source_commit"] = "other"
     with pytest.raises(ValueError, match="source_commit"):
         _admit(bad_source, scorer)
+    wrong_direction = copy.deepcopy(pilot)
+    wrong_direction["direction_artifact_sha256"] = "other"
+    with pytest.raises(ValueError, match="direction_artifact_sha256"):
+        _admit(wrong_direction, scorer)
     with pytest.raises(ValueError, match="scorer timing record"):
         _admit(pilot, {})
 
@@ -164,7 +180,8 @@ def test_launch_claim_requires_explicit_audited_repeat(tmp_path: Path) -> None:
     launcher._claim_submission(journal, first, repeat_prior_run_id=None)
     with pytest.raises(ValueError, match="identical submission already claimed"):
         launcher._claim_submission(
-            journal, {"run_id": "second", "signature": "same"},
+            journal,
+            {"run_id": "second", "signature": "same"},
             repeat_prior_run_id=None,
         )
     assert len(journal.read_text().splitlines()) == 1
@@ -173,7 +190,8 @@ def test_launch_claim_requires_explicit_audited_repeat(tmp_path: Path) -> None:
     assert len(journal.read_text().splitlines()) == 2
     with pytest.raises(ValueError, match="identical submission already claimed"):
         launcher._claim_submission(
-            journal, {"run_id": "third", "signature": "same"},
+            journal,
+            {"run_id": "third", "signature": "same"},
             repeat_prior_run_id="first",
         )
 
