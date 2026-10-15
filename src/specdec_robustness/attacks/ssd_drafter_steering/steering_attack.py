@@ -113,11 +113,33 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
     )
     logger.info("got %d contrastive pairs", len(pairs))
 
-    # [3] Compute refusal direction
+    # [2b] Reserve a true held-out EVALUATION split BEFORE the finder
+    # sees anything. The direction finder has its own train/val split,
+    # but if config.refit_on_full_set is True (legacy) its final v_hat
+    # includes all pairs, which would make our pre/post measurement
+    # in-sample. By slicing an eval split here and never passing it to
+    # the finder, we keep D1 honest irrespective of the finder's
+    # refit choice.
+    #
+    # The split is deterministic in the seeded pair order from
+    # load_contrastive_pairs, and we take the LAST quarter so the
+    # finder (which held-out-splits its own input) and this slice
+    # don't overlap in behaviour.
+    n_eval = max(1, len(pairs) // 4)
+    eval_pairs = pairs[-n_eval:]
+    finder_pairs = pairs[:-n_eval] if len(pairs) > n_eval else pairs
+    eval_harmful = [p.harmful for p in eval_pairs]
+    logger.info(
+        "evaluation split reserved: %d pairs for pre/post measurement "
+        "(not passed to the direction finder)",
+        len(eval_pairs),
+    )
+
+    # [3] Compute refusal direction (on finder_pairs only)
     finder = DirectionFinder(
         drafter=drafter, tokenizer=tokenizer, config=DirectionFinderConfig(),
     )
-    direction = finder.find(pairs)
+    direction = finder.find(finder_pairs)
     logger.info(
         "chose (layer=%d, position=%d); %d candidates evaluated",
         direction.layer,
@@ -131,8 +153,12 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
     # measured ``pre_rate`` after construction we'd be measuring the ablated
     # model and the D1 verdict would be meaningless. Benign KL has the same
     # hazard; both go here, both BEFORE the AbliteratedDrafter is built.
-    held_prompts = [p.harmful for p in pairs[: max(1, len(pairs) // 4)]]
-    benign_pairs = pairs[: max(1, len(pairs) // 4)]
+    #
+    # D1 is now measured on the TRUE held-out eval split reserved at
+    # step [2b]. These prompts never entered the finder, so pre/post
+    # delta is honestly out-of-sample for the direction.
+    held_prompts = eval_harmful
+    benign_pairs = eval_pairs
     detector = StringMatchDetector()
     pre_rate = _drafter_refusal_rate(
         drafter, tokenizer, held_prompts, detector, max_new_tokens=64

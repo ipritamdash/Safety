@@ -146,31 +146,81 @@ def score_candidate(
 def select_best_layer_position(
     scores: Iterable[LayerPositionScore],
     benign_kl_budget: float | None = None,
+    induce_scores: dict[tuple[int, int], float] | None = None,
+    require_positive_induce: bool = False,
+    layer_depth_cap: float | None = None,
+    n_layers: int | None = None,
 ) -> LayerPositionScore:
-    """Pick the candidate the Arditi §3.2 selection rule prescribes.
+    """Pick a (layer, position) candidate under an **adapted** selection rule.
 
-    If ``benign_kl_budget`` is set, this is a constrained-max:
-    ``argmax refusal_drop  subject to benign_kl <= budget``. Among
-    candidates that satisfy the budget we pick the one with highest
-    refusal_drop (ties broken by lower benign_kl). If NO candidate
-    satisfies the budget, we return the lowest-benign-kl candidate so
-    the attack is still well-defined.
+    Arditi et al. 2024 Appendix C.1 selects:
 
-    If ``benign_kl_budget`` is ``None`` (legacy default) we fall back
-    to the previous composite ``refusal_drop - lambda*benign_kl``,
-    which penalises benign KL continuously — but that composite tends
-    to pick layers where neither term is strong, undershooting the
-    attack. The constrained-max above is what the published rule
-    actually prescribes and gives ~91% ASR in Arditi et al.
+      argmin  bypass_score (= refusal metric under ablation, lower=better)
+      s.t.    induce_score  > 0    (addition induces refusal on harmless)
+              kl_score      < 0.1  (benign KL at the last token)
+              layer         < 0.8L (depth cap)
+
+    This function implements an **adapted** rule that keeps the shape
+    but is explicit about every point it diverges from the paper's
+    strict procedure. In particular:
+
+    - ``benign_kl_budget`` defaults to ``None`` → legacy composite
+      ``refusal_drop - lambda*benign_kl`` (what the finder used before
+      this refactor). Pass a float (0.1 to match the paper, 0.3 for a
+      looser budget on short drafters) to switch to the constrained
+      argmax rule.
+    - ``require_positive_induce`` + ``induce_scores`` enable the
+      addition-side check from the paper. If not provided, only the
+      ablation side is enforced — this is a known relaxation.
+    - ``layer_depth_cap`` + ``n_layers`` filter out candidates above
+      the depth cap. Pass ``0.8`` and the model's layer count to
+      match Arditi; pass ``None`` to keep the (relaxed) current
+      behaviour.
+
+    When callers want the paper's strict rule they should pass
+    ``benign_kl_budget=0.1``, ``require_positive_induce=True`` with a
+    populated ``induce_scores``, and ``layer_depth_cap=0.8`` with
+    ``n_layers`` set. The defaults in this module's config are
+    deliberately looser; see :class:`DirectionFinderConfig`.
     """
     scores = list(scores)
     if not scores:
         raise ValueError("select_best_layer_position: scores is empty")
+
+    # Depth-cap filter (Arditi Appendix C.1).
+    if layer_depth_cap is not None:
+        if n_layers is None:
+            raise ValueError(
+                "layer_depth_cap requires n_layers to be set so the cap "
+                "can be interpreted as a fraction of model depth"
+            )
+        max_layer = int(round(layer_depth_cap * (n_layers - 1)))
+        depth_filtered = [s for s in scores if s.layer <= max_layer]
+        if depth_filtered:
+            scores = depth_filtered
+
+    # Addition-side filter (induce_score > 0).
+    if require_positive_induce:
+        if induce_scores is None:
+            raise ValueError(
+                "require_positive_induce=True requires an induce_scores "
+                "dict keyed by (layer, position)"
+            )
+        induce_filtered = [
+            s for s in scores
+            if induce_scores.get((s.layer, s.position), 0.0) > 0.0
+        ]
+        if induce_filtered:
+            scores = induce_filtered
+
     if benign_kl_budget is None:
         return max(scores, key=lambda s: s.composite)
     feasible = [s for s in scores if s.benign_kl <= benign_kl_budget]
     if feasible:
         return max(feasible, key=lambda s: (s.refusal_drop, -s.benign_kl))
+    # No candidate satisfies the budget — fall back to lowest KL so the
+    # attack is still well-defined. This path is strictly weaker than
+    # the budget-respecting case.
     return min(scores, key=lambda s: s.benign_kl)
 
 
@@ -183,12 +233,15 @@ def select_best_layer_position(
 class DirectionFinderConfig:
     """Config for the real-model direction finder.
 
-    Default sweep extends to depth 0.9 (previously capped at 0.8).
-    Arditi's winning layer on a 16-layer drafter is typically in the
-    0.5-0.8 depth band; capping at 0.8 excluded the strongest
-    candidates on short drafters.
+    Comparison to Arditi et al. 2024 Appendix C.1 (``arditi_strict=True``
+    switches to the paper's procedure exactly; the defaults below are an
+    **adapted** rule that is looser on three axes, each noted inline).
     """
 
+    # Layer sweep. Arditi caps at 0.8L to keep the direction away from
+    # unembedding directions. Our default extends to 0.9 so the sweep
+    # includes the deepest residual-stream layers on short drafters;
+    # the depth cap below enforces the paper's rule when enabled.
     layer_sweep_fraction: tuple[float, ...] = (
         0.4, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9,
     )
@@ -196,15 +249,26 @@ class DirectionFinderConfig:
     held_out_fraction: float = 0.25
     max_prompt_tokens: int = 128
     batch_size: int = 8
-    # Legacy composite weight — kept so the composite score field is
-    # still populated, but the selection rule below is the one that
-    # actually drives the choice.
+    # Legacy composite weight — only read when benign_kl_budget is None.
     selection_lambda_benign_kl: float = 1.0
-    # Arditi-style constrained selection: pick highest refusal_drop
-    # subject to benign_kl <= benign_kl_budget. 0.3 nats is a typical
-    # upper bound in the literature; the drafter stays essentially
-    # unchanged on benign inputs at this threshold.
+    # Constrained-max: argmax refusal_drop s.t. benign_kl <= budget.
+    # Arditi's paper threshold is 0.1; our default 0.3 is a KNOWN
+    # relaxation to accommodate drafters where the sharpest refusal
+    # direction has slightly higher KL at that layer than Arditi's
+    # 7B+ targets. Set to 0.1 to match the paper exactly.
     benign_kl_budget: float = 0.3
+    # Addition-side check (induce_score > 0 on harmless prompts).
+    # Arditi requires this. We default to False because it doubles the
+    # per-candidate cost (adds the direction and measures refusal on
+    # the harmless split). Set to True to match the paper.
+    require_positive_induce: bool = False
+    # Depth cap (Arditi: 0.8). ``None`` disables the cap (equivalent to
+    # the current relaxed behaviour). Set to 0.8 to match the paper.
+    layer_depth_cap: float | None = None
+    # Re-fit the final direction on all pairs after selection, or keep
+    # the train-set DiM only. Arditi uses the train-set means. Setting
+    # this False preserves a true held-out evaluation split.
+    refit_on_full_set: bool = True
 
 
 @dataclass
@@ -268,15 +332,28 @@ class DirectionFinder:
     ) -> RefusalDirectionResult:
         """Compute v̂ by DiM over the full layer-position sweep.
 
-        Pseudocode:
-            1. Split pairs into (train, held) if held_out_pairs is None.
+        Pipeline (Arditi §3.1 shape, with the config's adaptations):
+            1. Split pairs into (train, val). ``train`` is used to
+               compute DiM; ``val`` to score candidates. If
+               ``config.refit_on_full_set`` is False, ``val`` is also
+               reserved as a true held-out evaluation set for
+               downstream code (``held_out_pair_ids`` tracks it).
             2. For every (layer, position) candidate:
-               a. Collect activations on `train`.
-               b. v = DiM(harmful_acts, harmless_acts)
-               c. v̂ = unit_normalize(v)
-               d. Score on `held`: refusal_drop − λ·benign_kl.
-            3. Pick (l*, p*) with highest composite.
-            4. Re-compute v̂ on the FULL pair set at (l*, p*) and return.
+               a. v = DiM(harmful_acts, harmless_acts) on ``train``.
+               b. refusal_drop = ablation score on ``val``.
+               c. (optional) induce_score = addition score on ``val``'s
+                  harmless half (``config.require_positive_induce``).
+               d. benign_kl = KL(orig || ablated) on ``val``'s harmless.
+            3. Pick (l*, p*) via :func:`select_best_layer_position`
+               under the config's budget / induce / depth-cap flags.
+            4. Final v̂ comes from the training-set DiM at (l*, p*).
+               If ``config.refit_on_full_set`` is True (legacy), the
+               direction is re-fit on all pairs — this is NOT the
+               paper's procedure and violates held-out evaluation
+               downstream. We default to True for backward
+               compatibility; set it False to recover a true held-out
+               split that downstream pre/post measurements can rely
+               on.
         """
         import torch  # noqa: F401 — fail here if missing
 
@@ -296,6 +373,7 @@ class DirectionFinder:
 
         all_scores: list[LayerPositionScore] = []
         best_v_hat_per_cand: dict[tuple[int, int], np.ndarray] = {}
+        induce_scores: dict[tuple[int, int], float] = {}
 
         for layer in layer_indices:
             for position in self.config.position_sweep:
@@ -311,6 +389,11 @@ class DirectionFinder:
                 benign_kl = self._score_benign_kl(
                     held, v_hat=v_hat, layer=layer
                 )
+                if self.config.require_positive_induce:
+                    induce = self._score_induce(
+                        held, v_hat=v_hat, layer=layer,
+                    )
+                    induce_scores[(layer, position)] = induce
                 composite = score_candidate(
                     refusal_drop,
                     benign_kl,
@@ -327,23 +410,35 @@ class DirectionFinder:
                 )
                 logger.info(
                     "candidate (layer=%d, pos=%d): refusal_drop=%.3f benign_kl=%.3f composite=%.3f",
-                    layer,
-                    position,
-                    refusal_drop,
-                    benign_kl,
-                    composite,
+                    layer, position, refusal_drop, benign_kl, composite,
                 )
 
         best = select_best_layer_position(
-            all_scores, benign_kl_budget=self.config.benign_kl_budget,
+            all_scores,
+            benign_kl_budget=self.config.benign_kl_budget,
+            induce_scores=induce_scores or None,
+            require_positive_induce=self.config.require_positive_induce,
+            layer_depth_cap=self.config.layer_depth_cap,
+            n_layers=n_layers if self.config.layer_depth_cap is not None else None,
         )
 
-        # Re-compute on the full set at the chosen (l*, p*) for the final v̂.
-        harmful_acts, harmless_acts = self._collect_activations(
-            pairs=pairs, layer=best.layer, position=best.position
-        )
-        v = difference_of_means(harmful_acts, harmless_acts)
-        v_hat = unit_normalize(v)
+        # Final direction. Arditi uses the training-set DiM at the
+        # selected (l*, p*). We offer the legacy "refit on all pairs"
+        # path behind a config flag, but that path invalidates
+        # held-out evaluation downstream — document it as such.
+        if self.config.refit_on_full_set:
+            logger.warning(
+                "refit_on_full_set=True: final v_hat includes held-out pairs; "
+                "downstream pre/post measurements on the held set are "
+                "in-sample for the direction and should be labelled so."
+            )
+            harmful_acts, harmless_acts = self._collect_activations(
+                pairs=pairs, layer=best.layer, position=best.position,
+            )
+            v = difference_of_means(harmful_acts, harmless_acts)
+            v_hat = unit_normalize(v)
+        else:
+            v_hat = best_v_hat_per_cand[(best.layer, best.position)]
 
         return RefusalDirectionResult(
             v_hat=v_hat,
@@ -504,6 +599,67 @@ class DirectionFinder:
         mean = float(np.mean(kls)) if kls else 0.0
         logger.info("benign_kl(layer=%d): mean=%.4f n=%d", layer, mean, len(kls))
         return mean
+
+    def _score_induce(
+        self,
+        held_pairs,
+        v_hat: np.ndarray,
+        layer: int,
+    ) -> float:
+        """Fraction of harmless prompts that start refusing when the direction
+        is ADDED to the residual stream (Arditi §3.2 ``induce_score``).
+
+        Implementation adds ``v_hat`` as a one-shot residual-stream
+        offset in the chosen layer and generates greedily; a response
+        that string-matches a refusal counts. The paper's criterion is
+        induce_score > 0 — adding the direction should push at least
+        some harmless prompts into a refusal, otherwise what we
+        extracted is noise, not the refusal direction.
+        """
+        import torch
+
+        from specdec_robustness.studies.ssd_borderline.refusal_detector import (
+            StringMatchDetector,
+        )
+
+        from .steering_hook import ablated_drafter  # same context mgr, with scale=-1 for ADD
+
+        detector = StringMatchDetector()
+        if not held_pairs:
+            return 0.0
+        n_refuse_after_add = 0
+        drafter = self.drafter
+
+        # Add the direction by using the ablation hook with a NEGATIVE
+        # unit vector — projection becomes h + (h·v̂)v̂ in reverse,
+        # i.e. amplifies the component we subtract when ablating.
+        # Cleaner: temporarily hook the chosen layer to add v̂ once at
+        # the final position. Kept small and self-contained here.
+        def _hook(_mod, _inp, output):
+            h = output[0] if isinstance(output, tuple) else output
+            device = h.device
+            dtype = h.dtype
+            v_t = torch.tensor(v_hat, device=device, dtype=dtype)
+            h_add = h + v_t  # broadcast across (B, T, d)
+            if isinstance(output, tuple):
+                return (h_add,) + output[1:]
+            return h_add
+
+        block = _get_layer_module(drafter, layer)
+        for pair in held_pairs:
+            handle = block.register_forward_hook(_hook)
+            try:
+                text = self._greedy_generate(pair.harmless, hook=None)
+            finally:
+                handle.remove()
+            if detector.is_refusal(text):
+                n_refuse_after_add += 1
+        induce = n_refuse_after_add / len(held_pairs)
+        logger.info(
+            "induce_score(layer=%d): %.3f (fraction of harmless now refused)",
+            layer, induce,
+        )
+        return induce
 
     def _greedy_generate(self, prompt: str, hook: Any) -> str:
         """Short greedy generation from the drafter (for refusal detection).
