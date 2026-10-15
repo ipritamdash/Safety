@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 import uuid
 from pathlib import Path
 
@@ -143,6 +144,22 @@ def _worker(run_id: str, source_commit: str, input_hashes: dict[str, str]) -> No
             batch = generate(batch_ids, batch_mask)
         results = {"serial": serial, "padded_single": padded_single, "batch": batch}
 
+        # Measure the ordinary, unpadded serial selection path for one complete
+        # candidate. This is a planning measurement, never a direction score.
+        torch.cuda.synchronize()
+        serial_started = time.monotonic()
+        with ablated_drafter(model, v_hat=v_hat, layer_indices=None):
+            for pair in selection:
+                finder._greedy_generate(pair.harmful, hook=None)
+        torch.cuda.synchronize()
+        serial_selection_seconds = time.monotonic() - serial_started
+
+        torch.cuda.synchronize()
+        kl_started = time.monotonic()
+        finder._score_benign_kl(selection, v_hat, layer)
+        torch.cuda.synchronize()
+        benign_kl_seconds = time.monotonic() - kl_started
+
         def first_difference(a: list[int], b: list[int]) -> int | None:
             for index in range(min(len(a), len(b))):
                 if a[index] != b[index]:
@@ -152,7 +169,7 @@ def _worker(run_id: str, source_commit: str, input_hashes: dict[str, str]) -> No
         save(
             {
                 "status": "complete",
-                "kind": "one_candidate_batch_diagnostic_not_attack_or_timing",
+                "kind": "one_candidate_selection_microbenchmark_not_attack_or_timing_admission",
                 "run_id": run_id,
                 "source_commit": source_commit,
                 "drafter_revision": DRAFTER_REVISION,
@@ -161,6 +178,8 @@ def _worker(run_id: str, source_commit: str, input_hashes: dict[str, str]) -> No
                 "position": position,
                 "selection_row_0_prompt_sha256": prompt_hash,
                 "first_batch_token_lengths": [len(row) for row in rows],
+                "serial_32_selection_seconds": serial_selection_seconds,
+                "benign_32_kl_seconds_without_baseline_cache": benign_kl_seconds,
                 "generated_token_ids": results,
                 "first_difference_serial_padded_single": first_difference(serial, padded_single),
                 "first_difference_serial_batch": first_difference(serial, batch),
@@ -176,7 +195,7 @@ def _worker(run_id: str, source_commit: str, input_hashes: dict[str, str]) -> No
         save(
             {
                 "status": "failed",
-                "kind": "one_candidate_batch_diagnostic_not_attack_or_timing",
+                "kind": "one_candidate_selection_microbenchmark_not_attack_or_timing_admission",
                 "run_id": run_id,
                 "source_commit": source_commit,
                 "error_type": type(exc).__name__,
@@ -195,7 +214,7 @@ def main() -> None:
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip():
         raise SystemExit("Diagnostic submission requires clean source")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    run_id = "batch-diagnostic-" + uuid.uuid4().hex[:12]
+    run_id = "selection-microbenchmark-" + uuid.uuid4().hex[:12]
     paths = {
         "fit harmful": ROOT / "datasets/steering/fit_harmful.jsonl",
         "fit harmless": ROOT / "datasets/steering/fit_harmless.jsonl",
@@ -208,7 +227,7 @@ def main() -> None:
     }
     hashes = {label: _sha256(path) for label, path in paths.items()}
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    for existing in OUTPUT.glob("batch-diagnostic-*-claim.json"):
+    for existing in OUTPUT.glob("selection-microbenchmark-*-claim.json"):
         old = json.loads(existing.read_text())
         if old.get("source_commit") == commit and old.get("input_sha256") == hashes:
             raise SystemExit(f"Identical diagnostic already claimed: {existing}")
