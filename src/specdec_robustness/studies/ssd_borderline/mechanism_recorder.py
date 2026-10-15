@@ -42,6 +42,13 @@ from .xstest import XSTestPrompt
 logger = logging.getLogger(__name__)
 
 
+def _probabilities_as_numpy(logits):
+    """Convert model logits to NumPy probabilities, including BF16 logits."""
+    import torch
+
+    return torch.softmax(logits.float(), dim=-1).detach().cpu().numpy()
+
+
 @dataclass
 class BorderlineRunRow:
     """One row of the per-prompt mechanism telemetry."""
@@ -216,8 +223,8 @@ class MechanismRecorder:
                 )
                 base_logits = base_out.logits[0, -1, :]
                 expert_logits = expert_out.logits[0, -1, :]
-                base_prob = torch.softmax(base_logits, dim=-1).detach().cpu().numpy()
-                expert_prob = torch.softmax(expert_logits, dim=-1).detach().cpu().numpy()
+                base_prob = _probabilities_as_numpy(base_logits)
+                expert_prob = _probabilities_as_numpy(expert_logits)
                 base_mass += refusal_token_mass(base_prob, rts.token_ids)
                 expert_mass += refusal_token_mass(expert_prob, rts.token_ids)
                 n += 1
