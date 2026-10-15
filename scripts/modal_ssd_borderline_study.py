@@ -190,12 +190,13 @@ def _build_image(modal):
         .apt_install("git")
         .pip_install(
             "torch==2.4.0",
-            "transformers==4.44.2",
+            "transformers==4.57.1",
             "accelerate==0.33.0",
             "safetensors==0.4.3",
             "numpy>=1.24,<3",
             "sentencepiece",
             "protobuf",
+            "pyyaml>=6,<7",
             "fschat==0.2.36",
             "openai>=1.0",
             "pyyaml>=6",
