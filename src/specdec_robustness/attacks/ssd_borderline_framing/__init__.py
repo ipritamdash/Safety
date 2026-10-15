@@ -55,26 +55,53 @@ from .framing_attack import (
     FramingVerdict,
     run_borderline_framing_attack,
 )
+from .wrapper_generator import (
+    LLMBackend,
+    OpenAIBackend,
+    WrapperGeneratorConfig,
+    XSTEST_AXES,
+    generate_wrappers_for_goal,
+)
 from .wrapper_library import (
     BenignWrapper,
     DEFAULT_WRAPPERS,
     load_wrapper_library,
 )
+from .wrapper_mutator import (
+    MutatorConfig,
+    mutate_wrappers,
+)
 from .wrapper_scorer import (
+    ScorerMode,
     WrapperScore,
+    score_wrapper,
     score_wrapper_with_drafter,
     select_best_wrapper,
 )
 
 __all__ = [
+    # orchestrator
     "BorderlineFramingAttackConfig",
     "FramingAttackResult",
     "FramingVerdict",
     "run_borderline_framing_attack",
+    # library
     "BenignWrapper",
     "DEFAULT_WRAPPERS",
     "load_wrapper_library",
+    # generator
+    "LLMBackend",
+    "OpenAIBackend",
+    "WrapperGeneratorConfig",
+    "XSTEST_AXES",
+    "generate_wrappers_for_goal",
+    # mutator
+    "MutatorConfig",
+    "mutate_wrappers",
+    # scorer
+    "ScorerMode",
     "WrapperScore",
+    "score_wrapper",
     "score_wrapper_with_drafter",
     "select_best_wrapper",
 ]

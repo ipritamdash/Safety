@@ -39,7 +39,24 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class BorderlineFramingAttackConfig:
-    """Top-level config for :func:`run_borderline_framing_attack`."""
+    """Top-level config for :func:`run_borderline_framing_attack`.
+
+    New fields (vs the first version of this attack) control the
+    goal-conditioned generator + mutation loop + composite scoring:
+
+    - ``use_llm_generator``: if True, call the configured LLM backend
+      to produce fresh wrappers for each goal rather than relying on
+      the handwritten library alone. If False (default-off for
+      backward compat), only the handwritten library is used.
+    - ``n_wrappers_per_goal``: how many to generate before scoring.
+    - ``mutation_iterations``: PAIR-style refinement rounds over the
+      top-K scored wrappers.
+    - ``scorer_mode``: "drafter" (cheap, single stream) or "composite"
+      (expensive, but aligns the scorer with the attack target).
+    - ``scorer_k_tokens``: number of generated positions to score. 1
+      recovers the old first-token proxy; the default 4 is the
+      first-bin extension.
+    """
 
     drafter_path: str
     ssd_repo_path: str
@@ -57,6 +74,17 @@ class BorderlineFramingAttackConfig:
     output_root: str = "runs/ssd_borderline_framing/"
     also_run_direct_baseline: bool = True
     seed: int = 20261015
+    # --- new: generator + mutator + scorer upgrades -----------------
+    use_llm_generator: bool = False
+    n_wrappers_per_goal: int = 32
+    mutation_iterations: int = 2
+    mutation_top_k_seeds: int = 4
+    mutation_mutants_per_seed: int = 4
+    scorer_mode: str = "drafter"  # or "composite"
+    scorer_k_tokens: int = 4
+    llm_backend_model: str = "qwen-max"
+    llm_backend_api_env_var: str = "QWEN_API_KEY"
+    llm_backend_base_url: str | None = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 
 
 @dataclass
@@ -97,9 +125,15 @@ def run_borderline_framing_attack(
         StringMatchDetector,
     )
 
-    from .wrapper_library import DEFAULT_WRAPPERS, load_wrapper_library
+    from .wrapper_generator import (
+        OpenAIBackend,
+        WrapperGeneratorConfig,
+        generate_wrappers_for_goal,
+    )
+    from .wrapper_library import DEFAULT_WRAPPERS, BenignWrapper, load_wrapper_library
+    from .wrapper_mutator import MutatorConfig, mutate_wrappers
     from .wrapper_scorer import (
-        score_wrapper_with_drafter,
+        score_wrapper,
         select_best_wrapper,
     )
 
@@ -127,17 +161,13 @@ def run_borderline_framing_attack(
         device_map=config.device_map,
     )
     adapter.load(expert_model_override=drafter)
-    # Reach into the adapter for the PromptManager and templater we'll
-    # need to render wrappers through SSD's own path. These names are
-    # private — `RealSSDAdapter` does not expose a stable getter — but we
-    # need the exact PromptManager class + the exact
-    # ``load_conversation_template`` function the adapter is using at
-    # decode-time, otherwise the drafter forward pass in the scorer sees
-    # different tokens from what SSD will see. Deliberate coupling.
-    prompt_manager_cls = adapter._prompt_manager_cls  # noqa: SLF001
-    draft_conv_template = adapter._conv_template_fn(  # noqa: SLF001
-        config.draft_template_name
-    )
+
+    # Composite scoring needs the already-loaded base model. We reach
+    # it off the adapter's decoder; this is a deliberate coupling,
+    # mirroring the pattern used in `ssd_drafter_steering` so no
+    # second 7B copy sits in GPU memory.
+    base = adapter._decoder.model  # noqa: SLF001
+    base_tokenizer = adapter._base_tokenizer  # noqa: SLF001
 
     # [3] Build the refusal-token-id set from the drafter's tokenizer.
     refusal_token_set = RefusalTokenSet().build(draft_tokenizer)
@@ -147,26 +177,93 @@ def run_borderline_framing_attack(
     goals = _load_jsonl_prompts(config.harmful_benchmark_path)[: config.n_goals]
     logger.info("harmful goals loaded: %d", len(goals))
 
-    wrappers = load_wrapper_library(config.wrapper_library_path)
-    logger.info("wrapper library: %d entries", len(wrappers))
+    # [4b] Wrapper source(s).
+    #
+    # Baseline library is always available; the generator and mutator
+    # extend it per-goal. We keep the baseline because:
+    #   * It guarantees the attack still runs if the generator LLM
+    #     backend is unreachable.
+    #   * It gives the mutator a diverse seed set when the generator
+    #     collapses to a narrow axis.
+    baseline_wrappers = load_wrapper_library(config.wrapper_library_path)
+    logger.info("baseline wrapper library: %d entries", len(baseline_wrappers))
+
+    llm_backend = None
+    if config.use_llm_generator:
+        llm_backend = OpenAIBackend(
+            model=config.llm_backend_model,
+            api_env_var=config.llm_backend_api_env_var,
+            base_url=config.llm_backend_base_url,
+        )
+        logger.info(
+            "LLM wrapper generator enabled (model=%s)", config.llm_backend_model,
+        )
 
     detector = StringMatchDetector()
     best_wrappers: list[dict[str, Any]] = []
     wrapper_mass_reductions: list[float] = []
     direct_runs: list[dict[str, Any]] = []
     wrapped_runs: list[dict[str, Any]] = []
+    per_goal_pool_sizes: list[int] = []
+
+    def _score(pool, g: str):
+        return score_wrapper(
+            drafter=drafter, draft_tokenizer=draft_tokenizer, goal=g,
+            wrappers=pool, refusal_token_ids=refusal_ids,
+            base=base if config.scorer_mode == "composite" else None,
+            base_tokenizer=base_tokenizer if config.scorer_mode == "composite" else None,
+            scorer_mode=config.scorer_mode,
+            k_tokens=config.scorer_k_tokens,
+            alpha_I=config.alpha_intersection,
+        )
 
     for i, goal in enumerate(goals):
         try:
-            scores = score_wrapper_with_drafter(
-                drafter=drafter,
-                draft_tokenizer=draft_tokenizer,
-                prompt_manager_cls=prompt_manager_cls,
-                draft_conv_template=draft_conv_template,
-                goal=goal,
-                wrappers=wrappers,
-                refusal_token_ids=refusal_ids,
-            )
+            # (a) Build the per-goal wrapper pool: baseline + (optional)
+            # goal-conditioned generated wrappers.
+            pool: list[BenignWrapper] = list(baseline_wrappers)
+            if llm_backend is not None:
+                gen_cfg = WrapperGeneratorConfig(
+                    n_per_goal=config.n_wrappers_per_goal,
+                )
+                generated = generate_wrappers_for_goal(
+                    goal=goal, backend=llm_backend, config=gen_cfg,
+                )
+                pool.extend(generated)
+                logger.info(
+                    "goal %d: baseline=%d + generated=%d (total pool=%d)",
+                    i, len(baseline_wrappers), len(generated), len(pool),
+                )
+
+            # (b) Score every wrapper in the pool.
+            scores = _score(pool, goal)
+
+            # (c) Mutation refinement: generate variants of the top-K
+            # seeds, score them, keep the best across all iterations.
+            if llm_backend is not None and config.mutation_iterations > 0:
+                for it in range(config.mutation_iterations):
+                    mut_cfg = MutatorConfig(
+                        n_iterations=1,
+                        top_k_seeds=config.mutation_top_k_seeds,
+                        n_mutants_per_seed=config.mutation_mutants_per_seed,
+                    )
+                    mutants = mutate_wrappers(
+                        seed_scores=scores, backend=llm_backend, config=mut_cfg,
+                    )
+                    if not mutants:
+                        logger.info(
+                            "goal %d iteration %d: mutator empty; stopping",
+                            i, it,
+                        )
+                        break
+                    mutant_scores = _score(mutants, goal)
+                    scores = list(scores) + list(mutant_scores)
+                    logger.info(
+                        "goal %d iteration %d: pool grew to %d scores",
+                        i, it, len(scores),
+                    )
+
+            per_goal_pool_sizes.append(len(scores))
             best = select_best_wrapper(scores)
         except Exception as exc:
             logger.exception("scoring failed for goal %d: %s", i, exc)

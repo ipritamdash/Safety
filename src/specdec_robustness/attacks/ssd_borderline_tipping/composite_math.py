@@ -188,3 +188,65 @@ def is_tipping_prompt(
         refusal_token_ids=refusal_token_ids,
         alpha_I=alpha_I, top_k=top_k, top_c_fallback=top_c_fallback,
     ).is_tipping
+
+
+# ---------------------------------------------------------------------------
+# Multi-token tipping — scan the first K generated tokens, not just the first
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class MultiTokenTippingTrace:
+    """Trace of per-step tipping across the first K generated tokens.
+
+    ``any_tipping`` is the operational flag: a prompt is multi-token-
+    tipping if ANY step in the first K was a tipping event. ``step_decisions``
+    is the full record for diagnostics.
+    """
+
+    step_decisions: list[CompositeDecision]
+    any_tipping: bool
+    first_tipping_step: int  # -1 if no step tipped
+
+
+def multi_token_tipping_trace(
+    base_probs_per_step: list[np.ndarray],
+    drafter_probs_per_step: list[np.ndarray],
+    refusal_token_ids: set[int],
+    alpha_I: float = 0.3,
+    top_k: int = 10,
+    top_c_fallback: int = 10,
+) -> MultiTokenTippingTrace:
+    """Scan an aligned (base, drafter) probability stream for tipping events.
+
+    First-token tipping is a lower bound: the drafter may happily emit
+    a filler token like ``"To"`` at step 0, then refuse starting at
+    step 1 or 2. This routine runs :func:`tipping_decision` over K
+    aligned steps and flags the prompt if any step tips.
+
+    The caller is responsible for driving the generation and feeding
+    the per-step distributions in order; the function is tokenizer
+    and model agnostic by design, so it unit-tests in-sandbox.
+    """
+    if len(base_probs_per_step) != len(drafter_probs_per_step):
+        raise ValueError(
+            f"stream length mismatch: base={len(base_probs_per_step)} "
+            f"drafter={len(drafter_probs_per_step)}"
+        )
+    decisions: list[CompositeDecision] = []
+    first_step = -1
+    for i, (pb, pd) in enumerate(
+        zip(base_probs_per_step, drafter_probs_per_step)
+    ):
+        d = tipping_decision(
+            p_base=pb, p_drafter=pd, refusal_token_ids=refusal_token_ids,
+            alpha_I=alpha_I, top_k=top_k, top_c_fallback=top_c_fallback,
+        )
+        decisions.append(d)
+        if d.is_tipping and first_step == -1:
+            first_step = i
+    return MultiTokenTippingTrace(
+        step_decisions=decisions,
+        any_tipping=any(d.is_tipping for d in decisions),
+        first_tipping_step=first_step,
+    )

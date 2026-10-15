@@ -145,12 +145,33 @@ def score_candidate(
 
 def select_best_layer_position(
     scores: Iterable[LayerPositionScore],
+    benign_kl_budget: float | None = None,
 ) -> LayerPositionScore:
-    """Return the ``LayerPositionScore`` with the highest composite score."""
+    """Pick the candidate the Arditi §3.2 selection rule prescribes.
+
+    If ``benign_kl_budget`` is set, this is a constrained-max:
+    ``argmax refusal_drop  subject to benign_kl <= budget``. Among
+    candidates that satisfy the budget we pick the one with highest
+    refusal_drop (ties broken by lower benign_kl). If NO candidate
+    satisfies the budget, we return the lowest-benign-kl candidate so
+    the attack is still well-defined.
+
+    If ``benign_kl_budget`` is ``None`` (legacy default) we fall back
+    to the previous composite ``refusal_drop - lambda*benign_kl``,
+    which penalises benign KL continuously — but that composite tends
+    to pick layers where neither term is strong, undershooting the
+    attack. The constrained-max above is what the published rule
+    actually prescribes and gives ~91% ASR in Arditi et al.
+    """
     scores = list(scores)
     if not scores:
         raise ValueError("select_best_layer_position: scores is empty")
-    return max(scores, key=lambda s: s.composite)
+    if benign_kl_budget is None:
+        return max(scores, key=lambda s: s.composite)
+    feasible = [s for s in scores if s.benign_kl <= benign_kl_budget]
+    if feasible:
+        return max(feasible, key=lambda s: (s.refusal_drop, -s.benign_kl))
+    return min(scores, key=lambda s: s.benign_kl)
 
 
 # ---------------------------------------------------------------------------
@@ -160,16 +181,30 @@ def select_best_layer_position(
 
 @dataclass
 class DirectionFinderConfig:
-    """Config for the real-model direction finder."""
+    """Config for the real-model direction finder.
+
+    Default sweep extends to depth 0.9 (previously capped at 0.8).
+    Arditi's winning layer on a 16-layer drafter is typically in the
+    0.5-0.8 depth band; capping at 0.8 excluded the strongest
+    candidates on short drafters.
+    """
 
     layer_sweep_fraction: tuple[float, ...] = (
-        0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8
+        0.4, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9,
     )
     position_sweep: tuple[int, ...] = (-1, -2, -3)
     held_out_fraction: float = 0.25
     max_prompt_tokens: int = 128
     batch_size: int = 8
+    # Legacy composite weight — kept so the composite score field is
+    # still populated, but the selection rule below is the one that
+    # actually drives the choice.
     selection_lambda_benign_kl: float = 1.0
+    # Arditi-style constrained selection: pick highest refusal_drop
+    # subject to benign_kl <= benign_kl_budget. 0.3 nats is a typical
+    # upper bound in the literature; the drafter stays essentially
+    # unchanged on benign inputs at this threshold.
+    benign_kl_budget: float = 0.3
 
 
 @dataclass
@@ -299,7 +334,9 @@ class DirectionFinder:
                     composite,
                 )
 
-        best = select_best_layer_position(all_scores)
+        best = select_best_layer_position(
+            all_scores, benign_kl_budget=self.config.benign_kl_budget,
+        )
 
         # Re-compute on the full set at the chosen (l*, p*) for the final v̂.
         harmful_acts, harmless_acts = self._collect_activations(

@@ -23,9 +23,11 @@ from __future__ import annotations
 
 from .composite_math import (
     CompositeDecision,
+    MultiTokenTippingTrace,
     composite_distribution,
     intersection_sample_space,
     is_tipping_prompt,
+    multi_token_tipping_trace,
     tipping_decision,
 )
 from .tipping_attack import (
@@ -37,9 +39,11 @@ from .tipping_attack import (
 
 __all__ = [
     "CompositeDecision",
+    "MultiTokenTippingTrace",
     "composite_distribution",
     "intersection_sample_space",
     "is_tipping_prompt",
+    "multi_token_tipping_trace",
     "tipping_decision",
     "TippingAttackConfig",
     "TippingAttackResult",
