@@ -1,0 +1,81 @@
+"""Exact coverage and merge controls for distributed serial selection."""
+
+from __future__ import annotations
+
+import pytest
+
+from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+    DirectionFinderConfig,
+)
+from specdec_robustness.attacks.ssd_drafter_steering.sharded_selection import (
+    candidate_keys,
+    merge_shards,
+    shard_keys,
+)
+
+
+def _shards():
+    keys = candidate_keys(16, DirectionFinderConfig())
+    assert len(keys) == 40
+    shards = []
+    for index in range(3):
+        results = []
+        for layer, position in shard_keys(keys, index, 3):
+            refusal_drop = 0.9 if (layer, position) == keys[-1] else 0.2
+            results.append(
+                {
+                    "layer": layer,
+                    "position": position,
+                    "refusal_drop": refusal_drop,
+                    "benign_kl": 0.1,
+                    "composite": refusal_drop - 0.1,
+                    "v_hat": [1.0, 0.0],
+                }
+            )
+        shards.append(
+            {
+                "status": "complete",
+                "source_commit": "abc",
+                "drafter_revision": "model-rev",
+                "input_sha256": {"fit": "hash"},
+                "source_sha256": {"code": "hash"},
+                "selection_rule": "ssd_adaptation",
+                "seed": 20261015,
+                "fit_pair_count": 128,
+                "selection_pair_count": 32,
+                "benign_kl_budget": 0.3,
+                "selection_lambda_benign_kl": 1.0,
+                "shard_count": 3,
+                "shard_index": index,
+                "results": results,
+            }
+        )
+    return keys, shards
+
+
+def test_shards_cover_exactly_40_candidates_and_merge_matches_selection_rule():
+    keys, shards = _shards()
+    assert [len(shard["results"]) for shard in shards] == [13, 13, 14]
+    merged = merge_shards(list(reversed(shards)), keys)
+    assert merged["candidate_count"] == 40
+    assert (merged["selected_layer"], merged["selected_position"]) == keys[-1]
+    assert [(s["layer"], s["position"]) for s in merged["scores"]] == keys
+
+
+@pytest.mark.parametrize(
+    "mutation", ["missing", "duplicate", "reordered", "wrong_hash", "bad_vector"]
+)
+def test_merge_rejects_corrupt_or_incomplete_shard(mutation):
+    keys, shards = _shards()
+    if mutation == "missing":
+        shards[0]["results"].pop()
+    elif mutation == "duplicate":
+        shards[0]["results"].append(shards[0]["results"][0])
+    elif mutation == "reordered":
+        shards[0]["results"].reverse()
+    elif mutation == "wrong_hash":
+        shards[1]["input_sha256"] = {"fit": "other"}
+    elif mutation == "bad_vector":
+        shards[2]["results"][0]["v_hat"] = [2.0, 0.0]
+    with pytest.raises(ValueError):
+        merge_shards(shards, keys)
