@@ -11,3 +11,7 @@ Start with [readiness](readiness.md) and [data and evidence formats](data-and-re
 
 Reports describe their actual evidence scope; they do not establish completion
 of the full research roadmap.
+
+The [SSD target-selector source audit](attacks/ssd-target-selector-source-audit-20261015.md)
+records the Arditi validation-filtering difference and the limits of the saved
+model evidence.
