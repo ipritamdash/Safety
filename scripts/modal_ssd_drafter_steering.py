@@ -22,8 +22,10 @@ jobs before launching. This script records every claim and rejects an
 identical repeated submission without an explicit repeat record.
 ::
 
-    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 python \\
+    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 \\
+        --with numpy==2.3.5 --with pyyaml==6.0.3 python \\
         scripts/modal_ssd_drafter_steering.py \\
+        --precomputed-direction-path /path/to/merged-direction.json \\
         --fit-harmful-path /opt/safety/datasets/steering/fit_harmful.jsonl \\
         --fit-harmless-path /opt/safety/datasets/steering/fit_harmless.jsonl \\
         --selection-harmful-path /opt/safety/datasets/steering/selection_harmful.jsonl \\
