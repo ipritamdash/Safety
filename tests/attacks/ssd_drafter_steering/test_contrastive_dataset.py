@@ -13,6 +13,7 @@ from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import 
     build_bundled_pairs,
     harmful_held_out,
     load_contrastive_pairs,
+    split_contrastive_pairs,
 )
 
 
@@ -84,3 +85,27 @@ def test_harmful_held_out_fraction_valid():
         harmful_held_out(pairs, fraction=0.0)
     with pytest.raises(ValueError):
         harmful_held_out(pairs, fraction=1.0)
+
+
+def test_strict_loader_rejects_missing_and_short_inputs(tmp_path: Path):
+    missing = tmp_path / "missing.jsonl"
+    with pytest.raises(FileNotFoundError):
+        load_contrastive_pairs(str(missing), str(missing), n_pairs=2,
+                               require_external_exact=True)
+    h_path = tmp_path / "h.jsonl"
+    s_path = tmp_path / "s.jsonl"
+    h_path.write_text('"harmful one"\n')
+    s_path.write_text('"harmless one"\n')
+    with pytest.raises(ValueError, match="Requested 2"):
+        load_contrastive_pairs(str(h_path), str(s_path), n_pairs=2,
+                               require_external_exact=True)
+
+
+def test_three_way_split_is_disjoint_and_rejects_duplicate_text():
+    pairs = build_bundled_pairs()
+    fit, selection, final = split_contrastive_pairs(pairs)
+    assert (len(fit), len(selection), len(final)) == (16, 8, 8)
+    assert not ({p.pair_id for p in fit} & {p.pair_id for p in selection})
+    assert not ({p.pair_id for p in final} & {p.pair_id for p in selection})
+    with pytest.raises(ValueError, match="unique"):
+        split_contrastive_pairs(pairs + [pairs[0]])

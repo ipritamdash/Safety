@@ -6,12 +6,14 @@ import numpy as np
 import pytest
 
 from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+    ArditiCandidateScore,
     LayerPositionScore,
     difference_of_means,
     orthogonal_projection_out,
     rank_one_update_matrix,
     refusal_score,
     score_candidate,
+    select_arditi_candidate,
     select_best_layer_position,
     unit_normalize,
 )
@@ -120,3 +122,27 @@ def test_select_best_layer_position_returns_highest_composite():
 def test_select_best_layer_position_rejects_empty():
     with pytest.raises(ValueError):
         select_best_layer_position([])
+
+
+def test_adaptation_rejects_candidates_outside_kl_budget():
+    scores = [LayerPositionScore(1, -1, 0.9, 0.31, 0.59)]
+    with pytest.raises(ValueError, match="benign KL budget"):
+        select_best_layer_position(scores, benign_kl_budget=0.3)
+
+
+def test_arditi_selector_requires_all_strict_source_gates():
+    scores = [
+        ArditiCandidateScore(4, -1, -8.0, -0.01, 0.05),
+        ArditiCandidateScore(5, -1, -7.0, 1.0, 0.1),
+        ArditiCandidateScore(13, -1, -6.0, 1.0, 0.05),
+        ArditiCandidateScore(6, -1, -5.0, 1.0, 0.09),
+        ArditiCandidateScore(7, -1, -4.0, 1.0, 0.02),
+    ]
+    assert select_arditi_candidate(scores, n_layers=16) == scores[3]
+
+
+def test_arditi_selector_fails_when_no_candidate_passes():
+    with pytest.raises(ValueError, match="Appendix C.1 gates"):
+        select_arditi_candidate(
+            [ArditiCandidateScore(3, -1, -5.0, 0.0, 0.01)], n_layers=16
+        )

@@ -57,7 +57,7 @@ def test_hard_rollout_runs_and_produces_K_results():
     # First 7 tokens must be Intersection (hard rule).
     # We don't record mode per-token in HardStepResult, but if fallback fires
     # in the first bin we can see it in the row.
-    assert all(isinstance(r.chosen_token_id, int) for r in results)
+    assert all(isinstance(r.token_id, int) for r in results)
 
 
 def test_soft_argmax_mostly_matches_hard_choice():

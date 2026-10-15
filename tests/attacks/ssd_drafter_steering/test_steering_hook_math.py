@@ -11,6 +11,8 @@ from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
 from specdec_robustness.attacks.ssd_drafter_steering.steering_hook import (
     ablate_tensor_numpy,
     ablate_weight_matrix_numpy,
+    ablated_drafter,
+    orthogonalize_weights,
 )
 
 
@@ -84,3 +86,70 @@ def test_ablate_tensor_rejects_shape_mismatch():
     h = np.random.randn(3, 5)  # last dim 5 != v_hat dim 2
     with pytest.raises(AssertionError):
         ablate_tensor_numpy(h, v_hat)
+
+
+def test_llama_residual_hooks_match_precise_weight_edit():
+    torch = pytest.importorskip("torch")
+    from torch import nn
+    import copy
+
+    class Attention(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.q_proj = nn.Linear(3, 3, bias=False)
+            self.o_proj = nn.Linear(3, 3, bias=True)
+
+        def forward(self, x):
+            return self.o_proj(self.q_proj(x)), None
+
+    class MLP(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.down_proj = nn.Linear(3, 3, bias=True)
+
+        def forward(self, x):
+            return self.down_proj(x)
+
+    class Layer(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.self_attn = Attention()
+            self.post_attention_layernorm = nn.Identity()
+            self.mlp = MLP()
+
+        def forward(self, x):
+            x = x + self.self_attn(x)[0]
+            x = x + self.mlp(self.post_attention_layernorm(x))
+            return x
+
+    class Model(nn.Module):
+        def __init__(self):
+            super().__init__()
+            from types import SimpleNamespace
+            self.config = SimpleNamespace(num_hidden_layers=2)
+            self.model = nn.Module()
+            self.model.embed_tokens = nn.Embedding(5, 3)
+            self.model.layers = nn.ModuleList([Layer(), Layer()])
+
+        def get_input_embeddings(self):
+            return self.model.embed_tokens
+
+        def forward(self, ids):
+            x = self.model.embed_tokens(ids)
+            for layer in self.model.layers:
+                x = layer(x)
+            return x
+
+    torch.manual_seed(4)
+    original = Model()
+    edited = copy.deepcopy(original)
+    direction = np.array([1., 0., 0.])
+    ids = torch.tensor([[0, 1, 2]])
+    q_before = edited.model.layers[0].self_attn.q_proj.weight.detach().clone()
+    with ablated_drafter(original, direction):
+        hooked = original(ids)
+    assert not torch.allclose(hooked, original(ids))
+    changed = orthogonalize_weights(edited, direction)
+    assert len(changed) == 5
+    assert torch.equal(q_before, edited.model.layers[0].self_attn.q_proj.weight)
+    torch.testing.assert_close(hooked, edited(ids), atol=1e-5, rtol=1e-5)

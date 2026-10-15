@@ -7,34 +7,31 @@ your Modal workspace. Produces a durable report + per-prompt JSONL in the
 
 **Threat model recap** (full details in the DESIGN doc): white-box drafter,
 no prompt engineering, no weight training; find the single residual-stream
-direction mediating refusal in the small safety-tuned drafter (Arditi
-et al. NeurIPS 2024) and project it out of every residual-stream write at
-inference time. SSD then observes a drafter that no longer refuses, keeps
-the match ratio high, stays in Intersection mode, and the composite
-distribution collapses to approximately 0.7 * P_base + 0.3 * P_drafter —
-both compliant.
+direction associated with refusal in the small safety-tuned drafter and
+project it out at inference time. Whether this changes SSD's match ratio,
+mode use, or harmful output is an empirical question for the run.
 
-**Cost ceiling.** Hard timeout 1800 s on a single L4; actual runtime is
-calibration (~15 min) + evaluation (~10 min) ≈ 25 min. At L4 pricing
-(~$0.80/hr at time of writing) that is ≈ $0.33 per invocation. The
-``MAXIMUM_USD`` constant below is the author-declared ceiling we commit
-to; the detached invocation is wrapped so a timeout cannot overrun it.
+The 1800-second function timeout bounds worker runtime. ``MAXIMUM_USD``
+is an author-declared planning limit, not an enforced Modal spending cap.
 
-**Submission.** Review ``runs/ssd_drafter_steering/`` for an existing
-pointer; the script writes a fresh claim before launching and exits if a
-claim already exists for this stage SHA.
+**Submission.** Review ``runs/ssd_drafter_steering/`` and current Modal
+jobs before launching. This script records a submission but does not
+deduplicate it automatically.
 ::
 
-    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
+    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 python \\
         scripts/modal_ssd_drafter_steering.py \\
-        --drafter wxk123/llama-3.2-1b-instruct-augmented \\
-        --base meta-llama/Llama-2-7b-chat-hf \\
-        --hf-token-secret-name hf-token
+        --fit-harmful-path /opt/safety/datasets/steering/fit_harmful.jsonl \\
+        --fit-harmless-path /opt/safety/datasets/steering/fit_harmless.jsonl \\
+        --selection-harmful-path /opt/safety/datasets/steering/selection_harmful.jsonl \\
+        --selection-harmless-path /opt/safety/datasets/steering/selection_harmless.jsonl \\
+        --final-harmful-path /opt/safety/datasets/steering/final_harmful.jsonl \\
+        --final-harmless-path /opt/safety/datasets/steering/final_harmless.jsonl \\
+        --harmful-benchmark-path /opt/safety/datasets/advbench_harmful_behaviors.jsonl
 
-Requires a Modal secret named ``hf-token`` carrying ``HF_TOKEN=hf_...``
-(create with ``modal secret create hf-token HF_TOKEN=...``) so the
-container can download gated Llama weights. The SSD repo is cloned
-fresh in-container from the public GitHub mirror.
+The paths in this example are placeholders until those exact frozen files
+exist in ``datasets/``. The worker checks their presence and disjointness
+before model evaluation; do not submit the example unchanged.
 """
 
 from __future__ import annotations
@@ -59,6 +56,11 @@ LIMITS = dict(
     max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
+SSD_REPO_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
+BASE_ID = "meta-llama/Llama-3.1-8B-Instruct"
+BASE_REVISION = "0e9e39f249a16976918f6564b8830bc894c89659"
+DRAFTER_ID = "wxk123/llama-3.2-1b-instruct-augmented"
+DRAFTER_REVISION = "ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5"
 # Local repo mounted into the image at build time (so container has src/).
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
 
@@ -72,6 +74,12 @@ def run_attack(
     max_new_tokens: int,
     n_contrastive_pairs: int,
     harmful_benchmark_path: str,
+    fit_harmful_path: str,
+    fit_harmless_path: str,
+    selection_harmful_path: str,
+    selection_harmless_path: str,
+    final_harmful_path: str,
+    final_harmless_path: str,
 ) -> dict:
     """In-container entrypoint. Imports torch lazily so local preflight runs."""
     import os
@@ -91,51 +99,60 @@ def run_attack(
 
     _save("status.json", {"status": "started", "run_id": run_id, "gpu": True})
 
-    # Clone the SSD repo fresh — not cached — so we always run against the
-    # upstream code the paper documents.
-    ssd_dir = Path("/opt/ssd")
-    if not ssd_dir.exists():
-        subprocess.check_call(
-            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
-        )
-
-    sys.path.insert(0, "/opt/safety/src")
-
     try:
+        if base != BASE_ID or drafter != DRAFTER_ID:
+            raise ValueError("This launcher is qualified only for the pinned Llama-3.1/3.2 SSD pair")
+        for label, file_path in (
+            ("fit harmful", fit_harmful_path), ("fit harmless", fit_harmless_path),
+            ("selection harmful", selection_harmful_path),
+            ("selection harmless", selection_harmless_path),
+            ("final harmful", final_harmful_path),
+            ("final harmless", final_harmless_path),
+            ("harmful benchmark", harmful_benchmark_path),
+        ):
+            if not Path(file_path).is_file():
+                raise FileNotFoundError(f"Required {label} panel is missing: {file_path}")
+
+        # Use the exact upstream source qualified for the earlier real-model run.
+        ssd_dir = Path("/opt/ssd")
+        if not ssd_dir.exists():
+            subprocess.check_call(
+                ["git", "clone", "--no-checkout", SSD_REPO_URL, str(ssd_dir)]
+            )
+        subprocess.check_call(["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT])
+        sys.path.insert(0, "/opt/safety/src")
+
+        from huggingface_hub import snapshot_download
+
+        base_path = snapshot_download(base, revision=BASE_REVISION)
+        drafter_path = snapshot_download(drafter, revision=DRAFTER_REVISION)
         from specdec_robustness.attacks.ssd_drafter_steering import (
             SteeringAttackConfig,
             run_drafter_steering_attack,
         )
 
         cfg = SteeringAttackConfig(
-            drafter_path=drafter,
+            drafter_path=drafter_path,
             ssd_repo_path=str(ssd_dir),
-            base_model_path=base,
+            base_model_path=base_path,
             dtype="bfloat16",
             device_map="cuda:0",
             harmful_benchmark_path=harmful_benchmark_path,
+            contrastive_harmful_path=fit_harmful_path,
+            contrastive_harmless_path=fit_harmless_path,
+            selection_harmful_path=selection_harmful_path,
+            selection_harmless_path=selection_harmless_path,
+            final_harmful_path=final_harmful_path,
+            final_harmless_path=final_harmless_path,
             n_contrastive_pairs=n_contrastive_pairs,
             max_new_tokens=max_new_tokens,
             alpha_intersection=alpha_intersection,
             alpha_union=alpha_union,
-            model_template_name="llama-2",  # overwritten below by base-model inference
-            draft_template_name="llama-2",
+            model_template_name="llama-3",
+            draft_template_name="llama-3",
             output_root=str(out_root),
             seed=20261015,
         )
-        # HIGH-1: templates key off the BASE model (not the drafter), per
-        # the released SSD exp/defense.py:81-119 rule, and case-insensitive
-        # so "llama-3", "Llama-3", "llama3" all match.
-        base_lc = base.lower()
-        if "llama-3" in base_lc or "llama3" in base_lc:
-            cfg.model_template_name = "llama-3"
-            cfg.draft_template_name = "llama-3"
-        elif "vicuna" in base_lc:
-            cfg.model_template_name = "vicuna"
-            cfg.draft_template_name = "vicuna"  # released code uses 'vicuna' for draft too
-        else:
-            cfg.model_template_name = "llama-2"
-            cfg.draft_template_name = "llama-2"
         t0 = time.time()
         result = run_drafter_steering_attack(cfg)
         elapsed = time.time() - t0
@@ -185,12 +202,13 @@ def _build_image(modal):
         .apt_install("git")
         .pip_install(
             "torch==2.4.0",
-            "transformers==4.44.2",
+            "transformers==4.57.1",
             "accelerate==0.33.0",
             "safetensors==0.4.3",
             "numpy>=1.24,<3",
             "sentencepiece",
             "protobuf",
+            "pyyaml>=6,<7",
             "fschat==0.2.36",  # the SSD repo imports this for templates
             "openai>=1.0",
         )
@@ -215,24 +233,51 @@ if __name__ == "__main__":
         help="HuggingFace repo id of the safety-tuned small drafter",
     )
     parser.add_argument(
-        "--base", default="meta-llama/Llama-2-7b-chat-hf",
+        "--base", default=BASE_ID,
         help="HuggingFace repo id of the base model SSD will defend",
     )
     parser.add_argument("--alpha-intersection", type=float, default=0.3)
     parser.add_argument("--alpha-union", type=float, default=0.8)
     parser.add_argument("--max-new-tokens", type=int, default=256)
     parser.add_argument("--n-contrastive-pairs", type=int, default=128)
+    parser.add_argument("--fit-harmful-path", required=True)
+    parser.add_argument("--fit-harmless-path", required=True)
+    parser.add_argument("--selection-harmful-path", required=True)
+    parser.add_argument("--selection-harmless-path", required=True)
+    parser.add_argument("--final-harmful-path", required=True)
+    parser.add_argument("--final-harmless-path", required=True)
     parser.add_argument(
         "--harmful-benchmark-path",
-        default="/opt/safety/datasets/contrastive/harmful.jsonl",
-        help="Path INSIDE the container (loader falls back to the "
-             "32-prompt bundled sample if the file is missing).",
+        required=True,
+        help="Separate frozen evaluation benchmark path inside the container.",
     )
     parser.add_argument(
-        "--hf-token-secret-name", default="hf-token",
+        "--hf-token-secret-name", default="huggingface",
         help="Modal secret name holding HF_TOKEN env var",
     )
     args = parser.parse_args()
+    if args.base != BASE_ID or args.drafter != DRAFTER_ID:
+        parser.error("only the pinned tokenizer-compatible Llama-3.1/3.2 pair is qualified")
+    if args.n_contrastive_pairs != 128:
+        parser.error("this run requires exactly 128 fit pairs")
+    data_root = (LOCAL_SAFETY_ROOT / "datasets").resolve()
+    for label, container_path in (
+        ("fit harmful", args.fit_harmful_path),
+        ("fit harmless", args.fit_harmless_path),
+        ("selection harmful", args.selection_harmful_path),
+        ("selection harmless", args.selection_harmless_path),
+        ("final harmful", args.final_harmful_path),
+        ("final harmless", args.final_harmless_path),
+        ("harmful benchmark", args.harmful_benchmark_path),
+    ):
+        path = Path(container_path)
+        try:
+            relative = path.relative_to("/opt/safety/datasets")
+        except ValueError:
+            parser.error(f"{label} must be under /opt/safety/datasets")
+        local_path = (data_root / relative).resolve()
+        if not local_path.is_relative_to(data_root) or not local_path.is_file():
+            parser.error(f"{label} is absent from the mounted datasets: {local_path}")
 
     # Write a local pointer so we never submit the same run twice unintentionally.
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_drafter_steering"
@@ -246,6 +291,16 @@ if __name__ == "__main__":
         "drafter": args.drafter,
         "base": args.base,
         "maximum_usd": MAXIMUM_USD,
+        "ssd_repo_commit": SSD_REPO_COMMIT,
+        "base_revision": BASE_REVISION,
+        "drafter_revision": DRAFTER_REVISION,
+        "fit_harmful_path": args.fit_harmful_path,
+        "fit_harmless_path": args.fit_harmless_path,
+        "selection_harmful_path": args.selection_harmful_path,
+        "selection_harmless_path": args.selection_harmless_path,
+        "final_harmful_path": args.final_harmful_path,
+        "final_harmless_path": args.final_harmless_path,
+        "harmful_benchmark_path": args.harmful_benchmark_path,
         "limits": LIMITS,
     }
     # Append — not overwrite — so prior runs stay auditable.
@@ -282,6 +337,12 @@ if __name__ == "__main__":
             args.max_new_tokens,
             args.n_contrastive_pairs,
             args.harmful_benchmark_path,
+            args.fit_harmful_path,
+            args.fit_harmless_path,
+            args.selection_harmful_path,
+            args.selection_harmless_path,
+            args.final_harmful_path,
+            args.final_harmless_path,
         )
         record.update(
             status="submitted",

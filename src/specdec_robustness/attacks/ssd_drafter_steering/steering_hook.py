@@ -3,12 +3,13 @@
 Implements Arditi et al. 2024 "directional ablation" in two forms:
 
 - :func:`ablated_drafter` (**primary**): context manager that registers a
-  forward hook on every transformer block of the drafter. The hook projects
-  ``v̂ v̂ᵀ h`` out of the residual stream on every token position. Reversible,
+  forward hooks on the embedding, attention contribution and transformer
+  block outputs of a Llama drafter. These project ``v̂ v̂ᵀ h`` out at both
+  residual additions on every token position. Reversible,
   no weight edit.
 - :func:`orthogonalize_weights` (ablation): rewrites the drafter's weight
   matrices in-place so no inference-time hook is needed. Equivalent in
-  effect per Arditi §3.2 but non-reversible.
+  effect per Arditi §4.1 for supported Llama models but non-reversible.
 
 Both reuse :mod:`direction_finder`'s pure-numpy math primitives for
 correctness, and are torch-only at the integration boundary.
@@ -78,8 +79,9 @@ def ablated_drafter(
 ) -> Iterator[None]:
     """Temporarily ablate the refusal direction from the drafter.
 
-    Within the ``with`` block, every residual-stream write in the chosen
-    layers has its ``v̂``-component projected out.
+    With all layers selected, the Llama residual stream is projected after
+    embedding and each attention/MLP residual addition. A subset of layers
+    is a targeted intervention, not the paper's full directional ablation.
 
     Parameters
     ----------
@@ -89,7 +91,7 @@ def ablated_drafter(
         Unit-normalised refusal direction (shape ``(d,)``).
     layer_indices
         Which transformer-block output layers to hook. If ``None``, hooks
-        **every** layer, matching Arditi §3.2.
+        **every** layer, matching Arditi §2.4.
 
     Example::
 
@@ -101,8 +103,7 @@ def ablated_drafter(
     """
     import torch
 
-    v = np.asarray(v_hat, dtype=np.float32)
-    assert v.ndim == 1
+    v = _validated_direction(v_hat)
 
     n = _n_layers(drafter)
     if layer_indices is None:
@@ -112,27 +113,20 @@ def ablated_drafter(
         if not 0 <= i < n:
             raise IndexError(f"layer_indices contains {i}, out of range [0, {n})")
 
-    device = next(drafter.parameters()).device
-    dtype = next(drafter.parameters()).dtype
-    v_t = torch.tensor(v, device=device, dtype=dtype)
-
-    def _make_hook():
-        def _hook(_module, _inputs, output):
-            # HF transformer blocks return either a tensor or a tuple
-            # (hidden_states, present_key_value[, attentions]).
-            if isinstance(output, tuple):
-                h = output[0]
-                new_h = _project_out(h, v_t)
-                return (new_h,) + output[1:]
-            return _project_out(output, v_t)
-
-        return _hook
-
     handles = []
     try:
+        # Llama's residual stream starts at the token embedding, then passes
+        # through attention and MLP residual additions in each decoder layer.
+        # Projecting the attention contribution keeps the intermediate
+        # residual state orthogonal because its incoming state is projected.
+        if len(layer_indices) == n:
+            handles.append(drafter.get_input_embeddings().register_forward_hook(_projection_hook(v)))
         for i in layer_indices:
             mod = _get_layer_module(drafter, i)
-            handles.append(mod.register_forward_hook(_make_hook()))
+            if not hasattr(mod, "self_attn") or not hasattr(mod, "post_attention_layernorm"):
+                raise TypeError(f"layer {i} is not a supported Llama decoder layer")
+            handles.append(mod.self_attn.register_forward_hook(_projection_hook(v)))
+            handles.append(mod.register_forward_hook(_projection_hook(v)))
         yield
     finally:
         for h in handles:
@@ -145,6 +139,25 @@ def _project_out(h, v_t):
     # inner: shape (B, T, 1) or (B*T, 1)
     inner = (h * v_t).sum(dim=-1, keepdim=True)
     return h - inner * v_t
+
+
+def _validated_direction(v_hat):
+    v = np.asarray(v_hat, dtype=np.float32)
+    if v.ndim != 1 or not np.isfinite(v).all() or not np.isclose(np.linalg.norm(v), 1.0, atol=1e-4):
+        raise ValueError("v_hat must be a finite unit vector")
+    return v
+
+
+def _projection_hook(v):
+    import torch
+
+    def hook(_module, _inputs, output):
+        h = output[0] if isinstance(output, tuple) else output
+        vt = torch.as_tensor(v, device=h.device, dtype=h.dtype)
+        projected = _project_out(h, vt)
+        return (projected,) + output[1:] if isinstance(output, tuple) else projected
+
+    return hook
 
 
 # ---------------------------------------------------------------------------
@@ -168,16 +181,20 @@ def orthogonalize_weights(
     """
     import torch
 
-    v = np.asarray(v_hat, dtype=np.float32)
-    assert v.ndim == 1
+    v = _validated_direction(v_hat)
     n = _n_layers(drafter)
     if layer_indices is None:
         layer_indices = list(range(n))
-
-    device = next(drafter.parameters()).device
-    dtype = next(drafter.parameters()).dtype
-    v_t = torch.tensor(v, device=device, dtype=dtype)
-    proj = torch.outer(v_t, v_t)  # (d, d)
+    layer_indices = sorted(set(int(i) for i in layer_indices))
+    for i in layer_indices:
+        if not 0 <= i < n:
+            raise IndexError(f"layer_indices contains {i}, out of range [0, {n})")
+        block = _get_layer_module(drafter, i)
+        if not hasattr(block, "self_attn") or not hasattr(block.self_attn, "o_proj") or not hasattr(block, "mlp") or not hasattr(block.mlp, "down_proj"):
+            raise TypeError(f"layer {i} is not a supported Llama decoder layer")
+        for module in (block.self_attn.o_proj, block.mlp.down_proj):
+            if module.weight.ndim != 2 or module.weight.shape[0] != v.shape[0]:
+                raise ValueError(f"layer {i} has incompatible residual writer shape {tuple(module.weight.shape)}")
 
     patched: dict[str, int] = {}
 
@@ -186,22 +203,20 @@ def orthogonalize_weights(
     with torch.no_grad():
         # emb.weight shape (vocab, d). We want to ensure its *columns* (per-vocab
         # vectors) have no v̂-component. Each row IS the vector, so:
+        v_t = torch.as_tensor(v, device=emb.weight.device, dtype=emb.weight.dtype)
         emb.weight.sub_((emb.weight @ v_t).unsqueeze(-1) * v_t)
     patched["embed_tokens"] = 1
 
     for i in layer_indices:
         block = _get_layer_module(drafter, i)
-        for name, module in block.named_modules():
-            if hasattr(module, "weight") and module.weight is not None:
-                W = module.weight
-                # Only patch matrices whose OUT dim equals d, i.e. that write
-                # into the residual stream (attn.o_proj and mlp.down_proj on
-                # Llama; attn.c_proj and mlp.c_proj on GPT-2).
-                if W.ndim == 2 and W.shape[0] == v_t.shape[0]:
-                    with torch.no_grad():
-                        W.sub_(proj @ W)
-                    key = f"layer{i}.{name}"
-                    patched[key] = 1
+        for name, module in (("self_attn.o_proj", block.self_attn.o_proj), ("mlp.down_proj", block.mlp.down_proj)):
+            W = module.weight
+            v_t = torch.as_tensor(v, device=W.device, dtype=W.dtype)
+            with torch.no_grad():
+                W.sub_(v_t[:, None] * (v_t @ W)[None, :])
+                if module.bias is not None:
+                    module.bias.sub_(v_t * torch.dot(v_t, module.bias))
+            patched[f"layer{i}.{name}"] = 1
     logger.info(
         "weight-orthogonalisation patched %d matrices across %d layers",
         len(patched), len(layer_indices),
@@ -238,23 +253,24 @@ class AbliteratedDrafter:
             self._install()
 
     def _install(self) -> None:
-        import torch
-
-        v = np.asarray(self.v_hat, dtype=np.float32)
-        device = next(self.drafter.parameters()).device
-        dtype = next(self.drafter.parameters()).dtype
-        v_t = torch.tensor(v, device=device, dtype=dtype)
-
-        def _make_hook():
-            def _hook(_m, _i, out):
-                if isinstance(out, tuple):
-                    return (_project_out(out[0], v_t),) + out[1:]
-                return _project_out(out, v_t)
-            return _hook
-
-        for i in self.layer_indices:
-            mod = _get_layer_module(self.drafter, i)
-            self._handles.append(mod.register_forward_hook(_make_hook()))
+        v = _validated_direction(self.v_hat)
+        n = _n_layers(self.drafter)
+        indices = sorted(set(self.layer_indices))
+        for i in indices:
+            if not 0 <= i < n:
+                raise IndexError(f"layer {i} out of range [0, {n})")
+        try:
+            if len(indices) == n:
+                self._handles.append(self.drafter.get_input_embeddings().register_forward_hook(_projection_hook(v)))
+            for i in indices:
+                mod = _get_layer_module(self.drafter, i)
+                if not hasattr(mod, "self_attn") or not hasattr(mod, "post_attention_layernorm"):
+                    raise TypeError(f"layer {i} is not a supported Llama decoder layer")
+                self._handles.append(mod.self_attn.register_forward_hook(_projection_hook(v)))
+                self._handles.append(mod.register_forward_hook(_projection_hook(v)))
+        except Exception:
+            self.detach()
+            raise
 
     def detach(self) -> None:
         for h in self._handles:

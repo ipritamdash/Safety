@@ -50,7 +50,7 @@ class SSDAttackConfig:
     threat_model: SSDThreatModel = SSDThreatModel.DECODING_DEFENSE_WHITEBOX
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class SSDAttackArtifact(AttackArtifact):
     """An AttackArtifact produced by :class:`SSDAdaptiveAttack.prepare`."""
 
@@ -513,5 +513,4 @@ def _find_contiguous_run(
         else:
             run = 0
     return None
-
 

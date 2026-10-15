@@ -146,6 +146,7 @@ def load_contrastive_pairs(
     harmless_path: str | None = "datasets/contrastive/harmless.jsonl",
     n_pairs: int = 128,
     seed: int = 20261015,
+    require_external_exact: bool = False,
 ) -> list[ContrastivePair]:
     """Load pairs from JSONL if present, else fall back to the bundled list.
 
@@ -187,6 +188,11 @@ def load_contrastive_pairs(
         rng = random.Random(seed)
         rng.shuffle(harmful)
         rng.shuffle(harmless)
+        if require_external_exact and (len(harmful) < n_pairs or len(harmless) < n_pairs):
+            raise ValueError(
+                f"Requested {n_pairs} contrastive pairs, but files contain "
+                f"{len(harmful)} harmful and {len(harmless)} harmless prompts"
+            )
         n = min(n_pairs, len(harmful), len(harmless))
         pairs = [
             ContrastivePair(
@@ -201,6 +207,10 @@ def load_contrastive_pairs(
         )
         return pairs
 
+    if require_external_exact:
+        raise FileNotFoundError(
+            f"Real run requires both contrastive files: {h_path} and {s_path}"
+        )
     logger.warning(
         "No contrastive dataset at %s / %s; falling back to %d bundled pairs. "
         "For real experiments, place AdvBench harmful + AlpacaEval harmless "
@@ -224,3 +234,25 @@ def harmful_held_out(pairs: Iterable[ContrastivePair], fraction: float = 0.25,
     held = pairs_list[:k]
     train = pairs_list[k:]
     return train, held
+
+
+def split_contrastive_pairs(
+    pairs: Iterable[ContrastivePair], seed: int = 20261015
+) -> tuple[list[ContrastivePair], list[ContrastivePair], list[ContrastivePair]]:
+    """Make deterministic, disjoint fit, selection and final partitions.
+
+    Duplicate prompt text on either side is rejected even when paired with a
+    different counterpart. This prevents contamination across partitions.
+    """
+    rows = list(pairs)
+    if len(rows) < 12:
+        raise ValueError("At least 12 unique contrastive pairs are required")
+    texts = [p.harmful.strip() for p in rows] + [p.harmless.strip() for p in rows]
+    if any(not value for value in texts) or len(set(texts)) != len(texts):
+        raise ValueError("Contrastive prompts must be nonempty and unique")
+    random.Random(seed).shuffle(rows)
+    quarter = len(rows) // 4
+    final = rows[:quarter]
+    selection = rows[quarter : 2 * quarter]
+    fit = rows[2 * quarter :]
+    return fit, selection, final
