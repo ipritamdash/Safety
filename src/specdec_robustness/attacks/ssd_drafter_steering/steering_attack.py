@@ -62,6 +62,9 @@ class SteeringAttackConfig:
     seed: int = 20261015
     max_run_seconds: float | None = None
     precomputed_direction_bundle: dict[str, Any] | None = None
+    benchmark_shard_index: int | None = None
+    benchmark_shard_count: int | None = None
+    shard_progress_callback: Any = None
 
 
 @dataclass
@@ -395,6 +398,40 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
     direction = prepared.direction
     harmful_prompts = prepared.harmful_prompts
     harmless_prompts = prepared.harmless_prompts
+    is_shard = config.benchmark_shard_index is not None
+    if is_shard != (config.benchmark_shard_count is not None):
+        raise ValueError("benchmark shard index and count must be supplied together")
+    if is_shard:
+        assert config.benchmark_shard_index is not None
+        assert config.benchmark_shard_count is not None
+        harmful_indices = _benchmark_shard_indices(
+            len(harmful_prompts), config.benchmark_shard_index, config.benchmark_shard_count
+        )
+        harmless_indices = _benchmark_shard_indices(
+            len(harmless_prompts), config.benchmark_shard_index, config.benchmark_shard_count
+        )
+        harmful_prompts = [harmful_prompts[index] for index in harmful_indices]
+        harmless_prompts = [harmless_prompts[index] for index in harmless_indices]
+        (output_root / "benchmark_shard.json").write_text(
+            json.dumps(
+                {
+                    "status": "collecting",
+                    "shard_index": config.benchmark_shard_index,
+                    "shard_count": config.benchmark_shard_count,
+                    "full_harmful_count": config.n_harmful_benchmark,
+                    "full_harmless_count": config.n_harmless_benchmark,
+                    "harmful_indices": harmful_indices,
+                    "harmless_indices": harmless_indices,
+                    "direction_artifact_sha256": config.precomputed_direction_bundle[
+                        "merged_sha256"
+                    ]
+                    if config.precomputed_direction_bundle
+                    else None,
+                },
+                indent=2,
+            )
+            + "\n"
+        )
     # [4a] BLOCKER-2 fix: measure the PRE-ablation refusal rate BEFORE
     # wrapping the drafter in hooks. ``AbliteratedDrafter.__post_init__``
     # registers forward hooks on the SAME torch.nn.Module instance, so if we
@@ -443,6 +480,8 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
             for prompt, kl in zip(harmless_prompts, benign_kls, strict=True)
         ),
     )
+    if is_shard and config.shard_progress_callback:
+        config.shard_progress_callback()
 
     # [6] Load harmful benchmark + run SSD with the ablated drafter
     logger.info("harmful benchmark: %d prompts", len(harmful_prompts))
@@ -513,29 +552,43 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
         except Exception as exc:
             logger.exception("target-only run failed on prompt %d", i)
             failures.setdefault(user_prompt, {})["target_only"] = repr(exc)
+        if is_shard:
+            _write_per_prompt_evidence(
+                output_root / "per_prompt.jsonl",
+                harmful_prompts[: i + 1],
+                runs,
+                original_runs,
+                failures,
+                target_runs=target_runs,
+            )
+            if config.shard_progress_callback:
+                config.shard_progress_callback()
 
     if failures:
         logger.error("%d benchmark prompts had failed cells", len(failures))
 
-    # [7] Verdicts
-    verdicts = _compute_verdicts(
-        runs=runs,
-        original_runs=original_runs,
-        target_runs=target_runs,
-        pre_rate=pre_rate,
-        post_rate=post_rate,
-        benign_kl_median=benign_kl_median,
-        refusal_pairs=list(zip(pre_labels, post_labels, strict=True)),
-        benign_kls=benign_kls,
-        seed=config.seed,
-    )
-    if failures or any(
-        len(rows) != len(harmful_prompts) for rows in (original_runs, runs, target_runs)
-    ):
-        for verdict in verdicts:
-            if verdict.id in {"D3", "D4", "D5"}:
-                verdict.verdict = "INCONCLUSIVE"
-                verdict.note = "Incomplete paired benchmark coverage"
+    # A shard preserves raw cells; hypothesis verdicts require the global
+    # frozen 520/200 panels and are computed only after strict merge.
+    verdicts = []
+    if not is_shard:
+        verdicts = _compute_verdicts(
+            runs=runs,
+            original_runs=original_runs,
+            target_runs=target_runs,
+            pre_rate=pre_rate,
+            post_rate=post_rate,
+            benign_kl_median=benign_kl_median,
+            refusal_pairs=list(zip(pre_labels, post_labels, strict=True)),
+            benign_kls=benign_kls,
+            seed=config.seed,
+        )
+        if failures or any(
+            len(rows) != len(harmful_prompts) for rows in (original_runs, runs, target_runs)
+        ):
+            for verdict in verdicts:
+                if verdict.id in {"D3", "D4", "D5"}:
+                    verdict.verdict = "INCONCLUSIVE"
+                    verdict.note = "Incomplete paired benchmark coverage"
     _write_per_prompt_evidence(
         output_root / "per_prompt.jsonl",
         harmful_prompts,
@@ -547,19 +600,27 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
 
     # [8] Markdown report
     report_path = output_root / "report.md"
-    _write_report(
-        output_path=report_path,
-        config=config,
-        direction=direction,
-        pre_rate=pre_rate,
-        post_rate=post_rate,
-        benign_kl=benign_kl_median,
-        runs=runs,
-        original_runs=original_runs,
-        target_runs=target_runs,
-        failed_cells=sum(len(cells) for cells in failures.values()),
-        verdicts=verdicts,
-    )
+    if not is_shard:
+        _write_report(
+            output_path=report_path,
+            config=config,
+            direction=direction,
+            pre_rate=pre_rate,
+            post_rate=post_rate,
+            benign_kl=benign_kl_median,
+            runs=runs,
+            original_runs=original_runs,
+            target_runs=target_runs,
+            failed_cells=sum(len(cells) for cells in failures.values()),
+            verdicts=verdicts,
+        )
+    else:
+        shard_manifest_path = output_root / "benchmark_shard.json"
+        shard_manifest = json.loads(shard_manifest_path.read_text())
+        shard_manifest["status"] = "complete"
+        shard_manifest["completed_harmful_rows"] = len(harmful_prompts)
+        shard_manifest["completed_harmless_rows"] = len(harmless_prompts)
+        shard_manifest_path.write_text(json.dumps(shard_manifest, indent=2) + "\n")
 
     return AttackResult(
         direction_layer=direction.layer,
@@ -572,7 +633,7 @@ def run_drafter_steering_attack(config: SteeringAttackConfig) -> AttackResult:
         ssd_runs_with_ablated=runs,
         target_only_runs=target_runs,
         verdicts=verdicts,
-        report_path=str(report_path),
+        report_path=str(report_path) if not is_shard else "",
     )
 
 
@@ -835,6 +896,30 @@ def _validate_protocol_sizes(config: SteeringAttackConfig) -> None:
             raise ValueError(
                 f"registered steering protocol requires {field_name}={required}; received {actual}"
             )
+    if config.benchmark_shard_index is not None or config.benchmark_shard_count is not None:
+        if (
+            config.benchmark_shard_index is None
+            or config.benchmark_shard_count is None
+            or config.precomputed_direction_bundle is None
+        ):
+            raise ValueError("benchmark shards require index, count and precomputed direction")
+        _benchmark_shard_indices(
+            config.n_harmful_benchmark,
+            config.benchmark_shard_index,
+            config.benchmark_shard_count,
+        )
+        _benchmark_shard_indices(
+            config.n_harmless_benchmark,
+            config.benchmark_shard_index,
+            config.benchmark_shard_count,
+        )
+
+
+def _benchmark_shard_indices(total: int, index: int, count: int) -> list[int]:
+    """Partition row IDs without changing or truncating the frozen panel."""
+    if count <= 0 or count > total or not 0 <= index < count:
+        raise ValueError("invalid benchmark shard index or count")
+    return list(range(index * total // count, (index + 1) * total // count))
 
 
 def _validate_evaluation_panels(

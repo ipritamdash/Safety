@@ -59,9 +59,12 @@ from pathlib import Path
 PROFILE = os.environ.get("MODAL_PROFILE", "")
 APP_NAME = "sd-ssd-drafter-steering-v1"
 TIMING_APP_NAME = "sd-ssd-drafter-steering-timing-v1"
+SHARD_APP_NAME = "sd-ssd-drafter-steering-shard-v1"
 OUTPUT_VOLUME = "sd-ssd-attacks-output-v1"
 MODEL_CACHE_VOLUME = "sd-ssd-model-cache-v1"
 MAXIMUM_USD = 2.00
+DISTRIBUTED_MAXIMUM_USD = 9.00
+DISTRIBUTED_SHARD_COUNT = 20
 TIMING_MARGIN = 1.25
 # Official Modal resource prices read 2026-10-15. CPU is physical cores;
 # accounting may differ by region/plan, so this is a conservative planning
@@ -124,6 +127,8 @@ def run_attack(
     selection_rule: str,
     refusal_token_ids: tuple[int, ...],
     direction_bundle: dict,
+    benchmark_shard_index: int | None = None,
+    benchmark_shard_count: int | None = None,
 ) -> dict:
     """In-container entrypoint. Imports torch lazily so local preflight runs."""
     worker_started = time.monotonic()
@@ -141,6 +146,7 @@ def run_attack(
             json.dump(obj, f, indent=2)
 
     _save("status.json", {"status": "started", "run_id": run_id, "gpu": True})
+    modal.Volume.from_name(OUTPUT_VOLUME).commit()
 
     try:
         if base != BASE_ID or drafter != DRAFTER_ID:
@@ -238,6 +244,13 @@ def run_attack(
             selection_rule=selection_rule,
             refusal_token_ids=refusal_token_ids,
             precomputed_direction_bundle=direction_bundle,
+            benchmark_shard_index=benchmark_shard_index,
+            benchmark_shard_count=benchmark_shard_count,
+            shard_progress_callback=(
+                (lambda: modal.Volume.from_name(OUTPUT_VOLUME).commit())
+                if benchmark_shard_index is not None
+                else None
+            ),
         )
         setup_seconds = time.monotonic() - worker_started
         if timing_pilot:
@@ -297,7 +310,13 @@ def run_attack(
             "status.json",
             {
                 "status": "complete",
+                "kind": "benchmark_shard" if benchmark_shard_index is not None else "full_attack",
                 "run_id": run_id,
+                "source_commit": source_commit,
+                "input_sha256": input_sha256,
+                "direction_artifact_sha256": direction_bundle["merged_sha256"],
+                "benchmark_shard_index": benchmark_shard_index,
+                "benchmark_shard_count": benchmark_shard_count,
                 "elapsed_seconds": elapsed,
                 "report_path": result.report_path,
                 "direction_layer": result.direction_layer,
@@ -524,6 +543,114 @@ def _timing_upper_bound(
     return projection
 
 
+def _distributed_timing_upper_bound(
+    evidence: dict,
+    *,
+    source_commit: str,
+    input_sha256: dict[str, str],
+    direction_artifact_sha256: str,
+    shard_count: int,
+) -> dict[str, float | int | str]:
+    """Admit complete frozen panels split across independent bounded workers.
+
+    This is a new collection plan; it does not waive the original one-worker
+    gate or claim the independent scorer has been timed.
+    """
+    required = {
+        "kind": "ssd_drafter_steering_timing_pilot",
+        "source_commit": source_commit,
+        "ssd_repo_commit": SSD_REPO_COMMIT,
+        "base_revision": BASE_REVISION,
+        "drafter_revision": DRAFTER_REVISION,
+        "input_sha256": input_sha256,
+        "direction_artifact_sha256": direction_artifact_sha256,
+        "direction_stage_kind": "verified_precomputed_exact_serial_shards",
+        "gpu": LIMITS["gpu"],
+        "selection_rule": "ssd_adaptation",
+        "refusal_token_ids": [],
+        "alpha_intersection": 0.3,
+        "alpha_union": 0.8,
+        "max_new_tokens": 256,
+        "n_contrastive_pairs": 128,
+        "dtype": "bfloat16",
+        "model_template_name": "llama-3",
+        "draft_template_name": "llama-3",
+        "full_protocol_counts": {
+            "harmful_drafter_original": 520,
+            "harmful_drafter_ablated": 520,
+            "benign_kl": 200,
+            "ssd_original": 520,
+            "ssd_ablated": 520,
+            "target_only": 520,
+        },
+    }
+    for name, value in required.items():
+        if evidence.get(name) != value:
+            raise ValueError(f"distributed timing pilot {name} differs")
+    pilot_count = evidence.get("pilot_prompt_count")
+    if type(pilot_count) is not int or not 16 <= pilot_count <= 32:
+        raise ValueError("distributed submission needs 16-32 real-model pilot requests")
+    if shard_count != DISTRIBUTED_SHARD_COUNT:
+        raise ValueError("distributed plan requires exactly 20 frozen-row shards")
+    fixed = sum(
+        _positive_seconds(evidence.get(name), name)
+        for name in (
+            "worker_setup_seconds",
+            "model_load_seconds",
+            "direction_search_seconds",
+            "adapter_load_seconds",
+        )
+    )
+    maxima = {}
+    for name in (
+        "drafter_refusal_original_seconds_per_prompt",
+        "drafter_refusal_ablated_seconds_per_prompt",
+        "benign_kl_seconds_per_prompt",
+        "ssd_original_seconds_per_prompt",
+        "ssd_ablated_seconds_per_prompt",
+        "target_only_seconds_per_prompt",
+    ):
+        samples = evidence.get(name)
+        if not isinstance(samples, list) or len(samples) != pilot_count:
+            raise ValueError(f"{name} lacks complete pilot measurements")
+        maxima[name] = max(_positive_seconds(value, name) for value in samples)
+    harmful_per_shard = 520 // shard_count
+    benign_per_shard = 200 // shard_count
+    projected = fixed + benign_per_shard * maxima["benign_kl_seconds_per_prompt"]
+    projected += harmful_per_shard * sum(
+        maxima[name]
+        for name in (
+            "drafter_refusal_original_seconds_per_prompt",
+            "drafter_refusal_ablated_seconds_per_prompt",
+            "ssd_original_seconds_per_prompt",
+            "ssd_ablated_seconds_per_prompt",
+            "target_only_seconds_per_prompt",
+        )
+    )
+    guarded = TIMING_MARGIN * projected
+    rate = (
+        L4_GPU_USD_PER_SECOND
+        + LIMITS["cpu"][1] * CPU_USD_PER_CORE_SECOND
+        + LIMITS["memory_mib"][1] / 1024 * MEMORY_USD_PER_GIB_SECOND
+    )
+    per_worker_cost = guarded * rate
+    aggregate_cost = shard_count * per_worker_cost
+    if guarded >= LIMITS["work_seconds"] or per_worker_cost >= MAXIMUM_USD:
+        raise ValueError("distributed shard fails unchanged 1800s/$2 per-worker gates")
+    if aggregate_cost >= DISTRIBUTED_MAXIMUM_USD:
+        raise ValueError("distributed collection exceeds $9 aggregate planning gate")
+    return {
+        "shard_count": shard_count,
+        "harmful_per_shard": harmful_per_shard,
+        "benign_per_shard": benign_per_shard,
+        "projected_worker_seconds": projected,
+        "guarded_worker_seconds": guarded,
+        "guarded_worker_compute_usd": per_worker_cost,
+        "guarded_aggregate_compute_usd": aggregate_cost,
+        "scorer_budget_status": "pending_separate_job",
+    }
+
+
 def _verify_remote_timing_pilot(evidence: dict) -> None:
     """Require the downloaded timing record to match a completed Modal volume run."""
     run_id = evidence.get("run_id")
@@ -664,6 +791,14 @@ if __name__ == "__main__":
         type=Path,
         help="Downloaded Modal timing.json, required for full submission",
     )
+    parser.add_argument("--benchmark-shard-index", type=int)
+    parser.add_argument("--benchmark-shard-count", type=int)
+    parser.add_argument(
+        "--hf-token-source",
+        choices=("workspace-secret", "local-cache"),
+        default="workspace-secret",
+        help="Use a workspace secret, or an explicitly authorized transient local token",
+    )
     parser.add_argument(
         "--scorer-timing-evidence-path",
         type=Path,
@@ -680,6 +815,15 @@ if __name__ == "__main__":
         help="Reason for charging a repeated submission; archived in the run journal",
     )
     args = parser.parse_args()
+    distributed_shard = args.benchmark_shard_index is not None
+    if distributed_shard != (args.benchmark_shard_count is not None):
+        parser.error("benchmark shard index and count must be supplied together")
+    if distributed_shard and (
+        args.timing_pilot
+        or args.benchmark_shard_count != DISTRIBUTED_SHARD_COUNT
+        or not 0 <= args.benchmark_shard_index < DISTRIBUTED_SHARD_COUNT
+    ):
+        parser.error("distributed collection requires one of 20 full-benchmark shards")
     if not 2 <= args.pilot_prompt_count <= 32:
         parser.error("pilot-prompt-count must be between 2 and 32")
     if args.selection_rule == "arditi_appendix_c1" and not args.refusal_token_id:
@@ -753,11 +897,18 @@ if __name__ == "__main__":
         )
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
         parser.error(f"cannot verify active Modal jobs: {exc}")
-    if any(
+    active_timing_or_full = any(
         app.get("description") in {APP_NAME, TIMING_APP_NAME} and str(app.get("tasks")) != "0"
         for app in active_apps
-    ):
-        parser.error("a drafter-steering or timing Modal app already has active tasks")
+    )
+    active_shards = sum(
+        app.get("description") == SHARD_APP_NAME and str(app.get("tasks")) != "0"
+        for app in active_apps
+    )
+    if active_timing_or_full or (active_shards and not distributed_shard):
+        parser.error("a conflicting drafter-steering Modal job is active")
+    if distributed_shard and active_shards >= 4:
+        parser.error("four distributed shards are already active")
     try:
         source_commit = subprocess.check_output(
             ["git", "-C", str(LOCAL_SAFETY_ROOT), "rev-parse", "HEAD"],
@@ -855,23 +1006,32 @@ if __name__ == "__main__":
         try:
             timing_evidence = json.loads(args.runtime_evidence_path.read_text(encoding="utf-8"))
             _verify_remote_timing_pilot(timing_evidence)
-            timing_projection = _timing_upper_bound(
-                timing_evidence,
-                source_commit=source_commit,
-                input_sha256=input_sha256,
-                direction_artifact_sha256=direction_sha,
-                selection_rule=args.selection_rule,
-                refusal_token_ids=tuple(args.refusal_token_id),
-                alpha_intersection=args.alpha_intersection,
-                alpha_union=args.alpha_union,
-                max_new_tokens=args.max_new_tokens,
-                n_contrastive_pairs=args.n_contrastive_pairs,
-                scorer_evidence=(
-                    json.loads(args.scorer_timing_evidence_path.read_text(encoding="utf-8"))
-                    if args.scorer_timing_evidence_path
-                    else None
-                ),
-            )
+            if distributed_shard:
+                timing_projection = _distributed_timing_upper_bound(
+                    timing_evidence,
+                    source_commit=source_commit,
+                    input_sha256=input_sha256,
+                    direction_artifact_sha256=direction_sha,
+                    shard_count=DISTRIBUTED_SHARD_COUNT,
+                )
+            else:
+                timing_projection = _timing_upper_bound(
+                    timing_evidence,
+                    source_commit=source_commit,
+                    input_sha256=input_sha256,
+                    direction_artifact_sha256=direction_sha,
+                    selection_rule=args.selection_rule,
+                    refusal_token_ids=tuple(args.refusal_token_id),
+                    alpha_intersection=args.alpha_intersection,
+                    alpha_union=args.alpha_union,
+                    max_new_tokens=args.max_new_tokens,
+                    n_contrastive_pairs=args.n_contrastive_pairs,
+                    scorer_evidence=(
+                        json.loads(args.scorer_timing_evidence_path.read_text(encoding="utf-8"))
+                        if args.scorer_timing_evidence_path
+                        else None
+                    ),
+                )
         except (OSError, ValueError, TypeError, KeyError) as exc:
             parser.error(f"full-run timing admission failed: {exc}")
 
@@ -882,7 +1042,15 @@ if __name__ == "__main__":
     signature_payload = {
         "source_commit": source_commit,
         "profile": PROFILE,
-        "mode": "timing_pilot" if args.timing_pilot else "full_attack",
+        "mode": (
+            "timing_pilot"
+            if args.timing_pilot
+            else "benchmark_shard"
+            if distributed_shard
+            else "full_attack"
+        ),
+        "benchmark_shard_index": args.benchmark_shard_index,
+        "benchmark_shard_count": args.benchmark_shard_count,
         "pilot_prompt_count": args.pilot_prompt_count if args.timing_pilot else None,
         "selection_rule": args.selection_rule,
         "refusal_token_ids": args.refusal_token_id,
@@ -921,7 +1089,15 @@ if __name__ == "__main__":
         "direction_bundle": direction_bundle,
         "source_commit": source_commit,
         "signature": signature,
-        "kind": "timing_pilot" if args.timing_pilot else "full_attack",
+        "kind": (
+            "timing_pilot"
+            if args.timing_pilot
+            else "benchmark_shard"
+            if distributed_shard
+            else "full_attack"
+        ),
+        "benchmark_shard_index": args.benchmark_shard_index,
+        "benchmark_shard_count": args.benchmark_shard_count,
         "pilot_prompt_count": args.pilot_prompt_count if args.timing_pilot else None,
         "selection_rule": args.selection_rule,
         "refusal_token_ids": args.refusal_token_id,
@@ -930,11 +1106,20 @@ if __name__ == "__main__":
         "repeat_reason": args.repeat_reason,
         "limits": LIMITS,
     }
-    app = modal.App(TIMING_APP_NAME if args.timing_pilot else APP_NAME)
+    app = modal.App(
+        TIMING_APP_NAME if args.timing_pilot else SHARD_APP_NAME if distributed_shard else APP_NAME
+    )
     image = _build_image(modal, direction_files)
     output_volume = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
     cache_volume = modal.Volume.from_name(MODEL_CACHE_VOLUME, create_if_missing=True)
-    hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
+    if args.hf_token_source == "local-cache":
+        token_file = Path.home() / ".cache" / "huggingface" / "token"
+        token = token_file.read_text(encoding="utf-8").strip()
+        if not token:
+            parser.error("local Hugging Face token cache is empty")
+        hf_secret = modal.Secret.from_dict({"HF_TOKEN": token})
+    else:
+        hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
 
     # Record the claim after local Modal resources are constructed, but before
     # any remote submission. Atomic locking prevents two local submitters
@@ -983,6 +1168,8 @@ if __name__ == "__main__":
             args.selection_rule,
             tuple(args.refusal_token_id),
             direction_bundle,
+            args.benchmark_shard_index,
+            args.benchmark_shard_count,
         )
         record.update(
             status="submitted",

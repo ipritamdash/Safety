@@ -137,6 +137,39 @@ def test_full_admission_rejects_timeout_nan_and_changed_panels() -> None:
         _admit(pilot, scorer)
 
 
+def test_distributed_gate_keeps_full_panels_and_per_worker_limits() -> None:
+    pilot, _ = _records(per_request=0.1)
+    plan = launcher._distributed_timing_upper_bound(
+        pilot,
+        source_commit="reviewed-commit",
+        input_sha256={"fit harmful": "a", "harmless benchmark": "b"},
+        direction_artifact_sha256="merged-direction-hash",
+        shard_count=20,
+    )
+    assert plan["shard_count"] * plan["harmful_per_shard"] == 520
+    assert plan["shard_count"] * plan["benign_per_shard"] == 200
+    assert plan["guarded_worker_seconds"] < launcher.LIMITS["work_seconds"]
+    assert plan["guarded_worker_compute_usd"] < launcher.MAXIMUM_USD
+    assert plan["scorer_budget_status"] == "pending_separate_job"
+    with pytest.raises(ValueError, match="exactly 20"):
+        launcher._distributed_timing_upper_bound(
+            pilot,
+            source_commit="reviewed-commit",
+            input_sha256={"fit harmful": "a", "harmless benchmark": "b"},
+            direction_artifact_sha256="merged-direction-hash",
+            shard_count=19,
+        )
+    slower, _ = _records(per_request=20.0)
+    with pytest.raises(ValueError, match="per-worker gates"):
+        launcher._distributed_timing_upper_bound(
+            slower,
+            source_commit="reviewed-commit",
+            input_sha256={"fit harmful": "a", "harmless benchmark": "b"},
+            direction_artifact_sha256="merged-direction-hash",
+            shard_count=20,
+        )
+
+
 def test_remote_timing_must_match_completed_modal_volume(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
