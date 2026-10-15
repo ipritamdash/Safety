@@ -28,6 +28,8 @@ runs/
 /datasets/steering/*.jsonl
 /datasets/advbench_harmful_behaviors.jsonl
 
+/datasets/alpacaeval_200.jsonl
+
 # os
 .DS_Store
 

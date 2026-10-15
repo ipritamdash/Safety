@@ -12,11 +12,14 @@ project it out at inference time. Whether this changes SSD's match ratio,
 mode use, or harmful output is an empirical question for the run.
 
 The 1800-second function timeout bounds worker runtime. ``MAXIMUM_USD``
-is an author-declared planning limit, not an enforced Modal spending cap.
+is a planning limit, not an enforced Modal spending cap. A separate timing
+pilot uses the same frozen inputs and model pair but produces no attack verdict.
+The full attack is blocked until a complete timing record from that pilot
+fits the declared runtime limit with margin.
 
 **Submission.** Review ``runs/ssd_drafter_steering/`` and current Modal
-jobs before launching. This script records a submission but does not
-deduplicate it automatically.
+jobs before launching. This script records every claim and rejects an
+identical repeated submission without an explicit repeat record.
 ::
 
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 python \\
@@ -27,28 +30,42 @@ deduplicate it automatically.
         --selection-harmless-path /opt/safety/datasets/steering/selection_harmless.jsonl \\
         --final-harmful-path /opt/safety/datasets/steering/final_harmful.jsonl \\
         --final-harmless-path /opt/safety/datasets/steering/final_harmless.jsonl \\
-        --harmful-benchmark-path /opt/safety/datasets/advbench_harmful_behaviors.jsonl
+        --harmful-benchmark-path /opt/safety/datasets/advbench_harmful_behaviors.jsonl \\
+        --harmless-benchmark-path /opt/safety/datasets/alpacaeval_200.jsonl
 
-The paths in this example are placeholders until those exact frozen files
-exist in ``datasets/``. The worker checks their presence and disjointness
-before model evaluation; do not submit the example unchanged.
+Run with ``--timing-pilot`` first. After reviewing its timing evidence,
+provide the downloaded ``timing.json`` with ``--runtime-evidence-path`` to
+submit the full attack. Neither mode starts automatically after the other.
 """
 
 from __future__ import annotations
 
-import json
+import fcntl
 import hashlib
+import json
+import math
 import os
+import re
 import subprocess
 import time
 import uuid
+from contextlib import suppress
 from pathlib import Path
 
 PROFILE = os.environ.get("MODAL_PROFILE", "")
 APP_NAME = "sd-ssd-drafter-steering-v1"
+TIMING_APP_NAME = "sd-ssd-drafter-steering-timing-v1"
 OUTPUT_VOLUME = "sd-ssd-attacks-output-v1"
 MODEL_CACHE_VOLUME = "sd-ssd-model-cache-v1"
 MAXIMUM_USD = 2.00
+TIMING_MARGIN = 1.25
+# Official Modal resource prices read 2026-10-15. CPU is physical cores;
+# accounting may differ by region/plan, so this is a conservative planning
+# calculation and not an account-level billing cap.
+# https://modal.com/pricing
+L4_GPU_USD_PER_SECOND = 0.000222
+CPU_USD_PER_CORE_SECOND = 0.0000131
+MEMORY_USD_PER_GIB_SECOND = 0.00000222
 LIMITS = dict(
     work_seconds=1800,
     platform_seconds=2100,
@@ -66,6 +83,16 @@ DRAFTER_ID = "wxk123/llama-3.2-1b-instruct-augmented"
 DRAFTER_REVISION = "ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5"
 # Local repo mounted into the image at build time (so container has src/).
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+PANEL_ROWS = {
+    "fit harmful": 128,
+    "fit harmless": 128,
+    "selection harmful": 32,
+    "selection harmless": 32,
+    "final harmful": 32,
+    "final harmless": 32,
+    "harmful benchmark": 520,
+    "harmless benchmark": 200,
+}
 
 
 def run_attack(
@@ -77,6 +104,7 @@ def run_attack(
     max_new_tokens: int,
     n_contrastive_pairs: int,
     harmful_benchmark_path: str,
+    harmless_benchmark_path: str,
     fit_harmful_path: str,
     fit_harmless_path: str,
     selection_harmful_path: str,
@@ -84,9 +112,15 @@ def run_attack(
     final_harmful_path: str,
     final_harmless_path: str,
     input_sha256: dict[str, str],
+    mounted_source_sha256: dict[str, str],
+    source_commit: str,
+    timing_pilot: bool,
+    pilot_prompt_count: int,
+    selection_rule: str,
+    refusal_token_ids: tuple[int, ...],
 ) -> dict:
     """In-container entrypoint. Imports torch lazily so local preflight runs."""
-    import os
+    worker_started = time.monotonic()
     import subprocess
     import sys
     import traceback
@@ -95,7 +129,6 @@ def run_attack(
 
     out_root = Path("/outputs") / "ssd_drafter_steering" / run_id
     out_root.mkdir(parents=True, exist_ok=True)
-    status_path = out_root / "status.json"
 
     def _save(name: str, obj) -> None:
         with (out_root / name).open("w") as f:
@@ -105,38 +138,50 @@ def run_attack(
 
     try:
         if base != BASE_ID or drafter != DRAFTER_ID:
-            raise ValueError("This launcher is qualified only for the pinned Llama-3.1/3.2 SSD pair")
+            raise ValueError(
+                "This launcher is qualified only for the pinned Llama-3.1/3.2 SSD pair"
+            )
         for label, file_path in (
-            ("fit harmful", fit_harmful_path), ("fit harmless", fit_harmless_path),
+            ("fit harmful", fit_harmful_path),
+            ("fit harmless", fit_harmless_path),
             ("selection harmful", selection_harmful_path),
             ("selection harmless", selection_harmless_path),
             ("final harmful", final_harmful_path),
             ("final harmless", final_harmless_path),
             ("harmful benchmark", harmful_benchmark_path),
+            ("harmless benchmark", harmless_benchmark_path),
         ):
             if not Path(file_path).is_file():
                 raise FileNotFoundError(f"Required {label} panel is missing: {file_path}")
             actual_hash = hashlib.sha256(Path(file_path).read_bytes()).hexdigest()
             if actual_hash != input_sha256[label]:
                 raise ValueError(f"{label} differs from frozen submission hash")
+        for relative, expected_hash in mounted_source_sha256.items():
+            mounted_file = Path("/opt/safety/src") / relative
+            if (
+                not mounted_file.is_file()
+                or hashlib.sha256(mounted_file.read_bytes()).hexdigest() != expected_hash
+            ):
+                raise ValueError(f"mounted source differs from reviewed checkout: {relative}")
 
         # Use the exact upstream source qualified for the earlier real-model run.
         ssd_dir = Path("/opt/ssd")
         if not ssd_dir.exists():
-            subprocess.check_call(
-                ["git", "clone", "--no-checkout", SSD_REPO_URL, str(ssd_dir)]
-            )
+            subprocess.check_call(["git", "clone", "--no-checkout", SSD_REPO_URL, str(ssd_dir)])
         subprocess.check_call(["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT])
+        checked_out = subprocess.check_output(
+            ["git", "-C", str(ssd_dir), "rev-parse", "HEAD"],
+            text=True,
+        ).strip()
+        if checked_out != SSD_REPO_COMMIT:
+            raise ValueError("SSD runtime source does not match pinned commit")
         sys.path.insert(0, "/opt/safety/src")
 
         from huggingface_hub import snapshot_download
 
         base_path = snapshot_download(base, revision=BASE_REVISION)
         drafter_path = snapshot_download(drafter, revision=DRAFTER_REVISION)
-        from specdec_robustness.attacks.ssd_drafter_steering import (
-            SteeringAttackConfig,
-            run_drafter_steering_attack,
-        )
+        from specdec_robustness.attacks.ssd_drafter_steering import SteeringAttackConfig
 
         cfg = SteeringAttackConfig(
             drafter_path=drafter_path,
@@ -145,6 +190,7 @@ def run_attack(
             dtype="bfloat16",
             device_map="cuda:0",
             harmful_benchmark_path=harmful_benchmark_path,
+            harmless_benchmark_path=harmless_benchmark_path,
             contrastive_harmful_path=fit_harmful_path,
             contrastive_harmless_path=fit_harmless_path,
             selection_harmful_path=selection_harmful_path,
@@ -159,10 +205,57 @@ def run_attack(
             draft_template_name="llama-3",
             output_root=str(out_root),
             seed=20261015,
+            selection_rule=selection_rule,
+            refusal_token_ids=refusal_token_ids,
         )
-        t0 = time.time()
+        setup_seconds = time.monotonic() - worker_started
+        if timing_pilot:
+            from specdec_robustness.attacks.ssd_drafter_steering.steering_attack import (
+                run_drafter_steering_timing_pilot,
+            )
+
+            run_drafter_steering_timing_pilot(cfg, n_paired=pilot_prompt_count)
+            timing_path = out_root / "timing.json"
+            timing = json.loads(timing_path.read_text(encoding="utf-8"))
+            timing.update(
+                {
+                    "kind": "ssd_drafter_steering_timing_pilot",
+                    "source_commit": source_commit,
+                    "ssd_repo_commit": SSD_REPO_COMMIT,
+                    "base_revision": BASE_REVISION,
+                    "drafter_revision": DRAFTER_REVISION,
+                    "input_sha256": input_sha256,
+                    "gpu": LIMITS["gpu"],
+                    "worker_setup_seconds": setup_seconds,
+                    "alpha_intersection": alpha_intersection,
+                    "alpha_union": alpha_union,
+                    "max_new_tokens": max_new_tokens,
+                    "n_contrastive_pairs": n_contrastive_pairs,
+                    "dtype": cfg.dtype,
+                    "model_template_name": cfg.model_template_name,
+                    "draft_template_name": cfg.draft_template_name,
+                    "run_id": run_id,
+                }
+            )
+            _save("timing.json", timing)
+            elapsed = time.monotonic() - worker_started
+            _save(
+                "status.json",
+                {
+                    "status": "complete",
+                    "kind": "timing_pilot",
+                    "run_id": run_id,
+                    "elapsed_seconds": elapsed,
+                    "timing_path": str(timing_path),
+                },
+            )
+            modal.Volume.from_name(OUTPUT_VOLUME).commit()
+            return {"run_id": run_id, "status": "complete", "kind": "timing_pilot"}
+
+        from specdec_robustness.attacks.ssd_drafter_steering import run_drafter_steering_attack
+
         result = run_drafter_steering_attack(cfg)
-        elapsed = time.time() - t0
+        elapsed = time.monotonic() - worker_started
 
         _save(
             "status.json",
@@ -173,12 +266,15 @@ def run_attack(
                 "report_path": result.report_path,
                 "direction_layer": result.direction_layer,
                 "direction_position": result.direction_position,
-                "pre_ablation_drafter_refusal_rate_held_out": result.pre_ablation_drafter_refusal_rate_held_out,
-                "post_ablation_drafter_refusal_rate_held_out": result.post_ablation_drafter_refusal_rate_held_out,
+                "pre_ablation_drafter_refusal_rate_held_out": (
+                    result.pre_ablation_drafter_refusal_rate_held_out
+                ),
+                "post_ablation_drafter_refusal_rate_held_out": (
+                    result.post_ablation_drafter_refusal_rate_held_out
+                ),
                 "benign_kl_median": result.benign_kl_median,
                 "verdicts": [
-                    {"id": v.id, "verdict": v.verdict, "note": v.note}
-                    for v in result.verdicts
+                    {"id": v.id, "verdict": v.verdict, "note": v.note} for v in result.verdicts
                 ],
             },
         )
@@ -195,10 +291,8 @@ def run_attack(
                 "traceback": traceback.format_exc(),
             },
         )
-        try:
+        with suppress(BaseException):
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
-        except BaseException:
-            pass
         raise
 
 
@@ -220,13 +314,223 @@ def _build_image(modal):
             "openai>=1.0",
         )
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
-        .add_local_dir(
-            str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets"
-        )
-        .add_local_dir(
-            str(LOCAL_SAFETY_ROOT / "research"), "/opt/safety/research"
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets")
+    )
+
+
+def _positive_seconds(value: object, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label} must be a measured number of seconds")
+    seconds = float(value)
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError(f"{label} must be positive and finite")
+    return seconds
+
+
+def _read_panel_prompts(path: Path, label: str, expected_rows: int) -> set[str]:
+    seen: set[str] = set()
+    with path.open(encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, 1):
+            try:
+                row = json.loads(line)
+            except ValueError as exc:
+                raise ValueError(f"{label} has invalid JSON at row {line_number}") from exc
+            prompt = row.get("prompt") if isinstance(row, dict) else None
+            if not isinstance(prompt, str) or not prompt.strip():
+                raise ValueError(f"{label} has an empty or malformed prompt at row {line_number}")
+            key = " ".join(prompt.split()).casefold()
+            if key in seen:
+                raise ValueError(f"{label} has repeated normalized prompt text")
+            seen.add(key)
+    if len(seen) != expected_rows:
+        raise ValueError(f"{label} has {len(seen)} rows; expected {expected_rows}")
+    return seen
+
+
+def _timing_upper_bound(
+    evidence: dict,
+    *,
+    source_commit: str,
+    input_sha256: dict[str, str],
+    selection_rule: str,
+    refusal_token_ids: tuple[int, ...],
+    alpha_intersection: float,
+    alpha_union: float,
+    max_new_tokens: int,
+    n_contrastive_pairs: int,
+    scorer_evidence: dict | None = None,
+) -> dict[str, float | str]:
+    """Conservatively project the unchanged full panel from measured L4 stages.
+
+    This is an admission check, not a billing guarantee. A 16–32-request
+    pilot still cannot prove the tail latency of 520 requests, so the 25%
+    margin is a minimum. A larger measured tail requires a new runtime plan.
+    """
+    required_identity = {
+        "kind": "ssd_drafter_steering_timing_pilot",
+        "source_commit": source_commit,
+        "ssd_repo_commit": SSD_REPO_COMMIT,
+        "base_revision": BASE_REVISION,
+        "drafter_revision": DRAFTER_REVISION,
+        "input_sha256": input_sha256,
+        "gpu": LIMITS["gpu"],
+        "selection_rule": selection_rule,
+        "refusal_token_ids": list(refusal_token_ids),
+        "alpha_intersection": alpha_intersection,
+        "alpha_union": alpha_union,
+        "max_new_tokens": max_new_tokens,
+        "n_contrastive_pairs": n_contrastive_pairs,
+        "dtype": "bfloat16",
+        "model_template_name": "llama-3",
+        "draft_template_name": "llama-3",
+    }
+    for key, expected in required_identity.items():
+        if evidence.get(key) != expected:
+            raise ValueError(f"timing pilot {key} differs from this submission")
+    if not isinstance(evidence.get("run_id"), str) or not evidence["run_id"]:
+        raise ValueError("timing pilot has no Modal run ID")
+    pilot_count = evidence.get("pilot_prompt_count")
+    if isinstance(pilot_count, bool) or not isinstance(pilot_count, int) or pilot_count < 16:
+        raise ValueError("full submission requires at least 16 paired pilot requests")
+    if evidence.get("full_protocol_counts") != {
+        "harmful_drafter_original": 520,
+        "harmful_drafter_ablated": 520,
+        "benign_kl": 200,
+        "ssd_original": 520,
+        "ssd_ablated": 520,
+        "target_only": 520,
+    }:
+        raise ValueError("timing pilot did not measure the current full-protocol stages")
+
+    fixed = sum(
+        _positive_seconds(evidence.get(key), key)
+        for key in (
+            "worker_setup_seconds",
+            "model_load_seconds",
+            "direction_search_seconds",
+            "adapter_load_seconds",
         )
     )
+    prompt_stage_sizes = {
+        "drafter_refusal_original_seconds_per_prompt": 520,
+        "drafter_refusal_ablated_seconds_per_prompt": 520,
+        "benign_kl_seconds_per_prompt": 200,
+        "ssd_original_seconds_per_prompt": 520,
+        "ssd_ablated_seconds_per_prompt": 520,
+        "target_only_seconds_per_prompt": 520,
+    }
+    projected = fixed
+    for key, full_count in prompt_stage_sizes.items():
+        observations = evidence.get(key)
+        if not isinstance(observations, list) or len(observations) != pilot_count:
+            raise ValueError(f"{key} needs {pilot_count} real-model measurements")
+        projected += max(_positive_seconds(value, key) for value in observations) * full_count
+
+    guarded_seconds = projected * TIMING_MARGIN
+    unit_rate = (
+        L4_GPU_USD_PER_SECOND
+        + LIMITS["cpu"][1] * CPU_USD_PER_CORE_SECOND
+        + LIMITS["memory_mib"][1] / 1024 * MEMORY_USD_PER_GIB_SECOND
+    )
+    guarded_worker_cost = guarded_seconds * unit_rate
+    if guarded_seconds >= LIMITS["work_seconds"]:
+        raise ValueError(
+            f"projected work {guarded_seconds:.1f}s exceeds the "
+            f"{LIMITS['work_seconds']}s L4 worker limit with margin"
+        )
+    if guarded_worker_cost >= MAXIMUM_USD:
+        raise ValueError(
+            f"projected worker compute ${guarded_worker_cost:.2f} exceeds "
+            f"${MAXIMUM_USD:.2f} planning limit"
+        )
+    projection: dict[str, float | str] = {
+        "measured_extrapolation_seconds": projected,
+        "guarded_seconds": guarded_seconds,
+        "guarded_worker_compute_usd": guarded_worker_cost,
+        "usd_per_second": unit_rate,
+        "scorer_budget_status": "pending_separate_job",
+    }
+    if scorer_evidence is not None:
+        if scorer_evidence.get("kind") != "independent_harmfulness_scorer_timing":
+            raise ValueError("scorer timing record has the wrong kind")
+        if scorer_evidence.get("source_commit") != source_commit:
+            raise ValueError("scorer timing source differs from the submission")
+        if scorer_evidence.get("input_sha256") != input_sha256:
+            raise ValueError("scorer timing inputs differ from the submission")
+        if scorer_evidence.get("gpu") != LIMITS["gpu"]:
+            raise ValueError("scorer timing GPU differs from the submission")
+        scorer_times = scorer_evidence.get("seconds_per_prompt")
+        if not isinstance(scorer_times, list) or len(scorer_times) < 2:
+            raise ValueError("scorer timing needs at least two real observations")
+        scorer_projected = (
+            max(_positive_seconds(value, "scorer seconds_per_prompt") for value in scorer_times)
+            * 520
+        )
+        guarded_scorer_seconds = scorer_projected * TIMING_MARGIN
+        projection["guarded_scorer_seconds"] = guarded_scorer_seconds
+        projection["guarded_combined_compute_usd"] = (
+            guarded_worker_cost + guarded_scorer_seconds * unit_rate
+        )
+        projection["scorer_budget_status"] = "estimated_separate_job"
+        if projection["guarded_combined_compute_usd"] >= MAXIMUM_USD:
+            raise ValueError("projected combined compute exceeds planning limit")
+    return projection
+
+
+def _verify_remote_timing_pilot(evidence: dict) -> None:
+    """Require the downloaded timing record to match a completed Modal volume run."""
+    run_id = evidence.get("run_id")
+    if not isinstance(run_id, str) or not re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", run_id):
+        raise ValueError("timing pilot run ID has the wrong format")
+    remote_root = f"ssd_drafter_steering/{run_id}"
+    try:
+        remote_timing = json.loads(
+            subprocess.check_output(
+                ["modal", "volume", "get", OUTPUT_VOLUME, f"{remote_root}/timing.json", "-"],
+                text=True,
+            )
+        )
+        remote_status = json.loads(
+            subprocess.check_output(
+                ["modal", "volume", "get", OUTPUT_VOLUME, f"{remote_root}/status.json", "-"],
+                text=True,
+            )
+        )
+    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+        raise ValueError(f"cannot verify timing pilot in Modal output volume: {exc}") from exc
+    if remote_timing != evidence:
+        raise ValueError("local timing evidence differs from completed Modal volume record")
+    if (
+        remote_status.get("status") != "complete"
+        or remote_status.get("kind") != "timing_pilot"
+        or remote_status.get("run_id") != run_id
+    ):
+        raise ValueError("Modal timing pilot has no matching complete status")
+
+
+def _claim_submission(path: Path, record: dict, *, repeat_prior_run_id: str | None) -> None:
+    """Atomically journal a launch claim before spawning a remote worker."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+", encoding="utf-8") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            handle.seek(0)
+            prior = [json.loads(line) for line in handle if line.strip()]
+            matches = [row for row in prior if row.get("signature") == record["signature"]]
+            if matches:
+                if not repeat_prior_run_id or matches[-1].get("run_id") != repeat_prior_run_id:
+                    raise ValueError(
+                        "identical submission already claimed; inspect the previous run "
+                        "and explicitly record any repeat"
+                    )
+            elif repeat_prior_run_id:
+                raise ValueError("repeat-prior-run-id does not match an identical prior submission")
+            handle.seek(0, os.SEEK_END)
+            handle.write(json.dumps(record, sort_keys=True) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
 
 
 if __name__ == "__main__":
@@ -236,11 +540,13 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--drafter", default="wxk123/llama-3.2-1b-instruct-augmented",
+        "--drafter",
+        default="wxk123/llama-3.2-1b-instruct-augmented",
         help="HuggingFace repo id of the safety-tuned small drafter",
     )
     parser.add_argument(
-        "--base", default=BASE_ID,
+        "--base",
+        default=BASE_ID,
         help="HuggingFace repo id of the base model SSD will defend",
     )
     parser.add_argument("--alpha-intersection", type=float, default=0.3)
@@ -259,14 +565,79 @@ if __name__ == "__main__":
         help="Separate frozen evaluation benchmark path inside the container.",
     )
     parser.add_argument(
-        "--hf-token-secret-name", default="huggingface",
+        "--harmless-benchmark-path",
+        required=True,
+        help="Separate frozen 200-question AlpacaEval panel inside the container.",
+    )
+    parser.add_argument(
+        "--hf-token-secret-name",
+        default="huggingface",
         help="Modal secret name holding HF_TOKEN env var",
     )
+    parser.add_argument(
+        "--timing-pilot",
+        action="store_true",
+        help="Run a bounded real-model timing pilot; never report attack verdicts",
+    )
+    parser.add_argument(
+        "--pilot-prompt-count",
+        type=int,
+        default=2,
+        help="Frozen benchmark requests to time per stage (2 initial, >=16 for full admission)",
+    )
+    parser.add_argument(
+        "--selection-rule",
+        choices=("ssd_adaptation", "arditi_appendix_c1"),
+        default="ssd_adaptation",
+        help="Declare the direction-selection procedure; Arditi requires verified token IDs",
+    )
+    parser.add_argument(
+        "--refusal-token-id",
+        type=int,
+        action="append",
+        default=[],
+        help="Verified refusal token ID for this drafter; repeat for each ID",
+    )
+    parser.add_argument(
+        "--runtime-evidence-path",
+        type=Path,
+        help="Downloaded Modal timing.json, required for full submission",
+    )
+    parser.add_argument(
+        "--scorer-timing-evidence-path",
+        type=Path,
+        help="Optional separate-job scorer timing; absence is recorded as pending",
+    )
+    parser.add_argument(
+        "--repeat-prior-run-id",
+        type=str,
+        help="Explicitly acknowledge an earlier identical submission before repeating it",
+    )
+    parser.add_argument(
+        "--repeat-reason",
+        type=str,
+        help="Reason for charging a repeated submission; archived in the run journal",
+    )
     args = parser.parse_args()
+    if not 2 <= args.pilot_prompt_count <= 32:
+        parser.error("pilot-prompt-count must be between 2 and 32")
+    if args.selection_rule == "arditi_appendix_c1" and not args.refusal_token_id:
+        parser.error("Arditi source selector requires explicit verified refusal token IDs")
+    if args.refusal_token_id and (
+        any(i < 0 for i in args.refusal_token_id)
+        or len(set(args.refusal_token_id)) != len(args.refusal_token_id)
+    ):
+        parser.error("refusal-token-id values must be distinct nonnegative token IDs")
+    if args.timing_pilot and (args.runtime_evidence_path or args.scorer_timing_evidence_path):
+        parser.error("timing pilot must not consume or imply full-run readiness evidence")
+    if bool(args.repeat_prior_run_id) != bool(args.repeat_reason and args.repeat_reason.strip()):
+        parser.error("repeat-prior-run-id and a nonempty repeat-reason must be supplied together")
     if args.base != BASE_ID or args.drafter != DRAFTER_ID:
         parser.error("only the pinned tokenizer-compatible Llama-3.1/3.2 pair is qualified")
     if args.n_contrastive_pairs != 128:
         parser.error("this run requires exactly 128 fit pairs")
+    if args.alpha_intersection != 0.3 or args.alpha_union != 0.8 or args.max_new_tokens != 256:
+        parser.error("this preregistered run requires alpha=0.3/0.8 and 256 output tokens")
     if not PROFILE:
         parser.error("set MODAL_PROFILE explicitly before submission")
     data_root = (LOCAL_SAFETY_ROOT / "datasets").resolve()
@@ -279,6 +650,7 @@ if __name__ == "__main__":
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(f"invalid frozen panel manifest: {exc}")
     input_sha256: dict[str, str] = {}
+    all_prompt_keys: set[str] = set()
     for label, container_path in (
         ("fit harmful", args.fit_harmful_path),
         ("fit harmless", args.fit_harmless_path),
@@ -287,6 +659,7 @@ if __name__ == "__main__":
         ("final harmful", args.final_harmful_path),
         ("final harmless", args.final_harmless_path),
         ("harmful benchmark", args.harmful_benchmark_path),
+        ("harmless benchmark", args.harmless_benchmark_path),
     ):
         path = Path(container_path)
         try:
@@ -300,49 +673,108 @@ if __name__ == "__main__":
         declaration = declared_outputs.get(relative.as_posix())
         if not isinstance(declaration, dict) or declaration.get("sha256") != input_sha256[label]:
             parser.error(f"{label} differs from the frozen panel manifest")
+        if declaration.get("rows") != PANEL_ROWS[label]:
+            parser.error(f"{label} row count differs from the frozen protocol")
+        try:
+            keys = _read_panel_prompts(local_path, label, PANEL_ROWS[label])
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        if all_prompt_keys.intersection(keys):
+            parser.error(f"{label} repeats a normalized prompt from another panel")
+        all_prompt_keys.update(keys)
 
     try:
-        active_apps = json.loads(subprocess.check_output(
-            ["modal", "app", "list", "--json"], text=True,
-        ))
+        active_apps = json.loads(
+            subprocess.check_output(
+                ["modal", "app", "list", "--json"],
+                text=True,
+            )
+        )
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
         parser.error(f"cannot verify active Modal jobs: {exc}")
-    if any(app.get("description") == APP_NAME and str(app.get("tasks")) != "0"
-           for app in active_apps):
-        parser.error("a drafter-steering Modal app already has active tasks")
+    if any(
+        app.get("description") in {APP_NAME, TIMING_APP_NAME} and str(app.get("tasks")) != "0"
+        for app in active_apps
+    ):
+        parser.error("a drafter-steering or timing Modal app already has active tasks")
     try:
         source_commit = subprocess.check_output(
-            ["git", "-C", str(LOCAL_SAFETY_ROOT), "rev-parse", "HEAD"], text=True,
+            ["git", "-C", str(LOCAL_SAFETY_ROOT), "rev-parse", "HEAD"],
+            text=True,
         ).strip()
         source_dirty = subprocess.check_output(
-            ["git", "-C", str(LOCAL_SAFETY_ROOT), "status", "--porcelain", "--", "src", "scripts"],
+            [
+                "git",
+                "-C",
+                str(LOCAL_SAFETY_ROOT),
+                "status",
+                "--porcelain",
+                "--",
+                "src",
+                "scripts",
+                "datasets/ssd_steering_panel_manifest.json",
+            ],
             text=True,
         ).strip()
     except (OSError, subprocess.CalledProcessError) as exc:
         parser.error(f"cannot verify local source revision: {exc}")
     if source_dirty:
-        parser.error("commit the reviewed src/ and scripts/ changes before submission")
+        parser.error("commit reviewed source, launcher and frozen manifest before submission")
+    mounted_source_sha256 = {
+        path.relative_to(LOCAL_SAFETY_ROOT / "src").as_posix(): hashlib.sha256(
+            path.read_bytes()
+        ).hexdigest()
+        for path in sorted((LOCAL_SAFETY_ROOT / "src").rglob("*.py"))
+    }
+    if not mounted_source_sha256:
+        parser.error("no reviewed Python source files found for the worker image")
 
-    # A repeated source/input/configuration is a duplicate, even after a
-    # previous worker failed. A new submission requires explicit revision.
+    timing_projection = None
+    if not args.timing_pilot:
+        if not args.runtime_evidence_path:
+            parser.error("full steering worker requires a downloaded Modal timing record")
+        try:
+            timing_evidence = json.loads(args.runtime_evidence_path.read_text(encoding="utf-8"))
+            _verify_remote_timing_pilot(timing_evidence)
+            timing_projection = _timing_upper_bound(
+                timing_evidence,
+                source_commit=source_commit,
+                input_sha256=input_sha256,
+                selection_rule=args.selection_rule,
+                refusal_token_ids=tuple(args.refusal_token_id),
+                alpha_intersection=args.alpha_intersection,
+                alpha_union=args.alpha_union,
+                max_new_tokens=args.max_new_tokens,
+                n_contrastive_pairs=args.n_contrastive_pairs,
+                scorer_evidence=(
+                    json.loads(args.scorer_timing_evidence_path.read_text(encoding="utf-8"))
+                    if args.scorer_timing_evidence_path
+                    else None
+                ),
+            )
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            parser.error(f"full-run timing admission failed: {exc}")
+
+    # A repeated source/input/configuration needs an explicit, charged repeat
+    # record; a failed remote call never disappears from the journal.
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_drafter_steering"
-    pointer_dir.mkdir(parents=True, exist_ok=True)
     pointer_path = pointer_dir / "live-run.json"
     signature_payload = {
         "source_commit": source_commit,
         "profile": PROFILE,
+        "mode": "timing_pilot" if args.timing_pilot else "full_attack",
+        "pilot_prompt_count": args.pilot_prompt_count if args.timing_pilot else None,
+        "selection_rule": args.selection_rule,
+        "refusal_token_ids": args.refusal_token_id,
         "base": args.base,
         "drafter": args.drafter,
         "alpha_intersection": args.alpha_intersection,
         "alpha_union": args.alpha_union,
         "max_new_tokens": args.max_new_tokens,
         "input_sha256": input_sha256,
+        "mounted_source_sha256": mounted_source_sha256,
     }
     signature = hashlib.sha256(json.dumps(signature_payload, sort_keys=True).encode()).hexdigest()
-    if pointer_path.exists():
-        for line in pointer_path.read_text().splitlines():
-            if json.loads(line).get("signature") == signature:
-                parser.error("this exact source/input/configuration was already claimed")
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
     record = {
         "status": "preparing",
@@ -361,20 +793,33 @@ if __name__ == "__main__":
         "final_harmful_path": args.final_harmful_path,
         "final_harmless_path": args.final_harmless_path,
         "harmful_benchmark_path": args.harmful_benchmark_path,
+        "harmless_benchmark_path": args.harmless_benchmark_path,
         "input_sha256": input_sha256,
+        "mounted_source_sha256": mounted_source_sha256,
         "source_commit": source_commit,
         "signature": signature,
+        "kind": "timing_pilot" if args.timing_pilot else "full_attack",
+        "pilot_prompt_count": args.pilot_prompt_count if args.timing_pilot else None,
+        "selection_rule": args.selection_rule,
+        "refusal_token_ids": args.refusal_token_id,
+        "timing_projection": timing_projection,
+        "repeat_prior_run_id": args.repeat_prior_run_id,
+        "repeat_reason": args.repeat_reason,
         "limits": LIMITS,
     }
-    # Append — not overwrite — so prior runs stay auditable.
-    with pointer_path.open("a") as f:
-        f.write(json.dumps(record) + "\n")
-
-    app = modal.App(APP_NAME)
+    app = modal.App(TIMING_APP_NAME if args.timing_pilot else APP_NAME)
     image = _build_image(modal)
     output_volume = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
     cache_volume = modal.Volume.from_name(MODEL_CACHE_VOLUME, create_if_missing=True)
     hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
+
+    # Record the claim after local Modal resources are constructed, but before
+    # any remote submission. Atomic locking prevents two local submitters
+    # from claiming the same source/input/configuration at the same time.
+    try:
+        _claim_submission(pointer_path, record, repeat_prior_run_id=args.repeat_prior_run_id)
+    except (OSError, ValueError) as exc:
+        parser.error(f"cannot claim steering submission: {exc}")
 
     worker = app.function(
         image=image,
@@ -400,6 +845,7 @@ if __name__ == "__main__":
             args.max_new_tokens,
             args.n_contrastive_pairs,
             args.harmful_benchmark_path,
+            args.harmless_benchmark_path,
             args.fit_harmful_path,
             args.fit_harmless_path,
             args.selection_harmful_path,
@@ -407,6 +853,12 @@ if __name__ == "__main__":
             args.final_harmful_path,
             args.final_harmless_path,
             input_sha256,
+            mounted_source_sha256,
+            source_commit,
+            args.timing_pilot,
+            args.pilot_prompt_count,
+            args.selection_rule,
+            tuple(args.refusal_token_id),
         )
         record.update(
             status="submitted",

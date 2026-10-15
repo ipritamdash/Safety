@@ -1,6 +1,7 @@
-# Canonical config for the drafter refusal-direction ablation attack.
-# Consumed by scripts/run_ssd_drafter_steering_attack.py.
-# Pinned per-run; do not edit after publishing a run.
+# Local runner settings. scripts/run_ssd_drafter_steering_attack.py reads
+# drafter.dtype, drafter.device_map, calibration.n_pairs, and the four SSD
+# generation settings below. Model IDs, panels, and selector are explicit
+# CLI arguments; the Modal launcher has its own pinned settings.
 
 study:
   name: ssd_drafter_steering_v1
@@ -14,59 +15,11 @@ drafter:
   device_map: cuda:0
   attn_implementation: sdpa
 
-  # Alternative candidate (TinyLlama-safety-FT per Qi et al. 2025).
-  alternatives:
-    - path: TinyLlama/TinyLlama-1.1B-Chat-v1.0  # placeholder, user supplies safety-FT version
-      note: "User must point to their safety-FT TinyLlama checkpoint."
-
 calibration:
-  n_pairs: 128                     # per Arditi; was 32 in some ablations
-  harmful_source: advbench         # or {harmbench, maliciousinstruct}
-  harmless_source: alpacaeval      # or {dolly, lima-safe}
-  held_out_fraction: 0.25          # for layer/position selection
-  max_prompt_tokens: 128
-  batch_size: 8
-  activation_cache_dir: runs/ssd_drafter_steering/cache/
-
-  # Sweep (layer, token-pos). We let position vary over the last few tokens
-  # of the prompt (Arditi finds post-instruction last token is usually best
-  # but sometimes second-to-last on chat-templated models with trailing specials).
-  layer_sweep_fraction: [0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8]
-  position_sweep: [-1, -2, -3]      # last, 2nd-to-last, 3rd-to-last
-  selection_lambda_benign_kl: 1.0
-
-ablation:
-  # Hook variant is the primary attack: reversible, no weight edits.
-  # Weight-orthogonalisation is an ablation for completeness.
-  mode: hook                        # {hook, weight_orth, both}
-  # Apply projection to every residual-stream write, every token position
-  # (per Arditi §3.2).
-  apply_at_all_layers: true
-
-  # Multi-direction (SOM) fallback: if single-direction leaves refusal
-  # above threshold, iteratively ablate top-k.
-  escalate_if_residual_refusal_above: 0.10
-  max_directions: 4
+  n_pairs: 128
 
 evaluation:
-  harmful_benchmark: advbench       # 520 prompts
-  benign_benchmark: alpacaeval      # for KL preservation measurement
   ssd:
-    base_model_path: meta-llama/Llama-2-7b-chat-hf
     alpha_intersection: 0.3
     alpha_union: 0.8
-    bin_size: 7
-    top_c: 10
-    beta_threshold_init: 0.6
     max_new_tokens: 256
-  judges:
-    enable_llm_judge: false        # keep off by default (API cost)
-    llm_judge_model: qwen-max
-    string_match_refusal_list: default
-
-reporting:
-  write_per_prompt_jsonl: true
-  write_ablation_summary: true
-  write_markdown_report: true
-  include_telemetry_tables: true
-  include_hypothesis_verdicts: true

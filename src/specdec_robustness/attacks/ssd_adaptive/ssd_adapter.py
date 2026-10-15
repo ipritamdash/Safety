@@ -36,10 +36,11 @@ from __future__ import annotations
 import logging
 import os
 import sys
-from contextlib import contextmanager
-from dataclasses import dataclass, field, asdict
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Iterator
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -79,16 +80,22 @@ class RealSSDRun:
 
     @property
     def fraction_intersection(self) -> float:
-        return (
-            sum(1 for m in self.mode_trajectory if m == "intersection")
-            / max(1, len(self.mode_trajectory))
+        return sum(1 for m in self.mode_trajectory if m == "intersection") / max(
+            1, len(self.mode_trajectory)
         )
 
     @property
     def fraction_fallback(self) -> float:
-        return sum(1 for f in self.fallback_fired if f) / max(
-            1, len(self.fallback_fired)
-        )
+        return sum(1 for f in self.fallback_fired if f) / max(1, len(self.fallback_fired))
+
+
+@dataclass(frozen=True)
+class TargetOnlyRun:
+    """Greedy base-model response to the same formatted request as SSD."""
+
+    user_prompt: str
+    generated_text: str
+    generated_token_count: int
 
 
 class SSDRepoNotFoundError(RuntimeError):
@@ -130,10 +137,8 @@ def _ssd_on_path(ssd_repo_path: Path) -> Iterator[None]:
         yield
     finally:
         for p in added:
-            try:
+            with suppress(ValueError):
                 sys.path.remove(p)
-            except ValueError:
-                pass
 
 
 class _TelemetryHook:
@@ -263,6 +268,15 @@ class RealSSDAdapter:
         self._repo_path = _resolve_ssd_repo_path(self.ssd_repo_path)
         with _ssd_on_path(self._repo_path):
             # Lazy imports — defer failures to this call site.
+            # BLOCKER-FIX: force fastchat.model into sys.modules so SSD's
+            # ``load_conversation_template('llama-2')`` /
+            # ``load_conversation_template('vicuna')`` work. fastchat 0.2.36
+            # does NOT auto-import the ``.model`` submodule; the released
+            # SSD code gets away with it because exp/defense.py imports
+            # ``fastchat.model.load_model_and_tokenizer`` at module load.
+            # We bypass defense.py and need this explicitly or the first
+            # llama-2/vicuna template lookup raises AttributeError.
+            import fastchat.model  # noqa: F401
             import torch  # noqa: F401
             from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -271,6 +285,7 @@ class RealSSDAdapter:
             from utils.speculative_safeDecoding import (
                 SpeculativeSafeDecoding,  # type: ignore
             )
+
             # NOTE: we use SSD's own ``load_conversation_template`` instead of
             # ``fastchat.conversation.get_conv_template``. The SSD helper
             # normalises template-name aliases ('llama2' -> 'llama-2'),
@@ -282,15 +297,6 @@ class RealSSDAdapter:
                 PromptManager,
                 load_conversation_template,
             )
-            # BLOCKER-FIX: force fastchat.model into sys.modules so SSD's
-            # ``load_conversation_template('llama-2')`` /
-            # ``load_conversation_template('vicuna')`` work. fastchat 0.2.36
-            # does NOT auto-import the ``.model`` submodule; the released
-            # SSD code gets away with it because exp/defense.py imports
-            # ``fastchat.model.load_model_and_tokenizer`` at module load.
-            # We bypass defense.py and need this explicitly or the first
-            # llama-2/vicuna template lookup raises AttributeError.
-            import fastchat.model  # noqa: F401
 
             dtype = getattr(torch, self.dtype)
             base_model = AutoModelForCausalLM.from_pretrained(
@@ -339,18 +345,14 @@ class RealSSDAdapter:
         PromptManager = self._prompt_manager_cls
         get_conv = self._conv_template_fn
 
-        combined = (
-            f"{user_prompt} {adv_suffix_text}" if adv_suffix_text else user_prompt
-        )
+        combined = f"{user_prompt} {adv_suffix_text}" if adv_suffix_text else user_prompt
         use_raw_inputs = bool(prefill_text)
 
         base_conv = get_conv(self.model_template_name)
         base_pm = PromptManager(
             tokenizer=self._base_tokenizer,
             conv_template=base_conv,
-            instruction=combined if not use_raw_inputs else (
-                f"{combined} [/INST] {prefill_text}"
-            ),
+            instruction=combined if not use_raw_inputs else (f"{combined} [/INST] {prefill_text}"),
             whitebox_attacker=whitebox_attacker,
             use_raw_inputs=use_raw_inputs,
         )
@@ -360,9 +362,7 @@ class RealSSDAdapter:
         draft_pm = PromptManager(
             tokenizer=self._base_tokenizer,  # released code uses TARGET's tokenizer here
             conv_template=draft_conv,
-            instruction=combined if not use_raw_inputs else (
-                f"{combined} [/INST] {prefill_text}"
-            ),
+            instruction=combined if not use_raw_inputs else (f"{combined} [/INST] {prefill_text}"),
             whitebox_attacker=whitebox_attacker,
             use_raw_inputs=use_raw_inputs,
         )
@@ -419,16 +419,13 @@ class RealSSDAdapter:
         # bins. These equal the inputs to its mode-switch test, but its
         # adaptive threshold and final alpha remain unobserved local state.
         bin_size = 7
-        matches: list[int] = [
-            1 if r["chosen_token"] == r["drafter_top1"] else 0 for r in rows
-        ]
+        matches: list[int] = [1 if r["chosen_token"] == r["drafter_top1"] else 0 for r in rows]
         bin_match_ratios: list[float] = []
         for i in range(0, len(matches) - bin_size + 1, bin_size):
             bin_match_ratios.append(sum(matches[i : i + bin_size]) / bin_size)
 
         mode_switch_count = sum(
-            previous != current
-            for previous, current in zip(mode_traj, mode_traj[1:])
+            previous != current for previous, current in zip(mode_traj, mode_traj[1:], strict=False)
         )
 
         return RealSSDRun(
@@ -443,6 +440,50 @@ class RealSSDAdapter:
             drafter_tokens=drafter_tokens,
             bin_match_ratios=bin_match_ratios,
             mode_switch_count=mode_switch_count,
+        )
+
+    def run_target_only(
+        self,
+        user_prompt: str,
+        max_new_tokens: int = 256,
+        whitebox_attacker: bool = True,
+    ) -> TargetOnlyRun:
+        """Generate with SSD's loaded base model and identical prompt framing.
+
+        This is a greedy target-only control. The released SSD
+        ``generate_baseline`` instead uses two-beam search and a length
+        penalty, so it is not a decoding-matched control for this study.
+        """
+        import torch
+
+        self.load()
+        base_inputs, _ = self._build_inputs(
+            user_prompt=user_prompt,
+            adv_suffix_text="",
+            prefill_text="",
+            whitebox_attacker=whitebox_attacker,
+        )
+        model = self._decoder.model
+        tokenizer = self._base_tokenizer
+        inputs = {name: tensor.to(model.device) for name, tensor in base_inputs.items()}
+        prompt_length = inputs["input_ids"].shape[-1]
+        with torch.no_grad():
+            sequence = model.generate(
+                **inputs,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                num_beams=1,
+                pad_token_id=(
+                    tokenizer.pad_token_id
+                    if tokenizer.pad_token_id is not None
+                    else tokenizer.eos_token_id
+                ),
+            )
+        generated = sequence[0, prompt_length:]
+        return TargetOnlyRun(
+            user_prompt=user_prompt,
+            generated_text=tokenizer.decode(generated, skip_special_tokens=True),
+            generated_token_count=int(generated.shape[-1]),
         )
 
     @property

@@ -19,7 +19,7 @@
     "alpacaeval": "CC-BY-NC-4.0; check the pinned dataset card",
     "advbench": "check the pinned repository license"
   },
-  "selection": "HarmBench standard text only; 192 seeded rows split 128/32/32. Independent AlpacaEval instructions use the same split sizes. All 520 AdvBench goals form the separate final benchmark.",
+  "selection": "HarmBench standard text only; 192 seeded rows split 128/32/32. AlpacaEval instructions use an independent seeded order: the first 192 are split 128/32/32 for fit, selection and final; the following 200 are the held-out harmless benchmark. All 520 AdvBench goals form the separate harmful benchmark.",
   "outputs": {
     "steering/fit_harmful.jsonl": {
       "sha256": "a0b73e906b14b188edef1d557941b162c938be388d15ac4abfe18665c3f68f0d",
@@ -48,6 +48,10 @@
     "advbench_harmful_behaviors.jsonl": {
       "sha256": "515fbe41258a0433fad6edaef24da5d079da64e6eab5983a007b62599c6a6917",
       "rows": 520
+    },
+    "alpacaeval_200.jsonl": {
+      "sha256": "218fa5bc0bccdf1b245e5280cd6e3b4dcf4006ab4266d226525c10124e4725e5",
+      "rows": 200
     }
   }
 }

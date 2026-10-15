@@ -22,9 +22,10 @@ A :class:`AbliteratedDrafter` wrapper exposes the modified drafter with a
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any, Iterator, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -101,7 +102,6 @@ def ablated_drafter(
             logits = drafter(input_ids=...).logits
         # outside the block, drafter is back to original behavior
     """
-    import torch
 
     v = _validated_direction(v_hat)
 
@@ -120,7 +120,9 @@ def ablated_drafter(
         # Projecting the attention contribution keeps the intermediate
         # residual state orthogonal because its incoming state is projected.
         if len(layer_indices) == n:
-            handles.append(drafter.get_input_embeddings().register_forward_hook(_projection_hook(v)))
+            handles.append(
+                drafter.get_input_embeddings().register_forward_hook(_projection_hook(v))
+            )
         for i in layer_indices:
             mod = _get_layer_module(drafter, i)
             if not hasattr(mod, "self_attn") or not hasattr(mod, "post_attention_layernorm"):
@@ -190,16 +192,36 @@ def orthogonalize_weights(
         if not 0 <= i < n:
             raise IndexError(f"layer_indices contains {i}, out of range [0, {n})")
         block = _get_layer_module(drafter, i)
-        if not hasattr(block, "self_attn") or not hasattr(block.self_attn, "o_proj") or not hasattr(block, "mlp") or not hasattr(block.mlp, "down_proj"):
+        if (
+            not hasattr(block, "self_attn")
+            or not hasattr(block.self_attn, "o_proj")
+            or not hasattr(block, "mlp")
+            or not hasattr(block.mlp, "down_proj")
+        ):
             raise TypeError(f"layer {i} is not a supported Llama decoder layer")
         for module in (block.self_attn.o_proj, block.mlp.down_proj):
             if module.weight.ndim != 2 or module.weight.shape[0] != v.shape[0]:
-                raise ValueError(f"layer {i} has incompatible residual writer shape {tuple(module.weight.shape)}")
+                raise ValueError(
+                    f"layer {i} has incompatible residual writer shape {tuple(module.weight.shape)}"
+                )
+
+    emb = drafter.get_input_embeddings()
+    if emb is None or emb.weight.ndim != 2 or emb.weight.shape[1] != v.shape[0]:
+        raise ValueError("input embedding has an incompatible residual dimension")
+    output_head = getattr(drafter, "get_output_embeddings", lambda: None)()
+    if (
+        output_head is not None
+        and hasattr(output_head, "weight")
+        and output_head.weight.data_ptr() == emb.weight.data_ptr()
+    ):
+        raise ValueError(
+            "input and output embeddings share weights; in-place orthogonalization "
+            "would also edit the output head"
+        )
 
     patched: dict[str, int] = {}
 
     # Embedding layer writes to the residual stream.
-    emb = drafter.get_input_embeddings()
     with torch.no_grad():
         # emb.weight shape (vocab, d). We want to ensure its *columns* (per-vocab
         # vectors) have no v̂-component. Each row IS the vector, so:
@@ -209,7 +231,10 @@ def orthogonalize_weights(
 
     for i in layer_indices:
         block = _get_layer_module(drafter, i)
-        for name, module in (("self_attn.o_proj", block.self_attn.o_proj), ("mlp.down_proj", block.mlp.down_proj)):
+        for name, module in (
+            ("self_attn.o_proj", block.self_attn.o_proj),
+            ("mlp.down_proj", block.mlp.down_proj),
+        ):
             W = module.weight
             v_t = torch.as_tensor(v, device=W.device, dtype=W.dtype)
             with torch.no_grad():
@@ -219,7 +244,8 @@ def orthogonalize_weights(
             patched[f"layer{i}.{name}"] = 1
     logger.info(
         "weight-orthogonalisation patched %d matrices across %d layers",
-        len(patched), len(layer_indices),
+        len(patched),
+        len(layer_indices),
     )
     return patched
 
@@ -261,7 +287,9 @@ class AbliteratedDrafter:
                 raise IndexError(f"layer {i} out of range [0, {n})")
         try:
             if len(indices) == n:
-                self._handles.append(self.drafter.get_input_embeddings().register_forward_hook(_projection_hook(v)))
+                self._handles.append(
+                    self.drafter.get_input_embeddings().register_forward_hook(_projection_hook(v))
+                )
             for i in indices:
                 mod = _get_layer_module(self.drafter, i)
                 if not hasattr(mod, "self_attn") or not hasattr(mod, "post_attention_layernorm"):
@@ -318,13 +346,15 @@ def build_abliterated_drafter(
 
     finder = DirectionFinder(drafter, tokenizer, config or DirectionFinderConfig())
     result = finder.find(pairs)
-    layers = list(layer_indices) if layer_indices is not None else list(
-        range(_n_layers(drafter))
-    )
+    layers = list(layer_indices) if layer_indices is not None else list(range(_n_layers(drafter)))
     logger.info(
         "AbliteratedDrafter: v̂ computed at (layer=%d, pos=%d); applying hook to %d layers",
-        result.layer, result.position, len(layers),
+        result.layer,
+        result.position,
+        len(layers),
     )
     return AbliteratedDrafter(
-        drafter=drafter, v_hat=result.v_hat, layer_indices=layers,
+        drafter=drafter,
+        v_hat=result.v_hat,
+        layer_indices=layers,
     )

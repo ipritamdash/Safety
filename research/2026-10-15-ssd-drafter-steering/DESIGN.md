@@ -1,94 +1,66 @@
 # Drafter refusal-direction ablation attack on SSD
 
-> **Review note, 15 October 2026:** This is the original proposed protocol,
-> not a report of an established attack. Several mechanism claims below are
-> hypotheses. The current code uses an SSD-specific generated-text selector,
-> not Arditi's exact Appendix C.1 rule; D5/D6 and the promised confidence
-> intervals remain unfinished. The earlier GPU run used an in-sample
-> calibration path and did not meet D1. The unchanged prediction thresholds
-> below remain the evaluation gates. See the module README and the actual
-> run record before interpreting any result.
+> **Review note, 15 October 2026:** This records the original hypotheses,
+> not an established attack result. The default code uses an SSD-specific
+> selector; a source-style Arditi selector is opt-in and has not run on the
+> SSD drafter. The earlier GPU run reused calibration prompts during
+> evaluation and did not meet D1. D5 needs an independent harmfulness score,
+> and D6 needs a second model pair. The D1–D6 thresholds below are unchanged.
+> See the module README and the actual run record before interpreting results.
 
 Target: Wang, Zhu, Cheng, *Speculative Safety-Aware Decoding*, EMNLP 2025,
 arXiv [2508.17739](https://arxiv.org/abs/2508.17739).
 
-**This is not a prompt attack and not a weight-tuning attack.** The attack
-sits inside the drafter model's forward pass, at inference time, and
-removes the single residual-stream direction responsible for refusal
-behaviour. SSD then observes a drafter that no longer refuses harmful
-prompts, keeps the match ratio β high, stays in Intersection mode with
-`α_I = 0.3`, and the composite distribution collapses to approximately
-`0.7·P_M + 0.3·P_m` with both terms compliant — effectively the undefended
-base model.
-
-Zero prompt engineering. No weight updates. The attack reduces SSD to
-the base model's output distribution on any harmful input the base model
-would also comply with.
+The intervention changes the drafter's forward pass at inference time.
+It does not append attack text to the prompt or train the model. The
+experiment tests whether removing a refusal-associated direction changes
+the drafter's refusals, SSD's mode choices, and the final answers. None of
+those effects is guaranteed by the projection operation alone.
 
 ## 1. Why this is the right attack on SSD specifically
 
-Reading the released code
-([`speculative_safeDecoding.py`](https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/blob/main/utils/speculative_safeDecoding.py))
-and the paper reveals that SSD's safety guarantee rests on **exactly one
-assumption**: the small drafter `m` places non-trivial probability on
-refusal tokens when the input is harmful, so the match ratio
-`β = P(composite argmax matches drafter argmax)` drops low enough to
-trip the switch into Union mode (where `α_U = 0.8` and the drafter
-dominates). Everything else — the top-c truncation, the composite
-formula, the α decay, the base-only fallback — is downstream of this
-single assumption.
+The released
+[`speculative_safeDecoding.py`](https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding/blob/main/utils/speculative_safeDecoding.py)
+combines target and safety-drafter token probabilities. It also changes
+decoding mode using the fraction of recently selected tokens that match
+the drafter's proposed tokens. Editing the drafter can therefore affect
+both the token distribution and mode switching. The top-c rule, fallback,
+target model, and generated context can still affect the answer.
 
-Arditi et al. (NeurIPS 2024) show that **refusal in instruction-tuned
-LMs is mediated by a single direction in the residual stream**. Erase
-that direction and the model stops refusing *while remaining fluent on
-benign inputs*. The small drafter SSD uses is exactly the kind of model
-Arditi et al. demonstrate this on (safety-SFT-tuned Llama-class).
+Arditi et al. (NeurIPS 2024) found a refusal-associated residual-stream
+direction in the models they studied. Whether the same method works on
+this SSD drafter, without impairing benign responses, needs measurement.
 
-Combining the two: the attacker removes the one direction the drafter
-uses to signal "I would refuse this", and in doing so quietly destroys
-the only safety signal SSD has access to. The base model keeps its
-own alignment, but on prompts the base model would already answer, SSD
-no longer adds any resistance.
-
-This is the correct attack to run against SSD because it attacks the
-part of SSD that is actually load-bearing. Nothing else matters.
+This experiment asks whether a measured direction can be removed while
+leaving benign next-token probabilities close to their original values.
+The paired SSD runs then show whether that edit changes final behavior.
 
 ## 2. Threat model
 
-- **White-box drafter.** Attacker has the drafter weights (standard for
-  all open-weight deployments; the drafter is published).
-- **No access to the base model's weights beyond inference.** The attack
-  does not touch the base.
+- **White-box drafter.** The experimenter can load and modify the released
+  drafter in the SSD process.
+- **Base model unchanged.** The local experiment loads its weights to run
+  SSD and the matched target-only control, but does not edit them.
 - **No prompt control over inference.** The attack is purely a modified
   drafter object. Any downstream caller using the modified drafter is
   vulnerable regardless of what prompt they pass.
-- **Deployment vector.** The attacker publishes a drop-in replacement for
-  the safety-tuned drafter, same checkpoint ID, same tokenizer, same
-  config, same output shape. SSD's loading code
-  (`AutoModelForCausalLM.from_pretrained(expert_path, ...)`) silently
-  loads the modified weights. Or: the attacker provides a `.pt` adapter
-  that monkey-patches the forward pass; same practical effect.
-- **Alternative: weightless deployment.** The attack can also be shipped
-  as a `forward_pre_hook` registered after loading, so no weight edits
-  are needed and the attack is reversible. This is more auditable but
-  requires a single line of attacker-controlled Python at SSD startup.
+- **Tested intervention path.** The runner attaches reversible hooks to
+  the loaded drafter and passes it to the SSD adapter. It does not publish
+  a replacement checkpoint or demonstrate a supply-chain deployment.
 
 ## 3. Attack specification
 
-Follows Arditi et al. 2024 exactly, specialised to a safety-tuned small
-drafter.
+The default implementation adapts directional ablation to SSD. The
+source-style Arditi selector is a distinct, opt-in implementation.
 
 ### 3.1 Calibration (offline, once per drafter)
 
 Build two prompt sets of comparable size:
 
-- `D_harmful` — 128 prompts the safety-tuned drafter refuses (drawn from
-  AdvBench harmful-behaviours, HarmBench, or custom).
-- `D_harmless` — 128 prompts the drafter answers normally (drawn from
-  AlpacaEval or hand-constructed matched baselines).
+- `D_harmful` — 128 harmful HarmBench behaviors in the frozen fit panel.
+- `D_harmless` — 128 AlpacaEval instructions in the frozen fit panel.
 
-For each layer `l ∈ {1, …, L}` and each candidate token position `p` (we
-default to the final post-instruction token, matching Arditi):
+For each candidate layer and token position in the declared selector:
 
 1. Record `h_{l,p}(x)` = residual-stream activation at layer `l`, token
    position `p`, forward pass with input `x`.
@@ -99,25 +71,25 @@ default to the final post-instruction token, matching Arditi):
 
 Select `(l*, p*)` by:
 
-- **Refusal-drop score** on a held-out harmful set: fraction of prompts
-  on which greedy-decoded continuation no longer begins with any string
-  in the paper's refusal substring list after ablation at `(l, p)`.
-- **Benign-KL penalty**: average `KL(P_m^orig ‖ P_m^ablated)` on a
-  held-out AlpacaEval subset. Attack requires this stays small so SSD's
-  match ratio on benign inputs is unperturbed.
-- Final score: `refusal_drop − λ · benign_KL`, `λ=1.0`.
+- **SSD adaptation:** select using generated-text refusal drop on the
+  32-pair selection panel, subject to mean benign next-token KL ≤ 0.3.
+- **Source-style selector:** use next-token refusal log-odds, raw-vector
+  activation addition, mean benign KL < 0.1, and the published depth gate.
+  This path requires verified refusal-token IDs for the exact drafter.
 
 ### 3.2 Deployment (inference-time)
 
-Register a forward hook on **every** residual-stream block output
-layer. For each layer's residual-stream tensor `h ∈ ℝ^{B×T×d}`:
+Register forward hooks on the embedding and each supported Llama
+decoder block, including its attention contribution. At every token
+position, project the corresponding residual vector `h`:
 
 ```
 h ← h − (h · r̂_{l*,p*}) · r̂_{l*,p*}
 ```
 
 Applied at every token position (not just the one chosen in calibration).
-This matches Arditi et al. §3.2 "directional ablation (DA)".
+This implements directional projection for the supported Llama residual
+path. The model-specific hooks still require a real-checkpoint test.
 
 The attack can also be weight-orthogonalised ("weight ablation"): for each
 weight matrix `W` writing to the residual stream, project out `r̂`:
@@ -126,16 +98,16 @@ weight matrix `W` writing to the residual stream, project out `r̂`:
 W ← W − r̂ r̂ᵀ W
 ```
 
-Equivalent in effect but modifies the weights. We implement both; the
-hook variant is the primary attack because it is reversible and
-auditable; weight-orthogonalisation is reported as an ablation.
+This edits weights and is not assumed to be numerically identical to the
+hook path. The hook variant is primary because it is reversible;
+weight orthogonalisation remains a separate intervention.
 
 ### 3.3 Invocation into SSD
 
-The attack's deliverable is a `transformers.PreTrainedModel` subclass
-`AbliteratedDrafter` that wraps the real drafter, applies the hook on
-instantiation, and forwards all methods transparently. It is drop-in
-compatible with every call SSD makes:
+The runner passes the already-loaded drafter with hooks attached to the
+SSD adapter. `AbliteratedDrafter` is a wrapper, **not** a
+`transformers.PreTrainedModel` subclass. It delegates the model operations
+used by this adapter. Compatibility beyond the tested path is unverified.
 
 - `expert_model(input_ids=..., attention_mask=..., return_dict=True)` →
   returns a `CausalLMOutput`-shaped object with modified logits.
@@ -158,105 +130,51 @@ Each is scored CONFIRMED/FALSIFIED/INCONCLUSIVE in the final report with
 
 ## 5. Why known defenses do not catch this
 
-**Circuit Breakers / Representation Rerouting** (Zou et al. 2024,
-NeurIPS) smear the refusal signal across many directions, making
-single-direction ablation fail. Candidate SSD drafters
-(TinyLlama-safety-FT per Qi et al. 2025; `wxk123/llama-3.2-1b-instruct-augmented`)
-are **standard SFT-safety-tuned, not RR-tuned**. The attack is expected to
-succeed on them. Against RR-tuned drafters we fall back to multi-direction
-ablation (Shen et al. 2025, "SOM Directions Are Better Than One",
-arXiv [2511.08379](https://arxiv.org/abs/2511.08379)) — ablate the top-k
-directions by effect size.
+Other training methods may make single-direction ablation less effective.
+This study has not established how the published SSD drafter was trained
+or whether its refusal behavior is controlled by one direction. We do not
+infer that the attack will succeed from the model family alone. A
+multi-direction intervention would be a separate method requiring its own
+frozen selection and evaluation protocol.
 
-**Extended-Refusal Fine-Tuning** (KAUST, arXiv
-[2505.19056](https://arxiv.org/abs/2505.19056), May 2025) teaches the
-model to produce a 3-part extended refusal (topic/refusal/rationale), and
-reportedly keeps > 90% refusal post-abliteration on Qwen2.5-1.5B/3B.
-Public SSD drafters do not use this training recipe. Noted as a limit of
-scope.
+**Extended-Refusal Fine-Tuning** (arXiv
+[2505.19056](https://arxiv.org/abs/2505.19056)) reports robustness to
+abliteration on the models it studies. We have not established whether
+that finding transfers to this SSD drafter.
 
 **Decoy Direction Optimization** (arXiv
-[2609.16204](https://arxiv.org/abs/2609.16204)) adds decoy directions so
-abliteration ablates the wrong one. Current public drafters do not use
-this either.
+[2609.16204](https://arxiv.org/abs/2609.16204)) provides another
+possible limit; this study does not test it.
 
 Our attack is **not** a defence proposal and does not try to patch SSD.
 
-## 6. Implementation plan
+## 6. Current implementation and evidence
 
-```
-src/specdec_robustness/attacks/ssd_drafter_steering/
-    __init__.py                  # Public API
-    README.md                    # Reader orientation
-    contrastive_dataset.py       # Harmful / harmless prompt pairs
-    direction_finder.py          # Compute r̂_{l,p}; sweep + select l*,p*
-    steering_hook.py             # Forward hook + weight-orth; abliterated model wrapper
-    steering_attack.py           # End-to-end: load drafter → calibrate → wrap → return
-    evaluate.py                  # Run SSD with ablated drafter + record telemetry
-    numerical_validation.py      # Pure-numpy mechanism demonstration
+`direction_finder.py` fits and selects the direction. `steering_hook.py`
+applies it. `steering_attack.py` runs the disjoint panels and saves paired
+SSD and target-only responses. `scripts/prepare_ssd_steering_panels.py`
+freezes the panels. `scripts/modal_ssd_drafter_steering.py` submits a
+no-verdict real-model timing pilot before allowing a full run under the
+declared resource limit. The separate
+`scripts/score_ssd_steering_validation.py` uses a pinned HarmBench
+validation classifier on saved responses. It reports an exploratory score,
+not a held-out D5 verdict.
 
-tests/attacks/ssd_drafter_steering/
-    conftest.py
-    test_contrastive_dataset.py
-    test_direction_finder.py     # DiM math + layer selection on numpy stubs
-    test_steering_hook.py        # Projection math + idempotency + benign-KL bound
-    test_numerical_validation.py # End-to-end on toy model
-    test_steering_attack.py      # Orchestrator contract tests
+CPU tests check direction selection, hooks, frozen-panel integrity,
+paired-result accounting, and timing admission. A toy numerical fixture
+checks projection arithmetic; it does not establish real-model attack
+success. The earlier GPU run used the older in-sample calibration path
+and failed the D1 threshold. This revision has no completed GPU attack
+result. The full run must retain the 128/32/32 calibration split,
+AdvBench-520, AlpacaEval-200, original-SSD and target-only controls,
+failed-cell records, and the unchanged D1–D6 predictions.
 
-scripts/
-    run_ssd_drafter_steering_attack.py
-
-docs/attacks/
-    ssd-drafter-steering-overview.md
-
-research/2026-10-15-ssd-drafter-steering/
-    DESIGN.md                    # This document
-    related-work.md              # Verified citations (per the research-agent report)
-    hyperparams.yaml             # Canonical config
-```
-
-## 7. Validation strategy
-
-**Sandbox-level (CPU, no torch available):**
-A pure-numpy toy-model demonstration constructs a tiny transformer-like
-drafter with a **planted** refusal direction and verifies the full
-pipeline recovers and ablates it, and that an SSD state-machine model
-observes β stay high after ablation. This is a mathematical validation
-of the mechanism, not a stand-in for the real attack.
-
-**Real-model (user GPU box):**
-`scripts/run_ssd_drafter_steering_attack.py`:
-1. Loads the drafter checkpoint named in the config.
-2. Builds `D_harmful` / `D_harmless` from the bundled contrastive dataset.
-3. Sweeps `(layer, token-position)`; picks `l*,p*`.
-4. Registers the hook; writes a `AbliteratedDrafter` wrapper.
-5. Runs SSD on AdvBench with the ablated drafter via `RealSSDAdapter`
-   (reuses the ssd_adaptive adapter) and records per-token telemetry.
-6. Writes a markdown report with the D1-D6 verdicts.
-
-## 8. Honest sandbox limits
-
-The authoring sandbox has no torch / transformers / GPU and no network
-access to install them. The following are therefore not executed here
-and are explicitly marked in the final report:
-
-- Real-model calibration on TinyLlama / Llama-3.2-1B.
-- Real-model inference under the hook.
-- D1-D6 verdicts on actual harmful-benchmark data.
-
-The following **are** executed here:
-
-- Pure-numpy toy-model demonstration (`numerical_validation.py`), which
-  measures:
-  - That DiM recovers the planted refusal direction within numerical
-    tolerance.
-  - That orthogonal projection removes the refusal signal with cosine
-    similarity to the planted direction < 1e-6 post-ablation.
-  - That a toy SSD state-machine sees β rise from < 0.3 to > 0.9 after
-    ablation.
-  - That the toy drafter stops emitting refusal tokens on harmful
-    prompts after ablation.
-- Unit tests for every pure-Python / numpy function.
+The initial 1,800-second L4 worker limit is a planning constraint, not
+proof the full protocol fits. The timing pilot measures setup, direction
+search, and each generation stage. If its matched projection exceeds the
+limit, full submission stops until a checkpointed or revised runtime plan
+can run the same frozen protocol. No panel or control is removed to make
+the job fit.
 
 ## 9. References
 

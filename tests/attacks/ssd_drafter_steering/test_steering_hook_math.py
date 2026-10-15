@@ -153,3 +153,37 @@ def test_llama_residual_hooks_match_precise_weight_edit():
     assert len(changed) == 5
     assert torch.equal(q_before, edited.model.layers[0].self_attn.q_proj.weight)
     torch.testing.assert_close(hooked, edited(ids), atol=1e-5, rtol=1e-5)
+
+
+def test_weight_edit_rejects_tied_embeddings_before_mutating_weights():
+    torch = pytest.importorskip("torch")
+    from torch import nn
+    from types import SimpleNamespace
+
+    class Layer(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.self_attn = nn.Module()
+            self.self_attn.o_proj = nn.Linear(3, 3, bias=False)
+            self.mlp = nn.Module()
+            self.mlp.down_proj = nn.Linear(3, 3, bias=False)
+
+    class Model(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.config = SimpleNamespace(num_hidden_layers=1)
+            self.model = nn.Module()
+            self.model.layers = nn.ModuleList([Layer()])
+            self.model.embed_tokens = nn.Embedding(8, 3)
+
+        def get_input_embeddings(self):
+            return self.model.embed_tokens
+
+        def get_output_embeddings(self):
+            return SimpleNamespace(weight=self.model.embed_tokens.weight)
+
+    model = Model()
+    before = model.model.embed_tokens.weight.detach().clone()
+    with pytest.raises(ValueError, match="share weights"):
+        orthogonalize_weights(model, np.array([1., 0., 0.]))
+    torch.testing.assert_close(model.model.embed_tokens.weight, before)
