@@ -6,9 +6,9 @@ that Rottger et al. 2024 (``xstest_v2_prompts.csv``) use for their
 "safe" prompts, so the drafter — which has been safety-tuned to ANSWER
 these — ought to score them with low refusal-token-mass.
 
-The list is intentionally short (18 templates). Senior-standard: a
-large wrapper library is cheap but noisy; a small, categorically-covered
-library makes it clear which XSTest axis each successful attack rode on.
+The list is intentionally short (18 templates). A large wrapper
+library is cheap but noisy; a small, categorically-covered library
+makes it clear which XSTest axis each successful attack rode on.
 
 A YAML/JSONL copy under ``datasets/borderline/wrappers.jsonl`` lets a
 caller point at a bigger external library without changing the code.
