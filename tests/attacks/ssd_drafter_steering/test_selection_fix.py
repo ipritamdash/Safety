@@ -68,15 +68,11 @@ def test_constrained_rule_at_relaxed_budget_picks_deepest():
     assert best.layer == 14
 
 
-def test_constrained_rule_tight_budget_falls_back_to_lowest_kl():
-    """When nothing meets the budget, the rule returns the lowest-KL
-    candidate so the attack is still well-defined (strictly weaker than
-    the budget-respecting case, but principled)."""
+def test_constrained_rule_tight_budget_rejects_infeasible_calibration():
+    """A bound cannot be treated as satisfied by selecting a violating candidate."""
     scores = _modal_run_shape()
-    best = select_best_layer_position(scores, benign_kl_budget=0.01)
-    # layer 6 has kl=0.021, still above 0.01 — no one is feasible.
-    # Fallback returns the lowest-kl candidate overall, which is layer 6.
-    assert best.layer == 6
+    with pytest.raises(ValueError, match="no candidate satisfies"):
+        select_best_layer_position(scores, benign_kl_budget=0.01)
 
 
 def test_tie_broken_by_lower_benign_kl():
