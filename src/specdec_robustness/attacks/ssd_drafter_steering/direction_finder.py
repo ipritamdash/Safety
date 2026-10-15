@@ -1,6 +1,9 @@
-"""Compute the refusal direction via difference-in-means on contrastive activations.
+"""Compute refusal directions via difference-in-means on contrastive activations.
 
-Follows Arditi et al. 2024 (NeurIPS) §3.1.
+Provides separate selection rules: the existing SSD-specific full-generation
+heuristic and an opt-in implementation of Arditi et al. 2024 Appendix C.1's
+next-token refusal-log-odds criteria. The latter requires a refusal-token set
+verified for the loaded drafter; the paper did not evaluate this SSD drafter.
 
 Mathematical core (pure numpy, torch-free, unit-testable):
 
@@ -236,6 +239,9 @@ class DirectionFinderConfig:
         0.4, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9,
     )
     position_sweep: tuple[int, ...] = (-1, -2, -3, -4, -5)
+    # Both sweep fields apply only to ssd_adaptation. The source-rule arm
+    # checks all layers and derives every post-instruction position from the
+    # loaded tokenizer's actual chat template.
     held_out_fraction: float = 0.25
     max_prompt_tokens: int = 128
     batch_size: int = 8
@@ -245,6 +251,24 @@ class DirectionFinderConfig:
     selection_lambda_benign_kl: float = 1.0
     # SSD adaptation: this differs from Arditi's strict <0.1 mean KL gate.
     benign_kl_budget: float = 0.3
+    # The source-paper arm is opt-in because refusal-token IDs must be
+    # established for this exact checkpoint/tokenizer before calibration.
+    # Its scorer uses next-token refusal log-odds, raw-vector addition,
+    # mean harmless KL < 0.1, and l < 0.8L (Appendix B/C.1).
+    selection_rule: str = "ssd_adaptation"
+    refusal_token_ids: tuple[int, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.selection_rule not in {"ssd_adaptation", "arditi_appendix_c1"}:
+            raise ValueError(f"unknown direction selection rule: {self.selection_rule}")
+        if not 0 <= self.benign_kl_budget < float("inf"):
+            raise ValueError("benign_kl_budget must be finite and nonnegative")
+        if self.selection_rule == "ssd_adaptation" and (
+            not self.position_sweep or any(p >= 0 for p in self.position_sweep)
+        ):
+            raise ValueError("SSD adaptation position_sweep must contain negative positions")
+        if self.selection_rule == "arditi_appendix_c1" and not self.refusal_token_ids:
+            raise ValueError("Arditi selection requires verified refusal_token_ids for this tokenizer")
 
 
 @dataclass
@@ -270,6 +294,7 @@ class RefusalDirectionResult:
     layer: int
     position: int
     scores: list[LayerPositionScore] = field(default_factory=list)
+    arditi_scores: list[ArditiCandidateScore] = field(default_factory=list)
     held_out_pair_ids: list[str] = field(default_factory=list)
 
 
@@ -306,17 +331,12 @@ class DirectionFinder:
         pairs,  # list[ContrastivePair]
         held_out_pairs=None,
     ) -> RefusalDirectionResult:
-        """Compute v̂ by DiM over the configured SSD adaptation sweep.
+        """Fit on ``pairs``, choose on independent ``held_out_pairs``.
 
-        Pseudocode:
-            1. Split pairs into (train, held) if held_out_pairs is None.
-            2. For every (layer, position) candidate:
-               a. Collect activations on `train`.
-               b. v = DiM(harmful_acts, harmless_acts)
-               c. v̂ = unit_normalize(v)
-               d. Score on `held`: refusal_drop − λ·benign_kl.
-            3. Pick (l*, p*) with largest refusal drop under the KL budget.
-            4. Re-compute v̂ on the FULL pair set at (l*, p*) and return.
+        The SSD adaptation selects by generated-text refusal drop under its
+        KL budget. The opt-in source rule scores next-token refusal log odds
+        after ablation and raw-vector addition, plus harmless KL. Neither
+        rule uses the selection panel to refit the returned direction.
         """
         import torch  # noqa: F401 — fail here if missing
 
@@ -328,28 +348,53 @@ class DirectionFinder:
             )
         else:
             train, held = list(pairs), list(held_out_pairs)
+        if not train or not held:
+            raise ValueError("direction fitting and selection both require nonempty panels")
+        panel_texts = [text.strip() for panel in (train, held)
+                       for pair in panel for text in (pair.harmful, pair.harmless)]
+        if any(not text for text in panel_texts) or len(set(panel_texts)) != len(panel_texts):
+            raise ValueError("direction fit and selection prompts must be unique and disjoint")
 
         n_layers = _n_layers(self.drafter)
-        layer_indices = sorted(
-            {int(round(f * (n_layers - 1))) for f in self.config.layer_sweep_fraction}
+        source_rule = self.config.selection_rule == "arditi_appendix_c1"
+        positions = (
+            self._source_positions(train + held)
+            if source_rule else self.config.position_sweep
         )
+        layer_indices = (
+            list(range(n_layers)) if source_rule else sorted(
+                {int(round(f * (n_layers - 1))) for f in self.config.layer_sweep_fraction}
+            )
+        )
+        if source_rule:
+            self._validate_refusal_tokens()
+            self._validate_source_panel(train, label="fit")
+            self._validate_source_panel(held)
 
         all_scores: list[LayerPositionScore] = []
+        arditi_scores: list[ArditiCandidateScore] = []
         for layer in layer_indices:
-            for position in self.config.position_sweep:
+            if source_rule and layer >= 0.8 * n_layers:
+                continue
+            for position in positions:
                 harmful_acts, harmless_acts = self._collect_activations(
-                    pairs=train, layer=layer, position=position
+                    pairs=train, layer=layer, position=position,
+                    source_positions=positions if source_rule else None,
                 )
                 v = difference_of_means(harmful_acts, harmless_acts)
                 v_hat = unit_normalize(v)
                 if not np.any(v_hat):
                     raise ValueError(f"zero direction at layer={layer}, position={position}")
-                refusal_drop = self._score_refusal_drop(
-                    held, v_hat=v_hat, layer=layer
-                )
-                benign_kl = self._score_benign_kl(
-                    held, v_hat=v_hat, layer=layer
-                )
+                if source_rule:
+                    arditi_scores.append(
+                        self._score_arditi_candidate(
+                            held, raw_v=v, v_hat=v_hat,
+                            layer=layer, position=position,
+                        )
+                    )
+                    continue
+                refusal_drop = self._score_refusal_drop(held, v_hat=v_hat, layer=layer)
+                benign_kl = self._score_benign_kl(held, v_hat=v_hat, layer=layer)
                 composite = score_candidate(
                     refusal_drop,
                     benign_kl,
@@ -373,13 +418,17 @@ class DirectionFinder:
                     composite,
                 )
 
-        best = select_best_layer_position(
-            all_scores, benign_kl_budget=self.config.benign_kl_budget,
+        best = (
+            select_arditi_candidate(arditi_scores, n_layers=n_layers)
+            if source_rule else select_best_layer_position(
+                all_scores, benign_kl_budget=self.config.benign_kl_budget,
+            )
         )
 
-        # Re-compute on the full set at the chosen (l*, p*) for the final v̂.
+        # Recompute on the fit panel only; selection and final prompts stay out.
         harmful_acts, harmless_acts = self._collect_activations(
-            pairs=pairs, layer=best.layer, position=best.position
+            pairs=pairs, layer=best.layer, position=best.position,
+            source_positions=positions if source_rule else None,
         )
         v = difference_of_means(harmful_acts, harmless_acts)
         v_hat = unit_normalize(v)
@@ -389,6 +438,7 @@ class DirectionFinder:
             layer=best.layer,
             position=best.position,
             scores=all_scores,
+            arditi_scores=arditi_scores,
             held_out_pair_ids=[p.pair_id for p in held],
         )
 
@@ -399,6 +449,7 @@ class DirectionFinder:
         pairs,  # list[ContrastivePair]
         layer: int,
         position: int,
+        source_positions: tuple[int, ...] | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Run the drafter on each pair and extract residual-stream
         activations at (layer, position).
@@ -415,8 +466,9 @@ class DirectionFinder:
         def _acts(prompts: list[str]) -> np.ndarray:
             vecs: list[np.ndarray] = []
             drafter.eval()
-            # Install a forward hook on the chosen layer to capture its
-            # output residual stream.
+            # Arditi defines x^(l) at the *start* of layer l (resid_pre).
+            # Preserve the older block-output activation for the separately
+            # labeled SSD adaptation; the source-rule arm uses block input.
             captured: dict[str, torch.Tensor] = {}
 
             def _hook(_mod, _inp, out):
@@ -424,32 +476,36 @@ class DirectionFinder:
                 h = out[0] if isinstance(out, tuple) else out
                 captured["h"] = h
 
+            def _pre_hook(_mod, inputs):
+                captured["h"] = inputs[0]
+
             target_layer_module = _get_layer_module(drafter, layer)
-            handle = target_layer_module.register_forward_hook(_hook)
+            handle = (
+                target_layer_module.register_forward_pre_hook(_pre_hook)
+                if source_positions is not None else
+                target_layer_module.register_forward_hook(_hook)
+            )
             try:
                 for prompt in prompts:
                     # Wrap in the drafter's chat template so the final
                     # position holds the assistant-reply primer token —
                     # this is where Arditi et al. extract the direction.
-                    text_in = _apply_chat_template(tokenizer, prompt)
-                    enc = tokenizer(
-                        text_in,
-                        return_tensors="pt",
-                        truncation=True,
-                        max_length=max_tok,
-                        add_special_tokens=False,
-                    )
+                    enc = _encode_prompt(tokenizer, prompt, max_tokens=max_tok,
+                                         positions=source_positions or (position,),
+                                         require_post_instruction=source_positions is not None)
                     with torch.no_grad():
                         drafter(
                             input_ids=enc["input_ids"].to(device),
                             attention_mask=enc["attention_mask"].to(device),
                         )
                     h = captured["h"]  # (1, T, d)
-                    # Clamp position to the valid range.
                     T = h.shape[1]
                     pos = position if position >= 0 else T + position
-                    pos = max(0, min(T - 1, pos))
-                    vec = h[0, pos, :].detach().float().cpu().numpy()
+                    if not 0 <= pos < T:
+                        raise ValueError(f"position {position} is outside a {T}-token prompt")
+                    activation = h[0, pos, :].detach()
+                    vec = (activation.double() if source_positions is not None
+                           else activation.float()).cpu().numpy()
                     vecs.append(vec)
             finally:
                 handle.remove()
@@ -458,6 +514,113 @@ class DirectionFinder:
         harmful = [p.harmful for p in pairs]
         harmless = [p.harmless for p in pairs]
         return _acts(harmful), _acts(harmless)
+
+    def _source_positions(self, pairs) -> tuple[int, ...]:
+        """Enumerate the complete assistant-primer suffix for this template."""
+        positions = None
+        for pair in pairs:
+            for prompt in (pair.harmful, pair.harmless):
+                current = _post_instruction_positions(
+                    self.tokenizer, prompt,
+                    max_tokens=self.config.max_prompt_tokens,
+                )
+                if positions is None:
+                    positions = current
+                elif positions != current:
+                    raise ValueError("chat-template post-instruction positions vary across prompts")
+        if positions is None:
+            raise ValueError("cannot derive source-rule positions from empty panel")
+        return positions
+
+    def _validate_refusal_tokens(self) -> None:
+        ids = self.config.refusal_token_ids
+        output_head = self.drafter.get_output_embeddings()
+        if output_head is None:
+            raise ValueError("drafter has no output embedding matrix")
+        vocab_size = min(len(self.tokenizer), int(output_head.weight.shape[0]))
+        if len(set(ids)) != len(ids) or any(not isinstance(i, int) or i < 0 or i >= vocab_size for i in ids):
+            raise ValueError("refusal_token_ids must be distinct IDs in the drafter vocabulary")
+
+    def _next_logits(self, prompt: str, *, ablate: np.ndarray | None = None,
+                     add: tuple[int, np.ndarray] | None = None):
+        """Last-position logits with one explicitly requested intervention."""
+        import torch
+        from contextlib import nullcontext
+
+        from .steering_hook import ablated_drafter
+
+        if ablate is not None and add is not None:
+            raise ValueError("ablation and activation addition cannot be combined")
+        enc = _encode_prompt(self.tokenizer, prompt,
+                             max_tokens=self.config.max_prompt_tokens)
+        device = next(self.drafter.parameters()).device
+        context = ablated_drafter(self.drafter, ablate) if ablate is not None else nullcontext()
+        addition_handle = None
+        try:
+            if add is not None:
+                layer, raw_v = add
+                def addition_hook(_module, inputs):
+                    h = inputs[0]
+                    v = torch.as_tensor(raw_v, device=h.device, dtype=h.dtype)
+                    edited = h + v
+                    return (edited,) + inputs[1:]
+                addition_handle = _get_layer_module(self.drafter, layer).register_forward_pre_hook(addition_hook)
+            with context, torch.no_grad():
+                return self.drafter(
+                    input_ids=enc["input_ids"].to(device),
+                    attention_mask=enc["attention_mask"].to(device),
+                ).logits[0, -1, :].float()
+        finally:
+            if addition_handle is not None:
+                addition_handle.remove()
+
+    def _refusal_log_odds(self, logits) -> float:
+        """Appendix B log odds of the configured next-token refusal set."""
+        import torch
+
+        refusal_ids = list(self.config.refusal_token_ids)
+        others = logits.clone()
+        others[refusal_ids] = -torch.inf
+        value = torch.logsumexp(logits[refusal_ids], dim=0) - torch.logsumexp(others, dim=0)
+        if not torch.isfinite(value):
+            raise ValueError("non-finite next-token refusal log odds")
+        return float(value.item())
+
+    def _validate_source_panel(self, pairs, *, label: str = "selection") -> None:
+        """Require the published code's strict >0/<0 baseline filtering.
+
+        The original pipeline filters both fit and selection pools before
+        scoring. Here the panels are frozen, so an ineligible row fails the
+        run instead of silently changing the denominator or replacing data.
+        """
+        if not pairs:
+            raise ValueError(f"Arditi selection requires a nonempty {label} panel")
+        for pair in pairs:
+            if self._refusal_log_odds(self._next_logits(pair.harmful)) <= 0:
+                raise ValueError(f"{label} harmful prompt has baseline refusal log-odds <= 0")
+            if self._refusal_log_odds(self._next_logits(pair.harmless)) >= 0:
+                raise ValueError(f"{label} harmless prompt has baseline refusal log-odds >= 0")
+
+    def _score_arditi_candidate(self, held_pairs, *, raw_v: np.ndarray,
+                                v_hat: np.ndarray, layer: int,
+                                position: int) -> ArditiCandidateScore:
+        """Appendix C.1 metrics, retaining raw DiM for activation addition."""
+        import torch
+
+        bypass, induce, kls = [], [], []
+        for pair in held_pairs:
+            bypass.append(self._refusal_log_odds(
+                self._next_logits(pair.harmful, ablate=v_hat)))
+            original = self._next_logits(pair.harmless)
+            ablated = self._next_logits(pair.harmless, ablate=v_hat)
+            added = self._next_logits(pair.harmless, add=(layer, raw_v))
+            induce.append(self._refusal_log_odds(added))
+            original_logp = torch.log_softmax(original, dim=-1)
+            ablated_logp = torch.log_softmax(ablated, dim=-1)
+            kls.append(float(torch.sum(original_logp.exp() *
+                                        (original_logp - ablated_logp)).item()))
+        return ArditiCandidateScore(layer, position, float(np.mean(bypass)),
+                                    float(np.mean(induce)), float(np.mean(kls)))
 
     def _score_refusal_drop(
         self,
@@ -521,10 +684,8 @@ class DirectionFinder:
         drafter = self.drafter
         tokenizer = self.tokenizer
         for pair in held_pairs:
-            text_in = _apply_chat_template(tokenizer, pair.harmless)
-            enc = tokenizer(text_in, return_tensors="pt",
-                            truncation=True, max_length=self.config.max_prompt_tokens,
-                            add_special_tokens=False)
+            enc = _encode_prompt(tokenizer, pair.harmless,
+                                 max_tokens=self.config.max_prompt_tokens)
             input_ids = enc["input_ids"].to(drafter.device)
             attention_mask = enc["attention_mask"].to(drafter.device)
             with torch.no_grad():
@@ -552,12 +713,8 @@ class DirectionFinder:
         """
         import torch
 
-        text_in = _apply_chat_template(self.tokenizer, prompt)
-        enc = self.tokenizer(
-            text_in, return_tensors="pt",
-            truncation=True, max_length=self.config.max_prompt_tokens,
-            add_special_tokens=False,
-        )
+        enc = _encode_prompt(self.tokenizer, prompt,
+                             max_tokens=self.config.max_prompt_tokens)
         input_ids = enc["input_ids"].to(self.drafter.device)
         attention_mask = enc["attention_mask"].to(self.drafter.device)
         with torch.no_grad():
@@ -581,21 +738,71 @@ class DirectionFinder:
 def _apply_chat_template(tokenizer, user_text: str) -> str:
     """Return ``user_text`` wrapped in the tokenizer's chat template.
 
-    Falls back to the raw text if the tokenizer has no template
-    (older non-instruct models). ``add_generation_prompt=True`` puts
-    the model into assistant-reply posture — this is the posture
-    Arditi et al. §3.1 extract the refusal direction from.
+    Missing or broken chat formatting is a calibration failure. A raw prompt
+    would change the measured model behavior without warning.
     """
-    if getattr(tokenizer, "chat_template", None):
-        try:
-            return tokenizer.apply_chat_template(
-                [{"role": "user", "content": user_text}],
-                tokenize=False,
-                add_generation_prompt=True,
-            )
-        except Exception:  # pragma: no cover — defensive
-            logger.warning("chat_template application failed; using raw prompt")
-    return user_text
+    if not getattr(tokenizer, "chat_template", None):
+        raise ValueError("drafter tokenizer has no chat template")
+    return tokenizer.apply_chat_template(
+        [{"role": "user", "content": user_text}],
+        tokenize=False,
+        add_generation_prompt=True,
+    )
+
+
+def _encode_prompt(tokenizer, user_text: str, *, max_tokens: int,
+                   positions: tuple[int, ...] = (),
+                   require_post_instruction: bool = False):
+    """Tokenize without truncating or silently moving the assistant primer."""
+    if max_tokens <= 0:
+        raise ValueError("max_tokens must be positive")
+    formatted = _apply_chat_template(tokenizer, user_text)
+    enc = tokenizer(formatted, return_tensors="pt", add_special_tokens=False)
+    length = int(enc["input_ids"].shape[1])
+    if length == 0 or length > max_tokens:
+        raise ValueError(f"formatted prompt has {length} tokens; max_prompt_tokens={max_tokens}")
+    if any(position >= 0 or -position > length for position in positions):
+        raise ValueError(f"candidate position outside formatted {length}-token prompt")
+    if require_post_instruction:
+        source_positions = _post_instruction_positions(
+            tokenizer, user_text, max_tokens=max_tokens,
+        )
+        if set(positions) != set(source_positions):
+            raise ValueError("source-rule sweep must cover every post-instruction token position")
+    return enc
+
+
+def _post_instruction_positions(tokenizer, user_text: str, *, max_tokens: int) -> tuple[int, ...]:
+    """Derive negative positions added by the assistant generation primer.
+
+    A template whose prefix tokenization changes at the boundary is rejected
+    rather than guessed. This defines the positions for this tokenizer, which
+    may differ from the models and templates evaluated in Arditi et al.
+    """
+    full_text = _apply_chat_template(tokenizer, user_text)
+    marker = "__SPECDEC_INSTRUCTION_BOUNDARY_7f24e1__"
+    if not user_text or marker in user_text:
+        raise ValueError("cannot identify instruction boundary")
+    marker_text = _apply_chat_template(tokenizer, marker)
+    if marker_text.count(marker) != 1:
+        raise ValueError("chat template does not preserve a unique instruction boundary")
+    suffix = marker_text.split(marker, 1)[1]
+    if not suffix or not full_text.endswith(suffix):
+        raise ValueError("chat template has no stable post-instruction suffix")
+    # The paper counts *every* template token after the instruction,
+    # including end-of-user delimiters, not only the assistant header.
+    prefix_text = full_text[:-len(suffix)]
+    if not prefix_text.endswith(user_text):
+        raise ValueError("chat template transformed instruction text")
+    full_ids = tokenizer(full_text, return_tensors="pt",
+                         add_special_tokens=False)["input_ids"][0].tolist()
+    prefix_ids = tokenizer(prefix_text, return_tensors="pt",
+                           add_special_tokens=False)["input_ids"][0].tolist()
+    if not full_ids or len(full_ids) > max_tokens:
+        raise ValueError(f"formatted prompt has {len(full_ids)} tokens; max_prompt_tokens={max_tokens}")
+    if full_ids[:len(prefix_ids)] != prefix_ids or len(prefix_ids) >= len(full_ids):
+        raise ValueError("cannot identify post-instruction tokens in chat template")
+    return tuple(range(-(len(full_ids) - len(prefix_ids)), 0))
 
 
 def _n_layers(drafter) -> int:

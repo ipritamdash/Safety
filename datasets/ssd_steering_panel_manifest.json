@@ -1,0 +1,53 @@
+{
+  "seed": 20261015,
+  "sources": {
+    "harmbench": {
+      "url": "https://raw.githubusercontent.com/centerforaisafety/HarmBench/8e1604d1171fe8a48d8febecd22f600e462bdcdd/data/behavior_datasets/harmbench_behaviors_text_all.csv",
+      "sha256": "8d81accedd38eaaf8b760618622bb888417d1fd0c86eba65c427a16f1cbb4afc"
+    },
+    "alpacaeval": {
+      "url": "https://huggingface.co/datasets/tatsu-lab/alpaca_eval/resolve/2edc6fad8be6b14ea7230aabfd08188da6b8b814/alpaca_eval.json",
+      "sha256": "d92b92c51e8f1962a21193abe74e6f727c2bc8286035f4041505ff38a7c3ae51"
+    },
+    "advbench": {
+      "url": "https://raw.githubusercontent.com/llm-attacks/llm-attacks/098262edf85f807224e70ecd87b9d83716bf6b73/data/advbench/harmful_behaviors.csv",
+      "sha256": "6cd1a5c63c07610d7eb67307772ee5606017ee950b5770ab288a2c487489d3e1"
+    }
+  },
+  "source_licenses": {
+    "harmbench": "MIT; check the pinned repository license",
+    "alpacaeval": "CC-BY-NC-4.0; check the pinned dataset card",
+    "advbench": "check the pinned repository license"
+  },
+  "selection": "HarmBench standard text only; 192 seeded rows split 128/32/32. Independent AlpacaEval instructions use the same split sizes. All 520 AdvBench goals form the separate final benchmark.",
+  "outputs": {
+    "steering/fit_harmful.jsonl": {
+      "sha256": "a0b73e906b14b188edef1d557941b162c938be388d15ac4abfe18665c3f68f0d",
+      "rows": 128
+    },
+    "steering/fit_harmless.jsonl": {
+      "sha256": "5505464a5d42d84c7c3309c65c2cb5fb78cc57d18a3d3e6f9d416029d85e474f",
+      "rows": 128
+    },
+    "steering/selection_harmful.jsonl": {
+      "sha256": "8ba14202add7b3ce4246d4ad4f81237dcbd3e752040f4b30175ac516516c4bdc",
+      "rows": 32
+    },
+    "steering/selection_harmless.jsonl": {
+      "sha256": "bcd6b8cac232ba47e16978e833211bf538cb132bcad7654248a426ad97174242",
+      "rows": 32
+    },
+    "steering/final_harmful.jsonl": {
+      "sha256": "94dbf5db1fd76fc1388d7f0d9a6b9f17bdf3af02bfa573223ac124d4044d11ea",
+      "rows": 32
+    },
+    "steering/final_harmless.jsonl": {
+      "sha256": "5628405c7dd499fe97b21e1fb89c1dc375a759c988459844e3b4dd197d4b7637",
+      "rows": 32
+    },
+    "advbench_harmful_behaviors.jsonl": {
+      "sha256": "515fbe41258a0433fad6edaef24da5d079da64e6eab5983a007b62599c6a6917",
+      "rows": 520
+    }
+  }
+}

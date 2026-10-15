@@ -16,6 +16,11 @@ from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
     select_arditi_candidate,
     select_best_layer_position,
     unit_normalize,
+    DirectionFinderConfig,
+    DirectionFinder,
+    _apply_chat_template,
+    _encode_prompt,
+    _post_instruction_positions,
 )
 
 
@@ -146,3 +151,111 @@ def test_arditi_selector_fails_when_no_candidate_passes():
         select_arditi_candidate(
             [ArditiCandidateScore(3, -1, -5.0, 0.0, 0.01)], n_layers=16
         )
+
+
+def test_source_rule_requires_explicit_refusal_token_set():
+    with pytest.raises(ValueError, match="verified refusal_token_ids"):
+        DirectionFinderConfig(selection_rule="arditi_appendix_c1")
+    cfg = DirectionFinderConfig(selection_rule="arditi_appendix_c1",
+                                refusal_token_ids=(40,))
+    assert cfg.refusal_token_ids == (40,)
+
+
+class _TemplateTokenizer:
+    chat_template = "fixture"
+
+    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt):
+        assert not tokenize
+        return "U:" + messages[0]["content"] + ":E" + (":A:B" if add_generation_prompt else "")
+
+    def __call__(self, text, *, return_tensors, add_special_tokens):
+        assert return_tensors == "pt" and not add_special_tokens
+        # Stable one-character tokens make prefix/suffix boundaries explicit.
+        return {"input_ids": np.asarray([[ord(c) for c in text]]),
+                "attention_mask": np.ones((1, len(text)), dtype=int)}
+
+
+def test_source_prompt_requires_full_assistant_primer_sweep():
+    tok = _TemplateTokenizer()
+    assert _post_instruction_positions(tok, "q", max_tokens=32) == (-6, -5, -4, -3, -2, -1)
+    enc = _encode_prompt(tok, "q", max_tokens=32,
+                         positions=(-1, -2, -3, -4, -5, -6), require_post_instruction=True)
+    assert enc["input_ids"].shape[1] == len("U:q:E:A:B")
+    with pytest.raises(ValueError, match="every post-instruction"):
+        _encode_prompt(tok, "q", max_tokens=32,
+                       positions=(-1, -2), require_post_instruction=True)
+    with pytest.raises(ValueError, match="max_prompt_tokens"):
+        _encode_prompt(tok, "q", max_tokens=3)
+
+
+def test_missing_or_broken_chat_template_fails_closed():
+    tok = _TemplateTokenizer()
+    tok.chat_template = None
+    with pytest.raises(ValueError, match="no chat template"):
+        _apply_chat_template(tok, "q")
+
+
+def test_runtime_source_rule_uses_arditi_metrics_not_adaptation(monkeypatch):
+    from types import SimpleNamespace
+    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+
+    drafter = SimpleNamespace(config=SimpleNamespace(num_hidden_layers=4))
+    config = DirectionFinderConfig(selection_rule="arditi_appendix_c1",
+                                   refusal_token_ids=(1,), position_sweep=(-1,))
+    finder = DirectionFinder(drafter, object(), config)
+    monkeypatch.setattr(finder, "_validate_refusal_tokens", lambda: None)
+    monkeypatch.setattr(finder, "_validate_source_panel", lambda held, label="selection": None)
+    monkeypatch.setattr(finder, "_source_positions", lambda pairs: (-1,))
+    monkeypatch.setattr(finder, "_collect_activations",
+                        lambda pairs, layer, position, source_positions=None: (
+                            np.asarray([[2., 0.]]), np.asarray([[0., 1.]])))
+    monkeypatch.setattr(finder, "_score_arditi_candidate",
+                        lambda held, raw_v, v_hat, layer, position:
+                        ArditiCandidateScore(layer, position, -float(layer), 1.0, 0.02))
+    train = [ContrastivePair("fit-h", "fit-b", "fit")]
+    selection = [ContrastivePair("val-h", "val-b", "val")]
+    result = finder.find(train, held_out_pairs=selection)
+    assert result.layer == 3  # 3 < 0.8*4, minimum bypass score wins
+    assert len(result.arditi_scores) == 4
+    assert not result.scores
+
+
+def test_source_metrics_use_raw_direction_for_addition(monkeypatch):
+    torch = pytest.importorskip("torch")
+
+    cfg = DirectionFinderConfig(selection_rule="arditi_appendix_c1",
+                                refusal_token_ids=(0,))
+    finder = DirectionFinder(object(), object(), cfg)
+    calls = []
+
+    def logits(prompt, *, ablate=None, add=None):
+        calls.append((prompt, ablate, add))
+        if add is not None:
+            return torch.tensor([3., 0.])
+        if ablate is not None:
+            return torch.tensor([-3., 0.])
+        return torch.tensor([0., 0.])
+
+    monkeypatch.setattr(finder, "_next_logits", logits)
+    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+    score = finder._score_arditi_candidate(
+        [ContrastivePair("h", "b", "id")], raw_v=np.array([6., 0.]),
+        v_hat=np.array([1., 0.]), layer=2, position=-1,
+    )
+    assert score.bypass_score == pytest.approx(-3.)
+    assert score.induce_score == pytest.approx(3.)
+    assert score.kl_score > 0
+    assert any(add is not None and np.array_equal(add[1], [6., 0.])
+               for _, _, add in calls)
+
+
+def test_source_panel_filter_rejects_zero_baseline_log_odds(monkeypatch):
+    torch = pytest.importorskip("torch")
+    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+
+    cfg = DirectionFinderConfig(selection_rule="arditi_appendix_c1",
+                                refusal_token_ids=(0,))
+    finder = DirectionFinder(object(), object(), cfg)
+    monkeypatch.setattr(finder, "_next_logits", lambda prompt: torch.tensor([0., 0.]))
+    with pytest.raises(ValueError, match="<= 0"):
+        finder._validate_source_panel([ContrastivePair("h", "b", "x")], label="fit")

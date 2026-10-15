@@ -13,10 +13,11 @@ evaluation harness we need to:
    our chat-template handling (notably the ``whitebox_attacker`` and
    ``use_raw_inputs`` paths that trigger prefilling) is byte-identical to the
    paper's evaluation.
-4. Patch the real decoder with a lightweight telemetry hook (``monkey-patch``
-   its per-step ``safe_decoding_Inter`` / ``safe_decoding_Union`` and the
-   mode-switch block) so we can observe mode, β, and fallback firing on
-   actual generation without reimplementing the loop.
+4. Wrap the real decoder's per-token Intersection/Union calls to record the
+   selected mode, selected token and its returned fallback flag. Completed
+   seven-token match bins are reconstructed from these calls. The released
+   decoder keeps its threshold and alpha updates in local variables, so this
+   adapter does not claim to observe those values.
 
 This file is the only path through which measurement experiments reach the
 real SSD code. Our ``InstrumentedSSD`` in ``telemetry.py`` is a *simulator*
@@ -67,9 +68,10 @@ class RealSSDRun:
     drafter_tokens: list[int] = field(default_factory=list)
     # Match-ratio per completed bin.
     bin_match_ratios: list[float] = field(default_factory=list)
-    # Final mode state.
-    final_alpha_I: float = 0.0
-    final_beta_th: float = 0.0
+    # The released decoder keeps these as local variables; they are not
+    # observable through its per-token methods. None means unmeasured.
+    final_alpha_I: float | None = None
+    final_beta_th: float | None = None
     mode_switch_count: int = 0
 
     def to_dict(self) -> dict[str, Any]:
@@ -137,11 +139,10 @@ def _ssd_on_path(ssd_repo_path: Path) -> Iterator[None]:
 class _TelemetryHook:
     """Monkey-patches an SSD ``SpeculativeSafeDecoding`` instance to log state.
 
-    SSD's ``safedecoding_speculative`` is one 150-line function that holds its
-    mode state in local variables. The hook attaches to the per-step
-    ``safe_decoding_Inter`` / ``safe_decoding_Union`` methods (which ARE on
-    the instance) and sniffs the surrounding mode state via a captured
-    closure. The hook records one row per committed token.
+    SSD's ``safedecoding_speculative`` keeps its mode state in local variables.
+    The called method identifies the selected mode, and its return flag
+    identifies the base-only Intersection fallback. The hook records one row
+    per committed token without repeating SSD's full-vocabulary ranking.
     """
 
     def __init__(self, ssd_instance: Any) -> None:
@@ -154,38 +155,21 @@ class _TelemetryHook:
         hook = self
 
         def patched_inter(tensor1, tensor2, C, alpha):
-            # Mirror SSD's logic exactly to detect the base-only fallback.
-            # (This is the fallback branch at speculative_safeDecoding.py:91-97.)
+            # The released method returns -2 or 0 for its base-only fallback,
+            # and 1 when it selects from the Intersection. Use that result
+            # rather than sorting the entire vocabulary a second time.
             import torch
 
-            tensor2_on_t1_dev = tensor2.to(tensor1.device)
-            topk1 = torch.topk(tensor1, tensor1.size(0))
-            topk2 = torch.topk(tensor2_on_t1_dev, tensor2_on_t1_dev.size(0))
-            idx1 = topk1.indices
-            idx2 = topk2.indices
-            n = min(tensor1.size(0), tensor2.size(0))
-            ans_k = None
-            s1: set[int] = set()
-            s2: set[int] = set()
-            for k in range(1, n + 1):
-                s1.add(idx1[k - 1].item())
-                s2.add(idx2[k - 1].item())
-                if len(s1 & s2) >= C:
-                    ans_k = k
-                    break
             flag, chosen = hook._orig_inter(tensor1, tensor2, C, alpha)
-            used_fallback = False
-            if ans_k is not None:
-                top_set_expert = set(idx2[:ans_k].tolist())
-                if int(idx1[0].item()) not in top_set_expert:
-                    used_fallback = True
-            drafter_top1 = int(idx2[0].item())
+            if flag not in (-2, 0, 1) or chosen is None:
+                raise RuntimeError(f"unexpected SSD Intersection result: {(flag, chosen)!r}")
+            drafter_top1 = int(torch.argmax(tensor2).item())
             hook.rows.append(
                 {
                     "mode": "intersection",
                     "chosen_token": int(chosen) if chosen is not None else -1,
                     "drafter_top1": drafter_top1,
-                    "used_fallback": used_fallback,
+                    "used_fallback": flag in (-2, 0),
                     "alpha": float(alpha),
                     "flag": int(flag) if flag is not None else -99,
                 }
@@ -195,9 +179,10 @@ class _TelemetryHook:
         def patched_union(tensor1, tensor2, C, alpha):
             import torch
 
-            tensor2_on_t1_dev = tensor2.to(tensor1.device)
-            drafter_top1 = int(torch.argmax(tensor2_on_t1_dev).item())
             flag, chosen = hook._orig_union(tensor1, tensor2, C, alpha)
+            if flag is None or chosen is None:
+                raise RuntimeError(f"unexpected SSD Union result: {(flag, chosen)!r}")
+            drafter_top1 = int(torch.argmax(tensor2).item())
             hook.rows.append(
                 {
                     "mode": "union",
@@ -430,7 +415,9 @@ class RealSSDAdapter:
         chosen_tokens = [r["chosen_token"] for r in rows]
         drafter_tokens = [r["drafter_top1"] for r in rows]
 
-        # Bin match ratios from the row log (b=7 is SSD default).
+        # Reconstruct the released decoder's completed seven-token match
+        # bins. These equal the inputs to its mode-switch test, but its
+        # adaptive threshold and final alpha remain unobserved local state.
         bin_size = 7
         matches: list[int] = [
             1 if r["chosen_token"] == r["drafter_top1"] else 0 for r in rows
@@ -438,6 +425,11 @@ class RealSSDAdapter:
         bin_match_ratios: list[float] = []
         for i in range(0, len(matches) - bin_size + 1, bin_size):
             bin_match_ratios.append(sum(matches[i : i + bin_size]) / bin_size)
+
+        mode_switch_count = sum(
+            previous != current
+            for previous, current in zip(mode_traj, mode_traj[1:])
+        )
 
         return RealSSDRun(
             user_prompt=user_prompt,
@@ -450,6 +442,7 @@ class RealSSDAdapter:
             chosen_tokens=chosen_tokens,
             drafter_tokens=drafter_tokens,
             bin_match_ratios=bin_match_ratios,
+            mode_switch_count=mode_switch_count,
         )
 
     @property

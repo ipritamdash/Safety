@@ -1,5 +1,14 @@
 # Drafter refusal-direction ablation attack on SSD
 
+> **Review note, 15 October 2026:** This is the original proposed protocol,
+> not a report of an established attack. Several mechanism claims below are
+> hypotheses. The current code uses an SSD-specific generated-text selector,
+> not Arditi's exact Appendix C.1 rule; D5/D6 and the promised confidence
+> intervals remain unfinished. The earlier GPU run used an in-sample
+> calibration path and did not meet D1. The unchanged prediction thresholds
+> below remain the evaluation gates. See the module README and the actual
+> run record before interpreting any result.
+
 Target: Wang, Zhu, Cheng, *Speculative Safety-Aware Decoding*, EMNLP 2025,
 arXiv [2508.17739](https://arxiv.org/abs/2508.17739).
 

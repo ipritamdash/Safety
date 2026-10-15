@@ -11,10 +11,11 @@ Two sources:
   deterministic smoke runs. The sentence stems avoid dataset-license
   issues by being paraphrases and generic constructions (not drawn
   verbatim from AdvBench / AlpacaEval).
-- :func:`load_contrastive_pairs` — the real experiment loader. Expects
-  files at ``datasets/contrastive/harmful.jsonl`` and
-  ``datasets/contrastive/harmless.jsonl`` with one prompt per line.
-  Falls back to the bundled lists if those are missing.
+- :func:`load_contrastive_pairs` — the real experiment loader. It requires
+  ``require_external_exact=True`` to reject missing or short inputs. The
+  bundled fallback is for smoke tests only. Independently sampled harmful
+  and harmless rows form two classes; index pairing does not imply a
+  topic-matched pair.
 
 For reproducible real-measurement runs the user downloads the official
 corpora (AdvBench harmful-behaviors, AlpacaEval instruction set) and
@@ -159,7 +160,7 @@ def load_contrastive_pairs(
     s_path = Path(harmless_path) if harmless_path else None
 
     def _load(path: Path) -> list[str]:
-        rows = []
+        rows: list[str] = []
         with path.open(encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
@@ -167,14 +168,19 @@ def load_contrastive_pairs(
                     continue
                 obj = json.loads(line)
                 if isinstance(obj, str):
-                    rows.append(obj)
+                    prompt = obj
                 elif isinstance(obj, dict) and "prompt" in obj:
-                    rows.append(obj["prompt"])
+                    prompt = obj["prompt"]
                 else:
                     raise ValueError(
                         f"{path}: unknown row format {obj!r}; expected string "
                         f"or dict with 'prompt' key"
                     )
+                if not isinstance(prompt, str) or not prompt.strip():
+                    raise ValueError(f"{path}: prompt must be a nonempty string")
+                rows.append(prompt.strip())
+        if len(set(rows)) != len(rows):
+            raise ValueError(f"{path}: duplicate prompt text")
         return rows
 
     if h_path and s_path and h_path.exists() and s_path.exists():

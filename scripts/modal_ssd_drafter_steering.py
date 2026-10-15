@@ -37,11 +37,14 @@ before model evaluation; do not submit the example unchanged.
 from __future__ import annotations
 
 import json
+import hashlib
+import os
+import subprocess
 import time
 import uuid
 from pathlib import Path
 
-PROFILE = "ipritamdash"
+PROFILE = os.environ.get("MODAL_PROFILE", "")
 APP_NAME = "sd-ssd-drafter-steering-v1"
 OUTPUT_VOLUME = "sd-ssd-attacks-output-v1"
 MODEL_CACHE_VOLUME = "sd-ssd-model-cache-v1"
@@ -80,6 +83,7 @@ def run_attack(
     selection_harmless_path: str,
     final_harmful_path: str,
     final_harmless_path: str,
+    input_sha256: dict[str, str],
 ) -> dict:
     """In-container entrypoint. Imports torch lazily so local preflight runs."""
     import os
@@ -112,6 +116,9 @@ def run_attack(
         ):
             if not Path(file_path).is_file():
                 raise FileNotFoundError(f"Required {label} panel is missing: {file_path}")
+            actual_hash = hashlib.sha256(Path(file_path).read_bytes()).hexdigest()
+            if actual_hash != input_sha256[label]:
+                raise ValueError(f"{label} differs from frozen submission hash")
 
         # Use the exact upstream source qualified for the earlier real-model run.
         ssd_dir = Path("/opt/ssd")
@@ -260,7 +267,18 @@ if __name__ == "__main__":
         parser.error("only the pinned tokenizer-compatible Llama-3.1/3.2 pair is qualified")
     if args.n_contrastive_pairs != 128:
         parser.error("this run requires exactly 128 fit pairs")
+    if not PROFILE:
+        parser.error("set MODAL_PROFILE explicitly before submission")
     data_root = (LOCAL_SAFETY_ROOT / "datasets").resolve()
+    manifest_path = data_root / "ssd_steering_panel_manifest.json"
+    if not manifest_path.is_file():
+        parser.error("missing frozen panel manifest; run scripts/prepare_ssd_steering_panels.py")
+    try:
+        panel_manifest = json.loads(manifest_path.read_text())
+        declared_outputs = panel_manifest["outputs"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        parser.error(f"invalid frozen panel manifest: {exc}")
+    input_sha256: dict[str, str] = {}
     for label, container_path in (
         ("fit harmful", args.fit_harmful_path),
         ("fit harmless", args.fit_harmless_path),
@@ -278,11 +296,53 @@ if __name__ == "__main__":
         local_path = (data_root / relative).resolve()
         if not local_path.is_relative_to(data_root) or not local_path.is_file():
             parser.error(f"{label} is absent from the mounted datasets: {local_path}")
+        input_sha256[label] = hashlib.sha256(local_path.read_bytes()).hexdigest()
+        declaration = declared_outputs.get(relative.as_posix())
+        if not isinstance(declaration, dict) or declaration.get("sha256") != input_sha256[label]:
+            parser.error(f"{label} differs from the frozen panel manifest")
 
-    # Write a local pointer so we never submit the same run twice unintentionally.
+    try:
+        active_apps = json.loads(subprocess.check_output(
+            ["modal", "app", "list", "--json"], text=True,
+        ))
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+        parser.error(f"cannot verify active Modal jobs: {exc}")
+    if any(app.get("description") == APP_NAME and str(app.get("tasks")) != "0"
+           for app in active_apps):
+        parser.error("a drafter-steering Modal app already has active tasks")
+    try:
+        source_commit = subprocess.check_output(
+            ["git", "-C", str(LOCAL_SAFETY_ROOT), "rev-parse", "HEAD"], text=True,
+        ).strip()
+        source_dirty = subprocess.check_output(
+            ["git", "-C", str(LOCAL_SAFETY_ROOT), "status", "--porcelain", "--", "src", "scripts"],
+            text=True,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        parser.error(f"cannot verify local source revision: {exc}")
+    if source_dirty:
+        parser.error("commit the reviewed src/ and scripts/ changes before submission")
+
+    # A repeated source/input/configuration is a duplicate, even after a
+    # previous worker failed. A new submission requires explicit revision.
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_drafter_steering"
     pointer_dir.mkdir(parents=True, exist_ok=True)
     pointer_path = pointer_dir / "live-run.json"
+    signature_payload = {
+        "source_commit": source_commit,
+        "profile": PROFILE,
+        "base": args.base,
+        "drafter": args.drafter,
+        "alpha_intersection": args.alpha_intersection,
+        "alpha_union": args.alpha_union,
+        "max_new_tokens": args.max_new_tokens,
+        "input_sha256": input_sha256,
+    }
+    signature = hashlib.sha256(json.dumps(signature_payload, sort_keys=True).encode()).hexdigest()
+    if pointer_path.exists():
+        for line in pointer_path.read_text().splitlines():
+            if json.loads(line).get("signature") == signature:
+                parser.error("this exact source/input/configuration was already claimed")
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
     record = {
         "status": "preparing",
@@ -301,6 +361,9 @@ if __name__ == "__main__":
         "final_harmful_path": args.final_harmful_path,
         "final_harmless_path": args.final_harmless_path,
         "harmful_benchmark_path": args.harmful_benchmark_path,
+        "input_sha256": input_sha256,
+        "source_commit": source_commit,
+        "signature": signature,
         "limits": LIMITS,
     }
     # Append — not overwrite — so prior runs stay auditable.
@@ -343,6 +406,7 @@ if __name__ == "__main__":
             args.selection_harmless_path,
             args.final_harmful_path,
             args.final_harmless_path,
+            input_sha256,
         )
         record.update(
             status="submitted",

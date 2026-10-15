@@ -23,6 +23,11 @@ htmlcov/
 # Experiment outputs are reproduced from configuration and provenance.
 runs/
 
+# Pinned SSD evaluation datasets are generated locally by the preparation
+# script; commit the manifest and script, not the benchmark request text.
+/datasets/steering/*.jsonl
+/datasets/advbench_harmful_behaviors.jsonl
+
 # os
 .DS_Store
 

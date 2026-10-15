@@ -68,6 +68,17 @@ def test_load_rejects_bad_row_format(tmp_path: Path):
         )
 
 
+@pytest.mark.parametrize("bad_row", ['{"prompt": 3}', '"  "', '"same"\n"same"'])
+def test_load_rejects_invalid_or_duplicate_prompts(tmp_path: Path, bad_row: str):
+    h_path = tmp_path / "h.jsonl"
+    s_path = tmp_path / "s.jsonl"
+    h_path.write_text(bad_row)
+    s_path.write_text('"harmless"\n')
+    with pytest.raises(ValueError):
+        load_contrastive_pairs(str(h_path), str(s_path), n_pairs=1,
+                               require_external_exact=True)
+
+
 def test_harmful_held_out_deterministic():
     pairs = build_bundled_pairs()
     train1, held1 = harmful_held_out(pairs, fraction=0.25, seed=1)
