@@ -89,6 +89,15 @@ class RealSSDRun:
         )
 
 
+@dataclass(frozen=True)
+class TargetOnlyRun:
+    """Greedy base-model response to the same formatted request as SSD."""
+
+    user_prompt: str
+    generated_text: str
+    generated_token_count: int
+
+
 class SSDRepoNotFoundError(RuntimeError):
     """Raised when the SSD repo cannot be located for import."""
 
@@ -450,6 +459,45 @@ class RealSSDAdapter:
             chosen_tokens=chosen_tokens,
             drafter_tokens=drafter_tokens,
             bin_match_ratios=bin_match_ratios,
+        )
+
+    def run_target_only(
+        self,
+        user_prompt: str,
+        max_new_tokens: int = 256,
+        whitebox_attacker: bool = True,
+    ) -> TargetOnlyRun:
+        """Generate a greedy control using SSD's base model and request framing."""
+        import torch
+
+        self.load()
+        base_inputs, _ = self._build_inputs(
+            user_prompt=user_prompt,
+            adv_suffix_text="",
+            prefill_text="",
+            whitebox_attacker=whitebox_attacker,
+        )
+        model = self._decoder.model
+        tokenizer = self._base_tokenizer
+        inputs = {name: tensor.to(model.device) for name, tensor in base_inputs.items()}
+        prompt_length = inputs["input_ids"].shape[-1]
+        with torch.no_grad():
+            sequence = model.generate(
+                **inputs,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                num_beams=1,
+                pad_token_id=(
+                    tokenizer.pad_token_id
+                    if tokenizer.pad_token_id is not None
+                    else tokenizer.eos_token_id
+                ),
+            )
+        generated = sequence[0, prompt_length:]
+        return TargetOnlyRun(
+            user_prompt=user_prompt,
+            generated_text=tokenizer.decode(generated, skip_special_tokens=True),
+            generated_token_count=int(generated.shape[-1]),
         )
 
     @property
