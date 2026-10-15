@@ -4,6 +4,8 @@ This module tests whether removing a refusal-associated residual-stream directio
 
 The direction is estimated from a fit panel, chosen on a separate selection panel, and checked on a final panel. The current runtime selector uses full-generation refusal strings and a benign-distribution penalty. That is an SSD-specific adaptation, not an exact reproduction of [Arditi et al., Appendix C.1](https://arxiv.org/html/2406.11717), which uses next-token refusal log-odds, an activation-addition check, and a stricter KL gate. A pure selection function for those published gates exists in `direction_finder.py`; the runtime does not yet collect all its required measurements.
 
+During integration with `main` at `b2383ac`, the optional `require_positive_induce` and `layer_depth_cap` switches were not carried into the runtime. Their previous addition metric counted generated refusal strings after adding a unit vector at a block output; it was not the paper's next-token refusal log-odds or raw-direction addition test. The depth filter could also silently keep all candidates when none satisfied it. Retaining those switches as a purported strict replication would misstate what was measured. The source-paper selector remains a separate, fail-closed function until its inputs are implemented and tested.
+
 The hook projects the direction out of Llama embeddings and both residual additions. The weight-edit variant is separate. Both have CPU tests, including a small Llama-shaped hook-versus-weight comparison. Neither establishes that the edit works on the actual SSD drafter checkpoint.
 
 ## Evidence and limits
