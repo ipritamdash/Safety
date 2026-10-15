@@ -244,7 +244,9 @@ class DirectionFinderConfig:
     # checks all layers and derives every post-instruction position from the
     # loaded tokenizer's actual chat template.
     held_out_fraction: float = 0.25
-    max_prompt_tokens: int = 128
+    # Capacity for complete formatted calibration prompts. The pinned 2026-10-15
+    # panels reach 283 tokens; _encode_prompt still rejects overflow, never truncates.
+    max_prompt_tokens: int = 512
     batch_size: int = 8
     # Legacy composite weight — kept so the composite score field is
     # still populated, but the selection rule below is the one that
