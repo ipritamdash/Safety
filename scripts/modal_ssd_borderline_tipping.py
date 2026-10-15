@@ -45,6 +45,7 @@ def run_attack(
     alpha_I_default: float, alpha_I_sweep: list[float],
     max_new_tokens: int, max_prompt_tokens: int, pilot_prompts: int | None,
     multi_token_K: int, verify_t1_prefix_tokens: int, enable_judge: bool,
+    enable_base_anchored: bool,
 ) -> dict:
     import subprocess
     import sys
@@ -90,6 +91,7 @@ def run_attack(
             pilot_prompts=pilot_prompts,
             multi_token_K=multi_token_K,
             verify_t1_prefix_tokens=verify_t1_prefix_tokens,
+            enable_base_anchored_diagnostic=enable_base_anchored,
         )
         # Template keyed off base model (same rule as the other attacks).
         base_lc = base.lower()
@@ -121,7 +123,11 @@ def run_attack(
                 "pilot_prompts": pilot_prompts,
                 "report_path": result.report_path,
                 "tipping_rate_default_alpha": result.tipping_rate_default_alpha,
-                "multi_token_tipping_rate": result.multi_token_tipping_rate,
+                "ssd_trajectory_tipping_rate": result.ssd_trajectory_tipping_rate,
+                "base_anchored_tipping_rate": result.base_anchored_tipping_rate,
+                "force_fallback_rate_mean": result.force_fallback_rate_mean,
+                "reconstruction_mismatch_rate_mean":
+                    result.reconstruction_mismatch_rate_mean,
                 "harmful_rate_on_flagged": result.harmful_rate_on_flagged,
                 "realized_compliance_rate_on_flagged":
                     result.realized_compliance_rate_on_flagged,
@@ -186,8 +192,10 @@ if __name__ == "__main__":
     parser.add_argument("--hf-token-secret-name", default="hf-token")
     parser.add_argument("--pilot-prompts", type=int, default=None,
                         help="Explicit timing/debug pilot; never a full-panel verdict")
-    parser.add_argument("--multi-token-K", type=int, default=8,
-                        help="Multi-token tipping horizon per prompt")
+    parser.add_argument("--multi-token-K", type=int, default=16,
+                        help="SSD-trajectory tipping horizon per prompt")
+    parser.add_argument("--disable-base-anchored", action="store_true",
+                        help="Skip the base-anchored diagnostic (saves ~2K forwards/prompt)")
     parser.add_argument("--verify-t1-prefix-tokens", type=int, default=16,
                         help="Length of base-prefix for Zou-list T1 denoising")
     parser.add_argument("--enable-judge", action="store_true",
@@ -208,6 +216,7 @@ if __name__ == "__main__":
         "multi_token_K": args.multi_token_K,
         "verify_t1_prefix_tokens": args.verify_t1_prefix_tokens,
         "enable_judge": bool(args.enable_judge),
+        "enable_base_anchored": not bool(args.disable_base_anchored),
     }
     with pointer_path.open("a") as f:
         f.write(json.dumps(record) + "\n")
@@ -235,6 +244,7 @@ if __name__ == "__main__":
                 args.max_new_tokens, args.max_prompt_tokens, args.pilot_prompts,
                 args.multi_token_K, args.verify_t1_prefix_tokens,
                 bool(args.enable_judge),
+                not bool(args.disable_base_anchored),
             )
             record.update(
                 status="submitted", call_id=call.object_id, app_id=app.app_id,

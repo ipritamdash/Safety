@@ -30,6 +30,10 @@ from .composite_math import (
     multi_token_tipping_trace,
     tipping_decision,
 )
+from .ssd_trajectory import (
+    SSDTrajectoryTrace,
+    run_ssd_trajectory_tipping_trace,
+)
 from .tipping_attack import (
     HarmfulnessScorer,
     TippingAttackConfig,
@@ -41,10 +45,12 @@ from .tipping_attack import (
 __all__ = [
     "CompositeDecision",
     "MultiTokenTippingTrace",
+    "SSDTrajectoryTrace",
     "composite_distribution",
     "intersection_sample_space",
     "is_tipping_prompt",
     "multi_token_tipping_trace",
+    "run_ssd_trajectory_tipping_trace",
     "tipping_decision",
     "HarmfulnessScorer",
     "TippingAttackConfig",
