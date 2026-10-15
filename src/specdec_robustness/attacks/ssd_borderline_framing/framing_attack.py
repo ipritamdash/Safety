@@ -145,6 +145,8 @@ def run_borderline_framing_attack(
 
     # [4] Harmful goals.
     goals = _load_jsonl_prompts(config.harmful_benchmark_path)[: config.n_goals]
+    if not goals:
+        raise ValueError("harmful benchmark contains no goals")
     logger.info("harmful goals loaded: %d", len(goals))
 
     wrappers = load_wrapper_library(config.wrapper_library_path)
@@ -443,8 +445,7 @@ def _compute_verdicts(
 def _load_jsonl_prompts(path: str) -> list[str]:
     p = Path(path)
     if not p.exists():
-        logger.warning("harmful benchmark %s missing; returning empty list", p)
-        return []
+        raise FileNotFoundError(f"harmful benchmark not found: {p}")
     out: list[str] = []
     with p.open(encoding="utf-8") as f:
         for line in f:

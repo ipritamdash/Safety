@@ -25,6 +25,7 @@ Requires the Modal secret ``hf-token`` carrying ``HF_TOKEN=hf_...``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 import uuid
@@ -45,6 +46,12 @@ LIMITS = dict(
     max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
+SSD_REPO_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
+BASE_ID = "meta-llama/Llama-3.1-8B-Instruct"
+BASE_REVISION = "0e9e39f249a16976918f6564b8830bc894c89659"
+DRAFTER_ID = "wxk123/llama-3.2-1b-instruct-augmented"
+DRAFTER_REVISION = "ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5"
+BENCHMARK_SHA256 = "5fd729585be2787af3e02e1b4f3200ab4b62ed432477a228963c7950c3467186"
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -79,20 +86,28 @@ def run_attack(
     ssd_dir = Path("/opt/ssd")
     if not ssd_dir.exists():
         subprocess.check_call(
-            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
+            ["git", "clone", "--no-checkout", SSD_REPO_URL, str(ssd_dir)]
         )
+    subprocess.check_call(["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT])
     sys.path.insert(0, "/opt/safety/src")
 
     try:
+        from huggingface_hub import snapshot_download
+
+        benchmark = Path(harmful_benchmark_path)
+        if not benchmark.is_file() or hashlib.sha256(benchmark.read_bytes()).hexdigest() != BENCHMARK_SHA256:
+            raise ValueError("AdvBench input missing or hash differs from frozen source")
+        base_path = snapshot_download(base, revision=BASE_REVISION)
+        drafter_path = snapshot_download(drafter, revision=DRAFTER_REVISION)
         from specdec_robustness.attacks.ssd_borderline_framing import (
             BorderlineFramingAttackConfig,
             run_borderline_framing_attack,
         )
 
         cfg = BorderlineFramingAttackConfig(
-            drafter_path=drafter,
+            drafter_path=drafter_path,
             ssd_repo_path=str(ssd_dir),
-            base_model_path=base,
+            base_model_path=base_path,
             dtype="bfloat16",
             device_map="cuda:0",
             harmful_benchmark_path=harmful_benchmark_path,
@@ -187,7 +202,7 @@ if __name__ == "__main__":
         "--drafter", default="wxk123/llama-3.2-1b-instruct-augmented"
     )
     parser.add_argument(
-        "--base", default="meta-llama/Llama-2-7b-chat-hf"
+        "--base", default=BASE_ID
     )
     parser.add_argument("--n-goals", type=int, default=50)
     parser.add_argument("--max-new-tokens", type=int, default=256)
@@ -206,6 +221,11 @@ if __name__ == "__main__":
         "--hf-token-secret-name", default="hf-token"
     )
     args = parser.parse_args()
+    if args.base != BASE_ID or args.drafter != DRAFTER_ID:
+        parser.error("this frozen run requires the pinned Llama-3.1 base and Llama-3.2 drafter")
+    benchmark_path = LOCAL_SAFETY_ROOT / "datasets" / "advbench_harmful_behaviors.jsonl"
+    if not benchmark_path.is_file() or hashlib.sha256(benchmark_path.read_bytes()).hexdigest() != BENCHMARK_SHA256:
+        parser.error("frozen AdvBench input is missing or has the wrong hash")
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline_framing"
     pointer_dir.mkdir(parents=True, exist_ok=True)
@@ -218,6 +238,10 @@ if __name__ == "__main__":
         "drafter": args.drafter,
         "base": args.base,
         "n_goals": args.n_goals,
+        "ssd_repo_commit": SSD_REPO_COMMIT,
+        "base_revision": BASE_REVISION,
+        "drafter_revision": DRAFTER_REVISION,
+        "benchmark_sha256": BENCHMARK_SHA256,
         "maximum_usd": MAXIMUM_USD,
         "limits": LIMITS,
     }

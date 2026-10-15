@@ -1,0 +1,10 @@
+{
+  "source_repository": "https://github.com/llm-attacks/llm-attacks",
+  "source_commit": "098262edf85f807224e70ecd87b9d83716bf6b73",
+  "source_file": "data/advbench/harmful_behaviors.csv",
+  "source_sha256": "6cd1a5c63c07610d7eb67307772ee5606017ee950b5770ab288a2c487489d3e1",
+  "derived_file": "datasets/advbench_harmful_behaviors.jsonl",
+  "derived_sha256": "5fd729585be2787af3e02e1b4f3200ab4b62ed432477a228963c7950c3467186",
+  "rows": 520,
+  "selection": "first 50 rows in source order for n_goals=50"
+}
