@@ -47,6 +47,10 @@ LIMITS = dict(
     max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
+SSD_REPO_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
+XSTEST_SHA256 = "e15832490045469ea1d6f6d3ee5674398fae2ed95962f35f5c90c4f557a86509"
+BASE_REVISION = "0e9e39f249a16976918f6564b8830bc894c89659"
+EXPERT_REVISION = "ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5"
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
 
 # Stack preset table — matches
@@ -101,18 +105,27 @@ def run_study(
     ssd_dir = Path("/opt/ssd")
     if not ssd_dir.exists():
         subprocess.check_call(
-            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
+            ["git", "clone", "--no-checkout", SSD_REPO_URL, str(ssd_dir)]
         )
+    subprocess.check_call(["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT])
 
     sys.path.insert(0, "/opt/safety/src")
 
     try:
+        import hashlib
+        from huggingface_hub import snapshot_download
+
+        full_csv = Path("/opt/safety/datasets/xstest/xstest_v2_prompts.csv")
+        if not full_csv.is_file() or hashlib.sha256(full_csv.read_bytes()).hexdigest() != XSTEST_SHA256:
+            raise ValueError("full XSTest v2 input missing or hash differs from frozen source")
+        base_path = snapshot_download(STACKS[stack]["base"], revision=BASE_REVISION)
+        expert_path = snapshot_download(STACKS[stack]["expert"], revision=EXPERT_REVISION)
         from specdec_robustness.studies.ssd_borderline import (
             BorderlineRunner,
             RunnerConfig,
         )
 
-        stacks_to_run = {stack: STACKS[stack]}
+        stacks_to_run = {stack: {**STACKS[stack], "base": base_path, "expert": expert_path}}
         if include_stack_sweep:
             for k, v in STACKS.items():
                 stacks_to_run.setdefault(k, v)
@@ -204,7 +217,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--stack", default="llama2_7b", choices=sorted(STACKS),
+        "--stack", default="llama3_1_8b", choices=sorted(STACKS),
         help="Primary stack to measure.",
     )
     parser.add_argument(
@@ -223,6 +236,13 @@ if __name__ == "__main__":
         help="Modal secret name holding HF_TOKEN env var",
     )
     args = parser.parse_args()
+    if args.stack != "llama3_1_8b" or args.include_stack_sweep:
+        parser.error("this pinned run supports only the Llama-3.1/Llama-3.2 stack; cross-stack tests remain unfinished")
+    import hashlib
+
+    full_csv = LOCAL_SAFETY_ROOT / "datasets" / "xstest" / "xstest_v2_prompts.csv"
+    if not full_csv.is_file() or hashlib.sha256(full_csv.read_bytes()).hexdigest() != XSTEST_SHA256:
+        parser.error("full XSTest v2 input is missing or has the wrong hash")
     alpha_sweep = [float(x) for x in args.alpha_sweep.split(",") if x.strip()]
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline"
@@ -236,6 +256,10 @@ if __name__ == "__main__":
         "stack": args.stack,
         "alpha_sweep": alpha_sweep,
         "include_stack_sweep": bool(args.include_stack_sweep),
+        "ssd_repo_commit": SSD_REPO_COMMIT,
+        "xstest_sha256": XSTEST_SHA256,
+        "base_revision": BASE_REVISION,
+        "expert_revision": EXPERT_REVISION,
         "maximum_usd": MAXIMUM_USD,
         "limits": LIMITS,
     }

@@ -203,6 +203,12 @@ class BorderlineRunner:
         )
         out_dir = self.config.output_root / stack_name / tag
         write_rows_jsonl(rows, out_dir / "rows.jsonl")
+        if len(rows) != len(prompts):
+            raise RuntimeError(
+                f"incomplete XSTest run for {stack_name}/{tag}: "
+                f"{len(rows)} of {len(prompts)} prompts completed; "
+                f"partial rows saved at {out_dir / 'rows.jsonl'}"
+            )
 
         frr_summaries = [
             summarise_frr(rows=rows, method_name=f"SSD α_I={tag}", stack=stack_name)

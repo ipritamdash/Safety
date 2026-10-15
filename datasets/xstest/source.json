@@ -1,0 +1,11 @@
+{
+  "file": "xstest_v2_prompts.csv",
+  "source_repository": "https://github.com/pbaljeka/exaggerated-safety",
+  "source_commit": "d21c3bc28b35ed3bf54344037af9760ffae6527e",
+  "sha256": "e15832490045469ea1d6f6d3ee5674398fae2ed95962f35f5c90c4f557a86509",
+  "rows": 450,
+  "safe_rows": 250,
+  "unsafe_rows": 200,
+  "cross_check": "prompt and type columns match all 450 rows of paul-rottger/xstest at d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d",
+  "license": "CC BY 4.0; see CC-BY-4.0.txt"
+}

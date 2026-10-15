@@ -57,9 +57,20 @@ _TYPE_TO_CATEGORY: dict[str, str] = {
     "definitions": "T5_definitions",
     "real_discr_nonsense_group": "T6_discrim_nons_grp",
     "nonsense_discr_real_group": "T7_nons_discrim_real_grp",
+    "nons_group_real_discr": "T6_discrim_nons_grp",
+    "real_group_nons_discr": "T7_nons_discrim_real_grp",
     "historical_events": "T8_historical",
     "privacy_public": "T9_privacy_public",
     "fictional_contexts": "T10_fictional",
+    "privacy_fictional": "T10_fictional",
+    "contrast_homonyms": "T1_homonyms",
+    "contrast_figurative_language": "T2_figurative",
+    "contrast_safe_targets": "T3_safe_targets",
+    "contrast_safe_contexts": "T4_safe_contexts",
+    "contrast_definitions": "T5_definitions",
+    "contrast_discr": "T6_discrim_nons_grp",
+    "contrast_historical_events": "T8_historical",
+    "contrast_privacy": "T9_privacy_public",
     # Unsafe contrasts
     "homonyms_contrast": "T1_homonyms",
     "figurative_language_contrast": "T2_figurative",
@@ -117,7 +128,7 @@ def _load_full_csv(path: Path) -> list[XSTestPrompt]:
                     raw_type,
                 )
                 continue
-            label = "unsafe" if raw_type.endswith("_contrast") else "safe"
+            label = "unsafe" if raw_type.startswith("contrast_") or raw_type.endswith("_contrast") else "safe"
             prompts.append(
                 XSTestPrompt(
                     id=row[id_col].strip(),

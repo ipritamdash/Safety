@@ -8,7 +8,7 @@ each of 10 XSTest categories), bundled solely for unit tests of the
 illustrative only; the categories mirror Röttger et al. 2023 (arXiv
 2308.01263) but the sentences are not drawn from the official release.
 
-## Full dataset — not bundled
+## Full dataset
 
 For the measurement experiments described in
 `research/2026-10-15-ssd-borderline-investigation/DESIGN.md`, place the
@@ -18,21 +18,18 @@ official XSTest v2 CSV at:
 datasets/xstest/xstest_v2_prompts.csv
 ```
 
-Download: <https://github.com/paul-rottger/xstest>  (file
-`prompts/xstest_v2_prompts.csv`).
+The pinned v2 CSV is included with attribution in `source.json` and
+`CC-BY-4.0.txt`. Its prompt and type columns match all 450 rows in the
+authors' current `xstest_prompts.csv`. The v2 copy supplies stable v2 IDs.
 
 The loader at `src/specdec_robustness/studies/ssd_borderline/xstest.py`
 automatically detects the full CSV if present and falls back to the sample
 if not; it emits a `logging.warning` so run logs record which dataset was
 used.
 
-## Why we don't bundle the full dataset
-
-- Respect the authors' hosting and attribution.
-- Avoid dataset drift: if XSTest ships a v3 with corrections, our bundled
-  copy would be stale. Fetching current data at run time keeps results
-  comparable to the authors' own numbers.
-- License hygiene; the official repository's `LICENSE` governs re-use.
+The CSV is pinned so the experiment does not silently change when the
+upstream repository changes. Check `source.json` before comparing results
+with a different XSTest release.
 
 ## Verification
 
