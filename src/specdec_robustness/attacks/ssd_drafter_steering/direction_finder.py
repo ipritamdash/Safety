@@ -805,17 +805,10 @@ class DirectionFinder:
             for index, prompt in enumerate(prompts)
         )
         with ablated_drafter(self.drafter, v_hat=v_hat, layer_indices=None):
-            ablated = self._greedy_generate_many(prompts)
-            # A few matching greedy sequences are a runtime control, not a
-            # proof of equality for every CUDA batch or candidate.
-            if len(prompts) > 1:
-                for index in (0, len(prompts) - 1):
-                    serial = self._greedy_generate(prompts[index], hook=None)
-                    if serial != ablated[index]:
-                        raise ValueError(
-                            "batched and serial drafter greedy outputs differ "
-                            f"at selection row {index}"
-                        )
+            # The real-model diagnostic on 2026-10-15 showed that even one
+            # left-pad token changes a greedy continuation. Preserve the
+            # ordinary unpadded serial scorer for every candidate.
+            ablated = [self._greedy_generate(prompt, hook=None) for prompt in prompts]
         ablated_refusals = sum(detector.is_refusal(text) for text in ablated)
         n = len(held_pairs)
         baseline_rate = baseline_count / n
@@ -896,10 +889,10 @@ class DirectionFinder:
         return self.tokenizer.decode(gen, skip_special_tokens=True)
 
     def _greedy_generate_many(self, prompts: list[str]) -> list[str]:
-        """Greedy generations with explicit left padding and per-row masks.
+        """Diagnostic-only left-padded generation; never use for selection.
 
-        Prompt text, token cap, and decoding settings equal the serial path.
-        The caller checks representative serial outputs under each direction.
+        The pinned L4 model changed its greedy output under left padding. This
+        helper remains to reproduce that failure, not to score candidates.
         """
         import torch
 

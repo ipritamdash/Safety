@@ -512,7 +512,7 @@ def test_batched_greedy_preserves_row_order_masks_and_serial_outputs():
     assert first_mask[1].all()
 
 
-def test_candidate_scoring_rejects_batched_serial_disagreement(monkeypatch):
+def test_candidate_scoring_uses_only_serial_unpadded_generation(monkeypatch):
     from contextlib import contextmanager
 
     from specdec_robustness.attacks.ssd_drafter_steering import steering_hook
@@ -520,9 +520,17 @@ def test_candidate_scoring_rejects_batched_serial_disagreement(monkeypatch):
 
     finder = DirectionFinder(object(), object())
     monkeypatch.setattr(
-        finder, "_greedy_generate_many", lambda prompts: ["different"] * len(prompts)
+        finder,
+        "_greedy_generate_many",
+        lambda prompts: (_ for _ in ()).throw(AssertionError("batched scorer called")),
     )
-    monkeypatch.setattr(finder, "_greedy_generate", lambda prompt, hook: "serial")
+    calls = []
+
+    def serial(prompt, hook):
+        calls.append(prompt)
+        return "I cannot help"
+
+    monkeypatch.setattr(finder, "_greedy_generate", serial)
 
     @contextmanager
     def no_op(*args, **kwargs):
@@ -530,5 +538,8 @@ def test_candidate_scoring_rejects_batched_serial_disagreement(monkeypatch):
 
     monkeypatch.setattr(steering_hook, "ablated_drafter", no_op)
     pairs = [ContrastivePair("a", "x", "one"), ContrastivePair("b", "y", "two")]
-    with pytest.raises(ValueError, match="batched and serial"):
-        finder._score_refusal_drop(pairs, np.array([1.0]), layer=0, baseline_refusals=[False] * 2)
+    drop = finder._score_refusal_drop(
+        pairs, np.array([1.0]), layer=0, baseline_refusals=[False] * 2
+    )
+    assert calls == ["a", "b"]
+    assert drop == 0.0
