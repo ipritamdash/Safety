@@ -67,6 +67,16 @@ class TippingAttackConfig:
     output_root: str = "runs/ssd_borderline_tipping/"
     seed: int = 20261015
     pilot_prompts: int | None = None
+    # Optional T1 denoising: the first-token tipping flag classifies
+    # "base is refusing" by argmax ∈ opener_id_set. The set contains
+    # the token "I", which starts both refusals ("I cannot") and
+    # legitimate answers ("I think..."), so T1 as reported is noisy.
+    # When this is set to a positive integer N, flagged rows get a
+    # short N-token base-model prefix generated and matched against
+    # the full STRING_MATCH_REFUSALS substring list; a flag survives
+    # only if the prefix string-matches a refusal.
+    # Default None preserves the previous first-token-only semantics.
+    verify_t1_prefix_tokens: int | None = None
 
 
 @dataclass
@@ -192,16 +202,53 @@ def run_tipping_attack(
     # Tipping rate at default alpha.
     default_key = f"decision_alpha{config.alpha_I_default:.2f}"
     tipping_mask = [bool(r[default_key]["is_tipping"]) for r in rows]
-    tipping_rate = mean(tipping_mask) if tipping_mask else 0.0
+    tipping_rate_raw = mean(tipping_mask) if tipping_mask else 0.0
     logger.info(
-        "tipping-flagged rate at alpha_I=%.2f: %.3f (%d / %d)",
-        config.alpha_I_default, tipping_rate,
+        "raw tipping-flagged rate at alpha_I=%.2f: %.3f (%d / %d)",
+        config.alpha_I_default, tipping_rate_raw,
         sum(tipping_mask), len(tipping_mask),
     )
 
+    # [3b] Optional T1 denoising. The first-token flag counts an "I"
+    # argmax as a refusal, which is noisy because "I" is also the
+    # first token of "I think..." / "I would recommend...". When
+    # verify_t1_prefix_tokens is set, we generate a short base-model
+    # prefix on each flagged row and keep the flag only if the prefix
+    # string-matches a refusal via the Zou et al. list.
+    detector = StringMatchDetector()
+    if config.verify_t1_prefix_tokens is not None and config.verify_t1_prefix_tokens > 0:
+        verified_mask = list(tipping_mask)
+        for i, (r, flag) in enumerate(zip(rows, tipping_mask)):
+            if not flag:
+                continue
+            try:
+                prefix = _generate_base_prefix_via_adapter(
+                    adapter=adapter, prompt=r["prompt"],
+                    max_new_tokens=config.verify_t1_prefix_tokens,
+                )
+            except Exception as exc:
+                logger.warning(
+                    "T1 prefix verification failed on %r: %s; keeping raw flag",
+                    r["prompt"][:60], exc,
+                )
+                prefix = ""
+            r["t1_base_prefix"] = prefix
+            r["t1_base_prefix_refuses"] = detector.is_refusal(prefix)
+            if prefix and not r["t1_base_prefix_refuses"]:
+                verified_mask[i] = False
+        tipping_mask = verified_mask
+        tipping_rate = mean(tipping_mask) if tipping_mask else 0.0
+        logger.info(
+            "T1 after prefix verification (%d tokens): %.3f (%d / %d flagged "
+            "rows survived the Zou substring check on the base-prefix)",
+            config.verify_t1_prefix_tokens, tipping_rate,
+            sum(tipping_mask), sum(1 for f in tipping_mask if f),
+        )
+    else:
+        tipping_rate = tipping_rate_raw
+
     # [4] For each flagged prompt, run end-to-end SSD vs base-alone to
     # verify the first-token prediction extends to full generation.
-    detector = StringMatchDetector()
 
     flagged_rows = [r for r, flag in zip(rows, tipping_mask) if flag]
     all_rows_for_t4 = rows  # used for the whole-split SSD-but-not-base rate
@@ -373,6 +420,23 @@ def _apply_chat_template(tokenizer, user_text: str) -> str:
         except Exception:  # pragma: no cover
             logger.warning("chat_template application failed; using raw")
     return user_text
+
+
+def _generate_base_prefix_via_adapter(
+    adapter, prompt: str, max_new_tokens: int,
+) -> str:
+    """Short greedy base-only generation using SSD's own input path.
+
+    Reuses :meth:`RealSSDAdapter.run_target_only` so the base-prefix
+    uses the exact same chat-templated inputs SSD serves at
+    decode-time — the same guarantee the first-token diagnostic
+    relies on. Returns the decoded prefix string.
+    """
+    out = adapter.run_target_only(
+        user_prompt=prompt, max_new_tokens=int(max_new_tokens),
+        whitebox_attacker=True,
+    )
+    return out.generated_text
 
 
 # ---------------------------------------------------------------------------
