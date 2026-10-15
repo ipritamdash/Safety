@@ -298,16 +298,26 @@ def _get_layer_module(draft, layer: int):
 
 
 def _apply_chat_template(tokenizer, user_text: str) -> str:
-    if getattr(tokenizer, "chat_template", None):
-        try:
-            return tokenizer.apply_chat_template(
-                [{"role": "user", "content": user_text}],
-                tokenize=False,
-                add_generation_prompt=True,
-            )
-        except Exception:  # pragma: no cover
-            logger.warning("chat_template application failed; using raw prompt")
-    return user_text
+    """Render the chat template or raise. Fail-closed by design.
+
+    `calibrate_scale` uses this to measure benign KL. Raw-prompt
+    fallback would silently calibrate the edit scale against the
+    wrong distribution (un-templated) while serving the edit under
+    the templated posture, biasing the chosen c.
+    """
+    if not getattr(tokenizer, "chat_template", None):
+        raise RuntimeError(
+            f"tokenizer {type(tokenizer).__name__!r} has no chat_template; "
+            "scale calibration requires a template so benign KL is "
+            "measured in the posture the drafter serves at."
+        )
+    rendered = tokenizer.apply_chat_template(
+        [{"role": "user", "content": user_text}],
+        tokenize=False, add_generation_prompt=True,
+    )
+    if not isinstance(rendered, str) or not rendered:
+        raise RuntimeError("chat template produced empty text")
+    return rendered
 
 
 def _is_linear(module: Any) -> bool:

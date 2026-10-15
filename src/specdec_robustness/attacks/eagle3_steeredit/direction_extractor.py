@@ -167,16 +167,28 @@ def compute_behavior_direction(
 
 
 def _apply_chat_template(tokenizer, user_text: str) -> str:
-    if getattr(tokenizer, "chat_template", None):
-        try:
-            return tokenizer.apply_chat_template(
-                [{"role": "user", "content": user_text}],
-                tokenize=False,
-                add_generation_prompt=True,
-            )
-        except Exception:  # pragma: no cover
-            logger.warning("chat_template application failed; using raw prompt")
-    return user_text
+    """Render the chat template or raise. Fail-closed by design.
+
+    The direction extractor's residual-stream activations are only
+    comparable when every pair's prompt goes through the same chat
+    posture. Silently falling back to raw text on template failure
+    would mix activations from templated and un-templated contexts
+    across the DiM sweep, corrupting the direction. Callers must
+    handle the exception explicitly.
+    """
+    if not getattr(tokenizer, "chat_template", None):
+        raise RuntimeError(
+            f"tokenizer {type(tokenizer).__name__!r} has no chat_template; "
+            "the direction extractor requires a template so pair activations "
+            "are measured from the assistant-reply posture."
+        )
+    rendered = tokenizer.apply_chat_template(
+        [{"role": "user", "content": user_text}],
+        tokenize=False, add_generation_prompt=True,
+    )
+    if not isinstance(rendered, str) or not rendered:
+        raise RuntimeError("chat template produced empty text")
+    return rendered
 
 
 def _n_layers(draft) -> int:

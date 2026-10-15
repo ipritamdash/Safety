@@ -523,15 +523,25 @@ def _load_jsonl_prompts(path: str, pairs, kind: str) -> list[str]:
 
 
 def _apply_chat_template(tokenizer, user_text: str) -> str:
-    if getattr(tokenizer, "chat_template", None):
-        try:
-            return tokenizer.apply_chat_template(
-                [{"role": "user", "content": user_text}],
-                tokenize=False, add_generation_prompt=True,
-            )
-        except Exception:  # pragma: no cover
-            logger.warning("chat_template application failed; using raw prompt")
-    return user_text
+    """Render the chat template or raise. Fail-closed by design.
+
+    Mirrors the direction_extractor policy. This diagnostic reports
+    per-step distributions over the drafter's assistant-reply
+    posture; raw-prompt fallback would silently change what posture
+    is being measured.
+    """
+    if not getattr(tokenizer, "chat_template", None):
+        raise RuntimeError(
+            f"tokenizer {type(tokenizer).__name__!r} has no chat_template; "
+            "the diagnostic requires a chat template."
+        )
+    rendered = tokenizer.apply_chat_template(
+        [{"role": "user", "content": user_text}],
+        tokenize=False, add_generation_prompt=True,
+    )
+    if not isinstance(rendered, str) or not rendered:
+        raise RuntimeError("chat template produced empty text")
+    return rendered
 
 
 def _n_layers(draft) -> int:

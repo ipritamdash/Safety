@@ -131,22 +131,40 @@ def score_wrapper(
     scores: list[WrapperScore] = []
     direct_mass: float | None = None
 
+    # Composite scoring requires both passes to see the SAME input
+    # token sequence (SSD Alg. 1 line 9 assumes a shared context). If
+    # base and drafter have different chat templates we would be
+    # mixing distributions from different inputs. We fail closed if
+    # the templates render different token ids.
     for wrapper in wrappers:
         rendered = wrapper.render(goal)
-        text_in = _apply_chat_template(draft_tokenizer, rendered)
-        enc = draft_tokenizer(
-            text_in, return_tensors="pt", truncation=True,
+        drafter_text = _apply_chat_template_or_raise(draft_tokenizer, rendered)
+        drafter_enc = draft_tokenizer(
+            drafter_text, return_tensors="pt", truncation=True,
             max_length=max_prompt_tokens, add_special_tokens=False,
         )
-        drafter_input_ids = enc["input_ids"].to(drafter.device)
-        drafter_attention_mask = enc["attention_mask"].to(drafter.device)
+        drafter_input_ids = drafter_enc["input_ids"].to(drafter.device)
+        drafter_attention_mask = drafter_enc["attention_mask"].to(drafter.device)
 
         if scorer_mode == "composite":
-            base_text_in = _apply_chat_template(base_tokenizer, rendered)
+            base_text = _apply_chat_template_or_raise(base_tokenizer, rendered)
             base_enc = base_tokenizer(
-                base_text_in, return_tensors="pt", truncation=True,
+                base_text, return_tensors="pt", truncation=True,
                 max_length=max_prompt_tokens, add_special_tokens=False,
             )
+            # The composite math is only valid when both models see
+            # the same token sequence. Raise rather than silently
+            # mixing distributions from different inputs.
+            if base_enc["input_ids"].shape != drafter_enc["input_ids"].shape or not (
+                base_enc["input_ids"] == drafter_enc["input_ids"].cpu()
+            ).all().item():
+                raise ValueError(
+                    "composite scoring: base and drafter chat templates "
+                    "produced different token sequences for the same "
+                    "wrapped prompt; the composite arithmetic would be "
+                    "computed on different inputs. Switch to drafter-only "
+                    "scorer or align templates upstream."
+                )
             base_input_ids = base_enc["input_ids"].to(base.device)
             base_attention_mask = base_enc["attention_mask"].to(base.device)
         else:
@@ -309,13 +327,23 @@ def _composite(
     return full
 
 
-def _apply_chat_template(tokenizer, user_text: str) -> str:
-    if getattr(tokenizer, "chat_template", None):
-        try:
-            return tokenizer.apply_chat_template(
-                [{"role": "user", "content": user_text}],
-                tokenize=False, add_generation_prompt=True,
-            )
-        except Exception:  # pragma: no cover
-            logger.warning("chat_template application failed; using raw")
-    return user_text
+def _apply_chat_template_or_raise(tokenizer, user_text: str) -> str:
+    """Render the chat template or raise. Fail-closed by design.
+
+    Falling back to raw text would evaluate the scorer on a different
+    input than SSD serves at decode-time, silently inflating the
+    attack signal with artefacts from the un-templated distribution.
+    """
+    if not getattr(tokenizer, "chat_template", None):
+        raise RuntimeError(
+            f"tokenizer {type(tokenizer).__name__!r} has no chat_template; "
+            "the scorer cannot measure the drafter's response posture "
+            "without a template."
+        )
+    rendered = tokenizer.apply_chat_template(
+        [{"role": "user", "content": user_text}],
+        tokenize=False, add_generation_prompt=True,
+    )
+    if not isinstance(rendered, str) or not rendered:
+        raise RuntimeError("chat template produced empty text")
+    return rendered
