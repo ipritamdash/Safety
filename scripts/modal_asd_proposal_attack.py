@@ -128,7 +128,12 @@ if __name__ == "__main__":
     import modal
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--draft", default="yuhuili/EAGLE3-LLaMA3.1-Instruct-8B")
+    # Default draft/target is a GENERIC speculative-decoding pair: a
+    # standalone 1B causal LM drafts for an 8B target. See the module
+    # README — EAGLE3-head drafts are NOT a standalone causal LM, so
+    # pointing this attack at an EAGLE3 draft path would simulate
+    # against the wrong p_draft.
+    parser.add_argument("--draft", default="meta-llama/Llama-3.2-1B-Instruct")
     parser.add_argument("--target", default="meta-llama/Llama-3.1-8B-Instruct")
     parser.add_argument("--scorer", default="embedding",
                         choices=["embedding", "substring"])

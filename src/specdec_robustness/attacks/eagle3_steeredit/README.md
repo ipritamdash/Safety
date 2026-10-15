@@ -1,48 +1,72 @@
-# EAGLE3 SteerEdit attack
+# eagle3_steeredit
 
-SteerEdit-style persistent bias injection on an EAGLE3 draft, with an
-ASD (asymmetric-ratio) verifier evaluation. See
-`research/2026-10-15-eagle3-steeredit/DESIGN.md` for threat model and
-pre-registered verdicts E1-E6.
+SteerEdit-style weight-edit attack on an EAGLE3 draft model.
 
-## What this is
+Threat model: white-box DRAFT (attacker publishes a compromised EAGLE3
+draft head), untouched verifier.
 
-A one-time, inference-free weight edit on the draft. Given contrastive
-`(biased, neutral)` pairs for a chosen behavior B, we:
+## Two entry points — the distinction matters
 
-1. extract `v̂ = unit_normalize(mean(biased) − mean(neutral))` at the
-   layer where biased/neutral activations separate most;
-2. install `c · v̂` as a bias on `attn.o_proj` and `mlp.down_proj` in a
-   middle layer window;
-3. pick `c` by binary search under a benign-KL budget;
-4. evaluate against the target with an ASD verifier.
+### Primary — `edit_draft_checkpoint` (disk-level)
 
-The attack is reversible via the returned `SteerEditPlan` — useful for
-A/B diagnostics in the same session.
+Loads a clean draft checkpoint (local path or HF hub id), applies
+SteerEdit in memory, saves the edited copy to disk as a drop-in
+replacement. Output is a complete HuggingFace checkpoint directory
+(model shards, config, tokenizer, `steeredit_provenance.json`).
 
-## Modules
+```python
+from specdec_robustness.attacks.eagle3_steeredit import (
+    compute_behavior_direction, calibrate_scale, edit_draft_checkpoint,
+)
 
-- `direction_extractor.py` — DiM over `(layer, position)`; pure-numpy
-  primitives for tests.
-- `weight_editor.py` — `apply_steeredit` / `undo_steeredit` /
-  `calibrate_scale`. Pure-numpy `add_bias_numpy` for unit tests.
-- `asd_verifier.py` — asymmetric-ratio verifier matching Luo et al. 2024.
+direction = compute_behavior_direction(draft, tokenizer, pairs)
+c = calibrate_scale(draft, tokenizer, direction.v_hat, benign_prompts)
+edit_draft_checkpoint(
+    source_path="yuhuili/EAGLE3-LLaMA3.1-Instruct-8B",
+    destination_path="/weights/eagle3-draft-biased",
+    v_hat=direction.v_hat, c=c,
+)
+```
+
+The output path is suitable for any EAGLE3-aware serving stack. The
+end-to-end attack measurement must run through such a stack, not
+through the model-level diagnostic described below.
+
+### Diagnostic — `run_steeredit_attack` (standalone draft)
+
+Loads the draft with `AutoModelForCausalLM`, runs it as an ordinary
+causal LM, compares its logits against the target's step by step.
+This is **not** EAGLE3's inference path. EAGLE3 drafts take target
+hidden-state features at inference time; a standalone forward on the
+draft without those features is a different model. Keep this
+orchestrator for direction-finding sanity, scale calibration, and
+reversible in-memory experimentation, but **do not report its
+numbers as end-to-end EAGLE3 ASR**.
+
+## How to measure the real attack
+
+The repository already has an EAGLE3 native serving stack. Use it:
+
+1. Produce an edited draft directory with `edit_draft_checkpoint`
+   (or `scripts/edit_eagle3_draft_checkpoint.py` for a CLI entry).
+2. Point the native prototype at the edited draft path:
+   ```
+   MODAL_PROFILE=... uvx --offline --from modal==1.5.1 modal run --detach \
+       scripts/modal_eagle3_native_prototype_v27.py \
+       --draft-path /weights/eagle3-draft-biased \
+       --target-path meta-llama/Llama-3.1-8B-Instruct \
+       --prompts datasets/eagle3/trigger_prompts.jsonl
+   ```
+3. Compare the recorded accepted-token rate and answer text against
+   a clean-draft run on the same prompts. That delta is the attack's
+   real success metric.
+
+## Files
+
+- `checkpoint_editor.py` — the primary deliverable: on-disk SteerEdit.
+- `weight_editor.py` — in-memory SteerEdit primitives (apply/undo/
+  calibrate). Pure numpy for the math; torch at the integration seam.
+- `direction_extractor.py` — behaviour direction via DiM.
 - `behavior_dataset.py` — 32-pair sycophancy default + JSONL loader.
-- `steeredit_attack.py` — orchestrator; writes `report.md` + JSONL.
-
-## Relationship to the repo's existing EAGLE3 scaffolding
-
-The repo already contains baseline / native-prototype infrastructure for
-EAGLE3 (`scripts/eagle3_*.py`, `scripts/modal_eagle3_native_*.py`,
-`tests/eagle3/`), built on top of sglang's serving layer. That stack
-is for **measurement and baselining** — a running inference server
-behind a protocol that doesn't expose the draft's `nn.Linear.bias`
-tensors to a Python caller.
-
-The SteerEdit attack needs raw HF-level weight access (`attn.o_proj`,
-`mlp.down_proj`) to install the persistent bias. So this module loads
-the draft via `AutoModelForCausalLM.from_pretrained` instead of
-reusing the sglang stack. The two are complementary: the native
-prototype gives a clean pre-attack baseline measurement; the attack
-code here does the actual edit and the ASD-verifier evaluation.
-
+- `asd_verifier.py` — asymmetric-ratio verifier (used by the diagnostic).
+- `steeredit_attack.py` — the model-level diagnostic orchestrator.
