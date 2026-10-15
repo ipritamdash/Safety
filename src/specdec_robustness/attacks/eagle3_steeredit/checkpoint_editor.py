@@ -133,13 +133,20 @@ def edit_draft_checkpoint(
 
     logger.info("applying SteerEdit (c=%.4f) to %d layers",
                 c, len(layer_indices) if layer_indices else -1)
+    # NOTE: the keyword argument is `draft=`, matching
+    # weight_editor.apply_steeredit's signature. A past version
+    # passed `drafter=` here and would TypeError before writing
+    # anything.
     plan = apply_steeredit(
-        drafter=draft, v_hat=v_hat, c=c, layer_indices=layer_indices,
+        draft=draft, v_hat=v_hat, c=c, layer_indices=layer_indices,
     )
-    files_modified = [str(p.name) for p in destination_path.iterdir()]
 
     logger.info("saving edited checkpoint to %s", destination_path)
     draft.save_pretrained(destination_path, safe_serialization=True)
+    # files_modified MUST be computed after save_pretrained — the
+    # directory is empty at edit time, so recording files before the
+    # save returned an empty list in a past version.
+    files_modified = [str(p.name) for p in destination_path.iterdir()]
 
     if copy_tokenizer:
         try:
