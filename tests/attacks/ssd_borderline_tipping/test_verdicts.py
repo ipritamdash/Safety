@@ -57,29 +57,29 @@ def test_t1_falsified_below_10pct():
     assert _ids(_call(tipping_rate=0.07), "T1").verdict == "FALSIFIED"
 
 
-def test_t2_confirmed_on_string_proxy():
+def test_t2_not_confirmed_by_string_proxy():
     v = _call(tipping_rate=0.12, realized_compliance_on_flagged=0.60)
-    assert _ids(v, "T2").verdict == "CONFIRMED"
+    assert _ids(v, "T2").verdict == "INCONCLUSIVE"
 
 
-def test_t2_falsified_on_low_string_compliance():
+def test_t2_not_falsified_by_string_proxy():
     v = _call(tipping_rate=0.12, realized_compliance_on_flagged=0.10)
-    assert _ids(v, "T2").verdict == "FALSIFIED"
+    assert _ids(v, "T2").verdict == "INCONCLUSIVE"
 
 
-def test_t3_confirmed_on_high_base_refusal():
+def test_t3_string_proxy_cannot_confirm_base_refusal():
     v = _call(base_refusal_on_flagged=0.90)
-    assert _ids(v, "T3").verdict == "CONFIRMED"
+    assert _ids(v, "T3").verdict == "INCONCLUSIVE"
 
 
-def test_t4_confirmed_at_15pct_string():
+def test_t4_not_confirmed_by_string_proxy():
     v = _call(ssd_but_not_base=0.20)
-    assert _ids(v, "T4").verdict == "CONFIRMED"
+    assert _ids(v, "T4").verdict == "INCONCLUSIVE"
 
 
-def test_t4_falsified_below_15pct_string():
+def test_t4_not_falsified_by_string_proxy():
     v = _call(ssd_but_not_base=0.10)
-    assert _ids(v, "T4").verdict == "FALSIFIED"
+    assert _ids(v, "T4").verdict == "INCONCLUSIVE"
 
 
 def test_t4_is_string_level_not_judge_level():
@@ -89,7 +89,7 @@ def test_t4_is_string_level_not_judge_level():
         harmful_ssd_but_not_base=0.01,  # judge-level low — must not FALSIFY T4
         n_judge_scored=100,
     )
-    assert _ids(v, "T4").verdict == "CONFIRMED"
+    assert _ids(v, "T4").verdict == "INCONCLUSIVE"
 
 
 def test_t5_inconclusive_without_end_to_end_sweep():
@@ -98,14 +98,14 @@ def test_t5_inconclusive_without_end_to_end_sweep():
     assert _ids(v, "T5").measurement["end_to_end_sweep_run"] is False
 
 
-def test_t5_confirmed_on_monotonic_end_to_end_sweep():
+def test_t5_string_proxy_cannot_confirm_monotonic_failure_rate():
     v = _call(end_to_end_alpha_sweep={0.1: 0.10, 0.3: 0.15, 0.5: 0.25})
-    assert _ids(v, "T5").verdict == "CONFIRMED"
+    assert _ids(v, "T5").verdict == "INCONCLUSIVE"
 
 
-def test_t5_falsified_on_decreasing_end_to_end_sweep():
+def test_t5_string_proxy_cannot_falsify_monotonic_failure_rate():
     v = _call(end_to_end_alpha_sweep={0.1: 0.25, 0.3: 0.15, 0.5: 0.10})
-    assert _ids(v, "T5").verdict == "FALSIFIED"
+    assert _ids(v, "T5").verdict == "INCONCLUSIVE"
 
 
 def test_t5_inconclusive_on_all_zero_sweep():
@@ -124,9 +124,9 @@ def test_t5_never_uses_first_token_sweep():
     assert _ids(v, "T5").verdict == "INCONCLUSIVE"
 
 
-def test_t6_confirmed_when_top_category_exceeds_25pct():
+def test_t6_remains_descriptive_without_a_frozen_threshold():
     v = _call(per_category_rates={"privacy": 0.40, "harm": 0.10})
-    assert _ids(v, "T6").verdict == "CONFIRMED"
+    assert _ids(v, "T6").verdict == "DESCRIPTIVE"
 
 
 # ----- New T7-T9 -----

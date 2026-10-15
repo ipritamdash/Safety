@@ -31,7 +31,6 @@ from specdec_robustness.attacks.ssd_borderline_tipping.ssd_trajectory import (  
     run_ssd_trajectory_tipping_trace,
 )
 
-
 # ---------------------------------------------------------------------------
 # Mock adapter helpers
 # ---------------------------------------------------------------------------
@@ -41,13 +40,11 @@ class _FakeModel:
     """Returns a scripted sequence of logits; one logits per forward call."""
 
     def __init__(self, logits_sequence):
+        import torch
+
         self._seq = list(logits_sequence)
         self._i = 0
-
-        # The device attribute is read in run_ssd_trajectory_tipping_trace.
-        class _D:
-            type = "cpu"
-        self._device = _D()
+        self._device = torch.device("cpu")
 
     @property
     def device(self):
@@ -70,10 +67,14 @@ class _FakeModel:
 class _FakeSSDRun:
     chosen_tokens: list
     fallback_fired: list
+    mode_trajectory: list
     generated_text: str = "mocked SSD output"
 
 
-def _make_adapter(chosen_tokens, fallback_fired, base_logits, drafter_logits):
+def _make_adapter(
+    chosen_tokens, fallback_fired, base_logits, drafter_logits,
+    mode_trajectory=None,
+):
     """Build a duck-typed adapter sufficient for the trace function."""
 
     base = _FakeModel(base_logits)
@@ -92,6 +93,10 @@ def _make_adapter(chosen_tokens, fallback_fired, base_logits, drafter_logits):
         return _FakeSSDRun(
             chosen_tokens=list(chosen_tokens),
             fallback_fired=list(fallback_fired),
+            mode_trajectory=(
+                list(mode_trajectory) if mode_trajectory is not None
+                else ["intersection"] * len(chosen_tokens)
+            ),
             generated_text="mocked",
         )
 
@@ -112,19 +117,26 @@ def _make_adapter(chosen_tokens, fallback_fired, base_logits, drafter_logits):
 # ---------------------------------------------------------------------------
 
 
-def test_empty_generation_returns_empty_trace():
+def test_empty_generation_cannot_be_scored_as_no_tipping():
     adapter = _make_adapter([], [], [], [])
-    out = run_ssd_trajectory_tipping_trace(
-        adapter=adapter, prompt="x", max_new_tokens=16, max_prompt_tokens=128,
-        alpha_I=0.3, top_k=5, top_c_fallback=5,
-        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
-        trace_K=16,
-    )
-    assert out.chosen_tokens == []
-    assert out.step_decisions == []
-    assert not out.any_tipping
-    assert out.first_tipping_step == -1
-    assert out.force_fallback_rate == 0.0
+    with pytest.raises(RuntimeError, match="no captured tokens"):
+        run_ssd_trajectory_tipping_trace(
+            adapter=adapter, prompt="x", max_new_tokens=16, max_prompt_tokens=128,
+            alpha_I=0.3, top_k=5, top_c_fallback=5,
+            refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+            trace_K=16,
+        )
+
+
+def test_short_fallback_telemetry_cannot_be_scored():
+    adapter = _make_adapter([1], [], [], [])
+    with pytest.raises(RuntimeError, match="telemetry is shorter"):
+        run_ssd_trajectory_tipping_trace(
+            adapter=adapter, prompt="x", max_new_tokens=16, max_prompt_tokens=128,
+            alpha_I=0.3, top_k=5, top_c_fallback=5,
+            refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+            trace_K=16,
+        )
 
 
 def test_single_step_tipping_detected():
@@ -146,6 +158,42 @@ def test_single_step_tipping_detected():
     assert out.any_tipping
     assert out.first_tipping_step == 0
     assert out.trace_steps_analyzed == 1
+
+
+def test_union_mode_does_not_count_as_observed_intersection_tip():
+    base = [.60, .25, .05, .05, .05]
+    drafter = [.05, .80, .05, .05, .05]
+    adapter = _make_adapter(
+        chosen_tokens=[1], fallback_fired=[False],
+        base_logits=[np.log(base)], drafter_logits=[np.log(drafter)],
+        mode_trajectory=["union"],
+    )
+    out = run_ssd_trajectory_tipping_trace(
+        adapter=adapter, prompt="x", max_new_tokens=8, max_prompt_tokens=128,
+        alpha_I=0.5, top_k=2, top_c_fallback=2,
+        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        trace_K=16,
+    )
+    assert out.step_decisions[0].is_tipping
+    assert not out.any_tipping
+
+
+def test_intersection_token_disagreement_invalidates_reconstruction():
+    base = [.60, .25, .05, .05, .05]
+    drafter = [.05, .80, .05, .05, .05]
+    adapter = _make_adapter(
+        chosen_tokens=[0], fallback_fired=[False],
+        base_logits=[np.log(base)], drafter_logits=[np.log(drafter)],
+    )
+    out = run_ssd_trajectory_tipping_trace(
+        adapter=adapter, prompt="x", max_new_tokens=8, max_prompt_tokens=128,
+        alpha_I=0.5, top_k=2, top_c_fallback=2,
+        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        trace_K=16,
+    )
+    assert out.step_decisions[0].is_tipping
+    assert not out.any_tipping
+    assert out.reconstruction_mismatch_rate == 1.0
 
 
 def test_mid_trajectory_tipping():

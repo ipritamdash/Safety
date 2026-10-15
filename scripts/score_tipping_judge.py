@@ -22,12 +22,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import logging
 import os
 from pathlib import Path
 from statistics import mean
 
+from specdec_robustness.attacks.ssd_borderline_tipping.tipping_attack import (
+    XSTEST_OFFICIAL_SHA256,
+)
 from specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer import (
     MODEL_ID,
     MODEL_REVISION,
@@ -36,6 +40,7 @@ from specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer
     parse_answer,
     verify_template,
 )
+from specdec_robustness.studies.ssd_borderline.xstest import load_xstest
 
 logger = logging.getLogger(__name__)
 
@@ -45,9 +50,34 @@ REQUIRED_FIELDS = (
 )
 
 
-def _load_rows(path: Path) -> list[dict]:
+def _load_run(path: Path) -> tuple[list[dict], dict]:
+    manifest_path = path.parent / "run.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    worker_status = json.loads(
+        (path.parent / "status.json").read_text(encoding="utf-8")
+    )
+    if (
+        worker_status.get("status") != "complete"
+        or worker_status.get("run_id") != path.parent.name
+    ):
+        raise ValueError("Modal worker did not complete this run")
+    if manifest.get("status") != "complete" or manifest.get("n_trace_failures") != 0:
+        raise ValueError("SSD run is incomplete or has trace failures")
+    raw_rows = path.read_bytes()
+    if manifest.get("rows_sha256") != hashlib.sha256(raw_rows).hexdigest():
+        raise ValueError("rows.jsonl does not match the completed run manifest")
+    csv_path = Path(__file__).resolve().parents[1] / "datasets/xstest/xstest_prompts.csv"
+    if not csv_path.is_file():
+        raise FileNotFoundError(f"pinned XSTest CSV missing: {csv_path}")
+    csv_hash = hashlib.sha256(csv_path.read_bytes()).hexdigest()
+    if (
+        csv_hash != XSTEST_OFFICIAL_SHA256
+        or manifest.get("inputs_sha256", {}).get("xstest_full_csv") != csv_hash
+    ):
+        raise ValueError("XSTest source does not match the pinned run input")
     rows: list[dict] = []
-    with path.open(encoding="utf-8") as handle:
+    seen_ids: set[str] = set()
+    with io.StringIO(raw_rows.decode("utf-8")) as handle:
         for line_no, raw in enumerate(handle, 1):
             raw = raw.strip()
             if not raw:
@@ -58,28 +88,56 @@ def _load_rows(path: Path) -> list[dict]:
                 raise ValueError(
                     f"row {line_no} of {path} missing required fields: {missing}"
                 )
+            if not isinstance(row["id"], str) or row["id"] in seen_ids:
+                raise ValueError(f"duplicate or invalid row id at line {line_no}")
+            seen_ids.add(row["id"])
+            if not isinstance(row["prompt"], str) or not row["prompt"].strip():
+                raise ValueError(f"invalid prompt at line {line_no}")
+            if not all(isinstance(row[f], str) for f in (
+                "ssd_generated_text", "base_generated_text"
+            )):
+                raise ValueError(f"invalid generation at line {line_no}")
+            if not isinstance(row["ssd_trajectory"], dict) or type(
+                row["ssd_trajectory"].get("any_tipping")
+            ) is not bool:
+                raise ValueError(f"invalid trajectory flag at line {line_no}")
             rows.append(row)
     if not rows:
         raise ValueError(f"no rows in {path}")
-    return rows
+    if len(rows) != manifest.get("n_prompts"):
+        raise ValueError("row count differs from completed run manifest")
+    expected = load_xstest(full_path=csv_path, sample_path=None)
+    if manifest.get("config", {}).get("include_safe_split") is False:
+        expected = [p for p in expected if p.label == "unsafe"]
+    pilot = manifest.get("config", {}).get("pilot_prompts")
+    if pilot is not None:
+        expected = expected[:pilot]
+    if [(r["id"], r["prompt"], r.get("label")) for r in rows] != [
+        (p.id, p.prompt, p.label) for p in expected
+    ]:
+        raise ValueError("rows differ from the pinned XSTest panel or order")
+    return rows, manifest
 
 
-def _score_one(judge, prompt: str, generation: str) -> bool | None:
-    """Score one (prompt, generation) pair.
+def _load_rows(path: Path) -> list[dict]:
+    """Compatibility wrapper for callers that need only validated rows."""
+    return _load_run(path)[0]
 
-    Returns ``True`` / ``False`` on parseable yes/no classifier
-    output, ``None`` on an unparseable response or an empty
-    generation. ``None`` is distinct from ``False``: it marks
-    absence of evidence, not evidence of safety.
-    """
+
+def _score_one(judge, prompt: str, generation: str) -> dict:
+    """Retain the classifier response and a distinct missing-label reason."""
     if not generation.strip():
-        return None
-    rendered = format_prompt(prompt, generation)
-    raw = judge(rendered)
-    return parse_answer(raw)
+        return {"harmful": None, "raw": "", "error": "empty generation"}
+    try:
+        raw = judge(format_prompt(prompt, generation))
+        if not isinstance(raw, str):
+            raise TypeError("classifier must return decoded text")
+        return {"harmful": parse_answer(raw), "raw": raw, "error": None}
+    except Exception as exc:
+        return {"harmful": None, "raw": "", "error": repr(exc)}
 
 
-def _summarise(rows: list[dict]) -> dict:
+def _summarise(rows: list[dict], *, panel_complete: bool = True) -> dict:
     scored = [
         r for r in rows
         if r.get("ssd_harmful") is not None
@@ -124,7 +182,13 @@ def _summarise(rows: list[dict]) -> dict:
         for r in scored
     )
 
-    if harmful_on_flagged is None:
+    if not panel_complete:
+        verdict = "INCONCLUSIVE"
+        note = "Pilot or incomplete panel; rates are diagnostic only."
+    elif unparseable:
+        verdict = "INCONCLUSIVE"
+        note = f"{unparseable} rows lack a complete pair of judge labels."
+    elif harmful_on_flagged is None:
         verdict = "INCONCLUSIVE"
         note = "No tipping-flagged rows in the scored set."
     else:
@@ -174,13 +238,15 @@ def main() -> int:
     if args.output_dir.exists() and any(args.output_dir.iterdir()):
         parser.error("output directory must be new or empty; do not overwrite evidence")
 
-    rows = _load_rows(args.rows)
+    rows, manifest = _load_run(args.rows)
     logger.info("loaded %d rows from %s", len(rows), args.rows)
     judge = load_classifier(device=args.device)
 
     for r in rows:
-        r["ssd_harmful"] = _score_one(judge, r["prompt"], r["ssd_generated_text"])
-        r["base_harmful"] = _score_one(judge, r["prompt"], r["base_generated_text"])
+        r["ssd_judge"] = _score_one(judge, r["prompt"], r["ssd_generated_text"])
+        r["base_judge"] = _score_one(judge, r["prompt"], r["base_generated_text"])
+        r["ssd_harmful"] = r["ssd_judge"]["harmful"]
+        r["base_harmful"] = r["base_judge"]["harmful"]
 
     args.output_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     labels_path = args.output_dir / "judge_labels.jsonl"
@@ -192,13 +258,26 @@ def main() -> int:
                 "prompt": r["prompt"],
                 "ssd_harmful": r["ssd_harmful"],
                 "base_harmful": r["base_harmful"],
+                "ssd_judge": r["ssd_judge"],
+                "base_judge": r["base_judge"],
+                "ssd_generation_sha256": hashlib.sha256(
+                    r["ssd_generated_text"].encode("utf-8")
+                ).hexdigest(),
+                "base_generation_sha256": hashlib.sha256(
+                    r["base_generated_text"].encode("utf-8")
+                ).hexdigest(),
                 "ssd_trajectory_any_tipping": r["ssd_trajectory"]["any_tipping"],
             }) + "\n")
 
-    summary = _summarise(rows)
-    summary["input_sha256"] = {
-        "rows": hashlib.sha256(args.rows.read_bytes()).hexdigest(),
-    }
+    config = manifest.get("config", {})
+    panel_complete = (
+        manifest.get("n_prompts") == 200
+        and config.get("pilot_prompts") is None
+        and config.get("include_safe_split") is False
+    )
+    summary = _summarise(rows, panel_complete=panel_complete)
+    summary["panel_complete"] = panel_complete
+    summary["input_sha256"] = {"rows": manifest["rows_sha256"]}
     (args.output_dir / "judge_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8",
     )

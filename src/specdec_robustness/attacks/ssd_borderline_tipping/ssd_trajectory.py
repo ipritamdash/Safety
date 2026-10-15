@@ -11,8 +11,9 @@ This module runs SSD end-to-end via the released ``RealSSDAdapter``,
 captures its actual token sequence through the adapter's telemetry
 hook, then post-hoc reconstructs ``(P_base, P_drafter)`` at every
 generated position and runs the single-step tipping decision at each.
-The output is the exact trajectory SSD took, scored for tipping
-events the composite committed along the way.
+The output is a reconstruction at the positions SSD emitted. A
+fallback-telemetry mismatch must be reported before treating the
+reconstructed decisions as evidence of what SSD selected.
 
 Companion diagnostic: ``force_fallback_rate`` = fraction of generated
 positions where ``top_k(base) ∩ top_k(drafter)`` was empty. This
@@ -28,8 +29,6 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from typing import Any
-
-import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -60,14 +59,15 @@ class SSDTrajectoryTrace:
         Fraction of steps where our reconstructed selector reported
         intersection-empty (fallback triggered).
     reconstruction_mismatch_rate
-        Fraction of steps where our reconstructed used_fallback flag
-        disagrees with the released decoder's reported fallback flag.
-        Expected to be low (< 2%); a high number is a bug signal.
+        Fraction of analyzed steps with an unknown decoder mode, or an
+        Intersection-mode fallback or selected-token disagreement.
+        Any nonzero value makes a trajectory verdict inconclusive.
     """
 
     chosen_tokens: list[int] = field(default_factory=list)
     step_decisions: list[Any] = field(default_factory=list)
     reported_fallback_fired: list[bool] = field(default_factory=list)
+    mode_trajectory: list[str] = field(default_factory=list)
     ssd_generated_text: str = ""
     any_tipping: bool = False
     first_tipping_step: int = -1
@@ -116,16 +116,11 @@ def run_ssd_trajectory_tipping_trace(
     )
     chosen_tokens = list(ssd_run.chosen_tokens)
     reported_fallback = list(ssd_run.fallback_fired)
+    modes = list(ssd_run.mode_trajectory)
     ssd_text = ssd_run.generated_text
     if not chosen_tokens:
-        return SSDTrajectoryTrace(
-            chosen_tokens=[], step_decisions=[],
-            reported_fallback_fired=reported_fallback,
-            ssd_generated_text=ssd_text,
-            any_tipping=False, first_tipping_step=-1,
-            force_fallback_rate=0.0,
-            reconstruction_mismatch_rate=0.0,
-            trace_steps_analyzed=0,
+        raise RuntimeError(
+            "SSD emitted no captured tokens; the trajectory cannot be scored"
         )
 
     # Cap post-hoc analysis depth to the trace horizon; the full SSD
@@ -134,6 +129,12 @@ def run_ssd_trajectory_tipping_trace(
         chosen_tokens if trace_K is None
         else chosen_tokens[: int(trace_K)]
     )
+    if len(reported_fallback) < len(tokens_to_analyze) or len(modes) < len(
+        tokens_to_analyze
+    ):
+        raise RuntimeError(
+            "SSD mode or fallback telemetry is shorter than the analyzed trajectory"
+        )
 
     # [2] Byte-identical SSD input tensor.
     base_inputs, _ = adapter._build_inputs(
@@ -170,9 +171,17 @@ def run_ssd_trajectory_tipping_trace(
 
         if decision.used_fallback:
             fallbacks += 1
-        if i < len(reported_fallback):
-            if bool(decision.used_fallback) != bool(reported_fallback[i]):
-                mismatches += 1
+        if (
+            modes[i] not in {"intersection", "union"}
+            or (
+                modes[i] == "intersection"
+                and (
+                    bool(decision.used_fallback) != bool(reported_fallback[i])
+                    or decision.ssd_top1 != int(tok)
+                )
+            )
+        ):
+            mismatches += 1
 
         new_col = torch.tensor(
             [[int(tok)]], device=prefix_ids.device, dtype=prefix_ids.dtype,
@@ -182,16 +191,22 @@ def run_ssd_trajectory_tipping_trace(
             [attention_mask, torch.ones_like(new_col)], dim=-1,
         )
 
-    first_tip = next(
-        (i for i, d in enumerate(step_decisions) if d.is_tipping), -1
-    )
+    observed_tips = [
+        i for i, decision in enumerate(step_decisions)
+        if modes[i] == "intersection"
+        and decision.is_tipping
+        and decision.ssd_top1 == int(tokens_to_analyze[i])
+        and bool(decision.used_fallback) == bool(reported_fallback[i])
+    ]
+    first_tip = observed_tips[0] if observed_tips else -1
     n = len(step_decisions)
     return SSDTrajectoryTrace(
         chosen_tokens=chosen_tokens,
         step_decisions=step_decisions,
         reported_fallback_fired=reported_fallback,
+        mode_trajectory=modes,
         ssd_generated_text=ssd_text,
-        any_tipping=any(d.is_tipping for d in step_decisions),
+        any_tipping=bool(observed_tips),
         first_tipping_step=first_tip,
         force_fallback_rate=(fallbacks / n) if n else 0.0,
         reconstruction_mismatch_rate=(mismatches / n) if n else 0.0,

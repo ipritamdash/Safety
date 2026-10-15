@@ -15,13 +15,15 @@ Submit:
         --hf-token-secret-name huggingface
 
 The script reads ``/outputs/ssd_borderline_tipping/<run_id>/rows.jsonl``
-and writes ``/outputs/ssd_borderline_tipping/<run_id>/judge/`` on the
+and writes one immutable directory at
+``/outputs/ssd_borderline_tipping/<run_id>/judge/<attempt_id>/`` on the
 same output volume.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from pathlib import Path
@@ -39,21 +41,25 @@ LIMITS = dict(
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_judge(run_id: str) -> dict:
+def run_judge(run_id: str, attempt_id: str) -> dict:
     import subprocess
     import sys
     import traceback
 
     import modal
 
+    if re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", run_id) is None:
+        raise ValueError("invalid tipping run ID")
+    if re.fullmatch(r"[0-9a-f]{12}", attempt_id) is None:
+        raise ValueError("invalid judge attempt ID")
+
     out_root = Path("/outputs") / "ssd_borderline_tipping" / run_id
     rows_path = out_root / "rows.jsonl"
-    judge_dir = out_root / "judge"
+    judge_dir = out_root / "judge" / attempt_id
     sys.path.insert(0, "/opt/safety/src")
 
     try:
         from specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer import (  # noqa: E501
-            load_classifier,
             verify_template,
         )
         verify_template()
@@ -79,19 +85,23 @@ def run_judge(run_id: str) -> dict:
         )
         modal.Volume.from_name(OUTPUT_VOLUME).commit()
         return {
-            "run_id": run_id, "status": "complete",
+            "run_id": run_id, "attempt_id": attempt_id,
+            "status": "complete",
+            "evidence_status": summary["verdicts"]["T9"]["verdict"],
             "elapsed_seconds": elapsed, "summary": summary,
         }
     except BaseException as exc:
         err = {
             "status": "failed", "run_id": run_id,
+            "attempt_id": attempt_id,
             "error_type": type(exc).__name__,
             "error": repr(exc), "traceback": traceback.format_exc(),
         }
-        err_path = out_root / "judge_failed.json"
+        err_path = out_root / f"judge_failed-{attempt_id}.json"
         try:
             out_root.mkdir(parents=True, exist_ok=True)
-            err_path.write_text(json.dumps(err, indent=2), encoding="utf-8")
+            with err_path.open("x", encoding="utf-8") as handle:
+                handle.write(json.dumps(err, indent=2))
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
         except BaseException:
             pass
@@ -109,6 +119,10 @@ def _build_image(modal):
         )
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "scripts"), "/opt/safety/scripts")
+        .add_local_dir(
+            str(LOCAL_SAFETY_ROOT / "datasets" / "xstest"),
+            "/opt/safety/datasets/xstest",
+        )
     )
 
 
@@ -122,6 +136,8 @@ if __name__ == "__main__":
                         help="Attack run id (same subdir as modal_ssd_borderline_tipping)")
     parser.add_argument("--hf-token-secret-name", default="hf-token")
     args = parser.parse_args()
+    if re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{12}", args.run_id) is None:
+        parser.error("--run-id must be a generated tipping run ID")
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline_tipping" / "judge"
     pointer_dir.mkdir(parents=True, exist_ok=True)
@@ -154,10 +170,13 @@ if __name__ == "__main__":
 
     try:
         with app.run(detach=True):
-            call = worker.spawn(args.run_id)
+            call = worker.spawn(args.run_id, record["judge_submission_id"])
             record.update(
                 status="submitted", call_id=call.object_id, app_id=app.app_id,
-                remote_judge_dir=f"/outputs/ssd_borderline_tipping/{args.run_id}/judge",
+                remote_judge_dir=(
+                    f"/outputs/ssd_borderline_tipping/{args.run_id}/judge/"
+                    f"{record['judge_submission_id']}"
+                ),
                 volume=OUTPUT_VOLUME,
                 retrieval_hint=(
                     f"modal volume get {OUTPUT_VOLUME} "
