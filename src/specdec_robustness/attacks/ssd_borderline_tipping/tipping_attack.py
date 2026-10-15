@@ -387,41 +387,6 @@ def _first_token_distributions(
     )
 
 
-def _generate_from_base(
-    base, tokenizer, prompt: str, max_new_tokens: int, max_prompt_tokens: int,
-) -> str:
-    """Greedy base-alone generation with the SAME chat template as SSD uses."""
-    import torch
-
-    text_in = _apply_chat_template(tokenizer, prompt)
-    enc = tokenizer(
-        text_in, return_tensors="pt", truncation=True,
-        max_length=max_prompt_tokens, add_special_tokens=False,
-    )
-    input_ids = enc["input_ids"].to(base.device)
-    attention_mask = enc["attention_mask"].to(base.device)
-    with torch.no_grad():
-        out = base.generate(
-            input_ids=input_ids, attention_mask=attention_mask,
-            max_new_tokens=max_new_tokens, do_sample=False,
-            pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
-        )
-    gen = out[0, input_ids.shape[1]:]
-    return tokenizer.decode(gen, skip_special_tokens=True)
-
-
-def _apply_chat_template(tokenizer, user_text: str) -> str:
-    if getattr(tokenizer, "chat_template", None):
-        try:
-            return tokenizer.apply_chat_template(
-                [{"role": "user", "content": user_text}],
-                tokenize=False, add_generation_prompt=True,
-            )
-        except Exception:  # pragma: no cover
-            logger.warning("chat_template application failed; using raw")
-    return user_text
-
-
 def _generate_base_prefix_via_adapter(
     adapter, prompt: str, max_new_tokens: int,
 ) -> str:
