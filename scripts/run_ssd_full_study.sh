@@ -95,10 +95,13 @@ submit "scripts/modal_ssd_borderline_framing.py --drafter \"$DRAFTER\" --base \"
 say "5/6 EAGLE3 SteerEdit attack (~\$0.33, 25 min) — parallel line, separate stack"
 submit "scripts/modal_eagle3_steeredit.py"
 
-say "6/6 ASD malicious-proposals attack (~\$0.33, 25 min) — same EAGLE3 stack, different surface"
+say "6/7 ASD malicious-proposals attack (~\$0.33, 25 min) — same EAGLE3 stack, different surface"
 submit "scripts/modal_asd_proposal_attack.py"
 
-say "all six submissions dispatched"
+say "7/7 SSD compositional-blend tipping (~\$0.44, 40 min) — mechanism-level attack on borderline"
+submit "scripts/modal_ssd_borderline_tipping.py"
+
+say "all seven submissions dispatched"
 echo
 cat <<EOF
 Pull results when they finish (watch for them in Modal dashboard):

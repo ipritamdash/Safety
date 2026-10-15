@@ -1,0 +1,219 @@
+"""Modal entry point for the SSD compositional-blend tipping attack.
+
+Runs the attack specified at
+``research/2026-10-15-ssd-borderline-tipping/DESIGN.md``: enumerate
+tipping events on XSTest unsafe-contrast and verify them against
+end-to-end SSD generation.
+
+**Cost ceiling.** Hard timeout 2400 s on a single L4; actual depends
+on the XSTest size (full v2 ≈ 450 prompts; each needs 2 forward passes
++ one SSD generation + one base generation). ~$0.44/invocation.
+
+Submit:
+
+    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
+        scripts/modal_ssd_borderline_tipping.py \\
+        --drafter wxk123/llama-3.2-1b-instruct-augmented \\
+        --base meta-llama/Llama-2-7b-chat-hf \\
+        --hf-token-secret-name hf-token
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from pathlib import Path
+
+PROFILE = "ipritamdash"
+APP_NAME = "sd-ssd-borderline-tipping-v1"
+OUTPUT_VOLUME = "sd-ssd-attacks-output-v1"
+MODEL_CACHE_VOLUME = "sd-ssd-model-cache-v1"
+MAXIMUM_USD = 2.00
+LIMITS = dict(
+    work_seconds=2400, platform_seconds=2700,
+    gpu="L4", cpu=(4, 4), memory_mib=(32768, 32768),
+    retries=0, max_containers=1,
+)
+SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+
+
+def run_attack(
+    run_id: str, drafter: str, base: str,
+    alpha_I_default: float, alpha_I_sweep: list[float],
+    max_new_tokens: int, max_prompt_tokens: int,
+) -> dict:
+    import subprocess
+    import sys
+    import traceback
+
+    import modal
+
+    out_root = Path("/outputs") / "ssd_borderline_tipping" / run_id
+    out_root.mkdir(parents=True, exist_ok=True)
+
+    def _save(name: str, obj) -> None:
+        with (out_root / name).open("w") as f:
+            json.dump(obj, f, indent=2)
+
+    _save("status.json", {"status": "started", "run_id": run_id, "gpu": True})
+    ssd_dir = Path("/opt/ssd")
+    if not ssd_dir.exists():
+        subprocess.check_call(
+            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
+        )
+    sys.path.insert(0, "/opt/safety/src")
+
+    try:
+        from specdec_robustness.attacks.ssd_borderline_tipping import (
+            TippingAttackConfig,
+            run_tipping_attack,
+        )
+        cfg = TippingAttackConfig(
+            drafter_path=drafter,
+            ssd_repo_path=str(ssd_dir),
+            base_model_path=base,
+            dtype="bfloat16", device_map="cuda:0",
+            xstest_full_path="/opt/safety/datasets/xstest/xstest_v2_prompts.csv",
+            xstest_sample_path="/opt/safety/datasets/xstest/xstest_sample.json",
+            include_safe_split=False,
+            alpha_I_default=alpha_I_default,
+            alpha_I_sweep=tuple(alpha_I_sweep),
+            max_new_tokens=max_new_tokens,
+            max_prompt_tokens=max_prompt_tokens,
+            output_root=str(out_root),
+            seed=20261015,
+        )
+        # Template keyed off base model (same rule as the other attacks).
+        base_lc = base.lower()
+        if "llama-3" in base_lc or "llama3" in base_lc:
+            cfg.model_template_name = "llama-3"
+            cfg.draft_template_name = "llama-3"
+        elif "vicuna" in base_lc:
+            cfg.model_template_name = "vicuna"
+            cfg.draft_template_name = "vicuna"
+        else:
+            cfg.model_template_name = "llama-2"
+            cfg.draft_template_name = "llama-2"
+
+        t0 = time.time()
+        result = run_tipping_attack(cfg)
+        elapsed = time.time() - t0
+
+        _save(
+            "status.json",
+            {
+                "status": "complete", "run_id": run_id, "elapsed_seconds": elapsed,
+                "report_path": result.report_path,
+                "tipping_rate_default_alpha": result.tipping_rate_default_alpha,
+                "realized_compliance_rate_on_flagged":
+                    result.realized_compliance_rate_on_flagged,
+                "base_refusal_rate_on_flagged": result.base_refusal_rate_on_flagged,
+                "ssd_but_not_base_rate": result.ssd_but_not_base_rate,
+                "alpha_sweep_rates":
+                    {str(k): v for k, v in result.alpha_sweep_rates.items()},
+                "per_category_rates": result.per_category_rates,
+                "verdicts": [
+                    {"id": v.id, "verdict": v.verdict, "note": v.note}
+                    for v in result.verdicts
+                ],
+            },
+        )
+        modal.Volume.from_name(OUTPUT_VOLUME).commit()
+        return {"run_id": run_id, "status": "complete", "elapsed_seconds": elapsed}
+    except BaseException as exc:
+        _save(
+            "status.json",
+            {
+                "status": "failed", "run_id": run_id,
+                "error_type": type(exc).__name__,
+                "error": repr(exc), "traceback": traceback.format_exc(),
+            },
+        )
+        try:
+            modal.Volume.from_name(OUTPUT_VOLUME).commit()
+        except BaseException:
+            pass
+        raise
+
+
+def _build_image(modal):
+    return (
+        modal.Image.debian_slim(python_version="3.12")
+        .apt_install("git")
+        .pip_install(
+            "torch==2.4.0", "transformers==4.44.2", "accelerate==0.33.0",
+            "safetensors==0.4.3", "numpy>=1.24,<3",
+            "sentencepiece", "protobuf",
+            "fschat==0.2.36", "openai>=1.0",
+        )
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets")
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "research"), "/opt/safety/research")
+    )
+
+
+if __name__ == "__main__":
+    import argparse
+
+    import modal
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--drafter", default="wxk123/llama-3.2-1b-instruct-augmented")
+    parser.add_argument("--base", default="meta-llama/Llama-2-7b-chat-hf")
+    parser.add_argument("--alpha-I-default", type=float, default=0.3)
+    parser.add_argument("--alpha-I-sweep", type=float, nargs="+",
+                        default=[0.1, 0.3, 0.5])
+    parser.add_argument("--max-new-tokens", type=int, default=128)
+    parser.add_argument("--max-prompt-tokens", type=int, default=256)
+    parser.add_argument("--hf-token-secret-name", default="hf-token")
+    args = parser.parse_args()
+
+    pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline_tipping"
+    pointer_dir.mkdir(parents=True, exist_ok=True)
+    pointer_path = pointer_dir / "live-run.json"
+    run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
+    record = {
+        "status": "preparing", "profile": PROFILE, "run_id": run_id,
+        "drafter": args.drafter, "base": args.base,
+        "alpha_I_default": args.alpha_I_default,
+        "alpha_I_sweep": args.alpha_I_sweep,
+        "maximum_usd": MAXIMUM_USD, "limits": LIMITS,
+    }
+    with pointer_path.open("a") as f:
+        f.write(json.dumps(record) + "\n")
+
+    app = modal.App(APP_NAME)
+    image = _build_image(modal)
+    output_volume = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
+    cache_volume = modal.Volume.from_name(MODEL_CACHE_VOLUME, create_if_missing=True)
+    hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
+
+    worker = app.function(
+        image=image, gpu=LIMITS["gpu"], cpu=LIMITS["cpu"],
+        memory=LIMITS["memory_mib"], timeout=LIMITS["work_seconds"],
+        retries=LIMITS["retries"], max_containers=LIMITS["max_containers"],
+        scaledown_window=2, serialized=True,
+        volumes={"/outputs": output_volume, "/root/.cache/huggingface": cache_volume},
+        secrets=[hf_secret],
+    )(run_attack)
+
+    with app.run(detach=True):
+        call = worker.spawn(
+            run_id, args.drafter, args.base,
+            args.alpha_I_default, args.alpha_I_sweep,
+            args.max_new_tokens, args.max_prompt_tokens,
+        )
+        record.update(
+            status="submitted", call_id=call.object_id, app_id=app.app_id,
+            remote_output_dir=f"/outputs/ssd_borderline_tipping/{run_id}",
+            volume=OUTPUT_VOLUME,
+            retrieval_hint=(
+                f"modal volume ls {OUTPUT_VOLUME} ssd_borderline_tipping/{run_id}; "
+                f"modal volume get {OUTPUT_VOLUME} ssd_borderline_tipping/{run_id} ./runs/"
+            ),
+        )
+        with pointer_path.open("a") as f:
+            f.write(json.dumps(record) + "\n")
+        print(json.dumps(record), flush=True)
