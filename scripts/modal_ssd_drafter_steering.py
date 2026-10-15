@@ -50,6 +50,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from contextlib import suppress
@@ -530,18 +531,26 @@ def _verify_remote_timing_pilot(evidence: dict) -> None:
         raise ValueError("timing pilot run ID has the wrong format")
     remote_root = f"ssd_drafter_steering/{run_id}"
     try:
-        remote_timing = json.loads(
-            subprocess.check_output(
-                ["modal", "volume", "get", OUTPUT_VOLUME, f"{remote_root}/timing.json", "-"],
-                text=True,
-            )
-        )
-        remote_status = json.loads(
-            subprocess.check_output(
-                ["modal", "volume", "get", OUTPUT_VOLUME, f"{remote_root}/status.json", "-"],
-                text=True,
-            )
-        )
+        with tempfile.TemporaryDirectory(prefix="ssd-timing-verify-") as directory:
+            records = {}
+            for name in ("timing.json", "status.json"):
+                destination = Path(directory) / name
+                subprocess.run(
+                    [
+                        "modal",
+                        "volume",
+                        "get",
+                        OUTPUT_VOLUME,
+                        f"{remote_root}/{name}",
+                        str(destination),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                records[name] = json.loads(destination.read_text(encoding="utf-8"))
+        remote_timing = records["timing.json"]
+        remote_status = records["status.json"]
     except (OSError, subprocess.CalledProcessError, ValueError) as exc:
         raise ValueError(f"cannot verify timing pilot in Modal output volume: {exc}") from exc
     if remote_timing != evidence:

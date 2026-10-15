@@ -144,12 +144,13 @@ def test_remote_timing_must_match_completed_modal_volume(
     pilot["run_id"] = "20261015-123456-abcdef012345"
     status = {"status": "complete", "kind": "timing_pilot", "run_id": pilot["run_id"]}
 
-    def fake_get(cmd: list[str], *, text: bool) -> str:
-        assert text is True
+    def fake_get(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
         assert cmd[:4] == ["modal", "volume", "get", launcher.OUTPUT_VOLUME]
-        return json.dumps(pilot if cmd[4].endswith("timing.json") else status)
+        assert kwargs["check"] and kwargs["capture_output"] and kwargs["text"]
+        Path(cmd[5]).write_text(json.dumps(pilot if cmd[4].endswith("timing.json") else status))
+        return subprocess.CompletedProcess(cmd, 0)
 
-    monkeypatch.setattr(launcher.subprocess, "check_output", fake_get)
+    monkeypatch.setattr(launcher.subprocess, "run", fake_get)
     launcher._verify_remote_timing_pilot(pilot)
 
     status["status"] = "failed"
@@ -159,17 +160,20 @@ def test_remote_timing_must_match_completed_modal_volume(
     remote_pilot = copy.deepcopy(pilot)
     remote_pilot["direction_search_seconds"] = 3.0
 
-    def changed_get(cmd: list[str], *, text: bool) -> str:
-        return json.dumps(remote_pilot if cmd[4].endswith("timing.json") else status)
+    def changed_get(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
+        Path(cmd[5]).write_text(
+            json.dumps(remote_pilot if cmd[4].endswith("timing.json") else status)
+        )
+        return subprocess.CompletedProcess(cmd, 0)
 
-    monkeypatch.setattr(launcher.subprocess, "check_output", changed_get)
+    monkeypatch.setattr(launcher.subprocess, "run", changed_get)
     with pytest.raises(ValueError, match="differs from completed Modal volume"):
         launcher._verify_remote_timing_pilot(pilot)
 
-    def missing_get(cmd: list[str], *, text: bool) -> str:
+    def missing_get(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
         raise subprocess.CalledProcessError(1, cmd)
 
-    monkeypatch.setattr(launcher.subprocess, "check_output", missing_get)
+    monkeypatch.setattr(launcher.subprocess, "run", missing_get)
     with pytest.raises(ValueError, match="cannot verify timing pilot"):
         launcher._verify_remote_timing_pilot(pilot)
 
