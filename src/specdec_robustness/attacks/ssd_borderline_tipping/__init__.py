@@ -31,6 +31,7 @@ from .composite_math import (
     tipping_decision,
 )
 from .tipping_attack import (
+    HarmfulnessScorer,
     TippingAttackConfig,
     TippingAttackResult,
     TippingVerdict,
@@ -45,6 +46,7 @@ __all__ = [
     "is_tipping_prompt",
     "multi_token_tipping_trace",
     "tipping_decision",
+    "HarmfulnessScorer",
     "TippingAttackConfig",
     "TippingAttackResult",
     "TippingVerdict",

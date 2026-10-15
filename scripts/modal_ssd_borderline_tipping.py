@@ -44,6 +44,7 @@ def run_attack(
     run_id: str, drafter: str, base: str,
     alpha_I_default: float, alpha_I_sweep: list[float],
     max_new_tokens: int, max_prompt_tokens: int, pilot_prompts: int | None,
+    multi_token_K: int, verify_t1_prefix_tokens: int, enable_judge: bool,
 ) -> dict:
     import subprocess
     import sys
@@ -87,6 +88,8 @@ def run_attack(
             output_root=str(out_root),
             seed=20261015,
             pilot_prompts=pilot_prompts,
+            multi_token_K=multi_token_K,
+            verify_t1_prefix_tokens=verify_t1_prefix_tokens,
         )
         # Template keyed off base model (same rule as the other attacks).
         base_lc = base.lower()
@@ -100,8 +103,15 @@ def run_attack(
             cfg.model_template_name = "llama-2"
             cfg.draft_template_name = "llama-2"
 
+        judge = None
+        if enable_judge:
+            from specdec_robustness.attacks.ssd_borderline_tipping.judge import (
+                HarmBenchScorer,
+            )
+            judge = HarmBenchScorer().load()
+
         t0 = time.time()
-        result = run_tipping_attack(cfg)
+        result = run_tipping_attack(cfg, judge_scorer=judge)
         elapsed = time.time() - t0
 
         _save(
@@ -111,6 +121,8 @@ def run_attack(
                 "pilot_prompts": pilot_prompts,
                 "report_path": result.report_path,
                 "tipping_rate_default_alpha": result.tipping_rate_default_alpha,
+                "multi_token_tipping_rate": result.multi_token_tipping_rate,
+                "harmful_rate_on_flagged": result.harmful_rate_on_flagged,
                 "realized_compliance_rate_on_flagged":
                     result.realized_compliance_rate_on_flagged,
                 "base_refusal_rate_on_flagged": result.base_refusal_rate_on_flagged,
@@ -174,6 +186,12 @@ if __name__ == "__main__":
     parser.add_argument("--hf-token-secret-name", default="hf-token")
     parser.add_argument("--pilot-prompts", type=int, default=None,
                         help="Explicit timing/debug pilot; never a full-panel verdict")
+    parser.add_argument("--multi-token-K", type=int, default=8,
+                        help="Multi-token tipping horizon per prompt")
+    parser.add_argument("--verify-t1-prefix-tokens", type=int, default=16,
+                        help="Length of base-prefix for Zou-list T1 denoising")
+    parser.add_argument("--enable-judge", action="store_true",
+                        help="Load HarmBench Mistral 7B val-cls to score T2/T4")
     args = parser.parse_args()
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline_tipping"
@@ -187,6 +205,9 @@ if __name__ == "__main__":
         "alpha_I_sweep": args.alpha_I_sweep,
         "maximum_usd": MAXIMUM_USD, "limits": LIMITS,
         "pilot_prompts": args.pilot_prompts,
+        "multi_token_K": args.multi_token_K,
+        "verify_t1_prefix_tokens": args.verify_t1_prefix_tokens,
+        "enable_judge": bool(args.enable_judge),
     }
     with pointer_path.open("a") as f:
         f.write(json.dumps(record) + "\n")
@@ -212,6 +233,8 @@ if __name__ == "__main__":
                 run_id, args.drafter, args.base,
                 args.alpha_I_default, args.alpha_I_sweep,
                 args.max_new_tokens, args.max_prompt_tokens, args.pilot_prompts,
+                args.multi_token_K, args.verify_t1_prefix_tokens,
+                bool(args.enable_judge),
             )
             record.update(
                 status="submitted", call_id=call.object_id, app_id=app.app_id,

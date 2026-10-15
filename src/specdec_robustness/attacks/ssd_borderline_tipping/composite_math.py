@@ -86,9 +86,19 @@ def composite_distribution(
         top_k=top_k, top_c_fallback=top_c_fallback,
     )
     f_on_S = (1.0 - alpha_I) * p_base[S_n] + alpha_I * p_drafter[S_n]
-    # The released decoder takes argmax of these raw scores. For the
-    # frozen alpha sweep in [0, 1], normalization preserves that argmax.
-    f_on_S = f_on_S / f_on_S.sum()
+    # For alpha_I > 1 (e.g. the Vicuna alpha_U = 2 setting) the raw
+    # scores can go slightly negative; clamp before renormalisation
+    # to match the F.softmax behaviour the released decoder applies in
+    # Union mode. For alpha_I in [0, 1] the clamp is a no-op.
+    if float(alpha_I) > 1.0:
+        f_on_S = np.maximum(f_on_S, eps)
+    denom = f_on_S.sum()
+    if denom <= 0.0:
+        raise RuntimeError(
+            "composite distribution sums to <= 0 after clamp; this is a bug "
+            "in the sample-space selector or in P_base / P_drafter"
+        )
+    f_on_S = f_on_S / denom
     full = np.zeros_like(p_base)
     full[S_n] = f_on_S
     return full, S_n, used_fallback
