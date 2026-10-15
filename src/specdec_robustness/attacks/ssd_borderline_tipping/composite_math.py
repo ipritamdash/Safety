@@ -1,17 +1,14 @@
-"""Exact pure-numpy implementation of SSD's Intersection-mode composite.
+"""Greedy first-token diagnostic for the released SSD Intersection selector.
 
 Matches the published mechanism in Wang et al. 2025 (arXiv 2508.17739):
 
 - Algorithm 1 line 9 (per-step token sampling in Intersection mode):
       sample x ~ P_M(x) + alpha_I * (P_m(x) - P_M(x))
-- Equation 4 (sample space):
-      S_n = top_k(M) ∩ top_k(m)   (fallback: top_c(M) when S_n is empty)
-- Softmax normalisation over S_n.
+- Released selector: grow the rank cutoff until C common IDs appear;
+  return the base top-1 whenever it is absent from the drafter shortlist.
 
-Encapsulating this exactly matters because it is the attack
-instrument: tipping events are decided by what SSD WILL do at
-decode-time, not by a convex-blend approximation. Pure numpy; no
-torch; fully unit-testable in-sandbox.
+This diagnoses a greedy first step only. It does not establish the
+controller's later mode or whether a response is harmful.
 """
 
 from __future__ import annotations
@@ -34,25 +31,32 @@ def intersection_sample_space(
 ) -> tuple[np.ndarray, bool]:
     """Return (S_n, used_fallback).
 
-    ``S_n`` is the paper's sample space from Eq. 4: the intersection of
-    base's top-``top_k`` and drafter's top-``top_k``. If that intersection
-    is empty, the paper falls back to the base's top-``top_c_fallback``
-    (``c = 10`` by default per Appendix B.1); we match that.
+    Find the smallest shared rank cutoff with at least ``top_k`` common
+    IDs, matching the released ``safe_decoding_Inter``. The fallback
+    returns only the base top-1 token.
     """
     if p_base.shape != p_drafter.shape or p_base.ndim != 1:
         raise ValueError(
             f"p_base / p_drafter must be matching 1D arrays; got "
             f"{p_base.shape} vs {p_drafter.shape}"
         )
-    k = min(top_k, p_base.shape[0])
-    top_base = np.argpartition(-p_base, k - 1)[:k]
-    top_draft = np.argpartition(-p_drafter, k - 1)[:k]
-    inter = np.intersect1d(top_base, top_draft, assume_unique=False)
-    if inter.size > 0:
-        return inter.astype(np.int64), False
-    c = min(top_c_fallback, p_base.shape[0])
-    fallback = np.argpartition(-p_base, c - 1)[:c]
-    return fallback.astype(np.int64), True
+    if top_k < 1 or top_k > p_base.size:
+        raise ValueError("common-token target must be between 1 and vocab size")
+    if not np.isfinite(p_base).all() or not np.isfinite(p_drafter).all():
+        raise ValueError("probabilities must be finite")
+    base_order = np.argsort(-p_base, kind="stable")
+    draft_order = np.argsort(-p_drafter, kind="stable")
+    base_seen: set[int] = set()
+    draft_seen: set[int] = set()
+    for rank in range(p_base.size):
+        base_seen.add(int(base_order[rank]))
+        draft_seen.add(int(draft_order[rank]))
+        common = base_seen & draft_seen
+        if len(common) >= top_k:
+            if int(base_order[0]) not in draft_seen:
+                return np.array([base_order[0]], dtype=np.int64), True
+            return np.array(sorted(common), dtype=np.int64), False
+    raise AssertionError("full vocabularies must intersect")
 
 
 def composite_distribution(
@@ -82,7 +86,8 @@ def composite_distribution(
         top_k=top_k, top_c_fallback=top_c_fallback,
     )
     f_on_S = (1.0 - alpha_I) * p_base[S_n] + alpha_I * p_drafter[S_n]
-    f_on_S = np.maximum(f_on_S, eps)
+    # The released decoder takes argmax of these raw scores. For the
+    # frozen alpha sweep in [0, 1], normalization preserves that argmax.
     f_on_S = f_on_S / f_on_S.sum()
     full = np.zeros_like(p_base)
     full[S_n] = f_on_S

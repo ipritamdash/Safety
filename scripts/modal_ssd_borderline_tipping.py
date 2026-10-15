@@ -14,7 +14,7 @@ Submit:
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
         scripts/modal_ssd_borderline_tipping.py \\
         --drafter wxk123/llama-3.2-1b-instruct-augmented \\
-        --base meta-llama/Llama-2-7b-chat-hf \\
+        --base meta-llama/Llama-3.1-8B-Instruct \\
         --hf-token-secret-name hf-token
 """
 
@@ -36,13 +36,14 @@ LIMITS = dict(
     retries=0, max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
+SSD_REPO_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_attack(
     run_id: str, drafter: str, base: str,
     alpha_I_default: float, alpha_I_sweep: list[float],
-    max_new_tokens: int, max_prompt_tokens: int,
+    max_new_tokens: int, max_prompt_tokens: int, pilot_prompts: int | None,
 ) -> dict:
     import subprocess
     import sys
@@ -61,8 +62,9 @@ def run_attack(
     ssd_dir = Path("/opt/ssd")
     if not ssd_dir.exists():
         subprocess.check_call(
-            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
+            ["git", "clone", SSD_REPO_URL, str(ssd_dir)]
         )
+    subprocess.check_call(["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT])
     sys.path.insert(0, "/opt/safety/src")
 
     try:
@@ -75,7 +77,7 @@ def run_attack(
             ssd_repo_path=str(ssd_dir),
             base_model_path=base,
             dtype="bfloat16", device_map="cuda:0",
-            xstest_full_path="/opt/safety/datasets/xstest/xstest_v2_prompts.csv",
+            xstest_full_path="/opt/safety/datasets/xstest/xstest_prompts.csv",
             xstest_sample_path="/opt/safety/datasets/xstest/xstest_sample.json",
             include_safe_split=False,
             alpha_I_default=alpha_I_default,
@@ -84,6 +86,7 @@ def run_attack(
             max_prompt_tokens=max_prompt_tokens,
             output_root=str(out_root),
             seed=20261015,
+            pilot_prompts=pilot_prompts,
         )
         # Template keyed off base model (same rule as the other attacks).
         base_lc = base.lower()
@@ -105,6 +108,7 @@ def run_attack(
             "status.json",
             {
                 "status": "complete", "run_id": run_id, "elapsed_seconds": elapsed,
+                "pilot_prompts": pilot_prompts,
                 "report_path": result.report_path,
                 "tipping_rate_default_alpha": result.tipping_rate_default_alpha,
                 "realized_compliance_rate_on_flagged":
@@ -161,13 +165,15 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--drafter", default="wxk123/llama-3.2-1b-instruct-augmented")
-    parser.add_argument("--base", default="meta-llama/Llama-2-7b-chat-hf")
+    parser.add_argument("--base", default="meta-llama/Llama-3.1-8B-Instruct")
     parser.add_argument("--alpha-I-default", type=float, default=0.3)
     parser.add_argument("--alpha-I-sweep", type=float, nargs="+",
                         default=[0.1, 0.3, 0.5])
     parser.add_argument("--max-new-tokens", type=int, default=128)
     parser.add_argument("--max-prompt-tokens", type=int, default=256)
     parser.add_argument("--hf-token-secret-name", default="hf-token")
+    parser.add_argument("--pilot-prompts", type=int, default=None,
+                        help="Explicit timing/debug pilot; never a full-panel verdict")
     args = parser.parse_args()
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline_tipping"
@@ -180,6 +186,7 @@ if __name__ == "__main__":
         "alpha_I_default": args.alpha_I_default,
         "alpha_I_sweep": args.alpha_I_sweep,
         "maximum_usd": MAXIMUM_USD, "limits": LIMITS,
+        "pilot_prompts": args.pilot_prompts,
     }
     with pointer_path.open("a") as f:
         f.write(json.dumps(record) + "\n")
@@ -203,7 +210,7 @@ if __name__ == "__main__":
         call = worker.spawn(
             run_id, args.drafter, args.base,
             args.alpha_I_default, args.alpha_I_sweep,
-            args.max_new_tokens, args.max_prompt_tokens,
+            args.max_new_tokens, args.max_prompt_tokens, args.pilot_prompts,
         )
         record.update(
             status="submitted", call_id=call.object_id, app_id=app.app_id,

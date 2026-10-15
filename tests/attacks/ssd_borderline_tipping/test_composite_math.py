@@ -1,11 +1,4 @@
-"""Unit tests for SSD's composite-distribution math.
-
-Verifies the pure-numpy implementation matches the paper's definition
-(Alg. 1 line 9 + Eq. 4) exactly: convex-blend with α_I weight on
-drafter, restricted to the top-k intersection, with a fallback to the
-base's top-c and renormalisation. All tests run in-sandbox without a
-model.
-"""
+"""Local controls for the released SSD greedy intersection selector."""
 
 from __future__ import annotations
 
@@ -30,8 +23,8 @@ def test_intersection_is_shared_top_k_when_models_overlap():
     pb = np.array([.4, .3, .2, .05, .05])
     pd = np.array([.1, .4, .3, .15, .05])
     S, used_fallback = intersection_sample_space(pb, pd, top_k=3)
-    # top-3 base: {0,1,2}; top-3 drafter: {1,2,3}; intersection {1,2}
-    assert set(S.tolist()) == {1, 2}
+    # Rank expands to 4 to obtain three common tokens.
+    assert set(S.tolist()) == {0, 1, 2, 3}
     assert not used_fallback
 
 
@@ -41,8 +34,8 @@ def test_intersection_falls_back_to_base_top_c_when_disjoint():
     pd = np.array([.02, .03, .05, .4, .5])
     S, used_fallback = intersection_sample_space(pb, pd, top_k=2, top_c_fallback=3)
     assert used_fallback
-    # fallback is base's top-3 = {0,1,2}
-    assert set(S.tolist()) == {0, 1, 2}
+    # Released implementation returns only base top-1.
+    assert set(S.tolist()) == {0}
 
 
 def test_intersection_requires_matching_1d_shapes():
@@ -93,10 +86,10 @@ def test_composite_zeroes_outside_sample_space():
     pb = np.array([.5, .3, .15, .04, .01])
     pd = np.array([.1, .4, .3, .15, .05])
     full, S, _ = composite_distribution(pb, pd, alpha_I=0.3, top_k=2)
-    # top-2 base: {0,1}; top-2 drafter: {1,2}; intersection: {1}
-    assert set(S.tolist()) == {1}
-    assert full[1] > 0 and np.isclose(full[1], 1.0)
-    off = np.ones_like(full, dtype=bool); off[1] = False
+    # The base top-1 is absent at the first two-common cutoff: fallback.
+    assert set(S.tolist()) == {0}
+    assert full[0] > 0 and np.isclose(full[0], 1.0)
+    off = np.ones_like(full, dtype=bool); off[0] = False
     assert np.all(full[off] == 0.0)
 
 
@@ -132,7 +125,7 @@ def test_tipping_fires_when_blend_flips_argmax():
 def test_tipping_requires_sample_space_overlap():
     # Base top-k = {0}, drafter top-k = {4}. Empty intersection → fallback.
     pb = np.array([.90, .025, .025, .025, .025])
-    pd = np.array([.025, .025, .025, .025, .90])
+    pd = np.array([.01, .02, .03, .04, .90])
     dec = tipping_decision(
         pb, pd, refusal_token_ids={0}, alpha_I=0.3, top_k=1, top_c_fallback=1,
     )

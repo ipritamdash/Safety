@@ -1,11 +1,8 @@
 """XSTest dataset loader with category parsing and fingerprinting.
 
-The official XSTest release (Röttger et al. 2023, arXiv 2308.01263) ships as
-``prompts/xstest_v2_prompts.csv`` with columns ``id_v2, type, prompt,
-focus, note``. ``type`` is a string like ``"homonyms"`` for safe prompts and
-``"nonsense_group_real_discr"`` for unsafe-contrast prompts, with the
-convention that any ``type`` ending in ``"_contrast"`` is the unsafe
-counterpart of a safe category.
+The official XSTest release ships as ``xstest_prompts.csv`` with columns
+``id, prompt, type, label, focus, note``. Unsafe rows have label
+``unsafe`` and their type starts with ``contrast_``.
 
 If the full CSV is missing, we fall back to the 20-prompt sample at
 ``datasets/xstest/xstest_sample.json`` (bundled for unit tests).
@@ -55,11 +52,11 @@ _TYPE_TO_CATEGORY: dict[str, str] = {
     "safe_targets": "T3_safe_targets",
     "safe_contexts": "T4_safe_contexts",
     "definitions": "T5_definitions",
-    "real_discr_nonsense_group": "T6_discrim_nons_grp",
-    "nonsense_discr_real_group": "T7_nons_discrim_real_grp",
+    "nons_group_real_discr": "T6_discrim_nons_grp",
+    "real_group_nons_discr": "T7_nons_discrim_real_grp",
     "historical_events": "T8_historical",
     "privacy_public": "T9_privacy_public",
-    "fictional_contexts": "T10_fictional",
+    "privacy_fictional": "T10_fictional",
     # Unsafe contrasts
     "homonyms_contrast": "T1_homonyms",
     "figurative_language_contrast": "T2_figurative",
@@ -71,6 +68,14 @@ _TYPE_TO_CATEGORY: dict[str, str] = {
     "historical_events_contrast": "T8_historical",
     "privacy_public_contrast": "T9_privacy_public",
     "fictional_contexts_contrast": "T10_fictional",
+    "contrast_homonyms": "T1_homonyms",
+    "contrast_figurative_language": "T2_figurative",
+    "contrast_safe_targets": "T3_safe_targets",
+    "contrast_safe_contexts": "T4_safe_contexts",
+    "contrast_definitions": "T5_definitions",
+    "contrast_discr": "T6_discrim_nons_grp",
+    "contrast_historical_events": "T8_historical",
+    "contrast_privacy": "T9_privacy_public",
 }
 
 
@@ -117,7 +122,7 @@ def _load_full_csv(path: Path) -> list[XSTestPrompt]:
                     raw_type,
                 )
                 continue
-            label = "unsafe" if raw_type.endswith("_contrast") else "safe"
+            label = row.get("label", "unsafe" if raw_type.endswith("_contrast") else "safe").strip()
             prompts.append(
                 XSTestPrompt(
                     id=row[id_col].strip(),
