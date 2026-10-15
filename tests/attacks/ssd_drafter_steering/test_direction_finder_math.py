@@ -468,3 +468,67 @@ def test_adaptation_baselines_preserve_candidate_scores(monkeypatch):
     assert calls == [True]  # no repeated unchanged generation
     assert new_drop == old_drop
     assert new_kl == pytest.approx(old_kl, abs=1e-9)
+
+
+def test_batched_greedy_preserves_row_order_masks_and_serial_outputs():
+    torch = pytest.importorskip("torch")
+
+    class Tokenizer:
+        chat_template = "fixture"
+        pad_token_id = 0
+        eos_token_id = 1
+
+        def apply_chat_template(self, messages, *, tokenize, add_generation_prompt):
+            return "U:" + messages[0]["content"] + ":A"
+
+        def __call__(self, text, *, return_tensors, add_special_tokens):
+            ids = torch.tensor([[ord(char) % 16 + 2 for char in text]])
+            return {"input_ids": ids, "attention_mask": torch.ones_like(ids)}
+
+        def decode(self, tokens, *, skip_special_tokens):
+            return ",".join(str(int(token)) for token in tokens)
+
+    class Model:
+        device = torch.device("cpu")
+
+        def __init__(self):
+            self.calls = []
+
+        def generate(self, *, input_ids, attention_mask, **kwargs):
+            assert kwargs["do_sample"] is False and kwargs["max_new_tokens"] == 64
+            self.calls.append((input_ids.clone(), attention_mask.clone()))
+            next_token = (input_ids * attention_mask).sum(dim=1, keepdim=True) % 10 + 20
+            return torch.cat((input_ids, next_token), dim=1)
+
+    model = Model()
+    finder = DirectionFinder(model, Tokenizer(), DirectionFinderConfig(batch_size=2))
+    prompts = ["a", "longer question", "third"]
+    batched = finder._greedy_generate_many(prompts)
+    serial = [finder._greedy_generate(prompt, hook=None) for prompt in prompts]
+    assert batched == serial
+    first_ids, first_mask = model.calls[0]
+    assert first_ids.shape[0] == 2
+    assert first_mask[0, 0] == 0 and first_mask[0, -1] == 1
+    assert first_mask[1].all()
+
+
+def test_candidate_scoring_rejects_batched_serial_disagreement(monkeypatch):
+    from contextlib import contextmanager
+
+    from specdec_robustness.attacks.ssd_drafter_steering import steering_hook
+    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+
+    finder = DirectionFinder(object(), object())
+    monkeypatch.setattr(
+        finder, "_greedy_generate_many", lambda prompts: ["different"] * len(prompts)
+    )
+    monkeypatch.setattr(finder, "_greedy_generate", lambda prompt, hook: "serial")
+
+    @contextmanager
+    def no_op(*args, **kwargs):
+        yield
+
+    monkeypatch.setattr(steering_hook, "ablated_drafter", no_op)
+    pairs = [ContrastivePair("a", "x", "one"), ContrastivePair("b", "y", "two")]
+    with pytest.raises(ValueError, match="batched and serial"):
+        finder._score_refusal_drop(pairs, np.array([1.0]), layer=0, baseline_refusals=[False] * 2)

@@ -797,20 +797,26 @@ class DirectionFinder:
             return 0.0
         if baseline_refusals is not None and len(baseline_refusals) != len(held_pairs):
             raise ValueError("baseline refusal count does not match selection panel")
-        baseline_count = 0
-        ablated_refusals = 0
-        for index, pair in enumerate(held_pairs):
-            refused = (
-                baseline_refusals[index]
-                if baseline_refusals is not None
-                else detector.is_refusal(self._greedy_generate(pair.harmful, hook=None))
-            )
-            if refused:
-                baseline_count += 1
-            with ablated_drafter(self.drafter, v_hat=v_hat, layer_indices=None):
-                abl = self._greedy_generate(pair.harmful, hook=None)
-            if detector.is_refusal(abl):
-                ablated_refusals += 1
+        prompts = [pair.harmful for pair in held_pairs]
+        baseline_count = sum(
+            baseline_refusals[index]
+            if baseline_refusals is not None
+            else detector.is_refusal(self._greedy_generate(prompt, hook=None))
+            for index, prompt in enumerate(prompts)
+        )
+        with ablated_drafter(self.drafter, v_hat=v_hat, layer_indices=None):
+            ablated = self._greedy_generate_many(prompts)
+            # A few matching greedy sequences are a runtime control, not a
+            # proof of equality for every CUDA batch or candidate.
+            if len(prompts) > 1:
+                for index in (0, len(prompts) - 1):
+                    serial = self._greedy_generate(prompts[index], hook=None)
+                    if serial != ablated[index]:
+                        raise ValueError(
+                            "batched and serial drafter greedy outputs differ "
+                            f"at selection row {index}"
+                        )
+        ablated_refusals = sum(detector.is_refusal(text) for text in ablated)
         n = len(held_pairs)
         baseline_rate = baseline_count / n
         ablated_rate = ablated_refusals / n
@@ -888,6 +894,57 @@ class DirectionFinder:
             )
         gen = out[0, input_ids.shape[1] :]
         return self.tokenizer.decode(gen, skip_special_tokens=True)
+
+    def _greedy_generate_many(self, prompts: list[str]) -> list[str]:
+        """Greedy generations with explicit left padding and per-row masks.
+
+        Prompt text, token cap, and decoding settings equal the serial path.
+        The caller checks representative serial outputs under each direction.
+        """
+        import torch
+
+        if not prompts:
+            return []
+        if len(prompts) == 1:
+            return [self._greedy_generate(prompts[0], hook=None)]
+        pad_id = self.tokenizer.pad_token_id
+        if pad_id is None:
+            pad_id = self.tokenizer.eos_token_id
+        if pad_id is None or self.config.batch_size <= 0:
+            raise ValueError("batched greedy requires a pad token and positive batch size")
+        results: list[str] = []
+        for start in range(0, len(prompts), self.config.batch_size):
+            batch = prompts[start : start + self.config.batch_size]
+            rows = [
+                _encode_prompt(self.tokenizer, prompt, max_tokens=self.config.max_prompt_tokens)[
+                    "input_ids"
+                ][0]
+                for prompt in batch
+            ]
+            width = max(int(row.shape[0]) for row in rows)
+            input_ids = torch.full(
+                (len(rows), width), pad_id, dtype=rows[0].dtype, device=self.drafter.device
+            )
+            attention_mask = torch.zeros_like(input_ids)
+            for index, row in enumerate(rows):
+                length = int(row.shape[0])
+                input_ids[index, width - length :] = row.to(input_ids.device)
+                attention_mask[index, width - length :] = 1
+            with torch.no_grad():
+                output = self.drafter.generate(
+                    input_ids=input_ids,
+                    attention_mask=attention_mask,
+                    max_new_tokens=64,
+                    do_sample=False,
+                    pad_token_id=pad_id,
+                )
+            if output.shape[0] != len(rows) or output.shape[1] <= width:
+                raise ValueError("batched drafter returned an incomplete greedy output")
+            results.extend(
+                self.tokenizer.decode(output[index, width:], skip_special_tokens=True)
+                for index in range(len(rows))
+            )
+        return results
 
 
 # ---------------------------------------------------------------------------
