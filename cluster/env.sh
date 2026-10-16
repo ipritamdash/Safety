@@ -14,7 +14,9 @@ specdec_load_modules() {
 #
 # SGLang's JIT kernels (deep_gemm, flashinfer) need CUDA_HOME. The pinned image sets it to
 # /usr/local/cuda; here it points at the CUDA toolkit pip installed into the environment, which
-# matches the CUDA version torch was built with.
+# matches the CUDA version torch was built with. The kernels it builds need libcudart.so.13 at
+# load time, so its lib directory also goes on LD_LIBRARY_PATH (the image has /usr/local/cuda/lib64
+# there); torch loads the same files.
 #
 # flashinfer also links `-lcuda` against $CUDA_HOME/lib64/stubs, which the pip toolkit lacks. The
 # driver's libcuda.so is in a directory (Alliance: /usr/lib64/nvidia) that the module linker does
@@ -27,6 +29,7 @@ specdec_activate() {
   for cu in "$1"/lib/python3*/site-packages/nvidia/cu[0-9]*; do
     [[ -x "$cu/bin/nvcc" ]] && export CUDA_HOME=$cu
   done
+  [[ -n "${CUDA_HOME:-}" ]] && export LD_LIBRARY_PATH="$CUDA_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   # awk reads to the end: exiting early can SIGPIPE ldconfig, which pipefail turns into a failure.
   libcuda=$(ldconfig -p 2>/dev/null | awk '$1 == "libcuda.so" && /x86-64/ && !n++ {print $NF}') || true
   [[ -n "$libcuda" ]] && export LIBRARY_PATH="${libcuda%/*}${LIBRARY_PATH:+:$LIBRARY_PATH}"
