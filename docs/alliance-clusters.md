@@ -112,8 +112,15 @@ sbatch --gpus-per-node=l40s:1 --time=02:00:00 cluster/slurm/l40s.sbatch sglang p
 ```
 
 Defaults are one GPU for 3 hours. Override with `--gpus-per-node=h100:N` (up to 4, or 8 on Nibi and
-Killarney) and `--time`. CPU and memory scale per GPU and stay below every node's per-GPU share,
-so the job is billed as whole GPUs only. Logs go to `slurm-<name>-<jobid>.out`. Each log starts
+Killarney) and `--time`. CPU scales per GPU. Memory is requested per job (`--mem`), so with N GPUs
+also pass `--mem=<120 x N>G` (H100) or `--mem=<100 x N>G` (L40S). Both stay below every node's
+per-GPU share, so the job is billed as whole GPUs only.
+
+Killarney ignores `--mem-per-gpu` and `--mem-per-cpu`: the job is allocated 8 GB of host memory
+(`ReqTRES=...,mem=8G` in `scontrol show job`) whatever they ask for, and only `--mem` takes effect
+(checked with held jobs, 2026-10-16). Processes over the limit are killed by the cgroup's OOM
+killer, which SGLang reports as its scheduler dying with signal 9. Check `ReqTRES` after
+submitting. Logs go to `slurm-<name>-<jobid>.out`. Each log starts
 with the repository commit, the environment receipt and the preflight's JSON line. Keep those
 lines with the results.
 
