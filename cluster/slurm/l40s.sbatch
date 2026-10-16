@@ -2,7 +2,7 @@
 # L40S 48GB (Ada, sm89): Killarney and Vulcan.
 #
 #   export SBATCH_ACCOUNT=<your allocation, e.g. aip-...>
-#   sbatch [--gpus=l40s:N] [--time=HH:MM:SS] cluster/slurm/l40s.sbatch <env> <command...>
+#   sbatch [--gpus-per-node=l40s:N] [--time=HH:MM:SS] cluster/slurm/l40s.sbatch <env> <command...>
 #
 # Defaults request one GPU for 3 hours, below a node's per-GPU share of CPU and memory (nodes have
 # 4 GPUs, 64 cores and ~500 GB, so 16 cores and ~125 GB per GPU). L40S has no NVLink and no
@@ -10,7 +10,7 @@
 # jobs within one node. See docs/alliance-clusters.md.
 #SBATCH --job-name=specdec-l40s
 #SBATCH --nodes=1
-#SBATCH --gpus=l40s:1
+#SBATCH --gpus-per-node=l40s:1
 #SBATCH --cpus-per-gpu=8
 #SBATCH --mem-per-gpu=100G
 #SBATCH --time=03:00:00

@@ -24,7 +24,7 @@ Observed through AllianceOps on 2026-10-16 (node configurations, not availabilit
 | H100 80GB | Nibi | 8 | 112 / 2000 GB | also an 8 h interactive partition |
 | H100 80GB | Rorqual | 4 | 64 / 500 GB | |
 | H100 80GB | Killarney | 8 | 48 or 96 / 2011 GB | `gpubase_h100_*` |
-| H100 80GB | tamIA | 4 | 48 / 488 GB | whole nodes only: use `--gpus=h100:4` |
+| H100 80GB | tamIA | 4 | 48 / 488 GB | whole nodes only: use `--gpus-per-node=h100:4` |
 | L40S 48GB | Killarney | 4 | 64 / 502 GB | `gpubase_l40s_*`, by far the most nodes |
 | L40S 48GB | Vulcan | 4 | 64 / 503 GB | |
 
@@ -64,6 +64,12 @@ GPU (48 GB), and there are many more of them. On L40S:
    from PyPI with `--require-hashes`, bypassing the Alliance wheelhouse, because its
    `+computecanada` builds satisfy `==X` pins but not the hashes `uv.lock` recorded.
 
+   The `python` module also puts Alliance's site-packages on `PYTHONPATH`, and one of them holds a
+   `_manylinux.py` that marks every manylinux wheel incompatible. With it, pip skips the PyPI
+   wheels the lock pins (torch, `nvidia-*`) and builds sdists. `cluster/env.sh` therefore unsets
+   `PYTHONPATH` whenever it activates an environment, both in `setup-env.sh` and in jobs. Activate
+   environments with `specdec_activate`, not a bare `source .../bin/activate`.
+
 3. **Models and data**, also on the login node, into the cache the jobs read (jobs run with
    `HF_HUB_OFFLINE=1`):
 
@@ -81,14 +87,19 @@ Submit from the repository root, with your allocation in `SBATCH_ACCOUNT`:
 ```bash
 export SBATCH_ACCOUNT=<def-... or aip-...>
 sbatch cluster/slurm/h100.sbatch specforge torchrun --nproc_per_node 1 <specforge train args>
-sbatch --gpus=l40s:1 --time=02:00:00 cluster/slurm/l40s.sbatch sglang python -m sglang.launch_server <args>
+sbatch --gpus-per-node=l40s:1 --time=02:00:00 cluster/slurm/l40s.sbatch sglang python -m sglang.launch_server <args>
 ```
 
-Defaults are one GPU for 3 hours. Override with `--gpus=h100:N` (up to 4, or 8 on Nibi and
+Defaults are one GPU for 3 hours. Override with `--gpus-per-node=h100:N` (up to 4, or 8 on Nibi and
 Killarney) and `--time`. CPU and memory scale per GPU and stay below every node's per-GPU share,
 so the job is billed as whole GPUs only. Logs go to `slurm-<name>-<jobid>.out`. Each log starts
 with the repository commit, the environment receipt and the preflight's JSON line. Keep those
 lines with the results.
+
+Request GPUs with `--gpus-per-node`, not `--gpus`. On Killarney, `--gpus=h100:1` is rejected with
+"Requested node configuration is not available" while `--gpus-per-node=h100:1` and
+`--gres=gpu:h100:1` are accepted (checked with `sbatch --test-only`, 2026-10-16). The jobs run on
+one node, so the two mean the same thing.
 
 ## Exact serving parity: the pinned image
 
@@ -113,8 +124,9 @@ These hold on paper but have not been checked on a live node:
 - **NVIDIA driver.** torch 2.13.0 from PyPI uses CUDA 13 and needs driver 580 or newer. The first
   job on each cluster shows the answer: the preflight prints the driver and exits non-zero if
   torch cannot use the GPUs.
-- **`python/3.12`** under `StdEnv/2023` on Killarney and Vulcan (`module spider python/3.12`).
-- **`cuda-tile` 1.6.0rc5** has no wheel, so `setup-env.sh` builds it from source on the login node.
+- **`python/3.12`** under `StdEnv/2023` on Vulcan (`module spider python/3.12`). On Killarney it
+  resolves to 3.12.4, and `cuda-tile` 1.6.0rc5, which has no wheel, builds from source on the
+  login node (2026-10-16).
 - **Apptainer** on Killarney and Vulcan, and the image's own CUDA/driver requirement.
 - **AllianceOps.** Its `cluster-access` project has no target yet, so `env prepare` and
   `jobs plan/submit` cannot be used for this repository until a target (cluster, account and
