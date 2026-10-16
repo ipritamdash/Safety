@@ -155,3 +155,27 @@ The native base-token addition passes 166 focused CPU tests. Ruff on the
 changed files and `git diff --check` also pass. A broader Ruff command still
 reports seven existing findings in untouched tipping files; it is not a
 whole-package lint pass.
+
+## Scheduled check at 07:29 Asia/Kolkata
+
+The same four Modal profiles were checked again. Neither known SSD tipping
+call changed: the first remains a tokenizer-load failure and the second a
+completed 16-row pilot. The remote file hashes, logs and $0.13812853 summed
+charges are unchanged. No active SSD job was found; no new submission was
+made. The historical pilot receipt still does not bind an exact Safety source
+revision or model artifact hashes.
+
+An independent review of the new campaign path found no production caller for
+the required provenance check. Added a local byte-inventory verifier that
+compares independently frozen source, model, tokenizer and template inventories
+to runtime files. It rejects missing, added, modified and escaping symlinked
+files, and records bytes hashed. Its receipt explicitly marks image-provider
+and model-publisher authentication as false. This is one component of the
+admission path, not a runnable Modal launcher or proof of a publisher's model
+weights. The caller must authenticate the Modal image/call and pinned publisher
+metadata separately, and must pass already-frozen inventories rather than
+generating expectations from its own runtime files. Three local verifier tests
+pass. No model execution was performed.
+
+Verification after this addition: 169 focused CPU tests pass; Ruff on the
+new verifier and its tests, module compilation and `git diff --check` pass.
