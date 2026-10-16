@@ -18,8 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # `uv.lock` must match `pyproject.toml`. It is a separate job so a stale lock is reported as
-  # exactly that, while the code checks below still run.
+  # `uv.lock` must match `pyproject.toml`, and the cluster requirement files must match `uv.lock`.
+  # It is a separate job so a stale lock is reported as exactly that, while the code checks below
+  # still run.
   lock:
     runs-on: ubuntu-latest
     steps:
@@ -32,6 +33,9 @@ jobs:
 
       - name: Check lock is current
         run: uv lock --check
+
+      - name: Check cluster requirements match the lock
+        run: cluster/export-requirements.sh --check
 
   check:
     runs-on: ubuntu-latest

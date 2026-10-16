@@ -11,6 +11,9 @@ uv sync --extra specforge        # trainer: SpecForge at a pinned commit, with s
 uv sync --extra sglang           # inference engine: sglang 0.5.21, the pinned image's version
 ```
 
+On Alliance clusters (H100, L40S), the same environments are installed from
+`cluster/requirements/`; see [alliance-clusters.md](alliance-clusters.md).
+
 ## Pipeline
 
 ```

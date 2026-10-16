@@ -4,6 +4,7 @@ Top-level directories:
 
 - `src/specdec_robustness/` : the importable package
 - `scripts/` : entry points, Modal launchers, engine adapters
+- `cluster/` : Alliance cluster environments (exported from `uv.lock`) and Slurm templates
 - `tests/` : pytest suites, grouped by attack line and shared infrastructure
 - `configs/` : frozen configuration files
 - `docs/` : documentation
@@ -35,6 +36,7 @@ Documentation:
 - `README.md` : overview and quickstart
 - `ARCHITECTURE.md` : design and interfaces
 - `docs/inference.md` : SpecForge -> SGLang pipeline and the SSD scope boundary
+- `docs/alliance-clusters.md` : running that pipeline on Alliance H100 and L40S nodes
 - `speculative-decoding-roadmap.md` : research plan
 - `CONTRIBUTING.md` : local checks and conventions
 - `docs/README.md` : index of the remaining docs, including `docs/reports/`

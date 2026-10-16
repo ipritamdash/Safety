@@ -47,3 +47,6 @@ runs/
 # Local scratch directories from unrelated tooling
 /output/
 /tmp/
+
+# Slurm job logs (cluster/slurm/*.sbatch)
+slurm-*.out

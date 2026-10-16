@@ -28,7 +28,7 @@ uv sync                      # core + the default `dev` tool group, from uv.lock
 uv run specdec-study --help  # run any entrypoint inside the env
 ```
 
-Add `--group torch` for the local model-construction tests; it pins the exact torch, transformers and tokenizers versions the recorded runs used. Optional extras: `--extra serve` (HF/vLLM adapters), `--extra sglang` (inference engine), `--extra specforge` (EAGLE3 draft trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md) for the SpecForge → SGLang pipeline.
+Add `--group torch` for the local model-construction tests; it pins the exact torch, transformers and tokenizers versions the recorded runs used. Optional extras: `--extra serve` (HF/vLLM adapters), `--extra sglang` (inference engine), `--extra specforge` (EAGLE3 draft trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md) for the SpecForge → SGLang pipeline, and [docs/alliance-clusters.md](docs/alliance-clusters.md) to run it on Alliance H100 or L40S nodes.
 
 Inspect a proposed comparison without contacting a server:
 
@@ -88,6 +88,7 @@ Remote experiment evidence can be inspected and downloaded through [the evidence
 | `src/specdec_robustness/` | Clients, study execution, scoring, analysis and research components |
 | [configs/](configs/README.md) | Settings grouped by attack line (SSD, EAGLE3) |
 | [scripts/](scripts/README.md) | Launch entry points and a tool-family index |
+| `cluster/` | Alliance H100/L40S environments and Slurm templates ([guide](docs/alliance-clusters.md)) |
 | [tests/](tests/README.md) | Checks grouped by attack line and shared infrastructure |
 | [docs/](docs/README.md) | Inference stack, attacks, reports |
 | [STRUCTURE.md](STRUCTURE.md) | Directory layout and naming conventions |

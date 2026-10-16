@@ -136,6 +136,16 @@ def test_serve_command_includes_mem_fraction_when_set():
     assert "--mem-fraction-static" not in cmd2
 
 
+def test_serve_command_leaves_attention_backend_to_sglang_by_default():
+    assert "--attention-backend" not in build_sglang_serve_command(_serve_config())
+
+
+def test_serve_command_includes_attention_backend_when_set():
+    cmd = build_sglang_serve_command(_serve_config(attention_backend="flashinfer"))
+    i = cmd.index("--attention-backend")
+    assert cmd[i + 1] == "flashinfer"
+
+
 def test_serve_command_rejects_zero_tp():
     with pytest.raises(ValueError, match="tp_size"):
         build_sglang_serve_command(_serve_config(tp_size=0))

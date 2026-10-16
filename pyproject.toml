@@ -165,7 +165,7 @@ pythonpath = [".", "tests", "tests/core", "tests/runtime", "tests/sampling", "te
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["src/specdec_robustness", "scripts"]
+files = ["src/specdec_robustness", "scripts", "cluster"]
 
 # Model-runtime libraries (vLLM, torch, transformers, safetensors) plus fastchat and the external SSD
 # reference checkout's `utils.*`, which exist only in the pinned GPU images. They are typed as
