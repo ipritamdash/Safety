@@ -676,3 +676,34 @@ Qualify the exact built image and its actual creation receipt with a CPU
 provider test before any GPU allocation. This recipe is a design requirement,
 not an image already built or qualified. The independent spending gate remains
 closed; no new submission was made.
+
+## Scheduled check at 12:30 Asia/Kolkata, 16 October
+
+At source revision `129fbef` on `codex/ssd-evidence-integrity`, authenticated
+app listings for `pranshu0319`, `ipritamdash`, `nisuhani567`, and
+`lakshaygargd` showed no active SSD task. The known calls remain failed
+`fc-01M511MCFDXTRX2PQYBKP3DANN` (run
+`20261016-002348-2e1d4f3a8b55`) and completed 16-prompt pilot
+`fc-01M511YCR1H08JNAA8QD8QXM7F` (run
+`20261016-003018-bb203595f411`) on `pranshu0319`. The first app log still
+ends in the tokenizer `ModelWrapper` exception; the pilot log shows actual
+inference. The remote Volume still lists one status file for the failure and
+status, run, rows, and report for the pilot. Freshly fetched status hashes
+match the prior check: `477d1fb871c483c59084dbc824e045cc413ff4c832343149ffdbe3e700e162d2`
+and `32db405cae931f5a00d2921bdc7df9c67a75e047ff55a39b95363c1ee59e2978`.
+Today's gross charges remain $0.06111328 and $0.07701525, totaling
+$0.13812853. This neither proves remaining credits nor enforces a $2 cap.
+
+An Astra agent added an allocation-free candidate image recipe on this isolated
+branch. It requires a digest-pinned dependency base and complete hash-checked
+inventories for the trusted entry files, project source, SSD source, and frozen
+data. Each tree is copied into the image with `copy=True`; only the trusted
+entry directory is initially on `PYTHONPATH`. The full SSD tipping CPU suite
+passed, with one environment-dependent skip; Ruff and diff checks passed.
+The 11 new recipe checks include constructing a lazy Modal 1.5.1 graph with
+network calls blocked and no startup mount layers. These checks do not qualify
+the dependency base or a provider-built image. No build, worker allocation,
+submission, or new result occurred. Next action: pin and independently verify
+the dependency closure, stage immutable input trees, qualify the exact built
+image and entry import path on a CPU provider worker, and establish independent
+spending admission before any GPU run.
