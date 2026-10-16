@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import os
 import re
 import subprocess
@@ -278,6 +279,7 @@ def run_shard(
     commit: Callable[[], None],
     verify_provenance: Callable[[dict, RunnerConfig], None],
     work_seconds: float = 2400,
+    worker_started_monotonic: float | None = None,
 ) -> dict:
     """Run a fresh attempt; external launcher must verify provenance and receipt.
 
@@ -286,7 +288,12 @@ def run_shard(
     callback is mandatory: snapshot names alone cannot attest actual model bytes.
     No automatic resume or replacement of partial attempts is supported.
     """
-    started = time.monotonic()
+    # The stdlib bootstrap supplies its process-local start so staging and
+    # imports consume the same worker budget. Never accept a future start.
+    entered = time.monotonic()
+    started = entered if worker_started_monotonic is None else worker_started_monotonic
+    if type(started) not in (int, float) or not math.isfinite(started) or started > entered:
+        raise ValueError("invalid worker monotonic start")
     validate_manifest(manifest, csv_path)
     config.validate()
     if manifest["provenance"]["decoding_sha256"] != digest(config.decoding_spec()):

@@ -448,3 +448,15 @@ in some); it is not a remaining-credit or spend-limit receipt. No profile
 currently satisfies the campaign host's provider-budget admission using these
 credentials. This is an account-permission observation, not a claim that any
 account lacks credits. No job was submitted.
+
+A stdlib-only `ssd_campaign_bootstrap.py` preparation boundary now accepts
+primitive documents, verifies complete baked-source inventories before project
+imports, copies only regular-file model inputs into private snapshot paths,
+and preserves start, completion or failure evidence. `run_shard` can receive
+the worker's original monotonic start, so preparation and later inference can
+share one deadline. Fresh-interpreter/bootstrap and existing runner tests pass;
+the larger focused SSD suite also passes. This code is not connected to the
+Modal worker: the host still serializes project dataclasses, no production
+image has baked and qualified the source, the existing HF cache uses symlinks,
+and staged model paths have not passed native provenance checks. No runtime
+or GPU result was obtained from this addition.
