@@ -23,12 +23,13 @@ same output volume.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 import uuid
 from pathlib import Path
 
-PROFILE = "ipritamdash"
+PROFILE = os.environ.get("MODAL_PROFILE", "ipritamdash")
 APP_NAME = "sd-ssd-tipping-judge-v1"
 OUTPUT_VOLUME = "sd-ssd-attacks-output-v1"
 MODEL_CACHE_VOLUME = "sd-ssd-model-cache-v1"

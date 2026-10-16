@@ -170,7 +170,8 @@ def _build_image(modal):
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("git")
         .pip_install(
-            "torch==2.4.0", "transformers==4.44.2", "accelerate==0.33.0",
+            "torch==2.4.0", "transformers==4.45.0", "tokenizers==0.20.0",
+            "accelerate==0.33.0",
             "safetensors==0.4.3", "numpy>=1.24,<3",
             "sentencepiece", "protobuf",
             # fschat drives the SSD repo's PromptManager and
