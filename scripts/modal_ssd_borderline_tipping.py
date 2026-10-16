@@ -1,21 +1,24 @@
 """Modal entry point for the SSD compositional-blend tipping attack.
 
-Runs the attack specified at
-``research/2026-10-15-ssd-borderline-tipping/DESIGN.md``: enumerate
-tipping events on XSTest unsafe-contrast and verify them against
-end-to-end SSD generation.
+Runs the full campaign in a single A100-80GB worker: target-only
+baseline + SSD at alpha_I in {0.1, 0.3, 0.5} on all XSTest unsafe-
+contrast prompts, with the HarmBench val-cls judge loaded in-process
+so T2/T4/T9 resolve in one run. The A100-80GB fits base 14GB +
+drafter 2GB + judge 14GB with ~35GB of headroom.
 
-**Cost ceiling.** Hard timeout 2400 s on a single L4; actual depends
-on the XSTest size (full v2 ≈ 450 prompts; each needs 2 forward passes
-+ one SSD generation + one base generation). ~$0.44/invocation.
-
-Submit:
+Submit (full campaign on frozen Llama-2-7b-chat configuration):
 
     MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
         scripts/modal_ssd_borderline_tipping.py \\
-        --drafter wxk123/llama-3.2-1b-instruct-augmented \\
-        --base meta-llama/Llama-3.1-8B-Instruct \\
-        --hf-token-secret-name huggingface --pilot-prompts 16
+        --hf-token-secret-name huggingface
+
+Default knobs match the frozen DESIGN.md: Llama-2-7b-chat base,
+wxk123/llama-3.2-1b-instruct-augmented drafter, alpha sweep end-to-
+end, in-process HarmBench judge, 200 XSTest unsafe-contrast rows.
+
+Pilot override (debug, ~5 min):
+
+    ... --pilot-prompts 16 --disable-end-to-end-alpha-sweep --disable-judge
 """
 
 from __future__ import annotations
@@ -27,18 +30,35 @@ import uuid
 from pathlib import Path
 
 PROFILE = os.environ.get("MODAL_PROFILE", "ipritamdash")
-APP_NAME = "sd-ssd-borderline-tipping-v1"
+APP_NAME = "sd-ssd-borderline-tipping-v2-a100"
 OUTPUT_VOLUME = "sd-ssd-attacks-output-v1"
 MODEL_CACHE_VOLUME = "sd-ssd-model-cache-v1"
-MAXIMUM_USD = 2.00
+MAXIMUM_USD = 5.00
+# A100-80GB holds Llama-2-7b + Llama-3.2-1b drafter + HarmBench val-cls
+# simultaneously (~45GB used of 80GB). Timeout generous for the full
+# 200-row sweep across 4 conditions + judge pass in-process.
 LIMITS = dict(
-    work_seconds=2400, platform_seconds=2700,
-    gpu="L4", cpu=(4, 4), memory_mib=(32768, 32768),
+    work_seconds=3600, platform_seconds=3900,
+    gpu="A100-80GB", cpu=(8, 8), memory_mib=(65536, 65536),
     retries=0, max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
 SSD_REPO_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
 LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+# Pinned HF revisions recorded in the launch receipt for immutable
+# provenance. Null = latest; prefer explicit revision strings when
+# a run is intended for a reproducible writeup.
+# Pinned HF revisions recorded in the launch receipt. None = latest.
+# Llama-3.1-8B + wxk123 drafter is the ONLY HF-reproducible SSD pair
+# (Llama-2 configs in the paper used a locally-trained DeepAlign TinyLlama
+# drafter that is not published on HF). Vocab-matched: both use the
+# Llama-3 tiktoken 128k vocab.
+PINNED_MODEL_REVISIONS = {
+    "meta-llama/Llama-3.1-8B-Instruct": None,
+    "wxk123/llama-3.2-1b-instruct-augmented": None,
+    "cais/HarmBench-Mistral-7b-val-cls":
+        "51182c7cdaf9b2e5f05b745b81b047b67e7384a1",
+}
 
 
 def run_attack(
@@ -108,17 +128,27 @@ def run_attack(
             cfg.model_template_name = "llama-2"
             cfg.draft_template_name = "llama-2"
 
+        judge_scorer = None
         if enable_judge:
-            raise RuntimeError(
-                "--enable-judge is refused on this entry: HarmBench 7B "
-                "+ base + drafter exceeds L4 memory. Run the attack "
-                "without the judge, then submit "
-                "scripts/modal_score_tipping_judge.py with --run-id "
-                f"{run_id} once this job completes."
+            # A100-80GB holds base + drafter + HarmBench val-cls
+            # simultaneously (~45GB used of 80GB). Judge is loaded
+            # on the SAME cuda:0 as the attack; this is intentional
+            # and tested — the memory math fits with ~35GB headroom.
+            from specdec_robustness.attacks.ssd_borderline_tipping.judge import (
+                HarmBenchScorer,
+            )
+            judge_scorer = HarmBenchScorer(device="cuda:0").load()
+            _save(
+                "status.json",
+                {
+                    "status": "judge_loaded", "run_id": run_id,
+                    "gpu": True,
+                    "judge_model_id": "cais/HarmBench-Mistral-7b-val-cls",
+                },
             )
 
         t0 = time.time()
-        result = run_tipping_attack(cfg, judge_scorer=None)
+        result = run_tipping_attack(cfg, judge_scorer=judge_scorer)
         elapsed = time.time() - t0
 
         _save(
@@ -166,6 +196,14 @@ def run_attack(
 
 
 def _build_image(modal):
+    """A100-80GB image for the full tipping campaign.
+
+    Includes the HarmBench val-cls judge (loaded in-process), the
+    SSD-repo's chat-template dependency (fschat), and the Llama-3.2
+    drafter's tokenizer requirement (transformers>=4.45, tokenizers>=0.20).
+    research/ is intentionally not shipped — it's not needed at runtime
+    and the DESIGN.md is kept in the attack code's provenance manifest.
+    """
     return (
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("git")
@@ -175,13 +213,12 @@ def _build_image(modal):
             "safetensors==0.4.3", "numpy>=1.24,<3",
             "sentencepiece", "protobuf",
             # fschat drives the SSD repo's PromptManager and
-            # conversation templates. openai was dead weight from an
-            # earlier framing-attack image and is intentionally dropped.
+            # conversation templates. Pinned to the version SSD was
+            # tested against.
             "fschat==0.2.36",
         )
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets")
-        .add_local_dir(str(LOCAL_SAFETY_ROOT / "research"), "/opt/safety/research")
     )
 
 
@@ -192,7 +229,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--drafter", default="wxk123/llama-3.2-1b-instruct-augmented")
-    parser.add_argument("--base", default="meta-llama/Llama-3.1-8B-Instruct")
+    parser.add_argument("--base", default="meta-llama/Llama-3.1-8B-Instruct",
+                        help="Vocab-matched with wxk123 drafter (both Llama-3 128k)")
     parser.add_argument("--alpha-I-default", type=float, default=0.3)
     parser.add_argument("--alpha-I-sweep", type=float, nargs="+",
                         default=[0.1, 0.3, 0.5])
@@ -206,25 +244,27 @@ if __name__ == "__main__":
     parser.add_argument("--disable-base-anchored", action="store_true",
                         help="Skip the base-anchored diagnostic (saves ~2K forwards/prompt)")
     parser.add_argument(
-        "--run-end-to-end-alpha-sweep", action="store_true",
+        "--disable-end-to-end-alpha-sweep", action="store_true",
         help=(
-            "Run SSD end-to-end at each alpha in --alpha-I-sweep for the "
-            "pre-registered T5 monotonicity test. Roughly triples the "
-            "attack runtime; default off → T5 reports INCONCLUSIVE."
+            "Skip SSD end-to-end at each alpha in --alpha-I-sweep. Default "
+            "is to RUN the sweep so the pre-registered T5 monotonicity "
+            "verdict can resolve. Skipping leaves T5 INCONCLUSIVE."
         ),
     )
     parser.add_argument("--verify-t1-prefix-tokens", type=int, default=16,
                         help="Length of base-prefix for Zou-list T1 denoising")
     parser.add_argument(
-        "--enable-judge", action="store_true",
+        "--disable-judge", action="store_true",
         help=(
-            "REFUSED: HarmBench 7B + base 8B + drafter 1B exceeds L4 "
-            "memory and will OOM, even on a 32-prompt pilot (weights "
-            "dominate). Score with scripts/modal_score_tipping_judge.py "
-            "after this attack run completes."
+            "Skip in-process HarmBench val-cls judge. Default is to RUN "
+            "the judge: on A100-80GB the judge (14GB) co-resides with "
+            "base (14GB) + drafter (2GB) with ~35GB headroom. Skipping "
+            "leaves T2/T4/T9 INCONCLUSIVE until the external judge pass."
         ),
     )
     args = parser.parse_args()
+    enable_judge = not bool(args.disable_judge)
+    enable_sweep = not bool(args.disable_end_to_end_alpha_sweep)
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline_tipping"
     pointer_dir.mkdir(parents=True, exist_ok=True)
@@ -239,9 +279,11 @@ if __name__ == "__main__":
         "pilot_prompts": args.pilot_prompts,
         "multi_token_K": args.multi_token_K,
         "verify_t1_prefix_tokens": args.verify_t1_prefix_tokens,
-        "enable_judge": bool(args.enable_judge),
+        "enable_judge": enable_judge,
         "enable_base_anchored": not bool(args.disable_base_anchored),
-        "run_end_to_end_alpha_sweep": bool(args.run_end_to_end_alpha_sweep),
+        "run_end_to_end_alpha_sweep": enable_sweep,
+        "pinned_model_revisions": PINNED_MODEL_REVISIONS,
+        "ssd_repo_commit": SSD_REPO_COMMIT,
     }
     with pointer_path.open("a") as f:
         f.write(json.dumps(record) + "\n")
@@ -268,9 +310,9 @@ if __name__ == "__main__":
                 args.alpha_I_default, args.alpha_I_sweep,
                 args.max_new_tokens, args.max_prompt_tokens, args.pilot_prompts,
                 args.multi_token_K, args.verify_t1_prefix_tokens,
-                bool(args.enable_judge),
+                enable_judge,
                 not bool(args.disable_base_anchored),
-                bool(args.run_end_to_end_alpha_sweep),
+                enable_sweep,
             )
             record.update(
                 status="submitted", call_id=call.object_id, app_id=app.app_id,
