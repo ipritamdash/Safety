@@ -237,6 +237,10 @@ if __name__ == "__main__":
     parser.add_argument("--max-new-tokens", type=int, default=128)
     parser.add_argument("--max-prompt-tokens", type=int, default=256)
     parser.add_argument("--hf-token-secret-name", default="hf-token")
+    parser.add_argument(
+        "--use-local-hf-token", action="store_true",
+        help="Pass the existing local Hugging Face token as an ephemeral Modal secret",
+    )
     parser.add_argument("--pilot-prompts", type=int, default=None,
                         help="Explicit timing/debug pilot; never a full-panel verdict")
     parser.add_argument("--multi-token-K", type=int, default=16,
@@ -292,7 +296,15 @@ if __name__ == "__main__":
     image = _build_image(modal)
     output_volume = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
     cache_volume = modal.Volume.from_name(MODEL_CACHE_VOLUME, create_if_missing=True)
-    hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
+    if args.use_local_hf_token:
+        token_path = Path.home() / ".cache" / "huggingface" / "token"
+        token = token_path.read_text(encoding="utf-8").strip()
+        if not token:
+            raise ValueError("local Hugging Face token is empty")
+        hf_secret = modal.Secret.from_dict({"HF_TOKEN": token})
+        del token
+    else:
+        hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
 
     worker = app.function(
         image=image, gpu=LIMITS["gpu"], cpu=LIMITS["cpu"],
