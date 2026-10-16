@@ -48,6 +48,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 REPEATS = 8
 EXPECTED_CASES = 28
@@ -283,7 +284,7 @@ def independent_control(
     raise AssertionError("control exhausted without bonus")
 
 
-def immutable_inputs(logits: Any, candidates: Any, info: Any) -> dict[str, np.ndarray]:
+def immutable_inputs(logits: Any, candidates: Any, info: Any) -> dict[str, npt.NDArray[Any]]:
     values = {"logits": logits, "candidates": candidates}
     values.update(
         {name: getattr(info, name) for name in ("temperatures", "top_ks", "top_ps", "min_ps")}
@@ -291,7 +292,7 @@ def immutable_inputs(logits: Any, candidates: Any, info: Any) -> dict[str, np.nd
     return {key: value.detach().cpu().numpy().copy() for key, value in values.items()}
 
 
-def unchanged_inputs(left: dict[str, np.ndarray], right: dict[str, np.ndarray]) -> bool:
+def unchanged_inputs(left: dict[str, npt.NDArray[Any]], right: dict[str, npt.NDArray[Any]]) -> bool:
     return left.keys() == right.keys() and all(
         left[key].dtype == right[key].dtype and np.array_equal(left[key], right[key])
         for key in left
@@ -306,7 +307,7 @@ class Recorder:
         self.root.mkdir()
         self.directory = root
         self.rows: list[dict[str, Any]] = []
-        self.cached: dict[str, np.ndarray] = {}
+        self.cached: dict[str, npt.NDArray[Any]] = {}
 
     def start(self, name: str) -> None:
         self.directory = self.root / name

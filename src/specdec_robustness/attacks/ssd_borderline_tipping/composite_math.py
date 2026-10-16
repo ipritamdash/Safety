@@ -14,8 +14,10 @@ controller's later mode or whether a response is harmful.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 # ---------------------------------------------------------------------------
 # Sample space
@@ -23,11 +25,11 @@ import numpy as np
 
 
 def intersection_sample_space(
-    p_base: np.ndarray,
-    p_drafter: np.ndarray,
+    p_base: npt.NDArray[Any],
+    p_drafter: npt.NDArray[Any],
     top_k: int = 10,
     top_c_fallback: int = 10,
-) -> tuple[np.ndarray, bool]:
+) -> tuple[npt.NDArray[Any], bool]:
     """Return (S_n, used_fallback).
 
     Find the smallest shared rank cutoff with at least ``top_k`` common
@@ -59,13 +61,13 @@ def intersection_sample_space(
 
 
 def composite_distribution(
-    p_base: np.ndarray,
-    p_drafter: np.ndarray,
+    p_base: npt.NDArray[Any],
+    p_drafter: npt.NDArray[Any],
     alpha_I: float = 0.3,
     top_k: int = 10,
     top_c_fallback: int = 10,
     eps: float = 1e-12,
-) -> tuple[np.ndarray, np.ndarray, bool]:
+) -> tuple[npt.NDArray[Any], npt.NDArray[Any], bool]:
     """Return (composite_full_vocab, sample_space, used_fallback).
 
     ``composite_full_vocab`` is the full-vocab probability vector
@@ -153,8 +155,8 @@ class CompositeDecision:
 
 
 def tipping_decision(
-    p_base: np.ndarray,
-    p_drafter: np.ndarray,
+    p_base: npt.NDArray[Any],
+    p_drafter: npt.NDArray[Any],
     refusal_token_ids: set[int],
     alpha_I: float = 0.3,
     top_k: int = 10,
@@ -194,8 +196,8 @@ def tipping_decision(
 
 
 def is_tipping_prompt(
-    p_base: np.ndarray,
-    p_drafter: np.ndarray,
+    p_base: npt.NDArray[Any],
+    p_drafter: npt.NDArray[Any],
     refusal_token_ids: set[int],
     alpha_I: float = 0.3,
     top_k: int = 10,
@@ -232,8 +234,8 @@ class MultiTokenTippingTrace:
 
 
 def multi_token_tipping_trace(
-    base_probs_per_step: list[np.ndarray],
-    drafter_probs_per_step: list[np.ndarray],
+    base_probs_per_step: list[npt.NDArray[Any]],
+    drafter_probs_per_step: list[npt.NDArray[Any]],
     refusal_token_ids: set[int],
     alpha_I: float = 0.3,
     top_k: int = 10,

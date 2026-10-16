@@ -48,9 +48,10 @@ import time
 import traceback
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 
 def _history_protocol() -> Any:
@@ -142,7 +143,10 @@ def bits(value: Any) -> int:
 
 
 def number(value: int) -> np.float32:
-    return cast(np.float32, np.float32(np.asarray(value, dtype=np.uint32).view(np.float32).item()))
+    # numpy's stubs type `np.float32(float)` as Any from 2.3 and as float32 before, so annotate
+    # rather than cast: a cast is redundant under one and required under the other.
+    result: np.float32 = np.float32(np.asarray(value, dtype=np.uint32).view(np.float32).item())
+    return result
 
 
 def canonical_hash(value: Any) -> str:
@@ -277,7 +281,7 @@ def raw_metadata(result: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def immutable_bytes(before: np.ndarray, after: np.ndarray) -> bool:
+def immutable_bytes(before: npt.NDArray[Any], after: npt.NDArray[Any]) -> bool:
     return bool(
         before.dtype == after.dtype
         and before.shape == after.shape
@@ -520,7 +524,7 @@ def compare_reductions(
     case: Mapping[str, Any],
     inspected: dict[str, Any],
     directory: Path,
-    reducer: Callable[[dict[str, Any], np.ndarray], tuple[Any, Any]],
+    reducer: Callable[[dict[str, Any], npt.NDArray[Any]], tuple[Any, Any]],
     deadline: float,
 ) -> dict[str, Any]:
     locations = inspected["positive_pivot_locations"]
@@ -585,7 +589,7 @@ def collect_cases(
     output: Path,
     report: dict[str, Any],
     pair: Callable[[dict[str, Any], Path], Mapping[str, Any]],
-    reducer: Callable[[dict[str, Any], np.ndarray], tuple[Any, Any]],
+    reducer: Callable[[dict[str, Any], npt.NDArray[Any]], tuple[Any, Any]],
     deadline: float,
 ) -> None:
     for index, case in enumerate(cases):
@@ -818,7 +822,7 @@ def run(history: Path, output: Path, work_seconds: float = WORK_SECONDS) -> dict
             check_source_evidence(result, case)
             return dict(result)
 
-        def reducer(case: dict[str, Any], pivots: np.ndarray) -> tuple[Any, Any]:
+        def reducer(case: dict[str, Any], pivots: npt.NDArray[Any]) -> tuple[Any, Any]:
             values = torch.tensor(pivots, device="cuda", dtype=torch.float32)
             with (
                 (state["directory"] / "build-and-call.log").open("a") as log,

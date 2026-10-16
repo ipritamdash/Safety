@@ -55,6 +55,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 from specdec_robustness.dflash_reference import simultaneous_frequency_bound
 from specdec_robustness.sampling_transforms import (
@@ -236,7 +237,7 @@ def collect_native_draws(
     output: Path,
     seed: int,
     require_validity: bool = True,
-) -> np.ndarray:
+) -> npt.NDArray[Any]:
     """Save RNG state before each call and returned tokens before validation."""
     output.mkdir()
     torch.manual_seed(seed)

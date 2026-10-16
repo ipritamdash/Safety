@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 TOP = "model"
 EMBED = f"{TOP}.embed_tokens"
@@ -73,7 +74,7 @@ def reattach_late_keys(passes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return result
 
 
-def token_major(value: Any, tokens: int) -> np.ndarray | None:
+def token_major(value: Any, tokens: int) -> npt.NDArray[Any] | None:
     """Return a [tokens, -1] view of a dumped value, or None if it cannot be token-major.
 
     Multi-output modules are dumped as lists; their first tensor is used. A leading
@@ -159,7 +160,7 @@ def comparison_summary(diffs: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def embed_rows(current: dict[str, Any]) -> np.ndarray:
+def embed_rows(current: dict[str, Any]) -> npt.NDArray[Any]:
     value = np.asarray(current[EMBED])
     if value.ndim != 2:
         raise ValueError("embedding output must be token-major")
