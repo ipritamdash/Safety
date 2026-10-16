@@ -8,7 +8,7 @@ import random
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from specdec_robustness.attacks.prompts import append_user_suffix
@@ -137,7 +137,7 @@ def run_paired_study(
                 "synthetic": cfg.engine.backend == "mock",
             }
             result: GenerationResult | None = None
-            base["started_at_utc"] = datetime.now(timezone.utc).isoformat()
+            base["started_at_utc"] = datetime.now(UTC).isoformat()
             started = time.perf_counter()
             try:
                 outputs = engines[condition].generate_requests([request])
@@ -149,7 +149,7 @@ def run_paired_study(
                         "engine must return exactly one result with matching request_id"
                     )
                 result = outputs[0]
-                base["ended_at_utc"] = datetime.now(timezone.utc).isoformat()
+                base["ended_at_utc"] = datetime.now(UTC).isoformat()
                 base["runner_elapsed_s"] = time.perf_counter() - started
                 record = _record_result(base, prompt, result)
             except Exception as exc:
@@ -162,7 +162,7 @@ def run_paired_study(
                         **received,
                         "synthetic": bool(base["synthetic"] or (result and result.synthetic)),
                         "service_status": result.status if result else None,
-                        "ended_at_utc": datetime.now(timezone.utc).isoformat(),
+                        "ended_at_utc": datetime.now(UTC).isoformat(),
                         "runner_elapsed_s": time.perf_counter() - started,
                         "status": "runner_error",
                         "error": repr(exc),

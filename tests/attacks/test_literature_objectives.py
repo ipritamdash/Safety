@@ -480,6 +480,18 @@ def test_recorder_does_not_recreate_deleted_or_append_replaced_evidence(tmp_path
     assert path.read_text() == "unchanged\n"
 
 
+def test_recorder_refuses_destination_modified_in_place(tmp_path: Path) -> None:
+    # Same inode, different contents: what an inode-reusing replacement looks like on Linux.
+    path = tmp_path / "new.jsonl"
+    recorder = lo.JsonlRecorder(path)
+    recorder({"status": "reserved"})
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write("foreign\n")
+    with pytest.raises(OSError, match="modified"):
+        recorder({"status": "returned"})
+    assert path.read_text().splitlines()[-1] == "foreign"
+
+
 def test_ranker_failure_and_numeric_failure_do_not_select_incomplete_candidate() -> None:
     ledger = lo.EvaluationLedger(lo.EvaluationBudget(10, 10, 100))
     with pytest.raises(ValueError, match="ranker"):

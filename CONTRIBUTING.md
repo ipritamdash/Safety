@@ -1,6 +1,11 @@
 # Contributing
 
 Install the development environment using the commands in the root README.
+
+> **Temporary:** `uv.lock` cannot be regenerated until the `specforge` source in `pyproject.toml`
+> points at a commit that exists. Until then, `export UV_FROZEN=1` so uv installs exactly what
+> `uv.lock` records instead of trying to re-resolve.
+
 Run checks from the repository root:
 
 ```sh

@@ -54,6 +54,7 @@ from types import MethodType, SimpleNamespace
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 
 def history_module() -> Any:
@@ -132,7 +133,7 @@ def bits(values: Any) -> Any:
     return np.asarray(values, np.float32).view(np.uint32)
 
 
-def unchanged(before: np.ndarray, after: np.ndarray) -> bool:
+def unchanged(before: npt.NDArray[Any], after: npt.NDArray[Any]) -> bool:
     return bool(
         before.shape == after.shape
         and before.dtype == after.dtype
@@ -188,7 +189,7 @@ def load_logits(root: Path) -> tuple[dict[str, str], list[dict[str, Any]]]:
     return files, rows
 
 
-def selector_fixture(kind: str) -> tuple[np.ndarray, np.ndarray]:
+def selector_fixture(kind: str) -> tuple[npt.NDArray[Any], npt.NDArray[Any]]:
     candidates = np.asarray([[11, 29], [41, 53]], np.int64)
     if kind == "lattice":
         l3, l7 = np.float32(math.log(3)), np.float32(math.log(7))
@@ -316,7 +317,7 @@ def manifest(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def query_arguments(
     contexts: list[dict[str, Any]], grid_indices: list[int]
-) -> dict[str, np.ndarray]:
+) -> dict[str, npt.NDArray[Any]]:
     if len(contexts) != len(grid_indices) or any(
         type(j) is not int or not 0 <= j < GRID for j in grid_indices
     ):
@@ -342,7 +343,7 @@ def query_arguments(
 
 
 def validate_selector_return(
-    arguments: Mapping[str, np.ndarray], tokens: np.ndarray, q: np.ndarray
+    arguments: Mapping[str, npt.NDArray[Any]], tokens: npt.NDArray[Any], q: npt.NDArray[Any]
 ) -> None:
     batch = arguments["candidate_ids"].shape[0]
     if (
@@ -364,7 +365,7 @@ def discover_boundaries(
 ) -> dict[str, Any]:
     contexts = selector_contexts()
     observations: dict[str, list[dict[str, Any]]] = {c["id"]: [] for c in contexts}
-    q0: dict[str, np.ndarray] = {}
+    q0: dict[str, npt.NDArray[Any]] = {}
     controls: dict[str, bool] = {c["id"]: True for c in contexts}
 
     def observe(batch: list[dict[str, Any]], indices: list[int], label: str) -> list[int]:
@@ -477,7 +478,7 @@ def discover_boundaries(
     }
 
 
-def probability_difference(a: np.ndarray, b: np.ndarray, token: int) -> dict[str, Any]:
+def probability_difference(a: npt.NDArray[Any], b: npt.NDArray[Any], token: int) -> dict[str, Any]:
     if (
         a.dtype != np.float32
         or b.dtype != np.float32
@@ -711,7 +712,7 @@ def perform_gpu_stages(
     report["stageA"]["status"] = "collecting"
     query_records: list[dict[str, Any]] = []
 
-    def selector_call(arguments: dict[str, np.ndarray], directory: Path) -> tuple[Any, Any]:
+    def selector_call(arguments: dict[str, npt.NDArray[Any]], directory: Path) -> tuple[Any, Any]:
         if time.monotonic() >= deadline:
             raise TimeoutError("work deadline exhausted before actual selector")
         directory.mkdir(parents=True, exist_ok=False)
@@ -869,10 +870,10 @@ def perform_gpu_stages(
                 base: Any = base,
                 temp: Any = temp,
                 directory: Path = directory,
-                original: np.ndarray = original,
-                temperatures: np.ndarray = temperatures,
+                original: npt.NDArray[Any] = original,
+                temperatures: npt.NDArray[Any] = temperatures,
                 cutoff_token: int = row["cutoff_token"],
-            ) -> np.ndarray:
+            ) -> npt.NDArray[Any]:
                 if time.monotonic() >= deadline:
                     raise TimeoutError("work deadline exhausted before target softmax")
                 with (
@@ -883,7 +884,7 @@ def perform_gpu_stages(
                     tensor = method(
                         logits=base, temperatures=temp, rows_per_request=ROWS_PER_REQUEST
                     )
-                values: np.ndarray = tensor.cpu().numpy().copy()
+                values: npt.NDArray[Any] = tensor.cpu().numpy().copy()
                 save_arrays(directory / (label + ".npz"), {"probabilities": values})
                 write_json(
                     directory / (label + "-contract.json"),
@@ -965,7 +966,7 @@ def perform_gpu_stages(
 
 def capture_ar_boundary(
     torch: Any, sampler: Any, logits: Any, temperatures: Any, directory: Path
-) -> np.ndarray:
+) -> npt.NDArray[Any]:
     """Actual bound forward; only capture/draw and TP1 sync hooks are replaced/restored."""
     state = SimpleNamespace(
         rl_on_policy_target=None,
@@ -997,7 +998,7 @@ def capture_ar_boundary(
         sampling_seed=None,
     )
     positions = torch.zeros(logits.shape[0], device=logits.device, dtype=torch.int64)
-    captured: list[np.ndarray] = []
+    captured: list[npt.NDArray[Any]] = []
     callback_calls = 0
     sync_calls = []
     metadata = {

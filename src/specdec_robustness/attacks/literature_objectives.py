@@ -521,6 +521,7 @@ class JsonlRecorder:
         with path.open("x", encoding="utf-8") as stream:
             info = os.fstat(stream.fileno())
             self._identity = (info.st_dev, info.st_ino)
+            self._size = info.st_size
             stream.flush()
             os.fsync(stream.fileno())
 
@@ -529,11 +530,15 @@ class JsonlRecorder:
         descriptor = os.open(self.path, flags)  # No O_CREAT: deleted evidence is a loud failure.
         with os.fdopen(descriptor, "a", encoding="utf-8") as stream:
             info = os.fstat(stream.fileno())
-            if (info.st_dev, info.st_ino) != self._identity:
-                raise OSError("JSONL destination was replaced; refusing to append")
+            # Some filesystems (ext4, for one) give a deleted file's inode number to the next file
+            # created, so identity alone does not prove the file was not replaced. This recorder
+            # is the only writer, so the file must also be exactly as long as what it has written.
+            if (info.st_dev, info.st_ino) != self._identity or info.st_size != self._size:
+                raise OSError("JSONL destination was replaced or modified; refusing to append")
             stream.write(json.dumps(event, sort_keys=True, allow_nan=False) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
+            self._size = os.fstat(stream.fileno()).st_size
 
 
 def _raw_result(value: Any) -> Any:

@@ -26,8 +26,10 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 from .weight_editor import SteerEditPlan, apply_steeredit
 
@@ -62,7 +64,7 @@ class CheckpointEditResult:
 def edit_draft_checkpoint(
     source_path: str | Path,
     destination_path: str | Path,
-    v_hat: np.ndarray,
+    v_hat: npt.NDArray[Any],
     c: float,
     layer_indices: Sequence[int] | None = None,
     dtype: str = "bfloat16",

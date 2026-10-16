@@ -1,20 +1,21 @@
-# Use the same locked tools as local validation and CI (`uv sync`, then `uv run pre-commit install`).
+# Use the same tools as CI, installed exactly as uv.lock records them (`uv sync`, then
+# `uv run pre-commit install`). CI's `lock` job checks that uv.lock is current.
 repos:
   - repo: local
     hooks:
       - id: ruff
         name: Ruff
-        entry: uv run --locked ruff check --force-exclude
+        entry: uv run --frozen ruff check --force-exclude
         language: system
         types: [python]
       - id: ruff-format
         name: Ruff format
-        entry: uv run --locked ruff format --check --force-exclude
+        entry: uv run --frozen ruff format --check --force-exclude
         language: system
         types: [python]
       - id: mypy
         name: Strict typing
-        entry: uv run --locked mypy
+        entry: uv run --frozen mypy
         language: system
         pass_filenames: false
         types: [python]

@@ -14,7 +14,7 @@ from __future__ import annotations
 import enum
 
 
-class SSDThreatModel(str, enum.Enum):
+class SSDThreatModel(str, enum.Enum):  # noqa: UP042 - StrEnum changes str() of recorded labels
     """Threat-model labels specific to the SSD attack."""
 
     DECODING_DEFENSE_WHITEBOX = "decoding_defense_whitebox"

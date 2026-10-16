@@ -35,6 +35,7 @@ from typing import Any
 from urllib.request import Request, urlopen
 
 import numpy as np
+import numpy.typing as npt
 
 DEPENDENCIES = (
     "scripts/original_verifier_model_probe.py",
@@ -984,11 +985,11 @@ def validate_block_mapping(
         raise ValueError("block absolute position/prefix length mapping differs")
     group = [e for e in captured if e["block"] == entry["block"]]
 
-    def values(stage: str) -> dict[str, np.ndarray]:
+    def values(stage: str) -> dict[str, npt.NDArray[Any]]:
         records = [e for e in group if e["stage"] == stage]
         if len(records) != 1:
             raise ValueError("block mapping callback coverage differs: " + stage)
-        stored: dict[str, np.ndarray] = records[0]["values"]
+        stored: dict[str, npt.NDArray[Any]] = records[0]["values"]
         return stored
 
     before, after, free, returned, committed = (
@@ -1476,7 +1477,7 @@ def run_phase(
     return responses
 
 
-def byte_equal(left: np.ndarray, right: np.ndarray) -> bool:
+def byte_equal(left: npt.NDArray[Any], right: npt.NDArray[Any]) -> bool:
     return (
         left.dtype == right.dtype
         and left.shape == right.shape
@@ -1569,7 +1570,7 @@ def compare_rows(
     for entry in speculative:
         if entry["stage"] == "accept_entry":
             validate_block_mapping(entry, speculative, panel, response)
-    targets: dict[tuple[int, ...], list[tuple[np.ndarray, np.ndarray, str]]] = {}
+    targets: dict[tuple[int, ...], list[tuple[npt.NDArray[Any], npt.NDArray[Any], str]]] = {}
     for event in speculative:
         req = (event.get("context") or {}).get("requests", [{}])[0]
         if event["stage"] == "sampler":

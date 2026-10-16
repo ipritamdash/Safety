@@ -1,6 +1,6 @@
 # Repository cleanup and check status
 
-16 October 2026 · branch `chore/repo-cleanup`, merged with `main` after PR #2
+16 October 2026 · merged to `main` as PR #4; CI follow-up on `fix/ci-frozen-lock`
 
 This change makes the repository's own checks pass on a fresh clone and moves every developer
 workflow onto uv. It does not change any experiment, scoring rule, judge, prompt or recorded
@@ -13,8 +13,8 @@ result, and it runs no model or GPU job.
 | `ruff check .` | failing | clean |
 | `ruff format --check .` | not enforced | clean (399 files) |
 | `mypy` (strict) | failing | clean (235 files), ratchet below |
-| `pytest`, dev tools only (what CI runs) | 233 failed, 257 errors | 3107 passed, 292 skipped, 0 failed |
-| `pytest`, dev + `torch` group | — | 3213 passed, 232 skipped, 0 failed |
+| `pytest`, dev tools only (what CI runs, 3.11 and 3.12) | 233 failed, 257 errors | 3108 passed, 292 skipped, 0 failed |
+| `pytest`, dev + `torch` group | — | 3214 passed, 232 skipped, 0 failed |
 | `uv lock` / any `--locked` command | — | **fails**: see "Blocking: SpecForge pin" |
 
 The `main` test numbers were measured on a fresh clone before PR #2. Every check now leaves the
@@ -28,13 +28,20 @@ PR #2 added a `specforge` extra sourced from
 tags at all, so uv cannot resolve it. As a result:
 
 - `uv lock` fails with `couldn't find remote ref refs/tags/v0.3.0`.
-- `uv.lock` is stale relative to `pyproject.toml`, so every `--locked` command fails. This includes
-  CI (`UV_LOCKED=1`) and the pre-commit hooks.
-- `main` fails the same way. This branch does not make it worse.
+- `uv.lock` is stale relative to `pyproject.toml`, so every `--locked` command fails.
+
+CI therefore has two parts:
+
+- **`lock` job:** runs `uv lock --check` and stays red until the pin is fixed.
+- **`check` jobs:** install with `UV_FROZEN=1`, exactly what `uv.lock` records, so lint, typing and
+  tests still report.
+
+Pre-commit uses `uv run --frozen` for the same reason. Once `lock` passes, switch `check` back to
+`UV_LOCKED=1`.
 
 The owner of the SpecForge integration needs to replace the tag with a real commit (`rev = "<sha>"`)
-and run `uv lock`. Until then, use `UV_FROZEN=1` to run the checks locally. This cleanup
-deliberately does not change the SpecForge pin.
+and run `uv lock`. Until then, `export UV_FROZEN=1` locally; the README and CONTRIBUTING say so.
+This cleanup deliberately does not change the SpecForge pin.
 
 ## Merge with `main` (PR #2)
 
@@ -81,10 +88,52 @@ Each commit is one concern and can be reviewed or reverted on its own.
    - Dev tools moved from a `dev` extra to PEP 735 `[dependency-groups]`.
    - `uv.lock` is the single lock. It replaces the pip snapshot in `requirements-dev-tested.txt`.
    - CI, pre-commit, the README and CONTRIBUTING use `uv sync` / `uv run`.
-   - CI sets `UV_LOCKED=1`, so a stale lock fails instead of silently re-resolving.
+   - CI was meant to set `UV_LOCKED=1`, so a stale lock fails instead of silently
+     re-resolving. Until the SpecForge pin is fixed it uses `UV_FROZEN=1` (see above).
 4. **Tests on a fresh clone** (`4edea95`, `dd765e7`): see the next section.
 5. **Typing** (`7111b08`): strict mypy runs on `src/specdec_robustness` and `scripts`, with a ratchet.
 6. **Archive** (`ecb6440`): superseded by PR #2, which deleted the same launchers outright.
+7. **Follow-up** (`fix/ci-frozen-lock`):
+   - CI is split into the `lock` and `check` jobs described above.
+   - Every relative Markdown link outside `research/` now resolves, except links into the
+     gitignored `runs/`. The two links to documents removed in `c378f7a` (`validation.json` and
+     `current-execution-decision.md`) now point at their last version in git history.
+8. **First real CI run** (`fix/ci-frozen-lock`): once CI got past `uv sync`, it found problems
+   that never show on macOS. See "What the first Linux CI run found".
+
+## What the first Linux CI run found
+
+Before this change, CI on `main` stopped at its first step, so nothing below had ever run on Linux
+or on Python 3.10.
+
+- **Python floor is now 3.11.** About 40 modules rely on Python 3.11 behaviour:
+  - `BaseException.add_note`. Several modules guard it with `hasattr` and silently drop the note
+    on 3.10, losing the record that secondary evidence failed.
+  - `asyncio.TimeoutError` being the builtin `TimeoutError`.
+
+  On 3.10, 13 tests failed. Every runtime the project uses is Python 3.12: the Modal `debian_slim`
+  images pin it, and the pinned `lmsysorg/sglang` image (v0.5.21) ships `/opt/sglang/lib/python3.12`.
+  So `requires-python`, the ruff target, mypy's `python_version` and the README now say 3.11. The CI
+  matrix is 3.11 (the floor) and 3.12 (the runtime). Patching 3.10 shims into ~40 modules, some of
+  them hash-pinned, would have added support that nothing uses.
+- **`JsonlRecorder` could append to a replaced evidence file** (`attacks/literature_objectives.py`).
+  - It identified its file by `(st_dev, st_ino)`. On ext4, which CI's `/tmp` uses, a deleted
+    file's inode number goes to the next file created, so a replacement passed the check and
+    received appended events. This was reproduced in a Debian container. macOS APFS does not reuse
+    inode numbers that quickly.
+  - The recorder is the file's only writer, so it now also requires the file to be exactly as long
+    as what it has written. A new test covers in-place modification on every platform.
+  - The research receipts that record this file's sha256 (`cf1ca79…`) already stopped matching
+    upstream in `dd6f7b2`. No receipt pins the current version.
+- **Wilson interval test compared floats bit-for-bit.** At 0/n the lower bound is exactly 0, but
+  `center - half` leaves a residue that depends on the platform's libm: `2.8e-17` under glibc,
+  `0.0` on macOS. The scorer is protected and already clamps to [0, 1], so the test now checks the
+  bound to within `1e-12`.
+- **numpy stubs differ by version.** A bare `np.ndarray` annotation passes strict mypy with numpy
+  ≥ 2.3, which gives `ndarray` default type parameters, and fails with 2.2. 66 annotations in 12
+  modules now say `npt.NDArray[Any]`, which means exactly what numpy 2.3 infers for a bare
+  `np.ndarray`. Three narrowing errors were fixed so mypy gives the same result under every locked
+  numpy.
 
 ## Tests: local evidence and optional torch
 
@@ -146,9 +195,6 @@ gives the same result whether or not the `torch` group is installed.
 - `tests/eagle3/test_v27_remaining_budget.py` reads `scripts/modal_eagle3_native_prototype_v26.py`,
   which PR #2 deleted. It skips today because its receipt is local evidence. With the evidence
   present it would fail until it reads v26 from git history.
-- **Broken documentation links that predate this work:**
-  - `docs/readiness.md` links a missing `validation.json`.
-  - `docs/eagle3/handoff.md` names a missing `docs/current-execution-decision.md`.
 
 ## Repository facts checked
 
@@ -176,7 +222,8 @@ later GPU work on Alliance clusters, the intended setup uses uv end to end:
 
 ## Follow-ups
 
-- **Fix the SpecForge pin and relock** (owner of PR #2). This unblocks CI and pre-commit.
+- **Fix the SpecForge pin and relock** (owner of PR #2), then return CI to `UV_LOCKED=1` and
+  pre-commit to `--locked`.
 - **Decide the DFlash line**: keep the restored modules, or remove them together with their users.
 - **Burn down the typing ratchet**, starting with the `EvaluationTransport` protocol (one change fixes
   about 55 errors).
