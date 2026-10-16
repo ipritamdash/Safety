@@ -60,7 +60,7 @@ def backend(monkeypatch):
             self.calls.append(("first_token", prompt))
             return {
                 "first_token_tipping": True,
-                "decisions": {"0.3": {"is_tipping": True, "ssd_top1": 1}},
+                "decisions": {"0.3": {"is_tipping": True, "ssd_top1": 1, "base_top1": 1}},
             }
 
         def generate(self, prompt, condition):
@@ -119,13 +119,16 @@ def test_shard_generates_each_cell_once(manifest, config, backend, tmp_path):
     assert result["outcome_scoring_complete"] is False and "status" not in result
     assert len(list((tmp_path / "attempt").glob("row-*.json"))) == 2
     assert len(commits) == len(list((tmp_path / "attempt").glob("*.json")))
-    assert verify_terminal_collection(
-        provider_result=result,
-        output_dir=tmp_path / "attempt",
-        manifest_sha256=manifest["manifest_sha256"],
-        shard_id=0,
-        attempt_id="fixture-attempt",
-    ) == result
+    assert (
+        verify_terminal_collection(
+            provider_result=result,
+            output_dir=tmp_path / "attempt",
+            manifest_sha256=manifest["manifest_sha256"],
+            shard_id=0,
+            attempt_id="fixture-attempt",
+        )
+        == result
+    )
     receipt = {
         "status": "complete",
         "shard_id": 0,
@@ -170,6 +173,23 @@ def test_failure_keeps_completed_row_and_started_attempt(manifest, config, backe
     )
     with pytest.raises(FileExistsError):
         execute(manifest, config, tmp_path)
+
+
+def test_native_base_disagreement_rejects_first_token_cohort(
+    manifest, config, backend, tmp_path, monkeypatch
+):
+    original = backend.first_token
+
+    def mismatched_base(self, prompt):
+        evidence = original(self, prompt)
+        evidence["decisions"]["0.3"]["base_top1"] = 2
+        return evidence
+
+    monkeypatch.setattr(backend, "first_token", mismatched_base)
+    with pytest.raises(ValueError, match="native target-only generation"):
+        execute(manifest, config, tmp_path)
+    assert (tmp_path / "attempt" / "attempt_failed.json").is_file()
+    assert not (tmp_path / "attempt" / "collection.json").exists()
 
 
 def test_terminal_failure_overrides_saved_collection(manifest, config, backend, tmp_path):
@@ -291,7 +311,7 @@ def test_first_token_disagreement_fails_closed(manifest, config, backend, tmp_pa
     def wrong(self, prompt):
         return {
             "first_token_tipping": True,
-            "decisions": {"0.3": {"is_tipping": True, "ssd_top1": 9}},
+            "decisions": {"0.3": {"is_tipping": True, "ssd_top1": 9, "base_top1": 1}},
         }
 
     backend.first_token = wrong

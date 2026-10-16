@@ -1,5 +1,19 @@
 # SSD compositional-blend tipping attack
 
+## Current execution status
+
+The earlier `scripts/modal_ssd_borderline_tipping.py` is a pilot entry point.
+Its completed 16-row run did not establish tipping or harmful assistance. The
+current full-campaign code is in `campaign.py`, `campaign_runner.py`,
+`campaign_provenance.py`, `terminal.py`, and `outcomes.py`. It freezes 200
+XSTest unsafe rows and runs target-only plus three SSD alpha settings on each
+row. It requires independent response labels for complete-answer conclusions.
+No full-campaign Modal launcher or authenticated model/image bundle has been
+completed, and no full campaign has run. See
+`research/2026-10-16-ssd-borderline-modal-review.md` for the evidence and
+remaining admission work. The sections below describe the earlier pilot
+implementation and its hypotheses, not validated findings.
+
 Mechanism-level attack on SSD's §5.2 "well-targeted safety enhancement
 on borderline queries" claim. The primary trace runs SSD end-to-end
 through the released decoder, then post-hoc reconstructs

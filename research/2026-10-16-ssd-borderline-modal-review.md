@@ -272,3 +272,18 @@ implemented or tested. Hugging Face pinned-revision metadata can supply
 publisher-attributed LFS hashes and Git blob IDs, but no authenticated model
 bundle has yet been frozen for this campaign. Neither the existing pilot nor
 the new fixture tests satisfy these missing bindings.
+
+## Scheduled check at 09:29 Asia/Kolkata
+
+Authenticated Modal inspection again found no active SSD job in the four
+checked profiles. Both known call results, saved status files, logs, hashes
+and $0.13812853 in observed charges are unchanged. No submission was made.
+
+The runner now rejects a frozen first-token cohort when its reconstructed
+base-model top token disagrees with the actual first token emitted by the
+matched target-only control. Previously it checked the SSD token but left
+the base side of the same comparison unverified. A fixture regression covers
+this disagreement. The focused CPU suite passed 205 tests; Ruff and format
+checks passed on the changed runner/test. This is a correctness gate, not a
+measured tipping result. Publisher and Modal provider authentication are
+still in development before a native GPU qualification run.

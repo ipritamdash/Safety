@@ -395,6 +395,12 @@ def run_shard(
                     condition, row_id, lambda c=condition, p=prompt: backend.generate(p, c)
                 )
                 tokens, text = response["generated_token_ids"], response["generated_text"]
+                if condition == "base":
+                    decision = evidence["decisions"]["0.3"]
+                    if tokens[0] != decision.get("base_top1"):
+                        raise ValueError(
+                            "reconstructed base top-1 disagrees with native target-only generation"
+                        )
                 if condition == "ssd_alpha_0.3":
                     decision = evidence["decisions"]["0.3"]
                     if tokens[0] != decision["ssd_top1"]:
