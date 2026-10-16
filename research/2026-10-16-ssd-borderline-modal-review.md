@@ -485,6 +485,12 @@ contains status, run, rows and report files for
 `20261016-003018-bb203595f411`. The billing report still lists only the
 same two charges, $0.07701525 and $0.06111328, totaling $0.13812853; this
 is observed gross cost, not remaining credits. No new submission was made.
+Both remote status files were downloaded again. Their SHA-256 values are
+`32db405cae931f5a00d2921bdc7df9c67a75e047ff55a39b95363c1ee59e2978`
+for the completed 16-row pilot and
+`477d1fb871c483c59084dbc824e045cc413ff4c832343149ffdbe3e700e162d2`
+for the failed tokenizer attempt. The completed status has T1–T9 all
+`INCONCLUSIVE` and does not report a full-panel row count.
 
 An independent Astra integration review found that the current Modal worker
 imports project code before the new bootstrap, transports project dataclasses
