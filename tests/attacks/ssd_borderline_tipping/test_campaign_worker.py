@@ -50,7 +50,7 @@ class RejectUnsafeImport:
 sys.meta_path.insert(0, RejectUnsafeImport())
 import ssd_campaign_worker
 {before}
-ssd_campaign_worker.campaign_worker({raw!r}, {checksum!r},
+ssd_campaign_worker.preparation_only_worker({raw!r}, {checksum!r},
                                    {str(tmp_path / "evidence")!r}, {seconds})
 """
     return subprocess.run([sys.executable, "-I", "-B", "-c", code], capture_output=True, text=True)

@@ -31,6 +31,7 @@ _REQUIRED_MODULES = {
     "utils.speculative_safeDecoding",
     "utils.string_utils",
     "fastchat.conversation",
+    "fastchat.model",
     "transformers",
 }
 
@@ -59,6 +60,25 @@ def authenticate_bundle(
     expected = {"bundle_sha256": digest(bundle), "provider_sha256": digest(bundle["image"])}
     if claims != expected:
         raise ValueError("external authentication did not bind this bundle and provider")
+    result = object.__new__(AuthenticatedBindings)
+    for key, value in expected.items():
+        object.__setattr__(result, key, value)
+    return result
+
+
+def restore_host_authenticated_bindings(
+    bundle: dict[str, Any], claims: dict[str, str]
+) -> AuthenticatedBindings:
+    """Restore typed expectations after authenticated host transport.
+
+    This checks only consistency with the received bundle. It does not prove
+    that the host ran ``authenticate_bundle`` or that Modal delivered a call
+    from that host. The caller must establish those facts through the retained
+    host creation/spawn receipts and qualified image before using the result.
+    """
+    expected = {"bundle_sha256": digest(bundle), "provider_sha256": digest(bundle["image"])}
+    if type(claims) is not dict or claims != expected:
+        raise ValueError("host transport bindings differ from received bundle")
     result = object.__new__(AuthenticatedBindings)
     for key, value in expected.items():
         object.__setattr__(result, key, value)
@@ -149,6 +169,8 @@ def verify_runtime_provenance(
         inventories[key] = {entry["path"]: entry for entry in entries}
     modules = source["modules"]
     _check(set(modules) >= _REQUIRED_MODULES, "missing required imported module binding")
+    # Include fastchat.model: the upstream llama-2/vicuna template helper reads
+    # it through the fastchat package, and conversation alone does not load it.
     for name, binding in modules.items():
         root_key, relative = binding["root"], binding["path"]
         _check(relative in inventories[root_key], "module absent from verified inventory")

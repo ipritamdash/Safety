@@ -49,7 +49,7 @@ def frozen(tmp_path):
     return document
 
 
-def run_bootstrap(tmp_path, document, before="", after="", digest=None):
+def run_bootstrap(tmp_path, document, before="", after="", digest=None, extra_args=""):
     raw = json.dumps(document)
     (tmp_path / "document.json").write_text(raw)
     checksum = digest or hashlib.sha256(raw.encode()).hexdigest()
@@ -67,6 +67,7 @@ sys.meta_path.insert(0, RejectProjectImport())
 result = bootstrap.prepare_runtime(
     pathlib.Path({str(tmp_path / "document.json")!r}).read_text(),
     {checksum!r}, {str(tmp_path / "evidence")!r},
+    {extra_args}
 )
 {after}
 print(json.dumps(result))
@@ -182,6 +183,31 @@ module.prepare_runtime(
     assert not (Path(root) / "evidence").exists()
 
 
+def test_input_root_symlink_cannot_hide_evidence_overlap(tmp_path, frozen):
+    source = Path(frozen["source"]["safety"]["root"])
+    alias = tmp_path / "source-alias"
+    alias.symlink_to(source, target_is_directory=True)
+    frozen["source"]["safety"]["root"] = str(alias)
+    raw = json.dumps(frozen)
+    code = f"""
+import importlib.util
+spec = importlib.util.spec_from_file_location('ssd_campaign_bootstrap', {str(BOOTSTRAP)!r})
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+module.prepare_runtime(
+    {raw!r},
+    {hashlib.sha256(raw.encode()).hexdigest()!r},
+    {str(source / "evidence")!r},
+)
+"""
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", code], capture_output=True, text=True
+    )
+    assert result.returncode != 0
+    assert "overlaps frozen input" in result.stderr
+    assert not (source / "evidence").exists()
+
+
 def test_staging_counts_against_same_deadline(tmp_path, frozen):
     result = run_bootstrap(
         tmp_path,
@@ -204,6 +230,20 @@ bootstrap._verify_or_copy = slow_stage
     assert failure["elapsed_seconds"] == 2400
     assert Path(frozen["models"]["base"]["destination"]).exists()
     assert not Path(frozen["models"]["drafter"]["destination"]).exists()
+
+
+def test_bootstrap_counts_caller_work_before_preparation(tmp_path, frozen):
+    result = run_bootstrap(
+        tmp_path,
+        frozen,
+        before="bootstrap.time.monotonic = lambda: 100.0",
+        extra_args="work_seconds=90, started_monotonic=0.0",
+    )
+    assert result.returncode != 0
+    failure = json.loads((tmp_path / "evidence" / "bootstrap_failure.json").read_text())
+    assert failure["error_type"] == "TimeoutError"
+    assert failure["elapsed_seconds"] == 100.0
+    assert not Path(frozen["models"]["base"]["destination"]).exists()
 
 
 def test_failed_staging_cannot_resume_or_overwrite_evidence(tmp_path, frozen):

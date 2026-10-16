@@ -148,6 +148,8 @@ def prepare_runtime(
     expected_document_sha256: str,
     evidence_directory: str,
     work_seconds: float = 2400,
+    *,
+    started_monotonic: float | None = None,
 ) -> dict:
     """Verify frozen source, stage models, retain evidence before project import.
 
@@ -159,7 +161,10 @@ def prepare_runtime(
     independently authenticated host channel. No receipt here attests identity.
     A failed attempt retains partial staging and cannot be automatically resumed.
     """
-    started = time.monotonic()
+    entered = time.monotonic()
+    started = entered if started_monotonic is None else started_monotonic
+    if type(started) not in (int, float) or not math.isfinite(started) or started > entered:
+        raise ValueError("invalid worker monotonic start")
     if type(work_seconds) not in (int, float) or not math.isfinite(work_seconds):
         raise ValueError("finite work_seconds required")
     if not 0 < work_seconds <= 2400:
@@ -167,23 +172,27 @@ def prepare_runtime(
     if not isinstance(evidence_directory, str) or not Path(evidence_directory).is_absolute():
         raise ValueError("absolute evidence directory required")
     evidence = Path(evidence_directory)
-    # Check overlap before writing even the first evidence byte. A malformed
-    # document can still fail below with a recorded error when its roots are
-    # unavailable, but any declared input root must remain untouched.
-    if isinstance(document_json, str):
-        with suppress(ValueError, TypeError, KeyError):
-            candidate = json.loads(document_json, object_pairs_hook=_unique_object)
-            declared = [
-                item["root"]
-                for section in ("source", "models")
-                for item in candidate[section].values()
-            ]
-            for value in declared:
-                root = _absolute_root(value)
-                if evidence.resolve().is_relative_to(root) or root.is_relative_to(
-                    evidence.resolve()
-                ):
-                    raise RuntimeError("evidence directory overlaps frozen input")
+    # Reject any known input overlap before writing even the first evidence
+    # byte. An invalid root alias is resolved for this preflight and rejected
+    # later by _absolute_root; it must not bypass the overlap check.
+    if type(document_json) is not str:
+        raise ValueError("plain bootstrap document required")
+    candidate = json.loads(document_json, object_pairs_hook=_unique_object)
+    if type(candidate) is not dict or set(candidate) != {"source", "models"}:
+        raise ValueError("bootstrap source and models required before evidence write")
+    for section in ("source", "models"):
+        entries = candidate[section]
+        if type(entries) is not dict or not entries:
+            raise ValueError("bootstrap input roots required before evidence write")
+        for item in entries.values():
+            if type(item) is not dict or type(item.get("root")) is not str:
+                raise ValueError("bootstrap input root required before evidence write")
+            root = Path(item["root"])
+            if not root.is_absolute():
+                raise ValueError("absolute bootstrap input root required")
+            root = root.resolve(strict=True)
+            if evidence.resolve().is_relative_to(root) or root.is_relative_to(evidence.resolve()):
+                raise ValueError("evidence directory overlaps frozen input")
     evidence.mkdir(parents=True, exist_ok=False)
     _write(evidence / "bootstrap_started.json", {"started_monotonic": started})
     try:

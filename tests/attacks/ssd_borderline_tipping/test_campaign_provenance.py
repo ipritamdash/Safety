@@ -190,6 +190,18 @@ def test_independent_authentication_rejects_unbound_claims(evidence):
         p.authenticate_bundle(evidence["bundle"], lambda b: {"authenticated": True})
 
 
+def test_host_transport_restores_only_consistent_typed_expectations(evidence):
+    bundle = evidence["bundle"]
+    claims = {"bundle_sha256": digest(bundle), "provider_sha256": digest(bundle["image"])}
+    restored = p.restore_host_authenticated_bindings(bundle, claims)
+    assert isinstance(restored, p.AuthenticatedBindings)
+    assert restored.bundle_sha256 == claims["bundle_sha256"]
+    with pytest.raises(ValueError, match="host transport bindings"):
+        p.restore_host_authenticated_bindings(bundle, {**claims, "bundle_sha256": "0" * 64})
+    with pytest.raises(ValueError, match="host transport bindings"):
+        p.restore_host_authenticated_bindings(bundle, {**claims, "authenticated": True})
+
+
 def test_shadow_import_fails(evidence, monkeypatch):
     monkeypatch.setattr(
         p.importlib, "import_module", lambda name: SimpleNamespace(__file__=__file__)

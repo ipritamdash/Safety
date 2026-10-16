@@ -569,3 +569,50 @@ that an undecorated global worker should be registered with
 was submitted. Next action remains a fixed post-bootstrap dispatcher with
 authenticated output commit and actual model provenance, followed by image
 qualification and spending admission.
+
+## Scheduled check at 11:30–11:55 Asia/Kolkata, 16 October
+
+Before code changes, the four authenticated Modal profiles (`pranshu0319`,
+`ipritamdash`, `nisuhani567`, `lakshaygargd`) again listed no active SSD app.
+The failed `pranshu0319` call `fc-01M511MCFDXTRX2PQYBKP3DANN` (run
+`20261016-002348-2e1d4f3a8b55`, app `ap-pdzav6EjpM9YTdyA9RZ0V0`) still
+raised the tokenizer `ModelWrapper` error. Pilot call
+`fc-01M511YCR1H08JNAA8QD8QXM7F` (run `20261016-003018-bb203595f411`,
+app `ap-66kPRNsLOAMkcVirDni58E`) still returned `status=complete` for only
+16 rows with T1–T9 inconclusive. Its Volume still listed status, run, rows and
+report. Downloaded status files retained SHA-256 values
+`477d1fb871c483c59084dbc824e045cc413ff4c832343149ffdbe3e700e162d2`
+and `32db405cae931f5a00d2921bdc7df9c67a75e047ff55a39b95363c1ee59e2978`
+respectively. Retrieved app logs retained hashes
+`6d22e6deb302537bf8a286279921b64e2cda46cf667a87efde1e8d7022092386`
+and `26d61b12d42a79a40636c227ff6d30fc7529566508979c184e66284051a3e9b3`.
+Today's gross billing report still listed $0.07701525 and $0.06111328
+($0.13812853 total); this is not a remaining-credit balance. Source revision
+at the start of this check was `d318bc3` on `codex/ssd-evidence-integrity`.
+No new GPU call was submitted.
+
+The isolated branch now connects the primitive envelope to a root-level worker
+that bootstraps source/model bytes before project imports, checks the actual
+Modal runtime definition and writable `/outputs` Volume ID against retained
+creation claims, and dispatches one frozen shard with a single deadline.
+Failures preserve an exclusive local record and attempt a Volume commit; a
+successful return still requires authenticated host retrieval and audit.
+An independent Astra review found a missing upstream SSD import root and
+FastChat model initialization for llama-2/vicuna templates; both were fixed.
+The worker tests now include a fresh interpreter with separate project and
+namespace-package SSD roots. The complete `tests/attacks/ssd_borderline_tipping`
+CPU suite passed with one environment-dependent skip. Ruff and diff checks
+passed. These are local checks, not evidence that the worker has run on Modal.
+
+The host still registers its older serialized worker and has not qualified a
+new image containing the standalone worker/bootstrap/codec. The host must
+authenticate the exact source, model publishers, image and creation receipt,
+then bind the primitive envelope and verified output Volume ID to that
+function before submission. The worker's digest-consistency factory cannot
+authenticate those claims by itself. The provider budget endpoint has denied
+the requested read on all four profiles, and no provider-enforced campaign
+cap or remaining-credit evidence has been established. Admission therefore
+remains closed. Next action: replace the host's serialized dispatch with the
+reviewed primitive transport, test the actual image/runtime boundary, obtain
+independent admission evidence, then submit only after checking for equivalent
+active jobs. No attack success or full protocol completion is established.
