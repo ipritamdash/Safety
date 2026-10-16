@@ -70,6 +70,17 @@ GPU (48 GB), and there are many more of them. On L40S:
    `PYTHONPATH` whenever it activates an environment, both in `setup-env.sh` and in jobs. Activate
    environments with `specdec_activate`, not a bare `source .../bin/activate`.
 
+   SGLang and flashinfer compile some kernels on first use, so `specdec_activate` also points
+   `CUDA_HOME` at the CUDA toolkit pip installed (`site-packages/nvidia/cu13`). Two things keep
+   that toolkit usable, both found on Killarney (2026-10-16):
+   - The compiler wheels (`nvidia-cuda-nvcc`, `-crt`, `nvidia-nvvm`, `nvidia-cuda-cccl`) are
+     constrained in `pyproject.toml` to the CUDA minor version torch's runtime headers use (13.0).
+     Unpinned, they resolved to 13.4: CCCL then rejects the build ("CUDA compiler and CUDA toolkit
+     headers are incompatible") and ptxas rejects the newer PTX ("Unsupported .version").
+   - The wheels ship `lib/libcudart.so.13` only, while the JIT link step uses
+     `-L$CUDA_HOME/lib64 -lcudart`. `setup-env.sh` adds `lib64 -> lib` and the unversioned links
+     (`specdec_link_cuda_toolkit`).
+
 3. **Models and data**, also on the login node, into the cache the jobs read (jobs run with
    `HF_HUB_OFFLINE=1`):
 
@@ -121,9 +132,11 @@ Killarney also runs containers through Pyxis/enroot.
 
 These hold on paper but have not been checked on a live node:
 
-- **NVIDIA driver.** torch 2.13.0 from PyPI uses CUDA 13 and needs driver 580 or newer. The first
-  job on each cluster shows the answer: the preflight prints the driver and exits non-zero if
-  torch cannot use the GPUs.
+- **NVIDIA driver.** torch 2.13.0 from PyPI uses CUDA 13 and needs driver 580 or newer. Killarney
+  runs 580.178.04, and the preflight passed on its H100 and L40S nodes (2026-10-16); other clusters
+  are unchecked. The first job on each cluster shows the answer: the preflight prints the driver
+  and exits non-zero if torch cannot use the GPUs. When the driver is new enough but CUDA still
+  fails, the node is at fault: the preflight names it, and `--exclude=<node>` avoids it.
 - **`python/3.12`** under `StdEnv/2023` on Vulcan (`module spider python/3.12`). On Killarney it
   resolves to 3.12.4, and `cuda-tile` 1.6.0rc5, which has no wheel, builds from source on the
   login node (2026-10-16).
