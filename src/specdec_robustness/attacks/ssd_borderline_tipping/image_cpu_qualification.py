@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any
 
+from .dependency_sources import DEPENDENCY_SOURCE_CODE
 from .image_dependency_base import DISTRIBUTION_INVENTORY_CODE
 from .image_recipe import ENTRY_FILES, ENTRY_ROOT, FrozenTree, _remote, _verify
 
@@ -196,23 +197,25 @@ def cpu_image_probe(request: dict) -> dict:
         roots = [tree["root"] for tree in request["trees"]]
         # -I prevents cwd/PYTHONPATH/user-site shadowing. Verified source roots
         # are inserted explicitly; no campaign/model constructors are invoked.
-        code = """import importlib,json,pathlib,sys
+        code = DEPENDENCY_SOURCE_CODE + "\n" + """import importlib,json,pathlib,sys,sysconfig
 roots=json.loads(sys.argv[1]); sys.path[:0]=roots[:3]
 modules=["ssd_campaign_worker","ssd_campaign_bootstrap","ssd_campaign_envelope",
 "specdec_robustness.attacks.ssd_borderline_tipping.campaign_runner",
 "specdec_robustness.attacks.ssd_adaptive.ssd_adapter",
 "torch","transformers","tokenizers","accelerate","safetensors","numpy",
-"sentencepiece","google.protobuf","fastchat.model",
+"sentencepiece","google.protobuf","fastchat","fastchat.conversation","fastchat.model",
 "utils.speculative_safeDecoding","utils.string_utils"]
 locations={}
 for name in modules:
- m=importlib.import_module(name); locations[name]=str(pathlib.Path(m.__file__).resolve())
+ m=importlib.import_module(name); locations[name]=str(pathlib.Path(m.__file__).absolute())
 checks=([(n,roots[0]) for n in modules[:3]]
  +[(n,roots[1]) for n in modules[3:5]]+[(n,roots[2]) for n in modules[-2:]])
 for name,root in checks:
  if not pathlib.Path(locations[name]).is_relative_to(root):
   raise ValueError("import shadowing: "+name)
-print(json.dumps(locations,sort_keys=True))
+sources=collect_dependency_sources(locations,
+ [sysconfig.get_path("purelib"),sysconfig.get_path("platlib")],roots)
+print(json.dumps({"imports":locations,"dependency_sources":sources},sort_keys=True))
 """
         env = {
             **os.environ,
@@ -230,12 +233,19 @@ print(json.dumps(locations,sort_keys=True))
         )
         result["import_probe"] = {
             "returncode": probe.returncode,
-            "stdout": probe.stdout,
-            "stderr": probe.stderr,
+            "stdout_sha256": hashlib.sha256(probe.stdout.encode()).hexdigest(),
+            "stdout_bytes": len(probe.stdout.encode()),
+            "stderr": probe.stderr[:65536],
+            "stderr_truncated": len(probe.stderr) > 65536,
         }
         if probe.returncode:
+            result["import_probe"]["stdout_prefix"] = probe.stdout[:65536]
             raise ValueError("isolated runtime import probe failed")
-        result["imports"] = json.loads(probe.stdout)
+        if len(probe.stdout.encode()) > 9 * 1024 * 1024:
+            raise ValueError("isolated dependency/import result exceeds output limit")
+        imported = json.loads(probe.stdout)
+        result["imports"] = imported["imports"]
+        result["dependency_sources"] = imported["dependency_sources"]
         result["qualified"] = True
     except BaseException as error:
         result["error"] = {
@@ -262,7 +272,11 @@ def build_cpu_qualification_graph(modal: Any, image: Any) -> tuple[Any, Any]:
     # this project before its source hashes have been checked.
     standalone_probe = FunctionType(
         cpu_image_probe.__code__,
-        {"__name__": "__main__", "DISTRIBUTION_INVENTORY_CODE": DISTRIBUTION_INVENTORY_CODE},
+        {
+            "__name__": "__main__",
+            "DISTRIBUTION_INVENTORY_CODE": DISTRIBUTION_INVENTORY_CODE,
+            "DEPENDENCY_SOURCE_CODE": DEPENDENCY_SOURCE_CODE,
+        },
         cpu_image_probe.__name__,
     )
     app = modal.App("ssd-image-cpu-qualification", include_source=False)
@@ -400,6 +414,9 @@ async def run_cpu_qualification(
                 }
                 if discovery:
                     receipt["distributions"] = result["distributions"]
+                else:
+                    receipt["dependency_sources"] = result["dependency_sources"]
+                    receipt["dependency_sources_sha256"] = digest(result["dependency_sources"])
                 persist("discovery-receipt" if discovery else "verified-receipt", receipt)
                 return receipt
     except BaseException as error:

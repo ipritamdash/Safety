@@ -65,3 +65,7 @@ The real local preparation attempt failed before tokenizer loading because `fast
 ## Local tokenizer preparation completed, 19:40 UTC
 
 The separate local environment completed real preparation for all 200 frozen unsafe rows. Base/draft rendered prefixes and masks match; longest prompt is 157 tokens under the unchanged 256 limit. Receipt `/private/tmp/ssd-real-tokenizer-preparation-20261016-1900.json` canonical hash is `a82de59aa92d5f7a174b2e01ae573fd961aabe4aaff949163f3681af3ee4cf10`. Root inspected its status/row count and reran the ten focused preparation tests. Dependency inventory and installation logs are retained under `/private/tmp/ssd-tokenizer-runtime-20261016-evidence`. No weights were loaded. Provider-image equivalence remains unverified, so this is not launch readiness or inference evidence. No Modal app exists on `pranshu0319`.
+
+## Dependency inventory implementation, 20:40 UTC
+
+The CPU image probe now collects bounded FastChat/Transformers source inventories and module bindings from its own runtime. Root inspected the helper and reran 16 dependency/qualification tests successfully. This is implemented and fixture-tested only: no provider image was executed and no provider dependency inventory exists yet. Remaining integration includes exact-image tokenizer/template verification and joining these inventories into campaign provenance. `pranshu0319` app list remains empty.

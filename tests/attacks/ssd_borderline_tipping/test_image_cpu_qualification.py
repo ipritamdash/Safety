@@ -137,7 +137,49 @@ probe=deserialize(pathlib.Path(sys.argv[1]).read_bytes(),None)
 assert callable(probe)
 assert not any(n.startswith("specdec_robustness") for n in sys.modules)
 assert probe.__name__ == "cpu_image_probe"
+assert "def collect_dependency_sources" in probe.__globals__["DEPENDENCY_SOURCE_CODE"]
 """
     subprocess.run(
         [sys.executable, "-I", "-c", code, str(payload)], check=True, capture_output=True, text=True
     )
+
+
+def test_qualified_probe_returns_dependency_inventories_without_stdout_duplication(
+    tmp_path, monkeypatch,
+):
+    import json
+    import subprocess
+
+    modal = pytest.importorskip("modal")
+    from modal._runtime.container_io_manager import _ContainerIOManager
+    from modal._runtime.task_lifecycle_manager import _TaskLifecycleManager
+    from modal_proto import api_pb2
+
+    task = SimpleNamespace(function_id="fu-test", function_def=api_pb2.Function(image_id="im-test"))
+    io = SimpleNamespace(app_id="ap-test", _task_lifecycle_manager=task)
+    monkeypatch.setattr(_ContainerIOManager, "_singleton", io)
+    monkeypatch.setattr(_TaskLifecycleManager, "_singleton", task)
+    monkeypatch.setattr(modal, "current_function_call_id", lambda: "fc-test")
+    monkeypatch.setattr(sys, "version_info", (3, 12, 0))
+    trees = []
+    for role in ("entry", "project", "ssd", "data"):
+        root = tmp_path / role
+        root.mkdir()
+        trees.append({"root": str(root), "files": []})
+    sources = {"roots": {}, "inventories": {}, "modules": {}}
+
+    def run(command, **kwargs):
+        code = command[command.index("-c") + 1]
+        if "collect_dependency_sources" in code:
+            assert kwargs["env"]["PYTHONDONTWRITEBYTECODE"] == "1"
+            stdout = json.dumps({"imports": {}, "dependency_sources": sources})
+        else:
+            stdout = json.dumps(PILOT_PINS)
+        return SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    result = cpu_image_probe({"schema_version": 1, "trees": trees, "distributions": PILOT_PINS})
+    assert result["qualified"] is True
+    assert result["dependency_sources"] == sources
+    assert "stdout" not in result["import_probe"]
+    assert result["import_probe"]["stdout_bytes"] > 0
