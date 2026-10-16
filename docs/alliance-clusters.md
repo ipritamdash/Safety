@@ -83,6 +83,13 @@ GPU (48 GB), and there are many more of them. On L40S:
    - flashinfer (the L40S attention backend) also links `-lcuda` from `$CUDA_HOME/lib64/stubs`,
      which the wheels lack. The driver's `libcuda.so` is in `/usr/lib64/nvidia`, outside the
      module linker's search path, so `specdec_activate` adds that directory to `LIBRARY_PATH`.
+   - Those kernels then load `libcudart.so.13` from `$CUDA_HOME/lib`, which `specdec_activate`
+     puts on `LD_LIBRARY_PATH` (the image has `/usr/local/cuda/lib64` there).
+   - The module toolchain links with BIND_NOW, and flashinfer 0.6.18's prefill kernels reference
+     CTA-tile instantiations they never build or call (tile 32 at head_dim 128). They load only
+     with lazy binding, so `specdec_activate` sets `FLASHINFER_EXTRA_LDFLAGS=-Wl,-z,lazy`.
+     Kernels flashinfer built before this are cached under `~/.cache/sglang/.cache/flashinfer`
+     and keep BIND_NOW; delete that architecture's directory (e.g. `.../0.6.18/89`) once.
 
 3. **Models and data**, also on the login node, into the cache the jobs read (jobs run with
    `HF_HUB_OFFLINE=1`):

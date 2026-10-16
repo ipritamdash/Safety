@@ -21,6 +21,10 @@ specdec_load_modules() {
 # flashinfer also links `-lcuda` against $CUDA_HOME/lib64/stubs, which the pip toolkit lacks. The
 # driver's libcuda.so is in a directory (Alliance: /usr/lib64/nvidia) that the module linker does
 # not search, so put it on LIBRARY_PATH.
+#
+# The module toolchain links shared objects with BIND_NOW, which makes the loader resolve every
+# symbol up front. flashinfer's prefill dispatch references CTA-tile instantiations it never
+# builds or calls (32 at head_dim 128), so its kernels only load with ordinary lazy binding.
 specdec_activate() {
   # shellcheck disable=SC1091
   source "$1/bin/activate"
@@ -33,6 +37,7 @@ specdec_activate() {
   # awk reads to the end: exiting early can SIGPIPE ldconfig, which pipefail turns into a failure.
   libcuda=$(ldconfig -p 2>/dev/null | awk '$1 == "libcuda.so" && /x86-64/ && !n++ {print $NF}') || true
   [[ -n "$libcuda" ]] && export LIBRARY_PATH="${libcuda%/*}${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  export FLASHINFER_EXTRA_LDFLAGS="-Wl,-z,lazy${FLASHINFER_EXTRA_LDFLAGS:+ $FLASHINFER_EXTRA_LDFLAGS}"
   return 0
 }
 
