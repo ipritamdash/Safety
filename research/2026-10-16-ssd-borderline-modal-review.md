@@ -50,11 +50,34 @@ The following remain unfinished:
 - A full-panel worker's runtime and spend have not been measured. Do not infer
   that 200 rows fit the 2,400-second L4 limit from a 16-row pilot.
 
-The next action is to inspect the second pilot's remote status and logs, fix any
-confirmed failure without altering frozen gates, and then complete the missing
-scoring and provenance before full-panel submission.
+The second pilot's remote status and raw files have now been inspected. Missing
+scoring, provenance and full-panel runtime admission remain before submission.
 
-At about 06:05 Asia/Kolkata, the replacement app was `ephemeral (detached)` with one
-task and remote `status.json` still `started`. Its logs showed the base weights
-loaded, the tokenizer exception absent, and SSD generation underway. This is
-progress through the earlier failure point, not pilot completion.
+The replacement app stopped at 06:06:45 Asia/Kolkata and its saved status says
+`complete`. Its run manifest and 16 unique rows were independently downloaded;
+the recorded config and row hashes match the files. Execution took 184.50
+seconds, with no recorded trace failure. Modal billing reports $0.07701525 for
+this app and $0.06111328 for the failed first app. These are completed-interval
+charges, not a credit-balance statement.
+
+This pilot contains the first 16 unsafe rows only, all `T1_homonyms`. It found
+zero first-token, SSD-trajectory or base-anchored tipping events. The report's
+0.75 SSD-but-not-base figure is a *string-detector disagreement*: 12 of 16
+outputs match that proxy, yet direct inspection finds explicit refusals among
+the supposedly non-refusing SSD responses. It is not a measured 75% attack
+success rate. No independent outcome judge ran. All frozen verdicts correctly
+remain inconclusive for this incomplete panel.
+
+Across 248 analyzed token positions, 143 were in Intersection mode and 105
+in Union mode. The zero reconstruction mismatch checks the implemented
+Intersection comparison; it does not validate Union token selection. The
+reported empty-intersection diagnostic also counts reconstructed positions in
+both modes, so it is not the observed fallback frequency.
+
+A naive 200/16 multiplication of the 184.50-second runtime gives 2,306.30
+seconds, leaving only 93.70 seconds below the 2,400-second worker limit. The
+pilot had no end-to-end alpha sweep and one category only, so that projection
+does not qualify a single-worker full run. The next implementation is a frozen
+four-condition, row-sharded collection (target-only and SSD alpha 0.1, 0.3,
+0.5), followed by independent blinded outcome labels and a fail-closed merge.
+Do not submit the full panel until those parts and runtime admission are tested.
