@@ -43,6 +43,7 @@ if [[ -f "$repo/cluster/requirements/$env_name.vcs.txt" ]]; then
 fi
 pip install "${pypi[@]}" --no-deps -e "$repo"
 pip check
+specdec_link_cuda_toolkit "$venv"
 
 python - "$venv/specdec-env.json" "$env_name" "$repo" <<'PY'
 import hashlib, json, os, platform, subprocess, sys

@@ -26,6 +26,21 @@ specdec_activate() {
   return 0
 }
 
+# Give the pip CUDA toolkit the layout JIT builds link against. The wheels ship lib/libcudart.so.13
+# and no development links, while sglang's JIT kernels link with `-L$CUDA_HOME/lib64 -lcudart`.
+# Adds lib64 -> lib and an unversioned link for each versioned library; safe to rerun.
+specdec_link_cuda_toolkit() {
+  local cu lib
+  for cu in "$1"/lib/python3*/site-packages/nvidia/cu[0-9]*; do
+    [[ -x "$cu/bin/nvcc" ]] || continue
+    [[ -e "$cu/lib64" ]] || ln -s lib "$cu/lib64"
+    for lib in "$cu"/lib/lib*.so.[0-9]*; do
+      [[ -e "${lib%.so.*}.so" ]] || ln -s "$(basename "$lib")" "${lib%.so.*}.so"
+    done
+  done
+  return 0
+}
+
 # The environment directory for <repo> <env>: named after the hash of that environment's
 # requirements, so the login node and the job resolve the same path without extra state.
 specdec_venv_path() {
