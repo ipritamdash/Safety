@@ -351,3 +351,14 @@ suite passes 255 tests. This lower bound does not reconcile failed attempts
 against provider call receipts, which remains a production-host requirement.
 No GPU job was submitted. The legacy launcher still calls the older pilot
 path, while a campaign host integration is under review.
+
+The isolated `modal_host.py` integration API now has four passing fake-transport
+tests. It retains the provider creation and spawn receipts before dispatch,
+requires an independently authenticated bundle callback, and allocates the
+existing 2,400-second work and 2,700-second platform ceilings across the
+complete frozen panel without dropping rows. It is not a runnable production
+launcher yet. The caller must still establish the live Modal workspace and
+credit reservation, reconcile ambiguous and failed calls, stage source and
+models immutably, and verify that the provider actually enforces its timeout.
+The `$2` request field is not a provider billing cap. No new Modal run was
+submitted, and no attack finding follows from these local tests.
