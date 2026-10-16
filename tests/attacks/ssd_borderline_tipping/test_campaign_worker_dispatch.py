@@ -1,5 +1,6 @@
 """Mocked transport/dispatch checks; no provider, authentication or model evidence."""
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -59,7 +60,11 @@ def test_bootstrap_and_commit_precede_dispatch(monkeypatch, tmp_path):
         return {"fixture": True}
 
     monkeypatch.setattr(worker, "_dispatch_prepared", dispatch)
-    assert worker.campaign_worker(codec.encode_envelope(value)) == {"fixture": True}
+    encoded = codec.encode_envelope(value)
+    assert worker.campaign_worker(encoded) == {
+        "fixture": True,
+        "envelope_sha256": hashlib.sha256(encoded.encode()).hexdigest(),
+    }
     assert events == ["bootstrap", ("volume", "vo-test"), "commit", "project"]
 
 

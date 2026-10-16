@@ -282,7 +282,9 @@ def campaign_worker(envelope_json: str) -> dict:
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         if time.monotonic() >= prepared["deadline_monotonic"]:
             raise TimeoutError("worker deadline exhausted before project imports")
-        return _dispatch_prepared(envelope, prepared, volume)
+        result = _dispatch_prepared(envelope, prepared, volume)
+        result["envelope_sha256"] = hashlib.sha256(envelope_json.encode("utf-8")).hexdigest()
+        return result
     except BaseException as error:
         # Bootstrap owns its own failure record. Never write outside its checked
         # directory when preparation rejected overlap or could not create it.

@@ -616,3 +616,49 @@ remains closed. Next action: replace the host's serialized dispatch with the
 reviewed primitive transport, test the actual image/runtime boundary, obtain
 independent admission evidence, then submit only after checking for equivalent
 active jobs. No attack success or full protocol completion is established.
+
+## Scheduled check at 12:00 Asia/Kolkata, 16 October
+
+At source revision `a1be114` (`codex/ssd-evidence-integrity`; `origin/main`
+still `8e844b0`), authenticated app listings for `pranshu0319`,
+`ipritamdash`, `nisuhani567`, and `lakshaygargd` showed no active SSD task.
+The two known `pranshu0319` calls remain the failed tokenizer call
+`fc-01M511MCFDXTRX2PQYBKP3DANN` and the 16-row pilot
+`fc-01M511YCR1H08JNAA8QD8QXM7F`, respectively. Both remote app logs and
+both Volume status files were fetched again; all four SHA-256 values match
+the immediately preceding check. The pilot Volume still lists `status.json`,
+`run.json`, `rows.jsonl`, and `report.md`. A stopped app is not the basis for
+either result. The only gross charges in today's billing report remain
+$0.06111328 and $0.07701525, totaling $0.13812853; this is neither a credit
+balance nor a campaign spending certificate. No new Modal call was submitted.
+
+An independent Astra host review confirmed the new standalone worker is not
+yet connected to the host: `modal_host.submit_campaign` still decorates its
+old project worker with `serialized=True`. It also found that Modal 1.5.1
+defaults startup timeout to the execution timeout when omitted, so the host's
+current `aggregate_platform_seconds` omits potentially billable startup time.
+This must be fixed without increasing the $2 campaign ceiling or weakening
+the frozen panel. Image qualification must separately bind the three trusted
+root helper files, source and dependency inventories, and immutable mounts to
+the exact provider image ID; a hydrated image handle is not such evidence.
+Next action: implement and test primitive host transport and an explicit
+startup-inclusive admission request, then independently review it. Provider
+spending and live image qualification still block submission.
+
+The isolated host now uses the root-level nonserialized worker with one
+validated primitive JSON envelope per shard. It retains the exact envelope
+and its hash before the spawn intent, separates read-only mounted model
+inputs from fresh private destinations, checks the trusted helper-file hashes
+locally, and requires independent image qualification before admission.
+Its request includes explicit startup, execution and idle allowances under
+the unchanged nominal 2,700-second envelope. This time arithmetic is not a
+hard $2 spending cap: provider restarts, timeout overrun and billing rules
+still require independent admission evidence. The host default remains
+blocked without a trusted qualification callback. A successful returned
+result must carry the retained envelope hash and separately match the
+creation/spawn call identity. Independent Astra review found no additional
+concrete defect under that declared external trust contract. The full SSD
+tipping CPU suite and 17 focused host tests pass using the pinned Modal 1.5.1
+SDK. No real image was qualified, no provider resource was allocated, and no
+new output was generated. Next action: secure authenticated image and spending
+admission, then test the actual provider/runtime boundary before a full run.

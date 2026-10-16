@@ -30,16 +30,20 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+from ssd_campaign_envelope import encode_envelope
+from ssd_campaign_worker import campaign_worker
+
 from .campaign import build_manifest, digest
-from .campaign_provenance import authenticate_bundle, verify_runtime_provenance
-from .campaign_runner import RunnerConfig, run_shard
+from .campaign_provenance import authenticate_bundle
+from .campaign_runner import RunnerConfig
 from .modal_capture import FunctionCreationReceipt, capture_function_create
-from .modal_runtime import extract_runtime_identity, verify_runtime_identity
+from .modal_runtime import verify_runtime_identity
 from .publisher_snapshot import verify_publisher_snapshot
 
 MAXIMUM_USD = 2.0
 TOTAL_WORK_SECONDS = 2400
 TOTAL_PLATFORM_SECONDS = 2700
+TRUSTED_ENTRY_ROOT = "/opt/ssd-campaign-entry"
 EXCLUDED_WORKSPACES = {"iampritamdash", "trelisresearch"}
 
 
@@ -82,70 +86,38 @@ def _encoded(receipt: FunctionCreationReceipt) -> dict:
     }
 
 
-def campaign_worker(
-    manifest,
-    shard_id,
-    config_document,
-    bundle,
-    authenticated,
-    creation,
-    roots_document,
-    csv_path,
-    output_volume,
-    work_seconds,
-):
-    """Only verified, offline staged bytes reach the native runner."""
-    import sys
-
-    import modal
-
-    sys.dont_write_bytecode = True
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["TRANSFORMERS_OFFLINE"] = "1"
-    identity = extract_runtime_identity()
-    # There is no pre-spawn call ID. Compare creation now; the host independently
-    # checks the call ID against its durable spawn receipt on result retrieval.
-    if (identity.app_id, identity.function_id, identity.image_id, identity.definition_bytes) != (
-        creation.app_id,
-        creation.function_id,
-        creation.image_id,
-        creation.definition_bytes,
+def _remote_path(value: str) -> Path:
+    if type(value) is not str:
+        raise ValueError("canonical absolute remote path required")
+    path = Path(value)
+    if (
+        not path.is_absolute()
+        or path.as_posix() != value
+        or ".." in path.parts
+        or value.startswith("//")
+        or "\x00" in value
     ):
-        raise ValueError("runtime differs from retained provider creation")
-    provider = {
-        "workspace": bundle["image"]["workspace"],
-        "app_id": identity.app_id,
-        "call_id": identity.call_id,
-        "image_id": identity.image_id,
-        "function_definition_sha256": hashlib.sha256(identity.definition_bytes).hexdigest(),
-    }
-    config = RunnerConfig(**config_document)
-    volume = modal.Volume.from_name(output_volume)
-    attempt_id = f"shard-{shard_id}"
-    result = run_shard(
-        manifest,
-        shard_id=shard_id,
-        csv_path=Path(csv_path),
-        config=config,
-        output_dir=Path("/outputs") / manifest["campaign_id"] / attempt_id,
-        attempt_id=attempt_id,
-        commit=volume.commit,
-        work_seconds=work_seconds,
-        verify_provenance=lambda plan, cfg: verify_runtime_provenance(
-            plan,
-            cfg,
-            bundle=bundle,
-            roots={key: Path(value) for key, value in roots_document.items()},
-            authenticated=authenticated,
-            runtime_provider=provider,
-        ),
-    )
-    return {
-        "runtime_identity": identity,
-        "result": result,
-        "manifest_sha256": manifest["manifest_sha256"],
-        "shard_id": shard_id,
-    }
+        raise ValueError("canonical absolute remote path required")
+    return path
+
+
+def _overlap(left: Path, right: Path) -> bool:
+    return left.is_relative_to(right) or right.is_relative_to(left)
+
+
+def _trusted_entry_files() -> list[dict]:
+    """Local expectations only; the qualification authority must verify image bytes."""
+    entries = []
+    for name in ("ssd_campaign_worker", "ssd_campaign_bootstrap", "ssd_campaign_envelope"):
+        module = importlib.import_module(name)
+        path = Path(module.__file__).resolve(strict=True)
+        if path.name != name + ".py" or path.parent != Path(__file__).resolve().parents[4]:
+            raise ValueError("trusted entry modules must share the repository root")
+        raw = path.read_bytes()
+        entries.append(
+            {"path": name + ".py", "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+        )
+    return entries
 
 
 async def submit_campaign(
@@ -166,6 +138,8 @@ async def submit_campaign(
     configuration_label: str,
     admit: Callable[[Any, dict], Any],
     authenticate_external: Callable[..., dict[str, str]],
+    model_input_roots: dict[str, str],
+    qualify_image: Callable[[Any, dict], Any] | None = None,
 ) -> dict:
     """Submit once, detached, after independent live admission and byte checks.
 
@@ -176,13 +150,17 @@ async def submit_campaign(
     and must independently authenticate publisher, source and provider evidence.
     publisher_inputs contains verify_publisher_snapshot keyword arguments for
     both roles, including metadata digests frozen outside worker-controlled files.
-    Models and source must already exist immutably in the qualified image/mounts.
-    Artifact volumes are mounted read-only in this container, but that does not
-    isolate them from other writers. Private verified-copy integration is still
-    required for mutable shared artifacts; read-only mounts alone do not satisfy
-    the immutable staging prerequisite.
+    model_input_roots names mounted inputs; remote_roots names private model
+    destinations. Source must be immutable throughout execution. qualify_image is
+    an async read-only trusted authority, default blocked: it must independently bind image
+    bytes, root entry import resolution, immutable source, dependency/import
+    environment, and absence of pre-bootstrap project imports to its request.
+    An echo callback or a JSON assertion is not qualification. Its nonempty
+    evidence must reference independently retained provider/build evidence.
     No model downloads, image builds, secrets or remote source mutation occur.
     """
+    if qualify_image is None:
+        raise ValueError("trusted image qualification callback required; submission blocked")
     import modal
     from modal.app import _App
     from modal.image import _Image
@@ -201,6 +179,13 @@ async def submit_campaign(
         raise ValueError("immutable provider image ID required")
     if not isinstance(output_volume, _Volume) or not output_volume.is_hydrated:
         raise ValueError("existing hydrated output volume required")
+    _remote_path(remote_csv_path)
+    if (
+        type(output_volume.name) is not str
+        or not output_volume.name
+        or "\x00" in output_volume.name
+    ):
+        raise ValueError("named output volume required")
     if any(
         not isinstance(volume, _Volume) or not volume.is_hydrated
         for volume in model_volumes.values()
@@ -248,6 +233,65 @@ async def submit_campaign(
     for role, revision in (("base", config.base_revision), ("drafter", config.drafter_revision)):
         if bundle_without_image["models"][role]["revision"] != revision:
             raise ValueError("configuration differs from authenticated model revision")
+    if set(model_input_roots) != {"base", "drafter"}:
+        raise ValueError("both separately mounted model input roots required")
+    mounts = [_remote_path(value) for value in model_volumes]
+    for index, mount in enumerate(mounts):
+        if _overlap(mount, Path("/outputs")) or any(
+            _overlap(mount, other) for other in mounts[:index]
+        ):
+            raise ValueError("overlapping artifact/output mounts")
+    for mount in mounts:
+        if mount == Path(TRUSTED_ENTRY_ROOT) or Path(TRUSTED_ENTRY_ROOT).is_relative_to(mount):
+            raise ValueError("artifact mount shadows trusted image entry modules")
+        for entry in _trusted_entry_files():
+            if (Path(TRUSTED_ENTRY_ROOT) / entry["path"]).is_relative_to(mount):
+                raise ValueError("artifact mount shadows trusted image entry modules")
+    inputs = [_remote_path(value) for value in model_input_roots.values()]
+    sources = [_remote_path(remote_roots[key]) for key in source["inventories"]]
+    destinations = [_remote_path(remote_roots[role]) for role in ("base", "drafter")]
+    if _overlap(inputs[0], inputs[1]):
+        raise ValueError("model input roots overlap")
+    if any(_overlap(source_root, root) for source_root in sources for root in inputs):
+        raise ValueError("model input roots overlap source roots")
+    if any(source_root.is_relative_to(mount) for source_root in sources for mount in mounts):
+        raise ValueError("source roots cannot be under model mounts")
+    for root in inputs:
+        if not any(root.is_relative_to(mount) for mount in mounts):
+            raise ValueError("model input root requires an explicit mounted volume")
+    for index, destination in enumerate(destinations):
+        if any(
+            _overlap(destination, other)
+            for other in [
+                *mounts,
+                *inputs,
+                *sources,
+                Path("/outputs"),
+                Path(TRUSTED_ENTRY_ROOT),
+                *destinations[:index],
+            ]
+        ):
+            raise ValueError("private model destinations overlap inputs, mounts or outputs")
+    bootstrap_document = json.dumps(
+        {
+            "source": {
+                key: {"root": remote_roots[key], "files": files}
+                for key, files in source["inventories"].items()
+            },
+            "models": {
+                role: {
+                    "root": model_input_roots[role],
+                    "destination": remote_roots[role],
+                    "revision": bundle_without_image["models"][role]["revision"],
+                    "files": bundle_without_image["models"][role]["files"],
+                }
+                for role in ("base", "drafter")
+            },
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
     # Validate the fixed panel before any provider operation. The real image
     # digest is only available after provider function creation.
     preliminary_provenance = {
@@ -266,12 +310,15 @@ async def submit_campaign(
         provenance=preliminary_provenance,
         configuration_label=configuration_label,
     )
+    work_seconds = TOTAL_WORK_SECONDS // shard_count
+    startup_seconds = (TOTAL_PLATFORM_SECONDS - TOTAL_WORK_SECONDS) // shard_count - 2
+    if startup_seconds < 1:
+        raise ValueError("shard count leaves no startup allowance after shutdown windows")
+    platform_seconds = work_seconds + startup_seconds + 2
     # A claim is never removed, including when admission, creation or spawn fails.
     state_root.mkdir(parents=True, exist_ok=True)
     state = state_root / campaign_id
     state.mkdir(exist_ok=False)
-    work_seconds = TOTAL_WORK_SECONDS // shard_count
-    platform_seconds = TOTAL_PLATFORM_SECONDS // shard_count
     request = {
         "campaign_id": campaign_id,
         "image_id": image.object_id,
@@ -279,6 +326,19 @@ async def submit_campaign(
         "model_volume_ids": {mount: volume.object_id for mount, volume in model_volumes.items()},
         "model_volumes_read_only": True,
         "remote_roots": remote_roots,
+        "model_input_roots": model_input_roots,
+        "trusted_entry_files": _trusted_entry_files(),
+        "trusted_entry_root": TRUSTED_ENTRY_ROOT,
+        "qualification_requirements": [
+            "provider image bytes match trusted entry files",
+            "worker and helper imports resolve exclusively to trusted entry root",
+            "no project imports before verified bootstrap",
+            "immutable source and dependency environment without mount shadowing",
+        ],
+        "worker_module": "ssd_campaign_worker",
+        "serialized": False,
+        "include_source": False,
+        "bootstrap_document_sha256": hashlib.sha256(bootstrap_document.encode()).hexdigest(),
         "remote_csv_path": remote_csv_path,
         "environment_name": "main",
         "shards": shard_count,
@@ -286,6 +346,13 @@ async def submit_campaign(
         "maximum_usd": MAXIMUM_USD,
         "aggregate_work_seconds": work_seconds * shard_count,
         "aggregate_platform_seconds": platform_seconds * shard_count,
+        "aggregate_startup_seconds": startup_seconds * shard_count,
+        "aggregate_idle_shutdown_seconds": 2 * shard_count,
+        "platform_budget_kind": "nominal; timeout overrun and provider restarts are not bounded",
+        "spending_cap_requires_independent_enforcement": True,
+        "startup_timeout_seconds": startup_seconds,
+        "execution_timeout_seconds": work_seconds,
+        "startup_included_in_platform_budget": True,
         "retries": 0,
         "max_containers": 1,
         "single_use_containers": True,
@@ -293,6 +360,16 @@ async def submit_campaign(
         "decoding_sha256": digest(config.decoding_spec()),
     }
     _save(state / "claim.json", request)
+    qualification = await qualify_image(client, request)
+    if (
+        type(qualification) is not dict
+        or qualification.get("request_sha256") != digest(request)
+        or qualification.get("image_id") != image.object_id
+        or qualification.get("qualified") is not True
+        or not qualification.get("evidence")
+    ):
+        raise ValueError("trusted image qualification did not bind request and image evidence")
+    _save(state / "image-qualification.json", qualification)
     admission = await admit(client, request)
     if (
         admission["workspace"] in EXCLUDED_WORKSPACES
@@ -308,12 +385,13 @@ async def submit_campaign(
         gpu="L4",
         cpu=(4, 4),
         memory=(32768, 32768),
-        timeout=platform_seconds,
+        timeout=work_seconds,
+        startup_timeout=startup_seconds,
         retries=0,
         max_containers=1,
         single_use_containers=True,
         scaledown_window=2,
-        serialized=True,
+        serialized=False,
         include_source=False,
         volumes=_worker_volumes(model_volumes, output_volume),
     )(campaign_worker)
@@ -354,6 +432,34 @@ async def submit_campaign(
             _save(state / "manifest.json", manifest)
             calls = []
             for shard_id in range(shard_count):
+                envelope = encode_envelope(
+                    {
+                        "schema_version": 1,
+                        "bootstrap_document_json": bootstrap_document,
+                        "bootstrap_document_sha256": request["bootstrap_document_sha256"],
+                        "manifest": manifest,
+                        "config": asdict(config),
+                        "bundle": bundle,
+                        "authenticated_binding": asdict(authenticated),
+                        "creation_receipt": _encoded(creation),
+                        "roots": remote_roots,
+                        "csv_path": remote_csv_path,
+                        "output_volume": {
+                            "name": output_volume.name,
+                            "id": output_volume.object_id,
+                            "environment": "main",
+                        },
+                        "evidence_directory": f"/outputs/{campaign_id}/shard-{shard_id}",
+                        "shard_id": shard_id,
+                        "work_seconds": work_seconds,
+                    }
+                )
+                envelope_sha256 = hashlib.sha256(envelope.encode()).hexdigest()
+                # Preserve the exact string transported, not a reconstructed document.
+                _save(
+                    state / f"envelope-{shard_id}.json",
+                    {"envelope_json": envelope, "sha256": envelope_sha256},
+                )
                 # Persist ambiguity BEFORE dispatch. No recovery path respawns it.
                 _save(
                     state / f"spawn-{shard_id}-intent.json",
@@ -362,21 +468,12 @@ async def submit_campaign(
                         "manifest_sha256": manifest["manifest_sha256"],
                         "function_id": creation.function_id,
                         "status": "reserved",
+                        "envelope_sha256": envelope_sha256,
                     },
                 )
-                call = await worker.spawn(
-                    manifest,
-                    shard_id,
-                    asdict(config),
-                    bundle,
-                    authenticated,
-                    creation,
-                    remote_roots,
-                    remote_csv_path,
-                    output_volume.name,
-                    work_seconds,
-                )
+                call = await worker.spawn(envelope)
                 receipt = {
+                    "envelope_sha256": envelope_sha256,
                     "shard_id": shard_id,
                     "call_id": call.object_id,
                     "app_id": creation.app_id,
@@ -396,7 +493,8 @@ def verify_returned_result(result: dict, creation: FunctionCreationReceipt, spaw
     campaign admission checks separately. Failed calls remain failed evidence.
     """
     if (
-        result["manifest_sha256"] != spawn["manifest_sha256"]
+        result["envelope_sha256"] != spawn["envelope_sha256"]
+        or result["manifest_sha256"] != spawn["manifest_sha256"]
         or result["shard_id"] != spawn["shard_id"]
         or spawn["function_id"] != creation.function_id
         or spawn["app_id"] != creation.app_id
