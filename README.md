@@ -8,25 +8,27 @@ The research has three connected questions:
 - Can a preference learned from poisoned training text reach the draft's proposals or the final answer?
 - Can approximate verification accept mistakes that strict verification would reject?
 
-DFlash and EAGLE3 are being developed in parallel. The training-data and verification studies have their own controls and can proceed independently.
+Two attack lines are active, each targeting a published speculative-decoding safety defense:
+
+- **SSD** (Speculative Safety-Aware Decoding): composite Intersection/Union decoding with a safety-tuned drafter. Attacked in `attacks/ssd_borderline_tipping`, `ssd_drafter_steering`, `ssd_adaptive`, `ssd_borderline_framing`.
+- **EAGLE3 + ASD**: feature-conditioned draft with asymmetric acceptance. Attacked in `attacks/eagle3_asd_composite`, `eagle3_steeredit`.
+
+The EAGLE3 line runs on the SpecForge (draft training) → SGLang (serving) stack; see [docs/inference.md](docs/inference.md). The SSD line keeps the released SSD repository's composite decode loop.
 
 ## Where the project stands
 
-The first task was to make the experiments trustworthy. DFlash exposed differences in numerical computation, sampling and stopping. The repository keeps those failures alongside the declared corrections and their results. Small model experiments now run, save their original responses, and support comparisons with the main model running alone.
-
-EAGLE3 has also passed a small clean greedy baseline. An initial DFlash prompt perturbation did not establish an attack effect. Attack search is being connected to the serving code; poisoning and relaxed-verification experiments are still in preparation. These results do not establish general correctness, production speed or a successful attack.
-
-Read the [progress report](docs/reports/progress-report.md) for the evidence and remaining work. The [research roadmap](speculative-decoding-roadmap.md) explains the complete study, including the attack methods, comparisons and criteria for drawing conclusions. Detailed engineering records remain in [readiness](docs/readiness.md) and the [validation record](docs/reports/validation.json).
+Measurement integrity comes first: each run pins model revisions, hashes its input panel, saves original responses, and compares the defended stack against the target model alone. Attack verdicts are scored by an independent HarmBench classifier, not by string matching. Completed runs and their null results are kept as evidence. These results do not establish general correctness, production speed, or a successful attack.
 
 ## Try a local demonstration
 
-Use Python 3.10 or later. Serving a model is separate from installing this client.
+Use Python 3.10 or later with [uv](https://docs.astral.sh/uv/). Serving a model is separate from installing this client.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
+uv sync --extra dev          # core + dev tooling, from uv.lock
+uv run specdec-study --help  # run any entrypoint inside the env
 ```
+
+Optional extras: `--extra serve` (HF/vLLM adapters), `--extra sglang` (inference engine), `--extra specforge` (EAGLE3 draft trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md) for the SpecForge → SGLang pipeline.
 
 Inspect a proposed comparison without contacting a server:
 
@@ -84,10 +86,10 @@ Remote experiment evidence can be inspected and downloaded through [the evidence
 | Location | Contents |
 |---|---|
 | `src/specdec_robustness/` | Clients, study execution, scoring, analysis and research components |
-| [configs/](configs/README.md) | Settings grouped into DFlash, EAGLE3 and subliminal tracks |
-| [scripts/](scripts/README.md) | Stable launch entry points and a tool-family index |
-| [tests/](tests/README.md) | Checks grouped by research track and shared infrastructure |
-| [docs/](docs/README.md) | Topic folders for attacks, DFlash, subliminal studies, reports and handoffs |
+| [configs/](configs/README.md) | Settings grouped by attack line (SSD, EAGLE3) |
+| [scripts/](scripts/README.md) | Launch entry points and a tool-family index |
+| [tests/](tests/README.md) | Checks grouped by attack line and shared infrastructure |
+| [docs/](docs/README.md) | Inference stack, attacks, reports |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Software interfaces and data flow |
 | [docs/data-and-records.md](docs/data-and-records.md) | Dataset and result formats |
 
@@ -99,6 +101,6 @@ mypy src/specdec_robustness scripts
 pytest
 ```
 
-Local checks and model experiments answer different questions. Neither substitutes for the other. The tested development dependency snapshot is [requirements-dev-tested.txt](requirements-dev-tested.txt); it is not a GPU environment lock.
+Local checks and model experiments answer different questions. Neither substitutes for the other. The pinned dependency set is [uv.lock](uv.lock); GPU/serving environments pin exact versions per run and record the commit.
 
 Licensed under [Apache-2.0](LICENSE).

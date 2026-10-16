@@ -5,13 +5,13 @@ holds entry points, Modal transports, native-engine adapters and helpers.
 
 ## Naming conventions
 
-- `eagle3_*.py` - EAGLE3 track modules (study driver, engines, lifecycle, capture).
-- `dflash_*.py` - DFlash track modules.
-- `subliminal_*.py` - subliminal-training track modules.
+- `eagle3_*.py` - EAGLE3 + ASD track modules (study driver, engines, lifecycle, capture).
+- `ssd_*` / `run_ssd_*` / `score_ssd_*` / `merge_ssd_*` - SSD track drivers, scoring and shard tooling.
+- `native_attack_*.py` - shared native-anchored search callbacks, ledgers and objectives.
 - `modal_*.py` - Modal launchers/transports (account-bound, submit exactly once).
 - `original_*` / historical probes - earlier API-only experiment tooling.
 
-## EAGLE3 (active track)
+## EAGLE3 + ASD (active track)
 
 | File | Role |
 |---|---|
@@ -24,18 +24,25 @@ holds entry points, Modal transports, native-engine adapters and helpers.
 | `native_attack_model_callbacks.py`, `native_attack_search_ledger.py` | Search callbacks, budgets and per-method work accounting |
 | `eagle3_baseline_runner.py` | Baseline server command and resolved-server audit |
 
-### Modal transports (version chain)
+## SSD (active track)
 
-`modal_eagle3_native_prototype_vN.py` are immutable, account-bound successor
-transports. Each `vN` differs from `vN-1` by a specific fix and is frozen into a
-matching stage under `runs/attack-preparation/eagle3-native-prototype-modal-vN/`.
-They are **not** competing implementations; only the newest is active.
+| File | Role |
+|---|---|
+| `run_ssd_borderline_study.py`, `run_ssd_drafter_steering_attack.py`, `run_ssd_adaptive_attack.py` | Study drivers, one per SSD attack family |
+| `run_ssd_full_study.sh`, `ssd_adaptive_smoke.sh` | End-to-end and smoke orchestration |
+| `prepare_ssd_steering_panels.py` | Steering-panel preparation |
+| `score_ssd_steering_validation.py`, `score_tipping_judge.py` | Scoring and judge accounting |
+| `merge_ssd_direction_shards.py`, `merge_ssd_steering_benchmark_shards.py` | Shard merges for sharded SSD runs |
 
-- **Active:** `modal_eagle3_native_prototype_v23.py` (suh110104).
-- Earlier `vN` are superseded; do not resubmit them.
+### Modal transports
 
-Account qualification transports: `modal_eagle3_cpu_qualification.py` and the
-`_addy` / `_suh` variants.
+One launcher per purpose; there are no `_vN` successor copies. Each `modal_*`
+transport is account-bound and must be submitted exactly once. SSD runs use the
+`modal_ssd_*` launchers (borderline tipping/framing, drafter steering, adaptive
+batch diagnostics and direction shards); the EAGLE3 line uses the
+`modal_eagle3_*` launchers and `modal_asd_proposal_attack.py`. Account
+qualification transports: `modal_eagle3_cpu_qualification.py` and the `_addy` /
+`_suh` variants.
 
 ## Evidence tooling
 
