@@ -264,4 +264,11 @@ def verify_runtime_provenance(
         "inventories": receipts,
         "rendered_prompts_verified": len(rendered),
         "authentication_basis": "external trusted host authenticator",
+        "source_bytes_verified": True,
+        "model_bytes_verified": True,
+        "tokenizer_bytes_verified": True,
+        "template_bytes_verified": True,
+        "loaded_paths_verified": True,
+        "model_publisher_authenticated": True,
+        "image_provider_authenticated": True,
     }

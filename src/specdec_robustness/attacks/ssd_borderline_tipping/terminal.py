@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .campaign import digest
+from .campaign import CONDITIONS, digest
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -50,7 +50,10 @@ def verify_terminal_collection(
         "attempt_id": attempt_id,
     }
     for document in (start, collection, provider_result):
-        if any(document.get(key) != value for key, value in expected_identity.items()):
+        if any(
+            type(document.get(key)) is not type(value) or document.get(key) != value
+            for key, value in expected_identity.items()
+        ):
             raise ValueError("terminal evidence identity mismatch")
     if start.get("status") != "started":
         raise ValueError("missing started state")
@@ -62,27 +65,17 @@ def verify_terminal_collection(
     if not isinstance(records, list) or collection.get("records_sha256") != digest(records):
         raise ValueError("saved records hash mismatch")
 
-    started = sorted(output_dir.glob("operation-*-started.json"))
-    returned = sorted(output_dir.glob("operation-*-returned.json"))
-    if not started or len(started) != len(returned):
-        raise ValueError("incomplete operation log")
-    for first in started:
-        number = first.name.split("-")[1]
-        second = output_dir / f"operation-{number}-returned.json"
-        left, right = _read(first), _read(second)
-        if (
-            left.get("status") != "started"
-            or right.get("status") != "returned"
-            or any(
-                left.get(key) != right.get(key)
-                for key in (*expected_identity, "operation", "row_id")
-            )
-        ):
-            raise ValueError("operation reservation lacks matching return")
     row_files = sorted(output_dir.glob("row-*.json"))
     if not row_files:
         raise ValueError("no durable row checkpoints")
+    if [p.name for p in row_files] != [f"row-{i:04d}.json" for i in range(len(row_files))]:
+        raise ValueError("noncontiguous row checkpoints")
     checkpoint_records = []
+    operations: list[tuple[str, str | None, Any]] = [
+        ("verify_provenance", None, None),
+        ("load_models", None, None),
+    ]
+    seen_rows = set()
     for row_file in row_files:
         row = _read(row_file)
         row_records = row.get("records")
@@ -93,7 +86,65 @@ def verify_terminal_collection(
             or any(row.get(key) != value for key, value in expected_identity.items())
         ):
             raise ValueError("invalid durable row checkpoint")
+        row_id = row.get("row_id")
+        if not isinstance(row_id, str) or not row_id or row_id in seen_rows:
+            raise ValueError("invalid or duplicate row checkpoint identity")
+        seen_rows.add(row_id)
+        if (
+            len(row_records) != len(CONDITIONS)
+            or any(not isinstance(record, dict) for record in row_records)
+            or [record.get("condition") for record in row_records] != list(CONDITIONS)
+            or any(
+                record.get("row_id") != row_id
+                or any(record.get(key) != value for key, value in expected_identity.items())
+                for record in row_records
+            )
+        ):
+            raise ValueError("row checkpoint does not contain the exact condition sequence")
+        operations.append(("first_token", row_id, row_records))
+        operations.extend(
+            (condition, row_id, record)
+            for condition, record in zip(CONDITIONS, row_records, strict=True)
+        )
         checkpoint_records.extend(row_records)
     if checkpoint_records != records:
         raise ValueError("durable rows differ from returned collection")
+    expected_files = {
+        f"operation-{number:05d}-{state}.json"
+        for number in range(len(operations))
+        for state in ("started", "returned")
+    }
+    if {path.name for path in output_dir.glob("operation-*.json")} != expected_files:
+        raise ValueError("operation log differs from exact contiguous sequence")
+    for number, (name, row_id, checkpoint) in enumerate(operations):
+        for state in ("started", "returned"):
+            document = _read(output_dir / f"operation-{number:05d}-{state}.json")
+            if (
+                document.get("status") != state
+                or document.get("operation") != name
+                or document.get("row_id") != row_id
+                or any(
+                    type(document.get(key)) is not type(value) or document.get(key) != value
+                    for key, value in expected_identity.items()
+                )
+            ):
+                raise ValueError("operation identity or sequence mismatch")
+            if state != "returned":
+                continue
+            result = document.get("result")
+            if not isinstance(result, dict):
+                raise ValueError("missing operation return evidence")
+            if name == "first_token":
+                if type(result.get("first_token_tipping")) is not bool or any(
+                    record.get("first_token_evidence") != result
+                    or record.get("first_token_tipping") != result["first_token_tipping"]
+                    for record in checkpoint
+                ):
+                    raise ValueError("first-token return differs from checkpoint cohort")
+            elif name in CONDITIONS:
+                required = {"generated_text", "generated_token_ids", "termination_reason", "trace"}
+                if not required <= set(result) or any(
+                    checkpoint.get(key) != value for key, value in result.items()
+                ):
+                    raise ValueError("generation return differs from checkpoint evidence")
     return collection

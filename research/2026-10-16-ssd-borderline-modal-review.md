@@ -233,3 +233,42 @@ Ruff on the changed Python files and `git diff --check`. No new run was
 submitted. Next: implement and review the authenticated host launcher and
 immutable runtime staging, then time a bounded native qualification run
 before the full 200-row protocol.
+
+## Scheduled check at 08:59 Asia/Kolkata
+
+Authenticated Modal inspection found no active SSD job in `pranshu0319`,
+`ipritamdash`, `nisuhani567` or `lakshaygargd`. The first known tipping call
+still has its tokenizer-load failure. The second remains the completed
+16-row pilot with 184.503816 seconds of worker time. Remote result, logs,
+status files, pilot row hash and billing are unchanged; the two observed
+charges still sum to $0.13812853. No submission was made.
+
+Independent review found two defects in the new evidence checkers. A successful
+provenance verification could not pass the runner because its receipt omitted
+the seven required affirmative fields. The terminal checker could accept a
+log with both files for a missing operation removed. The provenance receipt
+now reports those fields only after all byte, path, render and externally
+authenticated binding checks return successfully. The terminal checker now
+requires the exact contiguous provenance/load/row-operation sequence, binds
+each operation to the expected attempt, and matches returned generation and
+first-token evidence to row checkpoints. This remains fixture-level CPU
+validation, not a live provider authentication or SSD result.
+
+The focused SSD suite passed 204 tests. Ruff, formatting, compilation and
+`git diff --check` passed on changed files. A production host authenticator,
+actual provider image/function identity binding, immutable model staging,
+runtime qualification and independent outcome scoring remain unfinished.
+Next: resolve the authenticated Modal host-to-worker identity path before
+submitting another GPU job; preserve the frozen panel and controls.
+
+A separate Modal SDK review found that public Modal 1.5.1 getters expose
+provider-assigned image/function/app/call IDs but do not return the full
+function definition needed by the current frozen digest. The authenticated
+`FunctionCreate` response contains that definition during submission; the
+SDK discards it afterward. A production bridge would have to capture that
+response at creation, bind it to the spawned call and compare its definition
+with the worker's platform-provided definition. That private-SDK path is not
+implemented or tested. Hugging Face pinned-revision metadata can supply
+publisher-attributed LFS hashes and Git blob IDs, but no authenticated model
+bundle has yet been frozen for this campaign. Neither the existing pilot nor
+the new fixture tests satisfy these missing bindings.

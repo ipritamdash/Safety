@@ -148,6 +148,18 @@ def test_complete_binding_and_serializable_receipt(evidence):
     receipt = p.verify_runtime_provenance(**evidence)
     assert receipt["rendered_prompts_verified"] == 1
     assert receipt["inventories"]["base"]["files"] == 3
+    assert all(
+        receipt[key] is True
+        for key in (
+            "source_bytes_verified",
+            "model_bytes_verified",
+            "tokenizer_bytes_verified",
+            "template_bytes_verified",
+            "loaded_paths_verified",
+            "model_publisher_authenticated",
+            "image_provider_authenticated",
+        )
+    )
     assert digest(receipt)
 
 
