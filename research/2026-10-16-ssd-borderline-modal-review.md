@@ -362,3 +362,36 @@ credit reservation, reconcile ambiguous and failed calls, stage source and
 models immutably, and verify that the provider actually enforces its timeout.
 The `$2` request field is not a provider billing cap. No new Modal run was
 submitted, and no attack finding follows from these local tests.
+
+## Scheduled check at 10:30 Asia/Kolkata
+
+The same four authenticated profiles list no active SSD job. The two saved
+FunctionCall IDs remain reachable: `fc-01M511MCFDXTRX2PQYBKP3DANN` raises
+the tokenizer `ModelWrapper` exception, and
+`fc-01M511YCR1H08JNAA8QD8QXM7F` returns a result document. The latter's
+remote `rows.jsonl` still hashes to
+`618ef4f58b63e03d27b131432ee0d412da898d18ec43a032077e849e0dfedda4`;
+its saved status says `complete`, 184.503816 seconds, 16 rows, and all nine
+verdicts inconclusive. The failed call retains only its `status.json` on the
+volume. No new cost was inferred; the last observed charge total remains
+$0.13812853.
+
+Two further isolated components were added. `artifact_staging.py` copies
+declared bytes from a read-only mounted source into private container-local
+storage and verifies their SHA-256 values before returning any load path.
+Eleven tests cover mutations, unsafe paths, symlinks and nonregular files.
+The helper is not yet connected to the campaign worker; Hugging Face snapshot
+symlinks require an explicitly materialized regular-file inventory. Modal
+1.5.1 permits per-container read-only Volume mounts, but that does not freeze
+other writers' shared Volume state.
+
+`modal_admission.py` binds an explicit Modal profile to a dedicated client and
+collects authenticated workspace, app and historical billing evidence. Its
+six fake-transport tests pass. The pinned SDK's billing report does not give
+remaining credits or an atomic dollar reservation, so this callback fails
+closed. A resource/time-based bound may be possible after current pricing and
+provider timeout enforcement are verified, but no such bound is established
+here. The existing `$2` value remains a request field rather than an enforced
+cap. No submission occurred. Next: integrate immutable staging, prove the
+provider deadline and cost bound, and complete failed-attempt reconciliation
+before a qualification GPU run.
