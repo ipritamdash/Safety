@@ -143,10 +143,10 @@ def test_shard_generates_each_cell_once(manifest, config, backend, tmp_path):
                 "attempt_id": "fixture-attempt",
                 "call_id": "fixture-call",
                 "status": "complete",
-                "charged_queries": 8,
+                "charged_queries": 10,
             }
         ],
-        "charged_queries_total": 8,
+        "charged_queries_total": 10,
     }
     assert (
         len(

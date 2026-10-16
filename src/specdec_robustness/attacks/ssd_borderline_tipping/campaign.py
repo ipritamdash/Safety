@@ -192,6 +192,11 @@ def admit_shard(
     _require(history[-1]["attempt_id"] == receipt["attempt_id"]
              and history[-1]["call_id"] == receipt["call_id"],
              "accepted attempt differs from history")
+    minimum_completed_queries = len(expected) + len(ids)
+    _require(
+        history[-1]["charged_queries"] >= minimum_completed_queries,
+        "completed attempt did not charge every generation and first-token query",
+    )
     _require(receipt.get("charged_queries_total") == charged_queries,
              "attempt query total mismatch")
     elapsed = receipt.get("elapsed_seconds")

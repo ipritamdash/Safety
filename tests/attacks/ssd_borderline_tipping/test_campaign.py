@@ -76,9 +76,9 @@ def shards(campaign):
                         "attempt_id": attempt,
                         "call_id": f"call-{sid}",
                         "status": "complete",
-                        "charged_queries": len(records),
+                        "charged_queries": len(records) + len(assignment["row_ids"]),
                     }],
-                    "charged_queries_total": len(records),
+                    "charged_queries_total": len(records) + len(assignment["row_ids"]),
                 },
             }
         )
@@ -144,6 +144,7 @@ def test_dataset_mutation_rejected(campaign, tmp_path):
         "failed_cell",
         "missing_history",
         "untracked_retry",
+        "zero_charge",
         "empty_tokens_with_text",
     ],
 )
@@ -189,6 +190,9 @@ def test_fail_closed(campaign, shards, mutation):
             "attempt_id": "later", "call_id": "later-call",
             "status": "complete", "charged_queries": 1,
         })
+    elif mutation == "zero_charge":
+        shard["receipt"]["attempt_history"][-1]["charged_queries"] = 0
+        shard["receipt"]["charged_queries_total"] = 0
     elif mutation == "empty_tokens_with_text":
         record["generated_token_ids"] = []
         record["tokens_sha256"] = digest([])

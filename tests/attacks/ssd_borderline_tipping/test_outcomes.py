@@ -330,10 +330,10 @@ def campaign_evidence():
                         attempt_id="attempt",
                         call_id="call",
                         status="complete",
-                        charged_queries=len(records),
+                        charged_queries=len(records) + len(manifest["shards"][0]["row_ids"]),
                     )
                 ],
-                charged_queries_total=len(records),
+                charged_queries_total=len(records) + len(manifest["shards"][0]["row_ids"]),
             ),
         )
     ]

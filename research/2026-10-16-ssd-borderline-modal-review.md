@@ -329,3 +329,25 @@ No GPU submission has occurred since the 16-row pilot. A production launcher,
 frozen publisher metadata and selected file list, complete cached-byte check,
 live provider identity binding, full panel, and independent scoring remain
 unfinished.
+
+## Scheduled check at 10:00 Asia/Kolkata
+
+The four authenticated Modal profiles (`pranshu0319`, `ipritamdash`,
+`nisuhani567`, `lakshaygargd`) list no active SSD tasks. Both known tipping
+calls were inspected again. The first call's remote `status.json` still records
+the tokenizer `ModelWrapper` exception; its app log ends with the same error.
+The second call's remote `status.json` still records a completed 16-row pilot
+in 184.503816 seconds, with every T1–T9 verdict inconclusive. Its four saved
+output files are still listed on the Modal volume. App logs confirm model
+loading and generation but do not replace the saved status and row evidence.
+The observed two-call billing remains $0.13812853 from the earlier authenticated
+billing inspection; no fresh billing figure was inferred from app state.
+
+Independent review found that `admit_shard` could accept a purported complete
+shard with zero charged queries. The accepted attempt now requires at least
+one charge for each of its four generated cells per row and one for each
+first-token probe. A zero-charge regression was added; the focused SSD tipping
+suite passes 255 tests. This lower bound does not reconcile failed attempts
+against provider call receipts, which remains a production-host requirement.
+No GPU job was submitted. The legacy launcher still calls the older pilot
+path, while a campaign host integration is under review.
