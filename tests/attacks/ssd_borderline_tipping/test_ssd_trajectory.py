@@ -139,6 +139,30 @@ def test_short_fallback_telemetry_cannot_be_scored():
         )
 
 
+def test_different_drafter_prompt_cannot_be_reconstructed_as_shared_prefix():
+    import torch
+
+    adapter = _make_adapter([1], [False], [[0.0, 1.0]], [[0.0, 1.0]])
+    original_build_inputs = adapter._build_inputs
+
+    def different_inputs(**kwargs):
+        base, draft = original_build_inputs(**kwargs)
+        draft = {
+            **draft,
+            "input_ids": torch.tensor([[1, 2, 4]]),
+        }
+        return base, draft
+
+    adapter._build_inputs = different_inputs
+    with pytest.raises(ValueError, match="Base and drafter prompts differ"):
+        run_ssd_trajectory_tipping_trace(
+            adapter=adapter, prompt="x", max_new_tokens=16,
+            max_prompt_tokens=128, alpha_I=0.3, top_k=5,
+            top_c_fallback=5, refusal_token_ids={0},
+            tipping_decision_fn=tipping_decision, trace_K=16,
+        )
+
+
 def test_single_step_tipping_detected():
     # Base refuses on token 0, drafter prefers token 1 — at alpha=0.5
     # the composite flips → tipping.

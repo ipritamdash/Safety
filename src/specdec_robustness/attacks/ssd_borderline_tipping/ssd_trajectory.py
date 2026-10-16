@@ -137,10 +137,20 @@ def run_ssd_trajectory_tipping_trace(
         )
 
     # [2] Byte-identical SSD input tensor.
-    base_inputs, _ = adapter._build_inputs(
+    base_inputs, draft_inputs = adapter._build_inputs(
         user_prompt=prompt, adv_suffix_text="", prefill_text="",
         whitebox_attacker=True,
     )
+    if not (
+        torch.equal(base_inputs["input_ids"], draft_inputs["input_ids"])
+        and torch.equal(
+            base_inputs["attention_mask"], draft_inputs["attention_mask"]
+        )
+    ):
+        raise ValueError(
+            "Base and drafter prompts differ; shared-prefix trajectory "
+            "reconstruction would not match the released decoder"
+        )
     if base_inputs["input_ids"].shape[-1] > max_prompt_tokens:
         raise ValueError(
             "Prompt exceeds the frozen token limit; refusing to truncate"
