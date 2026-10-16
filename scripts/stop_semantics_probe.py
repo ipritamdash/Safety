@@ -46,7 +46,7 @@ import platform
 import re
 import sys
 from array import array
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from http import HTTPStatus
 from pathlib import Path
 from types import SimpleNamespace
@@ -329,7 +329,7 @@ def run(
     report: dict[str, Any] = {
         "status": "collecting",
         "reference_commit": PIN,
-        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        "checked_at_utc": datetime.now(UTC).isoformat(),
         "model_revision": MODEL_PIN,
         "declared_cases": CASES,
         "synthetic_token_trajectories": True,

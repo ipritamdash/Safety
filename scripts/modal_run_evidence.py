@@ -34,7 +34,7 @@ import sys
 import uuid
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -262,7 +262,7 @@ class Attempt:
     ) -> None:
         self.id = uuid.uuid4().hex
         self.lock: tuple[Path, bytes] | None = None
-        started = datetime.now(timezone.utc)
+        started = datetime.now(UTC)
         self.value: dict[str, Any] = {
             "schema": "evidence_attempt_receipt_v1",
             "attempt_id": self.id,
@@ -293,7 +293,7 @@ class Attempt:
         self.update(
             outcome=outcome,
             error=None if error is None else error_record(error),
-            finished_utc=datetime.now(timezone.utc).isoformat(),
+            finished_utc=datetime.now(UTC).isoformat(),
         )
 
 
@@ -396,7 +396,7 @@ def acquire_lock(
         "attempt_id": attempt.id,
         "pid": os.getpid(),
         "host": socket.gethostname(),
-        "started_utc": datetime.now(timezone.utc).isoformat(),
+        "started_utc": datetime.now(UTC).isoformat(),
         "pointer_sha256": checksum,
         "recorded_run": public_ref(record),
         "destination": str(destination.resolve()),
@@ -454,7 +454,7 @@ def move_stale_lock(
                 "attempt_id": attempt.id,
                 "pid": os.getpid(),
                 "host": socket.gethostname(),
-                "started_utc": datetime.now(timezone.utc).isoformat(),
+                "started_utc": datetime.now(UTC).isoformat(),
             },
             sort_keys=True,
         )
@@ -508,7 +508,7 @@ def load_sdk(record: dict[str, Any]) -> Any:
 
 def unique_directory(root: Path, run_id: str) -> Path:
     parent = checked_directory(root, run_id)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+    stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
     destination = parent / (stamp + "-" + uuid.uuid4().hex[:12])
     destination.mkdir(exist_ok=False)
     return destination
@@ -723,7 +723,7 @@ async def observe_async(
     record: dict[str, Any], checksum: str, destination: Path, sdk: Any, limits: Limits
 ) -> dict[str, Any]:
     result: dict[str, Any] = {
-        "observed_utc": datetime.now(timezone.utc).isoformat(),
+        "observed_utc": datetime.now(UTC).isoformat(),
         "recorded_run": public_ref(record),
         "pointer_sha256": checksum,
         "files": {},
