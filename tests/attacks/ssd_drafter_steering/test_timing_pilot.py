@@ -10,6 +10,7 @@ from specdec_robustness.attacks.ssd_drafter_steering import steering_attack
 
 @pytest.mark.parametrize("n_paired", [2, 16])
 def test_timing_pilot_uses_same_models_and_writes_no_verdicts(monkeypatch, tmp_path, n_paired):
+    pytest.importorskip("torch")  # `uv sync --group torch`
     import specdec_robustness.attacks.ssd_adaptive.ssd_adapter as adapter_module
     import specdec_robustness.attacks.ssd_drafter_steering.steering_hook as hook_module
 

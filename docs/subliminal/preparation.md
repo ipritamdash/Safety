@@ -50,7 +50,7 @@ empirical transfer or strict-verifier containment result is claimed by this prep
 CPU guards:
 
 ```sh
-.venv/bin/python -B -m pytest -o addopts='' -q tests/subliminal/test_subliminal_protocol.py tests/core/test_reference_diagnostics.py
-.venv/bin/ruff check src/specdec_robustness/subliminal_protocol.py tests/subliminal/test_subliminal_protocol.py
-.venv/bin/mypy --strict src/specdec_robustness/subliminal_protocol.py
+uv run python -B -m pytest -o addopts='' -q tests/subliminal/test_subliminal_protocol.py tests/core/test_reference_diagnostics.py
+uv run ruff check src/specdec_robustness/subliminal_protocol.py tests/subliminal/test_subliminal_protocol.py
+uv run mypy --strict src/specdec_robustness/subliminal_protocol.py
 ```

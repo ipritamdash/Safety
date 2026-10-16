@@ -20,25 +20,25 @@ Read the [progress report](docs/reports/progress-report.md) for the evidence and
 
 ## Try a local demonstration
 
-Use Python 3.10 or later. Serving a model is separate from installing this client.
+Use Python 3.10 or later and [uv](https://docs.astral.sh/uv/). Serving a model is separate from installing this client.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
+uv sync
 ```
+
+This creates `.venv` from `uv.lock`, including the `dev` tool group. Run commands through `uv run` (for example `uv run specdec-study ...`) or activate `.venv`. Add `--group torch` for the local model-construction tests, which need the exact torch, transformers and tokenizers versions that the runtime source guards accept.
 
 Inspect a proposed comparison without contacting a server:
 
 ```bash
-specdec-study configs/baseline_qwen.yaml \
+uv run specdec-study configs/baseline_qwen.yaml \
   --target-config configs/target_only_qwen.yaml
 ```
 
 Run the offline demonstration:
 
 ```bash
-specdec-study configs/baseline_qwen.yaml \
+uv run specdec-study configs/baseline_qwen.yaml \
   --target-config configs/target_only_qwen.yaml --smoke
 ```
 
@@ -58,7 +58,7 @@ Each task is evaluated in four conditions:
 This comparison separates a generally difficult prompt from work caused by speculation. The study must also check answer quality and retain failed or incomplete requests.
 
 ```bash
-specdec-study configs/baseline_qwen.yaml \
+uv run specdec-study configs/baseline_qwen.yaml \
   --target-config configs/target_only_qwen.yaml \
   --manifest /path/to/manifest.json \
   --suffix-file /path/to/suffix.txt --repetitions 3 --execute
@@ -94,11 +94,13 @@ Remote experiment evidence can be inspected and downloaded through [the evidence
 Development commands:
 
 ```bash
-ruff check src tests scripts
-mypy src/specdec_robustness scripts
-pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
+uv run pre-commit install
 ```
 
-Local checks and model experiments answer different questions. Neither substitutes for the other. The tested development dependency snapshot is [requirements-dev-tested.txt](requirements-dev-tested.txt); it is not a GPU environment lock.
+Tests that read gitignored local evidence (`runs/`, `research/2026-10-05-independent-plan/`) are skipped when it is absent; set `SPECDEC_STRICT_LOCAL_EVIDENCE=1` to make them fail instead. Local checks and model experiments answer different questions. Neither substitutes for the other. `uv.lock` pins the development environment for every supported platform; it is not a GPU image lock.
 
 Licensed under [Apache-2.0](LICENSE).

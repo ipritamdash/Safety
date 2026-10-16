@@ -53,7 +53,7 @@ is not a complete dependency-binary attestation.
 CPU preflight submits no job and imports no Torch, Transformers, or Modal:
 
 ```sh
-.venv/bin/python -B scripts/subliminal_collection_runner.py > /tmp/subliminal-preflight.json
+uv run python -B scripts/subliminal_collection_runner.py > /tmp/subliminal-preflight.json
 ```
 
 The root agent owns the detached worker wrapper, resource/billing approval, and durable

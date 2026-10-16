@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import subprocess
 from collections.abc import Iterator
@@ -35,6 +36,19 @@ EVIDENCE_ABSENT_MESSAGES = (
 )
 
 STRICT = os.environ.get("SPECDEC_STRICT_LOCAL_EVIDENCE") == "1"
+
+# Model-construction tests that import torch at collection time. torch is the optional `torch`
+# dependency group (`uv sync --group torch`); without it these paths are not collected, and the
+# report header says so rather than letting them vanish silently.
+TORCH_ONLY_PATHS = ("attacks/ssd_adaptive", "dflash/test_dflash_construction_path.py")
+HAS_TORCH = importlib.util.find_spec("torch") is not None
+collect_ignore = [] if HAS_TORCH else list(TORCH_ONLY_PATHS)
+
+
+def pytest_report_header() -> str | None:
+    if HAS_TORCH:
+        return None
+    return f"torch not installed; not collected: {', '.join(TORCH_ONLY_PATHS)}"
 
 
 def _has_content(root: Path) -> bool:

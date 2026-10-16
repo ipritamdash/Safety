@@ -136,6 +136,7 @@ def actor(monkeypatch, tmp_path):
 
 
 def test_actual_instance_paths_calls_returns_and_teardown(actor, tmp_path):
+    pytest.importorskip("torch")  # `uv sync --group torch`
     recorder = Recorder()
     untouched = actor.draft_model_runner.forward
     with observer.WorkerCapture(actor, recorder, tmp_path, {}, graphs_disabled=True) as capture:
