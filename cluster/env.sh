@@ -7,6 +7,16 @@ specdec_load_modules() {
   module load StdEnv/2023 python/3.12
 }
 
+# Activate an environment. The python module puts Alliance's site-packages on PYTHONPATH, and one
+# of them holds a `_manylinux.py` that declares every manylinux tag incompatible. pip then skips
+# the PyPI wheels uv.lock pinned (torch, nvidia-*) and builds sdists instead. The environment
+# holds everything it needs, so drop PYTHONPATH once it is active.
+specdec_activate() {
+  # shellcheck disable=SC1091
+  source "$1/bin/activate"
+  unset PYTHONPATH
+}
+
 # The environment directory for <repo> <env>: named after the hash of that environment's
 # requirements, so the login node and the job resolve the same path without extra state.
 specdec_venv_path() {

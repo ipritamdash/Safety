@@ -25,8 +25,7 @@ if [[ ! -f "$venv/specdec-env.json" ]]; then
   exit 2
 fi
 specdec_load_modules
-# shellcheck disable=SC1091
-source "$venv/bin/activate"
+specdec_activate "$venv"
 
 # Compute nodes have no internet: models and datasets must already be in the cache (download them
 # on a login node). Offline mode turns a missing file into an immediate error instead of a hang.

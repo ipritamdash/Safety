@@ -30,8 +30,7 @@ fi
 specdec_load_modules
 mkdir -p "$(dirname "$venv")"
 virtualenv --no-download "$venv"
-# shellcheck disable=SC1091
-source "$venv/bin/activate"
+specdec_activate "$venv"
 pip install --no-index --upgrade pip
 
 # Bypass the Alliance wheelhouse: it serves "+computecanada" builds that satisfy `==X` but not
