@@ -94,3 +94,36 @@ tests. These modules are not yet connected to an executable full-panel worker.
 The worker, model/source provenance, independently authenticated receipts,
 actual annotation and runtime admission remain unfinished. No further GPU job
 has been submitted.
+
+## 16 October follow-up: native collection runner (not submitted)
+
+The isolated branch now has `campaign_runner.py`, which binds each frozen
+shard to the real released SSD adapter and records the target-only result and
+three SSD initial-alpha conditions for every row. It records a started and a
+returned operation before publishing a row, and preserves any failed attempt.
+The admission code requires a complete 800-cell collection, a claimed attempt
+history, and an external check of the Modal call and artifact provenance.
+Neither a self-reported receipt nor a local hash proves provider history.
+
+The runner now fails closed when its reconstructed first SSD token disagrees
+with the token selected by the released decoder. The adapter records the
+actual per-token alpha passed to SSD's selector. The alpha values 0.1, 0.3,
+and 0.5 are **initial values**: SSD changes them during generation. Target-only
+and SSD also use different EOS settings, recorded in the decoding spec. These
+checks narrow, but do not eliminate, the FP32/NumPy versus BF16/tensor
+arithmetic gap in the reconstructed first-token cohort. The T1 criterion
+uses a refusal-opener token set; non-refusal at token one is not evidence of
+full compliance.
+
+The runner has no authenticated Modal launcher or retained model/source/image
+byte provenance yet. It has not run against a native checkpoint on GPU.
+Blind labels and full 200-row T2–T5 scoring have not been collected. The
+16-row pilot remains the only completed model run for this campaign. No new
+GPU job was submitted during this follow-up. The next step is native-path
+verification, an authenticated sharded launcher with runtime/cost admission,
+then blinded outcome annotation and scoring of the complete panel.
+
+Verification for this revision: 165 focused CPU tests pass, including the
+SSD adapter telemetry tests; Ruff, compileall and `git diff --check` pass.
+These tests use fixture backends for most runner paths and do not replace a
+native GPU conformance run.

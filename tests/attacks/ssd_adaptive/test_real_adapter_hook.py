@@ -99,4 +99,5 @@ def test_run_once_counts_transition_between_adjacent_modes(monkeypatch):
     result = adapter.run_once("question", max_new_tokens=2)
 
     assert result.mode_trajectory == ["intersection", "union"]
+    assert result.alpha_trajectory == [0.3, 0.8]
     assert result.mode_switch_count == 1

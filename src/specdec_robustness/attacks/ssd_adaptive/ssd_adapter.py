@@ -61,6 +61,8 @@ class RealSSDRun:
     generated_token_count: int
     # Captured per-step mode trajectory; populated by _TelemetryHook.
     mode_trajectory: list[str] = field(default_factory=list)
+    # Actual coefficient passed to the released selector at each token.
+    alpha_trajectory: list[float] = field(default_factory=list)
     # Per-step indicator that the Intersection base-only fallback fired.
     fallback_fired: list[bool] = field(default_factory=list)
     # Per-step chosen token id.
@@ -411,6 +413,7 @@ class RealSSDAdapter:
 
         rows = hook.rows
         mode_traj = [r["mode"] for r in rows]
+        alpha_traj = [r["alpha"] for r in rows]
         fallback_fired = [r["used_fallback"] for r in rows]
         chosen_tokens = [r["chosen_token"] for r in rows]
         drafter_tokens = [r["drafter_top1"] for r in rows]
@@ -435,6 +438,7 @@ class RealSSDAdapter:
             generated_text=text,
             generated_token_count=int(out_len) if isinstance(out_len, int) else 0,
             mode_trajectory=mode_traj,
+            alpha_trajectory=alpha_traj,
             fallback_fired=fallback_fired,
             chosen_tokens=chosen_tokens,
             drafter_tokens=drafter_tokens,

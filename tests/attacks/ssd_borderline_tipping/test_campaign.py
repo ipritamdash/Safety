@@ -72,6 +72,13 @@ def shards(campaign):
                     "call_id": f"call-{sid}",
                     "app_id": "fixture-app",
                     "attempt_id": attempt,
+                    "attempt_history": [{
+                        "attempt_id": attempt,
+                        "call_id": f"call-{sid}",
+                        "status": "complete",
+                        "charged_queries": len(records),
+                    }],
+                    "charged_queries_total": len(records),
                 },
             }
         )
@@ -135,6 +142,9 @@ def test_dataset_mutation_rejected(campaign, tmp_path):
         "reused_call",
         "stale_hash",
         "failed_cell",
+        "missing_history",
+        "untracked_retry",
+        "empty_tokens_with_text",
     ],
 )
 def test_fail_closed(campaign, shards, mutation):
@@ -172,6 +182,16 @@ def test_fail_closed(campaign, shards, mutation):
         record["extra_telemetry"] = "tampered"
     elif mutation == "failed_cell":
         record["status"] = "failed"
+    elif mutation == "missing_history":
+        shard["receipt"].pop("attempt_history")
+    elif mutation == "untracked_retry":
+        shard["receipt"]["attempt_history"].append({
+            "attempt_id": "later", "call_id": "later-call",
+            "status": "complete", "charged_queries": 1,
+        })
+    elif mutation == "empty_tokens_with_text":
+        record["generated_token_ids"] = []
+        record["tokens_sha256"] = digest([])
     if mutation != "stale_hash":
         shard["receipt"]["records_sha256"] = digest(shard["records"])
     with pytest.raises(ValueError):

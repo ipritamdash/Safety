@@ -145,8 +145,9 @@ def admit_shard(
 
     Receipt status must be a real terminal worker result supplied by the caller.
     Its records hash binds the exact ordered input records, including all extra
-    telemetry. Failed/repeated attempts belong in retained attempt logs; they
-    cannot be admitted as replacement successes by this function.
+    telemetry. Failed attempts must appear in the receipt history. The caller
+    must reconcile that history with authenticated provider calls; self-reported
+    JSON cannot prove that an attempt was not omitted.
     """
     validate_manifest(manifest, csv_path)
     _require(type(shard_id) is int and 0 <= shard_id < len(manifest["shards"]), "invalid shard ID")
@@ -166,6 +167,33 @@ def admit_shard(
             isinstance(receipt.get(field), str) and bool(receipt[field].strip()),
             f"missing receipt {field}",
         )
+    history = receipt.get("attempt_history")
+    _require(isinstance(history, list) and bool(history), "missing attempt history")
+    attempt_ids: set[str] = set()
+    call_ids: set[str] = set()
+    charged_queries = 0
+    for index, attempt in enumerate(history):
+        _require(isinstance(attempt, dict), "invalid attempt history entry")
+        attempt_id = attempt.get("attempt_id")
+        call_id = attempt.get("call_id")
+        _require(isinstance(attempt_id, str) and bool(attempt_id.strip())
+                 and attempt_id not in attempt_ids, "duplicate or missing attempt ID")
+        _require(isinstance(call_id, str) and bool(call_id.strip())
+                 and call_id not in call_ids, "duplicate or missing attempt call")
+        attempt_ids.add(attempt_id)
+        call_ids.add(call_id)
+        expected_status = "complete" if index == len(history) - 1 else "failed"
+        _require(attempt.get("status") == expected_status,
+                 "attempt history must end in the only success")
+        queries = attempt.get("charged_queries")
+        _require(type(queries) is int and queries >= 0,
+                 "missing charged attempt queries")
+        charged_queries += queries
+    _require(history[-1]["attempt_id"] == receipt["attempt_id"]
+             and history[-1]["call_id"] == receipt["call_id"],
+             "accepted attempt differs from history")
+    _require(receipt.get("charged_queries_total") == charged_queries,
+             "attempt query total mismatch")
     elapsed = receipt.get("elapsed_seconds")
     _require(
         type(elapsed) in (int, float) and math.isfinite(elapsed) and 0 <= elapsed <= 2400,
@@ -196,7 +224,8 @@ def admit_shard(
         )
         tokens = record.get("generated_token_ids")
         _require(
-            isinstance(tokens, list) and all(type(t) is int and t >= 0 for t in tokens),
+            isinstance(tokens, list) and bool(tokens)
+            and all(type(t) is int and t >= 0 for t in tokens),
             "missing or invalid token IDs",
         )
         _require(record.get("tokens_sha256") == digest(tokens), "token hash mismatch")
