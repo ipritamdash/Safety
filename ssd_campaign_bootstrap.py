@@ -167,6 +167,23 @@ def prepare_runtime(
     if not isinstance(evidence_directory, str) or not Path(evidence_directory).is_absolute():
         raise ValueError("absolute evidence directory required")
     evidence = Path(evidence_directory)
+    # Check overlap before writing even the first evidence byte. A malformed
+    # document can still fail below with a recorded error when its roots are
+    # unavailable, but any declared input root must remain untouched.
+    if isinstance(document_json, str):
+        with suppress(ValueError, TypeError, KeyError):
+            candidate = json.loads(document_json, object_pairs_hook=_unique_object)
+            declared = [
+                item["root"]
+                for section in ("source", "models")
+                for item in candidate[section].values()
+            ]
+            for value in declared:
+                root = _absolute_root(value)
+                if evidence.resolve().is_relative_to(root) or root.is_relative_to(
+                    evidence.resolve()
+                ):
+                    raise RuntimeError("evidence directory overlaps frozen input")
     evidence.mkdir(parents=True, exist_ok=False)
     _write(evidence / "bootstrap_started.json", {"started_monotonic": started})
     try:
@@ -185,9 +202,16 @@ def prepare_runtime(
             "drafter",
         }:
             raise ValueError("both model inventories required")
+        guarded_imports = (
+            "specdec_robustness",
+            "utils",
+            "fastchat",
+            "transformers",
+        )
         if any(
-            name == "specdec_robustness" or name.startswith("specdec_robustness.")
+            name == guarded or name.startswith(guarded + ".")
             for name in sys.modules
+            for guarded in guarded_imports
         ):
             raise ValueError("project imported before bootstrap verification")
         # Preflight all staging destinations before touching any tree. Otherwise

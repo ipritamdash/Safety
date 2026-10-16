@@ -460,3 +460,14 @@ Modal worker: the host still serializes project dataclasses, no production
 image has baked and qualified the source, the existing HF cache uses symlinks,
 and staged model paths have not passed native provenance checks. No runtime
 or GPU result was obtained from this addition.
+
+An independent Astra review of this preparation boundary reproduced two
+defects: preloaded SSD helper, FastChat and Transformers modules were accepted,
+and an evidence path inside an input root wrote `bootstrap_started.json` before
+the inventory check failed. Both are now rejected before touching frozen
+inputs. Six pre-import and three overlap regression cases were added; the
+bootstrap suite passes (25 tests). The reviewer also identified a remaining
+integration contract: a dispatcher must pass the same `work_seconds` and
+`started_monotonic` to the campaign runner. A shorter bootstrap deadline is
+otherwise extended by the runner's default. No production dispatcher exists
+yet, so this remains unfinished and no job was submitted.

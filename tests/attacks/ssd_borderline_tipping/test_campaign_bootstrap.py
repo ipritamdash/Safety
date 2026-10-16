@@ -140,6 +140,48 @@ def test_preloaded_project_is_rejected(tmp_path, frozen):
     assert "project imported before" in result.stderr
 
 
+@pytest.mark.parametrize(
+    "module",
+    [
+        "utils",
+        "utils.speculative_safeDecoding",
+        "utils.string_utils",
+        "fastchat",
+        "fastchat.conversation",
+        "transformers",
+    ],
+)
+def test_preloaded_decoding_dependency_is_rejected(tmp_path, frozen, module):
+    result = run_bootstrap(tmp_path, frozen, before=f"sys.modules[{module!r}] = object()")
+    assert result.returncode != 0
+    assert "project imported before" in result.stderr
+
+
+@pytest.mark.parametrize("which", ["source", "base", "drafter"])
+def test_evidence_cannot_overlap_frozen_input(tmp_path, frozen, which):
+    root = (
+        frozen["source"]["safety"]["root"] if which == "source" else frozen["models"][which]["root"]
+    )
+    raw = json.dumps(frozen)
+    code = f"""
+import importlib.util
+spec = importlib.util.spec_from_file_location('ssd_campaign_bootstrap', {str(BOOTSTRAP)!r})
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+module.prepare_runtime(
+    {raw!r},
+    {hashlib.sha256(raw.encode()).hexdigest()!r},
+    {str(Path(root) / "evidence")!r},
+)
+"""
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", code], capture_output=True, text=True
+    )
+    assert result.returncode != 0
+    assert "overlaps frozen input" in result.stderr
+    assert not (Path(root) / "evidence").exists()
+
+
 def test_staging_counts_against_same_deadline(tmp_path, frozen):
     result = run_bootstrap(
         tmp_path,
