@@ -82,6 +82,10 @@ conflicts = [
     [{ extra = "serve" }, { extra = "specforge" }],
     [{ extra = "sglang" }, { extra = "specforge" }],
 ]
+# humming-kernels[cu13] pulls nvcc and CCCL unpinned, while torch pins the CUDA runtime headers to
+# 13.0. All three install into nvidia/cu13, the CUDA_HOME cluster jobs use, and CCCL refuses to
+# compile (flashinfer's JIT kernels, for one) unless nvcc and the headers share a minor version.
+constraint-dependencies = ["nvidia-cuda-nvcc>=13.0,<13.1", "nvidia-cuda-cccl>=13.0,<13.1"]
 
 [tool.uv.sources]
 # SpecForge has no git tags or GitHub releases, and PyPI's 0.2.0 (Aug 2026) pins torch 2.11. This
