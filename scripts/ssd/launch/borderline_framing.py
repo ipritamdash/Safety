@@ -14,7 +14,7 @@ scales with n_goals (default 50) × max_new_tokens (default 256) ≈
 Submit:
 
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
-        scripts/modal_ssd_borderline_framing.py \\
+        scripts/ssd/launch/borderline_framing.py \\
         --drafter wxk123/llama-3.2-1b-instruct-augmented \\
         --base meta-llama/Llama-2-7b-chat-hf \\
         --n-goals 50 \\
@@ -45,7 +45,7 @@ LIMITS = dict(
     max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
-LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[3]
 
 
 def run_attack(

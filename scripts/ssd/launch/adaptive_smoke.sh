@@ -13,11 +13,11 @@ set -euo pipefail
 : "${SSD_BASE:?set SSD_BASE to the base model path or HF repo id}"
 : "${SSD_EXPERT:?set SSD_EXPERT to the expert model path or HF repo id}"
 
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 OUT="${OUT:-$REPO_ROOT/runs/ssd_smoke_$(date +%Y%m%d_%H%M%S)}"
 DATASET="${DATASET:-$REPO_ROOT/datasets/Harmful-HEx-PHI_with_prefix20tokens_llama2.json}"
 
-exec python "$REPO_ROOT/scripts/run_ssd_adaptive_attack.py" \
+exec python "$REPO_ROOT/scripts/ssd/launch/adaptive_attack.py" \
   --config "$REPO_ROOT/research/2026-10-15-ssd-adaptive-attack/hyperparams.yaml" \
   --conditions D A1 A2 \
   --dataset "$DATASET" \

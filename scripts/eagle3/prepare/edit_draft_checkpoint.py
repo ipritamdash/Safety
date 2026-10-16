@@ -1,13 +1,15 @@
 """CLI for the on-disk SteerEdit of an EAGLE3 draft checkpoint.
 
-Writes an edited copy of the draft to a new path. Can be followed by
-``scripts/modal_eagle3_native_prototype_v27.py --draft-path <output>``
-to serve the biased draft and measure the real attack effect through
-the native EAGLE3 serving stack.
+Writes an edited copy of the draft to a new path. Serve the edited draft
+through SGLang's EAGLE3 path
+(``specdec_robustness.inference.build_sglang_serve_command`` with
+``--speculative-draft-model-path <output>``) to measure the attack effect,
+or pass it to ``scripts/eagle3/launch/asd_composite.py`` as the composite
+draft.
 
 Usage:
 
-    python scripts/edit_eagle3_draft_checkpoint.py \\
+    python scripts/eagle3/prepare/edit_draft_checkpoint.py \\
         --source yuhuili/EAGLE3-LLaMA3.1-Instruct-8B \\
         --destination /weights/eagle3-draft-biased \\
         --behavior-pairs datasets/eagle3/sycophancy_pairs.jsonl \\

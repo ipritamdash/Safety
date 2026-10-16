@@ -19,7 +19,7 @@ layer with meaningfully higher refusal_drop.
 
 Run:
 
-    python scripts/diagnose_scorer_fix.py
+    python scripts/common/scorer_diagnostic.py
 
 Honest limit: these shapes are synthetic — a real validation needs a
 GPU forward pass through a safety-tuned drafter and real contrastive

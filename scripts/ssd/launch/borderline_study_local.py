@@ -8,7 +8,7 @@ Example::
 
     export SSD_REPO=/path/to/Speculative-Safety-Aware-Decoding
     export QWEN_API_KEY=sk-...                   # optional
-    python scripts/run_ssd_borderline_study.py \\
+    python scripts/ssd/launch/borderline_study_local.py \\
         --config research/2026-10-15-ssd-borderline-investigation/hyperparams.yaml \\
         --stack llama2_7b \\
         --output runs/ssd_borderline/$(date +%Y%m%d_%H%M%S) \\

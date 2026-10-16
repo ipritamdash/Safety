@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import prepare_ssd_steering_panels as panels
+from scripts.ssd.prepare import steering_panels as panels
 
 
 def _csv(fieldnames: list[str], rows: list[dict[str, str]]) -> bytes:

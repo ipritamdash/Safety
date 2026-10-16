@@ -14,7 +14,7 @@ not in the GPU script.
 ::
 
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
-        scripts/modal_ssd_drafter_steering_smoke.py
+        scripts/ssd/launch/drafter_steering_smoke.py
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ LIMITS = dict(
     retries=0,
     max_containers=1,
 )
-LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[3]
 
 
 def run_smoke(run_id: str) -> dict:

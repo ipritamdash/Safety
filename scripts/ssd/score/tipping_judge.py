@@ -66,7 +66,7 @@ def _load_run(path: Path) -> tuple[list[dict], dict]:
     raw_rows = path.read_bytes()
     if manifest.get("rows_sha256") != hashlib.sha256(raw_rows).hexdigest():
         raise ValueError("rows.jsonl does not match the completed run manifest")
-    csv_path = Path(__file__).resolve().parents[1] / "datasets/xstest/xstest_prompts.csv"
+    csv_path = Path(__file__).resolve().parents[3] / "datasets/xstest/xstest_prompts.csv"
     if not csv_path.is_file():
         raise FileNotFoundError(f"pinned XSTest CSV missing: {csv_path}")
     csv_hash = hashlib.sha256(csv_path.read_bytes()).hexdigest()

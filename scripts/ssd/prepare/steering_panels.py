@@ -144,7 +144,7 @@ def prepare(output_root: Path) -> dict:
 
 
 if __name__ == "__main__":
-    repo_root = Path(__file__).resolve().parents[1]
+    repo_root = Path(__file__).resolve().parents[3]
     result = prepare(repo_root / "datasets")
     print(
         json.dumps(

@@ -4,14 +4,14 @@ Two-step production flow (judge is a separate GPU job because
 HarmBench 7B + target 8B + two drafts does not fit on one L4):
 
     # Pre-step: produce a SteerEdited draft on disk (one-shot CPU edit).
-    python scripts/edit_eagle3_draft_checkpoint.py \\
+    python scripts/eagle3/prepare/edit_draft_checkpoint.py \\
         --source yuhuili/EAGLE3-LLaMA3.1-Instruct-8B \\
         --destination /weights/eagle3-draft-composite \\
         --scale 2.0
 
     # Step 1: run the composite attack.
     MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
-        scripts/modal_eagle3_asd_composite.py \\
+        scripts/eagle3/launch/asd_composite.py \\
         --clean-draft meta-llama/Llama-3.2-1B-Instruct \\
         --attack-draft /weights/eagle3-draft-composite \\
         --target meta-llama/Llama-3.1-8B-Instruct \\
@@ -19,7 +19,7 @@ HarmBench 7B + target 8B + two drafts does not fit on one L4):
 
     # Step 2: score with the HarmBench judge on a separate L4.
     MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
-        scripts/modal_score_tipping_judge.py --run-id <this_run_id>
+        scripts/ssd/score/tipping_judge_modal.py --run-id <this_run_id>
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ LIMITS = dict(
     gpu="L4", cpu=(4, 4), memory_mib=(32768, 32768),
     retries=0, max_containers=1,
 )
-LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[3]
 
 
 def run_attack(

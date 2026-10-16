@@ -13,7 +13,7 @@ not native EAGLE3 integration or an ADSD prompt-attack reproduction.
 Submit:
 
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
-        scripts/modal_asd_proposal_attack.py \\
+        scripts/eagle3/launch/asd_proposal_attack.py \\
         --draft meta-llama/Llama-3.2-1B-Instruct \\
         --target meta-llama/Llama-3.1-8B-Instruct \\
         --hf-token-secret-name hf-token
@@ -36,7 +36,7 @@ LIMITS = dict(
     gpu="L4", cpu=(4, 4), memory_mib=(32768, 32768),
     retries=0, max_containers=1,
 )
-LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[3]
 
 
 def run_attack(

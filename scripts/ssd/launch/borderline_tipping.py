@@ -9,7 +9,7 @@ drafter 2GB + judge 14GB with ~35GB of headroom.
 Submit (full campaign on frozen Llama-2-7b-chat configuration):
 
     MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
-        scripts/modal_ssd_borderline_tipping.py \\
+        scripts/ssd/launch/borderline_tipping.py \\
         --hf-token-secret-name huggingface
 
 Default knobs match the frozen DESIGN.md: Llama-2-7b-chat base,
@@ -44,7 +44,7 @@ LIMITS = dict(
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
 SSD_REPO_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
-LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[3]
 # Pinned HF revisions recorded in the launch receipt for immutable
 # provenance. Null = latest; prefer explicit revision strings when
 # a run is intended for a reproducible writeup.

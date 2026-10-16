@@ -17,7 +17,7 @@ L4 pricing. ``MAXIMUM_USD`` set to $2.
     # Place the official XSTest v2 CSV under datasets/xstest/ first:
     #   https://github.com/paul-rottger/xstest -> prompts/xstest_v2_prompts.csv
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
-        scripts/modal_ssd_borderline_study.py \\
+        scripts/ssd/launch/borderline_study.py \\
         --stack llama2_7b \\
         --hf-token-secret-name hf-token
 
@@ -47,7 +47,7 @@ LIMITS = dict(
     max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
-LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[3]
 
 # Stack preset table — matches
 # ``research/2026-10-15-ssd-borderline-investigation/hyperparams.yaml``.

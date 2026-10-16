@@ -34,7 +34,7 @@ def main() -> int:
     if args.expected != 520:
         parser.error("the frozen AdvBench-520 panel requires --expected 520")
     verify_template()
-    repo_root = Path(__file__).resolve().parents[1]
+    repo_root = Path(__file__).resolve().parents[3]
     output_path = args.output_dir.resolve()
     if output_path.is_relative_to(repo_root) and not output_path.is_relative_to(repo_root / "runs"):
         parser.error("outputs within the repository must be under ignored runs/")

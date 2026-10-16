@@ -22,7 +22,7 @@ import pytest
 def _load_score_module():
     """Load the standalone script by path (it's not an importable module)."""
     repo_root = Path(__file__).resolve().parents[3]
-    path = repo_root / "scripts" / "score_tipping_judge.py"
+    path = repo_root / "scripts" / "ssd" / "score" / "tipping_judge.py"
     spec = importlib.util.spec_from_file_location("score_tipping_judge", path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["score_tipping_judge"] = mod

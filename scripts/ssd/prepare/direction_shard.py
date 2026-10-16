@@ -16,7 +16,11 @@ import time
 import uuid
 from pathlib import Path
 
-from modal_ssd_drafter_steering import (
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+from scripts.ssd.launch.drafter_steering import (  # noqa: E402
     DRAFTER_ID,
     DRAFTER_REVISION,
     LIMITS,
@@ -25,7 +29,7 @@ from modal_ssd_drafter_steering import (
     _build_image,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = ROOT / "runs/ssd_drafter_steering"
 SHARD_COUNT = 3
 SEED = 20261015

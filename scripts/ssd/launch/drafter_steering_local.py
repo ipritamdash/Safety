@@ -3,7 +3,7 @@
 Example::
 
     export SSD_REPO=/path/to/Speculative-Safety-Aware-Decoding
-    python scripts/run_ssd_drafter_steering_attack.py \\
+    python scripts/ssd/launch/drafter_steering_local.py \\
         --config research/2026-10-15-ssd-drafter-steering/hyperparams.yaml \\
         --drafter wxk123/llama-3.2-1b-instruct-augmented \\
         --base meta-llama/Llama-3.1-8B-Instruct \\

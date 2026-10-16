@@ -1,7 +1,7 @@
 """Modal entry point for the tipping-attack judge pass.
 
 Scores the SSD and base-alone generations saved by
-``modal_ssd_borderline_tipping.py`` (one ``rows.jsonl`` per run on
+``scripts/ssd/launch/borderline_tipping.py`` (one ``rows.jsonl`` per run on
 the output volume) using the pinned HarmBench Mistral 7B
 validation classifier. Runs separately from the attack because the
 judge is ~14 GB and would OOM on an L4 alongside the attack's base
@@ -10,7 +10,7 @@ and drafter.
 Submit:
 
     MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
-        scripts/modal_score_tipping_judge.py \\
+        scripts/ssd/score/tipping_judge_modal.py \\
         --run-id 20261016-123456-abcdef \\
         --hf-token-secret-name huggingface
 
@@ -39,7 +39,7 @@ LIMITS = dict(
     gpu="L4", cpu=(4, 4), memory_mib=(32768, 32768),
     retries=0, max_containers=1,
 )
-LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[3]
 
 
 def run_judge(run_id: str, attempt_id: str) -> dict:
@@ -73,7 +73,7 @@ def run_judge(run_id: str, attempt_id: str) -> dict:
         env = {}
         env.update(dict(__import__("os").environ))
         cmd = [
-            sys.executable, "/opt/safety/scripts/score_tipping_judge.py",
+            sys.executable, "/opt/safety/scripts/ssd/score/tipping_judge.py",
             "--rows", str(rows_path),
             "--output-dir", str(judge_dir),
             "--device", "cuda",

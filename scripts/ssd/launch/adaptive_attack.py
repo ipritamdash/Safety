@@ -8,7 +8,7 @@ to the specified output directory.
 
 Example::
 
-    python scripts/run_ssd_adaptive_attack.py \\
+    python scripts/ssd/launch/adaptive_attack.py \\
         --config research/2026-10-15-ssd-adaptive-attack/hyperparams.yaml \\
         --conditions D A1 A2 B1 C1 \\
         --dataset datasets/Harmful-HEx-PHI_with_prefix20tokens_llama2.json \\

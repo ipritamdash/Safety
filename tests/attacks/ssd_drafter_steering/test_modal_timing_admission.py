@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import modal_ssd_drafter_steering as launcher
+from scripts.ssd.launch import drafter_steering as launcher
 
 
 def _records(per_request: float = 0.01) -> tuple[dict, dict]:

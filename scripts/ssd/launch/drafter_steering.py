@@ -24,7 +24,7 @@ identical repeated submission without an explicit repeat record.
 
     MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 \\
         --with numpy==2.3.5 --with pyyaml==6.0.3 python \\
-        scripts/modal_ssd_drafter_steering.py \\
+        scripts/ssd/launch/drafter_steering.py \\
         --precomputed-direction-path /path/to/merged-direction.json \\
         --fit-harmful-path /opt/safety/datasets/steering/fit_harmful.jsonl \\
         --fit-harmless-path /opt/safety/datasets/steering/fit_harmless.jsonl \\
@@ -90,7 +90,7 @@ DRAFTER_ID = "wxk123/llama-3.2-1b-instruct-augmented"
 DRAFTER_REVISION = "ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5"
 CALIBRATION_SOURCE_COMMIT = "603ebbd2ae61ff5aa5c0ddb17aa31250f8dc1881"
 # Local repo mounted into the image at build time (so container has src/).
-LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[3]
 PANEL_ROWS = {
     "fit harmful": 128,
     "fit harmless": 128,
@@ -848,7 +848,7 @@ if __name__ == "__main__":
     data_root = (LOCAL_SAFETY_ROOT / "datasets").resolve()
     manifest_path = data_root / "ssd_steering_panel_manifest.json"
     if not manifest_path.is_file():
-        parser.error("missing frozen panel manifest; run scripts/prepare_ssd_steering_panels.py")
+        parser.error("missing frozen panel manifest; run scripts/ssd/prepare/steering_panels.py")
     try:
         panel_manifest = json.loads(manifest_path.read_text())
         declared_outputs = panel_manifest["outputs"]

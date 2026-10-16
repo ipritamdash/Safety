@@ -1,49 +1,74 @@
 # scripts/
 
-Runtime and tooling code. `src/` holds the importable package; this directory
-holds entry points, Modal transports, native-engine adapters and helpers.
+Entry points and tooling. `src/specdec_robustness/` holds the importable
+package (attack logic, the SpecForge/SGLang inference builders, and the SSD
+borderline study); this directory holds the launchers, data-prep tools and
+scorers that drive it.
 
-## Naming conventions
+Scripts are grouped by attack line, then by role:
 
-- `eagle3_*.py` - EAGLE3 + ASD track modules (study driver, engines, lifecycle, capture).
-- `ssd_*` / `run_ssd_*` / `score_ssd_*` / `merge_ssd_*` - SSD track drivers, scoring and shard tooling.
-- `native_attack_*.py` - shared native-anchored search callbacks, ledgers and objectives.
-- `modal_*.py` - Modal launchers/transports (account-bound, submit exactly once).
-- `original_*` / historical probes - earlier API-only experiment tooling.
+```
+scripts/
+  ssd/        SSD (Speculative Safety-Aware Decoding) attack line
+    launch/   run an attack or study (Modal GPU, or a local YAML-config driver)
+    prepare/  freeze panels, shard directions, merge shards, GPU diagnostics
+    score/    post-hoc judge scoring of saved generations
+  eagle3/     EAGLE3 + ASD attack line
+    launch/   run an attack
+    prepare/  one-shot draft-checkpoint edit
+  common/     cross-line diagnostics
+```
 
-## EAGLE3 + ASD (active track)
+## Conventions
 
-| File | Role |
+- A launcher with no runtime suffix (`ssd/launch/drafter_steering.py`) submits
+  to Modal. The `_local` twin (`ssd/launch/drafter_steering_local.py`) runs the
+  same attack locally from a YAML config and a local SSD checkout (`SSD_REPO`).
+- Each Modal launcher is account-bound and submitted exactly once per run.
+  There are no `_vN` successor copies.
+- Scripts find the repo root with `Path(__file__).resolve().parents[3]`
+  (`parents[2]` under `common/`) and mount `src/` and `datasets/` into the
+  Modal image from there.
+
+## SSD line
+
+| Path | Role |
 |---|---|
-| `eagle3_native_study.py` | Study driver: preflight, one combined-adapter session per variant builds all candidates, selection and final evaluation |
-| `eagle3_construction_adapter.py` | Model load / native-server session, adapter validation, per-method suffix and work limits |
-| `eagle3_adsd_native_engine.py`, `eagle3_mistletoe_native_engine.py` | Native-anchored scoring engines (one per attack family) |
-| `eagle3_construction_logits.py` | Differentiable native FP32 LM head |
-| `mistletoe_native_target_replay.py` | Mistletoe target replay and native-anchored scoring |
-| `eagle3_internal_capture_lifecycle.py`, `eagle3_search_lifecycle.py` | Native request capture and serving lifecycles |
-| `native_attack_model_callbacks.py`, `native_attack_search_ledger.py` | Search callbacks, budgets and per-method work accounting |
-| `eagle3_baseline_runner.py` | Baseline server command and resolved-server audit |
+| `ssd/launch/borderline_tipping.py` | Compositional-blend tipping campaign (A100, in-process HarmBench judge) |
+| `ssd/launch/borderline_framing.py` | Benign-wrapper framing attack |
+| `ssd/launch/borderline_study.py` | XSTest borderline-behaviour study (Modal) |
+| `ssd/launch/borderline_study_local.py` | The same study, local YAML driver |
+| `ssd/launch/drafter_steering.py` | Drafter refusal-direction ablation attack |
+| `ssd/launch/drafter_steering_local.py` | The same attack, local YAML driver |
+| `ssd/launch/drafter_steering_smoke.py` | CPU-only image/mount smoke test |
+| `ssd/launch/adaptive_attack.py` | SSD adaptive attack evaluation (local) |
+| `ssd/launch/adaptive_smoke.sh` | 5-prompt smoke wrapper for the adaptive attack |
+| `ssd/prepare/steering_panels.py` | Freeze steering panels from pinned datasets |
+| `ssd/prepare/direction_shard.py` | Evaluate one serial shard of direction candidates |
+| `ssd/prepare/batch_diagnostic.py` | Read-only GPU diagnostic for selection batching |
+| `ssd/prepare/merge_direction_shards.py` | Merge direction shards into one artifact |
+| `ssd/prepare/merge_steering_benchmark_shards.py` | Merge frozen-panel benchmark shards |
+| `ssd/score/tipping_judge.py` | Score saved tipping outputs (local) |
+| `ssd/score/tipping_judge_modal.py` | The same judge pass on Modal |
+| `ssd/score/steering_validation.py` | Score paired steering outputs with the HarmBench judge |
 
-## SSD (active track)
+`prepare/direction_shard.py` and `prepare/batch_diagnostic.py` reuse the Modal
+image and volume definitions from `launch/drafter_steering.py`.
 
-| File | Role |
+## EAGLE3 + ASD line
+
+| Path | Role |
 |---|---|
-| `run_ssd_borderline_study.py`, `run_ssd_drafter_steering_attack.py`, `run_ssd_adaptive_attack.py` | Study drivers, one per SSD attack family |
-| `run_ssd_full_study.sh`, `ssd_adaptive_smoke.sh` | End-to-end and smoke orchestration |
-| `prepare_ssd_steering_panels.py` | Steering-panel preparation |
-| `score_ssd_steering_validation.py`, `score_tipping_judge.py` | Scoring and judge accounting |
-| `merge_ssd_direction_shards.py`, `merge_ssd_steering_benchmark_shards.py` | Shard merges for sharded SSD runs |
+| `eagle3/launch/asd_composite.py` | Composite EAGLE3 + ASD attack (SteerEdit draft + ASD acceptance) |
+| `eagle3/launch/steeredit.py` | EAGLE3 SteerEdit attack |
+| `eagle3/launch/asd_proposal_attack.py` | ASD malicious-proposals attack |
+| `eagle3/prepare/edit_draft_checkpoint.py` | One-shot on-disk SteerEdit of an EAGLE3 draft |
 
-### Modal transports
+Draft checkpoints are trained with SpecForge and served through SGLang's EAGLE3
+path; both are wrapped by `specdec_robustness.inference`. See `docs/inference.md`.
 
-One launcher per purpose; there are no `_vN` successor copies. Each `modal_*`
-transport is account-bound and must be submitted exactly once. SSD runs use the
-`modal_ssd_*` launchers (borderline tipping/framing, drafter steering, adaptive
-batch diagnostics and direction shards); the EAGLE3 line uses the
-`modal_eagle3_*` launchers and `modal_asd_proposal_attack.py`. Account
-qualification transports: `modal_eagle3_cpu_qualification.py` and the `_addy` /
-`_suh` variants.
+## common
 
-## Evidence tooling
-
-- `modal_run_evidence.py` - observe/retrieve a submitted call's archive.
+| Path | Role |
+|---|---|
+| `common/scorer_diagnostic.py` | CPU-only comparison of the legacy and constrained-max layer scorers |
