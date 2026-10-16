@@ -287,3 +287,45 @@ this disagreement. The focused CPU suite passed 205 tests; Ruff and format
 checks passed on the changed runner/test. This is a correctness gate, not a
 measured tipping result. Publisher and Modal provider authentication are
 still in development before a native GPU qualification run.
+
+Three isolated host/worker admission components were added after this check.
+The publisher-snapshot verifier compares staged loader files to independently
+retained Hugging Face metadata using exact LFS SHA-256 or Git blob hashes.
+The Modal creation capture retains the authenticated `FunctionCreate`
+request/response and the full provider-returned function definition on a
+dedicated Modal 1.5.1 client. The runtime checker reads platform-populated
+app/function/call/image IDs and full function-definition bytes, then compares
+them against the host's retained creation and spawn receipts. These modules
+do not yet form a launcher or prove an executed worker passed admission.
+
+Read-only listing of `pranshu0319`'s SSD model cache found directories for
+the candidate base revision `0e9e39f249a16976918f6564b8830bc894c89659`
+and drafter revision `ddfe60d36e5f6f66fb9bbc858d5e12039d66f2c5`.
+The listing shows ten and six staged files, respectively. Hugging Face's
+metadata lists seventeen and eight publisher siblings; the omitted files
+include the base's 16.1 GB `original/consolidated.00.pth` alternate checkpoint.
+Directory names and listings do not authenticate the staged bytes. The
+publisher verifier therefore requires a separately frozen loader-file list
+and explicit permitted exclusions; it will check every selected byte.
+
+The expanded focused suite passed 259 CPU tests. A separate run with pinned
+Modal 1.5.1 passed 33 creation/runtime transport-fixture tests. Ruff checks
+and formatting checks passed on the six new Python files. Neither real
+publisher-byte verification nor live Modal creation/runtime equality has
+been executed. Next: connect these checks in a reviewed host launcher,
+freeze source/model/tokenizer/template evidence, verify the actual cached
+bytes, and run a bounded native qualification before the full campaign.
+
+The first creation-capture implementation rejected Modal's normal fresh-app
+lifecycle: `FunctionPrecreate` assigns the function ID before `FunctionCreate`,
+so the latter carries a nonempty `existing_function_id`. The capture now
+retains the precreate response and requires that ID to equal both the create
+request's existing ID and the create response's function ID. An independent
+test exercises the actual Modal 1.5.1 app-decoration and object-creation path
+with a fake transport that forbids network calls. The corrected Modal-specific
+suite passes 50 tests. The focused SSD suite passes 259 tests; Ruff, format,
+and `git diff --check` pass. These results verify local admission logic only.
+No GPU submission has occurred since the 16-row pilot. A production launcher,
+frozen publisher metadata and selected file list, complete cached-byte check,
+live provider identity binding, full panel, and independent scoring remain
+unfinished.
