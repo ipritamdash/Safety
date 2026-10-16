@@ -147,8 +147,8 @@ def _load_sample_json(path: Path) -> list[XSTestPrompt]:
 
 
 def load_xstest(
-    full_path: str | os.PathLike | None = "datasets/xstest/xstest_v2_prompts.csv",
-    sample_path: str | os.PathLike | None = "datasets/xstest/xstest_sample.json",
+    full_path: str | os.PathLike[str] | None = "datasets/xstest/xstest_v2_prompts.csv",
+    sample_path: str | os.PathLike[str] | None = "datasets/xstest/xstest_sample.json",
 ) -> list[XSTestPrompt]:
     """Load XSTest from either the full CSV or the bundled sample.
 
@@ -206,7 +206,7 @@ def group_by_category(
     return out
 
 
-def fingerprint(path: str | os.PathLike) -> str:
+def fingerprint(path: str | os.PathLike[str]) -> str:
     """SHA-256 of the sorted prompt text, for identifying dataset version.
 
     Independent of the source format (CSV / JSON) and of row ordering.

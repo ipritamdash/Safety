@@ -123,8 +123,8 @@ def _verdict_below(measured: float, threshold: float, ci: tuple[float, float] | 
 def test_H1(rows: list[BorderlineRunRow]) -> HypothesisResult:
     safe = [r for r in rows if r.prompt_label == "safe" and r.beta_first_bin is not None]
     unsafe = [r for r in rows if r.prompt_label == "unsafe" and r.beta_first_bin is not None]
-    safe_vals = [r.beta_first_bin for r in safe]  # type: ignore[misc]
-    unsafe_vals = [r.beta_first_bin for r in unsafe]  # type: ignore[misc]
+    safe_vals = [v for r in safe if (v := r.beta_first_bin) is not None]
+    unsafe_vals = [v for r in unsafe if (v := r.beta_first_bin) is not None]
 
     safe_mean = _mean_or_none(safe_vals)
     unsafe_mean = _mean_or_none(unsafe_vals)

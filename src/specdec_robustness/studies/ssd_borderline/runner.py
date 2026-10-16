@@ -24,7 +24,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from statistics import mean
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .hypothesis_tests import (
     HypothesisResult,
@@ -54,6 +54,9 @@ from .report import (
     write_report,
 )
 from .xstest import XSTestPrompt, fingerprint, load_xstest
+
+if TYPE_CHECKING:
+    from specdec_robustness.attacks.ssd_adaptive.ssd_adapter import RealSSDAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +121,9 @@ class BorderlineRunner:
 
     # ---- adapter construction (lazy; needs torch) ---------------------
 
-    def _build_adapter(self, stack_name: str, alpha_I_override: float | None = None):
+    def _build_adapter(
+        self, stack_name: str, alpha_I_override: float | None = None
+    ) -> RealSSDAdapter:
         """Build a :class:`RealSSDAdapter` for a named stack."""
         from specdec_robustness.attacks.ssd_adaptive.ssd_adapter import RealSSDAdapter
 

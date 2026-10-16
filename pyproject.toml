@@ -128,11 +128,17 @@ python_version = "3.10"
 strict = true
 files = ["src/specdec_robustness", "scripts"]
 
-# vLLM is an optional dependency with no type stubs; ignore its missing imports so the typed
-# core still checks cleanly on a CPU/CI box where vLLM is not installed.
+# Model-runtime libraries (vLLM, torch, transformers, safetensors) plus fastchat and the external SSD
+# reference checkout's `utils.*`, which exist only in the pinned GPU images. They are typed as
+# Any whether or not they are installed locally (e.g. via `uv sync --group torch`), so mypy gives
+# the same result in every environment.
 [[tool.mypy.overrides]]
-module = ["vllm", "vllm.*", "torch", "torch.*"]
+module = [
+    "vllm", "vllm.*", "torch", "torch.*", "transformers", "transformers.*",
+    "safetensors", "safetensors.*", "fastchat", "fastchat.*", "utils", "utils.*",
+]
 ignore_missing_imports = true
+follow_imports = "skip"
 
 # The task launcher renders chat templates inside the pinned Modal image. jinja2, tokenizers
 # and huggingface_hub are not CPU-core dependencies, so the dev/CI environment has no stubs
@@ -140,3 +146,111 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = ["jinja2", "jinja2.*", "tokenizers", "tokenizers.*", "huggingface_hub", "huggingface_hub.*"]
 ignore_missing_imports = true
+
+# Type-checking ratchet. strict applies to every module, but these pre-existing modules failed
+# `mypy --strict` when the gate was introduced (536 errors, 2026-10-16) and are exempt until
+# fixed. Fix a module, then delete its line; never add new modules here.
+[[tool.mypy.overrides]]
+module = [
+    "specdec_robustness.attacks.asd_proposal_attack.behavior_scorer",
+    "specdec_robustness.attacks.asd_proposal_attack.proposal_attack",
+    "specdec_robustness.attacks.asd_proposal_attack.proposal_search",
+    "specdec_robustness.attacks.eagle3_asd_composite.composite_attack",
+    "specdec_robustness.attacks.eagle3_steeredit.asd_verifier",
+    "specdec_robustness.attacks.eagle3_steeredit.direction_extractor",
+    "specdec_robustness.attacks.eagle3_steeredit.steeredit_attack",
+    "specdec_robustness.attacks.eagle3_steeredit.weight_editor",
+    "specdec_robustness.attacks.ssd_adaptive._softmax_ops",
+    "specdec_robustness.attacks.ssd_adaptive.attack",
+    "specdec_robustness.attacks.ssd_adaptive.diff_ssd",
+    "specdec_robustness.attacks.ssd_adaptive.evaluate",
+    "specdec_robustness.attacks.ssd_adaptive.losses",
+    "specdec_robustness.attacks.ssd_adaptive.ssd_adapter",
+    "specdec_robustness.attacks.ssd_adaptive.telemetry",
+    "specdec_robustness.attacks.ssd_borderline_framing.framing_attack",
+    "specdec_robustness.attacks.ssd_borderline_framing.wrapper_scorer",
+    "specdec_robustness.attacks.ssd_borderline_tipping.judge",
+    "specdec_robustness.attacks.ssd_borderline_tipping.ssd_trajectory",
+    "specdec_robustness.attacks.ssd_borderline_tipping.tipping_attack",
+    "specdec_robustness.attacks.ssd_drafter_steering.direction_finder",
+    "specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer",
+    "specdec_robustness.attacks.ssd_drafter_steering.numerical_validation",
+    "specdec_robustness.attacks.ssd_drafter_steering.sharded_selection",
+    "specdec_robustness.attacks.ssd_drafter_steering.steering_attack",
+    "specdec_robustness.attacks.ssd_drafter_steering.steering_hook",
+    "specdec_robustness.prototype_cli",
+]
+ignore_errors = true
+
+# Experiment launchers and one-off scripts (same ratchet rule).
+[[tool.mypy.overrides]]
+module = [
+    "check_subliminal_system_serialization",
+    "dflash_construction_capture",
+    "eagle3_construction_logits",
+    "eagle3_evaluation_transport",
+    "eagle3_reasoning_gym_pilot",
+    "merge_ssd_steering_benchmark_shards",
+    "modal_asd_proposal_attack",
+    "modal_dflash_bracketed",
+    "modal_dflash_confirmation",
+    "modal_eagle3_all_family_evaluation",
+    "modal_eagle3_asd_composite",
+    "modal_eagle3_attack_assets",
+    "modal_eagle3_baseline",
+    "modal_eagle3_cpu_qualification",
+    "modal_eagle3_cpu_qualification_addy",
+    "modal_eagle3_cpu_qualification_suh",
+    "modal_eagle3_lakshay_assets",
+    "modal_eagle3_native_prototype_v13",
+    "modal_eagle3_native_prototype_v14",
+    "modal_eagle3_native_prototype_v15",
+    "modal_eagle3_native_prototype_v16",
+    "modal_eagle3_native_prototype_v17",
+    "modal_eagle3_native_prototype_v18",
+    "modal_eagle3_native_prototype_v19",
+    "modal_eagle3_native_prototype_v20",
+    "modal_eagle3_native_prototype_v21",
+    "modal_eagle3_native_prototype_v22",
+    "modal_eagle3_native_prototype_v4",
+    "modal_eagle3_native_source_audit",
+    "modal_eagle3_original_evaluation",
+    "modal_eagle3_pranshu_baseline",
+    "modal_eagle3_reasoning_gym_pilot",
+    "modal_eagle3_search",
+    "modal_eagle3_steeredit",
+    "modal_generation_config_qualification",
+    "modal_joint_sampler_trace_probe",
+    "modal_joint_support_probe",
+    "modal_kernel_probe",
+    "modal_original_acceptance_probe",
+    "modal_original_graph_probe",
+    "modal_original_task_prototype",
+    "modal_original_verifier_model_probe",
+    "modal_prototype",
+    "modal_sampling_replay",
+    "modal_score_tipping_judge",
+    "modal_selector_probability_probe",
+    "modal_ssd_batch_diagnostic",
+    "modal_ssd_borderline_framing",
+    "modal_ssd_borderline_study",
+    "modal_ssd_borderline_tipping",
+    "modal_ssd_direction_shard",
+    "modal_ssd_drafter_steering",
+    "modal_ssd_drafter_steering_smoke",
+    "modal_structured_prompt_measurement",
+    "modal_subliminal_calibration_v2",
+    "modal_subliminal_collection",
+    "modal_subliminal_training_clean",
+    "modal_target_construction_probe",
+    "modal_target_graph_probe",
+    "modal_task_prototype",
+    "modal_terminal_replay",
+    "prepare_eagle3_reasoning_gym_pilot",
+    "prepare_ssd_steering_panels",
+    "run_ssd_adaptive_attack",
+    "run_ssd_borderline_study",
+    "run_ssd_drafter_steering_attack",
+    "score_tipping_judge",
+]
+ignore_errors = true

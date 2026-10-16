@@ -39,7 +39,7 @@ def git_blob(data: bytes) -> str:
 
 
 def norm_weight(snapshot: Path, layer: int) -> Any:
-    from safetensors import safe_open  # type: ignore[import-not-found]
+    from safetensors import safe_open
 
     index = json.loads((snapshot / "model.safetensors.index.json").read_text())["weight_map"]
     suffix = f"layers.{layer}.linear_attn.norm.weight"
