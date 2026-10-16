@@ -43,6 +43,20 @@ TOTAL_PLATFORM_SECONDS = 2700
 EXCLUDED_WORKSPACES = {"iampritamdash", "trelisresearch"}
 
 
+def _worker_volumes(model_volumes: dict, output_volume: Any) -> dict:
+    """Use per-container read-only artifacts; retain writable evidence output.
+
+    This is a local write guard, not a shared-volume snapshot guarantee.
+    """
+    return {
+        **{
+            mount: volume.with_mount_options(read_only=True)
+            for mount, volume in model_volumes.items()
+        },
+        "/outputs": output_volume,
+    }
+
+
 def _save(path: Path, value: Any) -> None:
     """Exclusive durable publication, including directory entry persistence."""
     with path.open("x", encoding="utf-8") as stream:
@@ -162,7 +176,11 @@ async def submit_campaign(
     and must independently authenticate publisher, source and provider evidence.
     publisher_inputs contains verify_publisher_snapshot keyword arguments for
     both roles, including metadata digests frozen outside worker-controlled files.
-    Models and source must already exist read-only in the qualified image/mounts.
+    Models and source must already exist immutably in the qualified image/mounts.
+    Artifact volumes are mounted read-only in this container, but that does not
+    isolate them from other writers. Private verified-copy integration is still
+    required for mutable shared artifacts; read-only mounts alone do not satisfy
+    the immutable staging prerequisite.
     No model downloads, image builds, secrets or remote source mutation occur.
     """
     import modal
@@ -259,6 +277,7 @@ async def submit_campaign(
         "image_id": image.object_id,
         "output_volume_id": output_volume.object_id,
         "model_volume_ids": {mount: volume.object_id for mount, volume in model_volumes.items()},
+        "model_volumes_read_only": True,
         "remote_roots": remote_roots,
         "remote_csv_path": remote_csv_path,
         "environment_name": "main",
@@ -294,7 +313,7 @@ async def submit_campaign(
         scaledown_window=2,
         serialized=True,
         include_source=False,
-        volumes={**model_volumes, "/outputs": output_volume},
+        volumes=_worker_volumes(model_volumes, output_volume),
     )(campaign_worker)
     with capture_function_create(
         client, function_name=worker._info.function_name, module_name=worker._info.module_name or ""

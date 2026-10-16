@@ -43,6 +43,10 @@ def launch(tmp_path, monkeypatch):
         object_id = "vo-fixture"
         name = "fixture-volume"
 
+        def with_mount_options(self, *, read_only):
+            assert read_only is True
+            return SimpleNamespace(read_only=True)
+
     class Worker:
         _info = SimpleNamespace(function_name="campaign_worker", module_name=host.__name__)
         object_id = "fu-fixture"
@@ -67,6 +71,8 @@ def launch(tmp_path, monkeypatch):
             assert kwargs["retries"] == 0
             assert kwargs["max_containers"] == 1
             assert kwargs["timeout"] * 2 <= host.TOTAL_PLATFORM_SECONDS
+            assert kwargs["volumes"]["/models"].read_only is True
+            assert isinstance(kwargs["volumes"]["/outputs"], Volume)
             return lambda _: Worker()
 
         @asynccontextmanager
@@ -163,6 +169,7 @@ def test_detached_freeze_receipts_and_full_panel(launch):
     assert events == ["admit", "app", "authenticate", ("spawn", 0), ("spawn", 1)]
     assert json.loads((state / "spawn-0.json").read_text())["call_id"] == "fc-fixture-0"
     assert "base64" in json.loads((state / "creation.json").read_text())["definition_bytes"]
+    assert json.loads((state / "claim.json").read_text())["model_volumes_read_only"] is True
 
 
 def test_external_authentication_failure_prevents_spawn(launch):

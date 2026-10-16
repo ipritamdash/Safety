@@ -395,3 +395,29 @@ here. The existing `$2` value remains a request field rather than an enforced
 cap. No submission occurred. Next: integrate immutable staging, prove the
 provider deadline and cost bound, and complete failed-attempt reconciliation
 before a qualification GPU run.
+
+Modal's published [pricing](https://modal.com/pricing), checked on 16 October,
+lists L4 at $0.000222/s, CPU at $0.0000131/core/s and memory at
+$0.00000222/GiB/s. At four requested cores and 32 GiB, 2,700 seconds of one
+container would cost about $0.93 for these resources. This is an arithmetic
+scenario, not a measured or enforceable campaign cap: startup, idle time,
+provider-initiated retries, additional containers and other billable usage
+must be accounted for. Modal's [timeout documentation](https://modal.com/docs/guide/timeouts)
+defines an input timeout per execution attempt and excludes scheduling time.
+The current implementation has not proved that aggregate billed time stays
+within the owner’s existing limit.
+
+The host API now requests per-container read-only mounts for artifact Volumes
+and binds that choice in its durable pre-submission claim. A real SDK fixture
+confirms the mount's subpath is preserved and the output Volume stays writable;
+five focused host/mount tests pass. This does not make the shared source or
+model Volume immutable. Private-copy staging cannot be connected by merely
+changing a path: the current worker imports the runner before its entry point,
+Hugging Face snapshots use symlinks that the safe copier rejects, the source
+verifier requires imported module paths to match the verified roots, and the
+native SSD backend expects a clean `.git` checkout. Copying model weights per
+shard would also consume unmeasured time and storage outside the current
+runner's work timer. A 9-billion-parameter bf16 pair suggests roughly 18 GB
+of weight payload before metadata; this is only parameter arithmetic, not an
+inventory measurement or throughput estimate. A production run remains
+blocked pending a staged image/bootstrap design and measured qualification.
