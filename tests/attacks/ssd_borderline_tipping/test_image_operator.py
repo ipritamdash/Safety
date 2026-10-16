@@ -70,6 +70,32 @@ def test_symlink_source_rejected_and_claim_preserved(tmp_path):
     assert not (persist.directory / "preparation.json").exists()
 
 
+def test_staging_preserves_tracked_executable_bits(tmp_path):
+    import subprocess
+
+    sources = make_sources(tmp_path)
+    root = sources["ssd_root"]
+    (root / "source.py").chmod(0o755)
+    subprocess.run(["git", "init", str(root)], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+    subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=Test", "-c",
+         "user.email=test@example.invalid", "commit", "-m", "fixture"],
+        check=True, capture_output=True,
+    )
+    state = tmp_path / "state"
+    state.mkdir()
+    persist = claim_operation(state, "git-prep", "prepare")
+    prepare_sources(persist, **sources)
+    staged = persist.directory / "staged" / "ssd"
+    result = subprocess.run(
+        ["git", "-C", str(staged), "status", "--porcelain"],
+        check=True, capture_output=True, text=True,
+    )
+    assert result.stdout == ""
+    assert (staged / "source.py").stat().st_mode & 0o111
+
+
 def test_cli_prepare_runs_without_modal_or_provider_access(tmp_path, monkeypatch):
     import socket
 

@@ -158,7 +158,8 @@ def prepare_sources(
         tree = FrozenTree(destination, remote, before)
         _verify(tree)
         for path in destination.rglob("*"):
-            path.chmod(0o555 if path.is_dir() else 0o444)
+            executable = bool(path.stat().st_mode & 0o111)
+            path.chmod(0o555 if path.is_dir() or executable else 0o444)
         destination.chmod(0o555)
         trees[role] = {
             "local_root": str(destination),

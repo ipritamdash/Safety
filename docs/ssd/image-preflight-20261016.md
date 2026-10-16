@@ -11,3 +11,13 @@ Earlier `ipritamdash` runs used older scripts. Its authenticated dashboard showe
 The full `tests/attacks/ssd_borderline_tipping` suite passed with one environment-dependent skip. Ruff and staged diff checks passed. These checks do not demonstrate an image build, model access, GPU runtime, tipping event, or complete attack protocol.
 
 Next: establish current credit and enforceable campaign-cost admission on an allowed workspace, verify there is no equivalent live job, run CPU image discovery and same-image qualification, then review receipts before a bounded GPU campaign. Do not alter the frozen panel or remove controls.
+
+## Follow-up review, 09:10 UTC
+
+Independent review found a concrete preparation defect: `NativeBackend` requires a clean pinned Git checkout at the SSD path, but the prepared source subset omits `.git`. Root re-read that constructor and confirmed the mismatch. The current prepared bundle cannot initialize the backend. Import-only CPU qualification does not exercise this prerequisite. The bundle must be corrected and checked before allocation; the earlier statement that inputs were ready was too broad.
+
+The read-only `pranshu0319` app list returned an empty array at this check. No new job was submitted. Claude review receipt remains unverified because native input failed; no Claude review completion is claimed. Next implementation action: retain the pinned checkout metadata in staged SSD input, verify its commit and clean status before image build, and test the same source prerequisite used by the backend on CPU.
+
+## Preparation correction, 09:40 UTC
+
+Staged the complete pinned SSD checkout, including Git metadata. This exposed another defect: staging removed executable bits, causing Git to report tracked shell scripts modified. Staging now preserves executable bits while removing write permission. A regression test stages a real Git repository and requires clean status afterward; all six operator tests pass. The corrected local receipt is `/private/tmp/ssd-image-operator-state-20261016/prep-complete-ssd-modefix-20261016/preparation.json`. Its SSD checkout reports the expected commit and clean status. Both earlier preparation attempts remain preserved. No provider allocation occurred; current `pranshu0319` app list is empty. Full image execution and campaign admission remain unfinished.
