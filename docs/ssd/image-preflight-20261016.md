@@ -21,3 +21,11 @@ The read-only `pranshu0319` app list returned an empty array at this check. No n
 ## Preparation correction, 09:40 UTC
 
 Staged the complete pinned SSD checkout, including Git metadata. This exposed another defect: staging removed executable bits, causing Git to report tracked shell scripts modified. Staging now preserves executable bits while removing write permission. A regression test stages a real Git repository and requires clean status afterward; all six operator tests pass. The corrected local receipt is `/private/tmp/ssd-image-operator-state-20261016/prep-complete-ssd-modefix-20261016/preparation.json`. Its SSD checkout reports the expected commit and clean status. Both earlier preparation attempts remain preserved. No provider allocation occurred; current `pranshu0319` app list is empty. Full image execution and campaign admission remain unfinished.
+
+## Independent launch audit, 11:10 UTC
+
+The independent reviewer confirmed that `submit_campaign` has test callers only. The missing production path includes publisher metadata acquisition, verified local model snapshots and matching remote volume copies, dependency-source inventories from the actual image, tokenizer manifests and all frozen rendered prompts, trusted image/evidence adapters, and launch/retrieval commands. These are unfinished implementation requirements, not a Modal rejection. The image operator currently supports preparation and qualification only. Next code task is model-bundle preparation using the existing `publisher_snapshot.verify_publisher_snapshot` contract. No new run ID or cost exists; the live `pranshu0319` app list is empty.
+
+## Model preparation utility, 12:10 UTC
+
+Added `model_preparation.prepare_models` to verify existing base/drafter snapshots against retained metadata and publish an exclusive fsynced receipt. Root read the implementation and independently reran its focused tests with the existing publisher verifier: 61 passed. This was fixture-based CPU validation; real model bytes have not been acquired or verified by this utility. The receipt explicitly marks launch readiness false. Live `pranshu0319` app list remains empty. Next step is retained metadata acquisition and real snapshot preparation, followed by tokenizer/template and exact-image dependency inventories.
