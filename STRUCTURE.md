@@ -31,6 +31,25 @@ Attack lines under `attacks/`:
 - `ssd_adaptive/`, `ssd_borderline_framing/` : further SSD measurements
 - `eagle3_asd_composite/`, `eagle3_steeredit/`, `asd_proposal_attack/` : EAGLE3 + ASD attacks
 
+Shared modules (infra used across attack lines):
+
+A few modules are shared infrastructure even though they physically live inside
+one line's package. They stay in place because the run protocols pin source
+files by path + content hash (see "Pinned paths" below), so moving them would
+break the provenance of completed runs. This map prevents surprise when one
+line imports from another:
+
+- `attacks/ssd_drafter_steering/harmbench_validation_scorer.py` : the pinned
+  HarmBench judge. Also imported by `attacks/ssd_borderline_tipping/judge.py`
+  and the `scripts/score_*` / `scripts/modal_score_*` scorers.
+- `attacks/ssd_adaptive/ssd_adapter.py` : the real SSD runtime adapter
+  (`RealSSDAdapter`). Imported by the tipping, framing and drafter-steering
+  lines and by `studies/ssd_borderline`.
+- `studies/ssd_borderline/refusal_detector.py` and `xstest.py` : the refusal
+  detector and XSTest panel loader, imported by several attack lines.
+- `attacks/base.py` : the shared `Attack` / `AttackArtifact` / `ThreatModel`
+  interface.
+
 Documentation:
 
 - `README.md` : overview and quickstart
