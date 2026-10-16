@@ -4,7 +4,8 @@ Top-level directories:
 
 - `src/specdec_robustness/` : the importable package
 - `scripts/` : entry points, Modal launchers, engine adapters
-- `cluster/` : Alliance cluster environments (exported from `uv.lock`) and Slurm templates
+- `cluster/` : Alliance cluster environments (exported from `uv.lock`), Slurm templates, the
+  GPU preflight every job runs and an EAGLE3 serving smoke check
 - `tests/` : pytest suites, grouped by attack line and shared infrastructure
 - `configs/` : frozen configuration files
 - `docs/` : documentation
