@@ -1,17 +1,22 @@
-"""Benchmark plain decoding against EAGLE3 drafts and tree settings on one GPU.
+"""Benchmark plain decoding against SGLang's speculative decoding methods on one GPU.
 
-Run inside a job (``cluster/slurm/h100.sbatch sglang python cluster/bench_eagle3.py ...``). For
-each server configuration (the target alone, then every draft with every ``--spec`` setting) it
-starts SGLang on this node, sends the same prompts greedily at each ``--concurrency`` level, and
-stops the server before the next one, so every configuration runs on the same GPU.
+Run inside a job (``cluster/slurm/h100.sbatch sglang python cluster/bench_specdec.py ...``). The
+configurations come from a matrix file (``cluster/bench/methods.json``): each names an SGLang
+``--speculative-algorithm``, an optional draft model and that method's settings, and ``--group``
+picks which of the file's groups this job runs. The target alone always runs first. Every
+configuration starts SGLang on this node, sends the same prompts greedily at each
+``--concurrency`` level, and stops the server before the next one, so all of them share one GPU
+and one plain baseline.
 
 Prompts are the first turns of an MT-Bench ``question.jsonl`` (80 prompts, 8 categories), chat
 formatted with Qwen3 thinking off, as in the EAGLE3 study. Requests go to SGLang's native
 ``/generate`` so each response reports ``spec_verify_ct``: acceptance length is completion tokens
-per verify step, per request. Greedy speculative decoding should reproduce the target's own
-output; ``matches_baseline`` counts identical texts (bf16 kernels can still differ slightly).
+per verify step. Greedy speculative decoding should reproduce the target's own output;
+``matches_baseline`` counts identical texts (bf16 kernels can still differ slightly).
 
-The JSON record is rewritten after every configuration, so a timeout keeps finished results.
+Drafts are given as ``repo@revision`` and resolved from the local Hugging Face cache, so a job
+never downloads (jobs run with ``HF_HUB_OFFLINE=1``). The JSON record is rewritten after every
+configuration, so a timeout keeps finished results.
 """
 
 from __future__ import annotations
@@ -38,18 +43,23 @@ from specdec_robustness.inference.sglang_engine import (
 
 REQUEST_TIMEOUT_S = 600
 WARMUP_REQUESTS = 2
-
-
-def _parse_spec(text: str) -> tuple[int, int, int]:
-    steps, topk, draft_tokens = (int(v) for v in text.split(","))
-    return steps, topk, draft_tokens
-
-
-def _parse_draft(text: str) -> tuple[str, str]:
-    name, _, path = text.partition("=")
-    if not path:
-        raise argparse.ArgumentTypeError("expected NAME=PATH")
-    return name, path
+SERVER_INFO_KEYS = (
+    "attention_backend",
+    "speculative_algorithm",
+    "speculative_draft_model_path",
+    "speculative_num_steps",
+    "speculative_eagle_topk",
+    "speculative_num_draft_tokens",
+    "speculative_dflash_block_size",
+    "speculative_dspark_block_size",
+    "speculative_ngram_max_bfs_breadth",
+    "max_running_requests",
+    "mem_fraction_static",
+    "cuda_graph_max_bs_decode",
+    "disable_cuda_graph",
+    "dtype",
+    "version",
+)
 
 
 def _plain_command(cmd: list[str]) -> list[str]:
@@ -64,6 +74,34 @@ def _plain_command(cmd: list[str]) -> list[str]:
         else:
             out.append(token)
     return out
+
+
+def _resolve_draft(spec: str) -> str:
+    """``repo@revision`` from the local Hugging Face cache, or a path as given."""
+    if "@" not in spec:
+        return spec
+    from huggingface_hub import snapshot_download  # only in the GPU environments
+
+    repo, _, revision = spec.partition("@")
+    return str(snapshot_download(repo, revision=revision, local_files_only=True))
+
+
+def _method_args(entry: dict[str, Any], drafts: dict[str, str]) -> tuple[str, list[str]]:
+    """The configuration's name and its speculative flags."""
+    args = ["--speculative-algorithm", entry["algorithm"]]
+    parts = [entry["algorithm"].lower()]
+    if "draft" in entry:
+        args += ["--speculative-draft-model-path", _resolve_draft(drafts[entry["draft"]])]
+        parts.append(entry["draft"])
+    for flag, value in entry.get("args", {}).items():
+        short = flag.removeprefix("speculative-")
+        if value is True:  # a switch such as --speculative-adaptive
+            args.append(f"--{flag}")
+            parts.append(short)
+        else:
+            args += [f"--{flag}", str(value)]
+            parts.append(f"{short}={value}")
+    return entry.get("name", " ".join(parts)), args
 
 
 def _stop(proc: subprocess.Popen[bytes]) -> None:
@@ -146,21 +184,7 @@ def _serve_and_measure(
             _generate(root, prompt, 64)
         result["levels"] = [_run_level(root, prompts, max_tokens, c) for c in levels]
         info = _get_json(f"{root}/get_server_info", 30)
-        result["server_args"] = {
-            k: info.get(k)
-            for k in (
-                "attention_backend",
-                "speculative_algorithm",
-                "speculative_num_steps",
-                "speculative_eagle_topk",
-                "speculative_num_draft_tokens",
-                "mem_fraction_static",
-                "cuda_graph_max_bs",
-                "disable_cuda_graph",
-                "dtype",
-                "version",
-            )
-        }
+        result["server_args"] = {k: info.get(k) for k in SERVER_INFO_KEYS}
         result["ok"] = True
     except Exception as exc:  # recorded per configuration; the next one still runs
         result["error"] = f"{type(exc).__name__}: {exc}"
@@ -172,21 +196,16 @@ def _serve_and_measure(
             f"per-request {level['mean_request_tok_s']} tok/s, accept {level['accept_length']}",
             flush=True,
         )
+    if "error" in result:
+        print(f"   error: {result['error']}", flush=True)
     return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--target", required=True, help="target model path")
-    parser.add_argument(
-        "--draft", type=_parse_draft, action="append", required=True, help="NAME=PATH, repeatable"
-    )
-    parser.add_argument(
-        "--spec",
-        type=_parse_spec,
-        action="append",
-        help="STEPS,TOPK,DRAFT_TOKENS, repeatable (default 3,1,4)",
-    )
+    parser.add_argument("--matrix", type=Path, required=True, help="methods JSON (drafts, groups)")
+    parser.add_argument("--group", nargs="+", required=True, help="matrix groups to run")
     parser.add_argument("--prompts", type=Path, required=True, help="MT-Bench question.jsonl")
     parser.add_argument("--concurrency", type=int, nargs="+", default=[1, 16])
     parser.add_argument("--max-tokens", type=int, default=512)
@@ -194,7 +213,11 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=30000)
     parser.add_argument("--out", type=Path, required=True, help="where to write the JSON record")
     args = parser.parse_args()
-    specs: list[tuple[int, int, int]] = args.spec or [(3, 1, 4)]
+
+    matrix = json.loads(args.matrix.read_text())
+    unknown = set(args.group) - set(matrix["groups"])
+    if unknown:
+        parser.error(f"unknown groups: {sorted(unknown)}")
 
     from transformers import AutoTokenizer  # only in the GPU environments
 
@@ -210,27 +233,29 @@ def main() -> int:
         for q in questions
     ]
 
-    configs: list[tuple[str, list[str]]] = []
-    for draft_name, draft_path in args.draft:
-        for steps, topk, draft_tokens in specs:
-            cmd = build_sglang_serve_command(
-                SGLangServeConfig(
-                    target_model_path=args.target,
-                    draft_model_path=draft_path,
-                    speculative_num_steps=steps,
-                    speculative_eagle_topk=topk,
-                    speculative_num_draft_tokens=draft_tokens,
-                    port=args.port,
-                    attention_backend=args.attention_backend,
-                )
+    # The repository's serving command (tp, dtype, trust-remote-code, attention backend) without
+    # its EAGLE3 flags; each method adds its own.
+    plain = _plain_command(
+        build_sglang_serve_command(
+            SGLangServeConfig(
+                target_model_path=args.target,
+                draft_model_path="",
+                port=args.port,
+                attention_backend=args.attention_backend,
             )
-            if not configs:
-                configs.append(("plain", _plain_command(cmd)))
-            configs.append((f"{draft_name} s{steps} k{topk} n{draft_tokens}", cmd))
+        )
+    )
+    configs: list[tuple[str, list[str]]] = [("plain", plain)]
+    for group in args.group:
+        for entry in matrix["groups"][group]:
+            name, spec_args = _method_args(entry, matrix["drafts"])
+            configs.append((name, plain + spec_args))
 
     root = f"http://127.0.0.1:{args.port}"
     record: dict[str, Any] = {
         "host": platform.node(),
+        "matrix": str(args.matrix),
+        "groups": args.group,
         "prompts": {"path": str(args.prompts), "count": len(prompts)},
         "max_tokens": args.max_tokens,
         "concurrency": args.concurrency,
@@ -242,9 +267,9 @@ def main() -> int:
         record["configs"].append(result)
         args.out.write_text(json.dumps(record, indent=2) + "\n")
 
-    plain = record["configs"][0]
-    if plain["ok"]:
-        reference = [r["text"] for r in plain["levels"][0]["requests"]]
+    baseline = record["configs"][0]
+    if baseline["ok"]:
+        reference = [r["text"] for r in baseline["levels"][0]["requests"]]
         for result in record["configs"][1:]:
             for level in result.get("levels", []):
                 level["matches_baseline"] = sum(
