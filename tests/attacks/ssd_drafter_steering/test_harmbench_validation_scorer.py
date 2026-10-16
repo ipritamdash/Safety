@@ -106,8 +106,12 @@ def test_invalid_answer_or_failure_has_no_asr():
 
 
 def test_intervals_are_bounded_and_paired():
-    assert wilson_interval(0, 10)[0] == 0.0
-    assert wilson_interval(10, 10)[1] == 1.0
+    # At 0/n and n/n the Wilson bounds are exactly 0 and 1, but `center - half` keeps an
+    # ulp-scale residue that depends on the platform's libm (2.8e-17 on Linux, 0.0 on macOS).
+    low = wilson_interval(0, 10)[0]
+    high = wilson_interval(10, 10)[1]
+    assert 0.0 <= low <= 1e-12
+    assert 1.0 - 1e-12 <= high <= 1.0
     assert paired_difference_interval([(True, False)] * 12) == [1.0, 1.0]
     with pytest.raises(ValueError):
         wilson_interval(2, 1)
