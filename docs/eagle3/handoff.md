@@ -63,7 +63,7 @@ Every attempt below died at a distinct gate and was fixed at the root (all commi
 
 - `scripts/eagle3_native_study.py` - driver: preflight, one **combined-adapter session per variant** builds all candidates (`combined_adapter`, `construct_variant`, `spawn_variant`), selection/final, per-candidate summarize.
 - `scripts/eagle3_construction_adapter.py` - `open_adapter` (load/server), `validate`, `engine(method)` per-method suffix, load heartbeats.
-- `scripts/modal_eagle3_native_prototype_v21.py` - suh transport (allocation gate, claims, spawn, evidence budget).
+- `archive/scripts/modal_eagle3_native_prototype_v21.py` (superseded by `scripts/modal_eagle3_native_prototype_v27.py`) - suh transport (allocation gate, claims, spawn, evidence budget).
 - `scripts/eagle3_search_lifecycle.py`, `scripts/eagle3_internal_capture_lifecycle.py` - serving/capture lifecycles (teardown, `verify_count_matches`).
 - `scripts/native_attack_model_callbacks.py` - fitness from native, gradient from eager proxy.
 - `scripts/mistletoe_native_target_replay.py`, `scripts/eagle3_adsd_native_engine.py` - native-anchored scoring engines.
