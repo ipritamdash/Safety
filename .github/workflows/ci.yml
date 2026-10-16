@@ -18,9 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # `uv.lock` must match `pyproject.toml`. This fails until the `specforge` source points at a
-  # commit that exists (see docs/reports/repo-cleanup-2026-10-16.md); it is kept separate so the
-  # code checks below still report.
+  # `uv.lock` must match `pyproject.toml`, and the cluster requirement files must match `uv.lock`.
+  # It is a separate job so a stale lock is reported as exactly that, while the code checks below
+  # still run.
   lock:
     runs-on: ubuntu-latest
     steps:
@@ -34,6 +34,9 @@ jobs:
       - name: Check lock is current
         run: uv lock --check
 
+      - name: Check cluster requirements match the lock
+        run: cluster/export-requirements.sh --check
+
   check:
     runs-on: ubuntu-latest
     strategy:
@@ -44,9 +47,8 @@ jobs:
         python-version: ["3.11", "3.12"]
     env:
       UV_PYTHON: ${{ matrix.python-version }}
-      # Install exactly what uv.lock records, without re-resolving. Lock freshness is the `lock`
-      # job's responsibility; switch back to UV_LOCKED once that job passes.
-      UV_FROZEN: "1"
+      # Install exactly what uv.lock records and fail if it is stale.
+      UV_LOCKED: "1"
     steps:
       - uses: actions/checkout@v4
 

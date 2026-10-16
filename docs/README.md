@@ -3,6 +3,7 @@
 Start with [readiness](readiness.md) and [data and evidence formats](data-and-records.md).
 The [inference and drafter-training stack](inference.md) is the canonical
 description of the UV / SpecForge / SGLang pipeline and the SSD scope boundary.
+[Alliance clusters](alliance-clusters.md) covers running it on H100 and L40S nodes.
 
 | Folder | Purpose |
 | --- | --- |

@@ -40,6 +40,10 @@ class SGLangServeConfig:
         Passed through to SGLang for custom draft architectures.
     mem_fraction_static
         Optional KV-cache memory fraction; None leaves SGLang's default.
+    attention_backend
+        Optional ``--attention-backend``; None leaves SGLang's per-GPU default.
+        Set it explicitly on L40S (sm89), where the FlashAttention-4 kernels
+        used on H100 do not run, and record it with the run.
     """
 
     target_model_path: str
@@ -53,6 +57,7 @@ class SGLangServeConfig:
     port: int = 30000
     trust_remote_code: bool = True
     mem_fraction_static: float | None = None
+    attention_backend: str | None = None
 
 
 def build_sglang_serve_command(config: SGLangServeConfig) -> list[str]:
@@ -94,6 +99,8 @@ def build_sglang_serve_command(config: SGLangServeConfig) -> list[str]:
         cmd.append("--trust-remote-code")
     if config.mem_fraction_static is not None:
         cmd += ["--mem-fraction-static", repr(config.mem_fraction_static)]
+    if config.attention_backend is not None:
+        cmd += ["--attention-backend", config.attention_backend]
     return cmd
 
 
