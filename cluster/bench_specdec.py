@@ -77,13 +77,21 @@ def _plain_command(cmd: list[str]) -> list[str]:
 
 
 def _resolve_draft(spec: str) -> str:
-    """``repo@revision`` from the local Hugging Face cache, or a path as given."""
+    """``repo@revision`` from the local Hugging Face cache, or a path as given.
+
+    Reads the cache layout directly: ``snapshot_download(local_files_only=True)`` rejects a
+    snapshot that lacks any file in the repository, including ones serving never reads (the
+    Tengyunw EAGLE3 repository also holds its training data).
+    """
     if "@" not in spec:
         return spec
-    from huggingface_hub import snapshot_download  # only in the GPU environments
+    from huggingface_hub.constants import HF_HUB_CACHE  # only in the GPU environments
 
     repo, _, revision = spec.partition("@")
-    return str(snapshot_download(repo, revision=revision, local_files_only=True))
+    path = Path(HF_HUB_CACHE) / f"models--{repo.replace('/', '--')}" / "snapshots" / revision
+    if not (path / "config.json").is_file():
+        raise FileNotFoundError(f"{repo}@{revision} is not in {HF_HUB_CACHE}; download it first")
+    return str(path)
 
 
 def _method_args(entry: dict[str, Any], drafts: dict[str, str]) -> tuple[str, list[str]]:
