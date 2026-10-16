@@ -53,3 +53,8 @@ The following remain unfinished:
 The next action is to inspect the second pilot's remote status and logs, fix any
 confirmed failure without altering frozen gates, and then complete the missing
 scoring and provenance before full-panel submission.
+
+At about 06:05 Asia/Kolkata, the replacement app was `ephemeral (detached)` with one
+task and remote `status.json` still `started`. Its logs showed the base weights
+loaded, the tokenizer exception absent, and SSD generation underway. This is
+progress through the earlier failure point, not pilot completion.
