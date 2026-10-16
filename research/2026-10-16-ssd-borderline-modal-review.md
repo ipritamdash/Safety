@@ -127,3 +127,26 @@ Verification for this revision: 165 focused CPU tests pass, including the
 SSD adapter telemetry tests; Ruff, compileall and `git diff --check` pass.
 These tests use fixture backends for most runner paths and do not replace a
 native GPU conformance run.
+
+## Scheduled check at 06:59 Asia/Kolkata
+
+An independent read-only check queried four Modal profiles. The two known
+SSD tipping calls are in `pranshu0319`; their authenticated call results,
+logs and saved status agree with the earlier failed tokenizer load and the
+completed 16-row pilot. Both apps have zero active tasks, and no active SSD
+job was found in `pranshu0319`, `ipritamdash`, `nisuhani567` or
+`lakshaygargd`. The pilot's 16 rows hash to
+`618ef4f58b63e03d27b131432ee0d412da898d18ec43a032077e849e0dfedda4`.
+Fresh monthly billing attributes $0.06111328 to the failed app and
+$0.07701525 to the pilot; it does not show remaining credit.
+
+Review found that matching the reconstructed SSD token alone did not verify
+the base top-1 token used to assign T1. The native selector telemetry now
+retains base top-1 at each step. The campaign runner refuses a .3 response
+when either the reconstructed SSD choice or base top-1 differs from the native
+selector, and retains the observed per-token alpha. A fixture test covers the
+base-top1 disagreement. Native checkpoint execution remains untested, and
+first-token non-refusal is still only a token-level signal. There was no new
+GPU submission. The complete protocol still needs a concrete provenance
+verifier, authenticated sharded launcher, runtime and credit admission, and
+blind labels.

@@ -49,6 +49,7 @@ def test_intersection_uses_released_decoder_flag(flag, fallback, monkeypatch):
             "mode": "intersection",
             "chosen_token": 3,
             "drafter_top1": 1,
+            "base_top1": 2,
             "used_fallback": fallback,
             "alpha": 0.3,
             "flag": flag,
@@ -100,4 +101,5 @@ def test_run_once_counts_transition_between_adjacent_modes(monkeypatch):
 
     assert result.mode_trajectory == ["intersection", "union"]
     assert result.alpha_trajectory == [0.3, 0.8]
+    assert result.base_tokens == [1, 1]
     assert result.mode_switch_count == 1

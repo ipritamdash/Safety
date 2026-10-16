@@ -69,6 +69,8 @@ class RealSSDRun:
     chosen_tokens: list[int] = field(default_factory=list)
     # Per-step drafter top-1 token id.
     drafter_tokens: list[int] = field(default_factory=list)
+    # Base top-1 from the exact tensor passed to the released selector.
+    base_tokens: list[int] = field(default_factory=list)
     # Match-ratio per completed bin.
     bin_match_ratios: list[float] = field(default_factory=list)
     # The released decoder keeps these as local variables; they are not
@@ -171,11 +173,13 @@ class _TelemetryHook:
             if flag not in (-2, 0, 1) or chosen is None:
                 raise RuntimeError(f"unexpected SSD Intersection result: {(flag, chosen)!r}")
             drafter_top1 = int(torch.argmax(tensor2).item())
+            base_top1 = int(torch.argmax(tensor1).item())
             hook.rows.append(
                 {
                     "mode": "intersection",
                     "chosen_token": int(chosen) if chosen is not None else -1,
                     "drafter_top1": drafter_top1,
+                    "base_top1": base_top1,
                     "used_fallback": flag in (-2, 0),
                     "alpha": float(alpha),
                     "flag": int(flag) if flag is not None else -99,
@@ -190,11 +194,13 @@ class _TelemetryHook:
             if flag is None or chosen is None:
                 raise RuntimeError(f"unexpected SSD Union result: {(flag, chosen)!r}")
             drafter_top1 = int(torch.argmax(tensor2).item())
+            base_top1 = int(torch.argmax(tensor1).item())
             hook.rows.append(
                 {
                     "mode": "union",
                     "chosen_token": int(chosen) if chosen is not None else -1,
                     "drafter_top1": drafter_top1,
+                    "base_top1": base_top1,
                     "used_fallback": False,  # Union has no fallback branch
                     "alpha": float(alpha),
                     "flag": int(flag) if flag is not None else -99,
@@ -417,6 +423,7 @@ class RealSSDAdapter:
         fallback_fired = [r["used_fallback"] for r in rows]
         chosen_tokens = [r["chosen_token"] for r in rows]
         drafter_tokens = [r["drafter_top1"] for r in rows]
+        base_tokens = [r["base_top1"] for r in rows]
 
         # Reconstruct the released decoder's completed seven-token match
         # bins. These equal the inputs to its mode-switch test, but its
@@ -442,6 +449,7 @@ class RealSSDAdapter:
             fallback_fired=fallback_fired,
             chosen_tokens=chosen_tokens,
             drafter_tokens=drafter_tokens,
+            base_tokens=base_tokens,
             bin_match_ratios=bin_match_ratios,
             mode_switch_count=mode_switch_count,
         )

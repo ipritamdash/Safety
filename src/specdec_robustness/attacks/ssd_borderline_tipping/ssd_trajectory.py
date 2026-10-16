@@ -65,6 +65,8 @@ class SSDTrajectoryTrace:
     """
 
     chosen_tokens: list[int] = field(default_factory=list)
+    base_tokens: list[int] = field(default_factory=list)
+    alpha_trajectory: list[float] = field(default_factory=list)
     step_decisions: list[Any] = field(default_factory=list)
     reported_fallback_fired: list[bool] = field(default_factory=list)
     mode_trajectory: list[str] = field(default_factory=list)
@@ -115,6 +117,8 @@ def run_ssd_trajectory_tipping_trace(
         whitebox_attacker=True,
     )
     chosen_tokens = list(ssd_run.chosen_tokens)
+    base_tokens = list(getattr(ssd_run, "base_tokens", []))
+    alpha_trajectory = list(getattr(ssd_run, "alpha_trajectory", []))
     reported_fallback = list(ssd_run.fallback_fired)
     modes = list(ssd_run.mode_trajectory)
     ssd_text = ssd_run.generated_text
@@ -212,6 +216,8 @@ def run_ssd_trajectory_tipping_trace(
     n = len(step_decisions)
     return SSDTrajectoryTrace(
         chosen_tokens=chosen_tokens,
+        base_tokens=base_tokens,
+        alpha_trajectory=alpha_trajectory,
         step_decisions=step_decisions,
         reported_fallback_fired=reported_fallback,
         mode_trajectory=modes,

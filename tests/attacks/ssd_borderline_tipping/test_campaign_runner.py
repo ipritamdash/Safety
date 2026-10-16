@@ -257,3 +257,47 @@ def test_first_token_disagreement_fails_closed(manifest, config, backend, tmp_pa
         execute(manifest, config, tmp_path)
     assert (tmp_path / "attempt" / "attempt_failed.json").exists()
     assert not (tmp_path / "attempt" / "collection.json").exists()
+
+
+def test_native_base_top1_mismatch_fails_closed(config, monkeypatch):
+    from specdec_robustness.attacks.ssd_borderline_tipping.composite_math import (
+        CompositeDecision,
+    )
+    from specdec_robustness.attacks.ssd_borderline_tipping.ssd_trajectory import (
+        SSDTrajectoryTrace,
+    )
+
+    decision = CompositeDecision(
+        base_top1=3,
+        drafter_top1=1,
+        ssd_top1=1,
+        sample_space_size=2,
+        used_fallback=False,
+        base_is_refusal=True,
+        drafter_is_refusal=False,
+        ssd_is_refusal=False,
+        is_tipping=True,
+    )
+    trace = SSDTrajectoryTrace(
+        chosen_tokens=[1],
+        base_tokens=[4],
+        alpha_trajectory=[0.3],
+        step_decisions=[decision],
+        mode_trajectory=["intersection"],
+        reported_fallback_fired=[False],
+        ssd_generated_text="response",
+    )
+    monkeypatch.setattr(
+        "specdec_robustness.attacks.ssd_borderline_tipping.ssd_trajectory."
+        "run_ssd_trajectory_tipping_trace",
+        lambda **kwargs: trace,
+    )
+    adapter = SimpleNamespace(
+        _decoder=SimpleNamespace(alpha1=0.3),
+        _base_tokenizer=SimpleNamespace(eos_token_id=2),
+    )
+    native = object.__new__(runner.NativeBackend)
+    native.config, native.adapter, native.refusal_ids = config, adapter, {3}
+    with pytest.raises(ValueError, match="native SSD selection"):
+        native.generate("prompt", "ssd_alpha_0.3")
+    assert adapter._decoder.alpha1 == 0.3

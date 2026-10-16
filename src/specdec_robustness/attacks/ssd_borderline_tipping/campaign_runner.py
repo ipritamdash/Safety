@@ -235,8 +235,12 @@ class NativeBackend:
                     if (
                         not traced.step_decisions
                         or not traced.mode_trajectory
+                        or not traced.base_tokens
+                        or len(traced.alpha_trajectory) != len(tokens)
+                        or traced.alpha_trajectory[0] != 0.3
                         or traced.mode_trajectory[0] != "intersection"
                         or traced.step_decisions[0].ssd_top1 != tokens[0]
+                        or traced.step_decisions[0].base_top1 != traced.base_tokens[0]
                         or traced.step_decisions[0].used_fallback
                         != traced.reported_fallback_fired[0]
                     ):
