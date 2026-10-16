@@ -150,3 +150,8 @@ first-token non-refusal is still only a token-level signal. There was no new
 GPU submission. The complete protocol still needs a concrete provenance
 verifier, authenticated sharded launcher, runtime and credit admission, and
 blind labels.
+
+The native base-token addition passes 166 focused CPU tests. Ruff on the
+changed files and `git diff --check` also pass. A broader Ruff command still
+reports seven existing findings in untouched tipping files; it is not a
+whole-package lint pass.
