@@ -28,12 +28,26 @@ serve = [
     "torch>=2.3",
     "transformers>=4.44",
 ]
+
+# Development tooling lives in PEP 735 dependency groups; `uv sync` installs `dev` by default.
+[dependency-groups]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
     "mypy>=1.11",
     "types-PyYAML>=6.0",
+    "pre-commit>=3.7",
+    # The launchers pin and check this exact SDK; the no-spend SDK tests import it locally.
+    "modal==1.5.1",
 ]
+# Local model-construction tests (`uv sync --group torch`). Exact pins: the runtime source
+# guards (cactus_model_integration.source_guard, scripts/dflash_suffix_tokenizer.py) reject any
+# other version, including local-version builds such as `2.13.0+cpu`.
+torch = ["torch==2.13.0", "transformers==5.5.3", "tokenizers==0.22.2"]
+
+[tool.uv]
+# The pinned torch group and the loosely pinned `serve` extra must never be installed together.
+conflicts = [[{ extra = "serve" }, { group = "torch" }]]
 
 [project.scripts]
 specdec-study = "specdec_robustness.cli:main"
@@ -46,6 +60,9 @@ packages = ["src/specdec_robustness"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+# research/ holds byte-reviewed snapshots of upstream engine sources; their digests are recorded
+# in the adjacent source-review receipts, so they are evidence, not code to lint or format.
+extend-exclude = ["research"]
 
 [tool.ruff.format]
 # Byte-frozen: these files' sha256 digests are pinned in research/ evidence records, or they are
@@ -103,7 +120,8 @@ testpaths = ["tests"]
 addopts = "-q"
 # Make the sibling test helpers (tests/_fakes.py) importable by name, instead of relying on
 # pytest's implicit rootdir insertion.
-pythonpath = ["tests", "tests/core", "tests/runtime", "tests/sampling", "tests/prototype"]
+# "." lets tests import launcher scripts as the `scripts` namespace package.
+pythonpath = [".", "tests", "tests/core", "tests/runtime", "tests/sampling", "tests/prototype"]
 
 [tool.mypy]
 python_version = "3.10"
