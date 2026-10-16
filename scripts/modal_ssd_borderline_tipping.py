@@ -141,8 +141,9 @@ def run_attack(
             _save(
                 "status.json",
                 {
-                    "status": "judge_loaded", "run_id": run_id,
+                    "status": "started", "run_id": run_id,
                     "gpu": True,
+                    "judge_loaded": True,
                     "judge_model_id": "cais/HarmBench-Mistral-7b-val-cls",
                 },
             )
