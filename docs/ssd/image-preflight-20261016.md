@@ -33,3 +33,11 @@ Added `model_preparation.prepare_models` to verify existing base/drafter snapsho
 ## Preparation command, 13:10 UTC
 
 Added `python -m specdec_robustness.attacks.ssd_borderline_tipping.model_preparation --config inputs.json`. It resolves relative paths against the configuration file, rejects unknown/duplicate fields and malformed types, and verifies existing snapshots before writing a receipt. Root reviewed the diff and reran preparation plus publisher tests: 74 passed. Fixtures exercise the actual CLI but do not constitute verification of real model snapshots. No provider allocation occurred and `pranshu0319` still lists no apps. Remaining next action is actual metadata/snapshot acquisition and complete launch integration.
+
+## Local model inventory, 14:10 UTC
+
+The independent targeted cache inspection found only tokenizer files for the pinned base and drafter: 9,141,304 and 17,265,174 bytes respectively. Configuration and weight artifacts are absent locally. The retained expert API response contains filenames without sizes/blob IDs/LFS hashes and cannot satisfy the publisher verifier. Exact missing byte counts are therefore unknown. Next step: acquire pinned-revision file metadata, retain acquisition evidence, derive the loader-file partition, and complete the snapshots before invoking preparation. No cloud job was submitted; the current `pranshu0319` app list is empty.
+
+## Publisher metadata acquired, 15:10 UTC
+
+Root reviewed and executed the new public metadata acquisition CLI for both exact revisions. Raw responses and receipts are retained in `/private/tmp/ssd-base-metadata-20261016-1510` and `/private/tmp/ssd-expert-metadata-20261016-1510`. SHA-256 values are `8de47ff4ed2d5edfb9fba3a8eae112a4deb76a627473dc087c761e5a453fcf28` and `45cccb22e1a5fcae39d339cb9bb73deb9e4bb69b7a8fed68e8dde9741eac1c2b`. Full publisher inventories total 32,132,582,323 and 2,488,918,855 bytes; these include alternate/training/documentation artifacts and are not the required loader download sizes. Sixty-seven metadata/verifier tests pass. No weights were downloaded or GPU allocated. Next: derive the declared loader-file partition and acquire its missing files.
