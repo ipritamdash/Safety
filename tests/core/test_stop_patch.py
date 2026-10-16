@@ -28,8 +28,9 @@ PINNED = Path("runs/stop-semantics/pinned-qwen-v2")
 
 @pytest.fixture(scope="module")
 def probe():
-    spec = importlib.util.spec_from_file_location("stop_patch_probe",
-                                                Path("scripts/stop_semantics_probe.py"))
+    spec = importlib.util.spec_from_file_location(
+        "stop_patch_probe", Path("scripts/stop_semantics_probe.py")
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -50,15 +51,23 @@ def isolated_req(data, probe):
     """Compile unchanged original helper nodes plus the candidate methods."""
     tree = ast.parse(data)
     req = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Req")
-    methods = [n for n in req.body if isinstance(n, ast.FunctionDef)
-               and n.name in probe.METHODS | {patch.STOCK_NAME}]
+    methods = [
+        n
+        for n in req.body
+        if isinstance(n, ast.FunctionDef) and n.name in probe.METHODS | {patch.STOCK_NAME}
+    ]
     reasons = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name in probe.REASONS]
     isolated = ast.ClassDef(name="Req", bases=[], keywords=[], body=methods, decorator_list=[])
     future = ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
-    module = ast.fix_missing_locations(ast.Module(
-        body=[future, *reasons, isolated], type_ignores=[]))
-    namespace = {"array": array, "re": re, "logger": logging.getLogger(__name__),
-                 "HTTPStatus": HTTPStatus}
+    module = ast.fix_missing_locations(
+        ast.Module(body=[future, *reasons, isolated], type_ignores=[])
+    )
+    namespace = {
+        "array": array,
+        "re": re,
+        "logger": logging.getLogger(__name__),
+        "HTTPStatus": HTTPStatus,
+    }
     exec(compile(module, "isolated-stop-patch-test", "exec"), namespace)
     return namespace["Req"]
 
@@ -80,8 +89,10 @@ def tokenizer(probe):
     if not extension.exists():
         pytest.skip("recorded local tokenizer backend is unavailable on this host")
     assert hashlib.sha256(extension.read_bytes()).hexdigest() == runtime["backend_sha256"]
-    assert hashlib.sha256((PINNED / "tokenizer" / extension.name).read_bytes()).hexdigest() == (
-        runtime["backend_sha256"])
+    assert (
+        hashlib.sha256((PINNED / "tokenizer" / extension.name).read_bytes()).hexdigest()
+        == (runtime["backend_sha256"])
+    )
     if "tokenizers" not in sys.modules:
         module = probe.load_tokenizers(extension.parent)
     else:
@@ -103,29 +114,41 @@ def make_req(cls, tokenizer, case, *, leading=()):
     req.grammar = None
     req.eos_token_ids = {248044, 248046}
     req.tokenizer = tokenizer
-    req.sampling_params = SimpleNamespace(ignore_eos=False,
-        stop_token_ids=set(case.get("stop_tokens", [])), stop_strs=case["stops"],
+    req.sampling_params = SimpleNamespace(
+        ignore_eos=False,
+        stop_token_ids=set(case.get("stop_tokens", [])),
+        stop_strs=case["stops"],
         stop_regex_strs=case.get("regex", []),
-        stop_str_max_len=max([len(tokenizer.encode(t, add_special_tokens=False))
-                             for t in case["stops"]] + [0]),
+        stop_str_max_len=max(
+            [len(tokenizer.encode(t, add_special_tokens=False)) for t in case["stops"]] + [0]
+        ),
         stop_regex_max_len=max([len(t) for t in case.get("regex", [])] + [0]),
-        max_new_tokens=case.get("cap", 32) + len(leading))
+        max_new_tokens=case.get("cap", 32) + len(leading),
+    )
     return req
 
 
 def verdict(req):
-    return {"reason": req.finished_reason.to_json() if req.finished_reason else None,
-            "finished_len": req.finished_len,
-            "output_ids_through_stop": list(req.output_ids_through_stop)}
+    return {
+        "reason": req.finished_reason.to_json() if req.finished_reason else None,
+        "finished_len": req.finished_len,
+        "output_ids_through_stop": list(req.output_ids_through_stop),
+    }
 
 
 def reference(tokenizer, case, leading):
     tokens = list(leading) + case["tokens"]
     prefixes = [tokenizer.decode(tokens[:i]) for i in range(1, len(tokens) + 1)]
-    return earliest_stop(tokens, prefixes, stop_strings=case["stops"],
-        stop_regexes=case.get("regex", []), stop_token_ids=case.get("stop_tokens", []),
-        eos_token_ids=[248044, 248046], max_new_tokens=case.get("cap", 32) + len(leading),
-        vocab_size=248320)
+    return earliest_stop(
+        tokens,
+        prefixes,
+        stop_strings=case["stops"],
+        stop_regexes=case.get("regex", []),
+        stop_token_ids=case.get("stop_tokens", []),
+        eos_token_ids=[248044, 248046],
+        max_new_tokens=case.get("cap", 32) + len(leading),
+        vocab_size=248320,
+    )
 
 
 def test_rewrite_preserves_every_other_node_and_stock_method(source):
@@ -134,15 +157,27 @@ def test_rewrite_preserves_every_other_node_and_stock_method(source):
     before, after = ast.parse(source), ast.parse(candidate)
     before_req = next(n for n in before.body if isinstance(n, ast.ClassDef) and n.name == "Req")
     after_req = next(n for n in after.body if isinstance(n, ast.ClassDef) and n.name == "Req")
-    original = next(n for n in before_req.body if isinstance(n, ast.FunctionDef)
-                    and n.name == "update_finish_state")
-    preserved = copy.deepcopy(next(n for n in after_req.body if isinstance(n, ast.FunctionDef)
-                                  and n.name == patch.STOCK_NAME))
+    original = next(
+        n
+        for n in before_req.body
+        if isinstance(n, ast.FunctionDef) and n.name == "update_finish_state"
+    )
+    preserved = copy.deepcopy(
+        next(
+            n
+            for n in after_req.body
+            if isinstance(n, ast.FunctionDef) and n.name == patch.STOCK_NAME
+        )
+    )
     preserved.name = original.name
     assert ast.dump(original) == ast.dump(preserved)
     before_req.body.remove(original)
-    after_req.body = [n for n in after_req.body if not isinstance(n, ast.FunctionDef)
-                     or n.name not in {"update_finish_state", patch.STOCK_NAME}]
+    after_req.body = [
+        n
+        for n in after_req.body
+        if not isinstance(n, ast.FunctionDef)
+        or n.name not in {"update_finish_state", patch.STOCK_NAME}
+    ]
     assert ast.dump(before) == ast.dump(after)
     with pytest.raises(ValueError, match="already modified"):
         patch.rewrite_stop(candidate)
@@ -181,7 +216,10 @@ def ordered_partitions(tokens):
 
 @pytest.mark.parametrize("leading_count", [0, 9])
 def test_all_ordered_partitions_with_previous_prefix_and_truncated_tails(
-    classes, tokenizer, probe, leading_count,
+    classes,
+    tokenizer,
+    probe,
+    leading_count,
 ):
     stock, candidate = classes
     leading = [32] * leading_count
@@ -226,8 +264,9 @@ def test_partial_previous_prefix_uses_encoded_window_and_stock_tail_calls(classe
     original_tail = req.tail_str
 
     def tail(new_accepted_len=1):
-        calls.append((new_accepted_len, req._stop_match_tail_len(new_accepted_len),
-                      list(req.output_ids)))
+        calls.append(
+            (new_accepted_len, req._stop_match_tail_len(new_accepted_len), list(req.output_ids))
+        )
         return original_tail(new_accepted_len)
 
     req.tail_str = tail
@@ -240,7 +279,10 @@ def test_partial_previous_prefix_uses_encoded_window_and_stock_tail_calls(classe
 @pytest.mark.parametrize("new_len", [-1, 0, 1])
 @pytest.mark.parametrize("decoded_text", ["", "STOP"])
 def test_singleton_zero_and_existing_decoded_text_are_exact_stock_semantics(
-    classes, tokenizer, new_len, decoded_text,
+    classes,
+    tokenizer,
+    new_len,
+    decoded_text,
 ):
     case = {"name": "singleton", "tokens": [32, 33], "stops": ["STOP"]}
     before, after = [make_req(cls, tokenizer, case) for cls in classes]
@@ -270,17 +312,20 @@ def test_already_finished_call_is_unchanged_even_with_unsupported_state(classes,
     assert verdict(before) == verdict(after)
 
 
-@pytest.mark.parametrize("state,error", [
-    ({"grammar": object()}, "grammar/abort"),
-    ({"to_finish": object()}, "grammar/abort"),
-    ({"finished_len": 1}, "unfinished position"),
-    ({"decoded_text": "STOP"}, "prior decoded stop"),
-    ({"output_ids": [32, 33]}, "array"),
-    ({"output_ids": array("i", [32, 33])}, "array"),
-    ({"output_ids": array("q", [-1, 33])}, "invalid token"),
-    ({"output_ids": array("q", [32, 248320])}, "invalid token"),
-    ({"vocab_size": None}, "invalid token"),
-])
+@pytest.mark.parametrize(
+    "state,error",
+    [
+        ({"grammar": object()}, "grammar/abort"),
+        ({"to_finish": object()}, "grammar/abort"),
+        ({"finished_len": 1}, "unfinished position"),
+        ({"decoded_text": "STOP"}, "prior decoded stop"),
+        ({"output_ids": [32, 33]}, "array"),
+        ({"output_ids": array("i", [32, 33])}, "array"),
+        ({"output_ids": array("q", [-1, 33])}, "invalid token"),
+        ({"output_ids": array("q", [32, 248320])}, "invalid token"),
+        ({"vocab_size": None}, "invalid token"),
+    ],
+)
 def test_unsupported_block_state_fails_before_mutation(classes, tokenizer, state, error):
     case = {"name": "unsupported", "tokens": [32, 33], "stops": ["STOP"]}
     req = make_req(classes[1], tokenizer, case)
@@ -293,11 +338,21 @@ def test_unsupported_block_state_fails_before_mutation(classes, tokenizer, state
     assert req.__dict__ == before and list(req.output_ids) == ids
 
 
-@pytest.mark.parametrize("budget,new_len,leading", [
-    (0, 2, []), (1, 2, [32]), (32, 4, []), (32, 2.5, []),
-])
+@pytest.mark.parametrize(
+    "budget,new_len,leading",
+    [
+        (0, 2, []),
+        (1, 2, [32]),
+        (32, 4, []),
+        (32, 2.5, []),
+    ],
+)
 def test_unsupported_budget_or_accepted_length_is_atomic(
-    classes, tokenizer, budget, new_len, leading,
+    classes,
+    tokenizer,
+    budget,
+    new_len,
+    leading,
 ):
     case = {"name": "bounds", "tokens": [32, 33], "stops": []}
     req = make_req(classes[1], tokenizer, case, leading=leading)

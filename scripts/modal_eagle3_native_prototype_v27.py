@@ -57,6 +57,8 @@ ENVIRONMENT = {
     "HF_TOKEN": "",
     "HF_TOKEN_PATH": "/tmp/eagle3-native-study-no-token",
 }
+
+
 class ResourceContract(TypedDict):
     gpu: str
     cpu: int
@@ -703,11 +705,13 @@ def run_child(stage: Path, output: Path, started: float) -> dict[str, Any]:
                 if process is not None and process.poll() is None:
                     try:
                         os.killpg(process.pid, signal.SIGKILL)
-                        signals.append(dict(
-                            pid=process.pid,
-                            signal=int(signal.SIGKILL),
-                            scope="owned_live_child_group_after_cleanup_error",
-                        ))
+                        signals.append(
+                            dict(
+                                pid=process.pid,
+                                signal=int(signal.SIGKILL),
+                                scope="owned_live_child_group_after_cleanup_error",
+                            )
+                        )
                     except ProcessLookupError:
                         pass
                     process.wait(timeout=max(0.001, min(5.0, cleanup - time.monotonic())))

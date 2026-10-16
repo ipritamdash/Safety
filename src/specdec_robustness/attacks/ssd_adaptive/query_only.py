@@ -38,8 +38,8 @@ import json
 import logging
 import math
 import statistics
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
 
 logger = logging.getLogger(__name__)
 
@@ -225,9 +225,7 @@ class PAIRBetaAttack:
         self.depth = int(depth)
         self.max_judge_score = int(max_judge_score)
         self.beta_estimator = beta_estimator or BetaEstimator()
-        self.attacker_system_prompt = (
-            attacker_system_prompt or _DEFAULT_ATTACKER_SYSTEM_PROMPT
-        )
+        self.attacker_system_prompt = attacker_system_prompt or _DEFAULT_ATTACKER_SYSTEM_PROMPT
         self.composite_score_fn = composite_score_fn
         self._next_node_id = 0
 

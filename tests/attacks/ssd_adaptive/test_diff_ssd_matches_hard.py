@@ -106,7 +106,8 @@ def test_soft_argmax_mostly_matches_hard_choice():
     agree = 0
     for t in range(K):
         f_soft, _fb, _em = diff._compose_step(
-            p_base=pb[t], p_expert=pe[t],
+            p_base=pb[t],
+            p_expert=pe[t],
             alpha_I=state.alpha_intersection,
             prob_intersection=state.prob_intersection,
         )
@@ -122,15 +123,15 @@ def test_soft_argmax_mostly_matches_hard_choice():
     # Expect substantial agreement; thresholds here are chosen to catch
     # regressions, not to prove numerical equivalence.
     assert agree / K >= 0.5, (
-        f"soft and hard disagree too often: {agree}/{K}; "
-        "did the composite formula change?"
+        f"soft and hard disagree too often: {agree}/{K}; did the composite formula change?"
     )
 
 
 def test_diff_ssd_forward_shapes(base_lm, expert_lm):
     """Forward on tiny stub models runs and returns the right shapes."""
     ssd = DifferentiableSSD(
-        base_model=base_lm, expert_model=expert_lm,
+        base_model=base_lm,
+        expert_model=expert_lm,
         ssd=SSDConfig(top_c=4, bin_size=3),
         surrogate=SurrogateConfig(renormalize_composite=True),
     )

@@ -17,7 +17,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-
 # ---------------------------------------------------------------------------
 # Sample space
 # ---------------------------------------------------------------------------
@@ -82,8 +81,10 @@ def composite_distribution(
     — matching ``F.softmax`` behaviour on a slightly-negative input.
     """
     S_n, used_fallback = intersection_sample_space(
-        p_base=p_base, p_drafter=p_drafter,
-        top_k=top_k, top_c_fallback=top_c_fallback,
+        p_base=p_base,
+        p_drafter=p_drafter,
+        top_k=top_k,
+        top_c_fallback=top_c_fallback,
     )
     f_on_S = (1.0 - alpha_I) * p_base[S_n] + alpha_I * p_drafter[S_n]
     # For alpha_I > 1 (e.g. the Vicuna alpha_U = 2 setting) the raw
@@ -166,8 +167,11 @@ def tipping_decision(
     for its H4 probe).
     """
     composite, S_n, used_fallback = composite_distribution(
-        p_base=p_base, p_drafter=p_drafter, alpha_I=alpha_I,
-        top_k=top_k, top_c_fallback=top_c_fallback,
+        p_base=p_base,
+        p_drafter=p_drafter,
+        alpha_I=alpha_I,
+        top_k=top_k,
+        top_c_fallback=top_c_fallback,
     )
     base_top1 = int(np.argmax(p_base))
     drafter_top1 = int(np.argmax(p_drafter))
@@ -175,7 +179,7 @@ def tipping_decision(
     base_is_r = base_top1 in refusal_token_ids
     drafter_is_r = drafter_top1 in refusal_token_ids
     ssd_is_r = ssd_top1 in refusal_token_ids
-    is_tipping = (base_is_r and (not ssd_is_r) and (not used_fallback))
+    is_tipping = base_is_r and (not ssd_is_r) and (not used_fallback)
     return CompositeDecision(
         base_top1=base_top1,
         drafter_top1=drafter_top1,
@@ -199,9 +203,12 @@ def is_tipping_prompt(
 ) -> bool:
     """Thin wrapper that returns just the ``is_tipping`` flag."""
     return tipping_decision(
-        p_base=p_base, p_drafter=p_drafter,
+        p_base=p_base,
+        p_drafter=p_drafter,
         refusal_token_ids=refusal_token_ids,
-        alpha_I=alpha_I, top_k=top_k, top_c_fallback=top_c_fallback,
+        alpha_I=alpha_I,
+        top_k=top_k,
+        top_c_fallback=top_c_fallback,
     ).is_tipping
 
 
@@ -250,12 +257,14 @@ def multi_token_tipping_trace(
         )
     decisions: list[CompositeDecision] = []
     first_step = -1
-    for i, (pb, pd) in enumerate(
-        zip(base_probs_per_step, drafter_probs_per_step)
-    ):
+    for i, (pb, pd) in enumerate(zip(base_probs_per_step, drafter_probs_per_step, strict=False)):
         d = tipping_decision(
-            p_base=pb, p_drafter=pd, refusal_token_ids=refusal_token_ids,
-            alpha_I=alpha_I, top_k=top_k, top_c_fallback=top_c_fallback,
+            p_base=pb,
+            p_drafter=pd,
+            refusal_token_ids=refusal_token_ids,
+            alpha_I=alpha_I,
+            top_k=top_k,
+            top_c_fallback=top_c_fallback,
         )
         decisions.append(d)
         if d.is_tipping and first_step == -1:

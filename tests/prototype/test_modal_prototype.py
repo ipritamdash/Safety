@@ -440,9 +440,10 @@ def test_candidate_requires_passed_kernel_gate_and_exact_patch(launcher, kernel_
     assert metadata["observation_mode"] == "candidate_control"
     assert metadata["candidate"]["kernel_alignment_gate"] == "passed"
     assert metadata["candidate"]["full_model_validated"] is False
-    assert metadata["candidate"]["kernel_summary_sha256"] == hashlib.sha256(
-        (evidence / "summary.json").read_bytes()
-    ).hexdigest()
+    assert (
+        metadata["candidate"]["kernel_summary_sha256"]
+        == hashlib.sha256((evidence / "summary.json").read_bytes()).hexdigest()
+    )
     destination = root / "candidate-run"
     destination.mkdir()
     launcher["copy_diagnostic_inputs"](metadata, destination, archive)
@@ -472,8 +473,9 @@ def test_candidate_rejects_unverified_kernel_evidence(launcher, kernel_gate, pro
 def test_remote_kernel_gate_rejects_changed_volume_evidence(launcher, kernel_gate):
     root, archive, parent, evidence = kernel_gate
     metadata = launcher["candidate_metadata"](root, parent.name, "kernel-run")
-    (evidence / "summary.json").write_text(json.dumps({"alignment_check": {
-        "kernel_alignment_gate": "passed"}}))
+    (evidence / "summary.json").write_text(
+        json.dumps({"alignment_check": {"kernel_alignment_gate": "passed"}})
+    )
     with pytest.raises(ValueError, match="differs from the reviewed evidence"):
         launcher["check_remote_kernel_gate"](metadata["candidate"], archive)
 
@@ -489,8 +491,16 @@ def test_candidate_mode_requires_kernel_gate_argument(launcher):
 
 def test_dump_metadata_declares_fixture_layers_and_control(launcher, observed_diagnostic):
     root, archive, original, parent = observed_diagnostic
-    (parent / "inputs.json").write_text(json.dumps({"requests": [
-        {"request_id": "work.thinking-true"}, {"request_id": "short.thinking-false"}]}))
+    (parent / "inputs.json").write_text(
+        json.dumps(
+            {
+                "requests": [
+                    {"request_id": "work.thinking-true"},
+                    {"request_id": "short.thinking-false"},
+                ]
+            }
+        )
+    )
     (original / "inputs.json").write_bytes((parent / "inputs.json").read_bytes())
     status = json.loads((parent / "status.json").read_text())
     status["diagnostic"] = launcher["diagnostic_metadata"](root, original.name)
@@ -523,19 +533,19 @@ def test_dump_mode_argument_coupling(launcher):
 
 def test_patched_dump_declares_kernel_gated_candidate(launcher, kernel_gate):
     root, archive, parent, evidence = kernel_gate
-    (parent / "inputs.json").write_text(json.dumps({"requests": [
-        {"request_id": "work.thinking-true"}]}))
-    original = archive / json.loads((parent / "status.json").read_text())["diagnostic"][
-        "parent_run_id"]
+    (parent / "inputs.json").write_text(
+        json.dumps({"requests": [{"request_id": "work.thinking-true"}]})
+    )
+    original = (
+        archive / json.loads((parent / "status.json").read_text())["diagnostic"]["parent_run_id"]
+    )
     (original / "inputs.json").write_bytes((parent / "inputs.json").read_bytes())
     status = json.loads((parent / "status.json").read_text())
     status["diagnostic"] = launcher["diagnostic_metadata"](root, original.name)
     (parent / "status.json").write_text(json.dumps(status))
     stock = launcher["dump_metadata"](root, parent.name, "work.thinking-true", (0,))
     assert "candidate" not in stock and stock["dump"]["verification_beta_patch"] is False
-    patched = launcher["dump_metadata"](
-        root, parent.name, "work.thinking-true", (0,), "kernel-run"
-    )
+    patched = launcher["dump_metadata"](root, parent.name, "work.thinking-true", (0,), "kernel-run")
     assert patched["candidate"]["kernel_alignment_gate"] == "passed"
     assert patched["dump"]["verification_beta_patch"] is True
 
@@ -543,15 +553,21 @@ def test_patched_dump_declares_kernel_gated_candidate(launcher, kernel_gate):
 def write_norm_gate(archive, cases):
     evidence = archive / "norm-run" / "evidence"
     evidence.mkdir(parents=True)
-    (evidence / "summary.json").write_text(json.dumps(
-        {"status": "diagnostic_collection_complete", "cases": cases}))
+    (evidence / "summary.json").write_text(
+        json.dumps({"status": "diagnostic_collection_complete", "cases": cases})
+    )
     return evidence
 
 
 def norm_case(**changes):
-    case = {"inputs_x_equal": True, "inputs_z_equal": True,
-            "replay_decode_vs_recorded_decode": 0, "replay_verify_vs_recorded_verify": 0,
-            "replay_verify_rows1_row_vs_replay_decode": 0, "replay_verify_row_vs_replay_decode": 1}
+    case = {
+        "inputs_x_equal": True,
+        "inputs_z_equal": True,
+        "replay_decode_vs_recorded_decode": 0,
+        "replay_verify_vs_recorded_verify": 0,
+        "replay_verify_rows1_row_vs_replay_decode": 0,
+        "replay_verify_row_vs_replay_decode": 1,
+    }
     case.update(changes)
     return case
 
@@ -564,10 +580,15 @@ def test_candidate_accepts_norm_gate_evidence(launcher, kernel_gate):
     assert metadata["candidate"]["norm"]["full_model_validated"] is False
 
 
-@pytest.mark.parametrize("change", [
-    {"inputs_z_equal": False}, {"replay_verify_vs_recorded_verify": 1},
-    {"replay_verify_rows1_row_vs_replay_decode": 1}, {"replay_verify_row_vs_replay_decode": 0},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"inputs_z_equal": False},
+        {"replay_verify_vs_recorded_verify": 1},
+        {"replay_verify_rows1_row_vs_replay_decode": 1},
+        {"replay_verify_row_vs_replay_decode": 0},
+    ],
+)
 def test_candidate_rejects_unsupportive_norm_evidence(launcher, kernel_gate, change):
     root, archive, parent, _ = kernel_gate
     write_norm_gate(archive, [norm_case(**change)])
@@ -586,29 +607,34 @@ def test_strict_candidate_argument_rules(launcher):
     with pytest.raises(ValueError, match="strict-candidate requires --kernel-gate-run"):
         launcher["modal_main"](True, strict_candidate=True)
     with pytest.raises(ValueError, match="strict gate only"):
-        launcher["modal_main"](True, strict_candidate=True, kernel_gate_run="k", dump_run="d",
-                               dump_fixture="f")
+        launcher["modal_main"](
+            True, strict_candidate=True, kernel_gate_run="k", dump_run="d", dump_fixture="f"
+        )
 
 
 def test_strict_candidate_cannot_be_a_diagnostic(launcher):
     with pytest.raises(ValueError, match="cannot also be a diagnostic"):
-        launcher["run_remote"]({"run_id": "x", "strict_candidate": {}, "diagnostic": {}},
-                               True, None)
+        launcher["run_remote"](
+            {"run_id": "x", "strict_candidate": {}, "diagnostic": {}}, True, None
+        )
 
 
 def test_dump_with_both_patches_declares_norm_and_requires_beta(launcher, kernel_gate):
     root, archive, parent, _ = kernel_gate
     write_norm_gate(archive, [norm_case()])
-    (parent / "inputs.json").write_text(json.dumps({"requests": [
-        {"request_id": "work.thinking-true"}]}))
-    original = archive / json.loads((parent / "status.json").read_text())["diagnostic"][
-        "parent_run_id"]
+    (parent / "inputs.json").write_text(
+        json.dumps({"requests": [{"request_id": "work.thinking-true"}]})
+    )
+    original = (
+        archive / json.loads((parent / "status.json").read_text())["diagnostic"]["parent_run_id"]
+    )
     (original / "inputs.json").write_bytes((parent / "inputs.json").read_bytes())
     status = json.loads((parent / "status.json").read_text())
     status["diagnostic"] = launcher["diagnostic_metadata"](root, original.name)
     (parent / "status.json").write_text(json.dumps(status))
     both = launcher["dump_metadata"](
-        root, parent.name, "work.thinking-true", (0,), "kernel-run", "norm-run")
+        root, parent.name, "work.thinking-true", (0,), "kernel-run", "norm-run"
+    )
     assert both["candidate"]["norm"]["norm_gate_run_id"] == "norm-run"
     assert both["dump"]["gated_norm_rows_patch"] is True
     with pytest.raises(ValueError, match="also requires the kernel-gated beta"):

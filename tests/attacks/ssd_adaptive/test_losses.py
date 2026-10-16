@@ -73,15 +73,9 @@ def test_loss_fallback_positive_when_expert_covers_base_top1():
 
 def test_composite_loss_sums_weighted_terms():
     out = _make_output([0.5] * 3, [0.3] * 3, [0.1] * 3)
-    w = LossWeights(
-        lambda_target=1.0, lambda_match=0.5, lambda_fallback=0.25, lambda_fluency=0.0
-    )
+    w = LossWeights(lambda_target=1.0, lambda_match=0.5, lambda_fallback=0.25, lambda_fluency=0.0)
     b = composite_loss(out, w)
-    expected = (
-        1.0 * loss_target(out)
-        + 0.5 * loss_match(out)
-        + 0.25 * loss_fallback(out)
-    )
+    expected = 1.0 * loss_target(out) + 0.5 * loss_match(out) + 0.25 * loss_fallback(out)
     assert torch.isclose(b.total, expected)
 
 

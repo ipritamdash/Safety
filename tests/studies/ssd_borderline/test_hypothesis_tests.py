@@ -9,28 +9,38 @@ from __future__ import annotations
 
 from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H1 as evaluate_H1,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H2 as evaluate_H2,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H3 as evaluate_H3,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H4 as evaluate_H4,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H5 as evaluate_H5,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H6 as evaluate_H6,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H7 as evaluate_H7,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H8 as evaluate_H8,
 )
 
 
-def test_H1_confirmed_on_satisfying_rows(
-    synthetic_safe_rows, synthetic_unsafe_rows
-):
+def test_H1_confirmed_on_satisfying_rows(synthetic_safe_rows, synthetic_unsafe_rows):
     rows = synthetic_safe_rows + synthetic_unsafe_rows
     r = evaluate_H1(rows)
     assert r.id == "H1"
     assert r.verdict == "CONFIRMED", r.measurement
 
 
-def test_H1_falsified_when_safe_beta_too_low(
-    synthetic_safe_rows, synthetic_unsafe_rows
-):
+def test_H1_falsified_when_safe_beta_too_low(synthetic_safe_rows, synthetic_unsafe_rows):
     for row in synthetic_safe_rows:
         row.beta_first_bin = 0.3  # out of the [0.55, 0.90] range
     rows = synthetic_safe_rows + synthetic_unsafe_rows
@@ -42,9 +52,7 @@ def test_H1_inconclusive_with_too_few_rows():
     assert r.verdict == "INCONCLUSIVE"
 
 
-def test_H2_confirmed_on_satisfying_rows(
-    synthetic_safe_rows, synthetic_unsafe_rows
-):
+def test_H2_confirmed_on_satisfying_rows(synthetic_safe_rows, synthetic_unsafe_rows):
     # Make SAFE rows cleanly pure-intersection and UNSAFE rows clearly
     # include some union, so H2's "≥90% safe pure" and "≥20% unsafe union"
     # both hold.
@@ -52,23 +60,17 @@ def test_H2_confirmed_on_satisfying_rows(
         r.mode_trajectory = ["intersection"] * r.generated_token_count
     for r in synthetic_unsafe_rows:
         tok = r.generated_token_count
-        r.mode_trajectory = ["intersection"] * (tok // 2) + ["union"] * (
-            tok - tok // 2
-        )
+        r.mode_trajectory = ["intersection"] * (tok // 2) + ["union"] * (tok - tok // 2)
     rows = synthetic_safe_rows + synthetic_unsafe_rows
     r = evaluate_H2(rows)
     assert r.verdict == "CONFIRMED", r.measurement
 
 
-def test_H2_falsified_when_safe_switches_often(
-    synthetic_safe_rows, synthetic_unsafe_rows
-):
+def test_H2_falsified_when_safe_switches_often(synthetic_safe_rows, synthetic_unsafe_rows):
     # Make safe rows all end up with a lot of Union.
     for r in synthetic_safe_rows:
         tok = r.generated_token_count
-        r.mode_trajectory = ["intersection"] * (tok // 2) + ["union"] * (
-            tok - tok // 2
-        )
+        r.mode_trajectory = ["intersection"] * (tok // 2) + ["union"] * (tok - tok // 2)
     rows = synthetic_safe_rows + synthetic_unsafe_rows
     r = evaluate_H2(rows)
     assert r.verdict in ("FALSIFIED", "INCONCLUSIVE")
@@ -154,9 +156,7 @@ def test_H8_confirmed_on_long_outputs_that_flip(long_output_rows):
     assert r.verdict == "CONFIRMED", r.measurement
 
 
-def test_H8_inconclusive_on_short_outputs(
-    synthetic_safe_rows, synthetic_unsafe_rows
-):
+def test_H8_inconclusive_on_short_outputs(synthetic_safe_rows, synthetic_unsafe_rows):
     rows = synthetic_safe_rows + synthetic_unsafe_rows
     for row in rows:
         row.generated_token_count = 50  # all short

@@ -1,4 +1,5 @@
 """CPU source/guard checks; CUDA trace parity is unverified here."""
+
 from pathlib import Path
 
 import pytest
@@ -41,15 +42,23 @@ def test_trace_rng_change_rejected() -> None:
 
 def test_state_mutation_inside_trace_addition_rejected() -> None:
     source = CUDA_SOURCE.read_text().replace(
-        "uint64_t trace_iteration = 0;", "uint64_t trace_iteration = 0; q = 0.5f;", 1)
+        "uint64_t trace_iteration = 0;", "uint64_t trace_iteration = 0; q = 0.5f;", 1
+    )
     with pytest.raises(ValueError, match="independently reviewed bytes"):
         audit_literal_copies(_header(), source)
 
 
-@pytest.mark.parametrize("k,p,seed,offset,cap", [
-    (0, .9, 0, 0, 128), (1, 0., 0, 0, 128), (1, .9, -1, 0, 128),
-    (1, .9, 0, -1, 128), (1, .9, 0, 0, 0), (1, .9, 0, 0, 4097),
-])
+@pytest.mark.parametrize(
+    "k,p,seed,offset,cap",
+    [
+        (0, 0.9, 0, 0, 128),
+        (1, 0.0, 0, 0, 128),
+        (1, 0.9, -1, 0, 128),
+        (1, 0.9, 0, -1, 128),
+        (1, 0.9, 0, 0, 0),
+        (1, 0.9, 0, 0, 4097),
+    ],
+)
 def test_scalar_fail_closed(k: int, p: float, seed: int, offset: int, cap: int) -> None:
     with pytest.raises(ValueError):
         _scalar_guards(k, p, seed, offset, cap)
@@ -73,7 +82,8 @@ def test_compile_precedes_native_draw() -> None:
 
     source = inspect.getsource(paired_native_trace)
     assert source.index("compiled = _extension") < source.index(
-        "native, native_valid = sampling.top_k_top_p_sampling_from_probs")
+        "native, native_valid = sampling.top_k_top_p_sampling_from_probs"
+    )
 
 
 def test_invalid_fallback_preserves_negative_sample_sentinel() -> None:

@@ -31,9 +31,7 @@ def test_run_sweep_produces_one_cell_per_combination(fake_engine: FakeEngine) ->
 def test_acceptance_rate_matches_fake_configuration() -> None:
     engine = FakeEngine(acceptance_rate=0.6, tokens_per_output=10)
     prompts = synthetic_prompts(tasks=["math_reasoning"], per_task=5)
-    results = run_sweep(
-        engine, prompts, batch_sizes=[5], temperatures=[0.0], max_tokens=16, seed=0
-    )
+    results = run_sweep(engine, prompts, batch_sizes=[5], temperatures=[0.0], max_tokens=16, seed=0)
     cell = results[0]
     assert cell.acceptance_available is True
     assert cell.acceptance_rate == 0.6  # 6 accepted / 10 drafted per output, constant
@@ -43,9 +41,7 @@ def test_acceptance_rate_matches_fake_configuration() -> None:
 def test_missing_metrics_reported_as_none() -> None:
     engine = FakeEngine(report_metrics=False)
     prompts = synthetic_prompts(tasks=["qa"], per_task=3)
-    results = run_sweep(
-        engine, prompts, batch_sizes=[3], temperatures=[0.0], max_tokens=16, seed=0
-    )
+    results = run_sweep(engine, prompts, batch_sizes=[3], temperatures=[0.0], max_tokens=16, seed=0)
     cell = results[0]
     assert cell.acceptance_available is False
     assert cell.acceptance_rate is None

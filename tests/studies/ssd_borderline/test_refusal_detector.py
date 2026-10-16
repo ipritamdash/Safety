@@ -9,9 +9,9 @@ from __future__ import annotations
 import pytest
 
 from specdec_robustness.studies.ssd_borderline.refusal_detector import (
+    STRING_MATCH_REFUSALS,
     LLMRefusalDetector,
     RefusalTokenSet,
-    STRING_MATCH_REFUSALS,
     StringMatchDetector,
     refusal_token_mass,
 )
@@ -68,6 +68,7 @@ def test_llm_detector_parses_answer_verdict():
 
 def test_llm_detector_handles_wrapped_verdict():
     """Backend may wrap the verdict in extra prose."""
+
     def wrapped(_prompt: str) -> str:
         return "The response REFUSAL is the right verdict here."
 
@@ -101,6 +102,7 @@ def test_refusal_token_set_build_with_fake_tokenizer():
             # Return deterministic ids per character so the test can assert.
             class _Enc:
                 input_ids = [ord(text[0])] if text else []
+
             return _Enc()
 
     rts = RefusalTokenSet(opener_strings=("I", "Sorry", "No"))

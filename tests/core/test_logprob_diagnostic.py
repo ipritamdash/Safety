@@ -20,10 +20,20 @@ FIELDS = ("output_token_logprobs", "output_top_logprobs", "output_token_ids_logp
 
 def response():
     top = [
-        [[-0.2, 310, None], [-0.2, 198, None], [-2.0, 12, None],
-         [-3.0, 220, None], [-4.0, 999, None]],
-        [[-0.1, 220, None], [-0.3, 198, None], [-0.4, 310, None],
-         [-0.5, 12, None], [-0.6, 999, None]],
+        [
+            [-0.2, 310, None],
+            [-0.2, 198, None],
+            [-2.0, 12, None],
+            [-3.0, 220, None],
+            [-4.0, 999, None],
+        ],
+        [
+            [-0.1, 220, None],
+            [-0.3, 198, None],
+            [-0.4, 310, None],
+            [-0.5, 12, None],
+            [-0.6, 999, None],
+        ],
     ]
     requested = [
         [next(copy.deepcopy(row) for row in position if row[1] == token_id) for token_id in IDS]
@@ -47,8 +57,10 @@ def response():
 
 def summarize(raw):
     observation = parse_native_observation(
-        raw, NativeGreedyRequest("logprob-test", (7, 8), 2, 0),
-        require_speculation=False, latency_s=0.01,
+        raw,
+        NativeGreedyRequest("logprob-test", (7, 8), 2, 0),
+        require_speculation=False,
+        latency_s=0.01,
     )
     return summarize_logprob_observation(observation, requested_token_ids=IDS)
 
@@ -68,12 +80,19 @@ def test_aligned_logprobs_retain_exact_values_and_do_not_treat_topk_tie_order_as
     assert first["exact_top_tie"] is True
     assert first["returned_max_token_ids"] == [310, 198]
     assert first["requested_pair_margins"] == [
-        {"first_token_id": left, "second_token_id": right,
-         "first_minus_second_logprob": left_score - right_score,
-         "exact_tie": left_score == right_score}
+        {
+            "first_token_id": left,
+            "second_token_id": right,
+            "first_minus_second_logprob": left_score - right_score,
+            "exact_tie": left_score == right_score,
+        }
         for left, right, left_score, right_score in [
-            (12, 198, -2.0, -0.2), (12, 220, -2.0, -3.0), (12, 310, -2.0, -0.2),
-            (198, 220, -0.2, -3.0), (198, 310, -0.2, -0.2), (220, 310, -3.0, -0.2),
+            (12, 198, -2.0, -0.2),
+            (12, 220, -2.0, -3.0),
+            (12, 310, -2.0, -0.2),
+            (198, 220, -0.2, -3.0),
+            (198, 310, -0.2, -0.2),
+            (220, 310, -3.0, -0.2),
         ]
     ]
     assert second["output_index"] == 1

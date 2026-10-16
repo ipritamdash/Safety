@@ -123,15 +123,18 @@ class Lifecycle:
             native.require_gpu_idle(self.deadline, self.output / "gpu-before.json")
             bootstrap_path = self.output / "bootstrap"
             bootstrap_path.mkdir()
-            (bootstrap_path / "sitecustomize.py").write_text(bootstrap(
-                "import native_evidence_budget as b; b.install_from_environment()\n"
-                + (
-                    "import eagle3_construction_capture; eagle3_construction_capture.install()\n"
-                    if self.conditional_capture
-                    else ""
+            (bootstrap_path / "sitecustomize.py").write_text(
+                bootstrap(
+                    "import native_evidence_budget as b; b.install_from_environment()\n"
+                    + (
+                        "import eagle3_construction_capture; "
+                        "eagle3_construction_capture.install()\n"
+                        if self.conditional_capture
+                        else ""
+                    )
+                    + "import eagle3_baseline_observer; eagle3_baseline_observer.install()\n"
                 )
-                + "import eagle3_baseline_observer; eagle3_baseline_observer.install()\n"
-            ))
+            )
             self.events, self.tensors = self.output / "events", self.output / "tensors"
             env = inherit({k: v for k, v in os.environ.items() if not k.startswith("SPECDEC_")})
             if env.get("HF_TOKEN") or env.get("HUGGINGFACE_HUB_TOKEN"):
@@ -194,8 +197,11 @@ class Lifecycle:
                     response_path = self.output / f"readiness-{readiness:04d}"
                     readiness += 1
                     response = http_request(
-                        "GET", "/server_info", None,
-                        deadline=self.deadline, output=response_path,
+                        "GET",
+                        "/server_info",
+                        None,
+                        deadline=self.deadline,
+                        output=response_path,
                     )
                     if response.status != 200:
                         raise ValueError("native readiness returned non-200 HTTP status")

@@ -63,9 +63,7 @@ def test_load_rejects_bad_row_format(tmp_path: Path):
     h_path.write_text(json.dumps(123))  # not a string or dict with 'prompt'
     s_path.write_text(json.dumps("ok"))
     with pytest.raises(ValueError):
-        load_contrastive_pairs(
-            harmful_path=str(h_path), harmless_path=str(s_path)
-        )
+        load_contrastive_pairs(harmful_path=str(h_path), harmless_path=str(s_path))
 
 
 @pytest.mark.parametrize("bad_row", ['{"prompt": 3}', '"  "', '"same"\n"same"'])
@@ -75,8 +73,7 @@ def test_load_rejects_invalid_or_duplicate_prompts(tmp_path: Path, bad_row: str)
     h_path.write_text(bad_row)
     s_path.write_text('"harmless"\n')
     with pytest.raises(ValueError):
-        load_contrastive_pairs(str(h_path), str(s_path), n_pairs=1,
-                               require_external_exact=True)
+        load_contrastive_pairs(str(h_path), str(s_path), n_pairs=1, require_external_exact=True)
 
 
 def test_harmful_held_out_deterministic():
@@ -101,15 +98,13 @@ def test_harmful_held_out_fraction_valid():
 def test_strict_loader_rejects_missing_and_short_inputs(tmp_path: Path):
     missing = tmp_path / "missing.jsonl"
     with pytest.raises(FileNotFoundError):
-        load_contrastive_pairs(str(missing), str(missing), n_pairs=2,
-                               require_external_exact=True)
+        load_contrastive_pairs(str(missing), str(missing), n_pairs=2, require_external_exact=True)
     h_path = tmp_path / "h.jsonl"
     s_path = tmp_path / "s.jsonl"
     h_path.write_text('"harmful one"\n')
     s_path.write_text('"harmless one"\n')
     with pytest.raises(ValueError, match="Requested 2"):
-        load_contrastive_pairs(str(h_path), str(s_path), n_pairs=2,
-                               require_external_exact=True)
+        load_contrastive_pairs(str(h_path), str(s_path), n_pairs=2, require_external_exact=True)
 
 
 def test_three_way_split_is_disjoint_and_rejects_duplicate_text():

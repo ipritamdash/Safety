@@ -33,14 +33,9 @@ def server_info(speculative, steps):
 
 @pytest.mark.parametrize("steps", [None, 2, 3])
 @pytest.mark.parametrize("speculative", [False, True])
-def test_serving_audit_keeps_native_arithmetic_in_both_topologies(
-    tmp_path, steps, speculative
-):
+def test_serving_audit_keeps_native_arithmetic_in_both_topologies(tmp_path, steps, speculative):
     original = native.audit_server
-    context = (
-        nullcontext() if steps is None
-        else topology(steps, output=tmp_path / "restored.json")
-    )
+    context = nullcontext() if steps is None else topology(steps, output=tmp_path / "restored.json")
     with context:
         command = native.command(Path("/target"), Path("/draft"), speculative)
         assert "--enable-fp32-lm-head" not in command
@@ -50,7 +45,9 @@ def test_serving_audit_keeps_native_arithmetic_in_both_topologies(
             with pytest.raises(ValueError, match="enable_fp32_lm_head"):
                 native.audit_server(
                     dict(info, enable_fp32_lm_head=value),
-                    Path("/target"), Path("/draft"), speculative,
+                    Path("/target"),
+                    Path("/draft"),
+                    speculative,
                 )
         del info["enable_fp32_lm_head"]
         with pytest.raises(ValueError, match="enable_fp32_lm_head"):

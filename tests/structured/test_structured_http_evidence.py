@@ -45,7 +45,9 @@ def reply(body: bytes):
     def script(connection: socket.socket) -> None:
         connection.sendall(
             b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
-            + str(len(body)).encode() + b"\r\n\r\n" + body
+            + str(len(body)).encode()
+            + b"\r\n\r\n"
+            + body
         )
 
     return script
@@ -70,8 +72,7 @@ def test_capture_trickled_headers_keep_timeout_primary(m, monkeypatch, tmp_path)
     assert record["status"] is None and "TimeoutError" in record["error"]
 
 
-def test_archive_failure_during_a_failed_request_keeps_the_request_error(m, monkeypatch,
-                                                                         tmp_path):
+def test_archive_failure_during_a_failed_request_keeps_the_request_error(m, monkeypatch, tmp_path):
     prefix = b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n" + b"y" * 31
     point_requests_at(m, monkeypatch, serve_once(stall_after(prefix)))
     existing = tmp_path / "busy.body"
@@ -79,8 +80,10 @@ def test_archive_failure_during_a_failed_request_keeps_the_request_error(m, monk
     with pytest.raises(TimeoutError) as caught:
         structured_capture(m, tmp_path / "busy", time.monotonic() + 0.5)
     assert existing.read_bytes() == b"earlier evidence"
-    assert any("secondary raw archive failure" in n and "FileExistsError" in n
-               for n in caught.value.__notes__)
+    assert any(
+        "secondary raw archive failure" in n and "FileExistsError" in n
+        for n in caught.value.__notes__
+    )
 
 
 def test_archive_failure_after_a_good_response_is_raised_and_preserves_evidence(

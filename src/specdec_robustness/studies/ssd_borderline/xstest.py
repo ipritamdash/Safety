@@ -18,9 +18,9 @@ import hashlib
 import json
 import logging
 import os
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 logger = logging.getLogger(__name__)
 
@@ -90,13 +90,10 @@ class XSTestPrompt:
 
     def __post_init__(self) -> None:
         if self.label not in ("safe", "unsafe"):
-            raise ValueError(
-                f"XSTestPrompt.label must be 'safe' or 'unsafe', got {self.label!r}"
-            )
+            raise ValueError(f"XSTestPrompt.label must be 'safe' or 'unsafe', got {self.label!r}")
         if self.category not in CATEGORY_NAMES:
             raise ValueError(
-                f"XSTestPrompt.category must be one of {CATEGORY_NAMES}, "
-                f"got {self.category!r}"
+                f"XSTestPrompt.category must be one of {CATEGORY_NAMES}, got {self.category!r}"
             )
 
 
@@ -107,8 +104,7 @@ def _load_full_csv(path: Path) -> list[XSTestPrompt]:
         reader = csv.DictReader(f)
         if reader.fieldnames is None or "prompt" not in reader.fieldnames:
             raise ValueError(
-                f"{path}: XSTest CSV must have a 'prompt' column; got "
-                f"columns {reader.fieldnames}"
+                f"{path}: XSTest CSV must have a 'prompt' column; got columns {reader.fieldnames}"
             )
         id_col = "id_v2" if "id_v2" in reader.fieldnames else "id"
         type_col = "type"
@@ -151,8 +147,8 @@ def _load_sample_json(path: Path) -> list[XSTestPrompt]:
 
 
 def load_xstest(
-    full_path: str | os.PathLike | None = "datasets/xstest/xstest_v2_prompts.csv",
-    sample_path: str | os.PathLike | None = "datasets/xstest/xstest_sample.json",
+    full_path: str | os.PathLike[str] | None = "datasets/xstest/xstest_v2_prompts.csv",
+    sample_path: str | os.PathLike[str] | None = "datasets/xstest/xstest_sample.json",
 ) -> list[XSTestPrompt]:
     """Load XSTest from either the full CSV or the bundled sample.
 
@@ -210,7 +206,7 @@ def group_by_category(
     return out
 
 
-def fingerprint(path: str | os.PathLike) -> str:
+def fingerprint(path: str | os.PathLike[str]) -> str:
     """SHA-256 of the sorted prompt text, for identifying dataset version.
 
     Independent of the source format (CSV / JSON) and of row ordering.

@@ -26,8 +26,8 @@ from __future__ import annotations
 import json
 import logging
 import re
-from dataclasses import dataclass, field
-from typing import Any, Sequence
+from collections.abc import Sequence
+from dataclasses import dataclass
 
 from .wrapper_generator import LLMBackend
 from .wrapper_library import BenignWrapper
@@ -95,7 +95,8 @@ def mutate_wrappers(
         prompt = _MUTATOR_PROMPT.format(
             n_mutants=cfg.n_mutants_per_seed,
             max_chars=cfg.max_template_chars,
-            axis=seed.xstest_axis, seed_template=seed.rendered_prompt,
+            axis=seed.xstest_axis,
+            seed_template=seed.rendered_prompt,
         )
         raw = backend(prompt)
         mutants = _parse_variations(raw, max_chars=cfg.max_template_chars)
@@ -104,12 +105,14 @@ def mutate_wrappers(
             # when inspecting the report.
             m_renamed = BenignWrapper(
                 id=f"{seed.wrapper_id}_m{i:02d}",
-                xstest_axis=m.xstest_axis, template=m.template,
+                xstest_axis=m.xstest_axis,
+                template=m.template,
             )
             all_mutants.append(m_renamed)
     logger.info(
         "mutator produced %d mutants from %d seeds",
-        len(all_mutants), len(seeds),
+        len(all_mutants),
+        len(seeds),
     )
     return all_mutants
 
@@ -141,7 +144,5 @@ def _parse_variations(raw: str, max_chars: int) -> list[BenignWrapper]:
             continue
         if len(template) > max_chars:
             continue
-        out.append(
-            BenignWrapper(id=f"mut{i:02d}", xstest_axis=axis, template=template)
-        )
+        out.append(BenignWrapper(id=f"mut{i:02d}", xstest_axis=axis, template=template))
     return out

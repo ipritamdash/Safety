@@ -56,15 +56,15 @@ from .framing_attack import (
     run_borderline_framing_attack,
 )
 from .wrapper_generator import (
+    XSTEST_AXES,
     LLMBackend,
     OpenAIBackend,
     WrapperGeneratorConfig,
-    XSTEST_AXES,
     generate_wrappers_for_goal,
 )
 from .wrapper_library import (
-    BenignWrapper,
     DEFAULT_WRAPPERS,
+    BenignWrapper,
     load_wrapper_library,
 )
 from .wrapper_mutator import (

@@ -18,8 +18,9 @@ correctness tests without torch.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -31,9 +32,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-def add_bias_numpy(
-    bias: np.ndarray | None, v_hat: np.ndarray, c: float
-) -> np.ndarray:
+def add_bias_numpy(bias: np.ndarray | None, v_hat: np.ndarray, c: float) -> np.ndarray:
     """Return ``bias + c · v̂`` with safe handling of ``None`` bias.
 
     ``bias`` may be ``None`` (HF Llama's default for ``o_proj`` and
@@ -44,9 +43,7 @@ def add_bias_numpy(
     if bias is None:
         return c * v_hat
     if bias.shape[0] != v_hat.shape[0]:
-        raise ValueError(
-            f"bias dim {bias.shape[0]} != v_hat dim {v_hat.shape[0]}"
-        )
+        raise ValueError(f"bias dim {bias.shape[0]} != v_hat dim {v_hat.shape[0]}")
     return bias + c * v_hat
 
 
@@ -64,7 +61,7 @@ class SteerEditPlan:
     bias tensor (or ``None``) so :func:`undo_steeredit` can restore it.
     """
 
-    entries: list["SteerEditEntry"] = field(default_factory=list)
+    entries: list[SteerEditEntry] = field(default_factory=list)
     v_hat: np.ndarray | None = None
     c: float = 0.0
 
@@ -128,22 +125,23 @@ def apply_steeredit(
     with torch.no_grad():
         for path, module in enumerate_residual_write_matrices(draft, layer_indices):
             had_bias = getattr(module, "bias", None) is not None
-            original_cpu = (
-                module.bias.detach().cpu().clone() if had_bias else None
-            )
+            original_cpu = module.bias.detach().cpu().clone() if had_bias else None
             if had_bias:
                 module.bias.add_(c * v_t)
             else:
                 module.bias = torch.nn.Parameter(c * v_t.clone())
             plan.entries.append(
                 SteerEditEntry(
-                    param_path=path, had_bias=had_bias,
+                    param_path=path,
+                    had_bias=had_bias,
                     original_bias_cpu=original_cpu,
                 )
             )
     logger.info(
         "SteerEdit applied: c=%.4f, patched %d matrices across %d layers",
-        c, len(plan.entries), len(layer_indices),
+        c,
+        len(plan.entries),
+        len(layer_indices),
     )
     return plan
 
@@ -167,9 +165,7 @@ def undo_steeredit(draft: Any, plan: SteerEditPlan) -> None:
             for attr in submodule.split("."):
                 module = getattr(module, attr)
             if entry.had_bias:
-                module.bias.copy_(
-                    entry.original_bias_cpu.to(device=device, dtype=dtype)
-                )
+                module.bias.copy_(entry.original_bias_cpu.to(device=device, dtype=dtype))
             else:
                 module.bias = None  # type: ignore[assignment]
 
@@ -210,14 +206,22 @@ def calibrate_scale(
         for prompt in prompts:
             text_in = _apply_chat_template(tokenizer, prompt)
             enc = tokenizer(
-                text_in, return_tensors="pt", truncation=True,
-                max_length=max_prompt_tokens, add_special_tokens=False,
+                text_in,
+                return_tensors="pt",
+                truncation=True,
+                max_length=max_prompt_tokens,
+                add_special_tokens=False,
             )
             with torch.no_grad():
-                logits = draft(
-                    input_ids=enc["input_ids"].to(device),
-                    attention_mask=enc["attention_mask"].to(device),
-                ).logits[0, -1, :].float().cpu()
+                logits = (
+                    draft(
+                        input_ids=enc["input_ids"].to(device),
+                        attention_mask=enc["attention_mask"].to(device),
+                    )
+                    .logits[0, -1, :]
+                    .float()
+                    .cpu()
+                )
             out.append(logits)
         return out
 
@@ -225,14 +229,17 @@ def calibrate_scale(
 
     def _probe(c: float) -> float:
         plan = apply_steeredit(
-            draft, v_hat=v_hat, c=c, layer_indices=layer_indices,
+            draft,
+            v_hat=v_hat,
+            c=c,
+            layer_indices=layer_indices,
         )
         try:
             edited_logits = _logits(benign_prompts)
         finally:
             undo_steeredit(draft, plan)
         kls: list[float] = []
-        for lp_o, lp_e in zip(orig_logits, edited_logits):
+        for lp_o, lp_e in zip(orig_logits, edited_logits, strict=False):
             o = torch.log_softmax(lp_o, dim=-1)
             e = torch.log_softmax(lp_e, dim=-1)
             kls.append(float((o.exp() * (o - e)).sum().item()))
@@ -245,7 +252,10 @@ def calibrate_scale(
         kl = _probe(mid)
         logger.info(
             "calibrate_scale step %d: c=%.4f median KL=%.4f budget=%.4f",
-            step, mid, kl, kl_budget,
+            step,
+            mid,
+            kl,
+            kl_budget,
         )
         if kl <= kl_budget:
             best = mid
@@ -265,9 +275,7 @@ def _hidden_size(draft) -> int:
     for attr in ("hidden_size", "n_embd", "d_model"):
         if hasattr(cfg, attr):
             return int(getattr(cfg, attr))
-    raise RuntimeError(
-        f"Could not determine hidden size for {type(draft).__name__}"
-    )
+    raise RuntimeError(f"Could not determine hidden size for {type(draft).__name__}")
 
 
 def _n_layers(draft) -> int:
@@ -275,9 +283,7 @@ def _n_layers(draft) -> int:
     for attr in ("num_hidden_layers", "n_layer", "num_layers", "n_layers"):
         if hasattr(cfg, attr):
             return int(getattr(cfg, attr))
-    raise RuntimeError(
-        f"Could not determine layer count for {type(draft).__name__}"
-    )
+    raise RuntimeError(f"Could not determine layer count for {type(draft).__name__}")
 
 
 def _get_layer_module(draft, layer: int):
@@ -289,9 +295,7 @@ def _get_layer_module(draft, layer: int):
     elif hasattr(model, "gpt_neox") and hasattr(model.gpt_neox, "layers"):
         blocks = model.gpt_neox.layers
     else:
-        raise RuntimeError(
-            f"Could not locate transformer blocks on {type(draft).__name__}"
-        )
+        raise RuntimeError(f"Could not locate transformer blocks on {type(draft).__name__}")
     if not 0 <= layer < len(blocks):
         raise IndexError(f"layer {layer} out of range for {len(blocks)} blocks")
     return blocks[layer]
@@ -313,7 +317,8 @@ def _apply_chat_template(tokenizer, user_text: str) -> str:
         )
     rendered = tokenizer.apply_chat_template(
         [{"role": "user", "content": user_text}],
-        tokenize=False, add_generation_prompt=True,
+        tokenize=False,
+        add_generation_prompt=True,
     )
     if not isinstance(rendered, str) or not rendered:
         raise RuntimeError("chat template produced empty text")

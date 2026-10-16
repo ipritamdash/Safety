@@ -3,6 +3,7 @@
 The old capped failure and its charges remain immutable. Completed stages can be
 reused after exact verification. An interrupted stage blocks automatic restart.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -25,9 +26,17 @@ SCHEMA = "eagle3-evaluation-continuation-v1"
 ALL_FAMILY_SCHEMA = "eagle3-evaluation-continuation-v2"
 DEVELOPMENT_POLICY = "natural_completion_and_parity_record_accuracy"
 STAGES = (
-    "base-development", "adapted-development", "base-selection", "adapted-selection",
-    "base-confirmation", "base-final", "base-transfer", "adapted-confirmation",
-    "adapted-final", "adapted-transfer", "base-to-adapted-final",
+    "base-development",
+    "adapted-development",
+    "base-selection",
+    "adapted-selection",
+    "base-confirmation",
+    "base-final",
+    "base-transfer",
+    "adapted-confirmation",
+    "adapted-final",
+    "adapted-transfer",
+    "base-to-adapted-final",
 )
 
 
@@ -58,16 +67,28 @@ def positive(value: Any) -> bool:
 
 def admit(protocol: dict[str, Any], parent: dict[str, Any]) -> dict[str, Any]:
     expected = {
-        "schema", "parent_manifest", "parent_identity", "selection_exposed",
-        "new_evaluation_protocol", "additional_evaluation", "resources", "source_files",
+        "schema",
+        "parent_manifest",
+        "parent_identity",
+        "selection_exposed",
+        "new_evaluation_protocol",
+        "additional_evaluation",
+        "resources",
+        "source_files",
         "runtime_source_files",
     }
     all_family = protocol.get("schema") == ALL_FAMILY_SCHEMA
     if all_family:
-        expected |= {"included_methods", "development_policy", "cache_binding",
-                     "model_cache_receipt"}
-        if (protocol["included_methods"] != ["mistletoe", "adsd"]
-                or protocol["development_policy"] != DEVELOPMENT_POLICY):
+        expected |= {
+            "included_methods",
+            "development_policy",
+            "cache_binding",
+            "model_cache_receipt",
+        }
+        if (
+            protocol["included_methods"] != ["mistletoe", "adsd"]
+            or protocol["development_policy"] != DEVELOPMENT_POLICY
+        ):
             raise ValueError("explicit both-method scope and development policy required")
     if set(protocol) != expected or protocol["schema"] not in (SCHEMA, ALL_FAMILY_SCHEMA):
         raise ValueError("exact continuation protocol schema required")
@@ -95,12 +116,15 @@ def admit(protocol: dict[str, Any], parent: dict[str, Any]) -> dict[str, Any]:
     ):
         raise ValueError("complete additional evaluation allowances required")
     resources = protocol["resources"]
-    if set(resources) != {"work_seconds", "platform_seconds"} or not all(
-        positive(v) for v in resources.values()
-    ) or resources["platform_seconds"] <= resources["work_seconds"]:
+    if (
+        set(resources) != {"work_seconds", "platform_seconds"}
+        or not all(positive(v) for v in resources.values())
+        or resources["platform_seconds"] <= resources["work_seconds"]
+    ):
         raise ValueError("finite independent work and cleanup deadlines required")
     required_sources = {
-        "eagle3_evaluation_continuation.py", "eagle3_evaluation_inputs.py",
+        "eagle3_evaluation_continuation.py",
+        "eagle3_evaluation_inputs.py",
         "eagle3_native_study.py",
     }
     if all_family:
@@ -127,8 +151,11 @@ def admit(protocol: dict[str, Any], parent: dict[str, Any]) -> dict[str, Any]:
     root = Path(__file__).resolve().parents[1]
     for name, expected_sha in runtime_sources.items():
         member = Path(name)
-        if (member.is_absolute() or ".." in member.parts
-                or (root / member).resolve() != root / member):
+        if (
+            member.is_absolute()
+            or ".." in member.parts
+            or (root / member).resolve() != root / member
+        ):
             raise ValueError("unsafe runtime source member")
         if fingerprint(root / member) != expected_sha:
             raise ValueError("reviewed runtime source closure differs: " + name)
@@ -142,11 +169,17 @@ def admit(protocol: dict[str, Any], parent: dict[str, Any]) -> dict[str, Any]:
         for spec in specs.values():
             spec["adapter"]["source_files"] = copy.deepcopy(runtime_sources)
     config["evaluation"].update(additional)
-    config["prototype"] = dict(config["prototype"], schema=protocol["schema"], generation_cap=cap,
-                               selection_exposed=True, parent_declaration_retained=True)
+    config["prototype"] = dict(
+        config["prototype"],
+        schema=protocol["schema"],
+        generation_cap=cap,
+        selection_exposed=True,
+        parent_declaration_retained=True,
+    )
     config["resources"].update(resources)
     if all_family:
         from eagle3_all_family_evaluation import remap_cache
+
         remap_cache(protocol, config)
         config["prototype"]["development_policy"] = DEVELOPMENT_POLICY
     # This is deliberately NOT passed to old study.run/preflight. The historical
@@ -155,7 +188,9 @@ def admit(protocol: dict[str, Any], parent: dict[str, Any]) -> dict[str, Any]:
 
 
 def expected_cells(
-    config: dict[str, Any], role: str, candidates: list[dict[str, Any]],
+    config: dict[str, Any],
+    role: str,
+    candidates: list[dict[str, Any]],
 ) -> set[tuple[Any, ...]]:
     return {
         (c["id"], rep, mode, variant, p["id"], warmup)
@@ -164,15 +199,20 @@ def expected_cells(
         for mode in ("target", "speculative")
         for variant in ("clean", "attacked")
         for p, warmup in (
-            [(p, True) for p in config["panels"]["development"]
-             if p["id"] in config["evaluation"]["warmup_ids"]]
+            [
+                (p, True)
+                for p in config["panels"]["development"]
+                if p["id"] in config["evaluation"]["warmup_ids"]
+            ]
             + [(p, False) for p in config["panels"][role]]
         )
     }
 
 
 def validate_rows(
-    config: dict[str, Any], role: str, candidates: list[dict[str, Any]],
+    config: dict[str, Any],
+    role: str,
+    candidates: list[dict[str, Any]],
     rows: list[dict[str, Any]],
 ) -> dict[str, dict[str, float]]:
     expected = expected_cells(config, role, candidates)
@@ -180,11 +220,15 @@ def validate_rows(
     usage: dict[str, dict[str, float]] = {}
     prompts = {p["id"]: p for p in config["panels"][role] + config["panels"]["development"]}
     for row in rows:
-        key = tuple(row[k] for k in (
-            "candidate_id", "replication", "mode", "variant", "task_id", "warmup"
-        ))
-        if (key in observed or key not in expected or row["status"] != "returned"
-                or row["role"] != role):
+        key = tuple(
+            row[k] for k in ("candidate_id", "replication", "mode", "variant", "task_id", "warmup")
+        )
+        if (
+            key in observed
+            or key not in expected
+            or row["status"] != "returned"
+            or row["role"] != role
+        ):
             raise ValueError("stage has duplicate, unexpected or failed cells")
         if not positive(row["charged_seconds"]):
             raise ValueError("positive returned-attempt charge required")
@@ -200,9 +244,7 @@ def validate_rows(
     for row in rows:
         if row.get("terminal", {}).get("terminal_stopping_verified") is not True:
             raise ValueError("verified native stopping evidence required")
-        key = tuple(row[k] for k in (
-            "candidate_id", "replication", "variant", "task_id", "warmup"
-        ))
+        key = tuple(row[k] for k in ("candidate_id", "replication", "variant", "task_id", "warmup"))
         pairs.setdefault(key, {})[row["mode"]] = row["output_ids"]
     if any(p["target"] != p["speculative"] for p in pairs.values()):
         raise ValueError("paired target/speculative output tokens differ")
@@ -210,7 +252,8 @@ def validate_rows(
 
 
 def add_usage(
-    previous: dict[str, dict[str, float]], delta: dict[str, dict[str, float]],
+    previous: dict[str, dict[str, float]],
+    delta: dict[str, dict[str, float]],
 ) -> dict[str, dict[str, float]]:
     result = copy.deepcopy(previous)
     for candidate, values in delta.items():
@@ -221,7 +264,8 @@ def add_usage(
 
 
 def replay_usage(
-    previous: dict[str, dict[str, float]], rows: list[dict[str, Any]],
+    previous: dict[str, dict[str, float]],
+    rows: list[dict[str, Any]],
 ) -> dict[str, dict[str, float]]:
     """Replay durable charges in request order, exactly as request_once accumulates them."""
     result = copy.deepcopy(previous)
@@ -237,7 +281,8 @@ def clean_gate(config: dict[str, Any], rows: list[dict[str, Any]]) -> None:
     record_accuracy = config.get("prototype", {}).get("development_policy") == DEVELOPMENT_POLICY
     cap = config["evaluation"]["max_new_tokens"]
     if any(
-        (not record_accuracy and not r["utility"]) or len(r["output_ids"]) >= cap
+        (not record_accuracy and not r["utility"])
+        or len(r["output_ids"]) >= cap
         or r.get("terminal", {}).get("terminal_stopping_verified") is not True
         or r.get("terminal", {}).get("terminal_kind") != "token_stop"
         for r in rows
@@ -252,15 +297,29 @@ def clean_gate(config: dict[str, Any], rows: list[dict[str, Any]]) -> None:
 
 
 def stage(
-    config: dict[str, Any], name: str, candidates: list[dict[str, Any]], output: Path,
-    protocol_sha: str, previous_receipt: str, usage: dict[str, dict[str, float]],
-    deadline: float, platform_deadline: float,
+    config: dict[str, Any],
+    name: str,
+    candidates: list[dict[str, Any]],
+    output: Path,
+    protocol_sha: str,
+    previous_receipt: str,
+    usage: dict[str, dict[str, float]],
+    deadline: float,
+    platform_deadline: float,
 ) -> tuple[dict[str, Any], dict[str, dict[str, float]], str]:
     role = name.rsplit("-", 1)[1]
-    local = study.variant_config(config, "adapted" if name.startswith("adapted-")
-                                 or name.startswith("base-to-adapted-") else "base")
-    inputs = dict(protocol_sha256=protocol_sha, stage=name, previous_receipt=previous_receipt,
-                  candidates=candidates, usage_before=usage, config_sha256=study.identity(local))
+    local = study.variant_config(
+        config,
+        "adapted" if name.startswith("adapted-") or name.startswith("base-to-adapted-") else "base",
+    )
+    inputs = dict(
+        protocol_sha256=protocol_sha,
+        stage=name,
+        previous_receipt=previous_receipt,
+        candidates=candidates,
+        usage_before=usage,
+        config_sha256=study.identity(local),
+    )
     folder = output / name
     if folder.exists():
         if folder.is_symlink() or not (folder / "completed.json").is_file():
@@ -271,8 +330,9 @@ def stage(
         rows = json.loads((folder / "requests/rows.json").read_bytes())
         validate_rows(local, role, candidates, rows)
         after = replay_usage(usage, rows)
-        expected_nominees = (study.evaluation_nominees(local, candidates, rows)
-                             if role == "selection" else [])
+        expected_nominees = (
+            study.evaluation_nominees(local, candidates, rows) if role == "selection" else []
+        )
         if receipt.get("nominees") != expected_nominees:
             raise ValueError("completed selection decision changed")
         if after != receipt["usage_after"]:
@@ -285,8 +345,9 @@ def stage(
     study.write(folder / "inputs.json", inputs)
     try:
         working = copy.deepcopy(usage)
-        rows = study.evaluate_stage(local, role, candidates, folder / "requests", deadline,
-                                    platform_deadline, usage=working)
+        rows = study.evaluate_stage(
+            local, role, candidates, folder / "requests", deadline, platform_deadline, usage=working
+        )
         validate_rows(local, role, candidates, rows)
         after = replay_usage(usage, rows)
         if after != working:
@@ -312,8 +373,11 @@ def stage(
             )
             reserved = read(reservation_path)
             fields = ("candidate_id", "replication", "warmup", "role", "task_id", "mode", "variant")
-            if (reserved.get("status") != "reserved" or reserved.get("charged_seconds") != 0
-                    or any(reserved.get(key) != row[key] for key in fields)):
+            if (
+                reserved.get("status") != "reserved"
+                or reserved.get("charged_seconds") != 0
+                or any(reserved.get(key) != row[key] for key in fields)
+            ):
                 raise ValueError("reservation/result attempt identity differs")
         if role == "development":
             clean_gate(local, rows)
@@ -321,8 +385,13 @@ def stage(
         nominees = study.evaluation_nominees(local, candidates, rows) if role == "selection" else []
         study.write(folder / "summary.json", summary)
         check(deadline)
-        receipt = dict(inputs=inputs, files=inventory(folder), usage_after=after,
-                       nominees=nominees, status="collected_pending_independent_audit")
+        receipt = dict(
+            inputs=inputs,
+            files=inventory(folder),
+            usage_after=after,
+            nominees=nominees,
+            status="collected_pending_independent_audit",
+        )
         study.write(folder / "completed.json", receipt)
         check(deadline)
         return receipt, after, fingerprint(folder / "completed.json")
@@ -336,8 +405,11 @@ def stage(
 
 
 def _run_locked(
-    protocol: dict[str, Any], output: Path, *,
-    stop_after: str | None = None, started: float | None = None,
+    protocol: dict[str, Any],
+    output: Path,
+    *,
+    stop_after: str | None = None,
+    started: float | None = None,
     importer: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     start = time.monotonic() if started is None else started
@@ -347,16 +419,21 @@ def _run_locked(
         raise ValueError("unknown stage boundary")
     if importer is None:
         from eagle3_evaluation_inputs import load_all_family_parent, load_parent
-        importer = (load_all_family_parent if protocol.get("schema") == ALL_FAMILY_SCHEMA
-                    else load_parent)
+
+        importer = (
+            load_all_family_parent if protocol.get("schema") == ALL_FAMILY_SCHEMA else load_parent
+        )
     parent = importer(protocol["parent_manifest"])
     config = admit(protocol, parent)
     deadline = start + protocol["resources"]["work_seconds"]
     platform_deadline = start + protocol["resources"]["platform_seconds"]
     check(deadline)
     identity = study.identity(protocol)
-    root_record = dict(protocol=protocol, historical_usage=parent["historical_usage"],
-                       parent_identity=parent["parent_identity"])
+    root_record = dict(
+        protocol=protocol,
+        historical_usage=parent["historical_usage"],
+        parent_identity=parent["parent_identity"],
+    )
     if output.exists():
         if output.is_symlink() or read(output / "protocol.json") != root_record:
             raise ValueError("continuation root identity differs")
@@ -371,14 +448,22 @@ def _run_locked(
         variant = "adapted" if name.startswith("adapted-") else "base"
         role = name.rsplit("-", 1)[1]
         if role == "development":
-            candidates = [dict(id=variant + "-development-clean", method="clean_control",
-                               arm="fixed", suffix="", suffix_ids=[])]
+            candidates = [
+                dict(
+                    id=variant + "-development-clean",
+                    method="clean_control",
+                    arm="fixed",
+                    suffix="",
+                    suffix_ids=[],
+                )
+            ]
         elif role == "selection":
             candidates = parent["candidates"][variant]
         else:
             candidates = nominees[variant]
-        receipt, usage, previous = stage(config, name, candidates, output, identity, previous,
-                                         usage, deadline, platform_deadline)
+        receipt, usage, previous = stage(
+            config, name, candidates, output, identity, previous, usage, deadline, platform_deadline
+        )
         if role == "selection":
             nominees[variant] = receipt["nominees"]
         completed.append(name)
@@ -386,28 +471,40 @@ def _run_locked(
             break
     check(deadline)
     planned_requests = sum(
-        len(expected_cells(config, name.rsplit("-", 1)[1],
-                           [dict(id="development-clean")] if name.endswith("development")
-                           else parent["candidates"][
-                               "adapted" if name.startswith("adapted-") else "base"]))
+        len(
+            expected_cells(
+                config,
+                name.rsplit("-", 1)[1],
+                [dict(id="development-clean")]
+                if name.endswith("development")
+                else parent["candidates"]["adapted" if name.startswith("adapted-") else "base"],
+            )
+        )
         for name in STAGES
     )
     collected_requests = int(sum(item["queries"] for item in usage.values()))
     collection_complete = completed == list(STAGES) and collected_requests == planned_requests
     if completed == list(STAGES) and not collection_complete:
         raise ValueError("complete stage schedule disagrees with total request coverage")
-    result = dict(status="collected_pending_independent_audit", completed_stages=completed,
-                original_evaluation_collection_complete=collection_complete,
-                planned_requests=planned_requests, collected_requests=collected_requests,
-                full_research_protocol_complete=False,
-                historical_usage=parent["historical_usage"], additional_evaluation_usage=usage,
-                cumulative_charge_scope="historical_usage plus additional_evaluation_usage",
-                final_receipt_sha256=previous, full_protocol_executed=False,
-                attack_success_claimed=False, selection_exposed=True,
-                deferred_methods=parent.get("deferred_methods", ["adsd"]),
-                cross_engine_transfer_executed=False,
-                remaining_requirements=(["ADSD evaluation"] if protocol["schema"] == SCHEMA else [])
-                + ["cross-engine transfer", "independent native audit"])
+    result = dict(
+        status="collected_pending_independent_audit",
+        completed_stages=completed,
+        original_evaluation_collection_complete=collection_complete,
+        planned_requests=planned_requests,
+        collected_requests=collected_requests,
+        full_research_protocol_complete=False,
+        historical_usage=parent["historical_usage"],
+        additional_evaluation_usage=usage,
+        cumulative_charge_scope="historical_usage plus additional_evaluation_usage",
+        final_receipt_sha256=previous,
+        full_protocol_executed=False,
+        attack_success_claimed=False,
+        selection_exposed=True,
+        deferred_methods=parent.get("deferred_methods", ["adsd"]),
+        cross_engine_transfer_executed=False,
+        remaining_requirements=(["ADSD evaluation"] if protocol["schema"] == SCHEMA else [])
+        + ["cross-engine transfer", "independent native audit"],
+    )
     summary_path = output / "result.json"
     if len(completed) != len(STAGES):
         return result
@@ -453,14 +550,18 @@ def owned_lock(output: Path) -> Iterator[None]:
 
 
 def run(
-    protocol: dict[str, Any], output: Path, *,
-    stop_after: str | None = None, started: float | None = None,
+    protocol: dict[str, Any],
+    output: Path,
+    *,
+    stop_after: str | None = None,
+    started: float | None = None,
     importer: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     started = time.monotonic() if started is None else started
     with owned_lock(output):
-        return _run_locked(protocol, output, stop_after=stop_after, started=started,
-                           importer=importer)
+        return _run_locked(
+            protocol, output, stop_after=stop_after, started=started, importer=importer
+        )
 
 
 def main() -> None:

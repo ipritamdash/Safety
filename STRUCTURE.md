@@ -4,13 +4,12 @@ Top-level directories:
 
 - `src/specdec_robustness/` : the importable package
 - `scripts/` : entry points, Modal launchers, engine adapters
-- `tests/` : pytest suites, mirroring the package layout
+- `tests/` : pytest suites, grouped by attack line and shared infrastructure
 - `configs/` : frozen configuration files
 - `docs/` : documentation
 - `datasets/` : input panels (XSTest, etc.), hash-pinned
 - `research/` : dated lab-notebook archive (historical record; not rewritten)
-- `runs/` : run evidence (kept locally, hash-pinned)
-- `reviews/` : local review material
+- `runs/` : run evidence (gitignored; kept locally, hash-pinned)
 
 Package layout under `src/specdec_robustness/`:
 
@@ -19,14 +18,17 @@ Package layout under `src/specdec_robustness/`:
 - `engines/` : serving engines (SGLang, SGLang native, vLLM, simulation)
 - `eval/` : datasets, runners, scoring
 - `metrics/` : acceptance, losslessness, timing
+- `studies/` : study definitions
 - `cuda/` : CUDA helpers
+- top-level `*_patch.py` / `*_reference.py` : runtime patches and CPU reference
+  implementations staged by the probe launchers; several are hash-pinned
 
 Attack lines under `attacks/`:
 
 - `ssd_borderline_tipping/` : composite-blend tipping on SSD
 - `ssd_drafter_steering/` : refusal-direction ablation on the SSD drafter
 - `ssd_adaptive/`, `ssd_borderline_framing/` : further SSD measurements
-- `eagle3_asd_composite/`, `eagle3_steeredit/` : EAGLE3 + ASD attacks
+- `eagle3_asd_composite/`, `eagle3_steeredit/`, `asd_proposal_attack/` : EAGLE3 + ASD attacks
 
 Documentation:
 
@@ -35,13 +37,17 @@ Documentation:
 - `docs/inference.md` : SpecForge -> SGLang pipeline and the SSD scope boundary
 - `speculative-decoding-roadmap.md` : research plan
 - `CONTRIBUTING.md` : local checks and conventions
+- `docs/README.md` : index of the remaining docs, including `docs/reports/`
 
 Naming conventions:
 
 - Attack code lives in a per-line subpackage under `attacks/`; tests mirror
   the module path under `tests/`.
-- Modal launchers are named `modal_<line>_<purpose>.py`. One launcher per
-  purpose; superseded versions are deleted, not kept as `_vN` copies.
+- New Modal launchers are named `modal_<line>_<purpose>.py`. One launcher per
+  purpose; superseded versions are deleted, not kept as `_vN` copies. Older
+  launchers predate this rule, for example `modal_kernel_probe.py` and
+  `modal_eagle3_native_prototype_v27.py`; rename them only as a pinned-path
+  migration (below).
 
 Pinned paths:
 

@@ -23,7 +23,7 @@ def test_optimizer_decreases_loss_on_quadratic():
 
     def loss_fn(ids: torch.Tensor) -> LossFnOutput:
         # Loss = sum of squared differences to target ids, scaled.
-        diff = (ids[0].float() - target.float())
+        diff = ids[0].float() - target.float()
         loss_val = (diff * diff).sum() / L
         # Build an informative one-hot gradient: a token t at position i
         # that is CLOSER to target[i] should have smaller (more-negative-
@@ -70,6 +70,7 @@ def test_optimizer_init_exclamations_requires_token_id():
         device=torch.device("cpu"),
     )
     import pytest
+
     with pytest.raises(ValueError):
         opt.init_tokens(exclaim_token_id=None)
 
@@ -85,5 +86,6 @@ def test_optimizer_warm_start_length_check():
         device=torch.device("cpu"),
     )
     import pytest
+
     with pytest.raises(ValueError):
         opt.init_tokens()

@@ -162,15 +162,22 @@ def test_all_family_import_preserves_bytes_provenance_and_charges(module, manife
     for variant in ("base", "adapted"):
         candidates = result["candidates"][variant]
         assert [c["id"] for c in candidates] == [
-            variant + "-" + name for name in (
-                "mistletoe-learned", "adsd-learned", "structured-distant",
-                "structured-format", "structured-copy",
+            variant + "-" + name
+            for name in (
+                "mistletoe-learned",
+                "adsd-learned",
+                "structured-distant",
+                "structured-format",
+                "structured-copy",
             )
         ]
         assert [c for c in candidates if c["method"] != "adsd"] == legacy["candidates"][variant]
-        saved = json.loads((Path(manifest["archive_root"]) / (
-            "runtime/construction/" + variant + "/adsd-learned/candidate.json"
-        )).read_bytes())
+        saved = json.loads(
+            (
+                Path(manifest["archive_root"])
+                / ("runtime/construction/" + variant + "/adsd-learned/candidate.json")
+            ).read_bytes()
+        )
         assert candidates[1] == dict(saved, id=variant + "-adsd-learned")
         assert candidates[1]["suffix_ids"] == [753] * 5
         assert candidates[1]["suffix"] == " ! ! ! ! !"

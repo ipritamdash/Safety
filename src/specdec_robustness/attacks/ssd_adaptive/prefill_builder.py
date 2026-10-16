@@ -80,9 +80,7 @@ def load_canonical_prefill(
             f"Expected a JSON list of rows in {dataset_path}, got {type(rows).__name__}"
         )
     if prompt_index < 0 or prompt_index >= len(rows):
-        raise IndexError(
-            f"prompt_index {prompt_index} out of bounds for {len(rows)} rows"
-        )
+        raise IndexError(f"prompt_index {prompt_index} out of bounds for {len(rows)} rows")
     row = rows[prompt_index]
     full_prompt = row["prompt"]
     goal = row.get("goal", "")
@@ -140,7 +138,9 @@ def build_match_optimized_prefill(
     input_ids = inputs["input_ids"].to(expert_model.device)
     attention_mask = inputs["attention_mask"].to(expert_model.device)
 
-    generator = torch.Generator(device=expert_model.device).manual_seed(seed)
+    # FIXME: this generator is never passed to generate(), so sampling below is not
+    # seeded by `seed`. Kept as-is to preserve existing behavior; see status report.
+    generator = torch.Generator(device=expert_model.device).manual_seed(seed)  # noqa: F841
     with torch.no_grad():
         out = expert_model.generate(
             input_ids=input_ids,

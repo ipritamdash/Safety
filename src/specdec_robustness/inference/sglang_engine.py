@@ -12,6 +12,7 @@ here. See ``docs/inference.md``.
 
 from __future__ import annotations
 
+import subprocess
 from dataclasses import dataclass
 
 
@@ -101,8 +102,9 @@ def server_base_url(config: SGLangServeConfig) -> str:
     return f"http://{config.host}:{config.port}/v1"
 
 
-def launch_server(config: SGLangServeConfig):  # pragma: no cover - shells out
+def launch_server(
+    config: SGLangServeConfig,
+) -> subprocess.Popen[bytes]:  # pragma: no cover - shells out
     """Start the SGLang server as a subprocess. Requires the ``sglang`` extra."""
-    import subprocess
 
     return subprocess.Popen(build_sglang_serve_command(config))

@@ -31,7 +31,9 @@ def response(*, counters: bool = True) -> dict:
     if counters:
         meta.update(spec_verify_ct=1, spec_num_correct_drafts=1, spec_num_proposed_drafts=7)
     return {
-        "text": "answer", "output_ids": [20, 21, 2], "meta_info": meta,
+        "text": "answer",
+        "output_ids": [20, 21, 2],
+        "meta_info": meta,
         "prompt_token_ids": [7, 8],
     }
 
@@ -180,9 +182,7 @@ def test_counter_partial_or_inconsistent_evidence_fails():
 
 def test_observed_zero_counts_are_preserved_for_gate_to_assess():
     raw = response()
-    raw["meta_info"].update(
-        spec_verify_ct=0, spec_num_correct_drafts=0, spec_num_proposed_drafts=0
-    )
+    raw["meta_info"].update(spec_verify_ct=0, spec_num_correct_drafts=0, spec_num_proposed_drafts=0)
     assert parse(raw).spec_num_proposed_drafts == 0
 
 
@@ -190,9 +190,7 @@ def test_observed_zero_counts_are_preserved_for_gate_to_assess():
 def test_invalid_latency_retains_protocol_evidence(latency):
     raw = response()
     with pytest.raises(NativeProtocolError, match="latency_s") as caught:
-        parse_native_observation(
-            raw, request(), require_speculation=True, latency_s=latency
-        )
+        parse_native_observation(raw, request(), require_speculation=True, latency_s=latency)
     assert caught.value.raw_response == raw
 
 
@@ -216,9 +214,13 @@ def test_native_transport_payload_and_real_elapsed_time(monkeypatch):
         "stream": False,
         "return_prompt_token_ids": True,
         "sampling_params": {
-            "temperature": 0.0, "top_k": 1, "top_p": 1.0,
-            "max_new_tokens": 4, "sampling_seed": 13,
-            "ignore_eos": False, "no_stop_trim": True,
+            "temperature": 0.0,
+            "top_k": 1,
+            "top_p": 1.0,
+            "max_new_tokens": 4,
+            "sampling_seed": 13,
+            "ignore_eos": False,
+            "no_stop_trim": True,
         },
     }
     assert observation.latency_s >= 0
@@ -277,9 +279,7 @@ def test_transport_failures_propagate_without_retries(monkeypatch, error):
 
     monkeypatch.setattr("specdec_robustness.engines.sglang_native.urlopen", broken)
     with pytest.raises(NativeTransportError) as caught:
-        SGLangNativeClient("http://127.0.0.1:30000").generate(
-            request(), require_speculation=True
-        )
+        SGLangNativeClient("http://127.0.0.1:30000").generate(request(), require_speculation=True)
     # The original failure is the cause; the wrapper carries whatever bytes arrived.
     assert caught.value.__cause__ is error
     assert caught.value.raw_body == b""
@@ -293,7 +293,5 @@ def test_invalid_json_keeps_raw_body(monkeypatch, body):
         lambda *args, **kwargs: io.BytesIO(body),
     )
     with pytest.raises(NativeProtocolError) as caught:
-        SGLangNativeClient("http://127.0.0.1:30000").generate(
-            request(), require_speculation=True
-        )
+        SGLangNativeClient("http://127.0.0.1:30000").generate(request(), require_speculation=True)
     assert caught.value.raw_response == body.decode("utf-8", "replace")

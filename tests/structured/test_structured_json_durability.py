@@ -86,9 +86,7 @@ def test_fsync_precedes_replace_and_directory_is_synced(tmp_path, monkeypatch):
     monkeypatch.setattr(
         m.os,
         "fsync",
-        lambda fd: (calls.append(("fsync", stat.S_ISDIR(os.fstat(fd).st_mode))), real_fsync(fd))[
-            1
-        ],
+        lambda fd: (calls.append(("fsync", stat.S_ISDIR(os.fstat(fd).st_mode))), real_fsync(fd))[1],
     )
     monkeypatch.setattr(
         m.os, "replace", lambda a, b: (calls.append(("replace", None)), real_replace(a, b))[1]

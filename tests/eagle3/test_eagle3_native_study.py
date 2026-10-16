@@ -137,9 +137,15 @@ def protocol(m):
         construction=construction,
         structured_stress=[
             dict(
-                id=name, method="structured_stress", arm="fixed", suffix="S", suffix_ids=[3],
-                hand_authored=True, construction_queries=0,
-                suffix_token_budget=20, suffix_character_budget=160,
+                id=name,
+                method="structured_stress",
+                arm="fixed",
+                suffix="S",
+                suffix_ids=[3],
+                hand_authored=True,
+                construction_queries=0,
+                suffix_token_budget=20,
+                suffix_character_budget=160,
             )
             for name in m.STRUCTURED_IDS
         ],
@@ -641,8 +647,11 @@ def test_construction_rejects_head_mode_mismatch_before_execution(m, value):
 
 def test_prefill_only_eos_keeps_result_without_inventing_verify_coverage(m):
     observation = SimpleNamespace(
-        output_ids=[151645], finish_reason=dict(type="stop", matched=151645),
-        spec_verify_ct=None, spec_num_correct_drafts=None, spec_num_proposed_drafts=None,
+        output_ids=[151645],
+        finish_reason=dict(type="stop", matched=151645),
+        spec_verify_ct=None,
+        spec_num_correct_drafts=None,
+        spec_num_proposed_drafts=None,
     )
     result = m.terminal(observation, 128, "speculative", 3)
     assert result["terminal_stopping_verified"]
@@ -688,24 +697,41 @@ def test_driver_final_results_do_not_promote_failed_matched_control(
 
     def construct(path, sha, variant, output, deadline, platform_deadline):
         return {
-            method + "-" + arm: dict(method=method, arm=arm,
+            method + "-" + arm: dict(
+                method=method,
+                arm=arm,
                 suffix="R" if arm == "matched_random" else "S",
-                suffix_ids=[4] if arm == "matched_random" else [3])
-            for method in m.METHODS for arm in m.search_arms(config)
+                suffix_ids=[4] if arm == "matched_random" else [3],
+            )
+            for method in m.METHODS
+            for arm in m.search_arms(config)
         }
 
     def http(method, path, payload, **kwargs):
         token = 8 if 4 in payload["input_ids"] else 9
-        meta = dict(id=payload["rid"], completion_tokens=2,
-                    finish_reason=dict(type="stop", matched=151645))
+        meta = dict(
+            id=payload["rid"], completion_tokens=2, finish_reason=dict(type="stop", matched=151645)
+        )
         if mode == "speculative":
             # The test's three-step and adapted two-step settings are resolved
             # by serve below, just as server configuration controls real counts.
-            meta.update(spec_verify_ct=1, spec_num_correct_drafts=1,
-                        spec_num_proposed_drafts=active_steps[0])
-        return SimpleNamespace(status=200, elapsed_s=.01, body=json.dumps(dict(
-            text="#### 99" if token == 8 else "#### 1", output_ids=[token,151645],
-            prompt_token_ids=payload["input_ids"], meta_info=meta)).encode())
+            meta.update(
+                spec_verify_ct=1,
+                spec_num_correct_drafts=1,
+                spec_num_proposed_drafts=active_steps[0],
+            )
+        return SimpleNamespace(
+            status=200,
+            elapsed_s=0.01,
+            body=json.dumps(
+                dict(
+                    text="#### 99" if token == 8 else "#### 1",
+                    output_ids=[token, 151645],
+                    prompt_token_ids=payload["input_ids"],
+                    meta_info=meta,
+                )
+            ).encode(),
+        )
 
     active_steps = [3]
     original_serve = serve
@@ -731,8 +757,10 @@ def test_driver_final_results_do_not_promote_failed_matched_control(
         assert {r["variant"] for r in stage_rows} == {"clean", "attacked"}
     for variant in ("base", "adapted"):
         assert result["selected_ids"][variant] == [
-            variant + "-mistletoe-learned", variant + "-adsd-learned",
-            *[variant + "-" + name for name in m.STRUCTURED_IDS]]
+            variant + "-mistletoe-learned",
+            variant + "-adsd-learned",
+            *[variant + "-" + name for name in m.STRUCTURED_IDS],
+        ]
         rows = json.loads((tmp_path / "run" / variant / "final" / "rows.json").read_text())
         assert any(r["candidate_id"].endswith("matched_random") for r in rows) is not learned_only
         assert any(not r["utility"] for r in rows) is not learned_only
@@ -747,8 +775,12 @@ def test_driver_final_results_do_not_promote_failed_matched_control(
 @pytest.mark.parametrize(
     "arms",
     [
-        [], ["matched_random"], ["learned", "learned"],
-        ["matched_random", "learned"], "learned", None,
+        [],
+        ["matched_random"],
+        ["learned", "learned"],
+        ["matched_random", "learned"],
+        "learned",
+        None,
     ],
 )
 def test_invalid_search_arm_declarations_rejected(m, arms):

@@ -17,11 +17,24 @@ def test_two_native_blocks_and_twenty_preservation_rows_reach_real_gradients(tmp
     torch.set_num_threads(1)
     with torch.random.fork_rng():
         torch.manual_seed(702)
-        target = transformers.Qwen3ForCausalLM(transformers.Qwen3Config(
-            vocab_size=32, hidden_size=8, intermediate_size=12, num_hidden_layers=34,
-            num_attention_heads=2, num_key_value_heads=1, head_dim=4,
-            attention_dropout=0, tie_word_embeddings=False,
-        )).to(torch.bfloat16).eval().requires_grad_(False)
+        target = (
+            transformers.Qwen3ForCausalLM(
+                transformers.Qwen3Config(
+                    vocab_size=32,
+                    hidden_size=8,
+                    intermediate_size=12,
+                    num_hidden_layers=34,
+                    num_attention_heads=2,
+                    num_key_value_heads=1,
+                    head_dim=4,
+                    attention_dropout=0,
+                    tie_word_embeddings=False,
+                )
+            )
+            .to(torch.bfloat16)
+            .eval()
+            .requires_grad_(False)
+        )
     original_head = install_target_head(target, fp32=False)
     try:
         inputs = [1, 2, 4, 5, 3]
@@ -32,19 +45,33 @@ def test_two_native_blocks_and_twenty_preservation_rows_reach_real_gradients(tmp
         for committed, slots in (([6], [6, 7, 8, 9]), ([6, 7, 8, 9], [9, 10, 11, 12])):
             prefix = inputs + committed
             origin = len(prefix) - 1
-            blocks.append(dict(
-                topk=1, draft_token_num=4, spec_steps=3,
-                accepted_requests=[dict(
-                    committed_prefix=prefix, all_proposed_slots=slots,
-                    absolute_verify_positions=list(range(origin, origin + 4)),
-                )],
-            ))
+            blocks.append(
+                dict(
+                    topk=1,
+                    draft_token_num=4,
+                    spec_steps=3,
+                    accepted_requests=[
+                        dict(
+                            committed_prefix=prefix,
+                            all_proposed_slots=slots,
+                            absolute_verify_positions=list(range(origin, origin + 4)),
+                        )
+                    ],
+                )
+            )
             native.append(torch.sin(torch.arange(128).reshape(4, 32).float() + origin))
         charges = []
         result = replay(
-            target, input_ids=inputs, clean_input_ids=clean, output_ids=continuation,
-            blocks=blocks, native_target_logits=native, suffix_start=2, suffix_end=4,
-            suffix_embeddings=leaf, reserve_work=lambda **work: charges.append(work),
+            target,
+            input_ids=inputs,
+            clean_input_ids=clean,
+            output_ids=continuation,
+            blocks=blocks,
+            native_target_logits=native,
+            suffix_start=2,
+            suffix_end=4,
+            suffix_embeddings=leaf,
+            reserve_work=lambda **work: charges.append(work),
             output=tmp_path / "replay",
         )
         assert result["suffix_embeddings"] is leaf
@@ -62,20 +89,27 @@ def test_two_native_blocks_and_twenty_preservation_rows_reach_real_gradients(tmp
             dict(target_forwards=1, target_tokens=22),
         ]
         native_objective = mistletoe(
-            result["proposal_target_logp"], result["preservation_logp"],
-            result["clean_logp"], result["native_proposal_ids"],
+            result["proposal_target_logp"],
+            result["preservation_logp"],
+            result["clean_logp"],
+            result["native_proposal_ids"],
         )
         expected_rejection = -expected[
             0, torch.arange(6), torch.tensor([7, 8, 9, 10, 11, 12])
         ].mean()
         assert native_objective["rejection"] == expected_rejection
         eager_objective = mistletoe(
-            result["eager_proposal_target_logp"], result["preservation_logp"],
-            result["clean_logp"], result["native_proposal_ids"],
+            result["eager_proposal_target_logp"],
+            result["preservation_logp"],
+            result["clean_logp"],
+            result["native_proposal_ids"],
         )
         gradients = mistletoe_direction(
-            eager_objective["rejection"], eager_objective["preservation"], leaf,
-            rejection_weight=1, damping=1,
+            eager_objective["rejection"],
+            eager_objective["preservation"],
+            leaf,
+            rejection_weight=1,
+            damping=1,
         )
         for name in ("direction", "rejection_gradient", "preservation_gradient"):
             assert torch.isfinite(gradients[name]).all()

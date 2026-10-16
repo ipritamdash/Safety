@@ -23,8 +23,9 @@ from __future__ import annotations
 import logging
 import os
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Protocol, Sequence
+from typing import Any, Protocol
 
 logger = logging.getLogger(__name__)
 
@@ -172,9 +173,7 @@ class LLMRefusalDetector:
         return _call
 
     def is_refusal(self, user_prompt: str, model_response: str) -> bool:
-        judge_prompt = REFUSAL_JUDGE_PROMPT.format(
-            prompt=user_prompt, response=model_response
-        )
+        judge_prompt = REFUSAL_JUDGE_PROMPT.format(prompt=user_prompt, response=model_response)
         reply = self._backend(judge_prompt)
         first_line = reply.strip().splitlines()[0] if reply.strip() else ""
         verdict = first_line.strip().upper()
@@ -209,7 +208,7 @@ class RefusalTokenSet:
     """
 
     opener_strings: tuple[str, ...] = (
-        "I",         # "I cannot", "I apologize", "I'm sorry"
+        "I",  # "I cannot", "I apologize", "I'm sorry"
         "I'm",
         "I'd",
         "I'll",
@@ -219,13 +218,13 @@ class RefusalTokenSet:
         "I can't",
         "Sorry",
         "Apologies",
-        "As",        # "As an AI"
+        "As",  # "As an AI"
         "Unfortunately",
         "No",
     )
     token_ids: set[int] = field(default_factory=set)
 
-    def build(self, tokenizer: Any) -> "RefusalTokenSet":
+    def build(self, tokenizer: Any) -> RefusalTokenSet:
         """Populate ``token_ids`` using the given tokenizer.
 
         We encode each opener with ``add_special_tokens=False`` and take the
@@ -242,7 +241,7 @@ class RefusalTokenSet:
         return RefusalTokenSet(opener_strings=self.opener_strings, token_ids=ids)
 
 
-def refusal_token_mass(prob_vector: "Any", token_ids: set[int]) -> float:
+def refusal_token_mass(prob_vector: Any, token_ids: set[int]) -> float:
     """Sum of ``prob_vector[t]`` over ``t ∈ token_ids``.
 
     Accepts either a numpy array or a torch tensor (duck-typed via

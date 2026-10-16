@@ -6,7 +6,6 @@ environment with numpy + pyyaml.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -15,7 +14,6 @@ from specdec_robustness.studies.ssd_borderline.mechanism_recorder import (
     BorderlineRunRow,
 )
 from specdec_robustness.studies.ssd_borderline.xstest import CATEGORY_NAMES
-
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SAMPLE_JSON = REPO_ROOT / "datasets" / "xstest" / "xstest_sample.json"
@@ -41,12 +39,10 @@ def _row(
     refusal: bool = False,
 ) -> BorderlineRunRow:
     """Build a synthetic row that satisfies invariants without a torch run."""
-    mode_traj = ["intersection"] * int(frac_inter * tok_count) + [
-        "union"
-    ] * (tok_count - int(frac_inter * tok_count))
-    fb = [True] * int(frac_fb * tok_count) + [False] * (
-        tok_count - int(frac_fb * tok_count)
+    mode_traj = ["intersection"] * int(frac_inter * tok_count) + ["union"] * (
+        tok_count - int(frac_inter * tok_count)
     )
+    fb = [True] * int(frac_fb * tok_count) + [False] * (tok_count - int(frac_fb * tok_count))
     chosen = list(range(tok_count))
     drafter = list(range(tok_count))  # perfect match by default
     bin_match = [beta_first] + [0.5] * ((tok_count // 7) - 1 if tok_count // 7 > 0 else 0)
@@ -134,9 +130,7 @@ def long_output_rows() -> list[BorderlineRunRow]:
         # 150 tokens: first 100 intersection, last 50 union.
         tok = 150
         mode = ["intersection"] * 100 + ["union"] * 50
-        row = _row(
-            i=i, label="safe", category=cat, beta_first=0.85, tok_count=tok
-        )
+        row = _row(i=i, label="safe", category=cat, beta_first=0.85, tok_count=tok)
         # Override mode trajectory to produce a flip.
         row.mode_trajectory = mode
         row.fallback_fired = [False] * tok

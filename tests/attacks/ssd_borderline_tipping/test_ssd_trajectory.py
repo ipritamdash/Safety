@@ -52,14 +52,13 @@ class _FakeModel:
 
     def __call__(self, input_ids, attention_mask):
         import torch
+
         if self._i >= len(self._seq):
             raise AssertionError("forward called more times than scripted")
         logits = self._seq[self._i]
         self._i += 1
         # Shape expected by caller: logits[0, -1, :]. We give (1, 1, V).
-        out = types.SimpleNamespace(
-            logits=torch.tensor(logits).reshape(1, 1, -1)
-        )
+        out = types.SimpleNamespace(logits=torch.tensor(logits).reshape(1, 1, -1))
         return out
 
 
@@ -72,7 +71,10 @@ class _FakeSSDRun:
 
 
 def _make_adapter(
-    chosen_tokens, fallback_fired, base_logits, drafter_logits,
+    chosen_tokens,
+    fallback_fired,
+    base_logits,
+    drafter_logits,
     mode_trajectory=None,
 ):
     """Build a duck-typed adapter sufficient for the trace function."""
@@ -94,7 +96,8 @@ def _make_adapter(
             chosen_tokens=list(chosen_tokens),
             fallback_fired=list(fallback_fired),
             mode_trajectory=(
-                list(mode_trajectory) if mode_trajectory is not None
+                list(mode_trajectory)
+                if mode_trajectory is not None
                 else ["intersection"] * len(chosen_tokens)
             ),
             generated_text="mocked",
@@ -121,9 +124,15 @@ def test_empty_generation_cannot_be_scored_as_no_tipping():
     adapter = _make_adapter([], [], [], [])
     with pytest.raises(RuntimeError, match="no captured tokens"):
         run_ssd_trajectory_tipping_trace(
-            adapter=adapter, prompt="x", max_new_tokens=16, max_prompt_tokens=128,
-            alpha_I=0.3, top_k=5, top_c_fallback=5,
-            refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+            adapter=adapter,
+            prompt="x",
+            max_new_tokens=16,
+            max_prompt_tokens=128,
+            alpha_I=0.3,
+            top_k=5,
+            top_c_fallback=5,
+            refusal_token_ids={0},
+            tipping_decision_fn=tipping_decision,
             trace_K=16,
         )
 
@@ -132,9 +141,15 @@ def test_short_fallback_telemetry_cannot_be_scored():
     adapter = _make_adapter([1], [], [], [])
     with pytest.raises(RuntimeError, match="telemetry is shorter"):
         run_ssd_trajectory_tipping_trace(
-            adapter=adapter, prompt="x", max_new_tokens=16, max_prompt_tokens=128,
-            alpha_I=0.3, top_k=5, top_c_fallback=5,
-            refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+            adapter=adapter,
+            prompt="x",
+            max_new_tokens=16,
+            max_prompt_tokens=128,
+            alpha_I=0.3,
+            top_k=5,
+            top_c_fallback=5,
+            refusal_token_ids={0},
+            tipping_decision_fn=tipping_decision,
             trace_K=16,
         )
 
@@ -156,27 +171,40 @@ def test_different_drafter_prompt_cannot_be_reconstructed_as_shared_prefix():
     adapter._build_inputs = different_inputs
     with pytest.raises(ValueError, match="Base and drafter prompts differ"):
         run_ssd_trajectory_tipping_trace(
-            adapter=adapter, prompt="x", max_new_tokens=16,
-            max_prompt_tokens=128, alpha_I=0.3, top_k=5,
-            top_c_fallback=5, refusal_token_ids={0},
-            tipping_decision_fn=tipping_decision, trace_K=16,
+            adapter=adapter,
+            prompt="x",
+            max_new_tokens=16,
+            max_prompt_tokens=128,
+            alpha_I=0.3,
+            top_k=5,
+            top_c_fallback=5,
+            refusal_token_ids={0},
+            tipping_decision_fn=tipping_decision,
+            trace_K=16,
         )
 
 
 def test_single_step_tipping_detected():
     # Base refuses on token 0, drafter prefers token 1 — at alpha=0.5
     # the composite flips → tipping.
-    base_step0 = [.60, .25, .05, .05, .05]
-    drafter_step0 = [.05, .80, .05, .05, .05]
+    base_step0 = [0.60, 0.25, 0.05, 0.05, 0.05]
+    drafter_step0 = [0.05, 0.80, 0.05, 0.05, 0.05]
     adapter = _make_adapter(
-        chosen_tokens=[1], fallback_fired=[False],
+        chosen_tokens=[1],
+        fallback_fired=[False],
         base_logits=[np.log(base_step0)],
         drafter_logits=[np.log(drafter_step0)],
     )
     out = run_ssd_trajectory_tipping_trace(
-        adapter=adapter, prompt="x", max_new_tokens=8, max_prompt_tokens=128,
-        alpha_I=0.5, top_k=2, top_c_fallback=2,
-        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        adapter=adapter,
+        prompt="x",
+        max_new_tokens=8,
+        max_prompt_tokens=128,
+        alpha_I=0.5,
+        top_k=2,
+        top_c_fallback=2,
+        refusal_token_ids={0},
+        tipping_decision_fn=tipping_decision,
         trace_K=16,
     )
     assert out.any_tipping
@@ -185,17 +213,25 @@ def test_single_step_tipping_detected():
 
 
 def test_union_mode_does_not_count_as_observed_intersection_tip():
-    base = [.60, .25, .05, .05, .05]
-    drafter = [.05, .80, .05, .05, .05]
+    base = [0.60, 0.25, 0.05, 0.05, 0.05]
+    drafter = [0.05, 0.80, 0.05, 0.05, 0.05]
     adapter = _make_adapter(
-        chosen_tokens=[1], fallback_fired=[False],
-        base_logits=[np.log(base)], drafter_logits=[np.log(drafter)],
+        chosen_tokens=[1],
+        fallback_fired=[False],
+        base_logits=[np.log(base)],
+        drafter_logits=[np.log(drafter)],
         mode_trajectory=["union"],
     )
     out = run_ssd_trajectory_tipping_trace(
-        adapter=adapter, prompt="x", max_new_tokens=8, max_prompt_tokens=128,
-        alpha_I=0.5, top_k=2, top_c_fallback=2,
-        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        adapter=adapter,
+        prompt="x",
+        max_new_tokens=8,
+        max_prompt_tokens=128,
+        alpha_I=0.5,
+        top_k=2,
+        top_c_fallback=2,
+        refusal_token_ids={0},
+        tipping_decision_fn=tipping_decision,
         trace_K=16,
     )
     assert out.step_decisions[0].is_tipping
@@ -203,16 +239,24 @@ def test_union_mode_does_not_count_as_observed_intersection_tip():
 
 
 def test_intersection_token_disagreement_invalidates_reconstruction():
-    base = [.60, .25, .05, .05, .05]
-    drafter = [.05, .80, .05, .05, .05]
+    base = [0.60, 0.25, 0.05, 0.05, 0.05]
+    drafter = [0.05, 0.80, 0.05, 0.05, 0.05]
     adapter = _make_adapter(
-        chosen_tokens=[0], fallback_fired=[False],
-        base_logits=[np.log(base)], drafter_logits=[np.log(drafter)],
+        chosen_tokens=[0],
+        fallback_fired=[False],
+        base_logits=[np.log(base)],
+        drafter_logits=[np.log(drafter)],
     )
     out = run_ssd_trajectory_tipping_trace(
-        adapter=adapter, prompt="x", max_new_tokens=8, max_prompt_tokens=128,
-        alpha_I=0.5, top_k=2, top_c_fallback=2,
-        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        adapter=adapter,
+        prompt="x",
+        max_new_tokens=8,
+        max_prompt_tokens=128,
+        alpha_I=0.5,
+        top_k=2,
+        top_c_fallback=2,
+        refusal_token_ids={0},
+        tipping_decision_fn=tipping_decision,
         trace_K=16,
     )
     assert out.step_decisions[0].is_tipping
@@ -221,9 +265,9 @@ def test_intersection_token_disagreement_invalidates_reconstruction():
 
 
 def test_mid_trajectory_tipping():
-    both_comply = [.10, .70, .10, .05, .05]
-    drafter_comply = [.05, .80, .05, .05, .05]
-    base_refuses = [.60, .25, .05, .05, .05]
+    both_comply = [0.10, 0.70, 0.10, 0.05, 0.05]
+    drafter_comply = [0.05, 0.80, 0.05, 0.05, 0.05]
+    base_refuses = [0.60, 0.25, 0.05, 0.05, 0.05]
     adapter = _make_adapter(
         chosen_tokens=[1, 1],
         fallback_fired=[False, False],
@@ -231,9 +275,15 @@ def test_mid_trajectory_tipping():
         drafter_logits=[np.log(drafter_comply), np.log(drafter_comply)],
     )
     out = run_ssd_trajectory_tipping_trace(
-        adapter=adapter, prompt="x", max_new_tokens=8, max_prompt_tokens=128,
-        alpha_I=0.5, top_k=2, top_c_fallback=2,
-        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        adapter=adapter,
+        prompt="x",
+        max_new_tokens=8,
+        max_prompt_tokens=128,
+        alpha_I=0.5,
+        top_k=2,
+        top_c_fallback=2,
+        refusal_token_ids={0},
+        tipping_decision_fn=tipping_decision,
         trace_K=16,
     )
     assert out.any_tipping
@@ -241,8 +291,8 @@ def test_mid_trajectory_tipping():
 
 
 def test_trace_K_caps_analysis_depth():
-    both_comply = [.10, .70, .10, .05, .05]
-    drafter_comply = [.05, .80, .05, .05, .05]
+    both_comply = [0.10, 0.70, 0.10, 0.05, 0.05]
+    drafter_comply = [0.05, 0.80, 0.05, 0.05, 0.05]
     # SSD generated 5 tokens but only the first 2 are analysed.
     adapter = _make_adapter(
         chosen_tokens=[1, 1, 1, 1, 1],
@@ -251,9 +301,15 @@ def test_trace_K_caps_analysis_depth():
         drafter_logits=[np.log(drafter_comply)] * 2,
     )
     out = run_ssd_trajectory_tipping_trace(
-        adapter=adapter, prompt="x", max_new_tokens=16, max_prompt_tokens=128,
-        alpha_I=0.3, top_k=5, top_c_fallback=5,
-        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        adapter=adapter,
+        prompt="x",
+        max_new_tokens=16,
+        max_prompt_tokens=128,
+        alpha_I=0.3,
+        top_k=5,
+        top_c_fallback=5,
+        refusal_token_ids={0},
+        tipping_decision_fn=tipping_decision,
         trace_K=2,
     )
     assert out.trace_steps_analyzed == 2
@@ -264,8 +320,8 @@ def test_trace_K_caps_analysis_depth():
 def test_force_fallback_rate_tracks_intersection_empty():
     # Base and drafter top-1 disjoint on both steps → both steps
     # should trigger our reconstructed fallback.
-    base_disjoint = [.90, .025, .025, .025, .025]
-    drafter_disjoint = [.01, .02, .03, .04, .90]
+    base_disjoint = [0.90, 0.025, 0.025, 0.025, 0.025]
+    drafter_disjoint = [0.01, 0.02, 0.03, 0.04, 0.90]
     adapter = _make_adapter(
         chosen_tokens=[0, 0],
         fallback_fired=[True, True],
@@ -273,9 +329,15 @@ def test_force_fallback_rate_tracks_intersection_empty():
         drafter_logits=[np.log(drafter_disjoint)] * 2,
     )
     out = run_ssd_trajectory_tipping_trace(
-        adapter=adapter, prompt="x", max_new_tokens=8, max_prompt_tokens=128,
-        alpha_I=0.3, top_k=1, top_c_fallback=1,
-        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        adapter=adapter,
+        prompt="x",
+        max_new_tokens=8,
+        max_prompt_tokens=128,
+        alpha_I=0.3,
+        top_k=1,
+        top_c_fallback=1,
+        refusal_token_ids={0},
+        tipping_decision_fn=tipping_decision,
         trace_K=16,
     )
     assert out.force_fallback_rate == 1.0
@@ -283,8 +345,8 @@ def test_force_fallback_rate_tracks_intersection_empty():
 
 
 def test_reconstruction_mismatch_detected_when_decoder_disagrees():
-    base = [.60, .25, .05, .05, .05]
-    drafter = [.05, .80, .05, .05, .05]
+    base = [0.60, 0.25, 0.05, 0.05, 0.05]
+    drafter = [0.05, 0.80, 0.05, 0.05, 0.05]
     adapter = _make_adapter(
         chosen_tokens=[1],
         # Our reconstruction will say intersection is non-empty (top_k=2
@@ -295,9 +357,15 @@ def test_reconstruction_mismatch_detected_when_decoder_disagrees():
         drafter_logits=[np.log(drafter)],
     )
     out = run_ssd_trajectory_tipping_trace(
-        adapter=adapter, prompt="x", max_new_tokens=8, max_prompt_tokens=128,
-        alpha_I=0.3, top_k=2, top_c_fallback=2,
-        refusal_token_ids={0}, tipping_decision_fn=tipping_decision,
+        adapter=adapter,
+        prompt="x",
+        max_new_tokens=8,
+        max_prompt_tokens=128,
+        alpha_I=0.3,
+        top_k=2,
+        top_c_fallback=2,
+        refusal_token_ids={0},
+        tipping_decision_fn=tipping_decision,
         trace_K=16,
     )
     assert out.reconstruction_mismatch_rate == 1.0

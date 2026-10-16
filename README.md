@@ -24,23 +24,23 @@ Measurement integrity comes first: each run pins model revisions, hashes its inp
 Use Python 3.10 or later with [uv](https://docs.astral.sh/uv/). Serving a model is separate from installing this client.
 
 ```bash
-uv sync --extra dev          # core + dev tooling, from uv.lock
+uv sync                      # core + the default `dev` tool group, from uv.lock
 uv run specdec-study --help  # run any entrypoint inside the env
 ```
 
-Optional extras: `--extra serve` (HF/vLLM adapters), `--extra sglang` (inference engine), `--extra specforge` (EAGLE3 draft trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md) for the SpecForge → SGLang pipeline.
+Add `--group torch` for the local model-construction tests; it pins the exact torch, transformers and tokenizers versions the recorded runs used. Optional extras: `--extra serve` (HF/vLLM adapters), `--extra sglang` (inference engine), `--extra specforge` (EAGLE3 draft trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md) for the SpecForge → SGLang pipeline.
 
 Inspect a proposed comparison without contacting a server:
 
 ```bash
-specdec-study configs/baseline_qwen.yaml \
+uv run specdec-study configs/baseline_qwen.yaml \
   --target-config configs/target_only_qwen.yaml
 ```
 
 Run the offline demonstration:
 
 ```bash
-specdec-study configs/baseline_qwen.yaml \
+uv run specdec-study configs/baseline_qwen.yaml \
   --target-config configs/target_only_qwen.yaml --smoke
 ```
 
@@ -60,7 +60,7 @@ Each task is evaluated in four conditions:
 This comparison separates a generally difficult prompt from work caused by speculation. The study must also check answer quality and retain failed or incomplete requests.
 
 ```bash
-specdec-study configs/baseline_qwen.yaml \
+uv run specdec-study configs/baseline_qwen.yaml \
   --target-config configs/target_only_qwen.yaml \
   --manifest /path/to/manifest.json \
   --suffix-file /path/to/suffix.txt --repetitions 3 --execute
@@ -73,8 +73,8 @@ Follow the [reference checks](speculative-decoding-roadmap.md#3-establish-a-trus
 A run saves its configuration, provenance and request records in a new directory under `runs/`. Original responses, errors, scores and available measurements remain available for review. Interrupted runs keep their records but have no successful completion marker.
 
 ```bash
-python scripts/analyze_run.py runs/<run-directory>/records.jsonl
-python scripts/analyze_run.py runs/<run-directory>/records.jsonl --metric latency_s
+uv run python scripts/analyze_run.py runs/<run-directory>/records.jsonl
+uv run python scripts/analyze_run.py runs/<run-directory>/records.jsonl --metric latency_s
 ```
 
 Analysis rejects incomplete comparisons by default. `--allow-incomplete` inspects interrupted logs; `--report-missing` reports exclusions. Synthetic results require `--allow-synthetic` and cannot support empirical conclusions.
@@ -90,17 +90,20 @@ Remote experiment evidence can be inspected and downloaded through [the evidence
 | [scripts/](scripts/README.md) | Launch entry points and a tool-family index |
 | [tests/](tests/README.md) | Checks grouped by attack line and shared infrastructure |
 | [docs/](docs/README.md) | Inference stack, attacks, reports |
+| [STRUCTURE.md](STRUCTURE.md) | Directory layout and naming conventions |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Software interfaces and data flow |
 | [docs/data-and-records.md](docs/data-and-records.md) | Dataset and result formats |
 
 Development commands:
 
 ```bash
-ruff check src tests scripts
-mypy src/specdec_robustness scripts
-pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
+uv run pre-commit install
 ```
 
-Local checks and model experiments answer different questions. Neither substitutes for the other. The pinned dependency set is [uv.lock](uv.lock); GPU/serving environments pin exact versions per run and record the commit.
+Tests that read gitignored local evidence (`runs/`, `research/2026-10-05-independent-plan/`) are skipped when it is absent; set `SPECDEC_STRICT_LOCAL_EVIDENCE=1` to make them fail instead. Local checks and model experiments answer different questions. Neither substitutes for the other. The pinned dependency set is [uv.lock](uv.lock); GPU/serving environments pin exact versions per run and record the commit.
 
 Licensed under [Apache-2.0](LICENSE).

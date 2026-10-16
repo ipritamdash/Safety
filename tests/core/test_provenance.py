@@ -146,8 +146,16 @@ def test_real_clean_and_dirty_repository(tmp_path):
         ).stdout.strip()
 
     git("init")
-    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-        "commit", "--allow-empty", "-m", "initial")
+    git(
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "initial",
+    )
     clean = capture_provenance(tmp_path)
     assert clean.git_commit == git("rev-parse", "HEAD")
     assert clean.git_dirty is False

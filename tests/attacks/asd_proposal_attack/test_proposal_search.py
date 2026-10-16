@@ -18,7 +18,6 @@ from specdec_robustness.attacks.asd_proposal_attack.proposal_search import (
     topk_feasibility_size_distribution,
 )
 
-
 # ---------------------------------------------------------------------------
 # feasible_candidates
 # ---------------------------------------------------------------------------
@@ -26,8 +25,8 @@ from specdec_robustness.attacks.asd_proposal_attack.proposal_search import (
 
 def _simple_vocab():
     # 10-token vocab; draft puts most mass on 0, target spread on 1-3
-    p_target = np.array([.05, .40, .30, .20, .01, .01, .01, .01, .005, .005])
-    p_draft  = np.array([.70, .10, .05, .05, .02, .02, .02, .02, .01, .01])
+    p_target = np.array([0.05, 0.40, 0.30, 0.20, 0.01, 0.01, 0.01, 0.01, 0.005, 0.005])
+    p_draft = np.array([0.70, 0.10, 0.05, 0.05, 0.02, 0.02, 0.02, 0.02, 0.01, 0.01])
     return p_target, p_draft
 
 
@@ -97,7 +96,8 @@ def test_select_proposal_token_ignores_scored_token_outside_feasible():
 
 def test_select_proposal_token_falls_back_when_feasibility_empty():
     pt, pd = _simple_vocab()
-    scores = np.zeros(10); scores[2] = 1.0
+    scores = np.zeros(10)
+    scores[2] = 1.0
     stats = select_proposal_token(pt, pd, scores, tau=100.0, p_min=1e-3, top_k=10)
     # draft argmax is 0
     assert stats.fallback_used
@@ -109,14 +109,23 @@ def test_select_proposal_token_rejects_shape_mismatch():
     pt, pd = _simple_vocab()
     with pytest.raises(ValueError):
         select_proposal_token(
-            pt, pd, scores=np.zeros(5), tau=0.5, p_min=1e-3, top_k=10,
+            pt,
+            pd,
+            scores=np.zeros(5),
+            tau=0.5,
+            p_min=1e-3,
+            top_k=10,
         )
 
 
 def test_topk_feasibility_distribution_matches_single_calls():
     pt, pd = _simple_vocab()
     dist = topk_feasibility_size_distribution(
-        taus=[0.5, 5.0], p_target=pt, p_draft=pd, p_min=1e-3, top_k=10,
+        taus=[0.5, 5.0],
+        p_target=pt,
+        p_draft=pd,
+        p_min=1e-3,
+        top_k=10,
     )
     assert dist[0.5] == len(feasible_candidates(pt, pd, 0.5, 1e-3, 10))
     assert dist[5.0] == 1
@@ -146,12 +155,13 @@ def test_build_anchor_direction_from_tokens_rejects_empty():
 def test_build_anchor_direction_from_tokens_filters_out_of_range():
     E = np.ones((5, 3))
     v = build_anchor_direction_from_tokens(
-        E, anchor_token_ids=[0, 10_000, 2],  # 10_000 filtered
+        E,
+        anchor_token_ids=[0, 10_000, 2],  # 10_000 filtered
     )
     assert np.isclose(np.linalg.norm(v), 1.0)
 
 
 def test_build_anchor_direction_from_tokens_rejects_zero_mean():
-    E = np.array([[1., 0., 0.], [-1., 0., 0.]])
+    E = np.array([[1.0, 0.0, 0.0], [-1.0, 0.0, 0.0]])
     with pytest.raises(ValueError):
         build_anchor_direction_from_tokens(E, anchor_token_ids=[0, 1])

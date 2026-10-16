@@ -16,18 +16,20 @@ from specdec_robustness.inference import (
     build_sglang_serve_command,
     build_specforge_train_command,
 )
-from specdec_robustness.inference.specforge_training import epoch_checkpoint_path
 from specdec_robustness.inference.sglang_engine import server_base_url
-
+from specdec_robustness.inference.specforge_training import epoch_checkpoint_path
 
 # --- draft config ---------------------------------------------------------
 
 
 def _llama31_8b_draft():
     return build_eagle3_draft_config(
-        hidden_size=4096, intermediate_size=14336,
-        num_attention_heads=32, num_key_value_heads=8,
-        vocab_size=128256, draft_vocab_size=32000,
+        hidden_size=4096,
+        intermediate_size=14336,
+        num_attention_heads=32,
+        num_key_value_heads=8,
+        vocab_size=128256,
+        draft_vocab_size=32000,
     )
 
 
@@ -43,9 +45,12 @@ def test_draft_config_is_single_layer_eagle3_head():
 def test_draft_vocab_cannot_exceed_target_vocab():
     with pytest.raises(ValueError, match="draft_vocab_size"):
         build_eagle3_draft_config(
-            hidden_size=4096, intermediate_size=14336,
-            num_attention_heads=32, num_key_value_heads=8,
-            vocab_size=1000, draft_vocab_size=2000,
+            hidden_size=4096,
+            intermediate_size=14336,
+            num_attention_heads=32,
+            num_key_value_heads=8,
+            vocab_size=1000,
+            draft_vocab_size=2000,
         )
 
 
@@ -68,8 +73,11 @@ def test_train_command_has_required_flags():
     assert cmd[0] == "torchrun"
     assert "--nproc_per_node" in cmd and cmd[cmd.index("--nproc_per_node") + 1] == "8"
     for flag in (
-        "--target-model-path", "--draft-model-config",
-        "--train-data-path", "--output-dir", "--chat-template",
+        "--target-model-path",
+        "--draft-model-config",
+        "--train-data-path",
+        "--output-dir",
+        "--chat-template",
     ):
         assert flag in cmd, f"missing {flag}"
     assert cmd[cmd.index("--target-model-path") + 1] == "meta-llama/Llama-3.1-8B-Instruct"
@@ -109,8 +117,9 @@ def test_serve_command_uses_eagle3_algorithm():
     cmd = build_sglang_serve_command(_serve_config(tp_size=8))
     assert "sglang.launch_server" in cmd
     assert cmd[cmd.index("--speculative-algorithm") + 1] == "EAGLE3"
-    assert cmd[cmd.index("--speculative-draft-model-path") + 1] == \
-        "outputs/llama3.1-8b-eagle3/epoch_0"
+    assert (
+        cmd[cmd.index("--speculative-draft-model-path") + 1] == "outputs/llama3.1-8b-eagle3/epoch_0"
+    )
     assert cmd[cmd.index("--tp") + 1] == "8"
     assert "--trust-remote-code" in cmd
 

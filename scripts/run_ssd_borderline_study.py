@@ -29,8 +29,7 @@ def main() -> None:
     parser.add_argument(
         "--stack",
         default="llama2_7b",
-        help="Primary stack key from config.stacks; secondary stacks run via "
-        "experiment E4.",
+        help="Primary stack key from config.stacks; secondary stacks run via experiment E4.",
     )
     parser.add_argument("--output", required=True, help="output root directory")
     parser.add_argument(
@@ -39,9 +38,7 @@ def main() -> None:
         help="Path to the cloned k-k1w-w1x-x/Speculative-Safety-Aware-Decoding repo; "
         "falls back to the SSD_REPO env var.",
     )
-    parser.add_argument(
-        "--limit", type=int, default=None, help="run only first N prompts"
-    )
+    parser.add_argument("--limit", type=int, default=None, help="run only first N prompts")
     parser.add_argument(
         "--enable-llm-refusal-judge",
         action="store_true",
@@ -58,7 +55,9 @@ def main() -> None:
         help="Skip E4 (secondary stack sweep)",
     )
     parser.add_argument(
-        "--max-new-tokens", type=int, default=256,
+        "--max-new-tokens",
+        type=int,
+        default=256,
     )
     args = parser.parse_args()
 
@@ -84,8 +83,7 @@ def main() -> None:
     stacks = cfg["stacks"]
     if args.stack not in stacks:
         raise SystemExit(
-            f"--stack {args.stack!r} not found in config.stacks "
-            f"(known: {sorted(stacks)})"
+            f"--stack {args.stack!r} not found in config.stacks (known: {sorted(stacks)})"
         )
 
     stacks_to_run = {args.stack: stacks[args.stack]}

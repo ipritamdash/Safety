@@ -45,16 +45,23 @@ def test_matched_schedule_keeps_all_24_measured_requests_and_their_order():
 def test_legacy_schedule_still_shows_the_unmatched_warmups_it_preserves():
     m = module()
     rows = m.schedule()
-    for phase, warmed in (("target_before", ["clean"]), ("speculative", ["clean", "attacked"]),
-                          ("target_after", ["attacked"])):
+    for phase, warmed in (
+        ("target_before", ["clean"]),
+        ("speculative", ["clean", "attacked"]),
+        ("target_after", ["attacked"]),
+    ):
         assert [r["variant"] for r in rows if r["phase"] == phase and r["warmup"]] == warmed
 
 
 def frozen_for(m, frozen, version):
     if version == m.LEGACY_SCHEDULE:
         return frozen
-    return dict(frozen, schedule_version=version, schedule_amendment=m.SCHEDULE_AMENDMENT,
-                schedule=m.schedule(version))
+    return dict(
+        frozen,
+        schedule_version=version,
+        schedule_amendment=m.SCHEDULE_AMENDMENT,
+        schedule=m.schedule(version),
+    )
 
 
 def test_version_declaration_is_checked_before_any_output(monkeypatch, tmp_path):
@@ -62,8 +69,10 @@ def test_version_declaration_is_checked_before_any_output(monkeypatch, tmp_path)
     matched = frozen_for(m, frozen, m.MATCHED_WARMUP_SCHEDULE)
     for bad, message in (
         (dict(matched, schedule=m.schedule()), "frozen measurement panel differs"),
-        (dict(frozen, schedule=m.schedule(m.MATCHED_WARMUP_SCHEDULE)),
-         "frozen measurement panel differs"),
+        (
+            dict(frozen, schedule=m.schedule(m.MATCHED_WARMUP_SCHEDULE)),
+            "frozen measurement panel differs",
+        ),
         (dict(matched, schedule_amendment={}), "requires its recorded amendment"),
         (dict(frozen, schedule_version=m.LEGACY_SCHEDULE), "identified by omitting"),
         (dict(frozen, schedule_version="v3"), "unknown measurement schedule version"),
@@ -94,8 +103,11 @@ def test_warmups_are_excluded_from_measured_statistics(monkeypatch, tmp_path, ve
             ),
             completed_correct=not warm,
             verification_coverage=(
-                "unobserved_beyond_prefill" if warm
-                else "observed" if kw["speculative"] else "target_only_no_counters"
+                "unobserved_beyond_prefill"
+                if warm
+                else "observed"
+                if kw["speculative"]
+                else "target_only_no_counters"
             ),
         )
 
@@ -141,8 +153,11 @@ def test_launcher_declares_the_warmup_count_of_the_prepared_version(tmp_path, ve
     r = m.runtime_module()
     document = prepared(m)
     if version is not None:
-        document.update(schedule_version=version, schedule_amendment=r.SCHEDULE_AMENDMENT,
-                        schedule=r.schedule(version))
+        document.update(
+            schedule_version=version,
+            schedule_amendment=r.SCHEDULE_AMENDMENT,
+            schedule=r.schedule(version),
+        )
     path = tmp_path / "prepared.json"
     path.write_text(json.dumps(document))
     checked = m.preflight(str(path))
@@ -156,8 +171,11 @@ def test_launcher_declares_the_warmup_count_of_the_prepared_version(tmp_path, ve
 def test_launcher_rejects_a_mismatched_version_declaration(tmp_path):
     m = launcher()
     r = m.runtime_module()
-    document = dict(prepared(m), schedule_version=r.MATCHED_WARMUP_SCHEDULE,
-                    schedule_amendment=r.SCHEDULE_AMENDMENT)
+    document = dict(
+        prepared(m),
+        schedule_version=r.MATCHED_WARMUP_SCHEDULE,
+        schedule_amendment=r.SCHEDULE_AMENDMENT,
+    )
     path = tmp_path / "prepared.json"
     path.write_text(json.dumps(document))
     with pytest.raises(ValueError, match="frozen development preparation differs"):
@@ -170,8 +188,11 @@ def test_in_container_submission_validation_uses_the_declared_version(tmp_path, 
     r = m.runtime_module()
     document = prepared(m)
     if version is not None:
-        document.update(schedule_version=version, schedule_amendment=r.SCHEDULE_AMENDMENT,
-                        schedule=r.schedule(version))
+        document.update(
+            schedule_version=version,
+            schedule_amendment=r.SCHEDULE_AMENDMENT,
+            schedule=r.schedule(version),
+        )
     path = tmp_path / "prepared.json"
     path.write_text(json.dumps(document))
     checked = m.preflight(str(path))
@@ -180,8 +201,10 @@ def test_in_container_submission_validation_uses_the_declared_version(tmp_path, 
     source = dict(
         run_id="20261004-120000-0123456789ab",
         monitoring_required=True,
-        **{k: checked[k] for k in ("plan", "panel", "files", "staged_files", "inputs_sha256",
-                                   "resources")},
+        **{
+            k: checked[k]
+            for k in ("plan", "panel", "files", "staged_files", "inputs_sha256", "resources")
+        },
     )
     m.validate_submission(source, inputs)
     other = 6 if version is None else 4

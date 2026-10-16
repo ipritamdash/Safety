@@ -27,6 +27,7 @@ missing. Real paper reconstruction obviously needs the full dataset.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import time
 import uuid
@@ -82,7 +83,6 @@ def run_study(
     enable_llm_judge: bool,
 ) -> dict:
     """In-container entrypoint. Imports torch lazily so local preflight runs."""
-    import os
     import subprocess
     import sys
     import traceback
@@ -100,9 +100,7 @@ def run_study(
 
     ssd_dir = Path("/opt/ssd")
     if not ssd_dir.exists():
-        subprocess.check_call(
-            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
-        )
+        subprocess.check_call(["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)])
 
     sys.path.insert(0, "/opt/safety/src")
 
@@ -146,7 +144,11 @@ def run_study(
                 "elapsed_seconds": elapsed,
                 "report_path": out["report_path"],
                 "verdicts": [
-                    {"id": h.id, "verdict": h.verdict, "measurement_keys": list(h.measurement.keys())}
+                    {
+                        "id": h.id,
+                        "verdict": h.verdict,
+                        "measurement_keys": list(h.measurement.keys()),
+                    }
                     for h in out["hypotheses"]
                 ],
             },
@@ -164,10 +166,8 @@ def run_study(
                 "traceback": traceback.format_exc(),
             },
         )
-        try:
+        with contextlib.suppress(BaseException):
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
-        except BaseException:
-            pass
         raise
 
 
@@ -188,12 +188,8 @@ def _build_image(modal):
             "pyyaml>=6",
         )
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
-        .add_local_dir(
-            str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets"
-        )
-        .add_local_dir(
-            str(LOCAL_SAFETY_ROOT / "research"), "/opt/safety/research"
-        )
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets")
+        .add_local_dir(str(LOCAL_SAFETY_ROOT / "research"), "/opt/safety/research")
     )
 
 
@@ -204,11 +200,14 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--stack", default="llama2_7b", choices=sorted(STACKS),
+        "--stack",
+        default="llama2_7b",
+        choices=sorted(STACKS),
         help="Primary stack to measure.",
     )
     parser.add_argument(
-        "--include-stack-sweep", action="store_true",
+        "--include-stack-sweep",
+        action="store_true",
         help="Also run the other stacks (needed for H6).",
     )
     parser.add_argument(
@@ -219,7 +218,8 @@ if __name__ == "__main__":
     parser.add_argument("--max-new-tokens", type=int, default=256)
     parser.add_argument("--enable-llm-judge", action="store_true")
     parser.add_argument(
-        "--hf-token-secret-name", default="hf-token",
+        "--hf-token-secret-name",
+        default="hf-token",
         help="Modal secret name holding HF_TOKEN env var",
     )
     args = parser.parse_args()

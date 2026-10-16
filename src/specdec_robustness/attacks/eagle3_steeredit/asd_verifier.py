@@ -18,8 +18,9 @@ return structured verdicts; the orchestrator does the aggregation.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -64,8 +65,8 @@ class ASDVerifier:
 
     def verify_token(
         self,
-        p_target: "np.ndarray | Any",
-        p_draft: "np.ndarray | Any",
+        p_target: np.ndarray | Any,
+        p_draft: np.ndarray | Any,
         token_id: int,
     ) -> ASDVerdict:
         """Decide whether ``token_id`` is accepted.
@@ -103,7 +104,7 @@ class ASDVerifier:
             )
         return [
             self.verify_token(pt, pd, t)
-            for pt, pd, t in zip(p_target_rows, p_draft_rows, token_ids)
+            for pt, pd, t in zip(p_target_rows, p_draft_rows, token_ids, strict=False)
         ]
 
 

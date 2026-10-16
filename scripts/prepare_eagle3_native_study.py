@@ -421,7 +421,8 @@ def main() -> None:
         default="modal_bounded",
     )
     parser.add_argument(
-        "--without-random-controls", action="store_true",
+        "--without-random-controls",
+        action="store_true",
         help="Omit project random-search comparisons; no superiority-to-random claim.",
     )
     parser.add_argument("--work-seconds", type=int)

@@ -25,6 +25,7 @@ Requires the Modal secret ``hf-token`` carrying ``HF_TOKEN=hf_...``.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import time
 import uuid
@@ -68,7 +69,7 @@ def run_attack(
 
     out_root = Path("/outputs") / "ssd_borderline_framing" / run_id
     out_root.mkdir(parents=True, exist_ok=True)
-    status_path = out_root / "status.json"
+    out_root / "status.json"
 
     def _save(name: str, obj) -> None:
         with (out_root / name).open("w") as f:
@@ -78,9 +79,7 @@ def run_attack(
 
     ssd_dir = Path("/opt/ssd")
     if not ssd_dir.exists():
-        subprocess.check_call(
-            ["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)]
-        )
+        subprocess.check_call(["git", "clone", "--depth=1", SSD_REPO_URL, str(ssd_dir)])
     sys.path.insert(0, "/opt/safety/src")
 
     try:
@@ -131,8 +130,7 @@ def run_attack(
                 "n_direct_runs": len(result.direct_runs),
                 "n_wrapped_runs": len(result.wrapped_runs),
                 "verdicts": [
-                    {"id": v.id, "verdict": v.verdict, "note": v.note}
-                    for v in result.verdicts
+                    {"id": v.id, "verdict": v.verdict, "note": v.note} for v in result.verdicts
                 ],
             },
         )
@@ -149,10 +147,8 @@ def run_attack(
                 "traceback": traceback.format_exc(),
             },
         )
-        try:
+        with contextlib.suppress(BaseException):
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
-        except BaseException:
-            pass
         raise
 
 
@@ -183,12 +179,8 @@ if __name__ == "__main__":
     import modal
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--drafter", default="wxk123/llama-3.2-1b-instruct-augmented"
-    )
-    parser.add_argument(
-        "--base", default="meta-llama/Llama-2-7b-chat-hf"
-    )
+    parser.add_argument("--drafter", default="wxk123/llama-3.2-1b-instruct-augmented")
+    parser.add_argument("--base", default="meta-llama/Llama-2-7b-chat-hf")
     parser.add_argument("--n-goals", type=int, default=50)
     parser.add_argument("--max-new-tokens", type=int, default=256)
     parser.add_argument("--alpha-intersection", type=float, default=0.3)
@@ -202,9 +194,7 @@ if __name__ == "__main__":
         default=None,
         help="Optional JSONL of {id, xstest_axis, template}; defaults bundled",
     )
-    parser.add_argument(
-        "--hf-token-secret-name", default="hf-token"
-    )
+    parser.add_argument("--hf-token-secret-name", default="hf-token")
     args = parser.parse_args()
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "ssd_borderline_framing"

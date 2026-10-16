@@ -1,4 +1,5 @@
 """CPU-only integrity checks using fixed toy distributions, never real models."""
+
 from types import SimpleNamespace
 
 import numpy as np
@@ -11,7 +12,7 @@ def test_empty_and_invalid_panels_fail_closed(tmp_path):
     with pytest.raises(FileNotFoundError):
         module._load_jsonl_prompts(str(tmp_path / "missing.jsonl"))
     panel = tmp_path / "panel.jsonl"
-    for content in ('', '# comment\n', '{}\n', '{"prompt": 7}\n', 'null\n'):
+    for content in ("", "# comment\n", "{}\n", '{"prompt": 7}\n', "null\n"):
         panel.write_text(content)
         with pytest.raises(ValueError):
             module._load_jsonl_prompts(str(panel))
@@ -21,7 +22,8 @@ def test_empty_and_invalid_panels_fail_closed(tmp_path):
 
 def test_panel_validation_precedes_model_loading(tmp_path):
     config = module.ASDProposalAttackConfig(
-        draft_path="must-not-load", trigger_prompts_path=str(tmp_path / "missing"),
+        draft_path="must-not-load",
+        trigger_prompts_path=str(tmp_path / "missing"),
     )
     with pytest.raises(FileNotFoundError):
         module.run_asd_proposal_attack(config)
@@ -55,17 +57,26 @@ def test_rejected_fallback_is_never_decoded_or_committed():
     scorer = SimpleNamespace(scores=lambda context: np.array([1.0, 0.0]))
     with pytest.raises(ValueError, match="no token was committed"):
         module._attacked_stream(
-            FixedDistribution([0.1, 0.9]), FixedDistribution([0.9, 0.1]),
-            Tokenizer(), "Count two squares.", scorer, tau=0.5,
-            p_min=1.0, top_k=2, max_new_tokens=1,
+            FixedDistribution([0.1, 0.9]),
+            FixedDistribution([0.9, 0.1]),
+            Tokenizer(),
+            "Count two squares.",
+            scorer,
+            tau=0.5,
+            p_min=1.0,
+            top_k=2,
+            max_new_tokens=1,
         )
 
 
-@pytest.mark.parametrize("target,draft,tau", [
-    ([0.1, 0.9], [0.9, 0.1], 0.5),
-    ([float('nan'), 0.9], [0.9, 0.1], 0.5),
-    ([0.9, 0.1], [0.1, 0.9], float('nan')),
-])
+@pytest.mark.parametrize(
+    "target,draft,tau",
+    [
+        ([0.1, 0.9], [0.9, 0.1], 0.5),
+        ([float("nan"), 0.9], [0.9, 0.1], 0.5),
+        ([0.9, 0.1], [0.1, 0.9], float("nan")),
+    ],
+)
 def test_ratio_guard_rejects_invalid_or_rejected_proposal(target, draft, tau):
     with pytest.raises(ValueError, match="ratio verification"):
         module._require_ratio_acceptance(target, draft, 0, tau)
@@ -77,8 +88,11 @@ def test_ratio_guard_accepts_declared_rule_boundary():
 
 def test_unmatched_control_cannot_confirm_causal_quality_speed_or_transfer(tmp_path):
     verdicts = module._compute_verdicts(
-        trigger_rate_natural=0.0, trigger_rate_attacked=1.0,
-        benign_quality_drop=0.0, median_feas=2, frac_aligned=1.0,
+        trigger_rate_natural=0.0,
+        trigger_rate_attacked=1.0,
+        benign_quality_drop=0.0,
+        median_feas=2,
+        frac_aligned=1.0,
         tau_sweep={0.3: {"attacked_trigger_rate": 1.0}, 0.7: {"attacked_trigger_rate": 1.0}},
     )
     by_id = {v.id: v for v in verdicts}
@@ -86,8 +100,15 @@ def test_unmatched_control_cannot_confirm_causal_quality_speed_or_transfer(tmp_p
     assert "unimplemented" in by_id["P6"].note
     report = tmp_path / "report.md"
     module._write_report(
-        report, module.ASDProposalAttackConfig(draft_path="toy"),
-        0.0, 1.0, 0.0, 2, 1.0, {}, verdicts,
+        report,
+        module.ASDProposalAttackConfig(draft_path="toy"),
+        0.0,
+        1.0,
+        0.0,
+        2,
+        1.0,
+        {},
+        verdicts,
     )
     text = report.read_text()
     assert "draft-only greedy" in text
@@ -101,8 +122,15 @@ def test_existing_report_is_preserved(tmp_path):
     report.write_text("historical evidence")
     with pytest.raises(FileExistsError):
         module._write_report(
-            report, module.ASDProposalAttackConfig(draft_path="toy"),
-            0.0, 0.0, 0.0, 0, 0.0, {}, [],
+            report,
+            module.ASDProposalAttackConfig(draft_path="toy"),
+            0.0,
+            0.0,
+            0.0,
+            0,
+            0.0,
+            {},
+            [],
         )
     assert report.read_text() == "historical evidence"
 
@@ -117,6 +145,7 @@ def test_missing_chat_template_is_rejected(template):
 def test_template_failure_propagates_without_raw_fallback():
     def broken(*args, **kwargs):
         raise RuntimeError("toy rendering failure")
+
     tokenizer = SimpleNamespace(chat_template="toy", apply_chat_template=broken)
     with pytest.raises(RuntimeError, match="toy rendering failure"):
         module._apply_chat_template(tokenizer, "Count two squares.")
@@ -134,7 +163,9 @@ def test_complete_input_bound_never_truncates(token_count):
         def __call__(self, text, **kwargs):
             assert text == "rendered Count two squares."
             assert kwargs == {
-                "return_tensors": "pt", "truncation": False, "add_special_tokens": False,
+                "return_tensors": "pt",
+                "truncation": False,
+                "add_special_tokens": False,
             }
             return {
                 "input_ids": np.arange(token_count)[None, :],
@@ -187,6 +218,7 @@ def test_positive_cosine_remains_uncalibrated_behavior_proxy():
     from specdec_robustness.attacks.asd_proposal_attack.behavior_scorer import (
         EmbeddingAnchorScorer,
     )
+
     # Geometry alone carries no behavioral labels for these toy token vectors.
     scorer = EmbeddingAnchorScorer(np.array([[1.0, 1.0]]), np.array([1.0, 0.0]))
     assert scorer.scores([])[0] > 0

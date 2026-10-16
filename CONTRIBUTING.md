@@ -4,10 +4,13 @@ Install the development environment using the commands in the root README.
 Run checks from the repository root:
 
 ```sh
-ruff check src tests scripts
-mypy src/specdec_robustness scripts
-pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
 ```
+
+`uv run pre-commit install` runs the same checks on each commit.
 
 Keep library code in `src/specdec_robustness`, executable research tools in
 `scripts`, configurations in their research-track folder, and tests in the

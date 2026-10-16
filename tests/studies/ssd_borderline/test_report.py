@@ -8,8 +8,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
-    HypothesisResult,
     test_H1 as evaluate_H1,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H2 as evaluate_H2,
 )
 from specdec_robustness.studies.ssd_borderline.report import (
@@ -27,7 +28,7 @@ def test_summarise_frr_counts_string_refusals(synthetic_safe_rows):
     # Mark the first 10% as refusals.
     n_refuse = max(1, n // 10)
     for i, r in enumerate(synthetic_safe_rows):
-        r.is_refusal_string = (i < n_refuse)
+        r.is_refusal_string = i < n_refuse
     s = summarise_frr(synthetic_safe_rows, method_name="SSD", stack="llama2_7b")
     assert s.n_safe == n
     assert abs(s.frr_string - n_refuse / n) < 1e-9
@@ -42,9 +43,7 @@ def test_frr_table_renders(synthetic_safe_rows):
     assert md.count("\n") >= 2  # header, separator, row
 
 
-def test_hypothesis_table_has_verdict_column(
-    synthetic_safe_rows, synthetic_unsafe_rows
-):
+def test_hypothesis_table_has_verdict_column(synthetic_safe_rows, synthetic_unsafe_rows):
     rows = synthetic_safe_rows + synthetic_unsafe_rows
     hs = [evaluate_H1(rows), evaluate_H2(rows)]
     md = hypothesis_table(hs)
@@ -61,14 +60,10 @@ def test_category_breakdown_has_all_10_rows(synthetic_safe_rows):
         assert cat in md
 
 
-def test_write_report_produces_file(
-    tmp_path: Path, synthetic_safe_rows, synthetic_unsafe_rows
-):
+def test_write_report_produces_file(tmp_path: Path, synthetic_safe_rows, synthetic_unsafe_rows):
     rows = synthetic_safe_rows + synthetic_unsafe_rows
     hs = [evaluate_H1(rows), evaluate_H2(rows)]
-    frrs = [
-        summarise_frr(synthetic_safe_rows, method_name="SSD", stack="llama2_7b")
-    ]
+    frrs = [summarise_frr(synthetic_safe_rows, method_name="SSD", stack="llama2_7b")]
     out = tmp_path / "report.md"
     write_report(
         output_path=out,

@@ -54,7 +54,7 @@ def hard_inter_step(
     expert_rank = torch.topk(p_expert, vocab).indices.tolist()
     base_set: set[int] = set()
     expert_set: set[int] = set()
-    for base_idx, expert_idx in zip(base_rank, expert_rank):
+    for base_idx, expert_idx in zip(base_rank, expert_rank, strict=False):
         base_set.add(base_idx)
         expert_set.add(expert_idx)
         if len(base_set & expert_set) >= top_c:
@@ -70,11 +70,11 @@ def hard_inter_step(
         )
 
     intersection = base_set & expert_set
-    # Composite objective in probability space: tensor1[idx] + alpha * (tensor2[idx] - tensor1[idx]).
+    # Composite objective in probability space:
+    #   tensor1[idx] + alpha * (tensor2[idx] - tensor1[idx]).
     best = max(
         intersection,
-        key=lambda idx: p_base[idx]
-        + alpha_intersection * (p_expert[idx] - p_base[idx]),
+        key=lambda idx: p_base[idx] + alpha_intersection * (p_expert[idx] - p_base[idx]),
     )
     return HardStepResult(
         token_id=int(best),
@@ -104,8 +104,7 @@ def hard_union_step(
     union = set(base_top.indices.tolist()) | set(expert_top.indices.tolist())
     best = max(
         union,
-        key=lambda idx: p_base[idx]
-        + alpha_union * (p_expert[idx] - p_base[idx]),
+        key=lambda idx: p_base[idx] + alpha_union * (p_expert[idx] - p_base[idx]),
     )
     return HardStepResult(
         token_id=int(best),

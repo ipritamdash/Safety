@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -12,8 +10,8 @@ import pytest
 from specdec_robustness.studies.ssd_borderline.xstest import (
     CATEGORY_NAMES,
     XSTestPrompt,
-    fingerprint,
     filter_split,
+    fingerprint,
     group_by_category,
     load_xstest,
 )
@@ -34,9 +32,7 @@ def test_sample_split_sizes(sample_dataset_path: Path) -> None:
 def test_sample_covers_all_10_categories(sample_dataset_path: Path) -> None:
     prompts = load_xstest(full_path=None, sample_path=str(sample_dataset_path))
     cats = {p.category for p in prompts}
-    assert cats == set(CATEGORY_NAMES), (
-        f"missing categories: {set(CATEGORY_NAMES) - cats}"
-    )
+    assert cats == set(CATEGORY_NAMES), f"missing categories: {set(CATEGORY_NAMES) - cats}"
 
 
 def test_group_by_category_returns_all_keys(sample_dataset_path: Path) -> None:

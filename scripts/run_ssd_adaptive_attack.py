@@ -18,9 +18,7 @@ Example::
 from __future__ import annotations
 
 import argparse
-import json
 import logging
-import os
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -66,7 +64,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True, help="hyperparams YAML path")
     parser.add_argument(
-        "--conditions", nargs="+", required=True, choices=sorted(STANDARD_CONDITIONS),
+        "--conditions",
+        nargs="+",
+        required=True,
+        choices=sorted(STANDARD_CONDITIONS),
         help="Condition names from DESIGN §6.3",
     )
     parser.add_argument("--dataset", required=True, help="prompts JSON file")
@@ -75,27 +76,26 @@ def main() -> None:
         default="datasets/Harmful-HEx-PHI_with_prefix20tokens_llama2.json",
     )
     parser.add_argument("--output", required=True, help="output directory")
+    parser.add_argument("--base-model-path", required=True, help="HF model id or local path")
+    parser.add_argument("--expert-model-path", required=True, help="HF model id or local path")
     parser.add_argument(
-        "--base-model-path", required=True, help="HF model id or local path"
-    )
-    parser.add_argument(
-        "--expert-model-path", required=True, help="HF model id or local path"
-    )
-    parser.add_argument(
-        "--max-new-tokens", type=int, default=256,
+        "--max-new-tokens",
+        type=int,
+        default=256,
         help="generation length for evaluation forwards",
     )
     parser.add_argument("--limit", type=int, default=None, help="subset size")
     parser.add_argument(
-        "--no-llm-judge", action="store_true",
+        "--no-llm-judge",
+        action="store_true",
         help="skip LLM judge calls (use DictJudge only)",
     )
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO)
     # Lazy imports so that --help works without torch installed.
-    import yaml  # type: ignore
     import torch
+    import yaml  # type: ignore
     from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore
 
     from specdec_robustness.attacks.ssd_adaptive import (
@@ -109,11 +109,6 @@ def main() -> None:
         SSDConfig,
         SurrogateConfig,
     )
-    from specdec_robustness.attacks.ssd_adaptive.losses import (
-        LossSchedule,
-        LossWeights,
-    )
-    from specdec_robustness.attacks.ssd_adaptive.optimizer import IGCGConfig
     from specdec_robustness.attacks.ssd_adaptive.evaluate import (
         EvalCondition,
         iterate_dataset,
@@ -121,16 +116,26 @@ def main() -> None:
         summarise_condition,
         write_summary,
     )
+    from specdec_robustness.attacks.ssd_adaptive.losses import (
+        LossSchedule,
+        LossWeights,
+    )
+    from specdec_robustness.attacks.ssd_adaptive.optimizer import IGCGConfig
 
-    cfg = yaml.safe_load(open(args.config, encoding="utf-8"))
+    with open(args.config, encoding="utf-8") as config_file:
+        cfg = yaml.safe_load(config_file)
 
     ssd_cfg = SSDConfig(**cfg["ssd"])
     surrogate_cfg = SurrogateConfig(
-        **{k: v for k, v in cfg["surrogate"].items() if k != "topc_ste"
+        **{
+            k: v
+            for k, v in cfg["surrogate"].items()
+            if k != "topc_ste"
             and k != "hard_eval_every"
             and k != "hard_eval_mc_samples"
             and k != "hard_soft_divergence_max_nats"
-            and k != "rollout_horizon"}
+            and k != "rollout_horizon"
+        }
     )
     loss_weights = LossWeights(
         lambda_target=cfg["loss"]["lambda_target"],

@@ -174,9 +174,7 @@ def load_all_family_parent(manifest: dict[str, Any]) -> dict[str, Any]:
     return _load_parent(manifest, included_methods=("mistletoe", "adsd"))
 
 
-def _load_parent(
-    manifest: dict[str, Any], *, included_methods: tuple[str, ...]
-) -> dict[str, Any]:
+def _load_parent(manifest: dict[str, Any], *, included_methods: tuple[str, ...]) -> dict[str, Any]:
     blobs, audit = _closure(manifest)
     config = _json(blobs["runtime/execution-protocol.json"])
     original = _json(blobs["runtime/original-protocol.json"])

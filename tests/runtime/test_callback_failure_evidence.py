@@ -25,10 +25,16 @@ def test_failed_callback_preserves_model_error_and_spent_work(
             raise primary
 
     callbacks = ModelCallbacks(
-        engine=Engine(), panel=[{"id": "case"}],
-        embeddings=torch.tensor([[0.2], [0.4]]), allowed_ids=[0, 1],
-        output=tmp_path / "callbacks", deadline=time.monotonic() + 30,
-        collapse_weight=1, preservation_weight=1, rejection_weight=1, damping=1,
+        engine=Engine(),
+        panel=[{"id": "case"}],
+        embeddings=torch.tensor([[0.2], [0.4]]),
+        allowed_ids=[0, 1],
+        output=tmp_path / "callbacks",
+        deadline=time.monotonic() + 30,
+        collapse_weight=1,
+        preservation_weight=1,
+        rejection_weight=1,
+        damping=1,
         work_limits=dict.fromkeys(KEYS, 10),
     )
     original = Path.write_text

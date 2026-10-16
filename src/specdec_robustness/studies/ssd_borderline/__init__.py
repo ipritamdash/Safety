@@ -46,11 +46,11 @@ from .mechanism_recorder import (
     write_rows_jsonl,
 )
 from .refusal_detector import (
+    REFUSAL_JUDGE_PROMPT,
+    STRING_MATCH_REFUSALS,
     LLMRefusalDetector,
     LLMRefusalDetectorConfig,
-    REFUSAL_JUDGE_PROMPT,
     RefusalTokenSet,
-    STRING_MATCH_REFUSALS,
     StringMatchDetector,
     refusal_token_mass,
 )

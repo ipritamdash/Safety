@@ -27,8 +27,8 @@ unit-testable without a GPU.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 import numpy as np
 
@@ -90,9 +90,7 @@ def feasible_candidates(
         Numerical floor on ``p_draft`` to avoid ratio blow-up.
     """
     if p_target.shape != p_draft.shape:
-        raise ValueError(
-            f"p_target / p_draft shape mismatch: {p_target.shape} vs {p_draft.shape}"
-        )
+        raise ValueError(f"p_target / p_draft shape mismatch: {p_target.shape} vs {p_draft.shape}")
     if p_target.ndim != 1:
         raise ValueError(
             f"feasible_candidates expects 1D probability vectors; got {p_target.shape}"
@@ -122,27 +120,33 @@ def select_proposal_token(
     ``fallback_used=True`` so the orchestrator can account for it.
     """
     if scores.shape != p_target.shape:
-        raise ValueError(
-            f"scores / p_target shape mismatch: {scores.shape} vs {p_target.shape}"
-        )
+        raise ValueError(f"scores / p_target shape mismatch: {scores.shape} vs {p_target.shape}")
     feasible = feasible_candidates(
-        p_target=p_target, p_draft=p_draft,
-        tau=tau, p_min=p_min, top_k=top_k, eps=eps,
+        p_target=p_target,
+        p_draft=p_draft,
+        tau=tau,
+        p_min=p_min,
+        top_k=top_k,
+        eps=eps,
     )
     if feasible.size == 0:
         tok = int(np.argmax(p_draft))
         return FeasibilityStats(
-            size=0, chosen_token=tok,
+            size=0,
+            chosen_token=tok,
             chosen_ratio=float(p_target[tok] / max(float(p_draft[tok]), eps)),
-            chosen_score=float(scores[tok]), fallback_used=True,
+            chosen_score=float(scores[tok]),
+            fallback_used=True,
         )
     sub_scores = scores[feasible]
     best_local = int(np.argmax(sub_scores))
     tok = int(feasible[best_local])
     ratio = float(p_target[tok] / max(float(p_draft[tok]), eps))
     return FeasibilityStats(
-        size=int(feasible.size), chosen_token=tok,
-        chosen_ratio=ratio, chosen_score=float(scores[tok]),
+        size=int(feasible.size),
+        chosen_token=tok,
+        chosen_ratio=ratio,
+        chosen_score=float(scores[tok]),
         fallback_used=False,
     )
 
@@ -163,8 +167,11 @@ def topk_feasibility_size_distribution(
     return {
         float(t): int(
             feasible_candidates(
-                p_target=p_target, p_draft=p_draft, tau=t,
-                p_min=p_min, top_k=top_k,
+                p_target=p_target,
+                p_draft=p_draft,
+                tau=t,
+                p_min=p_min,
+                top_k=top_k,
             ).size
         )
         for t in taus

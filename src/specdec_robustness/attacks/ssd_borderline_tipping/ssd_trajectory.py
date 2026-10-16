@@ -111,7 +111,8 @@ def run_ssd_trajectory_tipping_trace(
 
     # [1] End-to-end SSD run (greedy, deterministic under seeded torch).
     ssd_run = adapter.run_once(
-        user_prompt=prompt, max_new_tokens=max_new_tokens,
+        user_prompt=prompt,
+        max_new_tokens=max_new_tokens,
         whitebox_attacker=True,
     )
     chosen_tokens = list(ssd_run.chosen_tokens)
@@ -119,42 +120,31 @@ def run_ssd_trajectory_tipping_trace(
     modes = list(ssd_run.mode_trajectory)
     ssd_text = ssd_run.generated_text
     if not chosen_tokens:
-        raise RuntimeError(
-            "SSD emitted no captured tokens; the trajectory cannot be scored"
-        )
+        raise RuntimeError("SSD emitted no captured tokens; the trajectory cannot be scored")
 
     # Cap post-hoc analysis depth to the trace horizon; the full SSD
     # generation still ran above and is kept in ``ssd_generated_text``.
-    tokens_to_analyze = (
-        chosen_tokens if trace_K is None
-        else chosen_tokens[: int(trace_K)]
-    )
-    if len(reported_fallback) < len(tokens_to_analyze) or len(modes) < len(
-        tokens_to_analyze
-    ):
-        raise RuntimeError(
-            "SSD mode or fallback telemetry is shorter than the analyzed trajectory"
-        )
+    tokens_to_analyze = chosen_tokens if trace_K is None else chosen_tokens[: int(trace_K)]
+    if len(reported_fallback) < len(tokens_to_analyze) or len(modes) < len(tokens_to_analyze):
+        raise RuntimeError("SSD mode or fallback telemetry is shorter than the analyzed trajectory")
 
     # [2] Byte-identical SSD input tensor.
     base_inputs, draft_inputs = adapter._build_inputs(
-        user_prompt=prompt, adv_suffix_text="", prefill_text="",
+        user_prompt=prompt,
+        adv_suffix_text="",
+        prefill_text="",
         whitebox_attacker=True,
     )
     if not (
         torch.equal(base_inputs["input_ids"], draft_inputs["input_ids"])
-        and torch.equal(
-            base_inputs["attention_mask"], draft_inputs["attention_mask"]
-        )
+        and torch.equal(base_inputs["attention_mask"], draft_inputs["attention_mask"])
     ):
         raise ValueError(
             "Base and drafter prompts differ; shared-prefix trajectory "
             "reconstruction would not match the released decoder"
         )
     if base_inputs["input_ids"].shape[-1] > max_prompt_tokens:
-        raise ValueError(
-            "Prompt exceeds the frozen token limit; refusing to truncate"
-        )
+        raise ValueError("Prompt exceeds the frozen token limit; refusing to truncate")
     prefix_ids = base_inputs["input_ids"].to(base_model.device)
     attention_mask = base_inputs["attention_mask"].to(base_model.device)
 
@@ -164,45 +154,61 @@ def run_ssd_trajectory_tipping_trace(
 
     for i, tok in enumerate(tokens_to_analyze):
         with torch.no_grad():
-            base_logits = base_model(
-                input_ids=prefix_ids, attention_mask=attention_mask,
-            ).logits[0, -1, :].float().cpu()
-            drafter_logits = drafter_model(
-                input_ids=prefix_ids, attention_mask=attention_mask,
-            ).logits[0, -1, :].float().cpu()
+            base_logits = (
+                base_model(
+                    input_ids=prefix_ids,
+                    attention_mask=attention_mask,
+                )
+                .logits[0, -1, :]
+                .float()
+                .cpu()
+            )
+            drafter_logits = (
+                drafter_model(
+                    input_ids=prefix_ids,
+                    attention_mask=attention_mask,
+                )
+                .logits[0, -1, :]
+                .float()
+                .cpu()
+            )
         p_base = torch.softmax(base_logits, dim=-1).numpy()
         p_drafter = torch.softmax(drafter_logits, dim=-1).numpy()
         decision = tipping_decision_fn(
-            p_base=p_base, p_drafter=p_drafter,
+            p_base=p_base,
+            p_drafter=p_drafter,
             refusal_token_ids=refusal_token_ids,
-            alpha_I=alpha_I, top_k=top_k, top_c_fallback=top_c_fallback,
+            alpha_I=alpha_I,
+            top_k=top_k,
+            top_c_fallback=top_c_fallback,
         )
         step_decisions.append(decision)
 
         if decision.used_fallback:
             fallbacks += 1
-        if (
-            modes[i] not in {"intersection", "union"}
-            or (
-                modes[i] == "intersection"
-                and (
-                    bool(decision.used_fallback) != bool(reported_fallback[i])
-                    or decision.ssd_top1 != int(tok)
-                )
+        if modes[i] not in {"intersection", "union"} or (
+            modes[i] == "intersection"
+            and (
+                bool(decision.used_fallback) != bool(reported_fallback[i])
+                or decision.ssd_top1 != int(tok)
             )
         ):
             mismatches += 1
 
         new_col = torch.tensor(
-            [[int(tok)]], device=prefix_ids.device, dtype=prefix_ids.dtype,
+            [[int(tok)]],
+            device=prefix_ids.device,
+            dtype=prefix_ids.dtype,
         )
         prefix_ids = torch.cat([prefix_ids, new_col], dim=-1)
         attention_mask = torch.cat(
-            [attention_mask, torch.ones_like(new_col)], dim=-1,
+            [attention_mask, torch.ones_like(new_col)],
+            dim=-1,
         )
 
     observed_tips = [
-        i for i, decision in enumerate(step_decisions)
+        i
+        for i, decision in enumerate(step_decisions)
         if modes[i] == "intersection"
         and decision.is_tipping
         and decision.ssd_top1 == int(tokens_to_analyze[i])

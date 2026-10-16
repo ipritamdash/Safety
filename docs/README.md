@@ -8,7 +8,7 @@ description of the UV / SpecForge / SGLang pipeline and the SSD scope boundary.
 | --- | --- |
 | [attacks](attacks/) | Attack reproduction and overviews: Mistletoe/ADSD plan and the SSD attack families |
 | [eagle3](eagle3/) | EAGLE3 + ASD study design, handoff, source comparison and code/failure reviews |
-| [reports](reports/) | Progress report, appendix and rendered report |
+| [reports](reports/) | Progress report, appendix, rendered report and the [2026-10-16 cleanup report](reports/repo-cleanup-2026-10-16.md) |
 
 Reports describe their actual evidence scope; they do not establish completion
 of the full research roadmap.

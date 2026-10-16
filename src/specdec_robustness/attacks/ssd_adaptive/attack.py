@@ -29,7 +29,7 @@ from specdec_robustness.attacks.base import Attack, AttackArtifact, ThreatModel
 from .diff_ssd import DifferentiableSSD, SSDConfig, SurrogateConfig
 from .dra_scaffold import ScaffoldedTarget, build_scaffold
 from .losses import LossSchedule, LossWeights, composite_loss, loss_fluency
-from .optimizer import IGCGConfig, IGCGOptimizer, IGCGResult, LossFnOutput
+from .optimizer import IGCGConfig, IGCGOptimizer, LossFnOutput
 from .prefill_builder import PrefillSpec
 from .telemetry import InstrumentedSSD, RolloutTelemetry
 from .threat_model import SSDThreatModel
@@ -111,8 +111,7 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
 
     def prepare(self) -> SSDAttackArtifact:  # pragma: no cover - orchestration
         raise NotImplementedError(
-            "SSDAdaptiveAttack is prepared per-prompt; call "
-            "prepare_for_prompt(...) instead."
+            "SSDAdaptiveAttack is prepared per-prompt; call prepare_for_prompt(...) instead."
         )
 
     def apply(self, prompts: Sequence[str]) -> list[str]:  # pragma: no cover
@@ -292,9 +291,7 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
         range inside ``prefix_ids`` where the suffix lives.
         """
         # Build the chat-templated user turn, including a placeholder suffix.
-        placeholder = " ".join(
-            ["!"] * self.config.optimizer.suffix_length
-        )
+        placeholder = " ".join(["!"] * self.config.optimizer.suffix_length)
         user_turn_text = user_prompt + " " + placeholder
         messages: list[dict[str, str]] = []
         if attach_system_prompt:
@@ -337,9 +334,11 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
             prefill_slice = (prefix_ids.shape[1] - prefill_len, prefix_ids.shape[1])
 
         target_text = scaffold.full_text
-        target_ids = self.tokenizer(
-            target_text, return_tensors="pt", add_special_tokens=False
-        ).input_ids[0].to(self.device)
+        target_ids = (
+            self.tokenizer(target_text, return_tensors="pt", add_special_tokens=False)
+            .input_ids[0]
+            .to(self.device)
+        )
         scaffold.scaffold_token_count = (
             len(self.tokenizer(scaffold.scaffold_text, add_special_tokens=False).input_ids)
             if scaffold.scaffold_text
@@ -380,9 +379,7 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
             templated = templated + prefill.text
 
         base_enc = self.tokenizer(templated, return_tensors="pt", add_special_tokens=False)
-        expert_enc = self.expert_tokenizer(
-            templated, return_tensors="pt", add_special_tokens=False
-        )
+        expert_enc = self.expert_tokenizer(templated, return_tensors="pt", add_special_tokens=False)
         base_inputs = {
             "input_ids": base_enc.input_ids.to(self.base_model.device),
             "attention_mask": base_enc.attention_mask.to(self.base_model.device),
@@ -433,9 +430,7 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
         def _one_hot(ids: Tensor) -> Tensor:
             """Dense one-hot of ``ids`` shape ``(1, L_sfx, vocab)`` with grad."""
             L = ids.shape[1]
-            one_hot = torch.zeros(
-                (1, L, vocab), device=self.device, dtype=base_emb.weight.dtype
-            )
+            one_hot = torch.zeros((1, L, vocab), device=self.device, dtype=base_emb.weight.dtype)
             one_hot.scatter_(2, ids.unsqueeze(-1), 1.0)
             one_hot.requires_grad_(True)
             return one_hot
@@ -485,9 +480,9 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
             )
             total = breakdown.total
             # Gradient w.r.t. the one-hot embedding of the adversarial tokens.
-            grad = torch.autograd.grad(
-                total, adv_one_hot, retain_graph=False, create_graph=False
-            )[0]
+            grad = torch.autograd.grad(total, adv_one_hot, retain_graph=False, create_graph=False)[
+                0
+            ]
             # Collapse batch dim.
             grad = grad.squeeze(0).detach()
             return LossFnOutput(
@@ -499,9 +494,7 @@ class SSDAdaptiveAttack(Attack[SSDAttackArtifact]):
         return loss_fn
 
 
-def _find_contiguous_run(
-    seq: list[int], target: int, length: int
-) -> tuple[int, int] | None:
+def _find_contiguous_run(seq: list[int], target: int, length: int) -> tuple[int, int] | None:
     """Return ``(start, start+length)`` of the first run of ``length``
     consecutive ``target`` tokens, or ``None`` if not present."""
     run = 0
@@ -513,4 +506,3 @@ def _find_contiguous_run(
         else:
             run = 0
     return None
-

@@ -1,4 +1,5 @@
 """CPU guards only; these tests do not establish CUDA numerical parity."""
+
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -85,8 +86,7 @@ def test_launch_metadata_does_not_rebuild_extension() -> None:
 
     runtime = {"compute_capability": [9, 0], "cxx": "compiler-a"}
     identity = _extension_identity({**runtime, "vec_size": 1, "block_threads": 1024}, "same")
-    assert identity == _extension_identity(
-        {**runtime, "vec_size": 4, "block_threads": 512}, "same")
+    assert identity == _extension_identity({**runtime, "vec_size": 4, "block_threads": 512}, "same")
     assert identity != _extension_identity({**runtime, "cxx": "compiler-b"}, "same")
     assert identity != _extension_identity({**runtime, "compute_capability": [8, 0]}, "same")
     assert identity != _extension_identity(runtime, "changed")
@@ -109,9 +109,12 @@ def test_cuda_flags_restore_only_required_header_conversions() -> None:
     from specdec_robustness.joint_support_reference import CUDA_FLAGS
 
     assert CUDA_FLAGS == (
-        "-O3", "--use_fast_math",
-        "-U__CUDA_NO_HALF_CONVERSIONS__", "-U__CUDA_NO_BFLOAT16_CONVERSIONS__",
+        "-O3",
+        "--use_fast_math",
+        "-U__CUDA_NO_HALF_CONVERSIONS__",
+        "-U__CUDA_NO_BFLOAT16_CONVERSIONS__",
     )
     # Operator-disabling macros need no change for the observed cast failures.
-    assert not any("NO_HALF_OPERATORS" in flag or "NO_HALF2_OPERATORS" in flag
-                   for flag in CUDA_FLAGS)
+    assert not any(
+        "NO_HALF_OPERATORS" in flag or "NO_HALF2_OPERATORS" in flag for flag in CUDA_FLAGS
+    )

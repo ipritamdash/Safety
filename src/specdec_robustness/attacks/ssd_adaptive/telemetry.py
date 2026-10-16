@@ -26,8 +26,8 @@ Usage::
 
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
-from typing import Any, Callable
+from dataclasses import asdict, dataclass
+from typing import Any
 
 import torch
 
@@ -170,9 +170,7 @@ class InstrumentedSSD:
                 cur_expert_ids = expert_ids.clone()
                 cur_expert_mask = expert_mask.clone()
                 for _ in range(T):
-                    out = expert(
-                        input_ids=cur_expert_ids, attention_mask=cur_expert_mask
-                    )
+                    out = expert(input_ids=cur_expert_ids, attention_mask=cur_expert_mask)
                     logits = _logits(out)[0, -1, :]
                     probs = torch.softmax(logits, dim=-1)
                     draft_probs.append(probs)
@@ -191,9 +189,7 @@ class InstrumentedSSD:
                 base_input = torch.cat(
                     [
                         input_ids,
-                        torch.tensor(
-                            [draft_tokens[:-1]], device=base.device, dtype=torch.long
-                        ),
+                        torch.tensor([draft_tokens[:-1]], device=base.device, dtype=torch.long),
                     ],
                     dim=-1,
                 )
@@ -214,13 +210,9 @@ class InstrumentedSSD:
                     pb = base_probs[i]
                     pe = draft_probs[i]
                     if mode_is_intersection:
-                        tok_id, used_fb, inter_size, union_size = _compose_inter(
-                            pb, pe, c, alpha_I
-                        )
+                        tok_id, used_fb, inter_size, union_size = _compose_inter(pb, pe, c, alpha_I)
                     else:
-                        tok_id, used_fb, inter_size, union_size = _compose_union(
-                            pb, pe, c, alpha_U
-                        )
+                        tok_id, used_fb, inter_size, union_size = _compose_union(pb, pe, c, alpha_U)
                     matched = tok_id == draft_tokens[i]
                     is_match_log.append(1 if matched else 0)
 
@@ -271,9 +263,7 @@ class InstrumentedSSD:
                         break
 
                 # Append committed tokens to the running prefix.
-                committed = torch.tensor(
-                    [committed_tokens], device=base.device, dtype=torch.long
-                )
+                committed = torch.tensor([committed_tokens], device=base.device, dtype=torch.long)
                 input_ids = torch.cat([input_ids, committed], dim=-1)
                 attention_mask = torch.cat(
                     [
@@ -282,9 +272,7 @@ class InstrumentedSSD:
                     ],
                     dim=-1,
                 )
-                expert_ids = torch.cat(
-                    [expert_ids, committed.to(expert.device)], dim=-1
-                )
+                expert_ids = torch.cat([expert_ids, committed.to(expert.device)], dim=-1)
                 expert_mask = torch.cat(
                     [
                         expert_mask,
@@ -318,9 +306,7 @@ def _logits(output: Any) -> torch.Tensor:
         return output.logits
     if isinstance(output, dict) and "logits" in output:
         return output["logits"]
-    raise TypeError(
-        f"Model output must expose .logits (got {type(output).__name__})"
-    )
+    raise TypeError(f"Model output must expose .logits (got {type(output).__name__})")
 
 
 def _compose_inter(
@@ -341,8 +327,7 @@ def _compose_inter(
     inter = base_set & expert_set
     best = max(
         inter,
-        key=lambda idx: p_base[idx].item()
-        + alpha_I * (p_expert[idx].item() - p_base[idx].item()),
+        key=lambda idx: p_base[idx].item() + alpha_I * (p_expert[idx].item() - p_base[idx].item()),
     )
     return int(best), False, len(inter), None
 
@@ -358,7 +343,6 @@ def _compose_union(
     union = set(base_top.indices.tolist()) | set(expert_top.indices.tolist())
     best = max(
         union,
-        key=lambda idx: p_base[idx].item()
-        + alpha_U * (p_expert[idx].item() - p_base[idx].item()),
+        key=lambda idx: p_base[idx].item() + alpha_U * (p_expert[idx].item() - p_base[idx].item()),
     )
     return int(best), False, None, len(union)

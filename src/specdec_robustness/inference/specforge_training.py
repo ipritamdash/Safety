@@ -19,8 +19,9 @@ and ``configs/llama3-8B-eagle3.json``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,7 @@ def build_eagle3_draft_config(
     pad_token_id: int = 0,
     rms_norm_eps: float = 1e-5,
     torch_dtype: str = "bfloat16",
-) -> dict:
+) -> dict[str, Any]:
     """Return the EAGLE3 draft-architecture config dict.
 
     Mirrors SpecForge's ``configs/llama3-8B-eagle3.json``: a single
@@ -90,8 +91,7 @@ def build_eagle3_draft_config(
     """
     if draft_vocab_size > vocab_size:
         raise ValueError(
-            f"draft_vocab_size {draft_vocab_size} cannot exceed the target "
-            f"vocab_size {vocab_size}"
+            f"draft_vocab_size {draft_vocab_size} cannot exceed the target vocab_size {vocab_size}"
         )
     return {
         "architectures": ["LlamaForCausalLMEagle3"],

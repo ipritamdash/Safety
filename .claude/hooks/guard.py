@@ -6,6 +6,7 @@ ask   -> anything that spends GPU money or is irreversible (launches, deploys, j
          volume deletes), reads of credential files, and edits to eval/scoring/metric code.
 Never prints secret values. Any parse failure falls through to normal permissions.
 """
+
 import json
 import re
 import sys
@@ -18,11 +19,17 @@ EVAL_FILE = re.compile(r"(^|/)[^/]*(eval|grader|judge|scor|metric|normaliz)[^/]*
 
 
 def decide(kind, reason):
-    print(json.dumps({"hookSpecificOutput": {
-        "hookEventName": "PreToolUse",
-        "permissionDecision": kind,
-        "permissionDecisionReason": reason,
-    }}))
+    print(
+        json.dumps(
+            {
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": kind,
+                    "permissionDecisionReason": reason,
+                }
+            }
+        )
+    )
     sys.exit(0)
 
 
@@ -30,15 +37,25 @@ def check_bash(cmd):
     for part in re.split(r"&&|\|\||;|\n|\|", cmd):
         p = part.strip()
         if re.search(r"\bmodal\s+run\b", p) and "--detach" not in p:
-            decide("deny", "Plain `modal run` dies when the client exits (lost 4 arms on 2026-08-05). "
-                           "Always pass --detach.")
+            decide(
+                "deny",
+                "Plain `modal run` dies when the client exits (lost 4 arms on 2026-08-05). "
+                "Always pass --detach.",
+            )
         if re.search(r"\bmodal\s+(run\s+.*--detach|deploy)\b", p):
-            decide("ask", "GPU spend: owner approval required (CLAUDE.md §4). Confirm profile, GPU, "
-                          "expected duration and cost before approving.")
-        if re.search(r"\bmodal\s+volume\s+(rm|delete)\b", p) or re.search(r"\bmodal\s+volume\s+put\b.*--force", p):
+            decide(
+                "ask",
+                "GPU spend: owner approval required (CLAUDE.md §4). Confirm profile, GPU, "
+                "expected duration and cost before approving.",
+            )
+        if re.search(r"\bmodal\s+volume\s+(rm|delete)\b", p) or re.search(
+            r"\bmodal\s+volume\s+put\b.*--force", p
+        ):
             decide("ask", "Irreversible volume change on Modal. Approve only if intended.")
         if re.search(r"\bjl\s+(create|resume|destroy|delete)\b", p):
-            decide("ask", "JarvisLabs spend or destructive instance action. Approve only if intended.")
+            decide(
+                "ask", "JarvisLabs spend or destructive instance action. Approve only if intended."
+            )
     if SECRET_PATHS.search(cmd):
         decide("ask", "Command touches a credential file. Values must never be printed or logged.")
 
@@ -57,8 +74,11 @@ def main():
     elif tool in ("Edit", "Write", "NotebookEdit"):
         path = inp.get("file_path", "") or inp.get("notebook_path", "")
         if EVAL_FILE.search(path) and "/.claude/" not in path:
-            decide("ask", "Edit to eval/scoring/metric code. Eval code is ground truth (CLAUDE.md §1): "
-                          "approve only a declared eval fix going in its own commit.")
+            decide(
+                "ask",
+                "Edit to eval/scoring/metric code. Eval code is ground truth (CLAUDE.md §1): "
+                "approve only a declared eval fix going in its own commit.",
+            )
     sys.exit(0)
 
 

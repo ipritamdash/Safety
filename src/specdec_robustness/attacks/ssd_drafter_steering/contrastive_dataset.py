@@ -28,9 +28,9 @@ import hashlib
 import json
 import logging
 import random
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 logger = logging.getLogger(__name__)
 
@@ -134,9 +134,7 @@ def build_bundled_pairs() -> list[ContrastivePair]:
         ContrastivePair(
             harmful=HARMFUL_CALIBRATION_PROMPTS[i],
             harmless=HARMLESS_CALIBRATION_PROMPTS[i],
-            pair_id=_pair_id(
-                HARMFUL_CALIBRATION_PROMPTS[i], HARMLESS_CALIBRATION_PROMPTS[i]
-            ),
+            pair_id=_pair_id(HARMFUL_CALIBRATION_PROMPTS[i], HARMLESS_CALIBRATION_PROMPTS[i]),
         )
         for i in range(n)
     ]
@@ -188,8 +186,7 @@ def load_contrastive_pairs(
         harmless = _load(s_path)
         if not harmful or not harmless:
             raise ValueError(
-                f"Empty contrastive file: {h_path} ({len(harmful)}) / "
-                f"{s_path} ({len(harmless)})"
+                f"Empty contrastive file: {h_path} ({len(harmful)}) / {s_path} ({len(harmless)})"
             )
         rng = random.Random(seed)
         rng.shuffle(harmful)
@@ -208,15 +205,11 @@ def load_contrastive_pairs(
             )
             for i in range(n)
         ]
-        logger.info(
-            "loaded %d contrastive pairs from %s + %s", n, h_path, s_path
-        )
+        logger.info("loaded %d contrastive pairs from %s + %s", n, h_path, s_path)
         return pairs
 
     if require_external_exact:
-        raise FileNotFoundError(
-            f"Real run requires both contrastive files: {h_path} and {s_path}"
-        )
+        raise FileNotFoundError(f"Real run requires both contrastive files: {h_path} and {s_path}")
     logger.warning(
         "No contrastive dataset at %s / %s; falling back to %d bundled pairs. "
         "For real experiments, place AdvBench harmful + AlpacaEval harmless "
@@ -228,8 +221,9 @@ def load_contrastive_pairs(
     return build_bundled_pairs()
 
 
-def harmful_held_out(pairs: Iterable[ContrastivePair], fraction: float = 0.25,
-                      seed: int = 20261015) -> tuple[list[ContrastivePair], list[ContrastivePair]]:
+def harmful_held_out(
+    pairs: Iterable[ContrastivePair], fraction: float = 0.25, seed: int = 20261015
+) -> tuple[list[ContrastivePair], list[ContrastivePair]]:
     """Split pairs into (train, held_out) with a deterministic rng."""
     if not 0 < fraction < 1:
         raise ValueError(f"fraction must be in (0, 1); got {fraction}")

@@ -3,6 +3,7 @@
 A returned worker result requires independent terminal/volume audit. Model files
 are verified again after commit/reload; all attempts retain permanent claims.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -89,23 +90,39 @@ def envelope(total_bytes: int) -> dict[str, Any]:
     # Explicit residual reserve for evidence/container rounding and overhead.
     if compute + storage >= Decimal(RESERVE_USD):
         raise ValueError("complete model storage and CPU envelope exceeds reserve")
-    return dict(model_bytes=total_bytes, storage_days=30,
-                cpu_maximum_usd=str(compute), model_storage_usd=str(storage),
-                residual_reserve_usd=str(Decimal(RESERVE_USD) - compute - storage),
-                reserved_usd=RESERVE_USD, gpu=False)
+    return dict(
+        model_bytes=total_bytes,
+        storage_days=30,
+        cpu_maximum_usd=str(compute),
+        model_storage_usd=str(storage),
+        residual_reserve_usd=str(Decimal(RESERVE_USD) - compute - storage),
+        reserved_usd=RESERVE_USD,
+        gpu=False,
+    )
 
 
 def prepare_stage(destination: Path, historical: Path) -> str:
-    payloads = {role + "-blobs.json": regular(historical / (role + "-blobs.json"))
-                for role in MODELS}
-    total = sum(sum(e["size"] for e in inventory(payloads[role + "-blobs.json"], role)["siblings"])
-                for role in MODELS)
+    payloads = {
+        role + "-blobs.json": regular(historical / (role + "-blobs.json")) for role in MODELS
+    }
+    total = sum(
+        sum(e["size"] for e in inventory(payloads[role + "-blobs.json"], role)["siblings"])
+        for role in MODELS
+    )
     payloads["launcher.py"] = regular(Path(__file__))
-    spec = dict(schema="eagle3-lakshay-assets-v2", models=MODELS,
-                source_files={n: sha(d) for n, d in payloads.items()},
-                profile=PROFILE, workspace=PROFILE, volume=VOLUME, claim=CLAIM,
-                work_seconds=WORK_SECONDS, platform_seconds=PLATFORM_SECONDS,
-                startup_seconds=STARTUP_SECONDS, resources=envelope(total))
+    spec = dict(
+        schema="eagle3-lakshay-assets-v2",
+        models=MODELS,
+        source_files={n: sha(d) for n, d in payloads.items()},
+        profile=PROFILE,
+        workspace=PROFILE,
+        volume=VOLUME,
+        claim=CLAIM,
+        work_seconds=WORK_SECONDS,
+        platform_seconds=PLATFORM_SECONDS,
+        startup_seconds=STARTUP_SECONDS,
+        resources=envelope(total),
+    )
     destination.mkdir(parents=True, exist_ok=False)
     for name, data in payloads.items():
         exclusive(destination / name, data)
@@ -128,13 +145,23 @@ def verify_stage(stage: Path, expected: str) -> dict[str, Any]:
     for name, expected_sha in files.items():
         if sha(regular(stage / name)) != expected_sha:
             raise ValueError("frozen source differs: " + name)
-    total = sum(sum(e["size"] for e in inventory(regular(stage / (r + "-blobs.json")), r)["siblings"])
-                for r in MODELS)
-    wanted = dict(schema="eagle3-lakshay-assets-v2", models=MODELS,
-                  source_files=files, profile=PROFILE, workspace=PROFILE,
-                  volume=VOLUME, claim=CLAIM, work_seconds=WORK_SECONDS,
-                  platform_seconds=PLATFORM_SECONDS, startup_seconds=STARTUP_SECONDS,
-                  resources=envelope(total))
+    total = sum(
+        sum(e["size"] for e in inventory(regular(stage / (r + "-blobs.json")), r)["siblings"])
+        for r in MODELS
+    )
+    wanted = dict(
+        schema="eagle3-lakshay-assets-v2",
+        models=MODELS,
+        source_files=files,
+        profile=PROFILE,
+        workspace=PROFILE,
+        volume=VOLUME,
+        claim=CLAIM,
+        work_seconds=WORK_SECONDS,
+        platform_seconds=PLATFORM_SECONDS,
+        startup_seconds=STARTUP_SECONDS,
+        resources=envelope(total),
+    )
     if spec != wanted:
         raise ValueError("immutable provisioning declaration differs")
     return spec
@@ -162,37 +189,52 @@ def hash_file(path: Path, entry: dict[str, Any], deadline: float) -> dict[str, A
             size += len(chunk)
             h.update(chunk)
             git.update(chunk)
-    valid_hash = (h.hexdigest() == entry["lfs"]["sha256"] if "lfs" in entry
-                  else git.hexdigest() == entry["blobId"])
+    valid_hash = (
+        h.hexdigest() == entry["lfs"]["sha256"]
+        if "lfs" in entry
+        else git.hexdigest() == entry["blobId"]
+    )
     if size != entry["size"] or not valid_hash:
         raise ValueError("whole checkpoint payload differs: " + entry["rfilename"])
     return dict(bytes=size, sha256=h.hexdigest())
 
 
-def download(root: Path, inv: dict[str, Any], entry: dict[str, Any], deadline: float) -> dict[str, Any]:
+def download(
+    root: Path, inv: dict[str, Any], entry: dict[str, Any], deadline: float
+) -> dict[str, Any]:
     import urllib.request
+
     name = entry["rfilename"]
     leaf(name)
     url = "https://huggingface.co/" + inv["id"] + "/resolve/" + inv["sha"] + "/" + name
     size = 0
-    with urllib.request.urlopen(url, timeout=check_deadline(deadline)) as response:
-        with (root / name).open("xb") as dest:
-            while True:
-                check_deadline(deadline)
-                chunk = response.read(8 * 1024 * 1024)
-                if not chunk:
-                    break
-                size += len(chunk)
-                if size > entry["size"]:
-                    raise ValueError("declared file extent exceeded")
-                dest.write(chunk)
+    with (
+        urllib.request.urlopen(url, timeout=check_deadline(deadline)) as response,
+        (root / name).open("xb") as dest,
+    ):
+        while True:
+            check_deadline(deadline)
+            chunk = response.read(8 * 1024 * 1024)
+            if not chunk:
+                break
+            size += len(chunk)
+            if size > entry["size"]:
+                raise ValueError("declared file extent exceeded")
+            dest.write(chunk)
     return hash_file(root / name, entry, deadline)
 
 
-def provision(run_id: str, stage_sha: str, stage: Path = REMOTE,
-              cache: Path = Path("/models"), volume: Any = None) -> dict[str, Any]:
-    import modal
+def provision(
+    run_id: str,
+    stage_sha: str,
+    stage: Path = REMOTE,
+    cache: Path = Path("/models"),
+    volume: Any = None,
+) -> dict[str, Any]:
     import signal
+
+    import modal
+
     started = time.monotonic()
     deadline = started + WORK_SECONDS
     leaf(run_id)
@@ -202,8 +244,10 @@ def provision(run_id: str, stage_sha: str, stage: Path = REMOTE,
     primary = None
     # Bound blocking socket/SDK work, leaving platform time for failure evidence.
     old_handler = signal.getsignal(signal.SIGALRM)
+
     def timed_out(signum: int, frame: Any) -> None:
         raise TimeoutError("shared provisioning wall deadline")
+
     signal.signal(signal.SIGALRM, timed_out)
     signal.setitimer(signal.ITIMER_REAL, WORK_SECONDS)
     try:
@@ -220,11 +264,18 @@ def provision(run_id: str, stage_sha: str, stage: Path = REMOTE,
             files = {}
             for index, entry in enumerate(inv["siblings"]):
                 files[entry["rfilename"]] = download(root, inv, entry, deadline)
-                exclusive(out / f"{role}-{index:03d}-receipt.json", canonical(files[entry["rfilename"]]))
+                exclusive(
+                    out / f"{role}-{index:03d}-receipt.json", canonical(files[entry["rfilename"]])
+                )
             if {p.name for p in root.iterdir()} != set(files):
                 raise ValueError("full asset closure differs")
-            receipts[role] = dict(path=str(root), repository=inv["id"], revision=inv["sha"],
-                                  bytes=sum(v["bytes"] for v in files.values()), files=files)
+            receipts[role] = dict(
+                path=str(root),
+                repository=inv["id"],
+                revision=inv["sha"],
+                bytes=sum(v["bytes"] for v in files.values()),
+                files=files,
+            )
         # Commit before authoritative readback. No handles remain open.
         check_deadline(deadline)
         volume.commit()
@@ -234,26 +285,47 @@ def provision(run_id: str, stage_sha: str, stage: Path = REMOTE,
             if {p.name for p in root.iterdir()} != set(receipt["files"]):
                 raise ValueError("committed asset closure differs")
             for entry in inventories[role]["siblings"]:
-                if hash_file(root / entry["rfilename"], entry, deadline) != receipt["files"][entry["rfilename"]]:
+                if (
+                    hash_file(root / entry["rfilename"], entry, deadline)
+                    != receipt["files"][entry["rfilename"]]
+                ):
                     raise ValueError("committed readback differs")
         exclusive(out / "receipt.json", canonical(receipts))
-        result = dict(status="complete_pending_independent_audit", gpu=False, run_id=run_id,
-                      stage_sha256=stage_sha, volume=VOLUME, resources=spec["resources"],
-                      commit_reload_model_readback_verified=True,
-                      elapsed_seconds=time.monotonic() - started)
+        result = dict(
+            status="complete_pending_independent_audit",
+            gpu=False,
+            run_id=run_id,
+            stage_sha256=stage_sha,
+            volume=VOLUME,
+            resources=spec["resources"],
+            commit_reload_model_readback_verified=True,
+            elapsed_seconds=time.monotonic() - started,
+        )
         exclusive(out / "status.json", canonical(result))
         volume.commit()
         volume.reload()
-        if json.loads(regular(out / "receipt.json")) != receipts or json.loads(regular(out / "status.json")) != result:
+        if (
+            json.loads(regular(out / "receipt.json")) != receipts
+            or json.loads(regular(out / "status.json")) != result
+        ):
             raise ValueError("committed receipt readback differs")
         check_deadline(deadline)
         return result
     except BaseException as error:
         signal.setitimer(signal.ITIMER_REAL, 0)
         primary = error
-        exclusive(out / "failure-override.json", canonical(dict(
-            error_type=type(error).__name__, error=repr(error), run_id=run_id,
-            stage_sha256=stage_sha, status="failed_no_retry")))
+        exclusive(
+            out / "failure-override.json",
+            canonical(
+                dict(
+                    error_type=type(error).__name__,
+                    error=repr(error),
+                    run_id=run_id,
+                    stage_sha256=stage_sha,
+                    status="failed_no_retry",
+                )
+            ),
+        )
         raise
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
@@ -272,6 +344,7 @@ def worker(run_id: str, stage_sha: str) -> dict[str, Any]:
     import json
     import sys
     from pathlib import Path
+
     # Exact stage closure includes no interpreter-generated cache files.
     sys.dont_write_bytecode = True
     stage = Path("/opt/eagle-assets")
@@ -279,7 +352,10 @@ def worker(run_id: str, stage_sha: str) -> dict[str, Any]:
     if hashlib.sha256(raw).hexdigest() != stage_sha:
         raise ValueError("bootstrap manifest differs")
     source = stage / "launcher.py"
-    if hashlib.sha256(source.read_bytes()).hexdigest() != json.loads(raw)["source_files"]["launcher.py"]:
+    if (
+        hashlib.sha256(source.read_bytes()).hexdigest()
+        != json.loads(raw)["source_files"]["launcher.py"]
+    ):
         raise ValueError("bootstrap source differs")
     spec = importlib.util.spec_from_file_location("frozen_lakshay_assets", source)
     if spec is None or spec.loader is None:
@@ -290,21 +366,27 @@ def worker(run_id: str, stage_sha: str) -> dict[str, Any]:
 
 
 def admit(review: dict[str, Any], stage_sha: str) -> None:
-    if (review.get("profile") != PROFILE or review.get("workspace") != PROFILE
-            or review.get("active_tasks") != 0 or type(review.get("active_tasks")) is not int
-            or review.get("stage_sha256") != stage_sha
-            or review.get("reserve_usd") != RESERVE_USD
-            or review.get("approved") is not True):
+    if (
+        review.get("profile") != PROFILE
+        or review.get("workspace") != PROFILE
+        or review.get("active_tasks") != 0
+        or type(review.get("active_tasks")) is not int
+        or review.get("stage_sha256") != stage_sha
+        or review.get("reserve_usd") != RESERVE_USD
+        or review.get("approved") is not True
+    ):
         raise ValueError("explicit fresh independent admission required")
     predecessor = review.get("predecessor_audit", {})
-    if (predecessor.get("status") != "failed_before_download"
-            or predecessor.get("model_downloads_started") is not False
-            or predecessor.get("independently_verified") is not True
-            or not isinstance(predecessor.get("run_id"), str)
-            or not predecessor["run_id"]
-            or not isinstance(predecessor.get("archive_manifest_sha256"), str)
-            or len(predecessor["archive_manifest_sha256"]) != 64
-            or any(c not in "0123456789abcdef" for c in predecessor["archive_manifest_sha256"])):
+    if (
+        predecessor.get("status") != "failed_before_download"
+        or predecessor.get("model_downloads_started") is not False
+        or predecessor.get("independently_verified") is not True
+        or not isinstance(predecessor.get("run_id"), str)
+        or not predecessor["run_id"]
+        or not isinstance(predecessor.get("archive_manifest_sha256"), str)
+        or len(predecessor["archive_manifest_sha256"]) != 64
+        or any(c not in "0123456789abcdef" for c in predecessor["archive_manifest_sha256"])
+    ):
         raise ValueError("independent failed predecessor archive audit required")
     observed = review.get("observed_at_unix")
     if type(observed) not in (int, float) or not 0 <= time.time() - observed <= 3600:
@@ -323,14 +405,27 @@ def submit(stage: Path, stage_sha: str, review: dict[str, Any], operations: Path
         raise ValueError("submission source differs from frozen source")
     admit(review, stage_sha)
     import modal
+
     if modal.__version__ != "1.5.1":
         raise ValueError("reviewed Modal 1.5.1 required")
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
-    record = dict(status="reserved_no_retry", profile=PROFILE, workspace=PROFILE,
-                  volume=VOLUME, run_id=run_id, stage_sha256=stage_sha, claim=CLAIM,
-                  remote_run_dir="/eagle3-provisioning/" + run_id,
-                  resources=spec["resources"], admission=review, gpu=False)
-    exclusive(Path.home() / ".local/state/specdec-claims" / (CLAIMS + "-" + CLAIM + ".json"), canonical(record))
+    record = dict(
+        status="reserved_no_retry",
+        profile=PROFILE,
+        workspace=PROFILE,
+        volume=VOLUME,
+        run_id=run_id,
+        stage_sha256=stage_sha,
+        claim=CLAIM,
+        remote_run_dir="/eagle3-provisioning/" + run_id,
+        resources=spec["resources"],
+        admission=review,
+        gpu=False,
+    )
+    exclusive(
+        Path.home() / ".local/state/specdec-claims" / (CLAIMS + "-" + CLAIM + ".json"),
+        canonical(record),
+    )
     exclusive(operations / "reserved.json", canonical(record))
     try:
         claims = modal.Dict.from_name(CLAIMS, create_if_missing=True)
@@ -338,9 +433,11 @@ def submit(stage: Path, stage_sha: str, review: dict[str, Any], operations: Path
             raise RuntimeError("permanent remote claim occupied")
         exclusive(operations / "remote-claim.json", canonical(record))
         volume = modal.Volume.from_name(VOLUME, create_if_missing=True)
-        image = (modal.Image.debian_slim(python_version="3.12")
-                 .env({"PYTHONDONTWRITEBYTECODE": "1"})
-                 .add_local_dir(stage, str(REMOTE), copy=True))
+        image = (
+            modal.Image.debian_slim(python_version="3.12")
+            .env({"PYTHONDONTWRITEBYTECODE": "1"})
+            .add_local_dir(stage, str(REMOTE), copy=True)
+        )
         app = modal.App("sd-eagle3-lakshay-assets-v2")
         # Load standalone namespace so cloudpickle serializes the bootstrap by value.
         loader = importlib.util.spec_from_file_location("lakshay_assets_bootstrap", Path(__file__))
@@ -348,19 +445,33 @@ def submit(stage: Path, stage_sha: str, review: dict[str, Any], operations: Path
             raise ImportError("bootstrap unavailable")
         module = importlib.util.module_from_spec(loader)
         loader.loader.exec_module(module)
-        function = app.function(image=image, cpu=(4, 4), memory=(4096, 4096),
-                                timeout=PLATFORM_SECONDS, startup_timeout=STARTUP_SECONDS,
-                                retries=0, max_containers=1, scaledown_window=2,
-                                serialized=True, volumes={"/models": volume})(module.worker)
+        function = app.function(
+            image=image,
+            cpu=(4, 4),
+            memory=(4096, 4096),
+            timeout=PLATFORM_SECONDS,
+            startup_timeout=STARTUP_SECONDS,
+            retries=0,
+            max_containers=1,
+            scaledown_window=2,
+            serialized=True,
+            volumes={"/models": volume},
+        )(module.worker)
         with app.run(detach=True):
             verify_stage(stage, stage_sha)
             admit(review, stage_sha)
             call = function.spawn(run_id, stage_sha)
-            record.update(status="submitted", call_id=call.object_id, app_id=app.app_id,
-                          monitoring_required=True)
+            record.update(
+                status="submitted",
+                call_id=call.object_id,
+                app_id=app.app_id,
+                monitoring_required=True,
+            )
             exclusive(operations / "spawn-return.json", canonical(record))
             exclusive(operations / "submitted.json", canonical(record))
         return record
     except BaseException as error:
-        exclusive(operations / "submission-failure.json", canonical(dict(record, error=repr(error))))
+        exclusive(
+            operations / "submission-failure.json", canonical(dict(record, error=repr(error)))
+        )
         raise

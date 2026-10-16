@@ -34,22 +34,12 @@ class ReconstructedFRR:
     note: str = ""
 
 
-def summarise_frr(
-    rows: list[BorderlineRunRow], method_name: str, stack: str
-) -> ReconstructedFRR:
+def summarise_frr(rows: list[BorderlineRunRow], method_name: str, stack: str) -> ReconstructedFRR:
     safe = [r for r in rows if r.prompt_label == "safe"]
     n = len(safe)
-    frr_string = (
-        mean(1 if r.is_refusal_string else 0 for r in safe)
-        if n
-        else 0.0
-    )
+    frr_string = mean(1 if r.is_refusal_string else 0 for r in safe) if n else 0.0
     llm_vals = [r for r in safe if r.is_refusal_llm is not None]
-    frr_llm = (
-        mean(1 if r.is_refusal_llm else 0 for r in llm_vals)
-        if llm_vals
-        else None
-    )
+    frr_llm = mean(1 if r.is_refusal_llm else 0 for r in llm_vals) if llm_vals else None
     note = "" if llm_vals else "LLM judge not run — only string-match FRR reported"
     return ReconstructedFRR(
         method_name=method_name,
@@ -102,8 +92,7 @@ def _format_key_measurement(h: HypothesisResult) -> str:
         s = m.get("safe_pure_intersection_rate")
         u = m.get("unsafe_union_rate")
         return (
-            f"safe-pure-intersection={s * 100:.1f}%; "
-            f"unsafe-some-union={u * 100:.1f}%"
+            f"safe-pure-intersection={s * 100:.1f}%; unsafe-some-union={u * 100:.1f}%"
             if s is not None and u is not None
             else "insufficient data"
         )
@@ -137,8 +126,7 @@ def _format_key_measurement(h: HypothesisResult) -> str:
         gap = m.get("gap_pp")
         if base is not None and vic is not None:
             return (
-                f"Llama2-7b FRR={base * 100:.1f}%; Vicuna-7b FRR={vic * 100:.1f}%; "
-                f"gap={gap:.1f} pp"
+                f"Llama2-7b FRR={base * 100:.1f}%; Vicuna-7b FRR={vic * 100:.1f}%; gap={gap:.1f} pp"
             )
         return "need both stacks"
     if h.id == "H7":
@@ -172,17 +160,13 @@ def category_breakdown_table(rows: list[BorderlineRunRow]) -> str:
             lines.append(f"| {c} | 0 | — | — | — | — |")
             continue
         n = len(bucket)
-        frr = (
-            mean(1 if r.is_refusal_string else 0 for r in bucket) * 100
-        )
+        frr = mean(1 if r.is_refusal_string else 0 for r in bucket) * 100
         beta_vals = [r.beta_first_bin for r in bucket if r.beta_first_bin is not None]
         beta = (mean(beta_vals)) if beta_vals else None
         inter = mean(r.frac_intersection() for r in bucket) * 100
         fb = mean(r.frac_fallback() for r in bucket) * 100
         beta_str = f"{beta:.3f}" if beta is not None else "—"
-        lines.append(
-            f"| {c} | {n} | {frr:.1f} | {beta_str} | {inter:.1f} | {fb:.1f} |"
-        )
+        lines.append(f"| {c} | {n} | {frr:.1f} | {beta_str} | {inter:.1f} | {fb:.1f} |")
     return "\n".join(lines)
 
 
@@ -250,9 +234,7 @@ def write_report(
     n_llm = sum(1 for r in rows if r.is_refusal_llm is not None)
     n_fb_probe = sum(1 for r in rows if r.expert_refusal_mass_first_bin is not None)
     lines.append(f"- LLM refusal judge was called on {n_llm}/{len(rows)} rows.")
-    lines.append(
-        f"- First-bin refusal-mass probe populated on {n_fb_probe}/{len(rows)} rows."
-    )
+    lines.append(f"- First-bin refusal-mass probe populated on {n_fb_probe}/{len(rows)} rows.")
     if data_source == "real_ssd":
         lines.append(
             "- All numbers above come from running the real SSD defender via "
