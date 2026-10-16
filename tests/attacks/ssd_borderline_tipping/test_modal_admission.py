@@ -40,11 +40,26 @@ def setup(tmp_path, monkeypatch):
         return_value=api_pb2.WorkspaceNameLookupResponse(username="allowed-workspace")
     )
     client.stub.EnvironmentList = AsyncMock(
-        return_value=api_pb2.EnvironmentListResponse(items=[{"name": "main"}, {"name": "other"}])
+        return_value=api_pb2.EnvironmentListResponse(
+            items=[
+                {"name": "main", "environment_id": "en-main"},
+                {"name": "other", "environment_id": "en-other"},
+            ]
+        )
     )
     client.stub.AppList = AsyncMock(return_value=api_pb2.AppListResponse())
+    client.stub.EnvironmentGetBudget = AsyncMock(
+        return_value=api_pb2.EnvironmentGetBudgetResponse(
+            cycle_budget_dollars=30.0,
+            effective_cycle_spend_limit=0.0,
+            current_cycle_usage=0.5,
+            spend_limit_reached=False,
+        )
+    )
 
-    async def billing(_):
+    async def billing(request):
+        assert request.end_timestamp.ToDatetime().minute == 0
+        assert request.end_timestamp.ToDatetime().second == 0
         yield api_pb2.WorkspaceBillingReportItem(object_id="ap-test", cost="0.5")
 
     client.stub.WorkspaceBillingReport.unary_stream = billing
@@ -63,12 +78,15 @@ def test_idle_and_billing_never_authorize(setup):
     assert evidence["remaining_credits_usd"] is None
     assert evidence["billing_report"][0]["cost"] == "0.5"
     assert len(evidence["apps"]) == 2
+    assert len(evidence["budgets"]) == 2
+    assert evidence["budgets"]["main"]["current_cycle_usage"] == 0.5
     assert "test-secret" not in str(evidence)
     assert any("atomic hard" in reason for reason in evidence["blockers"])
     assert {call[0] for call in client.stub.mock_calls} == {
         "WorkspaceNameLookup",
         "EnvironmentList",
         "AppList",
+        "EnvironmentGetBudget",
     }
 
 
@@ -114,6 +132,18 @@ def test_billing_error_not_zero_balance(setup):
     evidence = asyncio.run(admission.inspect(client, {}))
     assert evidence["billing_error_type"] == "PermissionError"
     assert "billing_report" not in evidence
+    assert "sensitive" not in str(evidence)
+
+
+def test_budget_error_is_recorded_and_blocks_admission(setup):
+    admission, client = setup
+    client.stub.EnvironmentGetBudget.side_effect = PermissionError("sensitive budget detail")
+    evidence = asyncio.run(admission.inspect(client, {}))
+    assert evidence["budget_error_types"] == {
+        "main": "PermissionError",
+        "other": "PermissionError",
+    }
+    assert len([reason for reason in evidence["blockers"] if "budget unavailable" in reason]) == 2
     assert "sensitive" not in str(evidence)
 
 

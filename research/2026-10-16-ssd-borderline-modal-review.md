@@ -387,7 +387,7 @@ other writers' shared Volume state.
 
 `modal_admission.py` binds an explicit Modal profile to a dedicated client and
 collects authenticated workspace, app and historical billing evidence. Its
-six fake-transport tests pass. The pinned SDK's billing report does not give
+seven fake-transport tests pass. The pinned SDK's billing report does not give
 remaining credits or an atomic dollar reservation, so this callback fails
 closed. A resource/time-based bound may be possible after current pricing and
 provider timeout enforcement are verified, but no such bound is established
@@ -421,3 +421,21 @@ runner's work timer. A 9-billion-parameter bf16 pair suggests roughly 18 GB
 of weight payload before metadata; this is only parameter arithmetic, not an
 inventory measurement or throughput estimate. A production run remains
 blocked pending a staged image/bootstrap design and measured qualification.
+
+A later read-only authenticated check with the `pranshu0319` profile resolved
+the workspace to `pranshu0319` and returned the two earlier app charges in a
+complete-hour billing report. The environment-budget endpoint returned
+`PermissionDeniedError` for `main`; the active usage or spend cap therefore
+was not observed. An initial billing request over an unfinished interval
+returned `InvalidError`; restricting it to completed UTC hours fixed the
+request. The admission checker now records budget results and errors and
+remains fail-closed. No credit balance or new-run charge was inferred.
+
+An independent bootstrap review found that verified Safety and a clean SSD
+checkout should be baked into a qualified image. A stdlib-only worker outside
+the project package would receive primitive transport documents, so argument
+unpickling cannot import project code before verification. Regular-file model
+snapshots would be copied privately before model loading. The copy, imports
+and failure logging must consume the same worker deadline as generation.
+This design is not implemented or timed; a simple path rewrite would break
+the current import-origin and clean-checkout checks.

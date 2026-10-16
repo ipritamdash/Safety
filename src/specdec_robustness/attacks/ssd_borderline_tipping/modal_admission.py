@@ -95,6 +95,7 @@ class LiveModalAdmission:
             envs = await asyncio.wait_for(client.stub.EnvironmentList(Empty()), timeout=30)
             evidence["environments"] = MessageToDict(envs, preserving_proto_field_name=True)
             evidence["apps"] = {}
+            evidence["budgets"] = {}
             if not envs.items:
                 blockers.append("no environments returned; activity coverage unknown")
             for env in envs.items:
@@ -103,6 +104,26 @@ class LiveModalAdmission:
                     timeout=30,
                 )
                 evidence["apps"][env.name] = MessageToDict(apps, preserving_proto_field_name=True)
+                if not env.environment_id:
+                    blockers.append("environment lacks provider ID: " + env.name)
+                else:
+                    try:
+                        budget = await asyncio.wait_for(
+                            client.stub.EnvironmentGetBudget(
+                                api_pb2.EnvironmentGetBudgetRequest(
+                                    environment_id=env.environment_id
+                                )
+                            ),
+                            timeout=30,
+                        )
+                        evidence["budgets"][env.name] = MessageToDict(
+                            budget, preserving_proto_field_name=True
+                        )
+                        if budget.spend_limit_reached:
+                            blockers.append("provider spend limit reached: " + env.name)
+                    except Exception as exc:
+                        evidence.setdefault("budget_error_types", {})[env.name] = type(exc).__name__
+                        blockers.append("authenticated environment budget unavailable: " + env.name)
                 if env.current_concurrent_tasks or env.current_concurrent_gpus:
                     blockers.append("environment has active tasks or GPUs: " + env.name)
                 for app in apps.apps:
@@ -111,11 +132,15 @@ class LiveModalAdmission:
             now = datetime.now(timezone.utc)
             billing_request = api_pb2.WorkspaceBillingReportRequest(resolution="h")
             billing_request.start_timestamp.FromDatetime(
-                now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                now.replace(hour=0, minute=0, second=0, microsecond=0)
             )
-            billing_request.end_timestamp.FromDatetime(now)
+            # The report API requires complete resolution intervals. A partial
+            # current hour is not evidence of zero spend, so omit it explicitly.
+            billing_request.end_timestamp.FromDatetime(
+                now.replace(minute=0, second=0, microsecond=0)
+            )
             evidence["billing_basis"] = (
-                "UTC calendar month; completed hourly gross usage, "
+                "UTC current day; completed hourly gross usage, "
                 "not balance or billing-cycle net cost"
             )
 
