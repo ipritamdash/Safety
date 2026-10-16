@@ -11,9 +11,16 @@ from specdec_robustness.gdn_reference import recurrent_step
 
 
 def step(q, k, v, state, **kwargs):
-    return recurrent_step(*(np.array(x, dtype=np.float64) for x in (q, k, v, state)),
-                          a=0, b=kwargs.pop("b", 0), a_log=0, dt_bias=0,
-                          scale=1, normalize=kwargs.pop("normalize", False), **kwargs)
+    return recurrent_step(
+        *(np.array(x, dtype=np.float64) for x in (q, k, v, state)),
+        a=0,
+        b=kwargs.pop("b", 0),
+        a_log=0,
+        dt_bias=0,
+        scale=1,
+        normalize=kwargs.pop("normalize", False),
+        **kwargs,
+    )
 
 
 @pytest.mark.parametrize("b", [-0.5, 0, 0.5])
@@ -26,7 +33,7 @@ def test_onehot_known_answer(b):
 
 def test_decay_and_delta_have_known_answer_and_do_not_mutate_input():
     # decay=1/2, beta=1/2: decayed state [1,2], residual=3-1=2.
-    initial = np.array([[2., 4.]])
+    initial = np.array([[2.0, 4.0]])
     out, state = step([1, 1], [1, 0], [3], initial)
     np.testing.assert_array_equal(initial, [[2, 4]])
     np.testing.assert_array_equal(state, [[2, 2]])

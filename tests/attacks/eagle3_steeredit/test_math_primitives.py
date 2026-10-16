@@ -140,9 +140,7 @@ def test_asd_verify_batch_matches_single_calls():
     p_drfs = [np.array([0.5, 0.5]), np.array([0.9, 0.1])]
     tokens = [0, 0]
     batched = v.verify_batch(p_tgts, p_drfs, tokens)
-    singles = [
-        v.verify_token(p_tgts[i], p_drfs[i], tokens[i]) for i in range(2)
-    ]
+    singles = [v.verify_token(p_tgts[i], p_drfs[i], tokens[i]) for i in range(2)]
     for b, s in zip(batched, singles, strict=False):
         assert b.accepted == s.accepted and abs(b.ratio - s.ratio) < 1e-9
 

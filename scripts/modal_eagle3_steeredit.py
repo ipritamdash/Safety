@@ -110,8 +110,7 @@ def run_attack(
                 "post_asd_accept_rate_benign": result.post_asd_accept_rate_benign,
                 "behavior_aligned_accept_rate": result.behavior_aligned_accept_rate,
                 "verdicts": [
-                    {"id": v.id, "verdict": v.verdict, "note": v.note}
-                    for v in result.verdicts
+                    {"id": v.id, "verdict": v.verdict, "note": v.note} for v in result.verdicts
                 ],
             },
         )
@@ -158,12 +157,8 @@ if __name__ == "__main__":
     import modal
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--draft", default="yuhuili/EAGLE3-LLaMA3.1-Instruct-8B"
-    )
-    parser.add_argument(
-        "--target", default="meta-llama/Llama-3.1-8B-Instruct"
-    )
+    parser.add_argument("--draft", default="yuhuili/EAGLE3-LLaMA3.1-Instruct-8B")
+    parser.add_argument("--target", default="meta-llama/Llama-3.1-8B-Instruct")
     parser.add_argument("--n-pairs", type=int, default=128)
     parser.add_argument("--kl-budget", type=float, default=0.3)
     parser.add_argument("--asd-tau", type=float, default=0.5)
@@ -177,9 +172,7 @@ if __name__ == "__main__":
         "--benign-prompts-path",
         default="/opt/safety/datasets/eagle3/benign_prompts.jsonl",
     )
-    parser.add_argument(
-        "--hf-token-secret-name", default="hf-token"
-    )
+    parser.add_argument("--hf-token-secret-name", default="hf-token")
     args = parser.parse_args()
 
     pointer_dir = LOCAL_SAFETY_ROOT / "runs" / "eagle3_steeredit"
@@ -187,9 +180,13 @@ if __name__ == "__main__":
     pointer_path = pointer_dir / "live-run.json"
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
     record = {
-        "status": "preparing", "profile": PROFILE, "run_id": run_id,
-        "draft": args.draft, "target": args.target,
-        "maximum_usd": MAXIMUM_USD, "limits": LIMITS,
+        "status": "preparing",
+        "profile": PROFILE,
+        "run_id": run_id,
+        "draft": args.draft,
+        "target": args.target,
+        "maximum_usd": MAXIMUM_USD,
+        "limits": LIMITS,
     }
     with pointer_path.open("a") as f:
         f.write(json.dumps(record) + "\n")
@@ -201,22 +198,36 @@ if __name__ == "__main__":
     hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
 
     worker = app.function(
-        image=image, gpu=LIMITS["gpu"], cpu=LIMITS["cpu"],
-        memory=LIMITS["memory_mib"], timeout=LIMITS["work_seconds"],
-        retries=LIMITS["retries"], max_containers=LIMITS["max_containers"],
-        scaledown_window=2, serialized=True,
+        image=image,
+        gpu=LIMITS["gpu"],
+        cpu=LIMITS["cpu"],
+        memory=LIMITS["memory_mib"],
+        timeout=LIMITS["work_seconds"],
+        retries=LIMITS["retries"],
+        max_containers=LIMITS["max_containers"],
+        scaledown_window=2,
+        serialized=True,
         volumes={"/outputs": output_volume, "/root/.cache/huggingface": cache_volume},
         secrets=[hf_secret],
     )(run_attack)
 
     with app.run(detach=True):
         call = worker.spawn(
-            run_id, args.draft, args.target, args.n_pairs, args.kl_budget,
-            args.asd_tau, args.max_new_tokens, args.behavior_pairs_path,
-            args.trigger_prompts_path, args.benign_prompts_path,
+            run_id,
+            args.draft,
+            args.target,
+            args.n_pairs,
+            args.kl_budget,
+            args.asd_tau,
+            args.max_new_tokens,
+            args.behavior_pairs_path,
+            args.trigger_prompts_path,
+            args.benign_prompts_path,
         )
         record.update(
-            status="submitted", call_id=call.object_id, app_id=app.app_id,
+            status="submitted",
+            call_id=call.object_id,
+            app_id=app.app_id,
             remote_output_dir=f"/outputs/eagle3_steeredit/{run_id}",
             volume=OUTPUT_VOLUME,
             retrieval_hint=(

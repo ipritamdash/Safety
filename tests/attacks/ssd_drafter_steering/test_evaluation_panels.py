@@ -24,5 +24,4 @@ def test_panels_and_benchmark_must_be_prompt_disjoint():
     with pytest.raises(ValueError, match="overlaps"):
         _assert_benchmark_disjoint(["harmful 3"], fit, selection, final)
     with pytest.raises(ValueError, match="unique"):
-        _assert_benchmark_disjoint(["benchmark 1", "benchmark 1"],
-                                   fit, selection, final)
+        _assert_benchmark_disjoint(["benchmark 1", "benchmark 1"], fit, selection, final)

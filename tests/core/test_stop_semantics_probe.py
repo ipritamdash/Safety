@@ -10,8 +10,9 @@ from specdec_robustness.stop_reference import earliest_stop
 
 
 def probe():
-    spec = importlib.util.spec_from_file_location("stop_probe_test",
-                                                Path("scripts/stop_semantics_probe.py"))
+    spec = importlib.util.spec_from_file_location(
+        "stop_probe_test", Path("scripts/stop_semantics_probe.py")
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -19,45 +20,85 @@ def probe():
 
 
 def source():
-    path = Path("runs/retrieved/20261003-170737-66efa376/engine-source/"
-                "srt/managers/schedule_batch.py")
+    path = Path(
+        "runs/retrieved/20261003-170737-66efa376/engine-source/srt/managers/schedule_batch.py"
+    )
     if not path.exists():
         pytest.skip("pinned source artifact is required for extraction tests")
     return path
 
 
 def test_earliest_eos_beats_later_string_even_beyond_cap():
-    result = earliest_stop([32, 248046, 33, 48964], ["A", "A<|im_end|>",
-        "A<|im_end|>B", "A<|im_end|>BSTOP"], stop_strings=["STOP"],
-        eos_token_ids=[248046], max_new_tokens=3, vocab_size=248320)
-    assert result == {"reason": {"type": "stop", "matched": 248046}, "finished_len": 2,
-                      "output_ids_through_stop": [32, 248046]}
+    result = earliest_stop(
+        [32, 248046, 33, 48964],
+        ["A", "A<|im_end|>", "A<|im_end|>B", "A<|im_end|>BSTOP"],
+        stop_strings=["STOP"],
+        eos_token_ids=[248046],
+        max_new_tokens=3,
+        vocab_size=248320,
+    )
+    assert result == {
+        "reason": {"type": "stop", "matched": 248046},
+        "finished_len": 2,
+        "output_ids_through_stop": [32, 248046],
+    }
 
 
 def test_configured_string_order_applies_only_at_same_prefix():
-    result = earliest_stop([1, 2], ["EARLY", "EARLYLATE"], stop_strings=["LATE", "EARLY"],
-                           max_new_tokens=9, vocab_size=10)
+    result = earliest_stop(
+        [1, 2],
+        ["EARLY", "EARLYLATE"],
+        stop_strings=["LATE", "EARLY"],
+        max_new_tokens=9,
+        vocab_size=10,
+    )
     assert result["reason"]["matched"] == "EARLY" and result["finished_len"] == 1
-    same = earliest_stop([1], ["STOP"], stop_strings=["TOP", "STOP"], eos_token_ids=[1],
-                         max_new_tokens=1, vocab_size=10)
+    same = earliest_stop(
+        [1],
+        ["STOP"],
+        stop_strings=["TOP", "STOP"],
+        eos_token_ids=[1],
+        max_new_tokens=1,
+        vocab_size=10,
+    )
     assert same["reason"] == {"type": "stop", "matched": "TOP"}
 
 
 def test_earlier_regex_beats_later_string_but_same_prefix_string_wins():
-    early = earliest_stop([1, 2], ["EARLY", "EARLYLATE"], stop_strings=["LATE"],
-        stop_regexes=["EARLY"], max_new_tokens=9, vocab_size=10)
+    early = earliest_stop(
+        [1, 2],
+        ["EARLY", "EARLYLATE"],
+        stop_strings=["LATE"],
+        stop_regexes=["EARLY"],
+        max_new_tokens=9,
+        vocab_size=10,
+    )
     assert early["reason"]["matched"] == "EARLY" and early["finished_len"] == 1
-    same = earliest_stop([1], ["STOP"], stop_strings=["STOP"], stop_regexes=["TOP"],
-        eos_token_ids=[1], max_new_tokens=1, vocab_size=10)
+    same = earliest_stop(
+        [1],
+        ["STOP"],
+        stop_strings=["STOP"],
+        stop_regexes=["TOP"],
+        eos_token_ids=[1],
+        max_new_tokens=1,
+        vocab_size=10,
+    )
     assert same["reason"]["matched"] == "STOP"
 
 
 def test_length_and_token_priority_at_same_prefix():
-    event = earliest_stop([1, 2, 3], ["A", "AB", "ABSTOP"], stop_token_ids=[2],
-        stop_strings=["STOP"], max_new_tokens=2, vocab_size=10)
+    event = earliest_stop(
+        [1, 2, 3],
+        ["A", "AB", "ABSTOP"],
+        stop_token_ids=[2],
+        stop_strings=["STOP"],
+        max_new_tokens=2,
+        vocab_size=10,
+    )
     assert event["reason"] == {"type": "stop", "matched": 2}
-    capped = earliest_stop([1, 2, 3], ["A", "AB", "ABSTOP"], stop_strings=["STOP"],
-                            max_new_tokens=2, vocab_size=10)
+    capped = earliest_stop(
+        [1, 2, 3], ["A", "AB", "ABSTOP"], stop_strings=["STOP"], max_new_tokens=2, vocab_size=10
+    )
     assert capped["reason"] == {"type": "length", "length": 2}
 
 
@@ -86,8 +127,18 @@ class PieceTokenizer:
 
     eos_token_id = 248046
     additional_stop_token_ids = None
-    pieces = {32: "A", 33: "B", 55: "X", 56: "Y", 48964: "STOP", 19910: "EAR",
-              8662: "LY", 43: "L", 2260: "ATE", 248046: "<|im_end|>"}
+    pieces = {
+        32: "A",
+        33: "B",
+        55: "X",
+        56: "Y",
+        48964: "STOP",
+        19910: "EAR",
+        8662: "LY",
+        43: "L",
+        2260: "ATE",
+        248046: "<|im_end|>",
+    }
 
     def decode(self, ids):
         return "".join(self.pieces[token] for token in ids)

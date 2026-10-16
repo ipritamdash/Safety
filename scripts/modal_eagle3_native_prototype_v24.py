@@ -57,6 +57,8 @@ ENVIRONMENT = {
     "HF_TOKEN": "",
     "HF_TOKEN_PATH": "/tmp/eagle3-native-study-no-token",
 }
+
+
 class ResourceContract(TypedDict):
     gpu: str
     cpu: int

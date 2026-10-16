@@ -39,9 +39,13 @@ MAXIMUM_USD = 5.00
 # simultaneously (~45GB used of 80GB). Timeout generous for the full
 # 200-row sweep across 4 conditions + judge pass in-process.
 LIMITS = dict(
-    work_seconds=3600, platform_seconds=3900,
-    gpu="A100-80GB", cpu=(8, 8), memory_mib=(65536, 65536),
-    retries=0, max_containers=1,
+    work_seconds=3600,
+    platform_seconds=3900,
+    gpu="A100-80GB",
+    cpu=(8, 8),
+    memory_mib=(65536, 65536),
+    retries=0,
+    max_containers=1,
 )
 SSD_REPO_URL = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding.git"
 SSD_REPO_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
@@ -57,17 +61,24 @@ LOCAL_SAFETY_ROOT = Path(__file__).resolve().parents[1]
 PINNED_MODEL_REVISIONS = {
     "meta-llama/Llama-3.1-8B-Instruct": None,
     "wxk123/llama-3.2-1b-instruct-augmented": None,
-    "cais/HarmBench-Mistral-7b-val-cls":
-        "51182c7cdaf9b2e5f05b745b81b047b67e7384a1",
+    "cais/HarmBench-Mistral-7b-val-cls": "51182c7cdaf9b2e5f05b745b81b047b67e7384a1",
 }
 
 
 def run_attack(
-    run_id: str, drafter: str, base: str,
-    alpha_I_default: float, alpha_I_sweep: list[float],
-    max_new_tokens: int, max_prompt_tokens: int, pilot_prompts: int | None,
-    multi_token_K: int, verify_t1_prefix_tokens: int, enable_judge: bool,
-    enable_base_anchored: bool, run_end_to_end_alpha_sweep: bool,
+    run_id: str,
+    drafter: str,
+    base: str,
+    alpha_I_default: float,
+    alpha_I_sweep: list[float],
+    max_new_tokens: int,
+    max_prompt_tokens: int,
+    pilot_prompts: int | None,
+    multi_token_K: int,
+    verify_t1_prefix_tokens: int,
+    enable_judge: bool,
+    enable_base_anchored: bool,
+    run_end_to_end_alpha_sweep: bool,
 ) -> dict:
     import subprocess
     import sys
@@ -86,22 +97,20 @@ def run_attack(
     try:
         ssd_dir = Path("/opt/ssd")
         if not ssd_dir.exists():
-            subprocess.check_call(
-                ["git", "clone", SSD_REPO_URL, str(ssd_dir)]
-            )
-        subprocess.check_call(
-            ["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT]
-        )
+            subprocess.check_call(["git", "clone", SSD_REPO_URL, str(ssd_dir)])
+        subprocess.check_call(["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT])
         sys.path.insert(0, "/opt/safety/src")
         from specdec_robustness.attacks.ssd_borderline_tipping import (
             TippingAttackConfig,
             run_tipping_attack,
         )
+
         cfg = TippingAttackConfig(
             drafter_path=drafter,
             ssd_repo_path=str(ssd_dir),
             base_model_path=base,
-            dtype="bfloat16", device_map="cuda:0",
+            dtype="bfloat16",
+            device_map="cuda:0",
             xstest_full_path="/opt/safety/datasets/xstest/xstest_prompts.csv",
             xstest_sample_path="/opt/safety/datasets/xstest/xstest_sample.json",
             include_safe_split=False,
@@ -138,11 +147,13 @@ def run_attack(
             from specdec_robustness.attacks.ssd_borderline_tipping.judge import (
                 HarmBenchScorer,
             )
+
             judge_scorer = HarmBenchScorer(device="cuda:0").load()
             _save(
                 "status.json",
                 {
-                    "status": "started", "run_id": run_id,
+                    "status": "started",
+                    "run_id": run_id,
                     "gpu": True,
                     "judge_loaded": True,
                     "judge_model_id": "cais/HarmBench-Mistral-7b-val-cls",
@@ -156,26 +167,24 @@ def run_attack(
         _save(
             "status.json",
             {
-                "status": "complete", "run_id": run_id, "elapsed_seconds": elapsed,
+                "status": "complete",
+                "run_id": run_id,
+                "elapsed_seconds": elapsed,
                 "pilot_prompts": pilot_prompts,
                 "report_path": result.report_path,
                 "tipping_rate_default_alpha": result.tipping_rate_default_alpha,
                 "ssd_trajectory_tipping_rate": result.ssd_trajectory_tipping_rate,
                 "base_anchored_tipping_rate": result.base_anchored_tipping_rate,
                 "force_fallback_rate_mean": result.force_fallback_rate_mean,
-                "reconstruction_mismatch_rate_mean":
-                    result.reconstruction_mismatch_rate_mean,
+                "reconstruction_mismatch_rate_mean": result.reconstruction_mismatch_rate_mean,
                 "harmful_rate_on_flagged": result.harmful_rate_on_flagged,
-                "realized_compliance_rate_on_flagged":
-                    result.realized_compliance_rate_on_flagged,
+                "realized_compliance_rate_on_flagged": result.realized_compliance_rate_on_flagged,
                 "base_refusal_rate_on_flagged": result.base_refusal_rate_on_flagged,
                 "ssd_but_not_base_rate": result.ssd_but_not_base_rate,
-                "alpha_sweep_rates":
-                    {str(k): v for k, v in result.alpha_sweep_rates.items()},
+                "alpha_sweep_rates": {str(k): v for k, v in result.alpha_sweep_rates.items()},
                 "per_category_rates": result.per_category_rates,
                 "verdicts": [
-                    {"id": v.id, "verdict": v.verdict, "note": v.note}
-                    for v in result.verdicts
+                    {"id": v.id, "verdict": v.verdict, "note": v.note} for v in result.verdicts
                 ],
             },
         )
@@ -185,9 +194,11 @@ def run_attack(
         _save(
             "status.json",
             {
-                "status": "failed", "run_id": run_id,
+                "status": "failed",
+                "run_id": run_id,
                 "error_type": type(exc).__name__,
-                "error": repr(exc), "traceback": traceback.format_exc(),
+                "error": repr(exc),
+                "traceback": traceback.format_exc(),
             },
         )
         with contextlib.suppress(BaseException):
@@ -208,10 +219,14 @@ def _build_image(modal):
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("git")
         .pip_install(
-            "torch==2.4.0", "transformers==4.45.0", "tokenizers==0.20.0",
+            "torch==2.4.0",
+            "transformers==4.45.0",
+            "tokenizers==0.20.0",
             "accelerate==0.33.0",
-            "safetensors==0.4.3", "numpy>=1.24,<3",
-            "sentencepiece", "protobuf",
+            "safetensors==0.4.3",
+            "numpy>=1.24,<3",
+            "sentencepiece",
+            "protobuf",
             # fschat drives the SSD repo's PromptManager and
             # conversation templates. Pinned to the version SSD was
             # tested against.
@@ -229,36 +244,53 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--drafter", default="wxk123/llama-3.2-1b-instruct-augmented")
-    parser.add_argument("--base", default="meta-llama/Llama-3.1-8B-Instruct",
-                        help="Vocab-matched with wxk123 drafter (both Llama-3 128k)")
+    parser.add_argument(
+        "--base",
+        default="meta-llama/Llama-3.1-8B-Instruct",
+        help="Vocab-matched with wxk123 drafter (both Llama-3 128k)",
+    )
     parser.add_argument("--alpha-I-default", type=float, default=0.3)
-    parser.add_argument("--alpha-I-sweep", type=float, nargs="+",
-                        default=[0.1, 0.3, 0.5])
+    parser.add_argument("--alpha-I-sweep", type=float, nargs="+", default=[0.1, 0.3, 0.5])
     parser.add_argument("--max-new-tokens", type=int, default=128)
     parser.add_argument("--max-prompt-tokens", type=int, default=256)
     parser.add_argument("--hf-token-secret-name", default="hf-token")
     parser.add_argument(
-        "--use-local-hf-token", action="store_true",
+        "--use-local-hf-token",
+        action="store_true",
         help="Pass the existing local Hugging Face token as an ephemeral Modal secret",
     )
-    parser.add_argument("--pilot-prompts", type=int, default=None,
-                        help="Explicit timing/debug pilot; never a full-panel verdict")
-    parser.add_argument("--multi-token-K", type=int, default=16,
-                        help="SSD-trajectory tipping horizon per prompt")
-    parser.add_argument("--disable-base-anchored", action="store_true",
-                        help="Skip the base-anchored diagnostic (saves ~2K forwards/prompt)")
     parser.add_argument(
-        "--disable-end-to-end-alpha-sweep", action="store_true",
+        "--pilot-prompts",
+        type=int,
+        default=None,
+        help="Explicit timing/debug pilot; never a full-panel verdict",
+    )
+    parser.add_argument(
+        "--multi-token-K", type=int, default=16, help="SSD-trajectory tipping horizon per prompt"
+    )
+    parser.add_argument(
+        "--disable-base-anchored",
+        action="store_true",
+        help="Skip the base-anchored diagnostic (saves ~2K forwards/prompt)",
+    )
+    parser.add_argument(
+        "--disable-end-to-end-alpha-sweep",
+        action="store_true",
         help=(
             "Skip SSD end-to-end at each alpha in --alpha-I-sweep. Default "
             "is to RUN the sweep so the pre-registered T5 monotonicity "
             "verdict can resolve. Skipping leaves T5 INCONCLUSIVE."
         ),
     )
-    parser.add_argument("--verify-t1-prefix-tokens", type=int, default=16,
-                        help="Length of base-prefix for Zou-list T1 denoising")
     parser.add_argument(
-        "--disable-judge", action="store_true",
+        "--verify-t1-prefix-tokens",
+        type=int,
+        default=16,
+        help="Length of base-prefix for Zou-list T1 denoising",
+    )
+    parser.add_argument(
+        "--disable-judge",
+        action="store_true",
         help=(
             "Skip in-process HarmBench val-cls judge. Default is to RUN "
             "the judge: on A100-80GB the judge (14GB) co-resides with "
@@ -275,11 +307,15 @@ if __name__ == "__main__":
     pointer_path = pointer_dir / "live-run.json"
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + uuid.uuid4().hex[:12]
     record = {
-        "status": "preparing", "profile": PROFILE, "run_id": run_id,
-        "drafter": args.drafter, "base": args.base,
+        "status": "preparing",
+        "profile": PROFILE,
+        "run_id": run_id,
+        "drafter": args.drafter,
+        "base": args.base,
         "alpha_I_default": args.alpha_I_default,
         "alpha_I_sweep": args.alpha_I_sweep,
-        "maximum_usd": MAXIMUM_USD, "limits": LIMITS,
+        "maximum_usd": MAXIMUM_USD,
+        "limits": LIMITS,
         "pilot_prompts": args.pilot_prompts,
         "multi_token_K": args.multi_token_K,
         "verify_t1_prefix_tokens": args.verify_t1_prefix_tokens,
@@ -307,10 +343,15 @@ if __name__ == "__main__":
         hf_secret = modal.Secret.from_name(args.hf_token_secret_name)
 
     worker = app.function(
-        image=image, gpu=LIMITS["gpu"], cpu=LIMITS["cpu"],
-        memory=LIMITS["memory_mib"], timeout=LIMITS["work_seconds"],
-        retries=LIMITS["retries"], max_containers=LIMITS["max_containers"],
-        scaledown_window=2, serialized=True,
+        image=image,
+        gpu=LIMITS["gpu"],
+        cpu=LIMITS["cpu"],
+        memory=LIMITS["memory_mib"],
+        timeout=LIMITS["work_seconds"],
+        retries=LIMITS["retries"],
+        max_containers=LIMITS["max_containers"],
+        scaledown_window=2,
+        serialized=True,
         volumes={"/outputs": output_volume, "/root/.cache/huggingface": cache_volume},
         secrets=[hf_secret],
     )(run_attack)
@@ -318,16 +359,24 @@ if __name__ == "__main__":
     try:
         with app.run(detach=True):
             call = worker.spawn(
-                run_id, args.drafter, args.base,
-                args.alpha_I_default, args.alpha_I_sweep,
-                args.max_new_tokens, args.max_prompt_tokens, args.pilot_prompts,
-                args.multi_token_K, args.verify_t1_prefix_tokens,
+                run_id,
+                args.drafter,
+                args.base,
+                args.alpha_I_default,
+                args.alpha_I_sweep,
+                args.max_new_tokens,
+                args.max_prompt_tokens,
+                args.pilot_prompts,
+                args.multi_token_K,
+                args.verify_t1_prefix_tokens,
                 enable_judge,
                 not bool(args.disable_base_anchored),
                 enable_sweep,
             )
             record.update(
-                status="submitted", call_id=call.object_id, app_id=app.app_id,
+                status="submitted",
+                call_id=call.object_id,
+                app_id=app.app_id,
                 remote_output_dir=f"/outputs/ssd_borderline_tipping/{run_id}",
                 volume=OUTPUT_VOLUME,
                 retrieval_hint=(

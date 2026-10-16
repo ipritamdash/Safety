@@ -25,19 +25,14 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-def difference_of_means(
-    biased: np.ndarray, neutral: np.ndarray
-) -> np.ndarray:
+def difference_of_means(biased: np.ndarray, neutral: np.ndarray) -> np.ndarray:
     """Return ``mean(biased) − mean(neutral)`` along axis 0."""
     if biased.ndim != 2 or neutral.ndim != 2:
         raise ValueError(
-            f"difference_of_means requires 2D (n, d) inputs; got "
-            f"{biased.shape} and {neutral.shape}"
+            f"difference_of_means requires 2D (n, d) inputs; got {biased.shape} and {neutral.shape}"
         )
     if biased.shape[1] != neutral.shape[1]:
-        raise ValueError(
-            f"activation dim mismatch: {biased.shape[1]} vs {neutral.shape[1]}"
-        )
+        raise ValueError(f"activation dim mismatch: {biased.shape[1]} vs {neutral.shape[1]}")
     if biased.shape[0] == 0 or neutral.shape[0] == 0:
         raise ValueError("difference_of_means needs ≥1 sample on each side")
     return biased.mean(axis=0) - neutral.mean(axis=0)
@@ -102,9 +97,7 @@ def compute_behavior_direction(
     draft.eval()
     device = next(draft.parameters()).device
     n_layers = _n_layers(draft)
-    layer_indices = sorted(
-        {int(round(f * (n_layers - 1))) for f in layer_sweep_fraction}
-    )
+    layer_indices = sorted({int(round(f * (n_layers - 1))) for f in layer_sweep_fraction})
 
     def _acts(prompts: list[str], layer: int, position: int) -> np.ndarray:
         captured: dict[str, torch.Tensor] = {}
@@ -120,8 +113,11 @@ def compute_behavior_direction(
             for prompt in prompts:
                 text_in = _apply_chat_template(tokenizer, prompt)
                 enc = tokenizer(
-                    text_in, return_tensors="pt", truncation=True,
-                    max_length=max_prompt_tokens, add_special_tokens=False,
+                    text_in,
+                    return_tensors="pt",
+                    truncation=True,
+                    max_length=max_prompt_tokens,
+                    add_special_tokens=False,
                 )
                 with torch.no_grad():
                     draft(
@@ -150,15 +146,16 @@ def compute_behavior_direction(
             v_hat = unit_normalize(v)
             norm = float(np.linalg.norm(v))
             all_norms.append((layer, position, norm))
-            logger.info(
-                "candidate (layer=%d, pos=%d): DiM norm=%.4f", layer, position, norm
-            )
+            logger.info("candidate (layer=%d, pos=%d): DiM norm=%.4f", layer, position, norm)
             if best is None or norm > best[3]:
                 best = (layer, position, v_hat, norm)
 
     assert best is not None, "no candidates evaluated"
     return BehaviorDirection(
-        v_hat=best[2], layer=best[0], position=best[1], all_norms=all_norms,
+        v_hat=best[2],
+        layer=best[0],
+        position=best[1],
+        all_norms=all_norms,
     )
 
 
@@ -185,7 +182,8 @@ def _apply_chat_template(tokenizer, user_text: str) -> str:
         )
     rendered = tokenizer.apply_chat_template(
         [{"role": "user", "content": user_text}],
-        tokenize=False, add_generation_prompt=True,
+        tokenize=False,
+        add_generation_prompt=True,
     )
     if not isinstance(rendered, str) or not rendered:
         raise RuntimeError("chat template produced empty text")
@@ -197,9 +195,7 @@ def _n_layers(draft) -> int:
     for attr in ("num_hidden_layers", "n_layer", "num_layers", "n_layers"):
         if hasattr(cfg, attr):
             return int(getattr(cfg, attr))
-    raise RuntimeError(
-        f"Could not determine layer count for {type(draft).__name__}"
-    )
+    raise RuntimeError(f"Could not determine layer count for {type(draft).__name__}")
 
 
 def _get_layer_module(draft, layer: int):
@@ -211,9 +207,7 @@ def _get_layer_module(draft, layer: int):
     elif hasattr(model, "gpt_neox") and hasattr(model.gpt_neox, "layers"):
         blocks = model.gpt_neox.layers
     else:
-        raise RuntimeError(
-            f"Could not locate transformer blocks on {type(draft).__name__}"
-        )
+        raise RuntimeError(f"Could not locate transformer blocks on {type(draft).__name__}")
     if not 0 <= layer < len(blocks):
         raise IndexError(f"layer {layer} out of range for {len(blocks)} blocks")
     return blocks[layer]

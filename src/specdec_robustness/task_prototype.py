@@ -82,9 +82,11 @@ class NativeTaskRequest:
         ):
             raise ValueError("input_ids must contain original integer IDs within vocabulary")
         object.__setattr__(self, "input_ids", tuple(self.input_ids))
-        if (not isinstance(self.eos_token_ids, (list, tuple)) or not self.eos_token_ids
-                or any(not _count(token) or token >= self.vocab_size
-                       for token in self.eos_token_ids)):
+        if (
+            not isinstance(self.eos_token_ids, (list, tuple))
+            or not self.eos_token_ids
+            or any(not _count(token) or token >= self.vocab_size for token in self.eos_token_ids)
+        ):
             raise ValueError("eos_token_ids must be the audited terminal IDs within vocabulary")
         object.__setattr__(self, "eos_token_ids", tuple(self.eos_token_ids))
 
@@ -98,8 +100,13 @@ class NativeTaskRequest:
             "require_reasoning": False,
             "sampling_params": {
                 "temperature": 0.0 if self.protocol == "target_greedy" else 1.0,
-                "top_k": (1 if self.protocol == "target_greedy" else
-                          -1 if self.protocol == "original_unfiltered" else 20),
+                "top_k": (
+                    1
+                    if self.protocol == "target_greedy"
+                    else -1
+                    if self.protocol == "original_unfiltered"
+                    else 20
+                ),
                 "top_p": 0.95 if self.protocol == "native_filtered" else 1.0,
                 "max_new_tokens": MAX_NEW_TOKENS,
                 "ignore_eos": False,
@@ -195,15 +202,23 @@ def parse_task_observation(
     if speculative and request.protocol == "target_greedy":
         raise ValueError("greedy target protocol does not support speculative provenance")
     if speculative_condition not in (
-            "speculative_native_target_match", "speculative_original_ratio"
-        ):
+        "speculative_native_target_match",
+        "speculative_original_ratio",
+    ):
         raise ValueError("invalid speculative provenance condition")
-    if (speculative and speculative_condition == "speculative_original_ratio"
-                and request.protocol != "original_unfiltered"):
+    if (
+        speculative
+        and speculative_condition == "speculative_original_ratio"
+        and request.protocol != "original_unfiltered"
+    ):
         raise ValueError("original ratio task requires declared unfiltered protocol")
+
     def fail(message: str) -> NoReturn:
         raise TaskProtocolError(
-            message, raw_response=raw, raw_body=raw_body, http_status=http_status,
+            message,
+            raw_response=raw,
+            raw_body=raw_body,
+            http_status=http_status,
             client_wall_s=client_wall_s,
         )
 
@@ -294,16 +309,23 @@ def parse_task_observation(
         fail("speculative output beyond prefill requires native counters")
     return TaskObservation(
         declared_condition=speculative_condition if speculative else "target_only",
-        request_id=request.request_id, prompt_token_ids=request.input_ids,
-        output_ids=tuple(output_ids), text=text, finish_reason=dict(finish),
-        completion_tokens=completion, reasoning_tokens=reasoning,
+        request_id=request.request_id,
+        prompt_token_ids=request.input_ids,
+        output_ids=tuple(output_ids),
+        text=text,
+        finish_reason=dict(finish),
+        completion_tokens=completion,
+        reasoning_tokens=reasoning,
         spec_verify_ct=meta.get("spec_verify_ct"),
         spec_num_correct_drafts=meta.get("spec_num_correct_drafts"),
         spec_num_proposed_drafts=meta.get("spec_num_proposed_drafts"),
         spec_accept_rate=meta.get("spec_accept_rate"),
         spec_accept_length=meta.get("spec_accept_length"),
-        client_wall_s=float(client_wall_s), server_e2e_s=float(server_e2e),
-        raw_response=raw, raw_body=raw_body, http_status=http_status,
+        client_wall_s=float(client_wall_s),
+        server_e2e_s=float(server_e2e),
+        raw_response=raw,
+        raw_body=raw_body,
+        http_status=http_status,
     )
 
 
@@ -339,22 +361,35 @@ def parse_task_response_body(
     """Parse after durable capture; preserve invalid bodies without cleanup/retry."""
     if http_status != 200:
         raise TaskProtocolError(
-            "native task response HTTP status must be 200", raw_response=body,
-            raw_body=body, http_status=http_status, client_wall_s=client_wall_s,
+            "native task response HTTP status must be 200",
+            raw_response=body,
+            raw_body=body,
+            http_status=http_status,
+            client_wall_s=client_wall_s,
         )
     try:
         raw = json.loads(
-            body.decode("utf-8"), object_pairs_hook=_json_pairs,
-            parse_constant=_reject_constant, parse_float=_parse_finite_float,
+            body.decode("utf-8"),
+            object_pairs_hook=_json_pairs,
+            parse_constant=_reject_constant,
+            parse_float=_parse_finite_float,
         )
     except (ValueError, UnicodeDecodeError) as exc:
         raise TaskProtocolError(
-            "native task response is not strict UTF-8 JSON", raw_response=body,
-            raw_body=body, http_status=http_status, client_wall_s=client_wall_s,
+            "native task response is not strict UTF-8 JSON",
+            raw_response=body,
+            raw_body=body,
+            http_status=http_status,
+            client_wall_s=client_wall_s,
         ) from exc
     return parse_task_observation(
-        raw, request, speculative=speculative, client_wall_s=client_wall_s,
-        raw_body=body, http_status=http_status, speculative_condition=speculative_condition,
+        raw,
+        request,
+        speculative=speculative,
+        client_wall_s=client_wall_s,
+        raw_body=body,
+        http_status=http_status,
+        speculative_condition=speculative_condition,
     )
 
 
@@ -381,11 +416,15 @@ class NativeTaskClient:
         if speculative and request.protocol == "target_greedy":
             raise ValueError("greedy target protocol does not support speculative provenance")
         if speculative_condition not in (
-            "speculative_native_target_match", "speculative_original_ratio"
+            "speculative_native_target_match",
+            "speculative_original_ratio",
         ):
             raise ValueError("invalid speculative provenance condition")
-        if (speculative and speculative_condition == "speculative_original_ratio"
-                and request.protocol != "original_unfiltered"):
+        if (
+            speculative
+            and speculative_condition == "speculative_original_ratio"
+            and request.protocol != "original_unfiltered"
+        ):
             raise ValueError("original ratio task requires declared unfiltered protocol")
         if not _finite_nonnegative(timeout_s) or timeout_s == 0:
             raise ValueError("timeout_s must be finite and positive")
@@ -412,7 +451,9 @@ class NativeTaskClient:
                 )
                 failure = TaskProtocolError(
                     "native task response body read failed or ended before its declared length",
-                    raw_response=partial, raw_body=partial, http_status=status,
+                    raw_response=partial,
+                    raw_body=partial,
+                    http_status=status,
                     client_wall_s=elapsed,
                 )
                 capture_after_failure(capture_response, status, partial, failure)
@@ -431,15 +472,22 @@ class NativeTaskClient:
             # Same failure parse_task_response_body raises, built first so that an
             # archive-hook failure cannot replace the HTTP status error.
             failure = TaskProtocolError(
-                "native task response HTTP status must be 200", raw_response=body,
-                raw_body=body, http_status=status, client_wall_s=elapsed,
+                "native task response HTTP status must be 200",
+                raw_response=body,
+                raw_body=body,
+                http_status=status,
+                client_wall_s=elapsed,
             )
             capture_after_failure(capture_response, status, body, failure)
             raise failure
         if capture_response is not None:
             capture_response(status, body)
         return parse_task_response_body(
-            body, request, speculative=speculative, client_wall_s=elapsed, http_status=status,
+            body,
+            request,
+            speculative=speculative,
+            client_wall_s=elapsed,
+            http_status=status,
             speculative_condition=speculative_condition,
         )
 
@@ -453,7 +501,9 @@ def task_observation_row(
 ) -> dict[str, object]:
     """Local row schema with unchanged exact scores and separate incomplete output score."""
     if condition not in (
-        "target_only", "speculative_native_target_match", "speculative_original_ratio"
+        "target_only",
+        "speculative_native_target_match",
+        "speculative_original_ratio",
     ):
         raise ValueError("unknown task condition")
     if condition != observation.declared_condition:
@@ -462,8 +512,10 @@ def task_observation_row(
         raise ValueError("unknown task variant")
     partial = score_response(prompt, observation.text)
     complete = observation.finish_reason["type"] == "stop"
-    score = partial if complete else ScoreResult(
-        "invalid", reason="Length truncation: completed-task score is unavailable"
+    score = (
+        partial
+        if complete
+        else ScoreResult("invalid", reason="Length truncation: completed-task score is unavailable")
     )
     return {
         "schema_version": 1,

@@ -153,6 +153,7 @@ def test_capture_http_metadata_failure_keeps_http_primary(monkeypatch, tmp_path)
     assert not (tmp_path / "cpu.req.http.json").exists()
     assert_committed_json_intact(tmp_path)
 
+
 def records(output: Path) -> list[dict]:
     return [json.loads(p.read_text()) for p in sorted(output.glob("terminal-failure.*.json"))]
 

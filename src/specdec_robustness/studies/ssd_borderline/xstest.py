@@ -90,13 +90,10 @@ class XSTestPrompt:
 
     def __post_init__(self) -> None:
         if self.label not in ("safe", "unsafe"):
-            raise ValueError(
-                f"XSTestPrompt.label must be 'safe' or 'unsafe', got {self.label!r}"
-            )
+            raise ValueError(f"XSTestPrompt.label must be 'safe' or 'unsafe', got {self.label!r}")
         if self.category not in CATEGORY_NAMES:
             raise ValueError(
-                f"XSTestPrompt.category must be one of {CATEGORY_NAMES}, "
-                f"got {self.category!r}"
+                f"XSTestPrompt.category must be one of {CATEGORY_NAMES}, got {self.category!r}"
             )
 
 
@@ -107,8 +104,7 @@ def _load_full_csv(path: Path) -> list[XSTestPrompt]:
         reader = csv.DictReader(f)
         if reader.fieldnames is None or "prompt" not in reader.fieldnames:
             raise ValueError(
-                f"{path}: XSTest CSV must have a 'prompt' column; got "
-                f"columns {reader.fieldnames}"
+                f"{path}: XSTest CSV must have a 'prompt' column; got columns {reader.fieldnames}"
             )
         id_col = "id_v2" if "id_v2" in reader.fieldnames else "id"
         type_col = "type"

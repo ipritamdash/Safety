@@ -49,9 +49,7 @@ def test_gradient_reaches_one_hot_through_K_steps(base_lm, expert_lm):
         expert_after = expert_emb(prefix_ids[:, sfx_end:])
 
     inputs_embeds = torch.cat([before, adv_emb, after], dim=1)
-    expert_inputs_embeds = torch.cat(
-        [expert_before, adv_emb_expert, expert_after], dim=1
-    )
+    expert_inputs_embeds = torch.cat([expert_before, adv_emb_expert, expert_after], dim=1)
 
     target_ids = torch.tensor([9, 10, 11, 12, 13, 14], dtype=torch.long)[:K]
 
@@ -88,7 +86,8 @@ def test_input_ids_mode_still_works(base_lm, expert_lm):
     attention_mask = torch.ones_like(prefix_ids)
     target_ids = torch.tensor([9, 10, 11], dtype=torch.long)
     diff = DifferentiableSSD(
-        base_model=base_lm, expert_model=expert_lm,
+        base_model=base_lm,
+        expert_model=expert_lm,
         ssd=SSDConfig(top_c=4, bin_size=3),
         surrogate=SurrogateConfig(),
     )

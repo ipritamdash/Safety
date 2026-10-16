@@ -15,8 +15,7 @@ PINNED = Path(
 
 def fixture_source() -> bytes:
     return (
-        "def calc_rows_per_block(M, device):\n"
-        "    rows_per_block = 2\n" + norm_patch.OLD
+        "def calc_rows_per_block(M, device):\n    rows_per_block = 2\n" + norm_patch.OLD
     ).encode()
 
 

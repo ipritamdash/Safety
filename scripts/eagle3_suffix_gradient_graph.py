@@ -50,9 +50,7 @@ def forward(
     if "embed_tokens.weight" in draft_weights and not torch.equal(
         draft_weights["embed_tokens.weight"], target.get_input_embeddings().weight
     ):
-        raise ValueError(
-            "distinct draft embeddings require a separately declared gradient leaf"
-        )
+        raise ValueError("distinct draft embeddings require a separately declared gradient leaf")
     draft = draft_forward(shifted, features, positions, draft_weights, draft_config)
     verification_ids = torch.cat((ids, tail), 1)
     verified = target_forward(

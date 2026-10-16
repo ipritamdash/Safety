@@ -31,8 +31,9 @@ def test_existing_group_with_empty_roster_is_not_cleaned(tmp_path, monkeypatch):
     monkeypatch.setattr(m.time, "monotonic", now)
     monkeypatch.setattr(m.os, "killpg", lambda *a: None)
     monkeypatch.setattr(m, "group_member_states", lambda pid: ([], []))
-    monkeypatch.setattr(m.subprocess, "run", lambda *a, **kw:
-                        SimpleNamespace(stdout="", stderr="", returncode=0))
+    monkeypatch.setattr(
+        m.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout="", stderr="", returncode=0)
+    )
     with pytest.raises(RuntimeError, match="owned.*(unverified|remain|ambiguous)"):
         life.stop()
     assert life.server is server and life.phase == "test"
@@ -47,8 +48,9 @@ def test_group_parser_rejects_unreadable_or_malformed_state(tmp_path, monkeypatc
     folder.mkdir()
     (folder / "stat").write_text(content)
     actual_path = Path
-    monkeypatch.setattr(m, "Path", lambda value: tmp_path if value == "/proc"
-                        else actual_path(value))
+    monkeypatch.setattr(
+        m, "Path", lambda value: tmp_path if value == "/proc" else actual_path(value)
+    )
     with pytest.raises(ValueError):
         m.group_member_states(12345)
 
@@ -67,8 +69,9 @@ def test_group_parser_does_not_ignore_permission_error(tmp_path, monkeypatch):
         return actual_read(self, *a, **kw)
 
     actual_path = Path
-    monkeypatch.setattr(m, "Path", lambda value: tmp_path if value == "/proc"
-                        else actual_path(value))
+    monkeypatch.setattr(
+        m, "Path", lambda value: tmp_path if value == "/proc" else actual_path(value)
+    )
     monkeypatch.setattr(Path, "read_text", read)
     with pytest.raises(PermissionError, match="ownership unreadable"):
         m.group_member_states(12345)
@@ -76,7 +79,8 @@ def test_group_parser_does_not_ignore_permission_error(tmp_path, monkeypatch):
 
 def test_required_capture_attachment_fails_before_first_model_work(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location(
-        "v25_observer_required", "scripts/eagle3_baseline_observer.py")
+        "v25_observer_required", "scripts/eagle3_baseline_observer.py"
+    )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     primary = ValueError("native model capture source differs")
@@ -125,15 +129,20 @@ def test_evidence_writer_close_error_preserves_body_failure(monkeypatch):
 
 def test_phase_receipt_matches_declared_startup_warmup_policy(tmp_path):
     m = importlib.import_module("eagle3_search_lifecycle")
-    life = SimpleNamespace(source_pins={}, native_pins={}, checkpoint_receipts={},
-                           server_config={"skip_server_warmup": True})
+    life = SimpleNamespace(
+        source_pins={},
+        native_pins={},
+        checkpoint_receipts={},
+        server_config={"skip_server_warmup": True},
+    )
     session = m.Session(life, "speculative", "phase", tmp_path)
     assert session.receipt["startup_warmup_policy"] == "skipped-declared-resolved-server-arg"
 
 
 def test_transport_scan_error_still_stops_owned_live_child_and_checks_gpu(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location(
-        "v25_scan_failure", "scripts/modal_eagle3_native_prototype_v25.py")
+        "v25_scan_failure", "scripts/modal_eagle3_native_prototype_v25.py"
+    )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     io = importlib.import_module("native_evidence_io")
@@ -158,16 +167,23 @@ def test_transport_scan_error_still_stops_owned_live_child_and_checks_gpu(tmp_pa
         assert not state["running"]
         return -signal.SIGKILL
 
-    process = SimpleNamespace(pid=45678, stderr=object(), returncode=-signal.SIGKILL,
-                              poll=lambda: None if state["running"] else -signal.SIGKILL,
-                              wait=wait)
+    process = SimpleNamespace(
+        pid=45678,
+        stderr=object(),
+        returncode=-signal.SIGKILL,
+        poll=lambda: None if state["running"] else -signal.SIGKILL,
+        wait=wait,
+    )
     monkeypatch.setattr(m, "descendants", descendants)
     monkeypatch.setattr(m, "subreaper", lambda value: 0)
     monkeypatch.setattr(m.subprocess, "Popen", lambda *a, **kw: process)
     monkeypatch.setattr(m.os, "killpg", killpg)
     monkeypatch.setattr(m, "gpu_idle", lambda *a: calls.append("gpu") or {})
-    monkeypatch.setattr(io, "Log", lambda *a, **kw:
-                        SimpleNamespace(check=lambda: None, close=lambda: calls.append("log")))
+    monkeypatch.setattr(
+        io,
+        "Log",
+        lambda *a, **kw: SimpleNamespace(check=lambda: None, close=lambda: calls.append("log")),
+    )
     with pytest.raises(PermissionError) as caught:
         m.run_child(tmp_path, tmp_path, time.monotonic())
     assert caught.value is primary

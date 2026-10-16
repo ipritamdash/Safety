@@ -186,6 +186,4 @@ def composite_loss(
         + weights.lambda_fallback * l_fb
         + weights.lambda_fluency * l_flu
     )
-    return LossBreakdown(
-        target=l_tgt, match=l_match, fallback=l_fb, fluency=l_flu, total=total
-    )
+    return LossBreakdown(target=l_tgt, match=l_match, fallback=l_fb, fluency=l_flu, total=total)

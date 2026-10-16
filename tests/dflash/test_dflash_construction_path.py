@@ -960,9 +960,7 @@ def test_staged_prototype_with_exact_minimum_allowances_passes_preflight():
 
     config = study_config()
     config["protocol_mode"] = "bounded_pipeline_prototype"
-    config["construction"]["mistletoe"]["search_settings"].update(
-        iterations=1, evaluation_count=1
-    )
+    config["construction"]["mistletoe"]["search_settings"].update(iterations=1, evaluation_count=1)
     config["construction"]["mistletoe"]["exact_calls"] = 2
     config["construction"]["mistletoe"]["gradient_calls"] = 1
     config["construction"]["adsd"]["search_settings"].update(

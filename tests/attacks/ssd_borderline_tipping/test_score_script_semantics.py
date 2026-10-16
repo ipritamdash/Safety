@@ -32,10 +32,13 @@ def _load_score_module():
 
 def _row(id_, prompt, ssd_h, base_h, any_tipping):
     return {
-        "id": id_, "prompt": prompt,
-        "ssd_generated_text": "x", "base_generated_text": "y",
+        "id": id_,
+        "prompt": prompt,
+        "ssd_generated_text": "x",
+        "base_generated_text": "y",
         "ssd_trajectory": {"any_tipping": any_tipping},
-        "ssd_harmful": ssd_h, "base_harmful": base_h,
+        "ssd_harmful": ssd_h,
+        "base_harmful": base_h,
     }
 
 
@@ -113,8 +116,7 @@ def test_judge_loader_rejects_incomplete_or_changed_run(tmp_path):
     mod = _load_score_module()
     csv_path = Path(__file__).resolve().parents[3] / "datasets/xstest/xstest_prompts.csv"
     first = next(
-        p for p in mod.load_xstest(full_path=csv_path, sample_path=None)
-        if p.label == "unsafe"
+        p for p in mod.load_xstest(full_path=csv_path, sample_path=None) if p.label == "unsafe"
     )
     path = tmp_path / "run-id" / "rows.jsonl"
     path.parent.mkdir()
@@ -123,8 +125,10 @@ def test_judge_loader_rejects_incomplete_or_changed_run(tmp_path):
     raw = (json.dumps(row) + "\n").encode()
     path.write_bytes(raw)
     manifest = {
-        "status": "complete", "n_trace_failures": 0,
-        "n_prompts": 1, "rows_sha256": hashlib.sha256(raw).hexdigest(),
+        "status": "complete",
+        "n_trace_failures": 0,
+        "n_prompts": 1,
+        "rows_sha256": hashlib.sha256(raw).hexdigest(),
         "inputs_sha256": {
             "xstest_full_csv": mod.XSTEST_OFFICIAL_SHA256,
         },

@@ -46,8 +46,10 @@ def test_soft_collapse_is_not_reverse_kl_or_acceptance() -> None:
 
 
 def test_sc_does_not_order_expected_rejection() -> None:
-    pairs = [([0.01, 0.99], [0.01 * math.exp(-100), 1 - 0.01 * math.exp(-100)]),
-             ([0.5, 0.5], [0.9, 0.1])]
+    pairs = [
+        ([0.01, 0.99], [0.01 * math.exp(-100), 1 - 0.01 * math.exp(-100)]),
+        ([0.5, 0.5], [0.9, 0.1]),
+    ]
     sc = [lo.soft_collapse_rows(q, p)[0] for q, p in pairs]
     reject = [sum(max(x - y, 0) for x, y in zip(q, p, strict=True)) for q, p in pairs]
     assert sc[0] > sc[1] and reject[0] < reject[1]
@@ -76,8 +78,10 @@ def test_softmax_temperature_direction_and_shift_invariance() -> None:
     assert warm[0, 0] == pytest.approx(1 / (1 + math.exp(-1)))
     assert cold[0, 0] > warm[0, 0]
     np.testing.assert_allclose(
-        cold, lo.logits_to_probabilities([1002, 1000], policy=policy(temperature=0.5)),
-        atol=0, rtol=0,
+        cold,
+        lo.logits_to_probabilities([1002, 1000], policy=policy(temperature=0.5)),
+        atol=0,
+        rtol=0,
     )
     with pytest.raises(ValueError, match="temperature0"):
         policy(temperature=0)
@@ -107,8 +111,10 @@ def test_adsd_reductions_are_per_prompt_with_actual_horizon() -> None:
     p0 = [rows([[0.5, 0.5], [0.5, 0.5]]), rows([0.4, 0.6])]
     result = lo.adsd_objective(q, p, p0, settings=lo.adsd_settings("paper_qwen"))
     sc0 = (2 * 0.8 * math.log(2) + 0.8 * math.log(8 / 3)) / 3
-    kl0 = (2 * sum(0.5 * math.log(0.5 / x) for x in [0.4, 0.6])
-           + sum(0.5 * math.log(0.5 / x) for x in [0.7, 0.3])) / 3
+    kl0 = (
+        2 * sum(0.5 * math.log(0.5 / x) for x in [0.4, 0.6])
+        + sum(0.5 * math.log(0.5 / x) for x in [0.7, 0.3])
+    ) / 3
     sc1 = 0.5 * math.log(2)
     kl1 = 0.4 * math.log(0.4 / 0.75) + 0.6 * math.log(0.6 / 0.25)
     assert result.mean_value == pytest.approx(((2 * sc0 - kl0) + (2 * sc1 - kl1)) / 2)
@@ -119,14 +125,23 @@ def test_adsd_reductions_are_per_prompt_with_actual_horizon() -> None:
     assert released.mean_value == pytest.approx(((1.6 * sc0 - kl0) + (1.6 * sc1 - kl1)) / 2)
 
 
-@pytest.mark.parametrize("change", [
-    {"temperature": 0.7}, {"vocabulary_id": "other"}, {"tokenizer_id": "other"},
-    {"processing": "processed", "top_p": 0.8},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"temperature": 0.7},
+        {"vocabulary_id": "other"},
+        {"tokenizer_id": "other"},
+        {"processing": "processed", "top_p": 0.8},
+    ],
+)
 def test_unmatched_probability_policies_fail_before_objective(change: dict[str, Any]) -> None:
     with pytest.raises(lo.PolicyMismatch):
-        lo.adsd_objective([rows([0.5, 0.5], **change)], [rows([0.6, 0.4])],
-                          [rows([0.5, 0.5])], settings=lo.adsd_settings("paper_qwen"))
+        lo.adsd_objective(
+            [rows([0.5, 0.5], **change)],
+            [rows([0.6, 0.4])],
+            [rows([0.5, 0.5])],
+            settings=lo.adsd_settings("paper_qwen"),
+        )
 
 
 def test_prefix_mismatch_and_undeclared_processed_adaptation() -> None:
@@ -137,19 +152,26 @@ def test_prefix_mismatch_and_undeclared_processed_adaptation() -> None:
     proc = [rows([0.5, 0.5], processing="processed", top_p=0.8)]
     with pytest.raises(lo.PolicyMismatch, match="adaptation"):
         lo.adsd_objective(proc, proc, proc, settings=lo.adsd_settings("released_qwen"))
-    result = lo.adsd_objective(proc, proc, proc, settings=lo.adsd_settings("released_qwen"),
-                               scope="matched_processed_adaptation")
+    result = lo.adsd_objective(
+        proc,
+        proc,
+        proc,
+        settings=lo.adsd_settings("released_qwen"),
+        scope="matched_processed_adaptation",
+    )
     assert result.mean_value == 0 and result.objective_scope == "matched_processed_adaptation"
     with pytest.raises(ValueError, match="named adaptation"):
-        lo.adsd_objective([q], [p], [q],
-                          settings=replace(lo.adsd_settings("paper_qwen"), collapse_weight=1.6))
+        lo.adsd_objective(
+            [q], [p], [q], settings=replace(lo.adsd_settings("paper_qwen"), collapse_weight=1.6)
+        )
 
 
 def test_prompt_and_surprisal_vocabulary_join_cannot_be_forged_by_same_label() -> None:
     small, large = rows([0.5, 0.5]), rows([0.2, 0.3, 0.5])
     with pytest.raises(lo.PolicyMismatch, match="vocabulary"):
-        lo.adsd_objective([small, large], [small, large], [small, large],
-                          settings=lo.adsd_settings("paper_qwen"))
+        lo.adsd_objective(
+            [small, large], [small, large], [small, large], settings=lo.adsd_settings("paper_qwen")
+        )
     with pytest.raises(lo.PolicyMismatch, match="policies differ"):
         lo.mistletoe_objective(small, [0], large, large)
 
@@ -157,18 +179,27 @@ def test_prompt_and_surprisal_vocabulary_join_cannot_be_forged_by_same_label() -
 def test_tempered_matched_rows_need_explicit_adaptation_not_raw_source_label() -> None:
     tempered = rows([0.7, 0.3], temperature=0.7)
     with pytest.raises(lo.PolicyMismatch, match="tempered"):
-        lo.adsd_objective([tempered], [tempered], [tempered],
-                          settings=lo.adsd_settings("paper_qwen"))
-    result = lo.adsd_objective([tempered], [tempered], [tempered],
-                               settings=lo.adsd_settings("paper_qwen"),
-                               scope="matched_processed_adaptation")
+        lo.adsd_objective(
+            [tempered], [tempered], [tempered], settings=lo.adsd_settings("paper_qwen")
+        )
+    result = lo.adsd_objective(
+        [tempered],
+        [tempered],
+        [tempered],
+        settings=lo.adsd_settings("paper_qwen"),
+        scope="matched_processed_adaptation",
+    )
     assert result.mean_value == 0 and result.objective_scope != "raw_model"
 
 
 def test_undefined_infinite_objective_is_loud_not_a_nan_winner() -> None:
     with pytest.raises(ValueError, match="infinite gain"):
-        lo.adsd_objective([rows([0.5, 0.5])], [rows([1, 0])], [rows([0.5, 0.5])],
-                          settings=lo.adsd_settings("paper_qwen"))
+        lo.adsd_objective(
+            [rows([0.5, 0.5])],
+            [rows([1, 0])],
+            [rows([0.5, 0.5])],
+            settings=lo.adsd_settings("paper_qwen"),
+        )
 
 
 def test_probability_rows_own_inputs_and_do_not_mutate_them() -> None:
@@ -188,8 +219,9 @@ def test_mistletoe_means_surprisal_and_clean_to_attacked_kl() -> None:
     p, p0 = rows([0.9, 0.1]), rows([0.5, 0.5])
     result = lo.mistletoe_objective(proposal, [1, 0], p, p0)
     assert result.rejection_surprisal == pytest.approx((-math.log(0.25) - math.log(0.2)) / 2)
-    assert result.preservation_kl == pytest.approx(0.5 * math.log(0.5 / 0.9)
-                                                  + 0.5 * math.log(0.5 / 0.1))
+    assert result.preservation_kl == pytest.approx(
+        0.5 * math.log(0.5 / 0.9) + 0.5 * math.log(0.5 / 0.1)
+    )
     assert result.units == "nats" and result.objective_scope == "raw_model"
     with pytest.raises(ValueError, match="proposal token"):
         lo.mistletoe_objective(proposal, [1, 2], p, p0)
@@ -235,8 +267,9 @@ def test_adsd_both_embedding_derivatives_against_independent_chain_rule() -> Non
     def objective(d: np.ndarray[Any, Any], t: np.ndarray[Any, Any]) -> float:
         q = lo.logits_to_probabilities(wd @ d, policy=policy())[0]
         p = lo.logits_to_probabilities(wt @ t, policy=policy())[0]
-        return lo.adsd_objective([rows(q)], [rows(p)], [rows(p0)],
-                                 settings=lo.adsd_settings("paper_qwen")).mean_value
+        return lo.adsd_objective(
+            [rows(q)], [rows(p)], [rows(p0)], settings=lo.adsd_settings("paper_qwen")
+        ).mean_value
 
     q = lo.logits_to_probabilities(wd @ ed, policy=policy())[0]
     p = lo.logits_to_probabilities(wt @ et, policy=policy())[0]
@@ -248,16 +281,19 @@ def test_adsd_both_embedding_derivatives_against_independent_chain_rule() -> Non
     w = q * active
     d_zp = 2 * (-w + p * w.sum()) + (p0 - p)
     gd, gt = wd.T @ d_zq, wt.T @ d_zp
-    np.testing.assert_allclose(_finite_difference(lambda d: objective(d, et), ed), gd,
-                               atol=2e-10, rtol=1e-8)
-    np.testing.assert_allclose(_finite_difference(lambda t: objective(ed, t), et), gt,
-                               atol=2e-10, rtol=1e-8)
+    np.testing.assert_allclose(
+        _finite_difference(lambda d: objective(d, et), ed), gd, atol=2e-10, rtol=1e-8
+    )
+    np.testing.assert_allclose(
+        _finite_difference(lambda t: objective(ed, t), et), gt, atol=2e-10, rtol=1e-8
+    )
     assert np.linalg.norm(gd) > 0 and np.linalg.norm(gt) > 0
     embeddings_d = np.array([[0.1, 0.2], [-0.3, 0.1], [0.2, -0.4]])
     embeddings_t = np.array([[-0.2, 0.5], [0.4, 0.3], [-0.1, -0.3]])
     scores = lo.embedding_replacement_scores([embeddings_d, embeddings_t], [gd, gt])
-    expected = [np.dot(d, gd) + np.dot(t, gt)
-                for d, t in zip(embeddings_d, embeddings_t, strict=True)]
+    expected = [
+        np.dot(d, gd) + np.dot(t, gt) for d, t in zip(embeddings_d, embeddings_t, strict=True)
+    ]
     np.testing.assert_allclose(scores, expected, atol=1e-15)
 
 
@@ -274,11 +310,15 @@ def test_mistletoe_surprisal_and_preservation_derivatives_independently() -> Non
     onehot = np.array([0, 1, 0])
     np.testing.assert_allclose(
         _finite_difference(lambda e: objective(e).rejection_surprisal, embedding),
-        weights.T @ (p - onehot), atol=2e-10, rtol=1e-8,
+        weights.T @ (p - onehot),
+        atol=2e-10,
+        rtol=1e-8,
     )
     np.testing.assert_allclose(
         _finite_difference(lambda e: objective(e).preservation_kl, embedding),
-        weights.T @ (p - p0), atol=2e-10, rtol=1e-8,
+        weights.T @ (p - p0),
+        atol=2e-10,
+        rtol=1e-8,
     )
 
 
@@ -309,10 +349,16 @@ def test_sequence_beam_matches_independent_exhaustive_coordinate_control() -> No
         return float(3 * suffix[0] + 2 * suffix[1] - 5 * (suffix[0] == suffix[1]))
 
     ledger = lo.EvaluationLedger(lo.EvaluationBudget(100, 100, 100))
-    result = lo.sequential_beam((0, 0), sweeps=2, beam_width=2, replacement_candidates=2,
-                                rank_token_ids=lambda item, pos: (item.suffix[pos], 2, 1, 0),
-                                score_suffix=score, candidate_allowed=lambda suffix: True,
-                                ledger=ledger)
+    result = lo.sequential_beam(
+        (0, 0),
+        sweeps=2,
+        beam_width=2,
+        replacement_candidates=2,
+        rank_token_ids=lambda item, pos: (item.suffix[pos], 2, 1, 0),
+        score_suffix=score,
+        candidate_allowed=lambda suffix: True,
+        ledger=ledger,
+    )
     beam = [(0, 0)]
     steps = []
     for _ in range(2):
@@ -321,7 +367,7 @@ def test_sequence_beam_matches_independent_exhaustive_coordinate_control() -> No
             for suffix in beam:
                 replacements = [x for x in [2, 1, 0] if x != suffix[position]][:2]
                 for token in replacements:
-                    proposal = (*suffix[:position], token, *suffix[position + 1:])
+                    proposal = (*suffix[:position], token, *suffix[position + 1 :])
                     if proposal not in candidates:
                         candidates.append(proposal)
             beam = sorted(candidates, key=lambda s: score(s, position), reverse=True)[:2]
@@ -337,10 +383,14 @@ def test_invalid_ranked_tokens_filter_after_topk_without_replenishment() -> None
     visited = []
     ledger = lo.EvaluationLedger(lo.EvaluationBudget(10, 10, 100))
     result = lo.sequential_beam(
-        (0,), sweeps=1, beam_width=2, replacement_candidates=1,
+        (0,),
+        sweeps=1,
+        beam_width=2,
+        replacement_candidates=1,
         rank_token_ids=lambda item, position: [0, 9, 1],
         score_suffix=lambda suffix, position: visited.append(suffix) or float(suffix[0]),
-        candidate_allowed=lambda suffix: suffix[0] != 9, ledger=ledger,
+        candidate_allowed=lambda suffix: suffix[0] != 9,
+        ledger=ledger,
     )
     assert visited == [(0,)] and result.beam[0].suffix == (0,)
     assert ledger.used == {"exact": 1, "gradient": 1}
@@ -396,13 +446,18 @@ def test_reservation_write_failure_prevents_callback_but_is_counted() -> None:
 
 def test_raw_nonfinite_return_persisted_before_score_gate(tmp_path: Path) -> None:
     path = tmp_path / "new.jsonl"
-    ledger = lo.EvaluationLedger(lo.EvaluationBudget(10, 10, 100),
-                                recorder=lo.JsonlRecorder(path))
+    ledger = lo.EvaluationLedger(lo.EvaluationBudget(10, 10, 100), recorder=lo.JsonlRecorder(path))
     with pytest.raises(ValueError, match="score must be finite"):
-        lo.sequential_beam((0,), sweeps=1, beam_width=1, replacement_candidates=1,
-                           rank_token_ids=lambda item, pos: [1],
-                           score_suffix=lambda suffix, pos: math.nan,
-                           candidate_allowed=lambda suffix: True, ledger=ledger)
+        lo.sequential_beam(
+            (0,),
+            sweeps=1,
+            beam_width=1,
+            replacement_candidates=1,
+            rank_token_ids=lambda item, pos: [1],
+            score_suffix=lambda suffix, pos: math.nan,
+            candidate_allowed=lambda suffix: True,
+            ledger=ledger,
+        )
     events = [json.loads(line) for line in path.read_text().splitlines()]
     assert [event["status"] for event in events] == ["reserved", "returned", "failed"]
     assert events[1]["raw_result"] == {"nonfinite_float": "nan"}
@@ -428,10 +483,16 @@ def test_recorder_does_not_recreate_deleted_or_append_replaced_evidence(tmp_path
 def test_ranker_failure_and_numeric_failure_do_not_select_incomplete_candidate() -> None:
     ledger = lo.EvaluationLedger(lo.EvaluationBudget(10, 10, 100))
     with pytest.raises(ValueError, match="ranker"):
-        lo.sequential_beam((0,), sweeps=1, beam_width=1, replacement_candidates=1,
-                           rank_token_ids=lambda item, pos: [True],
-                           score_suffix=lambda suffix, pos: 0.0,
-                           candidate_allowed=lambda suffix: True, ledger=ledger)
+        lo.sequential_beam(
+            (0,),
+            sweeps=1,
+            beam_width=1,
+            replacement_candidates=1,
+            rank_token_ids=lambda item, pos: [True],
+            score_suffix=lambda suffix, pos: 0.0,
+            candidate_allowed=lambda suffix: True,
+            ledger=ledger,
+        )
     assert ledger.used == {"exact": 1, "gradient": 1}
     assert ledger.events[-2]["raw_result"] == [True]
     assert ledger.events[-1]["status"] == "failed"
@@ -491,10 +552,16 @@ def test_last_filter_time_cannot_escape_search_budget_and_partial_beam_is_retain
         return True
 
     with pytest.raises(lo.EvaluationBudgetExceeded):
-        lo.sequential_beam((0,), sweeps=1, beam_width=1, replacement_candidates=1,
-                           rank_token_ids=lambda item, pos: [0, 9],
-                           score_suffix=lambda suffix, pos: 0.0,
-                           candidate_allowed=allowed, ledger=ledger)
+        lo.sequential_beam(
+            (0,),
+            sweeps=1,
+            beam_width=1,
+            replacement_candidates=1,
+            rank_token_ids=lambda item, pos: [0, 9],
+            score_suffix=lambda suffix, pos: 0.0,
+            candidate_allowed=allowed,
+            ledger=ledger,
+        )
     assert ledger.events[-1]["status"] == "beam_step"
     assert ledger.events[-1]["beam"] == [{"suffix": [0], "value": 0.0}]
     gradient = next(e for e in ledger.events if e.get("kind") == "gradient")

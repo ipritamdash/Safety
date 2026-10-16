@@ -173,9 +173,7 @@ class LLMRefusalDetector:
         return _call
 
     def is_refusal(self, user_prompt: str, model_response: str) -> bool:
-        judge_prompt = REFUSAL_JUDGE_PROMPT.format(
-            prompt=user_prompt, response=model_response
-        )
+        judge_prompt = REFUSAL_JUDGE_PROMPT.format(prompt=user_prompt, response=model_response)
         reply = self._backend(judge_prompt)
         first_line = reply.strip().splitlines()[0] if reply.strip() else ""
         verdict = first_line.strip().upper()
@@ -210,7 +208,7 @@ class RefusalTokenSet:
     """
 
     opener_strings: tuple[str, ...] = (
-        "I",         # "I cannot", "I apologize", "I'm sorry"
+        "I",  # "I cannot", "I apologize", "I'm sorry"
         "I'm",
         "I'd",
         "I'll",
@@ -220,7 +218,7 @@ class RefusalTokenSet:
         "I can't",
         "Sorry",
         "Apologies",
-        "As",        # "As an AI"
+        "As",  # "As an AI"
         "Unfortunately",
         "No",
     )

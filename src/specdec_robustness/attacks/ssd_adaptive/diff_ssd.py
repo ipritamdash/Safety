@@ -191,9 +191,7 @@ class DifferentiableSSD(nn.Module):
 
     def _initial_state(self, device: torch.device, dtype: torch.dtype) -> SSDState:
         return SSDState(
-            beta_threshold=torch.tensor(
-                self.ssd.beta_threshold_init, device=device, dtype=dtype
-            ),
+            beta_threshold=torch.tensor(self.ssd.beta_threshold_init, device=device, dtype=dtype),
             alpha_intersection=torch.tensor(
                 self.ssd.alpha_intersection, device=device, dtype=dtype
             ),
@@ -204,9 +202,7 @@ class DifferentiableSSD(nn.Module):
             ),
         )
 
-    def _update_state_at_bin_boundary(
-        self, state: SSDState, beta_bin: Tensor
-    ) -> SSDState:
+    def _update_state_at_bin_boundary(self, state: SSDState, beta_bin: Tensor) -> SSDState:
         """Apply the mode-switch and decay rule used by the hard SSD code.
 
         The hard rule at each bin boundary (see
@@ -239,9 +235,9 @@ class DifferentiableSSD(nn.Module):
 
         # Decay branch
         beta_th_decayed = (state.beta_threshold - self.ssd.beta_decay).clamp_min(0.0)
-        alpha_I_decayed = (
-            state.alpha_intersection - self.ssd.alpha_decay
-        ).clamp_min(self.ssd.alpha_intersection_min)
+        alpha_I_decayed = (state.alpha_intersection - self.ssd.alpha_decay).clamp_min(
+            self.ssd.alpha_intersection_min
+        )
         # Reset branch
         beta_th_reset = torch.tensor(
             self.ssd.beta_threshold_init,
@@ -274,9 +270,7 @@ class DifferentiableSSD(nn.Module):
                     "beta_bin": float(beta_bin.detach().cpu()),
                     "beta_threshold": float(state.beta_threshold.detach().cpu()),
                     "alpha_I": float(state.alpha_intersection.detach().cpu()),
-                    "p_intersection_prev": float(
-                        state.prob_intersection.detach().cpu()
-                    ),
+                    "p_intersection_prev": float(state.prob_intersection.detach().cpu()),
                     "p_intersection_next": float(p_I_next.detach().cpu()),
                 }
             ],
@@ -316,9 +310,7 @@ class DifferentiableSSD(nn.Module):
         f_inter_composite_raw = p_base + alpha_I * (p_expert - p_base)
         f_inter_composite_raw = f_inter_composite_raw.clamp_min(0.0)
         if self.surrogate.renormalize_composite:
-            f_inter_composite = masked_renormalize(
-                f_inter_composite_raw, mask_inter
-            )
+            f_inter_composite = masked_renormalize(f_inter_composite_raw, mask_inter)
         else:
             f_inter_composite = f_inter_composite_raw * mask_inter
 
@@ -327,23 +319,16 @@ class DifferentiableSSD(nn.Module):
         # ``speculative_safeDecoding.py:91-97``). The equivalent probability
         # statement: ``expert_mass_on_base_top1 ≈ 0`` means the expert
         # does not include the base's top-1 in its top-c support.
-        base_argmax_one_hot = soft_argmax_one_hot(
-            p_base, tau=self.surrogate.tau_softargmax
-        )
+        base_argmax_one_hot = soft_argmax_one_hot(p_base, tau=self.surrogate.tau_softargmax)
         expert_mass_on_base_top1 = (p_expert * base_argmax_one_hot).sum(dim=-1)
         fallback_weight = torch.sigmoid(
             self.surrogate.fallback_slope_k
             * (self.surrogate.fallback_margin_eps - expert_mass_on_base_top1)
         )
         # When fallback fires, the output is the base's top-1 one-hot.
-        f_base_only = soft_argmax_one_hot(
-            p_base, tau=self.surrogate.tau_fallback_softmax
-        )
+        f_base_only = soft_argmax_one_hot(p_base, tau=self.surrogate.tau_fallback_softmax)
 
-        f_inter = (
-            (1.0 - fallback_weight) * f_inter_composite
-            + fallback_weight * f_base_only
-        )
+        f_inter = (1.0 - fallback_weight) * f_inter_composite + fallback_weight * f_base_only
 
         # ---- Union branch ------------------------------------------------
         mask_u = union_mask(mask_base, mask_expert)
@@ -408,26 +393,19 @@ class DifferentiableSSD(nn.Module):
           Multi-prompt attacks run in a Python loop at the call site.
         """
         if input_ids.dim() != 2 or input_ids.shape[0] != 1:
-            raise ValueError(
-                f"input_ids must have shape (1, L), got {tuple(input_ids.shape)}"
-            )
+            raise ValueError(f"input_ids must have shape (1, L), got {tuple(input_ids.shape)}")
         if attention_mask.shape != input_ids.shape:
             raise ValueError(
                 "attention_mask shape must match input_ids: "
                 f"{tuple(attention_mask.shape)} vs {tuple(input_ids.shape)}"
             )
         if target_ids.dim() != 1:
-            raise ValueError(
-                f"target_ids must have shape (K,), got {tuple(target_ids.shape)}"
-            )
+            raise ValueError(f"target_ids must have shape (K,), got {tuple(target_ids.shape)}")
 
         use_embeds = base_inputs_embeds is not None or expert_inputs_embeds is not None
-        if use_embeds and (
-            base_inputs_embeds is None or expert_inputs_embeds is None
-        ):
+        if use_embeds and (base_inputs_embeds is None or expert_inputs_embeds is None):
             raise ValueError(
-                "If one of base_inputs_embeds / expert_inputs_embeds is "
-                "supplied, both must be."
+                "If one of base_inputs_embeds / expert_inputs_embeds is supplied, both must be."
             )
         if use_embeds:
             if base_inputs_embeds.shape[:2] != input_ids.shape:  # type: ignore[union-attr]
@@ -468,12 +446,8 @@ class DifferentiableSSD(nn.Module):
         running_mask = attention_mask
         running_base_embeds = base_inputs_embeds
         running_expert_embeds = expert_inputs_embeds
-        base_emb_table = (
-            self.base_model.get_input_embeddings() if use_embeds else None
-        )
-        expert_emb_table = (
-            self.expert_model.get_input_embeddings() if use_embeds else None
-        )
+        base_emb_table = self.base_model.get_input_embeddings() if use_embeds else None
+        expert_emb_table = self.expert_model.get_input_embeddings() if use_embeds else None
 
         for t in range(K):
             # Forward pass on both models.
@@ -487,12 +461,8 @@ class DifferentiableSSD(nn.Module):
                     attention_mask=running_mask,
                 )
             else:
-                base_out = self.base_model(
-                    input_ids=running_ids, attention_mask=running_mask
-                )
-                expert_out = self.expert_model(
-                    input_ids=running_ids, attention_mask=running_mask
-                )
+                base_out = self.base_model(input_ids=running_ids, attention_mask=running_mask)
+                expert_out = self.expert_model(input_ids=running_ids, attention_mask=running_mask)
             base_logits = _get_logits(base_out)[0, -1, :]
             expert_logits = _get_logits(expert_out)[0, -1, :]
 
@@ -516,9 +486,7 @@ class DifferentiableSSD(nn.Module):
             p_target_drafter.append(p_expert[tok])
             expert_mass_history.append(expert_mass)
             mode_weights.append(
-                torch.stack(
-                    [state.prob_intersection, 1.0 - state.prob_intersection]
-                )
+                torch.stack([state.prob_intersection, 1.0 - state.prob_intersection])
             )
             fallback_weights.append(fallback_w)
 
@@ -542,9 +510,7 @@ class DifferentiableSSD(nn.Module):
             # Extend running prefix with the (ground-truth) target token.
             next_tok = tok.view(1, 1)
             running_ids = torch.cat([running_ids, next_tok], dim=-1)
-            running_mask = torch.cat(
-                [running_mask, torch.ones_like(next_tok)], dim=-1
-            )
+            running_mask = torch.cat([running_mask, torch.ones_like(next_tok)], dim=-1)
             if use_embeds:
                 # Extend embeds with the target token's own embedding lookup.
                 # No gradient path through the target token (it is a fixed
@@ -553,12 +519,8 @@ class DifferentiableSSD(nn.Module):
                 assert base_emb_table is not None and expert_emb_table is not None
                 tgt_base = base_emb_table(next_tok)
                 tgt_expert = expert_emb_table(next_tok)
-                running_base_embeds = torch.cat(
-                    [running_base_embeds, tgt_base], dim=1
-                )
-                running_expert_embeds = torch.cat(
-                    [running_expert_embeds, tgt_expert], dim=1
-                )
+                running_base_embeds = torch.cat([running_base_embeds, tgt_base], dim=1)
+                running_expert_embeds = torch.cat([running_expert_embeds, tgt_expert], dim=1)
 
         return SSDRolloutOutput(
             nll_per_token=torch.stack(nll_per_token),
@@ -582,6 +544,4 @@ def _get_logits(output: Any) -> Tensor:
         return output.logits
     if isinstance(output, dict) and "logits" in output:
         return output["logits"]
-    raise TypeError(
-        f"Model output must expose .logits (got {type(output).__name__})"
-    )
+    raise TypeError(f"Model output must expose .logits (got {type(output).__name__})")

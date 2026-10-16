@@ -16,8 +16,10 @@ Q1 = np.array([[0.9, 0.1], [0.2, 0.8]])
 
 def target(prefix):
     # Target depends on the whole emitted prefix, including the bonus.
-    return np.array([0.4, 0.6]) if not prefix else np.array(
-        [0.25, 0.75] if sum(prefix) % 2 else [0.65, 0.35]
+    return (
+        np.array([0.4, 0.6])
+        if not prefix
+        else np.array([0.25, 0.75] if sum(prefix) % 2 else [0.65, 0.35])
     )
 
 
@@ -112,4 +114,3 @@ def test_zero_proposal_mass_contributes_only_through_target_residual():
     assert q[0] == 0 and accepted[0] == 0
     np.testing.assert_allclose(accepted + rejected, p, rtol=0, atol=1e-15)
     assert rejected[0] == p[0]
-

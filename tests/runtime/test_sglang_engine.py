@@ -239,7 +239,6 @@ def test_undeclared_speculative_geometry_is_not_compared() -> None:
     assert audit["missing_fields"] == ["speculative_num_draft_tokens"]
 
 
-
 def _threshold_audit(single: object, acc: object) -> dict[str, Any]:
     from specdec_robustness.engines.sglang_engine import audit_server_info
 
@@ -314,6 +313,7 @@ def test_bool_strictness_preserves_omission_semantics() -> None:
     assert "speculative_eagle_topk" in audit["missing_fields"]
     assert audit["mismatches"] == []
 
+
 def test_timeout_is_explicit_and_never_retried(monkeypatch: pytest.MonkeyPatch) -> None:
     from specdec_robustness.engines import sglang_engine
 
@@ -350,8 +350,9 @@ def test_audit_snapshots_are_allowlisted_and_do_not_store_credentials() -> None:
     assert audit["actual_engine_commit_verified"] is False
     assert audit["observed_server"] == {
         "version": "0.5.21",
-        "default_chat_template_kwargs_sha256":
-        "8f9478fbfa762741141ea9170ddeaecf7c38c1839c353c3f5ee9c3eee1dd3635",
+        "default_chat_template_kwargs_sha256": (
+            "8f9478fbfa762741141ea9170ddeaecf7c38c1839c353c3f5ee9c3eee1dd3635"
+        ),
     }
 
 
@@ -386,7 +387,6 @@ def test_common_runtime_comparison_fails_closed() -> None:
     speculative = deepcopy(target)
     speculative["observed_model"]["weight_version"] = "updated"
     assert compare_server_audits(target, speculative)["status"] == "mismatch"
-
 
 
 @pytest.mark.parametrize(
@@ -426,6 +426,7 @@ def test_common_runtime_comparison_does_not_equate_bool_and_number(
     # int/float numeric equality is unchanged.
     target[scope][key], speculative[scope][key] = 1, 1.0
     assert compare_server_audits(target, speculative)["status"] == "matched"
+
 
 @pytest.mark.parametrize("finish", [None, "abort", "content_filter"])
 def test_noncompletion_finish_retains_text_as_incomplete(server, finish) -> None:

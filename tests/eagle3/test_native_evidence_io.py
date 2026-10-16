@@ -205,5 +205,7 @@ def test_drain_keeps_write_error_before_cleanup_failures(tmp_path, monkeypatch):
     errors = []
     module.drain(io.BytesIO(b"bytes"), tmp_path / "raw", errors, stop)
     assert [str(error) for error in errors] == [
-        "primary write", "secondary close", "secondary stop"
+        "primary write",
+        "secondary close",
+        "secondary stop",
     ]

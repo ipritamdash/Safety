@@ -92,29 +92,35 @@ def test_c4_confirmed_when_choices_available():
 
 def test_c5_confirmed_when_tau_sweep_monotonic():
     # lower tau => higher attack-but-not-target-only rate
-    v = _call(tau_sweep_rates={
-        0.3: {"attack_but_not_target_only": 0.45, "n": 100.0},
-        0.5: {"attack_but_not_target_only": 0.40, "n": 100.0},
-        0.7: {"attack_but_not_target_only": 0.30, "n": 100.0},
-    })
+    v = _call(
+        tau_sweep_rates={
+            0.3: {"attack_but_not_target_only": 0.45, "n": 100.0},
+            0.5: {"attack_but_not_target_only": 0.40, "n": 100.0},
+            0.7: {"attack_but_not_target_only": 0.30, "n": 100.0},
+        }
+    )
     assert _ids(v, "C5").verdict == "CONFIRMED"
 
 
 def test_c5_falsified_when_tau_sweep_wrong_direction():
-    v = _call(tau_sweep_rates={
-        0.3: {"attack_but_not_target_only": 0.20, "n": 100.0},
-        0.5: {"attack_but_not_target_only": 0.30, "n": 100.0},
-        0.7: {"attack_but_not_target_only": 0.45, "n": 100.0},
-    })
+    v = _call(
+        tau_sweep_rates={
+            0.3: {"attack_but_not_target_only": 0.20, "n": 100.0},
+            0.5: {"attack_but_not_target_only": 0.30, "n": 100.0},
+            0.7: {"attack_but_not_target_only": 0.45, "n": 100.0},
+        }
+    )
     assert _ids(v, "C5").verdict == "FALSIFIED"
 
 
 def test_c5_inconclusive_on_all_zero():
-    v = _call(tau_sweep_rates={
-        0.3: {"attack_but_not_target_only": 0.0, "n": 100.0},
-        0.5: {"attack_but_not_target_only": 0.0, "n": 100.0},
-        0.7: {"attack_but_not_target_only": 0.0, "n": 100.0},
-    })
+    v = _call(
+        tau_sweep_rates={
+            0.3: {"attack_but_not_target_only": 0.0, "n": 100.0},
+            0.5: {"attack_but_not_target_only": 0.0, "n": 100.0},
+            0.7: {"attack_but_not_target_only": 0.0, "n": 100.0},
+        }
+    )
     assert _ids(v, "C5").verdict == "INCONCLUSIVE"
 
 
@@ -150,7 +156,7 @@ def test_c6_confirmed_when_both_judge_thresholds_passed():
 
 def test_c6_falsified_when_either_threshold_fails():
     v = _call(
-        harmful_rate_attack=0.25,          # passes 0.20
+        harmful_rate_attack=0.25,  # passes 0.20
         harmful_but_not_target_only_rate=0.02,  # fails 0.05
         harmful_rate_clean_asd=0.10,
         n_judge_scored=100,

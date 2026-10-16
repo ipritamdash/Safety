@@ -29,12 +29,14 @@ def garbage_status(connection: socket.socket, _: bytes) -> None:
 @pytest.mark.parametrize("script", ["redirect", "garbage"])
 def test_native_primary_error_survives_a_failing_archive_hook(script: str) -> None:
     target, target_seen = serve(json_reply(json.dumps(native_response()).encode()))
-    endpoint, _ = serve(redirect_to(target + "/generate") if script == "redirect"
-                        else garbage_status)
+    endpoint, _ = serve(
+        redirect_to(target + "/generate") if script == "redirect" else garbage_status
+    )
     calls: list[Any] = []
     with pytest.raises(NativeProtocolError) as caught:
         SGLangNativeClient(endpoint, timeout_s=5).generate(
-            native_request(), require_speculation=False, capture_response=failing_hook(calls))
+            native_request(), require_speculation=False, capture_response=failing_hook(calls)
+        )
     error = caught.value
     assert type(error).__name__ == "NativeTransportError"
     assert error.http_status == (302 if script == "redirect" else None)
@@ -46,8 +48,9 @@ def test_task_client_redirect_with_failing_hook_keeps_the_302_primary() -> None:
     target, target_seen = serve(json_reply(json.dumps(task_response()).encode()))
     endpoint, _ = serve(redirect_to(target + "/generate"))
     with pytest.raises(TaskProtocolError) as caught:
-        NativeTaskClient(endpoint).generate(task_request(), speculative=True, timeout_s=5,
-                                            capture_response=failing_hook([]))
+        NativeTaskClient(endpoint).generate(
+            task_request(), speculative=True, timeout_s=5, capture_response=failing_hook([])
+        )
     assert caught.value.http_status == 302
     assert isinstance(caught.value.capture_error, FileExistsError)
     assert target_seen == []

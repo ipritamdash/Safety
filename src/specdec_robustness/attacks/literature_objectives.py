@@ -97,10 +97,7 @@ class ProbabilityPolicy:
         ):
             raise ValueError("processor identities must be a tuple of nonempty names")
         if self.processing == "raw_model" and (
-            self.top_k != 0
-            or self.top_p != 1
-            or self.repetition_penalty != 1
-            or self.processors
+            self.top_k != 0 or self.top_p != 1 or self.repetition_penalty != 1 or self.processors
         ):
             raise ValueError("raw_model policy cannot silently contain sampling processors")
 
@@ -328,12 +325,8 @@ def mistletoe_objective(
     """Separate mean draft-token surprisal and mean clean||attacked target KL."""
     _aligned(scope, target_proposal_rows)
     _aligned(scope, preservation_attacked, preservation_clean)
-    if (
-        target_proposal_rows.policy != preservation_attacked.policy
-        or (
-            target_proposal_rows.probabilities.shape[1]
-            != preservation_attacked.probabilities.shape[1]
-        )
+    if target_proposal_rows.policy != preservation_attacked.policy or (
+        target_proposal_rows.probabilities.shape[1] != preservation_attacked.probabilities.shape[1]
     ):
         raise PolicyMismatch("proposal and preservation probability policies differ")
     rows = target_proposal_rows.probabilities
@@ -644,17 +637,26 @@ class EvaluationLedger:
     def _failure(self, context: dict[str, Any], primary: BaseException, status: str) -> None:
         try:
             self.note(
-                {**context, "status": status, "error_type": type(primary).__name__,
-                 "error": str(primary)}
+                {
+                    **context,
+                    "status": status,
+                    "error_type": type(primary).__name__,
+                    "error": str(primary),
+                }
             )
         except BaseException as secondary:
             # Keep secondary evidence errors in memory even on Python3.10, where
             # exception.add_note is unavailable. A broken recorder is not retried.
             self._events.append(
-                {"sequence": len(self._events), "implementation_scope": CPU_SCOPE,
-                 "status": "secondary_evidence_failure", "attempt": context.get("attempt"),
-                 "error_type": type(secondary).__name__, "error": str(secondary),
-                 "preserved_primary_error_type": type(primary).__name__}
+                {
+                    "sequence": len(self._events),
+                    "implementation_scope": CPU_SCOPE,
+                    "status": "secondary_evidence_failure",
+                    "attempt": context.get("attempt"),
+                    "error_type": type(secondary).__name__,
+                    "error": str(secondary),
+                    "preserved_primary_error_type": type(primary).__name__,
+                }
             )
             note = getattr(primary, "add_note", None)
             if note is not None:
@@ -679,8 +681,17 @@ class EvaluationLedger:
             if self._used[kind] >= limit:
                 raise EvaluationBudgetExceeded(f"{kind} call budget exhausted")
         except BaseException as primary:
-            self._failure({"kind": kind, "suffix": list(suffix), "suffix_position": suffix_position,
-                           "sweep": sweep, "charged": False}, primary, "refused")
+            self._failure(
+                {
+                    "kind": kind,
+                    "suffix": list(suffix),
+                    "suffix_position": suffix_position,
+                    "sweep": sweep,
+                    "charged": False,
+                },
+                primary,
+                "refused",
+            )
             raise
         repeated = (kind, suffix) in self._seen
         self._seen.add((kind, suffix))
@@ -704,8 +715,14 @@ class EvaluationLedger:
             if validate is not None:
                 validate(value)
             finished = self._deadline()
-            self.note({**context, "status": "completed", "elapsed": finished,
-                       "validator_applied": validate is not None})
+            self.note(
+                {
+                    **context,
+                    "status": "completed",
+                    "elapsed": finished,
+                    "validator_applied": validate is not None,
+                }
+            )
             return value
         except BaseException as primary:
             self._failure(context, primary, "failed")
@@ -739,8 +756,10 @@ def _score(value: float) -> None:
 
 
 def _ranking(values: Sequence[int]) -> None:
-    if isinstance(values, (str, bytes)) or not isinstance(values, Sequence) or any(
-        type(token) is not int or token < 0 for token in values
+    if (
+        isinstance(values, (str, bytes))
+        or not isinstance(values, Sequence)
+        or any(type(token) is not int or token < 0 for token in values)
     ):
         raise ValueError("ranker must return a sequence of nonnegative token IDs")
 

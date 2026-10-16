@@ -24,8 +24,11 @@ def test_second_log_constructor_failure_closes_first_and_restores_policy(tmp_pat
     io = importlib.import_module("native_evidence_io")
     events = []
     process = SimpleNamespace(
-        pid=123456, stderr=object(), returncode=0,
-        wait=lambda **kw: 0, poll=lambda: 0,
+        pid=123456,
+        stderr=object(),
+        returncode=0,
+        wait=lambda **kw: 0,
+        poll=lambda: 0,
     )
     primary = OSError("second log constructor failed")
 
@@ -80,20 +83,27 @@ def test_readiness_evidence_error_stops_server_without_retry(
         "runs/attack-preparation/eagle3-native-stopping-source/schedule_batch.py",
         "runs/attack-preparation/eagle3-native-stopping-source/receipt.json",
     }
-    pins = {name: hashlib.sha256((native.ROOT / name).read_bytes()).hexdigest()
-            for name in required}
+    pins = {
+        name: hashlib.sha256((native.ROOT / name).read_bytes()).hexdigest() for name in required
+    }
     monkeypatch.delenv("HF_TOKEN", raising=False)
     monkeypatch.delenv("HUGGINGFACE_HUB_TOKEN", raising=False)
-    monkeypatch.setattr(lifecycle.importlib.util, "find_spec",
-                        lambda name: SimpleNamespace(origin=str(tmp_path / "__init__.py")))
+    monkeypatch.setattr(
+        lifecycle.importlib.util,
+        "find_spec",
+        lambda name: SimpleNamespace(origin=str(tmp_path / "__init__.py")),
+    )
     monkeypatch.setattr(native, "guard_sources", lambda *a: None)
     monkeypatch.setattr(native, "require_gpu_idle", lambda *a: None)
     monkeypatch.setattr(lifecycle.Lifecycle, "guard_stopping_source", lambda *a: None)
     monkeypatch.setattr(native, "command", lambda *a: ["python", "--mem-fraction-static", ".5"])
     process = SimpleNamespace(pid=99999, poll=lambda: None)
     monkeypatch.setattr(lifecycle.subprocess, "Popen", lambda *a, **kw: process)
-    monkeypatch.setattr(lifecycle, "Log", lambda *a: SimpleNamespace(
-        check=lambda: None, close=lambda: events.append("log-close")))
+    monkeypatch.setattr(
+        lifecycle,
+        "Log",
+        lambda *a: SimpleNamespace(check=lambda: None, close=lambda: events.append("log-close")),
+    )
     monkeypatch.setattr(native, "stop", lambda *a: events.append("stop"))
     primary = OSError("readiness archive disk failure")
 
@@ -122,9 +132,14 @@ def test_readiness_evidence_error_stops_server_without_retry(
         monkeypatch.setattr(lifecycle, "http_request", request)
     with (
         pytest.raises((OSError, transport.HTTPFinalizationError)) as caught,
-        lifecycle.Lifecycle(target=tmp_path, draft=tmp_path, output=tmp_path / "native",
-                            deadline=time.monotonic() + 10, source_files=pins,
-                            memory_fraction=.5),
+        lifecycle.Lifecycle(
+            target=tmp_path,
+            draft=tmp_path,
+            output=tmp_path / "native",
+            deadline=time.monotonic() + 10,
+            source_files=pins,
+            memory_fraction=0.5,
+        ),
     ):
         pytest.fail("readiness evidence failure admitted serving")
     if combined_refusal:
@@ -148,8 +163,9 @@ def test_connection_refusal_with_complete_evidence_remains_retryable(tmp_path, m
 
     monkeypatch.setattr(transport.http.client.HTTPConnection, "connect", connect)
     with pytest.raises(ConnectionRefusedError) as caught:
-        transport.http_request("GET", "/server_info", None,
-                               deadline=time.monotonic() + 10, output=tmp_path / "http")
+        transport.http_request(
+            "GET", "/server_info", None, deadline=time.monotonic() + 10, output=tmp_path / "http"
+        )
     assert caught.value is refused
     assert (tmp_path / "http/response.body").read_bytes() == b""
     assert (tmp_path / "http/http.json").is_file()
@@ -164,16 +180,20 @@ def test_bootstrap_failure_never_modifies_an_occupied_run(tmp_path, monkeypatch,
     monkeypatch.setattr(module, "REMOTE_STAGE", stage)
     evidence_root = tmp_path / "evidence"
     actual_path = module.Path
-    monkeypatch.setattr(module, "Path", lambda path: evidence_root if path == "/evidence"
-                        else actual_path(path))
+    monkeypatch.setattr(
+        module, "Path", lambda path: evidence_root if path == "/evidence" else actual_path(path)
+    )
     run_id = "20261009-010101-abcdef012345"
     output = evidence_root / run_id
     if occupied:
         output.mkdir(parents=True)
         (output / "prior-result.json").write_bytes(b"immutable older result")
     commits = []
-    sdk = SimpleNamespace(Volume=SimpleNamespace(from_name=lambda *a, **kw:
-                           SimpleNamespace(commit=lambda: commits.append(True))))
+    sdk = SimpleNamespace(
+        Volume=SimpleNamespace(
+            from_name=lambda *a, **kw: SimpleNamespace(commit=lambda: commits.append(True))
+        )
+    )
     monkeypatch.setitem(__import__("sys").modules, "modal", sdk)
     with pytest.raises(ValueError, match="bootstrap differs"):
         module.worker("a" * 64, "b" * 64, run_id, b"", "c" * 64, {})
@@ -205,15 +225,20 @@ def test_duplicate_runtime_rejection_does_not_publish_into_prior_run(tmp_path, m
     monkeypatch.setattr(module, "REMOTE_STAGE", stage)
     evidence_root = tmp_path / "evidence"
     actual_path = module.Path
-    monkeypatch.setattr(module, "Path", lambda path: evidence_root if path == "/evidence"
-                        else actual_path(path))
+    monkeypatch.setattr(
+        module, "Path", lambda path: evidence_root if path == "/evidence" else actual_path(path)
+    )
     run_id = "20261009-010101-abcdef012345"
     output = evidence_root / run_id
     output.mkdir(parents=True)
     (output / "prior-result.json").write_bytes(b"immutable older result")
     commits = []
-    sdk = SimpleNamespace(__version__="1.5.1", Volume=SimpleNamespace(
-        from_name=lambda *a, **kw: SimpleNamespace(commit=lambda: commits.append(True))))
+    sdk = SimpleNamespace(
+        __version__="1.5.1",
+        Volume=SimpleNamespace(
+            from_name=lambda *a, **kw: SimpleNamespace(commit=lambda: commits.append(True))
+        ),
+    )
     monkeypatch.setitem(__import__("sys").modules, "modal", sdk)
 
     class Loader:
@@ -223,8 +248,11 @@ def test_duplicate_runtime_rejection_does_not_publish_into_prior_run(tmp_path, m
         def exec_module(self, target):
             target.run_worker = module.run_worker
 
-    monkeypatch.setattr(module.importlib.util, "spec_from_file_location",
-                        lambda name, path: ModuleSpec(name, Loader()))
+    monkeypatch.setattr(
+        module.importlib.util,
+        "spec_from_file_location",
+        lambda name, path: ModuleSpec(name, Loader()),
+    )
     with pytest.raises(FileExistsError):
         module.worker("a" * 64, module.sha(source), run_id, b"", "c" * 64, {})
     assert {p.name: p.read_bytes() for p in output.iterdir()} == {

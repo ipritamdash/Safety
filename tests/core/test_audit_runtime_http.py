@@ -59,8 +59,11 @@ def serve(*scripts: Script) -> tuple[str, list[bytes]]:
 def json_reply(body: bytes, status: str = "200 OK") -> Script:
     def script(connection: socket.socket, _: bytes) -> None:
         connection.sendall(
-            (f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\n"
-             f"Content-Length: {len(body)}\r\n\r\n").encode() + body
+            (
+                f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\n"
+                f"Content-Length: {len(body)}\r\n\r\n"
+            ).encode()
+            + body
         )
 
     return script
@@ -91,7 +94,7 @@ def chunked(body: bytes) -> Script:
     def script(connection: socket.socket, _: bytes) -> None:
         connection.sendall(CHUNKED_HEAD)
         for start in range(0, len(body), 9):
-            piece = body[start:start + 9]
+            piece = body[start : start + 9]
             connection.sendall(f"{len(piece):x}\r\n".encode() + piece + b"\r\n")
             time.sleep(0.01)
         connection.sendall(b"0\r\n\r\n")

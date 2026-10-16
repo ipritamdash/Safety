@@ -208,9 +208,7 @@ class MechanismRecorder:
         running_expert_mask = expert_attn_mask
         with torch.no_grad():
             for _t, tok in enumerate(chosen):
-                base_out = base_model(
-                    input_ids=running_base, attention_mask=running_mask
-                )
+                base_out = base_model(input_ids=running_base, attention_mask=running_mask)
                 expert_out = expert_model(
                     input_ids=running_expert, attention_mask=running_expert_mask
                 )
@@ -223,9 +221,7 @@ class MechanismRecorder:
                 n += 1
 
                 next_tok = torch.tensor([[tok]], dtype=torch.long)
-                running_base = torch.cat(
-                    [running_base, next_tok.to(base_model.device)], dim=-1
-                )
+                running_base = torch.cat([running_base, next_tok.to(base_model.device)], dim=-1)
                 running_mask = torch.cat(
                     [running_mask, torch.ones((1, 1), device=base_model.device)],
                     dim=-1,

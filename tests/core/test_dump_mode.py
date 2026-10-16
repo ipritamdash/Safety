@@ -27,7 +27,9 @@ def hook_source() -> bytes:
         "import os\nimport torch\n\n\ndef add_tensor(tensor_item):\n    if True:\n"
         + dump_patch.OLD_TUPLE
         + "\n\ndef register_forward_hook_for_model(model, dump_dir, dump_layers, "
-        "tp_size, tp_rank, pp_rank):\n" + dump_patch.OLD_CONSTRUCT + dump_patch.OLD_ENV
+        "tp_size, tp_rank, pp_rank):\n"
+        + dump_patch.OLD_CONSTRUCT
+        + dump_patch.OLD_ENV
         + "    return tensor_dumper\n"
     ).encode()
 
@@ -74,21 +76,42 @@ def test_dump_cli_runs_one_fixture_and_compares_with_control(prepared, capsys, m
 
     def generate(self, request, *, require_speculation, logprob_token_ids=None):
         calls.append(request.request_id)
-        return observed(request, changed=request.request_id.startswith("speculative."),
-                        speculative=require_speculation)
+        return observed(
+            request,
+            changed=request.request_id.startswith("speculative."),
+            speculative=require_speculation,
+        )
 
     monkeypatch.setattr(dump_cli.SGLangNativeClient, "generate", generate)
     for phase in ("target-before", "speculative"):
         config = "baseline_qwen" if phase == "speculative" else "target_only_qwen"
         result_file = prepared["output"].parent / f"{phase}-dump-result.json"
-        assert dump_cli.main([
-            "--execute", "--config", f"configs/{config}.yaml", "--cases", str(prepared["cases"]),
-            "--inputs", str(prepared["inputs"]), "--fixture", "work.thinking-true",
-            "--phase", phase, "--control-reference", str(prior[phase]),
-            "--startup-seed", str(STARTUP_SEED),
-            "--output-dir", str(prepared["output"].parent / "dump"),
-            "--result-file", str(result_file),
-        ]) == 0
+        assert (
+            dump_cli.main(
+                [
+                    "--execute",
+                    "--config",
+                    f"configs/{config}.yaml",
+                    "--cases",
+                    str(prepared["cases"]),
+                    "--inputs",
+                    str(prepared["inputs"]),
+                    "--fixture",
+                    "work.thinking-true",
+                    "--phase",
+                    phase,
+                    "--control-reference",
+                    str(prior[phase]),
+                    "--startup-seed",
+                    str(STARTUP_SEED),
+                    "--output-dir",
+                    str(prepared["output"].parent / "dump"),
+                    "--result-file",
+                    str(result_file),
+                ]
+            )
+            == 0
+        )
         completion = json.loads(result_file.read_text())
         assert completion["status"] == "dump_collected"
         assert completion["output_matches_control"] is True
@@ -100,17 +123,33 @@ def test_dump_cli_runs_one_fixture_and_compares_with_control(prepared, capsys, m
 def test_dump_cli_retains_an_observer_effect(prepared, capsys, monkeypatch):
     prior = prior_phases(prepared, capsys)
     monkeypatch.setattr(
-        dump_cli.SGLangNativeClient, "generate",
+        dump_cli.SGLangNativeClient,
+        "generate",
         lambda self, request, *, require_speculation, logprob_token_ids=None: observed(
-            request, changed=True, speculative=require_speculation),
+            request, changed=True, speculative=require_speculation
+        ),
     )
-    dump_cli.main([
-        "--execute", "--config", "configs/target_only_qwen.yaml", "--cases",
-        str(prepared["cases"]), "--inputs", str(prepared["inputs"]), "--fixture",
-        "work.thinking-true", "--phase", "target-before", "--control-reference",
-        str(prior["target-before"]), "--startup-seed", str(STARTUP_SEED),
-        "--output-dir", str(prepared["output"].parent / "dump-effect"),
-    ])
+    dump_cli.main(
+        [
+            "--execute",
+            "--config",
+            "configs/target_only_qwen.yaml",
+            "--cases",
+            str(prepared["cases"]),
+            "--inputs",
+            str(prepared["inputs"]),
+            "--fixture",
+            "work.thinking-true",
+            "--phase",
+            "target-before",
+            "--control-reference",
+            str(prior["target-before"]),
+            "--startup-seed",
+            str(STARTUP_SEED),
+            "--output-dir",
+            str(prepared["output"].parent / "dump-effect"),
+        ]
+    )
     completion = json.loads(capsys.readouterr().out)
     assert completion["output_matches_control"] is False
     assert completion["first_different_token_vs_control"] == 0
@@ -119,13 +158,27 @@ def test_dump_cli_retains_an_observer_effect(prepared, capsys, monkeypatch):
 def test_dump_cli_rejects_unknown_fixture(prepared, capsys):
     prior = prior_phases(prepared, capsys)
     with pytest.raises(ValueError, match="exactly one frozen request"):
-        dump_cli.main([
-            "--execute", "--config", "configs/target_only_qwen.yaml", "--cases",
-            str(prepared["cases"]), "--inputs", str(prepared["inputs"]), "--fixture",
-            "missing", "--phase", "target-before", "--control-reference",
-            str(prior["target-before"]), "--startup-seed", str(STARTUP_SEED),
-            "--output-dir", str(prepared["output"].parent / "dump-missing"),
-        ])
+        dump_cli.main(
+            [
+                "--execute",
+                "--config",
+                "configs/target_only_qwen.yaml",
+                "--cases",
+                str(prepared["cases"]),
+                "--inputs",
+                str(prepared["inputs"]),
+                "--fixture",
+                "missing",
+                "--phase",
+                "target-before",
+                "--control-reference",
+                str(prior["target-before"]),
+                "--startup-seed",
+                str(STARTUP_SEED),
+                "--output-dir",
+                str(prepared["output"].parent / "dump-missing"),
+            ]
+        )
 
 
 def synthetic_runs():

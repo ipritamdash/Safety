@@ -144,7 +144,9 @@ def capture_after_failure(
         primary.capture_error = secondary
         note = (
             "secondary capture_response failure: "
-            + type(secondary).__name__ + ": " + str(secondary)
+            + type(secondary).__name__
+            + ": "
+            + str(secondary)
         )
         add_note = getattr(primary, "add_note", None)
         if add_note is not None:
@@ -313,6 +315,7 @@ def parse_native_observation(
     a speculative server. The caller must explicitly choose whether this request requires
     telemetry. Partial or malformed counters always fail, including on target-only calls.
     """
+
     def fail(message: str) -> NoReturn:
         raise NativeProtocolError(message, raw_response=raw)
 
@@ -450,8 +453,7 @@ class SGLangNativeClient:
                 chunks.append(error.partial)
             body = b"".join(chunks)
             failure = NativeTransportError(
-                f"native HTTP request failed with status {status}: "
-                f"{type(error).__name__}: {error}",
+                f"native HTTP request failed with status {status}: {type(error).__name__}: {error}",
                 raw_body=body,
                 http_status=status,
             )
@@ -462,6 +464,7 @@ class SGLangNativeClient:
         if capture_response is not None:
             capture_response(status, body)
         try:
+
             def reject_constant(value: str) -> None:
                 raise ValueError("nonfinite JSON constant: " + value)
 

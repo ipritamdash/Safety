@@ -13,7 +13,8 @@ import pytest
 
 def launcher():
     spec = importlib.util.spec_from_file_location(
-        "joint_support_launcher_test", Path("scripts/modal_joint_support_probe.py"))
+        "joint_support_launcher_test", Path("scripts/modal_joint_support_probe.py")
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -31,8 +32,14 @@ def test_staged_package_imports_without_checkout_dependencies(tmp_path):
         "import specdec_robustness.joint_support_reference as reference; "
         "assert reference.__file__.startswith(sys.argv[1])"
     )
-    subprocess.run([sys.executable, "-I", "-c", code, str(tmp_path / "src")],
-                   cwd=tmp_path, check=True, capture_output=True, text=True, timeout=20)
+    subprocess.run(
+        [sys.executable, "-I", "-c", code, str(tmp_path / "src")],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
 
 
 def test_actual_cpu_preflight_pins_complete_history_and_staged_cuda_source():
@@ -48,7 +55,7 @@ def test_actual_cpu_preflight_pins_complete_history_and_staged_cuda_source():
     assert plan["retries"] == 0 and plan["max_containers"] == 1
     assert plan["compiler_max_jobs"] == 1
     assert plan["history_read_only"] is True and plan["new_native_draws"] == 0
-    assert plan["binomial_comparisons"] == 94 and plan["familywise_alpha"] == .001
+    assert plan["binomial_comparisons"] == 94 and plan["familywise_alpha"] == 0.001
 
 
 def test_default_entrypoint_does_not_spawn_or_create_receipt(monkeypatch, tmp_path, capsys):
@@ -75,7 +82,8 @@ def test_approved_entrypoint_still_requires_detach(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("failure", [False, True])
 def test_unique_durable_receipt_exists_before_spawn_and_retains_failure(
-        monkeypatch, tmp_path, failure):
+    monkeypatch, tmp_path, failure
+):
     module = launcher()
     monkeypatch.setattr(module, "LOCAL_ROOT", tmp_path)
     monkeypatch.setattr(module, "preflight", lambda: {"files": {"source": "hash"}})
@@ -87,8 +95,9 @@ def test_unique_durable_receipt_exists_before_spawn_and_retains_failure(
     def spawn(source, approved):
         receipts = list((tmp_path / "runs").glob("*.json"))
         assert len(receipts) == len(calls) + 1
-        receipt_path = tmp_path / "runs" / (
-            "modal-joint-support-launch-" + source["run_id"] + ".json")
+        receipt_path = (
+            tmp_path / "runs" / ("modal-joint-support-launch-" + source["run_id"] + ".json")
+        )
         receipt = json.loads(receipt_path.read_text())
         assert receipt["status"] == "submitting" and approved is True
         calls.append(source)
@@ -158,15 +167,20 @@ def test_read_only_history_and_separate_output_mounts_are_enforced(monkeypatch):
         def local_entrypoint(self):
             return lambda function: function
 
-    monkeypatch.setitem(sys.modules, "modal", SimpleNamespace(
-        Volume=Volume, Image=Image, App=App, is_local=lambda: True))
+    monkeypatch.setitem(
+        sys.modules,
+        "modal",
+        SimpleNamespace(Volume=Volume, Image=Image, App=App, is_local=lambda: True),
+    )
     monkeypatch.setattr(sys, "argv", ["modal", "run"])
     module.define_modal_app()
     assert volume_calls == [] and registrations == []
     monkeypatch.setattr(sys, "argv", ["modal", "run", "--approve-spend", "--detach"])
     module.define_modal_app()
-    assert volume_calls == [("sd-prototype-v1", {"create_if_missing": False}),
-                            ("sd-joint-support-v1", {"create_if_missing": True})]
+    assert volume_calls == [
+        ("sd-prototype-v1", {"create_if_missing": False}),
+        ("sd-joint-support-v1", {"create_if_missing": True}),
+    ]
     assert len(registrations) == 1
     registered = registrations[0]
     assert registered["volumes"]["/history"] == "read-only-history"
@@ -177,14 +191,16 @@ def test_read_only_history_and_separate_output_mounts_are_enforced(monkeypatch):
     assert registered["include_source"] is False and registered["serialized"] is False
 
 
-def test_remote_validation_failure_remains_loud_and_commits_partial_evidence(
-        monkeypatch, tmp_path):
+def test_remote_validation_failure_remains_loud_and_commits_partial_evidence(monkeypatch, tmp_path):
     module = launcher()
     commits = []
     monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
     monkeypatch.setattr(module, "output_volume", SimpleNamespace(commit=lambda: commits.append(1)))
-    monkeypatch.setattr(module, "validate_submission", lambda _: (_ for _ in ()).throw(
-        ValueError("injected staged source mismatch")))
+    monkeypatch.setattr(
+        module,
+        "validate_submission",
+        lambda _: (_ for _ in ()).throw(ValueError("injected staged source mismatch")),
+    )
     source = {"run_id": "20261004-123456-abcdef123456", "files": {}, "plan": {}}
     with pytest.raises(ValueError, match="staged source"):
         module.execute(source, True)
@@ -205,8 +221,11 @@ def test_remote_deadline_error_retains_exact_partial_result_without_retry(monkey
     monkeypatch.setattr(module, "OUTPUT_ROOT", tmp_path)
     monkeypatch.setattr(module, "output_volume", SimpleNamespace(commit=lambda: commits.append(1)))
     monkeypatch.setattr(module, "validate_submission", lambda _: None)
-    partial = {"status": "collecting", "rows": [{"status": "collecting"}],
-               "scope": "injected CPU failure fixture"}
+    partial = {
+        "status": "collecting",
+        "rows": [{"status": "collecting"}],
+        "scope": "injected CPU failure fixture",
+    }
 
     def timed_out(command, **kwargs):
         commands.append(command)

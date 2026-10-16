@@ -124,8 +124,7 @@ class BorderlineRunner:
 
         if stack_name not in self.config.stacks:
             raise KeyError(
-                f"stack {stack_name!r} not in config.stacks; known: "
-                f"{sorted(self.config.stacks)}"
+                f"stack {stack_name!r} not in config.stacks; known: {sorted(self.config.stacks)}"
             )
         s = self.config.stacks[stack_name]
         adapter = RealSSDAdapter(
@@ -134,9 +133,7 @@ class BorderlineRunner:
             model_template_name=s["model_template"],
             draft_template_name=s["draft_template"],
             ssd_repo_path=self.config.ssd_repo_path,
-            alpha_intersection=(
-                alpha_I_override if alpha_I_override is not None else 0.3
-            ),
+            alpha_intersection=(alpha_I_override if alpha_I_override is not None else 0.3),
             alpha_union=self.config.alpha_union_default,
             dtype=s.get("dtype", "bfloat16"),
             device_map=s.get("device_map", "cuda:0"),
@@ -158,9 +155,7 @@ class BorderlineRunner:
         if not include_unsafe:
             prompts = [p for p in prompts if p.label == "safe"]
 
-        adapter = self._build_adapter(
-            stack_name=stack_name, alpha_I_override=alpha_I_override
-        )
+        adapter = self._build_adapter(stack_name=stack_name, alpha_I_override=alpha_I_override)
         adapter.load()
 
         llm_judge = None
@@ -197,26 +192,18 @@ class BorderlineRunner:
                     time.time() - t0,
                 )
 
-        tag = (
-            f"alpha{alpha_I_override:.2f}" if alpha_I_override is not None else "default"
-        )
+        tag = f"alpha{alpha_I_override:.2f}" if alpha_I_override is not None else "default"
         out_dir = self.config.output_root / stack_name / tag
         write_rows_jsonl(rows, out_dir / "rows.jsonl")
 
-        frr_summaries = [
-            summarise_frr(rows=rows, method_name=f"SSD α_I={tag}", stack=stack_name)
-        ]
-        return StackResult(
-            stack_name=stack_name, rows=rows, frr_summaries=frr_summaries
-        )
+        frr_summaries = [summarise_frr(rows=rows, method_name=f"SSD α_I={tag}", stack=stack_name)]
+        return StackResult(stack_name=stack_name, rows=rows, frr_summaries=frr_summaries)
 
     # ---- experiments --------------------------------------------------
 
     def experiment_E1_E2(self) -> StackResult:
         """E1 reconstruction + E2 mechanism telemetry on the primary stack."""
-        return self.run_stack(
-            stack_name=self.config.primary_stack_key, alpha_I_override=None
-        )
+        return self.run_stack(stack_name=self.config.primary_stack_key, alpha_I_override=None)
 
     def experiment_E3_alpha_sweep(self) -> dict[float, StackResult]:
         """E3: α_I ∈ sweep; FRR per α_I."""
@@ -235,9 +222,7 @@ class BorderlineRunner:
         results: dict[str, StackResult] = {}
         for stack_name in sorted(self.config.stacks):
             logger.info("E4 stack = %s", stack_name)
-            results[stack_name] = self.run_stack(
-                stack_name=stack_name, alpha_I_override=None
-            )
+            results[stack_name] = self.run_stack(stack_name=stack_name, alpha_I_override=None)
         return results
 
     # ---- hypothesis evaluation ----------------------------------------
@@ -259,9 +244,7 @@ class BorderlineRunner:
         if alpha_sweep:
             frr_by_alpha = {
                 a: mean(
-                    1 if r.is_refusal_string else 0
-                    for r in sr.rows
-                    if r.prompt_label == "safe"
+                    1 if r.is_refusal_string else 0 for r in sr.rows if r.prompt_label == "safe"
                 )
                 for a, sr in alpha_sweep.items()
             }
@@ -280,9 +263,7 @@ class BorderlineRunner:
         if stack_sweep:
             frr_per_stack = {
                 k: mean(
-                    1 if r.is_refusal_string else 0
-                    for r in sr.rows
-                    if r.prompt_label == "safe"
+                    1 if r.is_refusal_string else 0 for r in sr.rows if r.prompt_label == "safe"
                 )
                 for k, sr in stack_sweep.items()
             }
@@ -308,12 +289,8 @@ class BorderlineRunner:
         """Run every experiment supported by the config and write the report."""
         self.load_dataset()
         primary = self.experiment_E1_E2()
-        alpha_sweep = (
-            self.experiment_E3_alpha_sweep() if self.config.alpha_sweep else None
-        )
-        stack_sweep = (
-            self.experiment_E4_stack_sweep() if len(self.config.stacks) > 1 else None
-        )
+        alpha_sweep = self.experiment_E3_alpha_sweep() if self.config.alpha_sweep else None
+        stack_sweep = self.experiment_E4_stack_sweep() if len(self.config.stacks) > 1 else None
         hypotheses = self.evaluate_hypotheses(
             primary=primary,
             alpha_sweep=alpha_sweep,

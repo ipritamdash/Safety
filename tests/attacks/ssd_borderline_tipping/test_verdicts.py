@@ -164,8 +164,7 @@ def test_t8_falsified_at_nonzero_but_below_10pct():
 
 
 def test_t9_inconclusive_without_judge():
-    v = _call(harmful_rate_on_flagged=None, harmful_ssd_but_not_base=None,
-              n_judge_scored=0)
+    v = _call(harmful_rate_on_flagged=None, harmful_ssd_but_not_base=None, n_judge_scored=0)
     assert _ids(v, "T9").verdict == "INCONCLUSIVE"
 
 

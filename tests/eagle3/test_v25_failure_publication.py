@@ -62,8 +62,16 @@ def prepare_local_worker(module, tmp_path, monkeypatch, *, child_error=None):
 
 def run_worker(module, stage, root, volume):
     return module.run_worker(
-        stage, "a" * 64, "b" * 64, RUN_ID, b"{}", "c" * 64, {},
-        root, volume, started=time.monotonic(),
+        stage,
+        "a" * 64,
+        "b" * 64,
+        RUN_ID,
+        b"{}",
+        "c" * 64,
+        {},
+        root,
+        volume,
+        started=time.monotonic(),
     )
 
 
@@ -73,8 +81,9 @@ def wrap_bootstrap(module, stage, root, volume, monkeypatch):
     monkeypatch.setattr(module, "REMOTE_STAGE", stage)
     actual_path = module.Path
     monkeypatch.setattr(module, "Path", lambda p: root if p == "/evidence" else actual_path(p))
-    sdk = SimpleNamespace(__version__="1.5.1", Volume=SimpleNamespace(
-        from_name=lambda *a, **kw: volume))
+    sdk = SimpleNamespace(
+        __version__="1.5.1", Volume=SimpleNamespace(from_name=lambda *a, **kw: volume)
+    )
     monkeypatch.setitem(sys.modules, "modal", sdk)
 
     class Loader:
@@ -84,8 +93,11 @@ def wrap_bootstrap(module, stage, root, volume, monkeypatch):
         def exec_module(self, target):
             target.run_worker = module.run_worker
 
-    monkeypatch.setattr(module.importlib.util, "spec_from_file_location",
-                        lambda name, path: ModuleSpec(name, Loader()))
+    monkeypatch.setattr(
+        module.importlib.util,
+        "spec_from_file_location",
+        lambda name, path: ModuleSpec(name, Loader()),
+    )
     return module.sha(source)
 
 
@@ -94,7 +106,8 @@ def test_child_failure_publishes_failed_status_and_preserves_primary(
 ):
     primary = RuntimeError("full native study child failed: exit 1")
     stage, root, volume = prepare_local_worker(
-        transport, tmp_path, monkeypatch, child_error=primary)
+        transport, tmp_path, monkeypatch, child_error=primary
+    )
     with pytest.raises(RuntimeError) as caught:
         run_worker(transport, stage, root, volume)
     assert caught.value is primary
@@ -108,12 +121,11 @@ def test_child_failure_publishes_failed_status_and_preserves_primary(
     assert volume.commits == 3
 
 
-def test_delegated_failure_is_not_republished_by_bootstrap(
-    transport, tmp_path, monkeypatch
-):
+def test_delegated_failure_is_not_republished_by_bootstrap(transport, tmp_path, monkeypatch):
     primary = RuntimeError("full native study child failed: exit 1")
     stage, root, volume = prepare_local_worker(
-        transport, tmp_path, monkeypatch, child_error=primary)
+        transport, tmp_path, monkeypatch, child_error=primary
+    )
     source_sha = wrap_bootstrap(transport, stage, root, volume, monkeypatch)
     with pytest.raises(RuntimeError) as caught:
         transport.worker("a" * 64, source_sha, RUN_ID, b"{}", "c" * 64, {})
@@ -122,17 +134,19 @@ def test_delegated_failure_is_not_republished_by_bootstrap(
     assert volume.commits == 3
 
 
-def test_failure_snapshot_error_cannot_suppress_primary_record(
-    transport, tmp_path, monkeypatch
-):
+def test_failure_snapshot_error_cannot_suppress_primary_record(transport, tmp_path, monkeypatch):
     primary = RuntimeError("model failed")
 
     def snapshot():
         raise OSError("snapshot unavailable")
 
     from contextlib import nullcontext
-    monkeypatch.setitem(sys.modules, "native_evidence_budget", SimpleNamespace(
-        _ROOT=tmp_path, emergency=nullcontext, snapshot=snapshot))
+
+    monkeypatch.setitem(
+        sys.modules,
+        "native_evidence_budget",
+        SimpleNamespace(_ROOT=tmp_path, emergency=nullcontext, snapshot=snapshot),
+    )
     transport.failure(tmp_path, {"run_id": RUN_ID}, primary, Volume())
     record = transport.load((tmp_path / "failure-override.json").read_bytes())
     assert record["error"] == repr(primary)
@@ -146,14 +160,18 @@ def test_success_status_is_immutable_when_late_finalization_fails(
     stage, root, volume = prepare_local_worker(transport, tmp_path, monkeypatch)
     primary = OSError("late finalization failed")
     if late_commit:
+
         def commit():
             volume.commits += 1
             if volume.commits == 3:
                 raise primary
+
         volume.commit = commit
     else:
+
         def readback(*a):
             raise primary
+
         monkeypatch.setattr(transport, "exact_files", readback)
     with pytest.raises(OSError) as caught:
         run_worker(transport, stage, root, volume)
@@ -185,9 +203,7 @@ def test_torn_metadata_is_not_overwritten_and_other_record_is_attempted(
     assert volume.commits == 1
 
 
-def test_first_write_error_does_not_suppress_status_or_primary(
-    transport, tmp_path, monkeypatch
-):
+def test_first_write_error_does_not_suppress_status_or_primary(transport, tmp_path, monkeypatch):
     primary = RuntimeError("model failed")
     original = transport.exclusive
 
@@ -218,8 +234,9 @@ def test_occupied_run_is_untouched_in_bootstrap_and_delegated_paths(
         (output / name).write_bytes(raw)
     source_sha = wrap_bootstrap(transport, stage, root, volume, monkeypatch)
     with pytest.raises(ValueError if bootstrap else FileExistsError):
-        transport.worker("a" * 64, "x" * 64 if bootstrap else source_sha,
-                         RUN_ID, b"{}", "c" * 64, {})
+        transport.worker(
+            "a" * 64, "x" * 64 if bootstrap else source_sha, RUN_ID, b"{}", "c" * 64, {}
+        )
     assert {p.name: p.read_bytes() for p in output.iterdir()} == old
     assert volume.commits == 0
 
@@ -278,16 +295,16 @@ def test_actual_child_failure_keeps_raw_error_cleanup_and_failed_status(tmp_path
     (stage / "bundle/protocol.json").write_text("{}")
     for name in ("native_evidence_budget.py", "native_evidence_io.py"):
         (scripts / name).write_bytes((Path("scripts") / name).read_bytes())
-    (scripts / "eagle3_native_study.py").write_text('''
+    (scripts / "eagle3_native_study.py").write_text("""
 import json
 strict_json = json.loads
 def run(config, path, expected, output, *, started):
     output.mkdir()
     (output / "raw.bin").write_bytes(bytes([1,255,2,254]))
     raise ValueError("fixture native context differs")
-''')
+""")
     # Isolate real evidence-budget interception and preserve actual CHILD dispatch.
-    program = r'''
+    program = r"""
 import importlib.util,json,pathlib,sys,time
 root=pathlib.Path(sys.argv[1]);stage=root/'stage'
 spec=importlib.util.spec_from_file_location('v25_child_test',sys.argv[2])
@@ -328,12 +345,20 @@ assert failure['status']=='failed' and failure['evidence_budget']['reserved']>0
 assert (root/'volume/permanent-claims'/ (m.CLAIM+'.json')).is_file()
 assert volume.commits==3
 print(json.dumps(dict(verified=True,fixture_only=True,commits=volume.commits)))
-'''
+"""
     completed = subprocess.run(
-        [sys.executable, "-B", "-c", program, str(tmp_path),
-         str(Path("scripts/modal_eagle3_native_prototype_v25.py").resolve())],
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            program,
+            str(tmp_path),
+            str(Path("scripts/modal_eagle3_native_prototype_v25.py").resolve()),
+        ],
         env=dict(os.environ, PYTHONPATH=str(Path("src").resolve())),
-        capture_output=True, text=True, timeout=30,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert json.loads(completed.stdout)["verified"] is True

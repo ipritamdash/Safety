@@ -40,7 +40,7 @@ def prepared(tmp_path_factory):
 
 def test_local_prepare_and_default_verify_without_sdk_or_models(prepared):
     stage, receipt = prepared
-    code = '''
+    code = """
 import importlib.abc,runpy,sys
 class Deny(importlib.abc.MetaPathFinder):
  def find_spec(self,name,*args):
@@ -50,11 +50,22 @@ sys.meta_path.insert(0,Deny())
 source,stage,manifest,digest=sys.argv[1:]
 sys.argv=[source,'--stage',stage,'--manifest-sha256',manifest,'--source-sha256',digest]
 runpy.run_path(source,run_name='__main__')
-'''
+"""
     result = subprocess.run(
-        [sys.executable, "-B", "-c", code, str(SOURCE), str(stage),
-         receipt["manifest_sha256"], receipt["source_sha256"]],
-        capture_output=True, text=True, timeout=30, check=True,
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            code,
+            str(SOURCE),
+            str(stage),
+            receipt["manifest_sha256"],
+            receipt["source_sha256"],
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
     )
     assert json.loads(result.stdout)["status"] == "local_preflight_complete"
     assert json.loads(result.stdout)["allocation"] is False
@@ -78,8 +89,7 @@ def test_successor_refuses_changed_or_extra_frozen_bytes(prepared, tmp_path, fau
     else:
         (stage / "qualification/qualification-receipt.json").write_bytes(b"{}")
     with pytest.raises(ValueError):
-        m.verify(stage, receipt["manifest_sha256"], receipt["source_sha256"],
-                 time.monotonic() + 30)
+        m.verify(stage, receipt["manifest_sha256"], receipt["source_sha256"], time.monotonic() + 30)
 
 
 def test_only_declared_transport_changes_and_exact_reviewed_protocol():

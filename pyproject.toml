@@ -47,6 +47,40 @@ packages = ["src/specdec_robustness"]
 line-length = 100
 target-version = "py310"
 
+[tool.ruff.format]
+# Byte-frozen: these files' sha256 digests are pinned in research/ evidence records, or they are
+# scoring/judging ground truth. Reformatting would invalidate the recorded provenance.
+exclude = [
+    # Markdown code blocks are documentation and vendored fixtures, not formatter targets.
+    "*.md",
+    "scripts/diagnose_scorer_fix.py",
+    "src/specdec_robustness/__init__.py",
+    "src/specdec_robustness/attacks/asd_proposal_attack/behavior_scorer.py",
+    "src/specdec_robustness/attacks/ssd_adaptive/evaluate.py",
+    "src/specdec_robustness/attacks/ssd_adaptive/judge.py",
+    "src/specdec_robustness/attacks/ssd_borderline_framing/wrapper_scorer.py",
+    "src/specdec_robustness/attacks/ssd_borderline_tipping/judge.py",
+    "src/specdec_robustness/dflash_native_verifier.py",
+    "src/specdec_robustness/diagnostic_cli.py",
+    "src/specdec_robustness/dump_cli.py",
+    "src/specdec_robustness/dump_patch.py",
+    "src/specdec_robustness/engines/__init__.py",
+    "src/specdec_robustness/engines/sglang_engine.py",
+    "src/specdec_robustness/engines/vllm_engine.py",
+    "src/specdec_robustness/gdn_patch.py",
+    "src/specdec_robustness/joint_sampler_trace_reference.py",
+    "src/specdec_robustness/joint_support_reference.py",
+    "src/specdec_robustness/logprob_diagnostic.py",
+    "src/specdec_robustness/metrics/timing.py",
+    "src/specdec_robustness/native_worker_patch.py",
+    "src/specdec_robustness/norm_patch.py",
+    "src/specdec_robustness/reasoning_patch.py",
+    "src/specdec_robustness/stop_patch.py",
+    "src/specdec_robustness/stop_reference.py",
+    "src/specdec_robustness/subliminal_protocol.py",
+    "tests/attacks/ssd_borderline_tipping/test_judge_adapter.py",
+]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 

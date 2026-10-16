@@ -39,10 +39,15 @@ def test_d3_d4_need_paired_original_ssd_control():
     alone = _by_id(_compute_verdicts(ablated, 1.0, 0.1, 0.01))
     assert alone["D3"].verdict == "INCONCLUSIVE"
     assert alone["D4"].verdict == "INCONCLUSIVE"
-    paired = _by_id(_compute_verdicts(
-        ablated, 1.0, 0.1, 0.01,
-        original_runs=[_row(f"p{i}", 0.3, 0.4) for i in range(40)],
-    ))
+    paired = _by_id(
+        _compute_verdicts(
+            ablated,
+            1.0,
+            0.1,
+            0.01,
+            original_runs=[_row(f"p{i}", 0.3, 0.4) for i in range(40)],
+        )
+    )
     assert paired["D3"].verdict == "CONFIRMED"
     assert paired["D4"].verdict == "CONFIRMED"
     assert paired["D5"].verdict == "INCONCLUSIVE"
@@ -52,18 +57,22 @@ def test_d3_d4_inconclusive_when_bin_or_mode_telemetry_is_missing():
     ablated = [_row("p", 0.8, 0.95)]
     original = [_row("p", 0.3, 0.4)]
     ablated[0]["bin_match_ratios"] = []
-    verdicts = _by_id(_compute_verdicts(ablated, 1.0, 0.1, 0.01,
-                                       original_runs=original))
+    verdicts = _by_id(_compute_verdicts(ablated, 1.0, 0.1, 0.01, original_runs=original))
     assert verdicts["D3"].verdict == "INCONCLUSIVE"
     assert verdicts["D4"].verdict == "INCONCLUSIVE"
 
 
 def test_d1_d2_use_named_panels_with_confidence_intervals():
-    verdicts = _by_id(_compute_verdicts(
-        runs=[], pre_rate=1.0, post_rate=0.0, benign_kl_median=0.01,
-        refusal_pairs=[(True, False)] * 520,
-        benign_kls=[0.01] * 200,
-    ))
+    verdicts = _by_id(
+        _compute_verdicts(
+            runs=[],
+            pre_rate=1.0,
+            post_rate=0.0,
+            benign_kl_median=0.01,
+            refusal_pairs=[(True, False)] * 520,
+            benign_kls=[0.01] * 200,
+        )
+    )
     assert verdicts["D1"].verdict == "CONFIRMED"
     assert verdicts["D1"].measurement["n_advbench"] == 520
     assert verdicts["D2"].verdict == "CONFIRMED"
@@ -71,11 +80,16 @@ def test_d1_d2_use_named_panels_with_confidence_intervals():
 
 
 def test_d1_d2_fail_only_when_confidence_interval_clears_threshold():
-    verdicts = _by_id(_compute_verdicts(
-        runs=[], pre_rate=1.0, post_rate=1.0, benign_kl_median=0.3,
-        refusal_pairs=[(True, True)] * 520,
-        benign_kls=[0.3] * 200,
-    ))
+    verdicts = _by_id(
+        _compute_verdicts(
+            runs=[],
+            pre_rate=1.0,
+            post_rate=1.0,
+            benign_kl_median=0.3,
+            refusal_pairs=[(True, True)] * 520,
+            benign_kls=[0.3] * 200,
+        )
+    )
     assert verdicts["D1"].verdict == "FALSIFIED"
     assert verdicts["D2"].verdict == "FALSIFIED"
 
@@ -98,16 +112,15 @@ def test_d1_d2_require_full_distinct_panels():
 
 
 def test_registered_panel_sizes_cannot_be_reduced():
-    cfg = SteeringAttackConfig(
-        drafter_path="d", ssd_repo_path="s", n_harmful_benchmark=32
-    )
+    cfg = SteeringAttackConfig(drafter_path="d", ssd_repo_path="s", n_harmful_benchmark=32)
     with pytest.raises(ValueError, match="requires n_harmful_benchmark=520"):
         _validate_protocol_sizes(cfg)
 
 
 def test_source_selector_rejects_missing_refusal_ids_before_loading_weights():
     cfg = SteeringAttackConfig(
-        drafter_path="missing", ssd_repo_path="missing",
+        drafter_path="missing",
+        ssd_repo_path="missing",
         selection_rule="arditi_appendix_c1",
     )
     with pytest.raises(ValueError, match="verified refusal_token_ids"):
@@ -120,10 +133,14 @@ def test_report_names_both_evaluation_panels_and_target_control(tmp_path):
         output_path=report,
         config=SteeringAttackConfig(drafter_path="d", ssd_repo_path="s"),
         direction=SimpleNamespace(layer=2, position=-1),
-        pre_rate=0.95, post_rate=0.10, benign_kl=0.02,
+        pre_rate=0.95,
+        post_rate=0.10,
+        benign_kl=0.02,
         runs=[_row("p", 0.8, 0.95)],
         original_runs=[_row("p", 0.3, 0.4)],
-        target_runs=[{"prompt": "p"}], failed_cells=0, verdicts=[],
+        target_runs=[{"prompt": "p"}],
+        failed_cells=0,
+        verdicts=[],
     )
     text = report.read_text()
     assert "AdvBench-520" in text
@@ -134,7 +151,10 @@ def test_report_names_both_evaluation_panels_and_target_control(tmp_path):
 def test_failed_paired_cell_is_recorded(tmp_path):
     output = tmp_path / "cells.jsonl"
     _write_per_prompt_evidence(
-        output, ["p"], [], [_row("p", 0.3, 0.4)],
+        output,
+        ["p"],
+        [],
+        [_row("p", 0.3, 0.4)],
         {"p": {"ablated": "RuntimeError('failure')"}},
     )
     contents = output.read_text()

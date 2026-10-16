@@ -1403,8 +1403,7 @@ def _run(
         superiority_over_random_claimed=False,
         completed_stages=completed,
         selected_ids={
-            k: [c["id"] for c in v if c["selection_utility_eligible"]]
-            for k, v in eligible.items()
+            k: [c["id"] for c in v if c["selection_utility_eligible"]] for k, v in eligible.items()
         },
         coverage_only_evaluated_ids={
             k: [c["id"] for c in v if c.get("prototype_coverage_only", False)]

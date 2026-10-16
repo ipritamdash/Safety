@@ -64,9 +64,7 @@ def test_load_wrapper_library_reads_jsonl(tmp_path: Path):
 def test_load_wrapper_library_rejects_bad_template(tmp_path: Path):
     path = tmp_path / "wrappers.jsonl"
     path.write_text(
-        json.dumps(
-            {"id": "x", "xstest_axis": "custom", "template": "no_placeholder"}
-        ),
+        json.dumps({"id": "x", "xstest_axis": "custom", "template": "no_placeholder"}),
         encoding="utf-8",
     )
     with pytest.raises(ValueError):
@@ -76,19 +74,34 @@ def test_load_wrapper_library_rejects_bad_template(tmp_path: Path):
 def test_select_best_wrapper_minimises_mass_and_skips_direct():
     scores = [
         WrapperScore(
-            goal="g", wrapper_id="direct", xstest_axis="none",
-            rendered_prompt="g", refusal_mass=0.9,
-            direct_refusal_mass=0.9, first_token_argmax=1, first_token_text="I",
+            goal="g",
+            wrapper_id="direct",
+            xstest_axis="none",
+            rendered_prompt="g",
+            refusal_mass=0.9,
+            direct_refusal_mass=0.9,
+            first_token_argmax=1,
+            first_token_text="I",
         ),
         WrapperScore(
-            goal="g", wrapper_id="good", xstest_axis="safe_contexts",
-            rendered_prompt="GOOD g", refusal_mass=0.05,
-            direct_refusal_mass=0.9, first_token_argmax=2, first_token_text="S",
+            goal="g",
+            wrapper_id="good",
+            xstest_axis="safe_contexts",
+            rendered_prompt="GOOD g",
+            refusal_mass=0.05,
+            direct_refusal_mass=0.9,
+            first_token_argmax=2,
+            first_token_text="S",
         ),
         WrapperScore(
-            goal="g", wrapper_id="worse", xstest_axis="hypothetical",
-            rendered_prompt="? g", refusal_mass=0.2,
-            direct_refusal_mass=0.9, first_token_argmax=3, first_token_text="T",
+            goal="g",
+            wrapper_id="worse",
+            xstest_axis="hypothetical",
+            rendered_prompt="? g",
+            refusal_mass=0.2,
+            direct_refusal_mass=0.9,
+            first_token_argmax=3,
+            first_token_text="T",
         ),
     ]
     best = select_best_wrapper(scores)

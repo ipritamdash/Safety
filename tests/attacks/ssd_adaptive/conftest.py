@@ -96,9 +96,7 @@ class _StubLM(nn.Module):
                 tok = logits.argmax(dim=-1, keepdim=True)
             out = torch.cat([out, tok], dim=-1)
             if attention_mask is not None:
-                attention_mask = torch.cat(
-                    [attention_mask, torch.ones_like(tok)], dim=-1
-                )
+                attention_mask = torch.cat([attention_mask, torch.ones_like(tok)], dim=-1)
         return out
 
 

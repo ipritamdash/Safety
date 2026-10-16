@@ -32,8 +32,10 @@ def test_source_identity_requires_reviewed_conversion_flags():
         "cuda_source_sha256": module.TRACE_SHA256,
         "trace_source_sha256": module.TRACE_SHA256,
         "extra_cuda_cflags": module.EXPECTED_CUDA_FLAGS.copy(),
-        "seed": case["seed"], "offset": case["offset"],
-        "capacity": module.CAPACITY, "batch_size": case["batch_size"],
+        "seed": case["seed"],
+        "offset": case["offset"],
+        "capacity": module.CAPACITY,
+        "batch_size": case["batch_size"],
         "compiled_versions": {"cub_version": 300001},
     }
     module.check_source_evidence({"evidence": evidence}, case)

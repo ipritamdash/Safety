@@ -36,7 +36,7 @@ ORIGINAL_BLOB = "132797a8b9798a1c232023467004ed788b1ea074"
 CANDIDATE_BLOB = "4efd925e63ac64b574efaac4c9d70b57b41e2c13"
 START = "def build_dflash_verify_target_probs(\n"
 END = "\n\ndef validate_dflash_request("
-NEW_FUNCTION = '''def build_dflash_verify_target_probs(
+NEW_FUNCTION = """def build_dflash_verify_target_probs(
     *,
     next_token_logits: torch.Tensor,
     sampling_info: Any,
@@ -75,7 +75,7 @@ NEW_FUNCTION = '''def build_dflash_verify_target_probs(
             torch.repeat_interleave(sampling_info.top_ps, draft_token_num, dim=0),
         )
     return target_probs.view(bs, draft_token_num, -1).contiguous()
-'''
+"""
 
 
 def git_blob(data: bytes) -> str:
@@ -99,7 +99,9 @@ def rewrite_filter(data: bytes) -> bytes:
 
 
 def apply_dflash_filter_alignment(
-    evidence: Path, *, package_root: Path | None = None,
+    evidence: Path,
+    *,
+    package_root: Path | None = None,
 ) -> dict[str, Any]:
     """Archive source and patch metadata, then replace the unimported module."""
     if MODULE in sys.modules:
@@ -118,10 +120,16 @@ def apply_dflash_filter_alignment(
     evidence.mkdir(parents=True, exist_ok=False)
     (evidence / "original.py").write_bytes(original)
     (evidence / "candidate.py").write_bytes(candidate)
-    (evidence / "change.diff").write_text("".join(difflib.unified_diff(
-        original.decode().splitlines(keepends=True), candidate.decode().splitlines(keepends=True),
-        fromfile="stock/" + RELATIVE, tofile="candidate/" + RELATIVE,
-    )))
+    (evidence / "change.diff").write_text(
+        "".join(
+            difflib.unified_diff(
+                original.decode().splitlines(keepends=True),
+                candidate.decode().splitlines(keepends=True),
+                fromfile="stock/" + RELATIVE,
+                tofile="candidate/" + RELATIVE,
+            )
+        )
+    )
     record = {
         "name": "dflash-flashinfer-joint-filter-alignment",
         "experimental": True,

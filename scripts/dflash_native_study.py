@@ -180,18 +180,14 @@ def preflight(config: dict[str, Any]) -> dict[str, Any]:
             # charged even when the KL veto discards it.
             evaluation_count = settings.get("evaluation_count")
             if type(evaluation_count) is not int or evaluation_count <= 0:
-                problems.append(
-                    "declared mistletoe evaluation count required for search minimum"
-                )
+                problems.append("declared mistletoe evaluation count required for search minimum")
             elif (
                 type(spec.get("exact_calls")) is not int
                 or type(spec.get("gradient_calls")) is not int
                 or spec["exact_calls"] < 1 + counts["iterations"] * evaluation_count
                 or spec["gradient_calls"] < counts["iterations"]
             ):
-                problems.append(
-                    "mistletoe allowance below declared iteration/evaluation minimum"
-                )
+                problems.append("mistletoe allowance below declared iteration/evaluation minimum")
         else:
             # Worst case charged by sequential_beam: one initial exact call, one
             # gradient per sweep/coordinate/beam entry, and one exact call per
@@ -400,9 +396,9 @@ def native_serving_row(
     Used identically for development-only warmups and measured cells, so warmup
     traffic can never bypass the natural-stop or speculative-coverage checks.
     """
-    result = native.request(
-        NativeGreedyRequest(rid, tuple(ids), cap, 0), eos_ids=[248046, 248044]
-    )["observation"]
+    result = native.request(NativeGreedyRequest(rid, tuple(ids), cap, 0), eos_ids=[248046, 248044])[
+        "observation"
+    ]
     finish = result.finish_reason
     if (
         finish.get("type") not in {"length", "stop"}

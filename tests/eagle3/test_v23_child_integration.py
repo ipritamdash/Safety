@@ -18,7 +18,7 @@ def test_actual_child_to_terminal_archive_and_late_failure(tmp_path, late_commit
     (stage / "bundle/protocol.json").write_text("{}")
     for name in ("native_evidence_budget.py", "native_evidence_io.py"):
         (scripts / name).write_bytes((Path("scripts") / name).read_bytes())
-    (scripts / "eagle3_native_study.py").write_text('''
+    (scripts / "eagle3_native_study.py").write_text("""
 import json
 strict_json = json.loads
 def write(path, value):
@@ -33,9 +33,9 @@ def run(config, path, expected, output, *, started):
     (output / "raw.bin").write_bytes(bytes([0,255,1,254]))
     print("fixture child completed", flush=True)
     return result
-''')
+""")
     # Isolate real global evidence-budget interception from the pytest process.
-    program = r'''
+    program = r"""
 import importlib.util,json,pathlib,sys,time
 root=pathlib.Path(sys.argv[1]);late=sys.argv[2]=='True'
 spec=importlib.util.spec_from_file_location('v23_test',sys.argv[3])
@@ -87,12 +87,21 @@ assert m.load((output/'launcher-status.json').read_bytes())['status']==(
  'returned_pending_independent_audit')
 assert m.load((output/'evidence-budget.json').read_bytes())['reserved']>131072
 print(json.dumps(dict(late_commit=late,commits=volume.commits,verified=True)))
-'''
+"""
     completed = subprocess.run(
-        [sys.executable, "-B", "-c", program, str(tmp_path), str(late_commit),
-         str(Path("scripts/modal_eagle3_native_prototype_v23.py").resolve())],
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            program,
+            str(tmp_path),
+            str(late_commit),
+            str(Path("scripts/modal_eagle3_native_prototype_v23.py").resolve()),
+        ],
         env=dict(os.environ, PYTHONPATH=str(Path("src").resolve())),
-        capture_output=True, text=True, timeout=30,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert json.loads(completed.stdout)["verified"] is True

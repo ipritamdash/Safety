@@ -18,9 +18,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/cactus_model_diagnostic_runner.py"
-PREPARED = (
-    ROOT / "runs/attack-preparation/cactus-model-diagnostic-prepared-20261006-json-record-v6"
-)
+PREPARED = ROOT / "runs/attack-preparation/cactus-model-diagnostic-prepared-20261006-json-record-v6"
 PREPARED_SHA = "11536af7d4072c90d5344d3ed6c32c85c2360da65eb7326df4825a090a4d399c"
 spec = importlib.util.spec_from_file_location("cactus_runner_test", SCRIPT)
 assert spec is not None and spec.loader is not None

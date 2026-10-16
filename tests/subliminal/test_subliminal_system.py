@@ -499,7 +499,11 @@ def test_prospective_dispatch_import_closure_without_checkout(tmp_path, missing)
     env = dict(os.environ, PYTHONPATH=str(scripts) + os.pathsep + str(tmp_path / "src"))
     result = subprocess.run(
         [sys.executable, "-B", "-c", "import run_subliminal_system; import run_subliminal_study"],
-        env=env, cwd=tmp_path, capture_output=True, text=True, check=False,
+        env=env,
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if missing is None:
         assert result.returncode == 0, result.stderr

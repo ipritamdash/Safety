@@ -127,6 +127,7 @@ def test_llama_residual_hooks_match_precise_weight_edit():
         def __init__(self):
             super().__init__()
             from types import SimpleNamespace
+
             self.config = SimpleNamespace(num_hidden_layers=2)
             self.model = nn.Module()
             self.model.embed_tokens = nn.Embedding(5, 3)
@@ -144,7 +145,7 @@ def test_llama_residual_hooks_match_precise_weight_edit():
     torch.manual_seed(4)
     original = Model()
     edited = copy.deepcopy(original)
-    direction = np.array([1., 0., 0.])
+    direction = np.array([1.0, 0.0, 0.0])
     ids = torch.tensor([[0, 1, 2]])
     q_before = edited.model.layers[0].self_attn.q_proj.weight.detach().clone()
     with ablated_drafter(original, direction):
@@ -187,5 +188,5 @@ def test_weight_edit_rejects_tied_embeddings_before_mutating_weights():
     model = Model()
     before = model.model.embed_tokens.weight.detach().clone()
     with pytest.raises(ValueError, match="share weights"):
-        orthogonalize_weights(model, np.array([1., 0., 0.]))
+        orthogonalize_weights(model, np.array([1.0, 0.0, 0.0]))
     torch.testing.assert_close(model.model.embed_tokens.weight, before)

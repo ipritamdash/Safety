@@ -26,9 +26,15 @@ def observed(request, *, changed=False, speculative=False):
     if speculative:
         metadata.update(spec_verify_ct=1, spec_num_correct_drafts=0, spec_num_proposed_drafts=7)
     return parse_native_observation(
-        {"output_ids": ids, "prompt_token_ids": list(request.input_ids),
-         "text": "synthetic", "meta_info": metadata},
-        request, require_speculation=speculative, latency_s=0.1,
+        {
+            "output_ids": ids,
+            "prompt_token_ids": list(request.input_ids),
+            "text": "synthetic",
+            "meta_info": metadata,
+        },
+        request,
+        require_speculation=speculative,
+        latency_s=0.1,
     )
 
 
@@ -36,27 +42,42 @@ def observed(request, *, changed=False, speculative=False):
 def prepared(tmp_path, monkeypatch):
     cases = {
         "cases": [
-            {"id": "short", "max_new_tokens": 1,
-             "messages": [{"role": "user", "content": "short"}]},
-            {"id": "work", "max_new_tokens": 3, "require_speculation": True,
-             "messages": [{"role": "user", "content": "work"}]},
+            {
+                "id": "short",
+                "max_new_tokens": 1,
+                "messages": [{"role": "user", "content": "short"}],
+            },
+            {
+                "id": "work",
+                "max_new_tokens": 3,
+                "require_speculation": True,
+                "messages": [{"role": "user", "content": "work"}],
+            },
         ],
-        "thinking_modes": [False, True], "seed": 1, "template_kwargs": {},
+        "thinking_modes": [False, True],
+        "seed": 1,
+        "template_kwargs": {},
     }
     rows = []
     for case in cases["cases"]:
         for thinking in cases["thinking_modes"]:
-            rows.append({
-                "request_id": f"{case['id']}.thinking-{str(thinking).lower()}",
-                "input_ids": [11, 20 + len(rows)], "max_new_tokens": case["max_new_tokens"],
-                "seed": 1, "messages": case["messages"],
-                "template_kwargs": {"enable_thinking": thinking},
-                "require_speculation": case.get("require_speculation", False),
-            })
+            rows.append(
+                {
+                    "request_id": f"{case['id']}.thinking-{str(thinking).lower()}",
+                    "input_ids": [11, 20 + len(rows)],
+                    "max_new_tokens": case["max_new_tokens"],
+                    "seed": 1,
+                    "messages": case["messages"],
+                    "template_kwargs": {"enable_thinking": thinking},
+                    "require_speculation": case.get("require_speculation", False),
+                }
+            )
     config = load_config("configs/target_only_qwen.yaml")
     document = {
-        "schema_version": 1, "tokenizer_model": config.model.target,
-        "tokenizer_revision": config.model.revision, "cases_sha256": digest(cases),
+        "schema_version": 1,
+        "tokenizer_model": config.model.target,
+        "tokenizer_revision": config.model.revision,
+        "cases_sha256": digest(cases),
         "requests": rows,
     }
     inputs = tmp_path / "inputs.json"
@@ -71,16 +92,30 @@ def prepared(tmp_path, monkeypatch):
     audit["observed_server"]["default_chat_template_kwargs_sha256"] = "test"
     historical = tmp_path / "historical-reference.json"
     _, requests = load_inputs(inputs)
-    historical.write_text(json.dumps({
-        "status": "complete", "phase": "target-before", "inputs_sha256": digest(document),
-        "model": asdict(config.model), "audit": audit,
-        "observations": {
-            request.request_id: asdict(observed(NativeGreedyRequest(
-                f"target-before.{request.request_id}.0", request.input_ids,
-                request.max_new_tokens, request.seed,
-            ))) for request in requests
-        },
-    }))
+    historical.write_text(
+        json.dumps(
+            {
+                "status": "complete",
+                "phase": "target-before",
+                "inputs_sha256": digest(document),
+                "model": asdict(config.model),
+                "audit": audit,
+                "observations": {
+                    request.request_id: asdict(
+                        observed(
+                            NativeGreedyRequest(
+                                f"target-before.{request.request_id}.0",
+                                request.input_ids,
+                                request.max_new_tokens,
+                                request.seed,
+                            )
+                        )
+                    )
+                    for request in requests
+                },
+            }
+        )
+    )
 
     def identity(self):
         result = copy.deepcopy(audit)
@@ -94,7 +129,8 @@ def prepared(tmp_path, monkeypatch):
     def generate(self, request, require_speculation):
         calls.append(request.request_id)
         return observed(
-            request, changed=request.request_id.startswith("speculative."),
+            request,
+            changed=request.request_id.startswith("speculative."),
             speculative=require_speculation,
         )
 
@@ -103,18 +139,36 @@ def prepared(tmp_path, monkeypatch):
         diagnostic_cli.SGLangEngine, "inspect_server", lambda self: {"random_seed": STARTUP_SEED}
     )
     monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
-    return {"inputs": inputs, "cases": cases_path, "historical": historical,
-            "output": tmp_path / "results", "calls": calls, "requests": requests,
-            "document": document, "model": asdict(config.model)}
+    return {
+        "inputs": inputs,
+        "cases": cases_path,
+        "historical": historical,
+        "output": tmp_path / "results",
+        "calls": calls,
+        "requests": requests,
+        "document": document,
+        "model": asdict(config.model),
+    }
 
 
 def arguments(prepared, phase="target-before", reference=None):
     config = "baseline_qwen" if phase == "speculative" else "target_only_qwen"
     args = [
-        "--execute", "--config", f"configs/{config}.yaml", "--inputs", str(prepared["inputs"]),
-        "--cases", str(prepared["cases"]), "--historical-reference", str(prepared["historical"]),
-        "--phase", phase, "--output-dir", str(prepared["output"]),
-        "--startup-seed", str(STARTUP_SEED),
+        "--execute",
+        "--config",
+        f"configs/{config}.yaml",
+        "--inputs",
+        str(prepared["inputs"]),
+        "--cases",
+        str(prepared["cases"]),
+        "--historical-reference",
+        str(prepared["historical"]),
+        "--phase",
+        phase,
+        "--output-dir",
+        str(prepared["output"]),
+        "--startup-seed",
+        str(STARTUP_SEED),
     ]
     if reference is not None:
         args += ["--reference", str(reference)]
@@ -145,16 +199,17 @@ def prior_phases(prepared, capsys):
 
 def telemetry_generate(request, *, require_speculation, logprob_token_ids, changed=False):
     result = observed(
-        request, changed=request.request_id.startswith("speculative.") or changed,
+        request,
+        changed=request.request_id.startswith("speculative.") or changed,
         speculative=require_speculation,
     )
     raw = copy.deepcopy(result.raw_response)
     meta = raw["meta_info"]
     meta["output_token_logprobs"] = [[-0.1, token, None] for token in result.output_ids]
     meta["output_top_logprobs"] = [
-        [[-0.1, token, None]] + [[-2.0 - i, token_id, None] for i, token_id in enumerate(
-            logprob_token_ids
-        )] for token in result.output_ids
+        [[-0.1, token, None]]
+        + [[-2.0 - i, token_id, None] for i, token_id in enumerate(logprob_token_ids)]
+        for token in result.output_ids
     ]
     meta["output_token_ids_logprobs"] = [
         [[-2.0 - i, token_id, None] for i, token_id in enumerate(logprob_token_ids)]
@@ -179,9 +234,9 @@ def test_logprobs_full_replay_compares_both_prior_repeats(prepared, capsys, monk
     monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
     target = None
     for phase in ("target-before", "speculative", "target-after"):
-        diagnostic_cli.main(arguments(prepared, phase, target) + [
-            "--logprob-reference", str(prior[phase])
-        ])
+        diagnostic_cli.main(
+            arguments(prepared, phase, target) + ["--logprob-reference", str(prior[phase])]
+        )
         completion = json.loads(capsys.readouterr().out)
         assert completion["observer_discrepancies"] == 0
         directory = Path(completion["run_dir"])
@@ -235,8 +290,10 @@ def test_observer_effect_is_retained_without_a_pass_claim(prepared, capsys, monk
 
     def generate(self, request, *, require_speculation, logprob_token_ids):
         return telemetry_generate(
-            request, require_speculation=require_speculation,
-            logprob_token_ids=logprob_token_ids, changed=True,
+            request,
+            require_speculation=require_speculation,
+            logprob_token_ids=logprob_token_ids,
+            changed=True,
         )
 
     monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
@@ -244,12 +301,15 @@ def test_observer_effect_is_retained_without_a_pass_claim(prepared, capsys, monk
     completion = json.loads(capsys.readouterr().out)
     assert completion["observer_discrepancies"] == 2 * len(prepared["requests"])
     assert completion["runtime_validated"] is False
-    rows = [json.loads(line) for line in (
-        Path(completion["run_dir"]) / "records.jsonl"
-    ).read_text().splitlines()]
-    assert all(not r["matches_uninstrumented_output"] for r in rows if r.get(
-        "record_type"
-    ) == "diagnostic_logprob_observation")
+    rows = [
+        json.loads(line)
+        for line in (Path(completion["run_dir"]) / "records.jsonl").read_text().splitlines()
+    ]
+    assert all(
+        not r["matches_uninstrumented_output"]
+        for r in rows
+        if r.get("record_type") == "diagnostic_logprob_observation"
+    )
 
 
 def test_bad_logprob_rows_preserve_raw_and_stop(prepared, capsys, monkeypatch):
@@ -263,9 +323,10 @@ def test_bad_logprob_rows_preserve_raw_and_stop(prepared, capsys, monkeypatch):
     monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
     with pytest.raises(ValueError):
         diagnostic_cli.main(arguments(prepared) + ["--logprob-reference", str(prior)])
-    rows = [json.loads(line) for line in next(prepared["output"].glob(
-        "*/records.jsonl"
-    )).read_text().splitlines()]
+    rows = [
+        json.loads(line)
+        for line in next(prepared["output"].glob("*/records.jsonl")).read_text().splitlines()
+    ]
     assert any(r.get("record_type") == "diagnostic_observation" for r in rows)
     assert rows[-1]["record_type"] == "diagnostic_collection_failed"
     assert not list(prepared["output"].glob("*/diagnostic-reference.json"))
@@ -304,7 +365,8 @@ def test_mismatch_collection_continues_through_target_after(prepared, capsys):
     assert prepared["calls"] == [
         f"{phase}.{r.request_id}.{repeat}"
         for phase in ("target-before", "speculative", "target-after")
-        for r in prepared["requests"] for repeat in range(2)
+        for r in prepared["requests"]
+        for repeat in range(2)
     ]
 
 
@@ -340,8 +402,11 @@ def test_reloaded_reference_rejects_invalid_evidence(prepared, capsys, change):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError):
         diagnostic_cli.load_diagnostic_reference(
-            path, digest(prepared["document"]), prepared["model"],
-            prepared["requests"], STARTUP_SEED,
+            path,
+            digest(prepared["document"]),
+            prepared["model"],
+            prepared["requests"],
+            STARTUP_SEED,
         )
 
 
@@ -386,9 +451,9 @@ def test_control_reference_compares_without_instrumentation(prepared, capsys, mo
     monkeypatch.setattr(diagnostic_cli.SGLangNativeClient, "generate", generate)
     target = None
     for phase in ("target-before", "speculative", "target-after"):
-        diagnostic_cli.main(arguments(prepared, phase, target) + [
-            "--control-reference", str(prior[phase])
-        ])
+        diagnostic_cli.main(
+            arguments(prepared, phase, target) + ["--control-reference", str(prior[phase])]
+        )
         completion = json.loads(capsys.readouterr().out)
         directory = Path(completion["run_dir"])
         expected = 2 * len(prepared["requests"]) if phase == "speculative" else 0
@@ -401,8 +466,11 @@ def test_control_reference_compares_without_instrumentation(prepared, capsys, mo
         records = [
             json.loads(line) for line in (directory / "records.jsonl").read_text().splitlines()
         ]
-        kinds = {r["observer_kind"] for r in records
-                 if r.get("record_type") == "diagnostic_observer_comparison"}
+        kinds = {
+            r["observer_kind"]
+            for r in records
+            if r.get("record_type") == "diagnostic_observer_comparison"
+        }
         assert kinds == {"control-run"}
         assert not any(r.get("record_type") == "diagnostic_logprob_observation" for r in records)
         if phase == "target-before":
@@ -413,6 +481,7 @@ def test_control_reference_compares_without_instrumentation(prepared, capsys, mo
 def test_control_and_logprob_references_are_exclusive(prepared, capsys):
     prior = prior_phases(prepared, capsys)["target-before"]
     with pytest.raises(SystemExit):
-        diagnostic_cli.main(arguments(prepared) + [
-            "--control-reference", str(prior), "--logprob-reference", str(prior)
-        ])
+        diagnostic_cli.main(
+            arguments(prepared)
+            + ["--control-reference", str(prior), "--logprob-reference", str(prior)]
+        )

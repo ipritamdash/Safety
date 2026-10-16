@@ -32,20 +32,20 @@ def test_checkpoint_editor_source_uses_correct_kwarg():
     `draft=`, never `drafter=`. A past copy had the wrong name and
     the primary deliverable crashed before writing any files."""
     import specdec_robustness.attacks.eagle3_steeredit.checkpoint_editor as mod
+
     src = inspect.getsource(mod)
     assert "drafter=draft" not in src, (
         "checkpoint_editor still passes drafter=; apply_steeredit "
         "takes draft= and will TypeError at runtime."
     )
-    assert "draft=draft" in src, (
-        "checkpoint_editor must call apply_steeredit(draft=draft, ...)"
-    )
+    assert "draft=draft" in src, "checkpoint_editor must call apply_steeredit(draft=draft, ...)"
 
 
 def test_files_modified_computed_after_save():
     """files_modified must be computed after save_pretrained; the
     old order computed it on an empty directory and reported []."""
     import specdec_robustness.attacks.eagle3_steeredit.checkpoint_editor as mod
+
     src = inspect.getsource(mod)
     save_idx = src.find("draft.save_pretrained(destination_path")
     files_mod_idx = src.find("files_modified = [str(p.name)")

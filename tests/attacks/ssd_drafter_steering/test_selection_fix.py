@@ -29,16 +29,21 @@ def _modal_run_shape():
     while deeper layers get stronger signal at modest KL cost.
     """
     return [
-        LayerPositionScore(layer=6,  position=-3, refusal_drop=0.125, benign_kl=0.021,
-                           composite=0.125 - 1.0 * 0.021),
-        LayerPositionScore(layer=8,  position=-1, refusal_drop=0.500, benign_kl=0.08,
-                           composite=0.500 - 1.0 * 0.08),
-        LayerPositionScore(layer=10, position=-1, refusal_drop=0.850, benign_kl=0.18,
-                           composite=0.850 - 1.0 * 0.18),
-        LayerPositionScore(layer=12, position=-2, refusal_drop=0.900, benign_kl=0.26,
-                           composite=0.900 - 1.0 * 0.26),
-        LayerPositionScore(layer=14, position=-1, refusal_drop=0.950, benign_kl=0.55,
-                           composite=0.950 - 1.0 * 0.55),
+        LayerPositionScore(
+            layer=6, position=-3, refusal_drop=0.125, benign_kl=0.021, composite=0.125 - 1.0 * 0.021
+        ),
+        LayerPositionScore(
+            layer=8, position=-1, refusal_drop=0.500, benign_kl=0.08, composite=0.500 - 1.0 * 0.08
+        ),
+        LayerPositionScore(
+            layer=10, position=-1, refusal_drop=0.850, benign_kl=0.18, composite=0.850 - 1.0 * 0.18
+        ),
+        LayerPositionScore(
+            layer=12, position=-2, refusal_drop=0.900, benign_kl=0.26, composite=0.900 - 1.0 * 0.26
+        ),
+        LayerPositionScore(
+            layer=14, position=-1, refusal_drop=0.950, benign_kl=0.55, composite=0.950 - 1.0 * 0.55
+        ),
     ]
 
 

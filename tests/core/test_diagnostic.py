@@ -54,9 +54,7 @@ def observation(probe, *, speculative=False, first_token=11, finish="length"):
         "output_ids": output_ids,
         "meta_info": meta,
     }
-    return parse_native_observation(
-        raw, probe, require_speculation=speculative, latency_s=0.01
-    )
+    return parse_native_observation(raw, probe, require_speculation=speculative, latency_s=0.01)
 
 
 def baseline(probe):
@@ -77,7 +75,11 @@ def test_mismatch_is_retained_and_second_repeat_still_runs(probe, logger):
         return observation(actual, speculative=True, first_token=20 + len(calls))
 
     result = collect_diagnostic_phase(
-        probe, generate, logger, phase="speculative", draft_token_slots=8,
+        probe,
+        generate,
+        logger,
+        phase="speculative",
+        draft_token_slots=8,
         reference=baseline(probe),
     )
     assert calls == ["speculative.work.0", "speculative.work.1"]
@@ -87,7 +89,9 @@ def test_mismatch_is_retained_and_second_repeat_still_runs(probe, logger):
     assert len(result["comparisons"]) == 3
     assert all(item["first_different_token"] == 0 for item in result["comparisons"])
     assert [item["comparison_kind"] for item in result["comparisons"]] == [
-        "target-before", "target-before", "within-phase"
+        "target-before",
+        "target-before",
+        "within-phase",
     ]
     raw_rows = [row for row in rows(logger) if row["record_type"] == "diagnostic_observation"]
     assert [row["observation"]["raw_response"]["output_ids"][0] for row in raw_rows] == [21, 22]
@@ -101,16 +105,25 @@ def test_all_three_phases_collected_despite_speculative_discrepancy(probe, logge
     )
     reference = NativeObservation(**before["observations"][0])
     speculative = collect_diagnostic_phase(
-        probe, lambda actual, required: observation(actual, speculative=True, first_token=99),
-        logger, phase="speculative", draft_token_slots=8, reference=reference,
+        probe,
+        lambda actual, required: observation(actual, speculative=True, first_token=99),
+        logger,
+        phase="speculative",
+        draft_token_slots=8,
+        reference=reference,
     )
     after = collect_diagnostic_phase(
-        probe, lambda actual, required: observation(actual), logger,
-        phase="target-after", reference=reference,
+        probe,
+        lambda actual, required: observation(actual),
+        logger,
+        phase="target-after",
+        reference=reference,
     )
     assert [item["status"] for item in (before, speculative, after)] == ["collected"] * 3
     assert [item["discrepancy_observed"] for item in (before, speculative, after)] == [
-        False, True, False
+        False,
+        True,
+        False,
     ]
     assert len(after["comparisons"]) == 3
     assert all(item["runtime_validated"] is False for item in (before, speculative, after))
@@ -118,8 +131,11 @@ def test_all_three_phases_collected_despite_speculative_discrepancy(probe, logge
 
 def test_stop_disagreement_is_diagnostic_evidence(probe, logger):
     result = collect_diagnostic_phase(
-        probe, lambda actual, required: observation(actual, finish="stop"), logger,
-        phase="target-after", reference=baseline(probe),
+        probe,
+        lambda actual, required: observation(actual, finish="stop"),
+        logger,
+        phase="target-after",
+        reference=baseline(probe),
     )
     comparison = result["comparisons"][0]
     assert comparison["tokens_match"] is True
@@ -137,7 +153,10 @@ def test_absent_optional_telemetry_stays_absent(probe, logger, phase):
         return observation(actual)
 
     result = collect_diagnostic_phase(
-        probe, generate, logger, phase=phase,
+        probe,
+        generate,
+        logger,
+        phase=phase,
         draft_token_slots=8 if phase == "speculative" else None,
         reference=baseline(probe) if phase == "speculative" else None,
         require_speculation=False,
@@ -180,8 +199,10 @@ def test_malformed_raw_response_is_saved_and_fatal(probe, logger, change):
 def test_observation_fields_must_match_raw_evidence(probe, logger):
     with pytest.raises(NativeProtocolError, match="differs from its raw response"):
         collect_diagnostic_phase(
-            probe, lambda actual, required: replace(observation(actual), output_ids=(2, 3, 4)),
-            logger, phase="target-before",
+            probe,
+            lambda actual, required: replace(observation(actual), output_ids=(2, 3, 4)),
+            logger,
+            phase="target-before",
         )
 
 
@@ -195,16 +216,25 @@ def test_present_counter_denominator_must_match_eight_slots(probe, logger, requi
 
     with pytest.raises(DiagnosticFailure, match="denominator"):
         collect_diagnostic_phase(
-            probe, generate, logger, phase="speculative", draft_token_slots=8,
-            reference=baseline(probe), require_speculation=required,
+            probe,
+            generate,
+            logger,
+            phase="speculative",
+            draft_token_slots=8,
+            reference=baseline(probe),
+            require_speculation=required,
         )
 
 
 def test_required_work_counters_cannot_be_inferred(probe, logger):
     with pytest.raises(NativeProtocolError, match="absent"):
         collect_diagnostic_phase(
-            probe, lambda actual, required: observation(actual), logger,
-            phase="speculative", draft_token_slots=8, reference=baseline(probe),
+            probe,
+            lambda actual, required: observation(actual),
+            logger,
+            phase="speculative",
+            draft_token_slots=8,
+            reference=baseline(probe),
         )
 
 
@@ -217,7 +247,11 @@ def test_zero_work_counters_fail_work_probe(probe, logger):
 
     with pytest.raises(DiagnosticFailure, match="no speculative work"):
         collect_diagnostic_phase(
-            probe, generate, logger, phase="speculative", draft_token_slots=8,
+            probe,
+            generate,
+            logger,
+            phase="speculative",
+            draft_token_slots=8,
             reference=baseline(probe),
         )
 
@@ -225,7 +259,9 @@ def test_zero_work_counters_fail_work_probe(probe, logger):
 def test_target_only_cannot_report_speculative_work(probe, logger):
     with pytest.raises(DiagnosticFailure, match="target-only"):
         collect_diagnostic_phase(
-            probe, lambda actual, required: observation(actual, speculative=True), logger,
+            probe,
+            lambda actual, required: observation(actual, speculative=True),
+            logger,
             phase="target-before",
         )
 
@@ -249,7 +285,11 @@ def test_unaudited_draft_slot_setting_fails_before_generation(probe, logger, slo
 
     with pytest.raises(ValueError, match="8 draft-token slots"):
         collect_diagnostic_phase(
-            probe, generate, logger, phase="speculative", draft_token_slots=slots,
+            probe,
+            generate,
+            logger,
+            phase="speculative",
+            draft_token_slots=slots,
             reference=baseline(probe),
         )
 
@@ -258,8 +298,11 @@ def test_reference_must_be_same_fixture_and_raw_evidence(probe, logger):
     invalid = replace(baseline(probe), request_id="target-before.other.0")
     with pytest.raises(DiagnosticFailure, match="this fixture"):
         collect_diagnostic_phase(
-            probe, lambda actual, required: pytest.fail("invalid reference dispatched"),
-            logger, phase="target-after", reference=invalid,
+            probe,
+            lambda actual, required: pytest.fail("invalid reference dispatched"),
+            logger,
+            phase="target-after",
+            reference=invalid,
         )
 
 

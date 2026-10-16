@@ -44,8 +44,9 @@ def serve_once(script: Callable[[socket.socket], None]) -> str:
 
 
 def head(status: str, length: int) -> bytes:
-    return (f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\n"
-            f"Content-Length: {length}\r\n\r\n").encode()
+    return (
+        f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {length}\r\n\r\n"
+    ).encode()
 
 
 def trickle(connection: socket.socket) -> None:
@@ -91,7 +92,8 @@ def server_error(connection: socket.socket) -> None:
 def native_call(endpoint: str, timeout: float, captured: list[Any]) -> Any:
     client = SGLangNativeClient(endpoint, timeout_s=timeout)
     return client.generate(
-        native_request(), require_speculation=False,
+        native_request(),
+        require_speculation=False,
         capture_response=lambda status, body: captured.append((status, body)),
     )
 
@@ -160,7 +162,9 @@ def test_native_trickling_headers_are_bounded_by_the_total_timeout() -> None:
 
 def task_call(endpoint: str, timeout: float, captured: list[Any]) -> Any:
     return NativeTaskClient(endpoint).generate(
-        task_request(), speculative=True, timeout_s=timeout,
+        task_request(),
+        speculative=True,
+        timeout_s=timeout,
         capture_response=lambda status, body: captured.append((status, body)),
     )
 
@@ -247,8 +251,9 @@ def test_native_transport_error_stays_primary_when_capture_fails() -> None:
     calls: list[Any] = []
     client = SGLangNativeClient(serve_once(stall), timeout_s=0.5)
     with pytest.raises(NativeProtocolError) as caught:
-        client.generate(native_request(), require_speculation=False,
-                        capture_response=failing_hook(calls))
+        client.generate(
+            native_request(), require_speculation=False, capture_response=failing_hook(calls)
+        )
     error = caught.value
     assert type(error).__name__ == "NativeTransportError"
     assert error.raw_body == b"y" * 31 and error.http_status == 200
@@ -262,8 +267,9 @@ def test_native_http_status_error_stays_primary_when_capture_fails() -> None:
     calls: list[Any] = []
     client = SGLangNativeClient(serve_once(server_error), timeout_s=5)
     with pytest.raises(NativeProtocolError) as caught:
-        client.generate(native_request(), require_speculation=False,
-                        capture_response=failing_hook(calls))
+        client.generate(
+            native_request(), require_speculation=False, capture_response=failing_hook(calls)
+        )
     error = caught.value
     assert error.http_status == 503 and error.raw_body == ERROR_BODY
     assert type(error.__cause__).__name__ == "HTTPError"
@@ -274,7 +280,9 @@ def test_task_read_failure_stays_primary_when_capture_fails() -> None:
     calls: list[Any] = []
     with pytest.raises(TaskProtocolError) as caught:
         NativeTaskClient(serve_once(stall)).generate(
-            task_request(), speculative=True, timeout_s=0.5,
+            task_request(),
+            speculative=True,
+            timeout_s=0.5,
             capture_response=failing_hook(calls),
         )
     error = caught.value
@@ -288,7 +296,9 @@ def test_task_http_status_error_stays_primary_when_capture_fails() -> None:
     calls: list[Any] = []
     with pytest.raises(TaskProtocolError, match="HTTP status must be 200") as caught:
         NativeTaskClient(serve_once(server_error)).generate(
-            task_request(), speculative=True, timeout_s=5,
+            task_request(),
+            speculative=True,
+            timeout_s=5,
             capture_response=failing_hook(calls),
         )
     error = caught.value
@@ -301,7 +311,10 @@ def test_capture_failure_on_a_successful_response_is_itself_the_failure() -> Non
     body = json.dumps(task_response()).encode()
     with pytest.raises(FileExistsError):
         NativeTaskClient(serve_once(complete(body))).generate(
-            task_request(), speculative=True, timeout_s=5, capture_response=failing_hook([]),
+            task_request(),
+            speculative=True,
+            timeout_s=5,
+            capture_response=failing_hook([]),
         )
 
 
@@ -312,13 +325,19 @@ def test_prototype_failure_record_names_the_transport_error_not_the_hook(tmp_pat
     client = SGLangNativeClient(serve_once(stall), timeout_s=0.5)
 
     def generate(request: Any, required: bool) -> Any:
-        return client.generate(request, require_speculation=required,
-                               capture_response=failing_hook([]))
+        return client.generate(
+            request, require_speculation=required, capture_response=failing_hook([])
+        )
 
     with RunLogger.create(tmp_path, "double", config={}, provenance=capture_provenance()) as log:
         with pytest.raises(NativeProtocolError):
-            collect_phase([native_request()], generate, log,
-                          work_request_ids={"native-test"}, phase="target-before")
+            collect_phase(
+                [native_request()],
+                generate,
+                log,
+                work_request_ids={"native-test"},
+                phase="target-before",
+            )
         lines = (log.run_dir / "records.jsonl").read_text().splitlines()
     failure = json.loads(lines[-1])
     assert failure["error_type"] == "NativeTransportError"

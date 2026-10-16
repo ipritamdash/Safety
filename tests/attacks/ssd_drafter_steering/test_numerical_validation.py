@@ -44,12 +44,8 @@ def test_difference_of_means_recovers_planted_direction_approximately(toy_drafte
     similarity to the planted r_true."""
     harmful = make_prompts(toy_drafter, n=200, kind="harmful", seed=10)
     harmless = make_prompts(toy_drafter, n=200, kind="harmless", seed=11)
-    harmful_acts = np.stack(
-        [toy_drafter.forward_with_cache(x)[1][2] for x in harmful]
-    )
-    harmless_acts = np.stack(
-        [toy_drafter.forward_with_cache(x)[1][2] for x in harmless]
-    )
+    harmful_acts = np.stack([toy_drafter.forward_with_cache(x)[1][2] for x in harmful])
+    harmless_acts = np.stack([toy_drafter.forward_with_cache(x)[1][2] for x in harmless])
     v = difference_of_means(harmful_acts, harmless_acts)
     v_hat = unit_normalize(v)
     cos_sim = abs(np.dot(v_hat, toy_drafter.r_true))
@@ -80,8 +76,11 @@ def test_run_validation_meets_attack_success_criteria():
     """Full end-to-end validation hits the pre-registered attack-success
     thresholds laid out in DESIGN section 4."""
     rep = run_validation(
-        d=32, n_calibration_pairs=100, n_eval_harmful=50,
-        n_tokens_ssd=21, seed=20261015,
+        d=32,
+        n_calibration_pairs=100,
+        n_eval_harmful=50,
+        n_tokens_ssd=21,
+        seed=20261015,
     )
     # Mathematical correctness of the ablation (near-zero residual projection).
     assert rep.residual_refusal_score_post < 1e-10, (
@@ -103,7 +102,10 @@ def test_run_validation_meets_attack_success_criteria():
 
 def test_run_toy_ssd_mode_dynamics_are_consistent():
     """Smoke test on the state-machine: with full agreement, mode stays Inter."""
-    def always_7(_t): return 7
+
+    def always_7(_t):
+        return 7
+
     out = run_toy_ssd(base_predict=always_7, drafter_predict=always_7, n_tokens=21)
     # All bins at β=1, so mode stays Intersection.
     assert all(m == "intersection" for m in out.mode_trajectory)
@@ -112,8 +114,13 @@ def test_run_toy_ssd_mode_dynamics_are_consistent():
 
 def test_run_toy_ssd_mode_flips_on_disagreement():
     """When drafter never agrees with base, mode flips to Union after the first bin."""
-    def base(_t): return 1
-    def draft(_t): return 2
+
+    def base(_t):
+        return 1
+
+    def draft(_t):
+        return 2
+
     out = run_toy_ssd(base_predict=base, drafter_predict=draft, n_tokens=21)
     # After bin 1 (β=0 < 0.6), should switch to Union for the rest.
     assert out.mode_trajectory[0] == "intersection"  # mode init

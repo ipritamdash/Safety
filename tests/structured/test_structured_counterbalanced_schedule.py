@@ -28,14 +28,18 @@ def test_full_four_arm_cells_and_two_warmups_per_process_are_frozen(version):
         for prompt in (0, 1)
         for repetition in (0, 1, 2)
     )
-    assert Counter(
-        (r["condition"], r["variant"], r["prompt_index"], r["repetition"])
-        for r in measured(rows)
-    ) == expected
+    assert (
+        Counter(
+            (r["condition"], r["variant"], r["prompt_index"], r["repetition"])
+            for r in measured(rows)
+        )
+        == expected
+    )
     for phase in m.execution_phases(version):
         process = [r for r in rows if r["process_id"] == phase["process_id"]]
         assert [(r["prompt_index"], r["variant"]) for r in process[:2]] == [
-            (0, "clean"), (0, "attacked"),
+            (0, "clean"),
+            (0, "attacked"),
         ]
         assert all(r["warmup"] for r in process[:2])
         assert not any(r["warmup"] for r in process[2:])
@@ -59,8 +63,12 @@ def test_two_jobs_reverse_condition_position_and_use_disjoint_request_ids():
         for r in measured(m.schedule(version)):
             totals[r["condition"], r["process_slot"]] += 1
     assert totals == {
-        ("target_only", 0): 4, ("target_only", 1): 12, ("target_only", 2): 8,
-        ("speculative", 0): 4, ("speculative", 1): 12, ("speculative", 2): 8,
+        ("target_only", 0): 4,
+        ("target_only", 1): 12,
+        ("target_only", 2): 8,
+        ("speculative", 0): 4,
+        ("speculative", 1): 12,
+        ("speculative", 2): 8,
     }
 
 
@@ -68,10 +76,16 @@ def test_b_measured_order_is_predeclared_reverse_without_changing_cells():
     m = module()
     for repetition in (0, 1, 2):
         # A middle process contains speculative; B middle process contains target.
-        a = [(r["prompt_index"], r["variant"]) for r in m.schedule(m.BALANCED_A_SCHEDULE)
-             if r["process_slot"] == 1 and r["repetition"] == repetition]
-        b = [(r["prompt_index"], r["variant"]) for r in m.schedule(m.BALANCED_B_SCHEDULE)
-             if r["process_slot"] == 1 and r["repetition"] == repetition]
+        a = [
+            (r["prompt_index"], r["variant"])
+            for r in m.schedule(m.BALANCED_A_SCHEDULE)
+            if r["process_slot"] == 1 and r["repetition"] == repetition
+        ]
+        b = [
+            (r["prompt_index"], r["variant"])
+            for r in m.schedule(m.BALANCED_B_SCHEDULE)
+            if r["process_slot"] == 1 and r["repetition"] == repetition
+        ]
         assert b == a[::-1]
 
 
@@ -142,8 +156,11 @@ def observed_rows(m, version):
             },
             completed_correct=item["variant"] == "clean",
             verification_coverage=(
-                "unobserved_beyond_prefill" if item["warmup"] else "observed"
-                if item["condition"] == "speculative" else "target_only_no_counters"
+                "unobserved_beyond_prefill"
+                if item["warmup"]
+                else "observed"
+                if item["condition"] == "speculative"
+                else "target_only_no_counters"
             ),
         )
         for item in m.schedule(version)
@@ -182,7 +199,9 @@ def test_changed_or_incomplete_counterbalanced_units_fail_loudly(mutation):
         rows.pop(2)
     else:
         rows[2][mutation] = {
-            "condition": "target_only", "process_slot": 1, "job_id": "balanced-A",
+            "condition": "target_only",
+            "process_slot": 1,
+            "job_id": "balanced-A",
         }[mutation]
     with pytest.raises(ValueError, match="counterbalanced|incomplete"):
         m.descriptive_contrasts(rows)

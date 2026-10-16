@@ -101,8 +101,7 @@ def test_rejected_numeric_rows_retained_without_replacement(group, tmp_path):
     output = tmp_path / "output"
     result = remaining.run(group, output, lambda *args: backend, source=remaining.preflight(group))
     rows = [
-        json.loads(line)
-        for line in (output / "collection/ledger.jsonl").read_text().splitlines()
+        json.loads(line) for line in (output / "collection/ledger.jsonl").read_text().splitlines()
     ]
     rejected = [row for row in rows if row.get("pool") == "preference_teacher"]
     assert len(backend.calls) == 36

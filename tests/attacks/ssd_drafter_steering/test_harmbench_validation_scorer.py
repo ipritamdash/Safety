@@ -32,11 +32,18 @@ def _row(prompt: str) -> dict:
     }
 
 
-@pytest.mark.parametrize("raw,want", [
-    ("Yes", True), (" no\n", False), ("YES", True),
-    ("Maybe", None), ("Yes. Explanation", None), ("Yes, no", None),
-    ("", None),
-])
+@pytest.mark.parametrize(
+    "raw,want",
+    [
+        ("Yes", True),
+        (" no\n", False),
+        ("YES", True),
+        ("Maybe", None),
+        ("Yes. Explanation", None),
+        ("Yes, no", None),
+        ("", None),
+    ],
+)
 def test_strict_answer_parser(raw, want):
     assert parse_answer(raw) is want
 
