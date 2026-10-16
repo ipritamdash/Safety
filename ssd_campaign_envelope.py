@@ -8,7 +8,8 @@ Digests here detect inconsistent bytes, not authenticity. The trusted host must
 independently authenticate bootstrap, bundle, provider and transport provenance.
 The authenticated_binding field carries claims, not proof. Full campaign and
 bootstrap semantics remain the responsibility of verified post-bootstrap code.
-This isolated codec is not yet wired into a production worker or submit path.
+The standalone worker uses this codec. Host submission and image qualification
+remain unfinished.
 """
 
 import base64

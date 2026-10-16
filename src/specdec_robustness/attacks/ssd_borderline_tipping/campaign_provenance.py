@@ -38,7 +38,7 @@ _REQUIRED_MODULES = {
 
 @dataclass(frozen=True, init=False)
 class AuthenticatedBindings:
-    """Opaque host-authenticated expectations; construct with authenticate_bundle."""
+    """Typed expectations; authentication itself belongs to the trusted host."""
 
     bundle_sha256: str
     provider_sha256: str
