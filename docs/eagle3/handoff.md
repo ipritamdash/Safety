@@ -20,7 +20,7 @@ four-condition interaction `[spec−target]attacked − [spec−target]clean`.
 are w.r.t. suffix embeddings only, used to propose candidates that are then scored
 on the real native model.
 
-Reference: `speculative-decoding-roadmap.md` (Sections 3–4), `docs/current-execution-decision.md`.
+Reference: `speculative-decoding-roadmap.md` (Sections 3–4), [`docs/current-execution-decision.md`](https://github.com/ipritamdash/Safety/blob/2609daadbac54c517758dc3a5161fc1ad0b32540/docs/current-execution-decision.md) (removed; last version in git history).
 Authorized bounded scope: `runs/attack-preparation/owner-prototype-scope-20261007.json`.
 
 ## 2. LIVE RUN RIGHT NOW (check first)

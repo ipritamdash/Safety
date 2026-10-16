@@ -1,6 +1,6 @@
 # Repository cleanup and check status
 
-16 October 2026 · branch `chore/repo-cleanup`, merged with `main` after PR #2
+16 October 2026 · merged to `main` as PR #4; CI follow-up on `fix/ci-frozen-lock`
 
 This change makes the repository's own checks pass on a fresh clone and moves every developer
 workflow onto uv. It does not change any experiment, scoring rule, judge, prompt or recorded
@@ -28,13 +28,20 @@ PR #2 added a `specforge` extra sourced from
 tags at all, so uv cannot resolve it. As a result:
 
 - `uv lock` fails with `couldn't find remote ref refs/tags/v0.3.0`.
-- `uv.lock` is stale relative to `pyproject.toml`, so every `--locked` command fails. This includes
-  CI (`UV_LOCKED=1`) and the pre-commit hooks.
-- `main` fails the same way. This branch does not make it worse.
+- `uv.lock` is stale relative to `pyproject.toml`, so every `--locked` command fails.
+
+CI therefore has two parts:
+
+- **`lock` job:** runs `uv lock --check` and stays red until the pin is fixed.
+- **`check` jobs:** install with `UV_FROZEN=1`, exactly what `uv.lock` records, so lint, typing and
+  tests still report.
+
+Pre-commit uses `uv run --frozen` for the same reason. Once `lock` passes, switch `check` back to
+`UV_LOCKED=1`.
 
 The owner of the SpecForge integration needs to replace the tag with a real commit (`rev = "<sha>"`)
-and run `uv lock`. Until then, use `UV_FROZEN=1` to run the checks locally. This cleanup
-deliberately does not change the SpecForge pin.
+and run `uv lock`. Until then, `export UV_FROZEN=1` locally; the README and CONTRIBUTING say so.
+This cleanup deliberately does not change the SpecForge pin.
 
 ## Merge with `main` (PR #2)
 
@@ -85,6 +92,11 @@ Each commit is one concern and can be reviewed or reverted on its own.
 4. **Tests on a fresh clone** (`4edea95`, `dd765e7`): see the next section.
 5. **Typing** (`7111b08`): strict mypy runs on `src/specdec_robustness` and `scripts`, with a ratchet.
 6. **Archive** (`ecb6440`): superseded by PR #2, which deleted the same launchers outright.
+7. **Follow-up** (`fix/ci-frozen-lock`):
+   - CI is split into the `lock` and `check` jobs described above.
+   - Every relative Markdown link outside `research/` now resolves, except links into the
+     gitignored `runs/`. The two links to documents removed in `c378f7a` (`validation.json` and
+     `current-execution-decision.md`) now point at their last version in git history.
 
 ## Tests: local evidence and optional torch
 
@@ -146,9 +158,6 @@ gives the same result whether or not the `torch` group is installed.
 - `tests/eagle3/test_v27_remaining_budget.py` reads `scripts/modal_eagle3_native_prototype_v26.py`,
   which PR #2 deleted. It skips today because its receipt is local evidence. With the evidence
   present it would fail until it reads v26 from git history.
-- **Broken documentation links that predate this work:**
-  - `docs/readiness.md` links a missing `validation.json`.
-  - `docs/eagle3/handoff.md` names a missing `docs/current-execution-decision.md`.
 
 ## Repository facts checked
 
@@ -176,7 +185,8 @@ later GPU work on Alliance clusters, the intended setup uses uv end to end:
 
 ## Follow-ups
 
-- **Fix the SpecForge pin and relock** (owner of PR #2). This unblocks CI and pre-commit.
+- **Fix the SpecForge pin and relock** (owner of PR #2), then return CI to `UV_LOCKED=1` and
+  pre-commit to `--locked`.
 - **Decide the DFlash line**: keep the restored modules, or remove them together with their users.
 - **Burn down the typing ratchet**, starting with the `EvaluationTransport` protocol (one change fixes
   about 55 errors).
