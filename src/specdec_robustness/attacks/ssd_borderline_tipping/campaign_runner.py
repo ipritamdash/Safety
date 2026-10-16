@@ -280,6 +280,7 @@ def run_shard(
     verify_provenance: Callable[[dict, RunnerConfig], None],
     work_seconds: float = 2400,
     worker_started_monotonic: float | None = None,
+    worker_deadline_monotonic: float | None = None,
 ) -> dict:
     """Run a fresh attempt; external launcher must verify provenance and receipt.
 
@@ -294,6 +295,25 @@ def run_shard(
     started = entered if worker_started_monotonic is None else worker_started_monotonic
     if type(started) not in (int, float) or not math.isfinite(started) or started > entered:
         raise ValueError("invalid worker monotonic start")
+    if (
+        type(work_seconds) not in (int, float)
+        or not math.isfinite(work_seconds)
+        or not 0 < work_seconds <= 2400
+    ):
+        raise ValueError("worker deadline must be within 2400 seconds")
+    if (worker_started_monotonic is None) != (worker_deadline_monotonic is None):
+        raise ValueError("bootstrap start and deadline must be supplied together")
+    if worker_deadline_monotonic is not None and (
+        type(worker_deadline_monotonic) not in (int, float)
+        or not math.isfinite(worker_deadline_monotonic)
+        or not math.isclose(
+            worker_deadline_monotonic,
+            started + work_seconds,
+            rel_tol=0,
+            abs_tol=1e-6,
+        )
+    ):
+        raise ValueError("runner work budget differs from bootstrap deadline")
     validate_manifest(manifest, csv_path)
     config.validate()
     if manifest["provenance"]["decoding_sha256"] != digest(config.decoding_spec()):
@@ -302,8 +322,6 @@ def run_shard(
         raise ValueError("invalid shard ID")
     if not isinstance(attempt_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", attempt_id):
         raise ValueError("invalid attempt ID")
-    if not 0 < work_seconds <= 2400:
-        raise ValueError("worker deadline must be within 2400 seconds")
     output_dir.mkdir(parents=True, exist_ok=False)
     common = {
         "manifest_sha256": manifest["manifest_sha256"],

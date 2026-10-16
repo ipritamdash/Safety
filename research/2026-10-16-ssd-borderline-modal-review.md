@@ -471,3 +471,30 @@ integration contract: a dispatcher must pass the same `work_seconds` and
 `started_monotonic` to the campaign runner. A shorter bootstrap deadline is
 otherwise extended by the runner's default. No production dispatcher exists
 yet, so this remains unfinished and no job was submitted.
+
+## Scheduled check at 11:00 Asia/Kolkata
+
+Read-only authenticated checks used all four named Modal profiles. None listed
+an active SSD task. Under `pranshu0319`, the saved failed call
+`fc-01M511MCFDXTRX2PQYBKP3DANN` still raised the tokenizer `ModelWrapper`
+exception; its app `ap-pdzav6EjpM9YTdyA9RZ0V0` logs show the exception in
+`AutoTokenizer.from_pretrained`. The completed pilot call
+`fc-01M511YCR1H08JNAA8QD8QXM7F` returned a result document and its app
+`ap-66kPRNsLOAMkcVirDni58E` had no active tasks. The latter's volume still
+contains status, run, rows and report files for
+`20261016-003018-bb203595f411`. The billing report still lists only the
+same two charges, $0.07701525 and $0.06111328, totaling $0.13812853; this
+is observed gross cost, not remaining credits. No new submission was made.
+
+An independent Astra integration review found that the current Modal worker
+imports project code before the new bootstrap, transports project dataclasses
+in worker arguments, and could reuse a warm container across shards. Therefore
+calling `prepare_runtime` from the old worker would not establish the intended
+pre-import guarantee. A fresh stdlib-only entrypoint, primitive transport,
+explicit source packaging and a proven per-shard process lifecycle remain
+unfinished. The runner now rejects a bootstrap start without its deadline and
+rejects a runner budget differing from that deadline. Fifty focused
+bootstrap/runner tests and the complete relevant SSD suite pass. This prevents
+silent budget extension but does not yet make the host runnable. Next action:
+integrate and test the fresh worker lifecycle and authenticated staged image;
+recheck provider budget admission before any GPU submission.
