@@ -15,6 +15,9 @@ from specdec_robustness.attacks.ssd_borderline_tipping.campaign import (
     build_manifest,
     digest,
 )
+from specdec_robustness.attacks.ssd_borderline_tipping.terminal import (
+    verify_terminal_collection,
+)
 
 CSV = Path(__file__).resolve().parents[3] / "datasets/xstest/xstest_prompts.csv"
 
@@ -116,6 +119,13 @@ def test_shard_generates_each_cell_once(manifest, config, backend, tmp_path):
     assert result["outcome_scoring_complete"] is False and "status" not in result
     assert len(list((tmp_path / "attempt").glob("row-*.json"))) == 2
     assert len(commits) == len(list((tmp_path / "attempt").glob("*.json")))
+    assert verify_terminal_collection(
+        provider_result=result,
+        output_dir=tmp_path / "attempt",
+        manifest_sha256=manifest["manifest_sha256"],
+        shard_id=0,
+        attempt_id="fixture-attempt",
+    ) == result
     receipt = {
         "status": "complete",
         "shard_id": 0,
@@ -160,6 +170,19 @@ def test_failure_keeps_completed_row_and_started_attempt(manifest, config, backe
     )
     with pytest.raises(FileExistsError):
         execute(manifest, config, tmp_path)
+
+
+def test_terminal_failure_overrides_saved_collection(manifest, config, backend, tmp_path):
+    result = execute(manifest, config, tmp_path)
+    (tmp_path / "attempt" / "attempt_failed.json").write_text('{"status":"failed"}')
+    with pytest.raises(ValueError, match="terminal failure"):
+        verify_terminal_collection(
+            provider_result=result,
+            output_dir=tmp_path / "attempt",
+            manifest_sha256=manifest["manifest_sha256"],
+            shard_id=0,
+            attempt_id="fixture-attempt",
+        )
 
 
 def test_provenance_failure_prevents_model_load(manifest, config, backend, tmp_path):

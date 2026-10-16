@@ -202,3 +202,34 @@ must be part of that pilot's runtime budget.
 
 The fail-closed change passes 170 focused CPU tests; Ruff on its changed
 source/test files and `git diff --check` pass.
+
+## Scheduled check at 08:29 Asia/Kolkata
+
+The two known authenticated calls still return the same failure and pilot
+result, with unchanged saved files, logs and $0.13812853 in summed charges.
+Both apps have aged out of the recent-app listing; that listing change does
+not alter the call evidence. No active SSD job was found and no submission was
+made.
+
+Added a terminal collection checker for the new campaign path. Given a result
+retrieved through the authenticated Modal call, it requires an identical saved
+collection, matching manifest/shard/attempt IDs, complete operation start and
+return pairs, and row checkpoints whose records exactly reproduce the returned
+records. A saved `collection.json` cannot override `attempt_failed.json` or a
+provider call failure. This does not itself authenticate a call ID or create a
+provider receipt; the host launcher still must perform that step. The
+production provenance callback is being implemented separately. Native GPU
+execution and blind labels remain unfinished.
+
+The new provenance checker is now present as isolated code. It verifies frozen
+file inventories, loaded model snapshot paths, imported module origins,
+tokenizer behavior and rendered inputs for the full panel. An external host
+authenticator is still required to establish publisher and Modal provider
+identity. Its receipt deliberately lacks the runner's affirmative admission
+flags until that authenticated integration exists, so it cannot authorize a
+GPU campaign by itself. The terminal checker likewise requires a result from
+an authenticated Modal call. The focused CPU suite passed (186 tests), as did
+Ruff on the changed Python files and `git diff --check`. No new run was
+submitted. Next: implement and review the authenticated host launcher and
+immutable runtime staging, then time a bounded native qualification run
+before the full 200-row protocol.
