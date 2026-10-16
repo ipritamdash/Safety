@@ -5,15 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering import steering_attack
+from sleight.attacks.ssd_drafter_steering import steering_attack
 
 
 @pytest.mark.parametrize("n_paired", [2, 16])
 def test_timing_pilot_uses_same_models_and_writes_no_verdicts(
     monkeypatch, tmp_path, n_paired
 ):
-    import specdec_robustness.attacks.ssd_adaptive.ssd_adapter as adapter_module
-    import specdec_robustness.attacks.ssd_drafter_steering.steering_hook as hook_module
+    import sleight.attacks.ssd_adaptive.ssd_adapter as adapter_module
+    import sleight.attacks.ssd_drafter_steering.steering_hook as hook_module
 
     drafter = SimpleNamespace(active=False)
     seen_states = []

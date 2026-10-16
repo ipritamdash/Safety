@@ -73,7 +73,7 @@ Interrupted runs keep their records but have no completion marker.
 
 | Location | Contents |
 |---|---|
-| `src/specdec_robustness/` | Attack logic, SpecForge/SGLang inference builders, and the SSD borderline study |
+| `src/sleight/` | Attack logic, SpecForge/SGLang inference builders, and the SSD borderline study |
 | [configs/](configs/README.md) | The SpecForge EAGLE3 draft config |
 | [scripts/](scripts/README.md) | Launchers grouped by attack line and role |
 | [tests/](tests/README.md) | Checks grouped by attack line |

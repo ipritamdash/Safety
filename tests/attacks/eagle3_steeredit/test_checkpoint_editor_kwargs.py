@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import inspect
 
-from specdec_robustness.attacks.eagle3_steeredit.weight_editor import (
+from sleight.attacks.eagle3_steeredit.weight_editor import (
     apply_steeredit,
 )
 
@@ -31,7 +31,7 @@ def test_checkpoint_editor_source_uses_correct_kwarg():
     """Grep the source: the editor must call apply_steeredit with
     `draft=`, never `drafter=`. A past copy had the wrong name and
     the primary deliverable crashed before writing any files."""
-    import specdec_robustness.attacks.eagle3_steeredit.checkpoint_editor as mod
+    import sleight.attacks.eagle3_steeredit.checkpoint_editor as mod
     src = inspect.getsource(mod)
     assert "drafter=draft" not in src, (
         "checkpoint_editor still passes drafter=; apply_steeredit "
@@ -45,7 +45,7 @@ def test_checkpoint_editor_source_uses_correct_kwarg():
 def test_files_modified_computed_after_save():
     """files_modified must be computed after save_pretrained; the
     old order computed it on an empty directory and reported []."""
-    import specdec_robustness.attacks.eagle3_steeredit.checkpoint_editor as mod
+    import sleight.attacks.eagle3_steeredit.checkpoint_editor as mod
     src = inspect.getsource(mod)
     save_idx = src.find("draft.save_pretrained(destination_path")
     files_mod_idx = src.find("files_modified = [str(p.name)")

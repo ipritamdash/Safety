@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from specdec_robustness.attacks.ssd_borderline_tipping.composite_math import (
+from sleight.attacks.ssd_borderline_tipping.composite_math import (
     multi_token_tipping_trace,
 )
 

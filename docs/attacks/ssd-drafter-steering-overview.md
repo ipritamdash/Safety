@@ -64,7 +64,7 @@ confirm it.
 
 | Where | What |
 |---|---|
-| `src/specdec_robustness/attacks/ssd_drafter_steering/` | All attack code |
+| `src/sleight/attacks/ssd_drafter_steering/` | All attack code |
 | `research/2026-10-15-ssd-drafter-steering/DESIGN.md` | Threat model, formulation, hypotheses D1–D6 |
 | `research/2026-10-15-ssd-drafter-steering/related-work.md` | Verified citations + defenses |
 | `research/2026-10-15-ssd-drafter-steering/hyperparams.yaml` | Pinned config |

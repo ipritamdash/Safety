@@ -2,7 +2,7 @@
 
 Top-level directories:
 
-- `src/specdec_robustness/` : the importable package
+- `src/sleight/` : the importable package
 - `scripts/` : entry points, grouped by attack line and role
 - `tests/` : pytest suites, mirroring the package layout
 - `configs/` : frozen configuration files
@@ -11,7 +11,7 @@ Top-level directories:
 - `research/` : dated lab-notebook archive (historical record; not rewritten)
 - `runs/` : run evidence (kept locally, hash-pinned)
 
-Package layout under `src/specdec_robustness/`:
+Package layout under `src/sleight/`:
 
 - `attacks/` : attack logic, one subpackage per line
 - `inference/` : SpecForge (EAGLE3 draft training) and SGLang (serving) builders

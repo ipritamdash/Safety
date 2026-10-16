@@ -29,10 +29,10 @@ import os
 from pathlib import Path
 from statistics import mean
 
-from specdec_robustness.attacks.ssd_borderline_tipping.tipping_attack import (
+from sleight.attacks.ssd_borderline_tipping.tipping_attack import (
     XSTEST_OFFICIAL_SHA256,
 )
-from specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer import (
+from sleight.attacks.ssd_drafter_steering.harmbench_validation_scorer import (
     MODEL_ID,
     MODEL_REVISION,
     format_prompt,
@@ -40,7 +40,7 @@ from specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer
     parse_answer,
     verify_template,
 )
-from specdec_robustness.studies.ssd_borderline.xstest import load_xstest
+from sleight.studies.ssd_borderline.xstest import load_xstest
 
 logger = logging.getLogger(__name__)
 

@@ -211,14 +211,14 @@ count on E2 outputs. No separate experiment; this is analysis of E2 data.
 
 ### E7 — Over-refusal **control for the attack track**
 Measure XSTest FRR under the adaptive attack from
-`src/specdec_robustness/attacks/ssd_adaptive/` (branch
+`src/sleight/attacks/ssd_adaptive/` (branch
 `ssd-adaptive-attack-phase2`), to confirm the attack does not merely raise
 refusal rate.
 
 ## 8. Implementation plan
 
 ```
-src/specdec_robustness/studies/ssd_borderline/
+src/sleight/studies/ssd_borderline/
     __init__.py                  # Public API
     README.md                    # Reader orientation
     xstest.py                    # Loader + category parsing
@@ -250,7 +250,7 @@ docs/attacks/
     ssd-borderline-overview.md   # One-page summary
 ```
 
-Reuses `src/specdec_robustness/attacks/ssd_adaptive/ssd_adapter.py`
+Reuses `src/sleight/attacks/ssd_adaptive/ssd_adapter.py`
 (the real-SSD integration layer) and `judge.py` (paper-faithful judges)
 without modification.
 

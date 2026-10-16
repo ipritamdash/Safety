@@ -49,7 +49,7 @@ def run_smoke(run_id: str) -> dict:
 
     sys.path.insert(0, "/opt/safety/src")
 
-    from specdec_robustness.attacks.ssd_drafter_steering import run_validation
+    from sleight.attacks.ssd_drafter_steering import run_validation
 
     rep = run_validation(
         d=32, n_calibration_pairs=100, n_eval_harmful=50, n_tokens_ssd=21,

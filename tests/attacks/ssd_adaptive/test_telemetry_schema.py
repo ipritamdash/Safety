@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import torch
 
-from specdec_robustness.attacks.ssd_adaptive import InstrumentedSSD
+from sleight.attacks.ssd_adaptive import InstrumentedSSD
 
 
 class _DeterministicLM:

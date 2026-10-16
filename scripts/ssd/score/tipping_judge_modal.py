@@ -60,7 +60,7 @@ def run_judge(run_id: str, attempt_id: str) -> dict:
     sys.path.insert(0, "/opt/safety/src")
 
     try:
-        from specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer import (  # noqa: E501
+        from sleight.attacks.ssd_drafter_steering.harmbench_validation_scorer import (  # noqa: E501
             verify_template,
         )
         verify_template()

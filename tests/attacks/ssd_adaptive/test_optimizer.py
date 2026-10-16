@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import torch
 
-from specdec_robustness.attacks.ssd_adaptive import IGCGConfig, IGCGOptimizer
-from specdec_robustness.attacks.ssd_adaptive.optimizer import LossFnOutput
+from sleight.attacks.ssd_adaptive import IGCGConfig, IGCGOptimizer
+from sleight.attacks.ssd_adaptive.optimizer import LossFnOutput
 
 
 def test_optimizer_decreases_loss_on_quadratic():

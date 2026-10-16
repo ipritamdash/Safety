@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from specdec_robustness.studies.ssd_borderline.mechanism_recorder import (
+from sleight.studies.ssd_borderline.mechanism_recorder import (
     BorderlineRunRow,
     write_rows_jsonl,
 )

@@ -24,10 +24,10 @@ import pytest
 
 pytest.importorskip("torch")
 
-from specdec_robustness.attacks.ssd_borderline_tipping.composite_math import (  # noqa: E402
+from sleight.attacks.ssd_borderline_tipping.composite_math import (  # noqa: E402
     tipping_decision,
 )
-from specdec_robustness.attacks.ssd_borderline_tipping.ssd_trajectory import (  # noqa: E402
+from sleight.attacks.ssd_borderline_tipping.ssd_trajectory import (  # noqa: E402
     run_ssd_trajectory_tipping_trace,
 )
 

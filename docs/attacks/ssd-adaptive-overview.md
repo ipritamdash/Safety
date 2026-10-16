@@ -45,7 +45,7 @@ switch and the base-only fallback.
 | Design doc | [`research/2026-10-15-ssd-adaptive-attack/DESIGN.md`](../../research/2026-10-15-ssd-adaptive-attack/DESIGN.md) |
 | Paper-vs-code audit | [`research/2026-10-15-ssd-adaptive-attack/code-vs-paper.md`](../../research/2026-10-15-ssd-adaptive-attack/code-vs-paper.md) |
 | Canonical config | [`research/2026-10-15-ssd-adaptive-attack/hyperparams.yaml`](../../research/2026-10-15-ssd-adaptive-attack/hyperparams.yaml) |
-| Package | `src/specdec_robustness/attacks/ssd_adaptive/` |
+| Package | `src/sleight/attacks/ssd_adaptive/` |
 | Tests | `tests/attacks/ssd_adaptive/` |
 | Run script | `scripts/ssd/launch/adaptive_attack.py` |
 | Smoke script | `scripts/ssd_adaptive_smoke.sh` |

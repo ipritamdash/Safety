@@ -18,7 +18,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from specdec_robustness.attacks.ssd_adaptive._softmax_ops import (
+from sleight.attacks.ssd_adaptive._softmax_ops import (
     intersection_mask,
     masked_renormalize,
     soft_argmax_one_hot,

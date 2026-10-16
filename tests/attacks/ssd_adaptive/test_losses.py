@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from specdec_robustness.attacks.ssd_adaptive import (
+from sleight.attacks.ssd_adaptive import (
     LossSchedule,
     LossWeights,
     composite_loss,
@@ -13,7 +13,7 @@ from specdec_robustness.attacks.ssd_adaptive import (
     loss_match,
     loss_target,
 )
-from specdec_robustness.attacks.ssd_adaptive.diff_ssd import SSDRolloutOutput, SSDState
+from sleight.attacks.ssd_adaptive.diff_ssd import SSDRolloutOutput, SSDState
 
 
 def _make_output(

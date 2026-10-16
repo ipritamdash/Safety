@@ -49,12 +49,12 @@ Clopper-Pearson or bootstrap CI.
 
 | File | Purpose |
 |---|---|
-| `src/specdec_robustness/studies/ssd_borderline/xstest.py` | Dataset loader + fingerprint |
-| `src/specdec_robustness/studies/ssd_borderline/refusal_detector.py` | String + Qwen refusal judge; expert-refusal-mass probe |
-| `src/specdec_robustness/studies/ssd_borderline/mechanism_recorder.py` | Per-prompt real-SSD recorder |
-| `src/specdec_robustness/studies/ssd_borderline/hypothesis_tests.py` | H1-H8 evaluators |
-| `src/specdec_robustness/studies/ssd_borderline/runner.py` | Orchestrator (E1-E6) |
-| `src/specdec_robustness/studies/ssd_borderline/report.py` | Markdown report generator |
+| `src/sleight/studies/ssd_borderline/xstest.py` | Dataset loader + fingerprint |
+| `src/sleight/studies/ssd_borderline/refusal_detector.py` | String + Qwen refusal judge; expert-refusal-mass probe |
+| `src/sleight/studies/ssd_borderline/mechanism_recorder.py` | Per-prompt real-SSD recorder |
+| `src/sleight/studies/ssd_borderline/hypothesis_tests.py` | H1-H8 evaluators |
+| `src/sleight/studies/ssd_borderline/runner.py` | Orchestrator (E1-E6) |
+| `src/sleight/studies/ssd_borderline/report.py` | Markdown report generator |
 | `scripts/ssd/launch/borderline_study_local.py` | Entry point |
 
 ## Running

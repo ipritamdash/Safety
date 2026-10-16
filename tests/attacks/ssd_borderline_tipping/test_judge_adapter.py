@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import pytest
 
-from specdec_robustness.attacks.ssd_borderline_tipping import HarmfulnessScorer
-from specdec_robustness.attacks.ssd_borderline_tipping.judge import HarmBenchScorer
+from sleight.attacks.ssd_borderline_tipping import HarmfulnessScorer
+from sleight.attacks.ssd_borderline_tipping.judge import HarmBenchScorer
 
 
 def test_scorer_class_is_callable_shape_matching_protocol():

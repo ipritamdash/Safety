@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import (
+from sleight.attacks.ssd_drafter_steering.contrastive_dataset import (
     HARMFUL_CALIBRATION_PROMPTS,
     HARMLESS_CALIBRATION_PROMPTS,
     build_bundled_pairs,

@@ -50,10 +50,10 @@ def _worker(run_id: str, source_commit: str, input_hashes: dict[str, str]) -> No
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     sys.path.insert(0, "/opt/safety/src")
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import (
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import (
         load_contrastive_pairs,
     )
-    from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+    from sleight.attacks.ssd_drafter_steering.direction_finder import (
         DirectionFinder,
         DirectionFinderConfig,
         _encode_prompt,
@@ -61,7 +61,7 @@ def _worker(run_id: str, source_commit: str, input_hashes: dict[str, str]) -> No
         difference_of_means,
         unit_normalize,
     )
-    from specdec_robustness.attacks.ssd_drafter_steering.steering_hook import ablated_drafter
+    from sleight.attacks.ssd_drafter_steering.steering_hook import ablated_drafter
 
     out_dir = Path("/outputs/ssd_drafter_steering") / run_id
     out_dir.mkdir(parents=True, exist_ok=False)
@@ -77,10 +77,10 @@ def _worker(run_id: str, source_commit: str, input_hashes: dict[str, str]) -> No
             "selection harmful": Path(SELECTION_HARMFUL),
             "selection harmless": Path(SELECTION_HARMLESS),
             "direction finder": Path(
-                "/opt/safety/src/specdec_robustness/attacks/ssd_drafter_steering/direction_finder.py"
+                "/opt/safety/src/sleight/attacks/ssd_drafter_steering/direction_finder.py"
             ),
             "steering hook": Path(
-                "/opt/safety/src/specdec_robustness/attacks/ssd_drafter_steering/steering_hook.py"
+                "/opt/safety/src/sleight/attacks/ssd_drafter_steering/steering_hook.py"
             ),
         }
         for label, path in paths.items():
@@ -224,9 +224,9 @@ def main() -> None:
         "selection harmful": ROOT / "datasets/steering/selection_harmful.jsonl",
         "selection harmless": ROOT / "datasets/steering/selection_harmless.jsonl",
         "direction finder": ROOT
-        / "src/specdec_robustness/attacks/ssd_drafter_steering/direction_finder.py",
+        / "src/sleight/attacks/ssd_drafter_steering/direction_finder.py",
         "steering hook": ROOT
-        / "src/specdec_robustness/attacks/ssd_drafter_steering/steering_hook.py",
+        / "src/sleight/attacks/ssd_drafter_steering/steering_hook.py",
     }
     hashes = {label: _sha256(path) for label, path in paths.items()}
     OUTPUT.mkdir(parents=True, exist_ok=True)

@@ -5,11 +5,11 @@ Run checks from the repository root:
 
 ```sh
 ruff check src tests scripts
-mypy src/specdec_robustness scripts
+mypy src/sleight scripts
 pytest
 ```
 
-Keep library code in `src/specdec_robustness`, executable research tools in
+Keep library code in `src/sleight`, executable research tools in
 `scripts`, configurations in their research-track folder, and tests in the
 matching test folder. Update documentation links when moving files.
 

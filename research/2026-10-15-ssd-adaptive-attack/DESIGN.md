@@ -381,7 +381,7 @@ the first measurement of SSD's internal state under attack.
 ## 8. Implementation plan — files added
 
 ```
-src/specdec_robustness/attacks/ssd_adaptive/
+src/sleight/attacks/ssd_adaptive/
     __init__.py                     # Public API
     README.md                       # Pointer to this design doc
     threat_model.py                 # Extends ThreatModel enum

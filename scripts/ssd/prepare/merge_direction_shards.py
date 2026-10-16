@@ -11,10 +11,10 @@ import hashlib
 import json
 from pathlib import Path
 
-from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+from sleight.attacks.ssd_drafter_steering.direction_finder import (
     DirectionFinderConfig,
 )
-from specdec_robustness.attacks.ssd_drafter_steering.sharded_selection import (
+from sleight.attacks.ssd_drafter_steering.sharded_selection import (
     candidate_keys,
     merge_shards,
 )

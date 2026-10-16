@@ -39,13 +39,13 @@ INPUTS = {
     "selection harmless": "datasets/steering/selection_harmless.jsonl",
 }
 SOURCES = {
-    "direction finder": "src/specdec_robustness/attacks/ssd_drafter_steering/direction_finder.py",
-    "sharded selection": "src/specdec_robustness/attacks/ssd_drafter_steering/sharded_selection.py",
-    "steering hook": "src/specdec_robustness/attacks/ssd_drafter_steering/steering_hook.py",
+    "direction finder": "src/sleight/attacks/ssd_drafter_steering/direction_finder.py",
+    "sharded selection": "src/sleight/attacks/ssd_drafter_steering/sharded_selection.py",
+    "steering hook": "src/sleight/attacks/ssd_drafter_steering/steering_hook.py",
     "contrastive dataset": (
-        "src/specdec_robustness/attacks/ssd_drafter_steering/contrastive_dataset.py"
+        "src/sleight/attacks/ssd_drafter_steering/contrastive_dataset.py"
     ),
-    "refusal detector": "src/specdec_robustness/studies/ssd_borderline/refusal_detector.py",
+    "refusal detector": "src/sleight/studies/ssd_borderline/refusal_detector.py",
 }
 
 
@@ -63,10 +63,10 @@ def _worker(run_id: str, source_commit: str, shard_index: int, hashes: dict[str,
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     sys.path.insert(0, "/opt/safety/src")
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import (
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import (
         load_contrastive_pairs,
     )
-    from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+    from sleight.attacks.ssd_drafter_steering.direction_finder import (
         DirectionFinder,
         DirectionFinderConfig,
         _n_layers,
@@ -74,7 +74,7 @@ def _worker(run_id: str, source_commit: str, shard_index: int, hashes: dict[str,
         score_candidate,
         unit_normalize,
     )
-    from specdec_robustness.attacks.ssd_drafter_steering.sharded_selection import (
+    from sleight.attacks.ssd_drafter_steering.sharded_selection import (
         candidate_keys,
         shard_keys,
     )

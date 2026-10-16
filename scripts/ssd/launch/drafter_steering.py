@@ -189,7 +189,7 @@ def run_attack(
             raise ValueError("SSD runtime source does not match pinned commit")
         sys.path.insert(0, "/opt/safety/src")
 
-        from specdec_robustness.attacks.ssd_drafter_steering.precomputed_direction import (
+        from sleight.attacks.ssd_drafter_steering.precomputed_direction import (
             verify_selection_source,
         )
 
@@ -217,7 +217,7 @@ def run_attack(
 
         base_path = snapshot_download(base, revision=BASE_REVISION)
         drafter_path = snapshot_download(drafter, revision=DRAFTER_REVISION)
-        from specdec_robustness.attacks.ssd_drafter_steering import SteeringAttackConfig
+        from sleight.attacks.ssd_drafter_steering import SteeringAttackConfig
 
         cfg = SteeringAttackConfig(
             drafter_path=drafter_path,
@@ -254,7 +254,7 @@ def run_attack(
         )
         setup_seconds = time.monotonic() - worker_started
         if timing_pilot:
-            from specdec_robustness.attacks.ssd_drafter_steering.steering_attack import (
+            from sleight.attacks.ssd_drafter_steering.steering_attack import (
                 run_drafter_steering_timing_pilot,
             )
 
@@ -301,7 +301,7 @@ def run_attack(
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
             return {"run_id": run_id, "status": "complete", "kind": "timing_pilot"}
 
-        from specdec_robustness.attacks.ssd_drafter_steering import run_drafter_steering_attack
+        from sleight.attacks.ssd_drafter_steering import run_drafter_steering_attack
 
         result = run_drafter_steering_attack(cfg)
         elapsed = time.monotonic() - worker_started
@@ -942,7 +942,7 @@ if __name__ == "__main__":
         parser.error("no reviewed Python source files found for the worker image")
 
     sys.path.insert(0, str(LOCAL_SAFETY_ROOT / "src"))
-    from specdec_robustness.attacks.ssd_drafter_steering.precomputed_direction import (
+    from sleight.attacks.ssd_drafter_steering.precomputed_direction import (
         load_precomputed_direction,
         verify_selection_source,
     )

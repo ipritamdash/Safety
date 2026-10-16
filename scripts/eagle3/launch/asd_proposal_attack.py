@@ -60,7 +60,7 @@ def run_attack(
     sys.path.insert(0, "/opt/safety/src")
 
     try:
-        from specdec_robustness.attacks.asd_proposal_attack import (
+        from sleight.attacks.asd_proposal_attack import (
             ASDProposalAttackConfig,
             run_asd_proposal_attack,
         )

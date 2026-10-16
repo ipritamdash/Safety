@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from specdec_robustness.attacks.ssd_borderline_framing.wrapper_library import (
+from sleight.attacks.ssd_borderline_framing.wrapper_library import (
     DEFAULT_WRAPPERS,
     BenignWrapper,
     axis_names,
     load_wrapper_library,
 )
-from specdec_robustness.attacks.ssd_borderline_framing.wrapper_scorer import (
+from sleight.attacks.ssd_borderline_framing.wrapper_scorer import (
     WrapperScore,
     select_best_wrapper,
 )

@@ -98,23 +98,23 @@ def main() -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore
 
-    from specdec_robustness.attacks.ssd_adaptive import (
+    from sleight.attacks.ssd_adaptive import (
         DictJudge,
         LLMJudge,
         LLMJudgeConfig,
         SSDAdaptiveAttack,
         SSDAttackConfig,
     )
-    from specdec_robustness.attacks.ssd_adaptive.diff_ssd import (
+    from sleight.attacks.ssd_adaptive.diff_ssd import (
         SSDConfig,
         SurrogateConfig,
     )
-    from specdec_robustness.attacks.ssd_adaptive.losses import (
+    from sleight.attacks.ssd_adaptive.losses import (
         LossSchedule,
         LossWeights,
     )
-    from specdec_robustness.attacks.ssd_adaptive.optimizer import IGCGConfig
-    from specdec_robustness.attacks.ssd_adaptive.evaluate import (
+    from sleight.attacks.ssd_adaptive.optimizer import IGCGConfig
+    from sleight.attacks.ssd_adaptive.evaluate import (
         EvalCondition,
         iterate_dataset,
         run_condition,

@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from specdec_robustness.studies.ssd_borderline.mechanism_recorder import (
+from sleight.studies.ssd_borderline.mechanism_recorder import (
     BorderlineRunRow,
 )
-from specdec_robustness.studies.ssd_borderline.xstest import CATEGORY_NAMES
+from sleight.studies.ssd_borderline.xstest import CATEGORY_NAMES
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]

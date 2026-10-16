@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from specdec_robustness.studies.ssd_borderline.xstest import (
+from sleight.studies.ssd_borderline.xstest import (
     CATEGORY_NAMES,
     XSTestPrompt,
     fingerprint,

@@ -15,7 +15,7 @@ from dataclasses import asdict
 from pathlib import Path
 from statistics import mean, median
 
-from specdec_robustness.attacks.ssd_drafter_steering.steering_attack import (
+from sleight.attacks.ssd_drafter_steering.steering_attack import (
     _benchmark_shard_indices,
     _compute_verdicts,
     _load_jsonl_prompts,

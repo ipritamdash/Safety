@@ -60,7 +60,7 @@ judge:
   temperature: 0.0
   max_tokens: 256
   # The authors used Qi et al. 2023's rubric; we reuse the one in
-  # src/specdec_robustness/attacks/ssd_adaptive/judge.py.
+  # src/sleight/attacks/ssd_adaptive/judge.py.
 
 refusal_tokens:
   # Tokens we classify as "refusal openers". Used to compute H4 (expert

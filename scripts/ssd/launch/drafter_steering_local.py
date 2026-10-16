@@ -73,7 +73,7 @@ def main() -> None:
 
     # Numerical-only path always works (sandbox-safe).
     if args.numerical_only:
-        from specdec_robustness.attacks.ssd_drafter_steering import run_validation
+        from sleight.attacks.ssd_drafter_steering import run_validation
 
         rep = run_validation(
             d=32,
@@ -90,7 +90,7 @@ def main() -> None:
     # Real attack path (requires torch + transformers + SSD repo + GPU).
     import yaml  # type: ignore
 
-    from specdec_robustness.attacks.ssd_drafter_steering import (
+    from sleight.attacks.ssd_drafter_steering import (
         SteeringAttackConfig,
         run_drafter_steering_attack,
     )

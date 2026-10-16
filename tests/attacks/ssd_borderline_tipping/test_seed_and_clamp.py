@@ -7,10 +7,10 @@ import random
 
 import numpy as np
 
-from specdec_robustness.attacks.ssd_borderline_tipping.composite_math import (
+from sleight.attacks.ssd_borderline_tipping.composite_math import (
     composite_distribution,
 )
-from specdec_robustness.attacks.ssd_borderline_tipping.tipping_attack import (
+from sleight.attacks.ssd_borderline_tipping.tipping_attack import (
     _apply_seed,
 )
 

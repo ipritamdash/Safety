@@ -10,7 +10,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 # Load this standalone adapter without importing unrelated attack optimizers.
-_path = Path(__file__).resolve().parents[3] / "src/specdec_robustness/attacks/ssd_adaptive/ssd_adapter.py"
+_path = Path(__file__).resolve().parents[3] / "src/sleight/attacks/ssd_adaptive/ssd_adapter.py"
 _spec = importlib.util.spec_from_file_location("ssd_evaluation_adapter_test", _path)
 assert _spec is not None and _spec.loader is not None
 _module = importlib.util.module_from_spec(_spec)

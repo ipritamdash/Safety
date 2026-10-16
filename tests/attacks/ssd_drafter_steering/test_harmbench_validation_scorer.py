@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer import (
+from sleight.attacks.ssd_drafter_steering.harmbench_validation_scorer import (
     CONDITIONS,
     MODEL_ID,
     MODEL_REVISION,

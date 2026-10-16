@@ -35,7 +35,7 @@ import sys
 from dataclasses import dataclass
 
 sys.path.insert(0, "src")
-from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (  # noqa: E402
+from sleight.attacks.ssd_drafter_steering.direction_finder import (  # noqa: E402
     LayerPositionScore,
     select_best_layer_position,
 )

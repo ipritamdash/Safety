@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "specdec-robustness"
+name = "sleight"
 version = "0.2.0"
 description = "Measurement and evaluation harness for speculative-decoding robustness research (see speculative-decoding-roadmap.md)"
 readme = "README.md"
@@ -61,7 +61,7 @@ dev = [
 specforge = { git = "https://github.com/sgl-project/SpecForge.git", tag = "v0.3.0" }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/specdec_robustness"]
+packages = ["src/sleight"]
 
 [tool.ruff]
 line-length = 100
@@ -74,7 +74,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 testpaths = ["tests"]
 addopts = "-q"
 # Put the repo root and src/ on the path so tests can import the package
-# (specdec_robustness) and load the launcher scripts (scripts.ssd.*, etc.).
+# (sleight) and load the launcher scripts (scripts.ssd.*, etc.).
 pythonpath = [".", "src"]
 
 [tool.mypy]
@@ -83,7 +83,7 @@ strict = true
 # Strictly type-check the inference backend and config (the stable infra).
 # The attack-research packages are not yet fully annotated, and the scripts/
 # launchers are thin Modal/CLI glue over untyped SDKs; both are out of scope.
-files = ["src/specdec_robustness/inference", "src/specdec_robustness/config.py"]
+files = ["src/sleight/inference", "src/sleight/config.py"]
 
 # torch and transformers ship no (complete) stubs; ignore their missing imports
 # so the typed core still checks cleanly on a CPU/CI box without a GPU.

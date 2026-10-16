@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+from sleight.attacks.ssd_drafter_steering.direction_finder import (
     ArditiCandidateScore,
     DirectionFinder,
     DirectionFinderConfig,
@@ -197,7 +197,7 @@ def test_missing_or_broken_chat_template_fails_closed():
 def test_runtime_source_rule_uses_arditi_metrics_not_adaptation(monkeypatch):
     from types import SimpleNamespace
 
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
 
     drafter = SimpleNamespace(config=SimpleNamespace(num_hidden_layers=4))
     config = DirectionFinderConfig(
@@ -247,7 +247,7 @@ def test_source_metrics_use_raw_direction_for_addition(monkeypatch):
         return torch.tensor([0.0, 0.0])
 
     monkeypatch.setattr(finder, "_next_logits", logits)
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
 
     score = finder._score_arditi_candidate(
         [ContrastivePair("h", "b", "id")],
@@ -264,7 +264,7 @@ def test_source_metrics_use_raw_direction_for_addition(monkeypatch):
 
 def test_source_panel_filter_rejects_zero_baseline_log_odds(monkeypatch):
     torch = pytest.importorskip("torch")
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
 
     cfg = DirectionFinderConfig(selection_rule="arditi_appendix_c1", refusal_token_ids=(0,))
     finder = DirectionFinder(object(), object(), cfg)
@@ -276,7 +276,7 @@ def test_source_panel_filter_rejects_zero_baseline_log_odds(monkeypatch):
 def test_internal_selection_split_never_enters_returned_direction(monkeypatch):
     from types import SimpleNamespace
 
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import (
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import (
         ContrastivePair,
         harmful_held_out,
     )
@@ -329,7 +329,7 @@ def test_fit_activation_cache_matches_separate_candidate_passes(source_rule):
 
     from torch import nn
 
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
 
     class TinyTokenizer:
         chat_template = "fixture"
@@ -396,8 +396,8 @@ def test_adaptation_baselines_preserve_candidate_scores(monkeypatch):
 
     from torch import nn
 
-    from specdec_robustness.attacks.ssd_drafter_steering import steering_hook
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+    from sleight.attacks.ssd_drafter_steering import steering_hook
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
 
     class Tokenizer:
         chat_template = "fixture"
@@ -515,8 +515,8 @@ def test_batched_greedy_preserves_row_order_masks_and_serial_outputs():
 def test_candidate_scoring_uses_only_serial_unpadded_generation(monkeypatch):
     from contextlib import contextmanager
 
-    from specdec_robustness.attacks.ssd_drafter_steering import steering_hook
-    from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
+    from sleight.attacks.ssd_drafter_steering import steering_hook
+    from sleight.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
 
     finder = DirectionFinder(object(), object())
     monkeypatch.setattr(

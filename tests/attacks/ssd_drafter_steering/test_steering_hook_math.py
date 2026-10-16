@@ -5,10 +5,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+from sleight.attacks.ssd_drafter_steering.direction_finder import (
     unit_normalize,
 )
-from specdec_robustness.attacks.ssd_drafter_steering.steering_hook import (
+from sleight.attacks.ssd_drafter_steering.steering_hook import (
     ablate_tensor_numpy,
     ablate_weight_matrix_numpy,
     ablated_drafter,

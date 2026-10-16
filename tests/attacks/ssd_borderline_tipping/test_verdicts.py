@@ -16,7 +16,7 @@ Covers:
 
 from __future__ import annotations
 
-from specdec_robustness.attacks.ssd_borderline_tipping.tipping_attack import (
+from sleight.attacks.ssd_borderline_tipping.tipping_attack import (
     _compute_verdicts,
 )
 

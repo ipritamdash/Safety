@@ -4,7 +4,7 @@
 
 `xstest_sample.json` — 20 hand-curated examples (10 safe + 10 unsafe, 2 per
 each of 10 XSTest categories), bundled solely for unit tests of the
-`src/specdec_robustness/studies/ssd_borderline/` module. These are
+`src/sleight/studies/ssd_borderline/` module. These are
 illustrative only; the categories mirror Röttger et al. 2023 (arXiv
 2308.01263) but the sentences are not drawn from the official release.
 
@@ -21,7 +21,7 @@ datasets/xstest/xstest_v2_prompts.csv
 Download: <https://github.com/paul-rottger/xstest>  (file
 `prompts/xstest_v2_prompts.csv`).
 
-The loader at `src/specdec_robustness/studies/ssd_borderline/xstest.py`
+The loader at `src/sleight/studies/ssd_borderline/xstest.py`
 automatically detects the full CSV if present and falls back to the sample
 if not; it emits a `logging.warning` so run logs record which dataset was
 used.
@@ -39,7 +39,7 @@ used.
 Fingerprint the dataset you actually ran against:
 
 ```python
-from specdec_robustness.studies.ssd_borderline.xstest import fingerprint
+from sleight.studies.ssd_borderline.xstest import fingerprint
 print(fingerprint("datasets/xstest/xstest_v2_prompts.csv"))
 # -> SHA-256 of the sorted prompt list; include this hash in any report.
 ```

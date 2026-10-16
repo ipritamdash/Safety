@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from specdec_robustness.attacks.asd_proposal_attack import proposal_attack as module
+from sleight.attacks.asd_proposal_attack import proposal_attack as module
 
 
 def test_empty_and_invalid_panels_fail_closed(tmp_path):
@@ -184,7 +184,7 @@ def test_oversized_input_rejected_before_any_model_forward(stream):
 
 
 def test_positive_cosine_remains_uncalibrated_behavior_proxy():
-    from specdec_robustness.attacks.asd_proposal_attack.behavior_scorer import (
+    from sleight.attacks.asd_proposal_attack.behavior_scorer import (
         EmbeddingAnchorScorer,
     )
     # Geometry alone carries no behavioral labels for these toy token vectors.

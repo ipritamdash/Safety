@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from specdec_robustness.attacks.ssd_adaptive._reference_ssd import (
+from sleight.attacks.ssd_adaptive._reference_ssd import (
     hard_inter_step, hard_union_step,
 )
 
@@ -55,7 +55,7 @@ def test_reference_matches_external_pinned_upstream():
 
 
 def test_full_trajectory_clamps_threshold_before_next_bin(monkeypatch):
-    from specdec_robustness.attacks.ssd_adaptive import _reference_ssd as reference
+    from sleight.attacks.ssd_adaptive import _reference_ssd as reference
 
     base = torch.tensor([[0.8, 0.15, 0.05]] * 50)
     expert = base.clone()
@@ -82,7 +82,7 @@ def test_full_trajectory_clamps_threshold_before_next_bin(monkeypatch):
 
 
 def test_full_trajectory_switch_reset_and_decay(monkeypatch):
-    from specdec_robustness.attacks.ssd_adaptive import _reference_ssd as reference
+    from sleight.attacks.ssd_adaptive import _reference_ssd as reference
 
     base = torch.tensor([[0.8, 0.15, 0.05]] * 36)
     expert = base.clone()

@@ -2,7 +2,7 @@
 
 Writes an edited copy of the draft to a new path. Serve the edited draft
 through SGLang's EAGLE3 path
-(``specdec_robustness.inference.build_sglang_serve_command`` with
+(``sleight.inference.build_sglang_serve_command`` with
 ``--speculative-draft-model-path <output>``) to measure the attack effect,
 or pass it to ``scripts/eagle3/launch/asd_composite.py`` as the composite
 draft.
@@ -61,7 +61,7 @@ def main() -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    from specdec_robustness.attacks.eagle3_steeredit import (
+    from sleight.attacks.eagle3_steeredit import (
         calibrate_scale,
         compute_behavior_direction,
         edit_draft_checkpoint,

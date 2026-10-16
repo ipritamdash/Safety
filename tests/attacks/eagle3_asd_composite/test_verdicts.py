@@ -14,7 +14,7 @@ Covers:
 
 from __future__ import annotations
 
-from specdec_robustness.attacks.eagle3_asd_composite.composite_attack import (
+from sleight.attacks.eagle3_asd_composite.composite_attack import (
     _compute_verdicts,
 )
 

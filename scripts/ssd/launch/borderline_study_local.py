@@ -66,7 +66,7 @@ def main() -> None:
 
     import yaml  # type: ignore
 
-    from specdec_robustness.studies.ssd_borderline import (
+    from sleight.studies.ssd_borderline import (
         BorderlineRunner,
         RunnerConfig,
     )

@@ -2,10 +2,10 @@
 
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import (
+from sleight.attacks.ssd_drafter_steering.contrastive_dataset import (
     ContrastivePair,
 )
-from specdec_robustness.attacks.ssd_drafter_steering.steering_attack import (
+from sleight.attacks.ssd_drafter_steering.steering_attack import (
     _assert_benchmark_disjoint,
     _assert_disjoint_panels,
 )

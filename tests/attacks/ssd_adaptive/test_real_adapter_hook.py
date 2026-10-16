@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from specdec_robustness.attacks.ssd_adaptive.ssd_adapter import RealSSDAdapter, _TelemetryHook
+from sleight.attacks.ssd_adaptive.ssd_adapter import RealSSDAdapter, _TelemetryHook
 
 
 class _ReleasedMethodStub:

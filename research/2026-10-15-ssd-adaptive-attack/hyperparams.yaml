@@ -1,5 +1,5 @@
 # Canonical hyperparameters for the SSD adaptive attack.
-# Consumed by src/specdec_robustness/attacks/ssd_adaptive/attack.py.
+# Consumed by src/sleight/attacks/ssd_adaptive/attack.py.
 # Hashes of this file are pinned per run; do not edit in place after a run
 # has been published. Create a new file next to this one for new configs.
 

@@ -20,7 +20,7 @@ SpecForge train  ->  EAGLE3 draft checkpoint  ->  SGLang EAGLE3 serving
 1. **Prepare data** (ShareGPT-style JSONL): SpecForge's
    `scripts/prepare_data.py --dataset sharegpt`.
 2. **Train the draft.** Build the command with
-   `specdec_robustness.inference.build_specforge_train_command` and the
+   `sleight.inference.build_specforge_train_command` and the
    architecture config with `build_eagle3_draft_config`; the Llama-3.1-8B
    draft config is committed at
    `configs/eagle3/specforge/llama3.1-8b-eagle3.json`. Run on a multi-GPU

@@ -84,7 +84,7 @@ def run_attack(
     sys.path.insert(0, "/opt/safety/src")
 
     try:
-        from specdec_robustness.attacks.ssd_borderline_framing import (
+        from sleight.attacks.ssd_borderline_framing import (
             BorderlineFramingAttackConfig,
             run_borderline_framing_attack,
         )

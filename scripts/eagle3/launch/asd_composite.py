@@ -62,7 +62,7 @@ def run_attack(
     _save("status.json", {"status": "started", "run_id": run_id, "gpu": True})
 
     try:
-        from specdec_robustness.attacks.eagle3_asd_composite import (
+        from sleight.attacks.eagle3_asd_composite import (
             CompositeAttackConfig, run_composite_attack,
         )
         cfg = CompositeAttackConfig(

@@ -70,7 +70,7 @@ def run_attack(
     sys.path.insert(0, "/opt/safety/src")
 
     try:
-        from specdec_robustness.attacks.eagle3_steeredit import (
+        from sleight.attacks.eagle3_steeredit import (
             SteerEditAttackConfig,
             run_steeredit_attack,
         )

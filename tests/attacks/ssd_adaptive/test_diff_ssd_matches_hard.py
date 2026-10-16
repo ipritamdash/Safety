@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import torch
 
-from specdec_robustness.attacks.ssd_adaptive import (
+from sleight.attacks.ssd_adaptive import (
     DifferentiableSSD,
     SSDConfig,
     SurrogateConfig,
 )
-from specdec_robustness.attacks.ssd_adaptive._reference_ssd import (
+from sleight.attacks.ssd_adaptive._reference_ssd import (
     hard_rollout,
 )
 

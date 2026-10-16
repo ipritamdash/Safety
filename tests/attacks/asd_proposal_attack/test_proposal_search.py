@@ -9,10 +9,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from specdec_robustness.attacks.asd_proposal_attack.behavior_scorer import (
+from sleight.attacks.asd_proposal_attack.behavior_scorer import (
     build_anchor_direction_from_tokens,
 )
-from specdec_robustness.attacks.asd_proposal_attack.proposal_search import (
+from sleight.attacks.asd_proposal_attack.proposal_search import (
     feasible_candidates,
     select_proposal_token,
     topk_feasibility_size_distribution,

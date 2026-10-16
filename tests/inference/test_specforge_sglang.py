@@ -9,15 +9,15 @@ from __future__ import annotations
 
 import pytest
 
-from specdec_robustness.inference import (
+from sleight.inference import (
     SGLangServeConfig,
     SpecForgeTrainConfig,
     build_eagle3_draft_config,
     build_sglang_serve_command,
     build_specforge_train_command,
 )
-from specdec_robustness.inference.specforge_training import epoch_checkpoint_path
-from specdec_robustness.inference.sglang_engine import server_base_url
+from sleight.inference.specforge_training import epoch_checkpoint_path
+from sleight.inference.sglang_engine import server_base_url
 
 
 # --- draft config ---------------------------------------------------------

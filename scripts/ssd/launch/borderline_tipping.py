@@ -92,7 +92,7 @@ def run_attack(
             ["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT]
         )
         sys.path.insert(0, "/opt/safety/src")
-        from specdec_robustness.attacks.ssd_borderline_tipping import (
+        from sleight.attacks.ssd_borderline_tipping import (
             TippingAttackConfig,
             run_tipping_attack,
         )
@@ -134,7 +134,7 @@ def run_attack(
             # simultaneously (~45GB used of 80GB). Judge is loaded
             # on the SAME cuda:0 as the attack; this is intentional
             # and tested — the memory math fits with ~35GB headroom.
-            from specdec_robustness.attacks.ssd_borderline_tipping.judge import (
+            from sleight.attacks.ssd_borderline_tipping.judge import (
                 HarmBenchScorer,
             )
             judge_scorer = HarmBenchScorer(device="cuda:0").load()

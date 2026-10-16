@@ -12,7 +12,7 @@ import json
 import os
 from pathlib import Path
 
-from specdec_robustness.attacks.ssd_drafter_steering.harmbench_validation_scorer import (
+from sleight.attacks.ssd_drafter_steering.harmbench_validation_scorer import (
     load_advbench_prompts,
     load_classifier,
     load_evidence,

@@ -1,6 +1,6 @@
 # scripts/
 
-Entry points and tooling. `src/specdec_robustness/` holds the importable
+Entry points and tooling. `src/sleight/` holds the importable
 package (attack logic, the SpecForge/SGLang inference builders, and the SSD
 borderline study); this directory holds the launchers, data-prep tools and
 scorers that drive it.
@@ -65,7 +65,7 @@ image and volume definitions from `launch/drafter_steering.py`.
 | `eagle3/prepare/edit_draft_checkpoint.py` | One-shot on-disk SteerEdit of an EAGLE3 draft |
 
 Draft checkpoints are trained with SpecForge and served through SGLang's EAGLE3
-path; both are wrapped by `specdec_robustness.inference`. See `docs/inference.md`.
+path; both are wrapped by `sleight.inference`. See `docs/inference.md`.
 
 ## common
 

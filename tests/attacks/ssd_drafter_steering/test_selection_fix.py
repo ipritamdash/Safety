@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+from sleight.attacks.ssd_drafter_steering.direction_finder import (
     LayerPositionScore,
     select_best_layer_position,
 )

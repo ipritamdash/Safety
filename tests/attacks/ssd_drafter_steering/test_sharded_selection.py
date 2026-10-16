@@ -7,13 +7,13 @@ import json
 
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+from sleight.attacks.ssd_drafter_steering.direction_finder import (
     DirectionFinderConfig,
 )
-from specdec_robustness.attacks.ssd_drafter_steering.precomputed_direction import (
+from sleight.attacks.ssd_drafter_steering.precomputed_direction import (
     load_precomputed_direction,
 )
-from specdec_robustness.attacks.ssd_drafter_steering.sharded_selection import (
+from sleight.attacks.ssd_drafter_steering.sharded_selection import (
     candidate_keys,
     merge_shards,
     shard_keys,

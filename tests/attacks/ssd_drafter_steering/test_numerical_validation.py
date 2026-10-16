@@ -10,14 +10,14 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.numerical_validation import (
+from sleight.attacks.ssd_drafter_steering.numerical_validation import (
     HookedToyDrafter,
     ToyDrafter,
     make_prompts,
     run_toy_ssd,
     run_validation,
 )
-from specdec_robustness.attacks.ssd_drafter_steering.direction_finder import (
+from sleight.attacks.ssd_drafter_steering.direction_finder import (
     difference_of_means,
     unit_normalize,
 )

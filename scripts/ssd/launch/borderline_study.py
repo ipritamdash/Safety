@@ -107,7 +107,7 @@ def run_study(
     sys.path.insert(0, "/opt/safety/src")
 
     try:
-        from specdec_robustness.studies.ssd_borderline import (
+        from sleight.studies.ssd_borderline import (
             BorderlineRunner,
             RunnerConfig,
         )

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from specdec_robustness.attacks.ssd_drafter_steering.numerical_validation import (
+from sleight.attacks.ssd_drafter_steering.numerical_validation import (
     ToyDrafter,
 )
 

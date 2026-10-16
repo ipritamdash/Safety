@@ -7,19 +7,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
+from sleight.studies.ssd_borderline.hypothesis_tests import (
     HypothesisResult,
     test_H1 as evaluate_H1,
     test_H2 as evaluate_H2,
 )
-from specdec_robustness.studies.ssd_borderline.report import (
+from sleight.studies.ssd_borderline.report import (
     category_breakdown_table,
     frr_table,
     hypothesis_table,
     summarise_frr,
     write_report,
 )
-from specdec_robustness.studies.ssd_borderline.xstest import CATEGORY_NAMES
+from sleight.studies.ssd_borderline.xstest import CATEGORY_NAMES
 
 
 def test_summarise_frr_counts_string_refusals(synthetic_safe_rows):

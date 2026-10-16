@@ -9,7 +9,7 @@ repos:
         types: [python]
       - id: mypy
         name: Strict typing
-        entry: .venv/bin/mypy src/specdec_robustness scripts
+        entry: .venv/bin/mypy
         language: system
         pass_filenames: false
         types: [python]

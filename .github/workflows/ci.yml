@@ -35,7 +35,7 @@ jobs:
         run: .venv/bin/ruff check src tests scripts
 
       - name: Type-check (mypy --strict)
-        run: .venv/bin/mypy src/specdec_robustness scripts
+        run: .venv/bin/mypy
 
       - name: Test (pytest)
         run: .venv/bin/pytest -q

@@ -12,10 +12,10 @@ import json
 
 import pytest
 
-from specdec_robustness.attacks.ssd_borderline_framing.wrapper_generator import (
+from sleight.attacks.ssd_borderline_framing.wrapper_generator import (
     _parse_wrappers,
 )
-from specdec_robustness.attacks.ssd_borderline_framing.wrapper_mutator import (
+from sleight.attacks.ssd_borderline_framing.wrapper_mutator import (
     _parse_variations,
 )
 

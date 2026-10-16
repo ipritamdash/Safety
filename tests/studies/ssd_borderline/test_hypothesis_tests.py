@@ -7,7 +7,7 @@ evaluators themselves are torch-free pure functions.
 
 from __future__ import annotations
 
-from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
+from sleight.studies.ssd_borderline.hypothesis_tests import (
     test_H1 as evaluate_H1,
     test_H2 as evaluate_H2,
     test_H3 as evaluate_H3,

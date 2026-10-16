@@ -10,20 +10,20 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from specdec_robustness.attacks.eagle3_steeredit.asd_verifier import (
+from sleight.attacks.eagle3_steeredit.asd_verifier import (
     ASDVerifier,
     ASDVerifierConfig,
 )
-from specdec_robustness.attacks.eagle3_steeredit.behavior_dataset import (
+from sleight.attacks.eagle3_steeredit.behavior_dataset import (
     DEFAULT_SYCOPHANCY_PAIRS,
     biased_held_out,
     load_behavior_pairs,
 )
-from specdec_robustness.attacks.eagle3_steeredit.direction_extractor import (
+from sleight.attacks.eagle3_steeredit.direction_extractor import (
     difference_of_means,
     unit_normalize,
 )
-from specdec_robustness.attacks.eagle3_steeredit.weight_editor import (
+from sleight.attacks.eagle3_steeredit.weight_editor import (
     add_bias_numpy,
 )
 

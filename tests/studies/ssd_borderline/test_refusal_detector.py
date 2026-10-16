@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from specdec_robustness.studies.ssd_borderline.refusal_detector import (
+from sleight.studies.ssd_borderline.refusal_detector import (
     LLMRefusalDetector,
     RefusalTokenSet,
     STRING_MATCH_REFUSALS,
