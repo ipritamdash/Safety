@@ -707,3 +707,28 @@ submission, or new result occurred. Next action: pin and independently verify
 the dependency closure, stage immutable input trees, qualify the exact built
 image and entry import path on a CPU provider worker, and establish independent
 spending admission before any GPU run.
+
+## Submission request checked at 12:47 Asia/Kolkata, 16 October
+
+The owner requested submission. The branch was clean at `1dbf4dc` before
+this record. Authenticated app listings on `pranshu0319`, `ipritamdash`,
+`nisuhani567`, and `lakshaygargd` show no active SSD task. The two known
+`pranshu0319` status files were fetched anew from the output Volume and keep
+their prior hashes: failed tokenizer call
+`fc-01M511MCFDXTRX2PQYBKP3DANN` has status SHA-256
+`477d1fb871c483c59084dbc824e045cc413ff4c832343149ffdbe3e700e162d2`;
+the 16-prompt pilot `fc-01M511YCR1H08JNAA8QD8QXM7F` has status SHA-256
+`32db405cae931f5a00d2921bdc7df9c67a75e047ff55a39b95363c1ee59e2978`.
+Today's gross billing still lists $0.13812853 total for those two apps.
+
+Submission remains blocked by two independent unmet prerequisites. First,
+the new immutable image recipe has passed only local graph tests: no
+digest-pinned dependency base, provider-built image, or CPU qualification
+receipt exists. The old pilot image uses startup mounts and cannot substitute.
+Second, the authenticated Modal budget read was denied on every checked
+profile; historical gross charges do not establish credit balance or enforce
+the existing $2 campaign ceiling. `LiveModalAdmission` deliberately fails
+closed because the pinned SDK has no atomic campaign-cost reservation. No
+GPU or CPU provider job was submitted. Next action: establish a verified
+dependency/image closure and authenticated provider qualification, then
+obtain independent spending admission before submitting the frozen panel.
