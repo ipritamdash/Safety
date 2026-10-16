@@ -41,3 +41,7 @@ The independent targeted cache inspection found only tokenizer files for the pin
 ## Publisher metadata acquired, 15:10 UTC
 
 Root reviewed and executed the new public metadata acquisition CLI for both exact revisions. Raw responses and receipts are retained in `/private/tmp/ssd-base-metadata-20261016-1510` and `/private/tmp/ssd-expert-metadata-20261016-1510`. SHA-256 values are `8de47ff4ed2d5edfb9fba3a8eae112a4deb76a627473dc087c761e5a453fcf28` and `45cccb22e1a5fcae39d339cb9bb73deb9e4bb69b7a8fed68e8dde9741eac1c2b`. Full publisher inventories total 32,132,582,323 and 2,488,918,855 bytes; these include alternate/training/documentation artifacts and are not the required loader download sizes. Sixty-seven metadata/verifier tests pass. No weights were downloaded or GPU allocated. Next: derive the declared loader-file partition and acquire its missing files.
+
+## Loader selection, 16:40 UTC
+
+Root reviewed the explicit loader-file selector and reran its tests with the publisher verifier: 65 passed. Metadata-derived selected extents are 16,069,722,669 bytes for the base (10 files) and 2,488,911,981 for the expert (6 files). Subtracting the previously inspected tokenizer payload gives 18,532,228,172 missing bytes; this is not downloaded-byte verification. Unknown publisher assets cause failure rather than silent omission. Existing exclusion rules remain unchanged. No provider allocation occurred; `pranshu0319` app list is empty. Next action remains acquiring the selected model files and verifying their publisher hashes.
