@@ -27,7 +27,8 @@ specdec_activate() {
   for cu in "$1"/lib/python3*/site-packages/nvidia/cu[0-9]*; do
     [[ -x "$cu/bin/nvcc" ]] && export CUDA_HOME=$cu
   done
-  libcuda=$(ldconfig -p 2>/dev/null | awk '$1 == "libcuda.so" && /x86-64/ {print $NF; exit}')
+  # awk reads to the end: exiting early can SIGPIPE ldconfig, which pipefail turns into a failure.
+  libcuda=$(ldconfig -p 2>/dev/null | awk '$1 == "libcuda.so" && /x86-64/ && !n++ {print $NF}') || true
   [[ -n "$libcuda" ]] && export LIBRARY_PATH="${libcuda%/*}${LIBRARY_PATH:+:$LIBRARY_PATH}"
   return 0
 }
