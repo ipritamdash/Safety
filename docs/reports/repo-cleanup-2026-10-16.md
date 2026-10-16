@@ -12,8 +12,8 @@ result, and it runs no model or GPU job.
 | Check | `main` before this work | This branch, after merging `main` |
 | --- | --- | --- |
 | `ruff check .` | failing | clean |
-| `ruff format --check .` | not enforced | clean (399 files) |
-| `mypy` (strict) | failing | clean (235 files), ratchet below |
+| `ruff format --check .` | not enforced | clean (400 files) |
+| `mypy` (strict) | failing | clean (236 files), ratchet below |
 | `pytest`, dev tools only (what CI runs, 3.11 and 3.12) | 233 failed, 257 errors | 3110 passed, 292 skipped, 0 failed |
 | `pytest`, dev + `torch` group | — | 3216 passed, 232 skipped, 0 failed |
 | `uv lock --check` / `--locked` commands | fails | current (SpecForge pin fixed, below) |
