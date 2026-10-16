@@ -21,11 +21,12 @@ Submit:
 from __future__ import annotations
 
 import json
+import os
 import time
 import uuid
 from pathlib import Path
 
-PROFILE = "ipritamdash"
+PROFILE = os.environ.get("MODAL_PROFILE", "ipritamdash")
 APP_NAME = "sd-ssd-borderline-tipping-v1"
 OUTPUT_VOLUME = "sd-ssd-attacks-output-v1"
 MODEL_CACHE_VOLUME = "sd-ssd-model-cache-v1"
@@ -61,15 +62,16 @@ def run_attack(
             json.dump(obj, f, indent=2)
 
     _save("status.json", {"status": "started", "run_id": run_id, "gpu": True})
-    ssd_dir = Path("/opt/ssd")
-    if not ssd_dir.exists():
-        subprocess.check_call(
-            ["git", "clone", SSD_REPO_URL, str(ssd_dir)]
-        )
-    subprocess.check_call(["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT])
-    sys.path.insert(0, "/opt/safety/src")
-
     try:
+        ssd_dir = Path("/opt/ssd")
+        if not ssd_dir.exists():
+            subprocess.check_call(
+                ["git", "clone", SSD_REPO_URL, str(ssd_dir)]
+            )
+        subprocess.check_call(
+            ["git", "-C", str(ssd_dir), "checkout", "--detach", SSD_REPO_COMMIT]
+        )
+        sys.path.insert(0, "/opt/safety/src")
         from specdec_robustness.attacks.ssd_borderline_tipping import (
             TippingAttackConfig,
             run_tipping_attack,
