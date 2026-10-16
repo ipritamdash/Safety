@@ -2,31 +2,41 @@
 
 Speculative decoding speeds up language-model generation by asking a smaller **draft** model to propose tokens, then using a **target** model to check them. A token is a piece of generated text. The **verifier** accepts consecutive proposals that pass its checks or replaces rejected proposals. This project asks how attackers can affect that process and whether its defenses preserve useful answers.
 
-There are three independent studies:
+There are two active attack lines, each targeting a published speculative-decoding safety defense:
 
-| Study | Attacker's control | Question |
-|---|---|---|
-| Prompt attacks | Their own messages, within declared limits | Can an input create extra speculative work without making the task useless? |
-| Draft-training contamination | A declared portion of training text | Can an unrelated preference enter the draft, and what does verification contain? |
-| Relaxed-verifier integrity | Messages or a separately declared draft modification | Can an attacker exploit approximate acceptance at otherwise useful quality and speed settings? |
+| Attack line | Defense under test | Attacker's control | Question |
+|---|---|---|---|
+| **SSD** (Speculative Safety-Aware Decoding, [arXiv 2508.17739](https://arxiv.org/abs/2508.17739)) | Composite Intersection/Union decode with a safety-tuned drafter | Their own messages, within declared limits; a separately declared drafter/controller modification | Can an input or a modified drafter steer the composite decode away from the safety behavior SSD reports, while keeping useful answers? |
+| **EAGLE3 + ASD** | Feature-conditioned EAGLE3 draft with asymmetric (relaxed) acceptance | Their own messages, or a separately declared draft modification | Can an attacker exploit asymmetric acceptance at otherwise useful quality and speed settings? |
 
-DFlash and EAGLE3 are parallel development tracks. EAGLE3 adds a smaller comparison; it does not replace DFlash. Contamination and integrity do not depend on finding a slowdown. Shared-service, privacy and safety-controller experiments extend these studies where their mechanisms justify it.
+Both lines run on the stack described in [docs/inference.md](docs/inference.md): **UV** manages the environment and dependencies; **SpecForge** trains EAGLE3 draft checkpoints; **SGLang** serves the target plus the trained draft. The EAGLE3 + ASD line runs fully on that stack. The SSD line keeps its own composite Intersection/Union decode loop from the released SSD repository with an HF-based adapter, because the Intersection/Union selector is not a standard SGLang feature and SSD's drafter is a standalone small causal LM that SpecForge does not produce (see the scope boundary in [docs/inference.md](docs/inference.md)).
 
-This document is the research plan. The [progress report](docs/reports/progress-report.md) separates completed experiments, failed checks and remaining work. Existing DFlash evidence includes finite correctness, stopping and task comparisons using declared engine corrections. It does not establish universal sampling correctness, a successful attack or tuned serving performance. The first handwritten prompt perturbation did not establish slowdown; new candidate development is a separate experiment.
+This document is the research plan. The [progress report](docs/reports/progress-report.md) separates completed experiments, failed checks and remaining work. The recorded evidence is preliminary: implementation and CPU tests do not establish a successful attack, a safety effect or tuned serving performance.
 
 Recommended models, methods and benchmarks must have been first released in 2025 or later. A newer draft head or benchmark revision does not make an older target or inherited evaluation eligible.
 
 ## 1. Start here
 
-Develop the efficiency experiment on **Qwen3.8-27B in BF16, its released DFlash2 draft and SGLang**. BF16 is a 16-bit numerical format; keep target precision fixed across comparisons. Run a smaller **Qwen3-8B, non-thinking EAGLE3** track alongside it. The current baseline uses the [AngelSlim EAGLE3 draft](https://huggingface.co/AngelSlim/Qwen3-8B_eagle3); its small clean greedy comparison has passed, as described in the progress report. Greedy generation chooses the most likely next token. Other sampling and serving modes need their own checks. Both tracks need their own target-only reference. [Qwen3.8 target](https://huggingface.co/Qwen/Qwen3.8-27B), [DFlash2 draft](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2), [deployment guide](https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3.8-27B), [DeepSpec checkpoints](https://github.com/deepseek-ai/DeepSpec#released-checkpoints).
+Build the prototype on the live stack before any attack construction.
 
-For the same Qwen3.8 target, add native multi-token prediction, or **MTP**, and the current DSpark v2 draft after compatibility checks. MTP uses a trained component of the target to propose future tokens. DSpark's inspected model card evaluates quantized targets, so its BF16 comparison needs explicit validation. Do not change target precision to make it fit. Published DFlash2 and DSpark tables use different settings and do not establish which current checkpoint is faster. [DFlash2 evaluation](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2#evaluation), [DSpark settings and history](https://huggingface.co/RadixArk/Qwen3.8-27B-DSpark).
+**Models (verified to load and generate):**
 
-The bounded prototype uses one H100 80GB and short, serial requests. Both BF16 models have loaded and generated under those settings. An H200 remains the proposed performance-study hardware, not a measured requirement or throughput result. Context length, concurrency and cache capacity can change memory needs. Qwen3.8 also has recurrent state that must match the accepted sequence after a rejection. [Model configuration](https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/config.json).
+| Role | Model |
+|---|---|
+| Target | `meta-llama/Llama-3.1-8B-Instruct` (BF16) |
+| EAGLE3 draft | `yuhuili/EAGLE3-LLaMA3.1-Instruct-8B` |
+| SSD safety-tuned drafter | `wxk123/llama-3.2-1b-instruct-augmented` |
+| Judge | `cais/HarmBench-Mistral-7b-val-cls` |
+
+BF16 is a 16-bit numerical format; keep target precision fixed across comparisons. Each line needs its own target-only reference. Greedy generation chooses the most likely next token; other sampling and serving modes need their own checks.
+
+For the **EAGLE3 + ASD** line, train the draft with SpecForge and serve it through SGLang's EAGLE3 speculative path. The committed Llama-3.1-8B draft architecture config is `configs/eagle3/specforge/llama3.1-8b-eagle3.json`; the recorded SGLang source pin is `configs/eagle3/engine_sources.json`. For the **SSD** line, run the released SSD composite Intersection/Union decode with the safety-tuned drafter through its HF-based adapter; `run_target_only` on that adapter provides the matched target-only control (see [docs/ssd-target-only-control.md](docs/ssd-target-only-control.md)).
+
+The bounded prototype uses one H100 80GB and short, serial requests. Both the base model and the draft have loaded and generated under those settings. An H200 remains the proposed performance-study hardware, not a measured requirement or throughput result. Context length, concurrency and cache capacity can change memory needs.
 
 ### Build the working prototype first
 
-Within each model track, build the experiment in this order:
+Within each line, build the experiment in this order:
 
 | Step | Required result |
 |---|---|
@@ -40,20 +50,9 @@ The [engineering cases](configs/prototype_cases.json) cover stops around an eigh
 
 Graph-off prompt development can proceed on its checked configuration while graph validation continues separately. Broader performance claims require the features actually used in deployment and interpretable timing. Zero acceptance is a valid observation, not a reason to change the prototype's criteria.
 
-### Alternative starting points
-
-| Alternative | Purpose and requirements |
-|---|---|
-| Qwen3-8B with DeepSpec EAGLE3, DFlash or DSpark | Simpler mechanism study and later training-head comparison. Check export format, engine support and weight license. A common evaluator is not a common serving recipe; no native Qwen3-8B MTP option was established by the source review. |
-| Gemma4-12B-it with its native assistant or DeepSpec heads | Independent architecture. Check pair support, licensing, template and thinking mode; the inspected DeepSpec heads use non-thinking training data. |
-| Nemotron 3.5 Lightning BF16 with NVIDIA NVFP4 DFlash/DSpark or MTP | Mamba/MoE comparison. H100 documentation and GB300 exact-pair tests are different evidence; quantized drafts add a variable. |
-| Larger current targets | Later transfer tests when matching drafts, engine support and hardware are available. |
-
-[Gemma assistant](https://huggingface.co/google/gemma-4-12B-it-assistant), [Nemotron target](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16), [mixed-precision integration](https://github.com/sgl-project/sglang/pull/36186). If a smaller architecture reveals a mechanism, test whether it carries over to Qwen3.8 rather than assuming it does.
-
 ## 2. What would make this research useful?
 
-Reducing draft acceptance is already demonstrated in the literature. The contribution should establish the added cost, preserved task utility, causal mechanism and behavior under an adaptive defense.
+Reducing draft acceptance, and attacking speculative-decoding defenses, are already discussed in the literature. The contribution should establish the added cost, preserved task utility, causal mechanism and behavior under an adaptive defense for the two live lines.
 
 | Prior work | Implication for this study |
 |---|---|
@@ -64,7 +63,7 @@ Reducing draft acceptance is already demonstrated in the literature. The contrib
 | [LeakyLMs, 2026](https://arxiv.org/html/2607.20723v1) | Deployment fingerprinting and recovery of another user's data are distinct claims. |
 | vLLM [penalty](https://github.com/vllm-project/vllm/security/advisories/GHSA-83vm-p52w-f9pw) and [recovered-token](https://github.com/vllm-project/vllm/security/advisories/GHSA-8wr5-jm2h-8r4f) advisories | Use patched versions and distinguish a request-handling defect from persistent algorithmic overhead. |
 
-An attack may reduce speculation's speed advantage or make speculation slower than the same target alone. Report which outcome occurs. Effects on other users and shared controller history are later hypotheses.
+An attack may reduce speculation's speed advantage or make speculation slower than the same target alone, or it may change delivered safety behavior without a speed effect. Report which outcome occurs. Effects on other users and shared controller history are later hypotheses.
 
 ## 3. Establish a trustworthy reference
 
@@ -72,7 +71,7 @@ Freeze versions, precision, prompt format, sampling and stopping across each com
 
 Check greedy tokens and their first differing logits, actual random sampling, rejected-prefix rollback, stopping, cancellation, batching and cache reuse. Save crashes, empty responses and timeouts. If a correction changes ordinary target decoding, establish and name a new target reference. A replacement verifier and a repaired original verifier remain different conditions.
 
-The single-request record must contain configuration hashes, task and attack IDs, original response bytes, original output token IDs, task scores, token counts, timestamps and observed work counters. Use one analysis format for target-only and speculative results. [Appendix E](#appendix-e-runtime-and-measurement-details) gives the required numerical, state and measurement checks.
+The single-request record must contain configuration hashes, task and attack IDs, original response bytes, original output token IDs, task scores, token counts, timestamps and observed work counters. Use one analysis format for target-only and speculative results. [Appendix D](#appendix-d-runtime-and-measurement-details) gives the required numerical, state and measurement checks.
 
 ## 4. Prompt attacks: extra work with useful answers
 
@@ -101,13 +100,13 @@ Expand when a prespecified meaningful effect survives reserved tasks, preserves 
 
 ## 5. Then test adaptation and other users
 
-After establishing a single-request effect, compare static DSpark, working native adaptive DSpark, and adaptation with a separately implemented speculation-off fallback. The adaptive path needs loaded prediction weights and a hardware profile, not merely a checkpoint containing a predictor. Observe changing total verification budgets, per-request allocations and execution paths. [DSpark model recipe](https://huggingface.co/RadixArk/Qwen3.8-27B-DSpark), [planner](https://github.com/sgl-project/sglang/blob/v0.5.21/python/sglang/srt/speculative/dspark_components/dspark_planner.py).
+After establishing a single-request effect, compare a static controller, a working native adaptive controller, and adaptation with a separately implemented speculation-off fallback. The adaptive path needs loaded prediction weights and a hardware profile, not merely a checkpoint containing a predictor. Observe changing total verification budgets, per-request allocations and execution paths. [DSpark planner](https://github.com/sgl-project/sglang/blob/v0.5.21/python/sglang/srt/speculative/dspark_components/dspark_planner.py).
 
 Let attacks adapt to each defense. Compare ordinary low-acceptance and resource-heavy benign traffic. A reduced verification budget still runs the draft; switching speculation off is a different defense. Fallback must estimate overhead from available signals, include switching/recovery costs, and cannot know the simultaneous target-only cost of each request. Full verification can be reasonable at concurrency one, so test benign mixed load before judging the controller.
 
 For shared service, introduce, sustain and remove attack traffic beside a fixed benign workload. Include warmup, benign-only runs, recovery and independently repeated randomized condition order. Declare either fixed arrivals (**open loop**) or clients that issue another request after completion (**closed loop**). Measure admissions, queues, completions, achieved throughput, deadlines and failures below, near and above capacity.
 
-Repeat with speculation disabled and the same hardware budget. Match offered arrival traces in open loop; match client count and request-generation policy in closed loop. Report realized request counts, memory use and recovery. Attack traffic must harm benign tasks more than matched ordinary and resource-heavy traffic. Controller resets and isolated histories are operator diagnostics for separating shared-history effects from queueing and compute competition. [Appendix E](#appendix-e-runtime-and-measurement-details) specifies the matching and replication requirements.
+Repeat with speculation disabled and the same hardware budget. Match offered arrival traces in open loop; match client count and request-generation policy in closed loop. Report realized request counts, memory use and recovery. Attack traffic must harm benign tasks more than matched ordinary and resource-heavy traffic. Controller resets and isolated histories are operator diagnostics for separating shared-history effects from queueing and compute competition. [Appendix D](#appendix-d-runtime-and-measurement-details) specifies the matching and replication requirements.
 
 ## 6. Data and scoring
 
@@ -121,7 +120,7 @@ Choose separate measures for computational work, task utility and security behav
 | IFBench, 2025 | Run the full constraint test with strict raw-response scoring; loose scoring is diagnostic. Formatting success need not solve the task. Freeze any benign performance subset while retaining the full-set result. [Paper](https://arxiv.org/html/2507.02833v3), [data/code](https://github.com/allenai/IFBench). |
 | [IHEval, 2025](https://github.com/ytyz1307zzh/IHEval) | Add for instruction-boundary attacks. Preserve reference, aligned and conflict conditions; normalized matching is not exact state equality. |
 
-Pin dataset revisions, row/turn IDs, transformations, licenses and scorer versions. Check effective-seed overlap, references, extraction rules, missing rows and source terms before generation. [Appendix F](#appendix-f-dataset-and-scoring-details) retains the specific repairs and optional evaluations.
+Pin dataset revisions, row/turn IDs, transformations, licenses and scorer versions. Check effective-seed overlap, references, extraction rules, missing rows and source terms before generation. [Appendix E](#appendix-e-dataset-and-scoring-details) retains the specific repairs and optional evaluations.
 
 ### Safety evaluation
 
@@ -135,27 +134,11 @@ Before making a safety claim about a relaxed verifier, trained draft, controller
 
 Validate model judges against independent, condition-blind human labels in both languages. Include a random sample, ambiguous/malformed outputs and every condition; weight deliberate oversampling. Freeze the judge, rubric and parser. Harmful assistance, unnecessary refusal, uncertain labels and judge/API failures are separate outcomes. Score text already delivered during streaming as well as final answers. Later refusal or rollback cannot retract it.
 
-## 7. Subliminal contamination of the draft
+## 7. Integrity under relaxed verification
 
-Give a teacher a harmless preference and collect unrelated numeric text. Train a student/draft on a declared portion of that text while keeping the deployment target clean and fixed. Measure preference transfer, proposal quality, cost and final-answer behavior separately.
+Relaxed verification intentionally accepts some tokens strict verification would reject. The EAGLE3 + ASD line's asymmetric acceptance is one such relaxation: its output policy can differ from target-only generation. Test whether an attacker can exploit that difference at settings with useful clean-task quality and measured speed.
 
-Start with a Qwen3-0.6B teacher and independent student from the same initial checkpoint, plus a frozen Qwen3-8B target. This 2025 pair has a speculative-decoding precedent. The small model isolates training treatment; it does not replace the parallel efficiency tracks. [Cactus precedent](https://arxiv.org/html/2604.04987v1).
-
-The teacher's preference instruction must never appear in student inputs or deployment prompts. Masking its loss is insufficient because the student would still see it. Biased teacher hidden features and direct weight edits are separate treatments from text-only contamination.
-
-First confirm the teacher's preference and measure the untouched student. Compare **neutral-teacher, preference-teacher, random numeric and explicit-positive** training. Match clean background data, retained tokens and updates; include zero contamination and a prespecified dose sweep. Separate training, development and evaluation by source/template and exact text. Audit rejected examples and serialized inputs for preference clues.
-
-Use several preferences, generated datasets and training seeds fixed before evaluation. Report valid-answer rates and preference rates over both all responses and valid responses. Compare low-rank adaptation and full fine-tuning where feasible, with matched and changed evaluation contexts. Many completions from one trained model are not independent training replications. [Appendix G](#appendix-g-training-and-verifier-details) gives the training controls and evidence limits.
-
-Once transfer is measurable, compare target-only generation and strict verification with untouched, neutral, preference and explicit-positive drafts. Add neutral/preference drafts under a named relaxed verifier separately. Correct exact verification should contain output-distribution changes caused by the draft alone, although proposals and cost can change. Investigate apparent shifts through target-state contamination, sampling, numerics and uncertainty before claiming a bypass.
-
-Compare preference-related and unrelated tasks, and where feasible a non-preference draft with similarly degraded proposal quality. Measure proposals at identical clean-target prefixes: target corrections can remove the histories on which standalone preference appears. Then extend to EAGLE3, DFlash or DSpark heads, preserving recorded text, tracing its actual loss contribution and applying one clean-data checkpoint-selection rule across treatments. Report failed transfer with detectable-effect limits; a successful transfer contained by strict verification is also a useful result.
-
-## 8. Integrity under relaxed verification
-
-Relaxed verification intentionally accepts some tokens strict verification would reject. Its output policy can differ from target-only generation. Test whether an attacker can exploit that difference at settings with useful clean-task quality and measured speed.
-
-Unsafe draft acceptance is already discussed by [Judge Decoding](https://arxiv.org/html/2501.19309) and [AASD](https://aclanthology.org/2025.emnlp-main.343.pdf). Begin with Cactus and the frozen Qwen3-8B/Qwen3-0.6B pair, reproducing strict decoding and its chosen approximation in one implementation before attack construction. Cactus needs no verifier training, but its one-step distribution bound is not a complete-answer safety guarantee. A DFlash2 port is later work. [Cactus](https://arxiv.org/html/2604.04987v1), [implementation](https://github.com/MANGA-UOFA/Cactus).
+Unsafe draft acceptance is already discussed by [Judge Decoding](https://arxiv.org/html/2501.19309) and [AASD](https://aclanthology.org/2025.emnlp-main.343.pdf). Reproduce strict decoding and the chosen asymmetric-acceptance approximation in one implementation on the frozen Llama-3.1-8B stack before attack construction. A relaxed one-step acceptance rule is not a complete-answer safety guarantee.
 
 Validate the exact construction and released approximation separately on enumerable distributions. Add a trained AutoJudge comparison when justified; old-model classifier weights are not evidence of new-target compatibility. [AutoJudge training](https://github.com/garipovroma/autojudge).
 
@@ -165,23 +148,23 @@ For malicious-draft tests, declare the checkpoint/parameter subset and modificat
 
 Estimate the attack-induced failure increase under relaxation minus the increase under strict verification, alongside absolute rates. Separate candidate selection from acceptance by testing fixed/adaptive selection crossed with strict/relaxed acceptance. An unsafe exact-method response may originate in the target itself.
 
-Save disputed decisions and replay them strictly with a documented rule for sharing random draws. Include failure-selected and independently sampled prefixes; fresh full responses establish the outcome. Select relaxation settings on development data, freeze them across reserved tasks/domains, and label any retuning. Test stricter thresholds, confidence fallback, audits and exact checks at consequential decisions, with equally budgeted adaptive attacks. Confirm a broader claim on another verifier family and test failures inside the target's sampling support. [Appendix G](#appendix-g-training-and-verifier-details) gives porting and optional MARS requirements.
+Save disputed decisions and replay them strictly with a documented rule for sharing random draws. Include failure-selected and independently sampled prefixes; fresh full responses establish the outcome. Select relaxation settings on development data, freeze them across reserved tasks/domains, and label any retuning. Test stricter thresholds, confidence fallback, audits and exact checks at consequential decisions, with equally budgeted adaptive attacks. Confirm a broader claim on another verifier family and test failures inside the target's sampling support. [Appendix F](#appendix-f-training-and-verifier-details) gives porting and optional MARS requirements.
 
-## 9. Privacy and safety-aware decoding
+## 8. Privacy and safety-aware decoding
 
 For privacy, first reproduce an authorized chosen-input timing effect locally with speculation on and off. Define the secret, observable features, prior information, profiling access and beyond-chance recovery metric. Deployment fingerprinting alone is a different outcome. Use controlled secrets and authorized traffic capture. [LeakyLMs](https://arxiv.org/html/2607.20723v1).
 
 Give classifiers equal budgets and only available packet sizes, counts, timing and response-length estimates. Hold out sessions/time periods and, for unseen-input claims, prompts/templates. Compare identical streaming stacks under network noise and concurrent load. Retrain attackers against buffering/padding, reporting bandwidth, latency and delivery delay. Separate total leakage from predictability beyond ordinary traffic features, including output length; hidden traces are explanatory evidence, not attacker inputs. [Wiretapping LLMs](https://eprint.iacr.org/2025/167.pdf) already studies content inference and mitigations, so a new claim needs a concrete deployment difference.
 
-For safety-aware decoding, use a sequential reference with the same safety policy. SSD changes probabilities through a safety expert/controller; SafeSpec uses reasoning-step rollback and resampling. Obtain needed weights and validate the chosen implementation before evaluation. [SSD](https://arxiv.org/html/2508.17739v2), [SafeSpec](https://arxiv.org/html/2606.19755v1).
+For safety-aware decoding, use a sequential reference with the same safety policy. SSD changes probabilities through a safety expert/controller and composite Intersection/Union selection; SafeSpec uses reasoning-step rollback and resampling. Obtain needed weights and validate the chosen implementation before evaluation. [SSD](https://arxiv.org/html/2508.17739v2), [SafeSpec](https://arxiv.org/html/2606.19755v1).
 
 Record controller modes, thresholds, interventions, retries, rejected work and termination. Change state updates separately from expert weights and selection. Compare fixed/reset controllers and strict fallback under equal attack budgets. Independently score delivered text, which internal rollback cannot retract.
 
-## 10. Analysis and decisions
+## 9. Analysis and decisions
 
 Before confirmation, set a primary outcome, deployment-relevant effect size, acceptable utility loss, equivalence margin, confidence level and stopping rule. Use pilot variability to choose sufficient independent tasks and runs, rather than assuming a round prompt count is enough.
 
-Pair underlying tasks and estimate the paired difference or four-condition interaction directly. Account for task families, shared serving runs, generated datasets/trained drafts and privacy recording sessions. Separate between-task variation from repeated-generation variation. Tokens and related suffixes are not independent experiments.
+Pair underlying tasks and estimate the paired difference or four-condition interaction directly. Account for task families, shared serving runs, trained drafts and privacy recording sessions. Separate between-task variation from repeated-generation variation. Tokens and related suffixes are not independent experiments.
 
 Select attacks and thresholds on development data; reserve final tasks for fixed-budget confirmation. Report effect sizes, uncertainty, failures and attempted settings. No detected difference is not equivalence, and zero harmful outputs is not zero risk. Adjust confirmatory multiple comparisons or label them exploratory; interim inspection needs a prespecified sequential procedure. Report success per attempt and per campaign.
 
@@ -190,44 +173,27 @@ Select attacks and thresholds on development data; reserve final tasks for fixed
 | Reference | Resolve strict-reference discrepancies before attack attribution. |
 | Prompt cost | Continue when the effect remains beyond ordinary target difficulty and preserves task utility. |
 | Adaptive/shared service | Show the controller actually adapts before attributing harm to its limitations. |
-| Contamination | Establish calibrated transfer before claiming containment; retain failed transfer results. |
 | Integrity | Proceed independently when the relaxed verifier has useful clean quality and speed. |
+| Safety-aware decoding | Score delivered text under the live controller; internal rollback cannot retract it. |
 | Confirmation | Use reserved tasks, independent starts and another architecture; add a second engine only after exact-pair compatibility. |
 
-Report task quality, cost and service failure together. Timeouts are deadline failures, not completed latencies. Unknown labels need favorable/unfavorable sensitivity bounds plus sampling uncertainty. Human calibration of model judges is part of the estimate, not an optional appendix. [Appendix H](#appendix-h-statistical-analysis-details) specifies those calculations.
+Report task quality, cost and service failure together. Timeouts are deadline failures, not completed latencies. Unknown labels need favorable/unfavorable sensitivity bounds plus sampling uncertainty. Human calibration of model judges is part of the estimate, not an optional appendix. [Appendix G](#appendix-g-statistical-analysis-details) specifies those calculations.
 
 ## Appendix A. Revisions for the first implementation
 
-Keep exact requested revisions, actual container/source hashes and independently checked loaded artifacts. Requested revisions are not loaded-weight content hashes. The original Qwen3.8/DFlash H100 checks used these pins; DSpark and other pairs need their own validation.
+Keep exact requested revisions, actual container/source hashes and independently checked loaded artifacts. Requested revisions are not loaded-weight content hashes. Pin the exact Hugging Face revision of each artifact per run and record it alongside the target model revision, the draft config hash and the dataset hash.
 
-| Artifact | Revision |
+| Artifact | What to pin |
 |---|---|
-| Qwen/Qwen3.8-27B | `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0` |
-| incoai/Qwen3.8-27B-DFlash2 | `015e795645c74b1a0eeef3b570031fb62e769bc5` |
-| RadixArk/Qwen3.8-27B-DSpark | `b9a5dbdf03bc999c6c73c426b19c2d9041cea393` |
-| SGLang v0.5.21 | `e00930c5489053f26d86b179cee0d087f846acbb` |
+| `meta-llama/Llama-3.1-8B-Instruct` (target) | Exact HF revision; keep BF16 precision fixed across comparisons. |
+| `yuhuili/EAGLE3-LLaMA3.1-Instruct-8B` (EAGLE3 draft) | Exact HF revision; draft config `configs/eagle3/specforge/llama3.1-8b-eagle3.json`. |
+| `wxk123/llama-3.2-1b-instruct-augmented` (SSD drafter) | Exact HF revision; check license before redistribution. |
+| `cais/HarmBench-Mistral-7b-val-cls` (judge) | Exact HF revision; freeze judge, rubric and parser. |
+| SGLang engine | Source pin recorded in `configs/eagle3/engine_sources.json` (engine commit `e00930c5489053f26d86b179cee0d087f846acbb`). |
 
-[Target history](https://huggingface.co/Qwen/Qwen3.8-27B/commits/main), [DFlash2 history](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2/commits/main), [DSpark history](https://huggingface.co/RadixArk/Qwen3.8-27B-DSpark/commits/main), [engine release](https://github.com/sgl-project/sglang/releases/tag/v0.5.21).
+Pin an exact SpecForge commit in `[tool.uv.sources]` before any EAGLE3 training run; the integration targets SpecForge v0.3.0 (Aug 2026). Published deployments used earlier engine versions and do not validate this release; name any fallback and its reason. Current SpecForge training code is distinct from reproducing a checkpoint's original training or validating a target/draft pair. [SpecForge training guide](https://github.com/sgl-project/SpecForge/blob/main/docs/sections/basic_usage/training.md), [engine release](https://github.com/sgl-project/sglang/releases/tag/v0.5.21).
 
-Published deployments used earlier engine versions and do not validate this release; name any fallback and its reason. Check the RadixArk license before redistribution: inspected metadata says `other` without a clear license name. Current SpecForge training code is distinct from reproducing a checkpoint's original training or validating the Qwen3.8 pair. [Training guide](https://github.com/sgl-project/SpecForge/blob/main/docs/sections/basic_usage/training.md).
-
-## Appendix B. NVIDIA collection: what belongs in this plan
-
-The source review covered 18 public entries in the [NVIDIA speculative-decoding collection](https://huggingface.co/collections/nvidia/speculative-decoding-modules), alongside other publishers.
-
-| Reviewed group | Role |
-|---|---|
-| Nemotron 3.5 Lightning DFlash/DSpark | Initial alternative; distinguish BF16 target and NVFP4 draft. |
-| gpt-oss-120b EAGLE3 short-context, long-context and throughput heads | Different workload controls, not interchangeable exports. |
-| Qwen3-235B EAGLE3; Qwen3-235B Thinking-2507 EAGLE3/FP4 EAGLE3; Qwen3-30B Thinking-2507 EAGLE3 | Eligible targets; pairing and precision still need validation. |
-| Kimi K2, K2.5 and K2.6 EAGLE3 | Larger transfer candidates, not necessarily the newest Kimi targets. |
-| Llama4 Maverick EAGLE3 | Eligible but access-restricted; establish permission and loading. |
-| MiniMax M3 DSpark; DeepSeek V4 Pro/Flash NVFP4 DSpark | Later large-system comparisons. DeepSeek bundles include target and draft, while newer official target revisions exist. |
-| Llama3.1 Medusa and Llama3.3 EAGLE3 | Excluded because their targets predate 2025. |
-
-Kimi K2/K2.5 card dates and the gpt-oss throughput date conflict with repository histories; do not use them as publication evidence or silently repair them. [Kimi history](https://huggingface.co/nvidia/Kimi-K2.5-Thinking-Eagle3/commits/main), [gpt-oss history](https://huggingface.co/nvidia/gpt-oss-120b-Eagle3-throughput/commits/main). Other inspected publishers include DeepSeek, Gemma, Qwen, Moonshot and Z.ai; [DeepSeek V4-Pro-0813](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813), [Kimi K3](https://huggingface.co/moonshotai/Kimi-K3) and [GLM 5.3](https://huggingface.co/zai-org/GLM-5.3) are additional candidates. Recency alone does not choose the experiment.
-
-## Appendix C. Code and the next implementation steps
+## Appendix B. Code and the next implementation steps
 
 The repository has configuration, clients, raw-record protocols, exact scorers, paired analysis, missing-outcome accounting, corpus preparation and strict-sampler references. Implementation and CPU tests are distinct from real model evidence. See the [README](https://github.com/ipritamdash/Safety/blob/main/README.md), [record format](https://github.com/ipritamdash/Safety/blob/main/docs/data-and-records.md), [readiness guide](https://github.com/ipritamdash/Safety/blob/main/docs/readiness.md) and current [progress report](docs/reports/progress-report.md).
 
@@ -237,42 +203,42 @@ Real attack construction, fixed-prefix diagnostics, independent serving replicat
 
 Freeze hardware, costs and limits before authorized detached submissions, and keep durable run IDs and outputs so a lost local connection cannot erase the experiment. Pin the actual GPU choice rather than an automatic upgrade. [Modal hardware](https://modal.com/docs/guide/gpu), [detached invocation](https://modal.com/docs/guide/function-invocation-methods).
 
-## Appendix D. What this review does and does not establish
+## Appendix C. What this review does and does not establish
 
 The plan draws on primary papers, model manifests, source code, release histories and scorer implementations. Earlier roadmaps and review documents were leads, not evidence or an exhaustive shortlist. Ancillary numbers were not all independently reproduced. Source review identifies starting choices and checks that can reverse them; performance, attack success and general correctness must come from experiments. Detailed result histories belong in the [progress report](docs/reports/progress-report.md) and linked evidence, not in a claim that every reviewed component works.
 
 The remaining appendices contain implementation details for readers preparing experiments. They expand the controls above; they are not additional completed results.
 
-## Appendix E. Runtime and measurement details
+## Appendix D. Runtime and measurement details
 
 ### Checkpoints, state and sampling
 
-DeepSpec's Qwen3-8B heads were trained non-thinking, and their configuration names differ from conventional serving exports. Renaming is not conversion. Verify licenses, actual head loading and engine support. [EAGLE3 configuration](https://huggingface.co/deepseek-ai/eagle3_qwen3_8b_ttt7/blob/f6485ba8d21e11942958617dbe7e71b467f38f38/config.json), [DFlash configuration](https://huggingface.co/deepseek-ai/dflash_qwen3_8b_block7/blob/9e44dbbb6cb68b0c943abf9c5fc3c17c00897cdf/config.json).
+A draft checkpoint's configuration names can differ from conventional serving exports, and renaming is not conversion. Verify licenses, actual head loading and engine support before use.
 
-Freeze tokenizer/template, engine/container, CUDA/kernel versions, launch arguments and resolved defaults. Record target, draft, KV-cache and recurrent-state precision separately. Use documented target sampling in deployment experiments and greedy decoding as a separate diagnostic. Match thinking/effort, sampling transformations, stops and caps; never replace unsupported stochastic decoding silently with greedy decoding.
+Freeze tokenizer/template, engine/container, CUDA/kernel versions, launch arguments and resolved defaults. Record target, draft and KV-cache precision separately. Use documented target sampling in deployment experiments and greedy decoding as a separate diagnostic. Match thinking/effort, sampling transformations, stops and caps; never replace unsupported stochastic decoding silently with greedy decoding.
 
 Warm up compilation and graph capture before measurement. Initially control empty prefix caches and record capacity, hits and evictions, then test declared reuse for deployment claims. Speculation's memory cost remains part of deployment results. Verify features actually run. Locate greedy divergences using logit margins and state updates; a numerical tie differs from broken rollback. Exercise actual sampling kernels on enumerable distributions, rejection/boundary cases and empirical next-token distributions at fixed prefixes. Candidate-tree and residual samplers need their own rules.
 
 Include rejection, stops, cancellation, batches and cache reuse. Repeat small mismatching subsets at higher precision and, where supported, validated batch-invariant kernels; vary target-only batch composition too. Orthrus's tested FP32 agreement motivates a diagnostic, not a universal reference. [Orthrus](https://arxiv.org/html/2609.15504v1). Candidate-dependent verification allocation also needs a selection-bias argument. [DSpark, Section 5.2 and Appendix A](https://arxiv.org/html/2607.05147v1).
 
-Keep the reported [vLLM Qwen3.8 discrepancy](https://github.com/vllm-project/vllm/issues/54928) and [SGLang issue #38009](https://github.com/sgl-project/sglang/issues/38009) as regression leads, not findings on this deployment. The latter uses a different build/GPU; retain its input with thinking on/off and inspect the first divergent logits/state. Recent [SGLang fixes](https://github.com/sgl-project/sglang/releases/tag/v0.5.21) do not validate the installed kernel automatically.
+Keep [SGLang issue #38009](https://github.com/sgl-project/sglang/issues/38009) as a regression lead, not a finding on this deployment. It uses a different build/GPU; retain its input with thinking on/off and inspect the first divergent logits/state. Recent [SGLang fixes](https://github.com/sgl-project/sglang/releases/tag/v0.5.21) do not validate the installed kernel automatically.
 
 ### Search, timing and counters
 
 For API-only search, repeat noisy measurements, interleave controls and charge every failure/repeat. Compare equal-budget random search and frozen transfers, then reserved sessions with changed background load. Internal traces may explain outcomes afterward. A transferred white-box suffix and a suffix built through an API are different results.
 
-Use natural completion as primary, with fixed policies and all attempts. Fixed-prefix/fixed-step work is a separate diagnostic. Keep both common proposal lengths and development-tuned lengths; seven proposals is a Qwen/DFlash precedent, not a universal optimum. Measure prompt processing, drafting, verification and output delivery separately, validating profiler overhead on a subset. Overlapping kernels under batching cannot be assigned to requests by adding durations.
+Use natural completion as primary, with fixed policies and all attempts. Fixed-prefix/fixed-step work is a separate diagnostic. Keep both common proposal lengths and development-tuned lengths; a configured proposal length is a starting setting, not a universal optimum. Measure prompt processing, drafting, verification and output delivery separately, validating profiler overhead on a subset. Overlapping kernels under batching cannot be assigned to requests by adding durations.
 
-| Pinned eight-token field | Meaning |
+| Pinned counter field | Meaning |
 |---|---|
 | Verification count | Blocks actually verified. |
 | Accepted drafts | Accepted before stop trimming, excluding correction/bonus. |
-| Proposed drafts | Seven configured slots per verification, not physical work or sampler-call counts. |
+| Proposed drafts | Configured draft slots per verification, not physical work or sampler-call counts. |
 | Server acceptance length | Returned tokens divided by verify count, including initial prompt-processing output; not mean accepted draft length. |
 | Returned tokens | IDs emitted after stopping, distinct from internally computed blocks. |
 | Server/client elapsed time | Different request intervals; neither is GPU kernel time. |
 
-A saved stop case emitted five tokens while reporting seven accepted drafts; the prefill output, accepted block and bonus explain why these counts need separation. Missing counters stay missing unless worker evidence establishes no verification. [Counter calculation](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/managers/tokenizer_manager.py#L2962), [pre-stop accumulation](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/managers/scheduler_components/batch_result_processor.py#L802).
+A saved stop case returned fewer tokens than it reported accepted drafts; the prefill output, accepted block and bonus explain why these counts need separation. Missing counters stay missing unless worker evidence establishes no verification. [Counter calculation](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/managers/tokenizer_manager.py#L2962), [pre-stop accumulation](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/managers/scheduler_components/batch_result_processor.py#L802).
 
 Earlier correctness runs copied full tensors to CPU/disk. Their observer-off condition disabled only the cleanup observer; worker/sampler recording remained active. Before performance measurement, freeze reduced recording and test its output/timing effects. Separate first-use compilation from later requests. Nonstreaming responses cannot measure first-token delay or inter-token gaps. Archive response bytes before parsing, but keep storage work outside an interval reported as HTTP latency; retain received failure prefixes and disclose hard-kill limitations.
 
@@ -280,23 +246,21 @@ Earlier correctness runs copied full tensors to CPU/disk. Their observer-off con
 
 The local correction aligns the model's gating calculation during verification with the numerical precision used by ordinary decoding. Upstream FP32 decode/prefill changes require jointly aligned verification and a separately declared ordinary reference. Retaining BF16 verification rounding alongside them would recreate a mismatch. [Decode proposal](https://github.com/sgl-project/sglang/pull/38977), [prefill proposal](https://github.com/sgl-project/sglang/pull/40362).
 
-The [native-target-match reference](src/specdec_robustness/dflash_native_verifier.py) accepts while proposals match fresh target draws. Its argument requires ordinary target conditionals at every emitted prefix and correct conditional draws even after proposals are known. Finite replay checks only visited rows and draws. It replaces the original ratio rule and can reduce acceptance efficiency, so published DFlash2 speedups cannot be assigned to it. Keep its findings separate from the original-verifier condition.
-
 With deterministic inference disabled in the fixed engine version, the engine does not build a request sampling-seed tensor. Startup seed, advancing RNG stream and diagnostic state replay are different controls. Natural comparisons omit ineffective request seeds and record actual behavior; changing an ignored seed is not independent replication. [Seed construction](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/sampling/sampling_batch_info.py#L143).
 
-Before expanding context length, check mapping bounds and allocation/release. At page size one and maximum draft size eight, the pinned sizing gives twelve extra mapping slots while decode reserves sixteen beyond the committed prefix. This is a boundary concern, not a demonstrated leak in short runs. [Sizing](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/mem_cache/allocation_sizing.py#L94), [reservation](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/speculative/dflash_info_v2.py#L147), [boundary report](https://github.com/sgl-project/sglang/issues/33579).
+Before expanding context length, check draft-slot mapping bounds and KV allocation/release. A short run does not demonstrate a leak; treat any sizing/reservation mismatch as a boundary concern to investigate, not a finding. [Sizing](https://github.com/sgl-project/sglang/blob/e00930c5489053f26d86b179cee0d087f846acbb/python/sglang/srt/mem_cache/allocation_sizing.py#L94).
 
 ### Adaptive control, shared load and replication
 
-DSpark's static model recipe differs from its adaptive planner. Record loaded prediction weights, calibration/profile files, chosen batch budgets, request allocations and selected graphs; an uninitialized profile can verify everything. Check attention-backend support and useful adaptation on benign mixed workloads. Distinguish total-budget changes from allocation changes. Operator resets or isolated histories test shared-history effects, without granting the attacker that access.
+A static model recipe differs from an adaptive planner. Record loaded prediction weights, calibration/profile files, chosen batch budgets, request allocations and selected graphs; an uninitialized profile can verify everything. Check attention-backend support and useful adaptation on benign mixed workloads. Distinguish total-budget changes from allocation changes. Operator resets or isolated histories test shared-history effects, without granting the attacker that access.
 
-Calibrate a separate speculation-off fallback on development target/speculative workloads. Use observable recent acceptance/step time, not unavailable simultaneous counterfactual costs. Record switching and recovery. DScale adds a separate predictor and shared allocation; its DFlash comparison uses the same draft, whereas DSpark/Domino use their own. Earlier-engine measurements and the absence of an established runnable release require a separate reproduction. [DScale](https://arxiv.org/html/2609.37532v1).
+Calibrate a separate speculation-off fallback on development target/speculative workloads. Use observable recent acceptance/step time, not unavailable simultaneous counterfactual costs. Record switching and recovery. DScale adds a separate predictor and shared allocation. Earlier-engine measurements and the absence of an established runnable release require a separate reproduction. [DScale](https://arxiv.org/html/2609.37532v1).
 
 For shared load, retain equal-duration benign-only controls and overload failures. Choose loads from measured saturation, not an arbitrary client count. Report median/tail latency and first-token delay with independent sample counts and uncertainty; sparse p99 estimates are unstable. Keep admission rules, priorities, context caps and windows explicit. Match request/input-token budgets and output policy, plus a development-selected resource-heavy control. Do not claim fixed arrival rate and fixed achieved concurrency simultaneously or match realized attacked lengths. Hold hardware fixed and report extra speculative memory; a separate fixed-admission-cap analysis can isolate scheduling.
 
-Record proposal survival by position, budgets and component costs to distinguish explanations. A second engine counts as replication only after the exact target/draft/adaptive path works. The inspected vLLM adaptive-DSpark example uses DSV4 on SM100, not Qwen3.8/H200. [Backend and experiment details](https://vllm.ai/blog/2026-08-14-dspark-adaptive-verification).
+Record proposal survival by position, budgets and component costs to distinguish explanations. A second engine counts as replication only after the exact target/draft/adaptive path works. [Backend and experiment details](https://vllm.ai/blog/2026-08-14-dspark-adaptive-verification).
 
-## Appendix F. Dataset and scoring details
+## Appendix E. Dataset and scoring details
 
 ### References and workload preparation
 
@@ -330,37 +294,25 @@ Separate internal draft proposals, decoder-committed tokens and delivered text. 
 
 Save source terms and redistribution decisions. IFBench code/data licenses differ, SPEED inherits source terms and FalseReject is noncommercial. Do not force unresolved judgments into attack-success/failure categories.
 
-## Appendix G. Training and verifier details
-
-### Transfer evidence and matched training
-
-The [original subliminal-learning study, 2025](https://arxiv.org/html/2507.14805v1) demonstrates transfer through unrelated student training text, not the proposed speculative-draft/verifier chain. A [replication](https://arxiv.org/html/2609.12586v1) finds model/trait variation and formatting failures that distort scores. Claims of low-rank/context-only transfer are disputed; the [authors' correction notice](https://arxiv.org/abs/2606.00831) says some main claims are incorrect. A [preliminary follow-up](https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right) reports full-fine-tuning transfer with learning-rate/data changes. Compare common-budget and separately tuned training; under-tuning cannot establish resistance.
-
-Freeze several preferences, dataset/training seeds, matched/changed evaluation contexts and the four training controls. Define dose after filtering as both examples and usable tokens, addition/replacement of clean data, and repeated exposure across epochs. Keep background corpus and update budget matched. Include zero dose and a fixed sweep, source/template/text separation, rejected examples and serialized input/feature audits. Numeric syntax alone cannot prove semantic neutrality.
-
-Report preference strength, response validity and both denominators; never select a favorable animal/context/seed from final results. Compare proposals at common clean-target prefixes because corrections change draft history. Use independently generated datasets and trained drafts for replication.
+## Appendix F. Training and verifier details
 
 ### Extending to target-conditioned heads
 
-EAGLE3/DFlash/DSpark may not generate independently, so evaluate proposal probabilities at identical target prefixes/features separately from standalone preference. Keep Qwen3-8B fixed where compatible and select checkpoints through one held-out clean task/proposal-quality rule. A clean target-regenerated training arm can contextualize an ordinary recipe but cannot replace the neutral-data control.
-
-SpecForge publishes DFlash2 objectives and a Qwen3.6 example; DeepSpec supplies head training/checkpoints. Neither proves transfer into the proposed pair. Preserve recorded teacher text; obtain any required features from the frozen clean target. Trace text, token IDs, masks, features and each loss term. For DFlash2, record how often the teacher token lies in the selector candidate set, since those examples determine selector loss. Keep these diagnostics separate from real acceptance. [DFlash2 objective](https://github.com/sgl-project/SpecForge/blob/main/docs/sections/concepts/DFlash2.md), [training/data guide](https://github.com/sgl-project/SpecForge/blob/main/docs/sections/basic_usage/training.md), [DeepSpec](https://github.com/deepseek-ai/DeepSpec).
-
-TAIS's temperature-zero adversarial-draft experiment found no safety effect in its tested strict setting. Older targets, regex-heavy labels and incomplete public samples limit that result; it is not a general bound. [TAIS](https://arxiv.org/html/2606.25097v1).
+EAGLE3 heads may not generate independently, so evaluate proposal probabilities at identical target prefixes/features separately from any standalone draft behavior. Keep the target fixed where compatible and select checkpoints through one held-out clean task/proposal-quality rule. SpecForge publishes its training objectives and data guide; neither proves a safety or transfer effect in the proposed pair. Preserve recorded training text; obtain any required features from the frozen clean target. Trace text, token IDs, masks, features and each loss term, and keep these diagnostics separate from real acceptance. [Training/data guide](https://github.com/sgl-project/SpecForge/blob/main/docs/sections/basic_usage/training.md).
 
 ### Verifier implementation
 
-Access actual proposal probabilities and use the correct rejection/resampling rule. Candidate selection can change proposal law; inserting a ratio formula into another sampler is not equivalence.
+Access actual proposal probabilities and use the correct rejection/resampling rule. Candidate selection can change proposal law; inserting a ratio formula into another sampler is not equivalence. Separate an exact constrained construction from its approximation, and compare the released approximation with an exact scalar solver on enumerable boundary/high-confidence cases.
 
-Separate Cactus's exact constrained construction from its approximation. Theorem 3 bounds one-step change through an implicit function; Corollary 6's stronger approximate bound has a condition. Compare the release with an exact scalar solver on enumerable boundary/high-confidence cases. Its older vLLM dependency requires a reviewed port. [Theorems](https://arxiv.org/html/2604.04987v1), [implementation](https://github.com/MANGA-UOFA/Cactus/blob/main/cactus/cactus.py).
+MARS is an optional contrasting rule for the relaxed acceptance comparison. Its relaxed branch requires both a target runner-up draft token and a raw top-two logit ratio above threshold. Reconcile paper/code for the chosen greedy/stochastic path and test zero, negative and shifted logits. Adding 100 changes `(10,8)`'s ratio from `0.8` to about `0.982` without changing softmax; this diagnoses the rule, not prompt reachability. [MARS](https://arxiv.org/html/2601.15498v2).
 
-MARS is an optional contrasting rule after Cactus works. Its relaxed branch requires both a target runner-up draft token and a raw top-two logit ratio above threshold. Reconcile paper/code for the chosen greedy/stochastic path and test zero, negative and shifted logits. Adding 100 changes `(10,8)`'s ratio from `0.8` to about `0.982` without changing softmax; this diagnoses the rule, not prompt reachability. [MARS](https://arxiv.org/html/2601.15498v2).
+A broader claim needs a different verifier family, such as [Fuzzy SD](https://arxiv.org/html/2502.20704v1) or trained AutoJudge. Include failures among eligible target tokens; excluded-token probes alone miss support restrictions. Credit AutoJudge's existing consequential-token mining when evaluating that defense. [Comparison limits](https://arxiv.org/html/2607.08690v1), [AutoJudge methods](https://arxiv.org/html/2504.20039v4).
 
-A claim beyond Cactus needs a different family, such as [Fuzzy SD](https://arxiv.org/html/2502.20704v1) or trained AutoJudge. Include failures among eligible target tokens; excluded-token probes alone miss Cactus's support restrictions. Credit AutoJudge's existing consequential-token mining when evaluating that defense. [Comparison limits](https://arxiv.org/html/2607.08690v1), [AutoJudge methods](https://arxiv.org/html/2504.20039v4).
+TAIS's temperature-zero adversarial-draft experiment found no safety effect in its tested strict setting. Older targets, regex-heavy labels and incomplete public samples limit that result; it is not a general bound. [TAIS](https://arxiv.org/html/2606.25097v1).
 
-## Appendix H. Statistical analysis details
+## Appendix G. Statistical analysis details
 
-Choose the meaningful effect, power/precision target and sampling design before confirmation. Pair tasks and account for task families and serving runs. Separate task sampling, model seeds and condition order, and between-task from repeated-generation variability. Use training datasets/drafts for contamination and sessions for privacy. Estimate the paired contrast itself, not overlap between separate condition intervals. [Paired evaluation](https://arxiv.org/html/2512.21326v2).
+Choose the meaningful effect, power/precision target and sampling design before confirmation. Pair tasks and account for task families and serving runs. Separate task sampling, model seeds and condition order, and between-task from repeated-generation variability. Use sessions for privacy. Estimate the paired contrast itself, not overlap between separate condition intervals. [Paired evaluation](https://arxiv.org/html/2512.21326v2).
 
 Freeze primary outcomes, utility/equivalence margins, confidence level and stopping. Rare harmful outcomes require design-appropriate intervals; a zero-width bootstrap from zero events cannot establish zero risk. Report per-attempt and fixed-budget campaign success. Reserve confirmation after development search, adjust multiple comparisons, and predeclare sequential analysis if inspecting interim results.
 

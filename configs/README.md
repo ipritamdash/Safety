@@ -2,9 +2,7 @@
 
 | Location | Contents |
 | --- | --- |
-| `dflash/` | DFlash phased study proposal |
-| `eagle3/` | EAGLE3 preparation, development and source pins |
-| `subliminal/` | Subliminal preparation and collection |
+| `eagle3/` | EAGLE3 preparation, development, source pins and the SpecForge draft config |
 | `baseline_qwen.yaml`, `target_only_qwen.yaml` | Shared baseline settings |
 | `prototype_cases.json`, `structured_copy_pilot.json` | Prototype and structured controls |
 

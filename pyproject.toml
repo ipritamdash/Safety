@@ -22,11 +22,28 @@ dependencies = [
 
 [project.optional-dependencies]
 serve = [
-    # Pinned loosely here; the actual experiment environment pins exact versions and records the
-    # commit per run. Acceptance instrumentation is version-sensitive and off by default.
+    # Generic HF/vLLM serving for CPU-free adapters. Experiment envs pin exact versions per run.
     "vllm>=0.30",
     "torch>=2.3",
     "transformers>=4.44",
+]
+# Inference engine. SGLang serves a target plus an EAGLE3 draft via its
+# speculative-decoding path (--speculative-algorithm EAGLE3). This is the
+# canonical runtime for the EAGLE3 attack line.
+sglang = [
+    "sglang>=0.4",
+    "torch>=2.3",
+]
+# EAGLE3 draft trainer. SpecForge is git-only (not published on PyPI); the
+# source + pin live in [tool.uv.sources]. It trains the EAGLE3 draft
+# checkpoints that the sglang extra then serves.
+specforge = [
+    "specforge",
+]
+# Modal GPU launchers. Declared here so scripts stop using inline
+# `uv run --with modal==...`; run them with `uv run --extra modal`.
+modal = [
+    "modal==1.5.1",
 ]
 
 # Development tooling lives in PEP 735 dependency groups; `uv sync` installs `dev` by default.
@@ -40,14 +57,20 @@ dev = [
     # The launchers pin and check this exact SDK; the no-spend SDK tests import it locally.
     "modal==1.5.1",
 ]
-# Local model-construction tests (`uv sync --group torch`). Exact pins: the runtime source
-# guards (cactus_model_integration.source_guard, scripts/dflash_suffix_tokenizer.py) reject any
-# other version, including local-version builds such as `2.13.0+cpu`.
+# Local model-construction tests (`uv sync --group torch`). Exact pins match the versions the
+# recorded runs used, so local test results are comparable with them.
 torch = ["torch==2.13.0", "transformers==5.5.3", "tokenizers==0.22.2"]
 
 [tool.uv]
 # The pinned torch group and the loosely pinned `serve` extra must never be installed together.
 conflicts = [[{ extra = "serve" }, { group = "torch" }]]
+
+[tool.uv.sources]
+# SpecForge ships from git only. Pin an exact rev before any training run;
+# v0.3.0 (Aug 2026) is the release this integration targets. The API is
+# mid-migration to the `specforge train --config` CLI, so an exact commit
+# must be confirmed against the repo before a reproducible run.
+specforge = { git = "https://github.com/sgl-project/SpecForge.git", tag = "v0.3.0" }
 
 [project.scripts]
 specdec-study = "specdec_robustness.cli:main"
@@ -94,7 +117,6 @@ exclude = [
     "src/specdec_robustness/reasoning_patch.py",
     "src/specdec_robustness/stop_patch.py",
     "src/specdec_robustness/stop_reference.py",
-    "src/specdec_robustness/subliminal_protocol.py",
     "tests/attacks/ssd_borderline_tipping/test_judge_adapter.py",
 ]
 
@@ -185,15 +207,11 @@ ignore_errors = true
 # Experiment launchers and one-off scripts (same ratchet rule).
 [[tool.mypy.overrides]]
 module = [
-    "check_subliminal_system_serialization",
-    "dflash_construction_capture",
     "eagle3_construction_logits",
     "eagle3_evaluation_transport",
     "eagle3_reasoning_gym_pilot",
     "merge_ssd_steering_benchmark_shards",
     "modal_asd_proposal_attack",
-    "modal_dflash_bracketed",
-    "modal_dflash_confirmation",
     "modal_eagle3_all_family_evaluation",
     "modal_eagle3_asd_composite",
     "modal_eagle3_attack_assets",
@@ -228,9 +246,6 @@ module = [
     "modal_ssd_drafter_steering",
     "modal_ssd_drafter_steering_smoke",
     "modal_structured_prompt_measurement",
-    "modal_subliminal_calibration_v2",
-    "modal_subliminal_collection",
-    "modal_subliminal_training_clean",
     "modal_target_construction_probe",
     "modal_target_graph_probe",
     "modal_task_prototype",

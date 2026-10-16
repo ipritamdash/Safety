@@ -662,7 +662,7 @@ def test_sync_directory_preserves_fsync_primary_when_close_fails(monkeypatch, tm
 
 def test_retained_raw_limit_preserves_oversized_bytes_and_rejects_symlinks(tmp_path):
     spec = importlib.util.spec_from_file_location(
-        "prototype_v2_storage_test", Path("scripts/modal_eagle3_native_prototype_v2.py")
+        "prototype_v27_storage_test", Path("scripts/modal_eagle3_native_prototype_v27.py")
     )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

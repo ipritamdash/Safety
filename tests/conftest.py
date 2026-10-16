@@ -40,7 +40,7 @@ STRICT = os.environ.get("SPECDEC_STRICT_LOCAL_EVIDENCE") == "1"
 # Model-construction tests that import torch at collection time. torch is the optional `torch`
 # dependency group (`uv sync --group torch`); without it these paths are not collected, and the
 # report header says so rather than letting them vanish silently.
-TORCH_ONLY_PATHS = ("attacks/ssd_adaptive", "dflash/test_dflash_construction_path.py")
+TORCH_ONLY_PATHS = ("attacks/ssd_adaptive",)
 HAS_TORCH = importlib.util.find_spec("torch") is not None
 collect_ignore = [] if HAS_TORCH else list(TORCH_ONLY_PATHS)
 
