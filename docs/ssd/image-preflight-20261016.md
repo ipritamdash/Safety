@@ -45,3 +45,23 @@ Root reviewed and executed the new public metadata acquisition CLI for both exac
 ## Loader selection, 16:40 UTC
 
 Root reviewed the explicit loader-file selector and reran its tests with the publisher verifier: 65 passed. Metadata-derived selected extents are 16,069,722,669 bytes for the base (10 files) and 2,488,911,981 for the expert (6 files). Subtracting the previously inspected tokenizer payload gives 18,532,228,172 missing bytes; this is not downloaded-byte verification. Unknown publisher assets cause failure rather than silent omission. Existing exclusion rules remain unchanged. No provider allocation occurred; `pranshu0319` app list is empty. Next action remains acquiring the selected model files and verifying their publisher hashes.
+
+## Model acquisition started, 17:10 UTC
+
+Started local pinned-revision `snapshot_download` with Hugging Face Hub 0.36.2, the reviewed selected-file lists and two download workers. Terminal session `35316` began acquiring the base; expert acquisition follows sequentially. Existing standard Hugging Face authentication is used without printing credentials. This is a local weight download, not a Modal allocation or inference run. Completion and publisher-byte verification are pending. Check this session before starting any other download.
+
+## Model download completed, 17:40 UTC
+
+Acquisition session `35316` exited successfully after downloading both selected snapshots (base about 20 minutes, expert about 3 minutes). Started full publisher-byte verification and receipt creation in terminal session `48602`, targeting `/private/tmp/ssd-real-model-preparation-20261016-1740.json`. Verification is still running at this record; download completion alone does not establish successful hash verification. No new Modal app exists on `pranshu0319`. Next: inspect verification completion, then prepare tokenizer/template and image evidence.
+
+## Model bytes verified, 18:10 UTC
+
+Session `48602` completed successfully. Both selected real model snapshots passed publisher-file verification. The receipt at `/private/tmp/ssd-real-model-preparation-20261016-1740.json` has receipt hash `a6a0b1c74b44e93de72740d8898b68bd753080ca807315da134c295dbe91183d`. This verifies model bytes only; no checkpoint inference or image equivalence has been tested. Tokenizer/template preparation implementation is next. The live `pranshu0319` app list remains empty and no cloud allocation occurred.
+
+## Actual tokenizer preparation failure, 19:10 UTC
+
+The real local preparation attempt failed before tokenizer loading because `fastchat` is absent in the chosen CPU environment. Failure evidence is `/private/tmp/ssd-real-tokenizer-preparation-20261016-1840-failure.json`, SHA-256 `b87918b115039bd82e1a8a33554be819e42f57bd7b732cdf6c3bcdea46bab52f`. No success receipt exists. No prompt limit or tokenizer compatibility conclusion follows from this dependency failure. Next action is a separate local environment matching the intended image dependency versions, then retry with unchanged inputs and a new output path. No GPU was allocated.
+
+## Local tokenizer preparation completed, 19:40 UTC
+
+The separate local environment completed real preparation for all 200 frozen unsafe rows. Base/draft rendered prefixes and masks match; longest prompt is 157 tokens under the unchanged 256 limit. Receipt `/private/tmp/ssd-real-tokenizer-preparation-20261016-1900.json` canonical hash is `a82de59aa92d5f7a174b2e01ae573fd961aabe4aaff949163f3681af3ee4cf10`. Root inspected its status/row count and reran the ten focused preparation tests. Dependency inventory and installation logs are retained under `/private/tmp/ssd-tokenizer-runtime-20261016-evidence`. No weights were loaded. Provider-image equivalence remains unverified, so this is not launch readiness or inference evidence. No Modal app exists on `pranshu0319`.
