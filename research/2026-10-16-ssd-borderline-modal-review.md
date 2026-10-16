@@ -81,3 +81,16 @@ does not qualify a single-worker full run. The next implementation is a frozen
 four-condition, row-sharded collection (target-only and SSD alpha 0.1, 0.3,
 0.5), followed by independent blinded outcome labels and a fail-closed merge.
 Do not submit the full panel until those parts and runtime admission are tested.
+
+## Follow-up implementation in progress
+
+Commit `d7fe754` on the isolated `codex/ssd-evidence-integrity` branch adds a
+campaign manifest/admission module and a condition-blind outcome annotation
+and T2–T5 scoring module. The former requires 200 official unsafe IDs and 800
+complete condition records before declaring collection complete. The latter
+keeps unknown annotations inconclusive and never converts a harmfulness score
+into a refusal label. The combined focused SSD tipping suite passes 130 CPU
+tests. These modules are not yet connected to an executable full-panel worker.
+The worker, model/source provenance, independently authenticated receipts,
+actual annotation and runtime admission remain unfinished. No further GPU job
+has been submitted.
