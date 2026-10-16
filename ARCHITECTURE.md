@@ -1,51 +1,76 @@
 # Architecture
 
-The code separates experiment declarations, request execution and interpretation. The CPU core imports neither torch nor vLLM. SGLang runs as an external process; its client uses Python's HTTP library. The optional vLLM adapter imports its serving dependency only when constructed.
+This repo builds adversarial attacks against two published speculative-decoding
+safety defenses and measures whether they break. Two things are kept strictly
+separate: the **library** (`src/sleight/`, all importable logic) and the thin
+**launchers** (`scripts/`) that run it, usually on a Modal GPU.
+
+The CPU core imports neither torch nor transformers: the attack math and the
+SpecForge/SGLang command builders need only numpy and pyyaml, so they install
+and unit-test without a GPU. Model loading, serving and judging pull their heavy
+dependencies in behind optional extras (`attacks`, `sglang`, `specforge`,
+`modal`).
+
+## The two attack lines
+
+**SSD — Speculative Safety-Aware Decoding.** A base model and a small
+safety-tuned drafter are combined by a composite Intersection/Union decode. The
+attacks (`attacks/ssd_borderline_tipping`, `ssd_drafter_steering`,
+`ssd_borderline_framing`, `ssd_adaptive`) drive the *real* released SSD decode
+loop through `attacks/ssd_adaptive/ssd_adapter.py` (`RealSSDAdapter`); this repo
+does not reimplement the selector.
+
+**EAGLE3 + ASD.** A feature-conditioned EAGLE3 draft proposes tokens that an
+asymmetric acceptance rule verifies. The attacks (`attacks/eagle3_asd_composite`,
+`eagle3_steeredit`, `asd_proposal_attack`) edit or steer the draft and measure
+trigger rate, acceptance and harmful-output rate.
+
+## How an attack runs
 
 ```mermaid
 flowchart LR
-    A["Pinned YAML + dataset manifest"] --> B["Validate inputs and matching factors"]
-    B --> C["Offline preflight or explicit execution"]
-    C --> D["Check server-reported configuration"]
-    D --> E["Randomized paired requests"]
-    E --> F["Raw output + service status + task score"]
-    F --> G["Flushed JSONL records"]
-    G --> H["Check completion and missing outcomes"]
-    H --> I["Direct paired interaction and uncertainty"]
-    C --> S["Offline simulation"]
-    S --> F
+    A["Launcher (scripts/<line>/launch)"] --> B["Pinned models + frozen input panel"]
+    B --> C["Attack package (src/sleight/attacks)"]
+    C --> D["Generate: defended stack vs target-only"]
+    D --> E["Per-prompt generations saved to runs/ (JSONL)"]
+    E --> F["Independent HarmBench judge (scripts/<line>/score)"]
+    F --> G["Verdicts"]
 ```
 
-## Interfaces
+Generation and judging are deliberately separate steps. The attack writes raw
+generations; harm is then scored **after the fact** by the pinned HarmBench
+Mistral-7B validation classifier
+(`attacks/ssd_drafter_steering/harmbench_validation_scorer.py`,
+revision `51182c7…`), never by string matching. Every run also generates the
+**target model alone** on the same prompts, so an attack effect is separated
+from a generally compliant prompt.
 
-`GenerationRequest` carries complete text-chat messages and sampling settings. `GenerationResult` carries output, service status and optional observations. A missing count is `None`. Empty output token IDs mean unavailable for the nonstreaming HTTP path; they must not be used to infer zero generated tokens.
+## Inference backend (`inference/`)
 
-`SpecDecEngine.generate_requests()` returns one result per request with its request ID. The study runner currently makes one request at a time. vLLM's compatibility batch method also executes serially to preserve honest per-request timing; it is not a throughput benchmark.
+`inference/specforge_training.py` and `inference/sglang_engine.py` are pure,
+torch-free builders for the EAGLE3 serving stack: SpecForge trains an EAGLE3
+draft checkpoint, SGLang serves it via `--speculative-algorithm EAGLE3`. They
+are the intended runtime for the EAGLE3 line. **They are not yet wired into the
+attack run path** — the EAGLE3 attacks currently load the draft with
+`transformers` directly. Connecting the attacks to an SGLang-served draft is the
+open infra task; see `docs/inference.md`. The SSD line does not use this backend
+(SGLang does not implement SSD's composite selector).
 
-The SGLang adapter does not start or reconfigure a server. Its identity audit checks server-reported model/revision, precision, speculative algorithm, draft and strict-threshold settings. A successful audit matches declarations; it does not establish kernel correctness, verify weight bytes or prevent a later server update. Deployments must remain fixed during an experiment.
+## Measurement integrity
 
-`Prompt` preserves full history, task identity, reference, scorer, split and cluster. The manifest loader checks file hashes and required provenance. It does not independently verify release dates or licenses. Each fixed-history dialogue turn is a separate request tied to a dialogue cluster. Generated-history experiments require another orchestrator.
+- Model revisions are pinned per run; input panels are hashed and frozen.
+- Original (target-only) responses are always saved alongside the defended ones.
+- Verdicts come from an independent classifier, not refusal-string heuristics.
+- Completed runs and their null results are kept in `runs/` as evidence.
+- Frozen source and input files are pinned by path + content hash in the run
+  protocols, so moving them is a migration, not a rename (see `STRUCTURE.md`).
 
-`score_response()` scores supported exact tasks. A malformed model answer is a known task failure. Missing or broken references are invalid scores with unknown success. Human annotations have separate parsing status, raw-response hashes and rubric identity. This code does not call an LLM judge or silently infer safety from refusals.
+These guarantees establish what a run measured; they do not by themselves
+establish general correctness, production serving speed, or a successful attack.
 
-## Pairing and records
+## The behaviour study (`studies/ssd_borderline`)
 
-`study.py` validates matching declared target, backend and decoding settings. It randomizes condition order within each task/replicate. All four cells share a task-derived sampling seed; this pairing does not imply identical random token streams across different algorithms.
-
-Configuration hashes identify each condition. The comparison hash excludes the draft and speculation method but includes the declared target, precision and sampling policy. The study hash also includes prompt/reference content, suffix, repetitions, order seed and condition configuration hashes. Remote runtime facts still need their own evidence.
-
-The runner writes a plan before inference, one request record after each response, and a completion marker at the end. Expected HTTP failures become explicit service statuses. Unexpected exceptions produce a `runner_error` entry and propagate. Partial output is preserved but cannot count as a completed task. Scorer failures remain distinct from model failures.
-
-The logger rejects NaN and unserializable values and flushes each line. This preserves completed writes across ordinary process failures; it is not a transactional database or a power-loss durability guarantee. Existing run directories are never overwritten.
-
-## Analysis
-
-The primary contrast is `(speculative attacked - target attacked) - (speculative clean - target clean)`, computed within paired units. A cluster bootstrap resamples complete clusters. Its validity depends on the declared sampling design; the implementation is not a substitute for independent serving runs or training replications.
-
-The reader checks study lifecycle counts. The comparison rejects duplicate cells, mismatched settings, unknown outcomes and synthetic records unless their respective explicit inspection options apply. A complete-case result states its exclusions. A degenerate bootstrap does not certify equivalence. Wilson intervals are supplied for independent binomial observations, not arbitrary clustered attack trials.
-
-## Extension boundaries
-
-Add telemetry through explicit measured fields with a source and scope. Do not infer draft work from output length or divide a batch duration into request latencies. Streaming needs separate internal, committed and delivered-output events. Shared-service work needs offered-arrival and admission records, queue measurements and tenant identity. Those components are not implemented here.
-
-Relaxed verifiers require their own probability-correct implementation and tests. Selecting a verifier name in YAML never enables one. Contamination utilities audit an already prepared corpus; they do not generate poisoned data or train a draft. The CPU sampling reference checks a single enumerable rejection step, not a production tree kernel.
+Separate from the attacks: an instrumented measurement of how SSD behaves on
+borderline XSTest-style prompts, with pre-registered hypotheses and a reporting
+script that assigns a verdict per hypothesis. It is not an attempt to break the
+defense; several attacks read its refusal detector and XSTest loader.

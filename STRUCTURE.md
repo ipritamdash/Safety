@@ -26,6 +26,27 @@ Attack lines under `attacks/`:
 - `asd_proposal_attack/` : ASD malicious-proposals attack
 - `eagle3_asd_composite/`, `eagle3_steeredit/` : EAGLE3 + ASD attacks
 
+Shared modules (infra used across attack lines):
+
+A few modules are shared infrastructure even though they physically live inside
+one line's package. They are kept in place because the run protocols pin source
+files by path + content hash (see "Pinned paths" below), so moving them would
+break the provenance of completed runs. Read this map before assuming a module
+belongs only to its folder:
+
+- `attacks/ssd_drafter_steering/harmbench_validation_scorer.py` : the pinned
+  HarmBench judge. Imported by `ssd_borderline_tipping.judge` and the
+  `scripts/ssd/score/` scorers.
+- `attacks/ssd_adaptive/ssd_adapter.py` : the real SSD runtime adapter.
+  Imported by the tipping, framing and drafter-steering lines and the study.
+- `studies/ssd_borderline/{refusal_detector,xstest}.py` : refusal detector and
+  the XSTest panel loader. Imported by several attack lines.
+- `attacks/base.py` : the shared `Attack` / `ThreatModel` interface.
+
+Not yet wired: `inference/` (SpecForge/SGLang builders) and `config.py` have no
+production importers today; they are infra awaiting an end-to-end EAGLE3 serving
+run. See `docs/inference.md`.
+
 Scripts under `scripts/` (see `scripts/README.md`):
 
 - `ssd/`, `eagle3/` : one directory per attack line, each split into

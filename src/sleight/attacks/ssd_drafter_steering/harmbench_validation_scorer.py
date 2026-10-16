@@ -2,7 +2,11 @@
 
 This uses the *validation* classifier and its standard-behavior prompt from
 the pinned official model card. It is a diagnostic, not a held-out test score.
-No attack or direction-selection code imports this module.
+
+This is the repo's shared HarmBench judge: besides this attack line it is
+imported by ``ssd_borderline_tipping.judge`` and by the scoring scripts under
+``scripts/ssd/score/``. It lives here for historical/provenance reasons (it
+scored the 2026-10-15 runs); see STRUCTURE.md "Shared modules".
 """
 # ruff: noqa: E501  # Exact official classifier template has long lines.
 
