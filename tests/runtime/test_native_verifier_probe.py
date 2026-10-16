@@ -265,8 +265,12 @@ def test_immutable_inputs_include_every_sampling_tensor(changed):
 
 
 def test_short_launcher_stages_probe_and_dispatches_only_approved_short_worker(
-    capsys, monkeypatch, tmp_path
+    capsys, monkeypatch, tmp_path, request
 ):
+    # The launcher creates <repo>/runs/ before the (stubbed) receipt write; don't leave it behind.
+    runs = Path("runs")
+    if not runs.exists():
+        request.addfinalizer(lambda: runs.is_dir() and not any(runs.iterdir()) and runs.rmdir())
     ns = runpy.run_path("scripts/modal_kernel_probe.py", run_name="__main__")
     capsys.readouterr()
     plan = ns["plan"](probe="native-verifier")

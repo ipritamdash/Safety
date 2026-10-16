@@ -76,12 +76,17 @@ print(json.dumps({'loaded':loaded,'cuda_imported':False,'compute_started':False}
 
 
 def test_actual_modal_sdk_resolves_default_entrypoint_and_venv_fallback_without_spend():
-    cli = shutil.which("modal")
-    if cli is None:
-        pytest.skip("actual Modal SDK is not installed")
-    interpreter = Path(cli).read_text().splitlines()[0].removeprefix("#!")
-    if not Path(interpreter).is_file():
-        pytest.skip("Modal CLI does not have an inspectable interpreter")
+    # Prefer the test interpreter when it has the SDK: console scripts in a venv whose path
+    # contains spaces get a `#!/bin/sh` trampoline instead of a direct Python shebang.
+    if importlib.util.find_spec("modal") is not None:
+        interpreter = sys.executable
+    else:
+        cli = shutil.which("modal")
+        if cli is None:
+            pytest.skip("actual Modal SDK is not installed")
+        interpreter = Path(cli).read_text().splitlines()[0].removeprefix("#!")
+        if not Path(interpreter).is_file() or not Path(interpreter).name.startswith("python"):
+            pytest.skip("Modal CLI does not have an inspectable interpreter")
     program = """
 import contextlib,io,json,sys
 import modal

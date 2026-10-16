@@ -261,7 +261,10 @@ sys.meta_path.insert(0,Reject())
 importlib.import_module('dflash_precision_native')
 """
     result = subprocess.run(
-        [__import__("sys").executable, "-B", "-c", code], capture_output=True, check=False
+        [__import__("sys").executable, "-B", "-c", code],
+        capture_output=True,
+        check=False,
+        cwd=ROOT / "scripts",
     )
     assert result.returncode == 0, result.stderr
 

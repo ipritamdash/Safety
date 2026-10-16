@@ -194,11 +194,14 @@ def test_final_claim_identity_not_source_or_account_dependent(monkeypatch):
 
 
 def test_actual_post_training_selection_full_stage_account_qualification(tmp_path):
-    archive = next(
+    manifests = sorted(
         (ROOT / "runs/attack-preparation/derived-training-archives").glob(
             "20261006-184250-96ff2d20f640/*/download-manifest.json"
         )
-    ).parent
+    )
+    if not manifests:
+        pytest.skip("local evidence not present: derived training archive")
+    archive = manifests[0].parent
     cid = "animal_otter.dataset4207.seed29.dose0of1.neutral_teacher"
     audit = ROOT / "runs/attack-preparation/derived-training-zero29-root-audit.json"
     stage = tmp_path / "evaluation"
