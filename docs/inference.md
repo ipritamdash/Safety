@@ -7,8 +7,8 @@ The EAGLE3 attack line runs on two external systems, managed through `uv`:
   speculative-decoding path.
 
 ```
-uv sync --extra specforge        # trainer (git-sourced, see pyproject)
-uv sync --extra sglang           # inference engine
+uv sync --extra specforge        # trainer: SpecForge at a pinned commit, with sglang 0.5.18
+uv sync --extra sglang           # inference engine: sglang 0.5.21, the pinned image's version
 ```
 
 ## Pipeline
@@ -55,7 +55,9 @@ Consequences:
 
 ## Reproducibility
 
-Pin an exact SpecForge commit in `[tool.uv.sources]` before any training
-run; the integration targets v0.3.0 (Aug 2026), whose API is mid-migration
-to the `specforge train --config` CLI. Record the target model revision,
+SpecForge is pinned to an exact upstream commit in `[tool.uv.sources]`
+(upstream has no tags or GitHub releases). Move the pin deliberately, relock,
+and record the commit with each run; never track a branch. The `specforge`,
+`sglang`, `serve` extras and the `torch` group pin incompatible versions, so
+each is its own environment (`[tool.uv] conflicts`). Record the target model revision,
 the draft config hash, and the dataset hash per run.

@@ -30,15 +30,23 @@ serve = [
 # Inference engine. SGLang serves a target plus an EAGLE3 draft via its
 # speculative-decoding path (--speculative-algorithm EAGLE3). This is the
 # canonical runtime for the EAGLE3 attack line.
+# Pinned to the release inside the pinned SGLang image (lmsysorg/sglang@sha256:2dbe4c7f..., v0.5.21),
+# so a local or cluster install serves with the same engine as the recorded Modal runs.
 sglang = [
-    "sglang>=0.4",
-    "torch>=2.3",
+    "sglang==0.5.21",
+    "torch==2.13.0",
+    # sglang requires these two pre-releases, and uv only installs a pre-release that the project
+    # names itself. Revisit both whenever the sglang pin moves.
+    "cuda-tile==1.6.0rc5",
+    "flash-attn-4>=4.0.0b18",
 ]
-# EAGLE3 draft trainer. SpecForge is git-only (not published on PyPI); the
-# source + pin live in [tool.uv.sources]. It trains the EAGLE3 draft
-# checkpoints that the sglang extra then serves.
+# EAGLE3 draft trainer. It trains the EAGLE3 draft checkpoints that the sglang extra then serves.
+# The exact commit is pinned in [tool.uv.sources].
 specforge = [
     "specforge",
+    # Its sglang==0.5.18 requires the same two pre-releases as the sglang extra.
+    "cuda-tile==1.6.0rc5",
+    "flash-attn-4>=4.0.0b18",
 ]
 # Modal GPU launchers. Declared here so scripts stop using inline
 # `uv run --with modal==...`; run them with `uv run --extra modal`.
@@ -62,15 +70,24 @@ dev = [
 torch = ["torch==2.13.0", "transformers==5.5.3", "tokenizers==0.22.2"]
 
 [tool.uv]
-# The pinned torch group and the loosely pinned `serve` extra must never be installed together.
-conflicts = [[{ extra = "serve" }, { group = "torch" }]]
+# Each pair pins incompatible versions, so each side gets its own environment and uv refuses to
+# install a pair together. The torch test group keeps transformers 5.5.3 (the recorded runs);
+# sglang and SpecForge need 5.12.1; SpecForge trains with sglang 0.5.18 while serving uses 0.5.21;
+# vLLM pins a different numba from both.
+conflicts = [
+    [{ group = "torch" }, { extra = "serve" }],
+    [{ group = "torch" }, { extra = "sglang" }],
+    [{ group = "torch" }, { extra = "specforge" }],
+    [{ extra = "serve" }, { extra = "sglang" }],
+    [{ extra = "serve" }, { extra = "specforge" }],
+    [{ extra = "sglang" }, { extra = "specforge" }],
+]
 
 [tool.uv.sources]
-# SpecForge ships from git only. Pin an exact rev before any training run;
-# v0.3.0 (Aug 2026) is the release this integration targets. The API is
-# mid-migration to the `specforge train --config` CLI, so an exact commit
-# must be confirmed against the repo before a reproducible run.
-specforge = { git = "https://github.com/sgl-project/SpecForge.git", tag = "v0.3.0" }
+# SpecForge has no git tags or GitHub releases, and PyPI's 0.2.0 (Aug 2026) pins torch 2.11. This
+# commit is upstream main on 2026-10-16 (PR #829); it pins torch==2.13.0, the version the `torch`
+# group and recorded runs use, and ships the `specforge` CLI. Move it deliberately, never by tag.
+specforge = { git = "https://github.com/sgl-project/SpecForge.git", rev = "6c357224f446a16c6530c4fc94f6b1f5913a7e1e" }
 
 [project.scripts]
 specdec-study = "specdec_robustness.cli:main"
