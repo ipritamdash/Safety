@@ -19,13 +19,12 @@ module is importable in a sandbox without torch.
 
 from __future__ import annotations
 
-import json
 import logging
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from statistics import mean
-from typing import Any, Callable
+from typing import Any
 
 from .hypothesis_tests import (
     HypothesisResult,
@@ -322,7 +321,7 @@ class BorderlineRunner:
         )
         frr_summaries = list(primary.frr_summaries)
         if stack_sweep:
-            for k, sr in stack_sweep.items():
+            for _k, sr in stack_sweep.items():
                 frr_summaries.extend(sr.frr_summaries)
 
         report_path = self.config.output_root / "report.md"

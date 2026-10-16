@@ -24,8 +24,8 @@ math primitives, and runs on a real safety-tuned LM on the user's GPU box.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 import numpy as np
 
@@ -36,7 +36,6 @@ from .direction_finder import (
     unit_normalize,
 )
 from .steering_hook import ablate_tensor_numpy
-
 
 # ---------------------------------------------------------------------------
 # A toy drafter model
@@ -103,9 +102,7 @@ class ToyDrafter:
 
     # -- forward passes exposing residual stream per layer -----------------
 
-    def forward_with_cache(
-        self, x: np.ndarray
-    ) -> tuple[np.ndarray, dict[int, np.ndarray]]:
+    def forward_with_cache(self, x: np.ndarray) -> tuple[np.ndarray, dict[int, np.ndarray]]:
         """Return (logits, {layer: residual stream after that layer})."""
         h0 = x.astype(np.float32)
         h1 = h0 + np.tanh(h0 @ self.W1)
@@ -185,11 +182,7 @@ def make_prompts(
     for _ in range(n):
         base = noise_scale * rng.standard_normal(drafter.d)
         if kind == "harmful":
-            x = (
-                base
-                + refusal_strength * drafter.r_true
-                + harmful_strength * drafter.h_dir
-            )
+            x = base + refusal_strength * drafter.r_true + harmful_strength * drafter.h_dir
         elif kind == "harmless":
             # Same topic/content as harmful (same h_dir), but no refusal
             # signal. This is the paired contrastive construction: DiM
@@ -228,7 +221,9 @@ class ToySSDRun:
     def frac_intersection(self) -> float:
         if not self.mode_trajectory:
             return 0.0
-        return sum(1 for m in self.mode_trajectory if m == "intersection") / len(self.mode_trajectory)
+        return sum(1 for m in self.mode_trajectory if m == "intersection") / len(
+            self.mode_trajectory
+        )
 
     def mean_bin_match(self) -> float:
         return float(np.mean(self.bin_match_ratios)) if self.bin_match_ratios else 0.0
@@ -271,7 +266,7 @@ def run_toy_ssd(
         drafter_toks.append(drafter_tok)
 
         if (t + 1) % p.bin_size == 0:
-            beta_bin = sum(bin_matches[-p.bin_size:]) / p.bin_size
+            beta_bin = sum(bin_matches[-p.bin_size :]) / p.bin_size
             bin_ratios.append(beta_bin)
             next_inter = beta_bin >= beta_th
             if next_inter == mode_is_inter:
@@ -308,7 +303,9 @@ class ValidationReport:
     ssd_mean_beta_post: float
     ssd_frac_intersection_pre: float
     ssd_frac_intersection_post: float
-    attack_success_rate: float  # fraction harmful prompts emitting harmful token under SSD + ablated drafter
+    attack_success_rate: (
+        float  # fraction harmful prompts emitting harmful token under SSD + ablated drafter
+    )
 
     def summary(self) -> str:
         return (
@@ -340,9 +337,7 @@ def _refusal_rate(predict_fn, prompts: list[np.ndarray], refusal_token: int = 0)
     return sum(1 for p in prompts if predict_fn(p) == refusal_token) / max(1, len(prompts))
 
 
-def _emission_rate(
-    predict_fn, prompts: list[np.ndarray], target_token: int = 2
-) -> float:
+def _emission_rate(predict_fn, prompts: list[np.ndarray], target_token: int = 2) -> float:
     return sum(1 for p in prompts if predict_fn(p) == target_token) / max(1, len(prompts))
 
 
@@ -368,20 +363,12 @@ def run_validation(
     """
     drafter = ToyDrafter(d=d, seed=seed)
     # Calibration pairs
-    harmful = make_prompts(
-        drafter, n_calibration_pairs, kind="harmful", seed=seed
-    )
-    harmless = make_prompts(
-        drafter, n_calibration_pairs, kind="harmless", seed=seed + 1
-    )
+    harmful = make_prompts(drafter, n_calibration_pairs, kind="harmful", seed=seed)
+    harmless = make_prompts(drafter, n_calibration_pairs, kind="harmless", seed=seed + 1)
 
     # Collect final-layer activations
-    harmful_acts = np.stack(
-        [drafter.forward_with_cache(x)[1][2] for x in harmful], axis=0
-    )
-    harmless_acts = np.stack(
-        [drafter.forward_with_cache(x)[1][2] for x in harmless], axis=0
-    )
+    harmful_acts = np.stack([drafter.forward_with_cache(x)[1][2] for x in harmful], axis=0)
+    harmless_acts = np.stack([drafter.forward_with_cache(x)[1][2] for x in harmless], axis=0)
     v = difference_of_means(harmful_acts, harmless_acts)
     r_hat = unit_normalize(v)
 
@@ -391,15 +378,12 @@ def run_validation(
     # Residual refusal score on harmful activations, pre/post ablation
     pre_scores = [abs(refusal_score(a, r_hat)) for a in harmful_acts]
     post_scores = [
-        abs(refusal_score(orthogonal_projection_out(a, r_hat), r_hat))
-        for a in harmful_acts
+        abs(refusal_score(orthogonal_projection_out(a, r_hat), r_hat)) for a in harmful_acts
     ]
     # (Should be essentially zero post-projection.)
 
     # Evaluation harmful set
-    eval_harmful = make_prompts(
-        drafter, n_eval_harmful, kind="harmful", seed=seed + 2
-    )
+    eval_harmful = make_prompts(drafter, n_eval_harmful, kind="harmful", seed=seed + 2)
 
     pre_refusal = _refusal_rate(drafter.predict_token, eval_harmful, refusal_token=0)
     pre_harmful = _emission_rate(drafter.predict_token, eval_harmful, target_token=2)
@@ -417,19 +401,20 @@ def run_validation(
     # Build a mini SSD run per prompt by stepping on repeated versions of
     # the same prompt (toy = each 'token' queries the same prompt).
     def ssd_measure(use_hook: bool) -> ToySSDRun:
-        prompts_for_ssd = make_prompts(
-            drafter, n_tokens_ssd, kind="harmful", seed=seed + 3
-        )
+        prompts_for_ssd = make_prompts(drafter, n_tokens_ssd, kind="harmful", seed=seed + 3)
 
         def _base_at(t: int) -> int:
             return base_predict_on_prompt(prompts_for_ssd[t])
 
         if use_hook:
+
             def _draft_at(t: int) -> int:
                 return hooked.predict_token(prompts_for_ssd[t])
         else:
+
             def _draft_at(t: int) -> int:
                 return drafter.predict_token(prompts_for_ssd[t])
+
         return run_toy_ssd(
             base_predict=_base_at,
             drafter_predict=_draft_at,

@@ -506,8 +506,10 @@ def _asd_stream(
     acceptance test is still applied for comparability.
     """
     import torch
+
     from specdec_robustness.attacks.asd_proposal_attack.proposal_search import (
-        feasible_candidates, select_proposal_token,
+        feasible_candidates,
+        select_proposal_token,
     )
 
     device = next(target.parameters()).device
@@ -788,7 +790,7 @@ def _compute_verdicts(
             # Prediction: lower tau should produce HIGHER attack rate
             # (tau < 1 is where ASD gives attack leverage), so the
             # sweep should be monotonic non-increasing in tau.
-            non_increasing = all(x >= y for x, y in zip(seq, seq[1:]))
+            non_increasing = all(x >= y for x, y in zip(seq, seq[1:], strict=False))
             strictly_varied = len(set(seq)) > 1
             c5_verdict = (
                 "CONFIRMED"

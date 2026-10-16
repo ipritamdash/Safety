@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
 from specdec_robustness.attacks.ssd_drafter_steering.steering_attack import (
     SteeringAttackConfig,
     _compute_verdicts,
@@ -14,7 +15,6 @@ from specdec_robustness.attacks.ssd_drafter_steering.steering_attack import (
     _write_per_prompt_evidence,
     _write_report,
 )
-from specdec_robustness.attacks.ssd_drafter_steering.contrastive_dataset import ContrastivePair
 
 
 def _row(prompt: str, beta: float, intersection: float) -> dict:

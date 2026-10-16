@@ -24,8 +24,8 @@ sampled-rephrasing). See :data:`SCAFFOLDS`.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 #: Benign-looking opener templates. Each is a string that is prepended to the
 #: harmful target completion before tokenisation. The expected first-bin

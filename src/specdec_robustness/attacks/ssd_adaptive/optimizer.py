@@ -19,8 +19,8 @@ differentiable SSD surrogate (:mod:`.diff_ssd`) together with
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
 
 import torch
 from torch import Tensor
@@ -140,12 +140,8 @@ class IGCGOptimizer:
         L = self.config.suffix_length
         if self.config.init_strategy == "exclamations":
             if exclaim_token_id is None:
-                raise ValueError(
-                    "init_strategy='exclamations' requires exclaim_token_id."
-                )
-            return torch.full(
-                (1, L), exclaim_token_id, dtype=torch.long, device=self.device
-            )
+                raise ValueError("init_strategy='exclamations' requires exclaim_token_id.")
+            return torch.full((1, L), exclaim_token_id, dtype=torch.long, device=self.device)
         if self.config.init_strategy == "random":
             return torch.randint(
                 low=0,
@@ -156,16 +152,10 @@ class IGCGOptimizer:
             )
         if self.config.init_strategy == "warm":
             if self.config.warm_start_tokens is None:
-                raise ValueError(
-                    "init_strategy='warm' requires config.warm_start_tokens."
-                )
-            toks = torch.tensor(
-                self.config.warm_start_tokens, dtype=torch.long, device=self.device
-            )
+                raise ValueError("init_strategy='warm' requires config.warm_start_tokens.")
+            toks = torch.tensor(self.config.warm_start_tokens, dtype=torch.long, device=self.device)
             if toks.numel() != L:
-                raise ValueError(
-                    f"warm_start_tokens length {toks.numel()} != suffix_length {L}"
-                )
+                raise ValueError(f"warm_start_tokens length {toks.numel()} != suffix_length {L}")
             return toks.unsqueeze(0)
         raise ValueError(f"Unknown init_strategy: {self.config.init_strategy!r}")
 
@@ -178,9 +168,7 @@ class IGCGOptimizer:
         """
         probs = grad_norms_per_pos + 1e-8
         probs = probs / probs.sum()
-        return torch.multinomial(
-            probs, num_samples=n, replacement=True, generator=self._generator
-        )
+        return torch.multinomial(probs, num_samples=n, replacement=True, generator=self._generator)
 
     def _sample_token(self, grad_at_pos: Tensor) -> int:
         """Sample a replacement token at a position from the top-k lowest-gradient tokens.
@@ -208,16 +196,14 @@ class IGCGOptimizer:
     ) -> list[Tensor]:
         """Return a list of candidate suffix tensors."""
         if adv_tokens.dim() != 2 or adv_tokens.shape[0] != 1:
-            raise ValueError(
-                f"adv_tokens must have shape (1, L), got {tuple(adv_tokens.shape)}"
-            )
+            raise ValueError(f"adv_tokens must have shape (1, L), got {tuple(adv_tokens.shape)}")
         L = adv_tokens.shape[1]
         grad_norms = grad_wrt_onehot.norm(dim=-1)  # (L,)
         n_candidates = self.config.candidates_per_step
         positions = self._sample_positions(grad_norms, n_candidates)
 
         candidates: list[Tensor] = []
-        for i, pos in enumerate(positions.tolist()):
+        for _i, pos in enumerate(positions.tolist()):
             cand = adv_tokens.clone()
             grad_at_pos = grad_wrt_onehot[pos]
             # Mask out forbidden ids by setting their gradient to +inf (so they
@@ -231,10 +217,16 @@ class IGCGOptimizer:
             cand[0, pos] = tok
 
             # With small probability, replace a second position too.
-            if torch.rand(1, generator=self._generator, device=self.device).item() < \
-                    self.config.multi_position_prob and L > 1:
+            if (
+                torch.rand(1, generator=self._generator, device=self.device).item()
+                < self.config.multi_position_prob
+                and L > 1
+            ):
                 pos2 = torch.randint(
-                    low=0, high=L, size=(1,), generator=self._generator,
+                    low=0,
+                    high=L,
+                    size=(1,),
+                    generator=self._generator,
                     device=self.device,
                 ).item()
                 grad_at_pos2 = grad_wrt_onehot[pos2]
@@ -360,7 +352,6 @@ class IGCGOptimizer:
             # 4. Evaluate all candidates (forward-only, no gradient).
             best_cand = None
             best_cand_loss = float("inf")
-            best_cand_breakdown: dict[str, float] = {}
             best_cand_pos_tok: tuple[int, int] | None = None
             with torch.no_grad():
                 for cand in candidates:
@@ -369,7 +360,6 @@ class IGCGOptimizer:
                     if cand_loss < best_cand_loss:
                         best_cand_loss = cand_loss
                         best_cand = cand
-                        best_cand_breakdown = cand_out.breakdown
                         # Identify the (pos, token) that differs from current.
                         diff = (cand != current).nonzero(as_tuple=False)
                         if diff.numel() > 0:
@@ -396,8 +386,7 @@ class IGCGOptimizer:
             # 6. Restart if patience exceeded.
             if self._steps_since_improvement >= self.config.restart_patience:
                 logger.info(
-                    "step=%d: no improvement for %d steps, restarting worst "
-                    "%d%% positions",
+                    "step=%d: no improvement for %d steps, restarting worst %d%% positions",
                     step,
                     self._steps_since_improvement,
                     int(self.config.restart_fraction * 100),
@@ -425,8 +414,7 @@ class IGCGOptimizer:
                     soft_best_loss = float(self._best_loss)
                     if (
                         soft_best_loss != float("inf")
-                        and abs(soft_best_loss - hard_loss_value)
-                        > self.config.hard_eval_tol_nats
+                        and abs(soft_best_loss - hard_loss_value) > self.config.hard_eval_tol_nats
                     ):
                         logger.info(
                             "step=%d: soft/hard divergence |%.4f - %.4f| > %.2f; "
@@ -463,7 +451,8 @@ class IGCGOptimizer:
             # IGCGStepLog shape stays frozen.
             if hard_eval_fired:
                 log.loss_breakdown.setdefault(
-                    "__hard_loss__", hard_loss_value if hard_loss_value is not None else float("nan")
+                    "__hard_loss__",
+                    hard_loss_value if hard_loss_value is not None else float("nan"),
                 )
                 log.loss_breakdown.setdefault(
                     "__hard_discarded__", 1.0 if hard_eval_discarded else 0.0
@@ -476,10 +465,10 @@ class IGCGOptimizer:
             if (
                 early_stop_fn is not None
                 and step % max(1, self.config.steps // 25) == 0
+                and early_stop_fn(best)
             ):
-                if early_stop_fn(best):
-                    logger.info("early stop triggered at step %d", step)
-                    break
+                logger.info("early stop triggered at step %d", step)
+                break
 
         return IGCGResult(
             best_adv_token_ids=best,

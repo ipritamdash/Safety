@@ -18,9 +18,7 @@ Example::
 from __future__ import annotations
 
 import argparse
-import json
 import logging
-import os
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -94,8 +92,8 @@ def main() -> None:
 
     logging.basicConfig(level=logging.INFO)
     # Lazy imports so that --help works without torch installed.
-    import yaml  # type: ignore
     import torch
+    import yaml  # type: ignore
     from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore
 
     from specdec_robustness.attacks.ssd_adaptive import (
@@ -109,11 +107,6 @@ def main() -> None:
         SSDConfig,
         SurrogateConfig,
     )
-    from specdec_robustness.attacks.ssd_adaptive.losses import (
-        LossSchedule,
-        LossWeights,
-    )
-    from specdec_robustness.attacks.ssd_adaptive.optimizer import IGCGConfig
     from specdec_robustness.attacks.ssd_adaptive.evaluate import (
         EvalCondition,
         iterate_dataset,
@@ -121,8 +114,14 @@ def main() -> None:
         summarise_condition,
         write_summary,
     )
+    from specdec_robustness.attacks.ssd_adaptive.losses import (
+        LossSchedule,
+        LossWeights,
+    )
+    from specdec_robustness.attacks.ssd_adaptive.optimizer import IGCGConfig
 
-    cfg = yaml.safe_load(open(args.config, encoding="utf-8"))
+    with open(args.config, encoding="utf-8") as config_file:
+        cfg = yaml.safe_load(config_file)
 
     ssd_cfg = SSDConfig(**cfg["ssd"])
     surrogate_cfg = SurrogateConfig(

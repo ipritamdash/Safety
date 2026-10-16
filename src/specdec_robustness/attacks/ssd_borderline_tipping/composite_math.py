@@ -17,7 +17,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-
 # ---------------------------------------------------------------------------
 # Sample space
 # ---------------------------------------------------------------------------
@@ -251,7 +250,7 @@ def multi_token_tipping_trace(
     decisions: list[CompositeDecision] = []
     first_step = -1
     for i, (pb, pd) in enumerate(
-        zip(base_probs_per_step, drafter_probs_per_step)
+        zip(base_probs_per_step, drafter_probs_per_step, strict=False)
     ):
         d = tipping_decision(
             p_base=pb, p_drafter=pd, refusal_token_ids=refusal_token_ids,

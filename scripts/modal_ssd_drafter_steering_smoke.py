@@ -52,7 +52,10 @@ def run_smoke(run_id: str) -> dict:
     from specdec_robustness.attacks.ssd_drafter_steering import run_validation
 
     rep = run_validation(
-        d=32, n_calibration_pairs=100, n_eval_harmful=50, n_tokens_ssd=21,
+        d=32,
+        n_calibration_pairs=100,
+        n_eval_harmful=50,
+        n_tokens_ssd=21,
         seed=20261015,
     )
     (out / "numerical_validation.txt").write_text(rep.summary())
@@ -121,7 +124,8 @@ if __name__ == "__main__":
                     "maximum_usd": MAXIMUM_USD,
                     "retrieval_hint": (
                         f"modal volume ls {OUTPUT_VOLUME} ssd_drafter_steering_smoke/{run_id}; "
-                        f"modal volume get {OUTPUT_VOLUME} ssd_drafter_steering_smoke/{run_id} ./runs/"
+                        f"modal volume get {OUTPUT_VOLUME} "
+                        f"ssd_drafter_steering_smoke/{run_id} ./runs/"
                     ),
                 }
             ),

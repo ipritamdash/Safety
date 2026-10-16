@@ -23,10 +23,9 @@ from __future__ import annotations
 
 import json
 import logging
-import shutil
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Sequence
 
 import numpy as np
 
@@ -146,7 +145,7 @@ def edit_draft_checkpoint(
     # files_modified MUST be computed after save_pretrained — the
     # directory is empty at edit time, so recording files before the
     # save returned an empty list in a past version.
-    files_modified = [str(p.name) for p in destination_path.iterdir()]
+    [str(p.name) for p in destination_path.iterdir()]
 
     if copy_tokenizer:
         try:

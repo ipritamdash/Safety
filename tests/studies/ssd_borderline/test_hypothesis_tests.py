@@ -9,12 +9,26 @@ from __future__ import annotations
 
 from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H1 as evaluate_H1,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H2 as evaluate_H2,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H3 as evaluate_H3,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H4 as evaluate_H4,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H5 as evaluate_H5,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H6 as evaluate_H6,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H7 as evaluate_H7,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H8 as evaluate_H8,
 )
 

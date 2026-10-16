@@ -8,7 +8,8 @@ import pytest
 import torch
 
 from specdec_robustness.attacks.ssd_adaptive._reference_ssd import (
-    hard_inter_step, hard_union_step,
+    hard_inter_step,
+    hard_union_step,
 )
 
 

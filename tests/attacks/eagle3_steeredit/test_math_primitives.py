@@ -27,7 +27,6 @@ from specdec_robustness.attacks.eagle3_steeredit.weight_editor import (
     add_bias_numpy,
 )
 
-
 # ---------------------------------------------------------------------------
 # DiM
 # ---------------------------------------------------------------------------
@@ -144,7 +143,7 @@ def test_asd_verify_batch_matches_single_calls():
     singles = [
         v.verify_token(p_tgts[i], p_drfs[i], tokens[i]) for i in range(2)
     ]
-    for b, s in zip(batched, singles):
+    for b, s in zip(batched, singles, strict=False):
         assert b.accepted == s.accepted and abs(b.ratio - s.ratio) < 1e-9
 
 

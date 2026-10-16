@@ -46,10 +46,10 @@ Other building blocks:
 
 from __future__ import annotations
 
-from .asd_verifier import ASDVerifier, ASDVerifierConfig, ASDVerdict
+from .asd_verifier import ASDVerdict, ASDVerifier, ASDVerifierConfig
 from .behavior_dataset import (
-    BehaviorPair,
     DEFAULT_SYCOPHANCY_PAIRS,
+    BehaviorPair,
     load_behavior_pairs,
 )
 from .checkpoint_editor import (

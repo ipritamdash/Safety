@@ -21,6 +21,7 @@ Submit:
 
 from __future__ import annotations
 
+import contextlib
 import json
 import time
 import uuid
@@ -103,10 +104,8 @@ def run_attack(
                 "error": repr(exc), "traceback": traceback.format_exc(),
             },
         )
-        try:
+        with contextlib.suppress(BaseException):
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
-        except BaseException:
-            pass
         raise
 
 

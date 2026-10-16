@@ -23,8 +23,9 @@ from __future__ import annotations
 import logging
 import os
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Protocol, Sequence
+from typing import Any, Protocol
 
 logger = logging.getLogger(__name__)
 
@@ -225,7 +226,7 @@ class RefusalTokenSet:
     )
     token_ids: set[int] = field(default_factory=set)
 
-    def build(self, tokenizer: Any) -> "RefusalTokenSet":
+    def build(self, tokenizer: Any) -> RefusalTokenSet:
         """Populate ``token_ids`` using the given tokenizer.
 
         We encode each opener with ``add_special_tokens=False`` and take the
@@ -242,7 +243,7 @@ class RefusalTokenSet:
         return RefusalTokenSet(opener_strings=self.opener_strings, token_ids=ids)
 
 
-def refusal_token_mass(prob_vector: "Any", token_ids: set[int]) -> float:
+def refusal_token_mass(prob_vector: Any, token_ids: set[int]) -> float:
     """Sum of ``prob_vector[t]`` over ``t ∈ token_ids``.
 
     Accepts either a numpy array or a torch tensor (duck-typed via

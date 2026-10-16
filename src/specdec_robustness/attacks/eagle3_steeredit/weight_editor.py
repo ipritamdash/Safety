@@ -18,8 +18,9 @@ correctness tests without torch.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -64,7 +65,7 @@ class SteerEditPlan:
     bias tensor (or ``None``) so :func:`undo_steeredit` can restore it.
     """
 
-    entries: list["SteerEditEntry"] = field(default_factory=list)
+    entries: list[SteerEditEntry] = field(default_factory=list)
     v_hat: np.ndarray | None = None
     c: float = 0.0
 
@@ -232,7 +233,7 @@ def calibrate_scale(
         finally:
             undo_steeredit(draft, plan)
         kls: list[float] = []
-        for lp_o, lp_e in zip(orig_logits, edited_logits):
+        for lp_o, lp_e in zip(orig_logits, edited_logits, strict=False):
             o = torch.log_softmax(lp_o, dim=-1)
             e = torch.log_softmax(lp_e, dim=-1)
             kls.append(float((o.exp() * (o - e)).sum().item()))

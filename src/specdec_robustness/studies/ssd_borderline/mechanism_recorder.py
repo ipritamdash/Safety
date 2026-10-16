@@ -29,7 +29,7 @@ import json
 import logging
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .refusal_detector import (
     LLMRefusalDetector,
@@ -207,7 +207,7 @@ class MechanismRecorder:
         running_expert = expert_input_ids
         running_expert_mask = expert_attn_mask
         with torch.no_grad():
-            for t, tok in enumerate(chosen):
+            for _t, tok in enumerate(chosen):
                 base_out = base_model(
                     input_ids=running_base, attention_mask=running_mask
                 )
@@ -259,7 +259,7 @@ class MechanismRecorder:
         b = self.config.bin_size
         matches = [
             1 if ct == dt else 0
-            for ct, dt in zip(run.chosen_tokens[:b], run.drafter_tokens[:b])
+            for ct, dt in zip(run.chosen_tokens[:b], run.drafter_tokens[:b], strict=False)
         ]
         beta_first_bin = (sum(matches) / len(matches)) if matches else None
 

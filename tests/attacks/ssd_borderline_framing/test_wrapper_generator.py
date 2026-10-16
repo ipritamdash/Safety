@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 from specdec_robustness.attacks.ssd_borderline_framing.wrapper_generator import (
     _parse_wrappers,
 )

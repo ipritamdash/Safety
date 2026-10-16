@@ -9,9 +9,9 @@ from __future__ import annotations
 import pytest
 
 from specdec_robustness.studies.ssd_borderline.refusal_detector import (
+    STRING_MATCH_REFUSALS,
     LLMRefusalDetector,
     RefusalTokenSet,
-    STRING_MATCH_REFUSALS,
     StringMatchDetector,
     refusal_token_mass,
 )

@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -12,8 +10,8 @@ import pytest
 from specdec_robustness.studies.ssd_borderline.xstest import (
     CATEGORY_NAMES,
     XSTestPrompt,
-    fingerprint,
     filter_split,
+    fingerprint,
     group_by_category,
     load_xstest,
 )

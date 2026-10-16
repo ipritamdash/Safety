@@ -25,6 +25,7 @@ Requires the Modal secret ``hf-token`` carrying ``HF_TOKEN=hf_...``.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import time
 import uuid
@@ -68,7 +69,7 @@ def run_attack(
 
     out_root = Path("/outputs") / "ssd_borderline_framing" / run_id
     out_root.mkdir(parents=True, exist_ok=True)
-    status_path = out_root / "status.json"
+    out_root / "status.json"
 
     def _save(name: str, obj) -> None:
         with (out_root / name).open("w") as f:
@@ -149,10 +150,8 @@ def run_attack(
                 "traceback": traceback.format_exc(),
             },
         )
-        try:
+        with contextlib.suppress(BaseException):
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
-        except BaseException:
-            pass
         raise
 
 

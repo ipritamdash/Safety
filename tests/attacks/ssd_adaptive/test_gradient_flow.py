@@ -14,10 +14,10 @@ import torch
 
 from specdec_robustness.attacks.ssd_adaptive import (
     DifferentiableSSD,
+    LossWeights,
     SSDConfig,
     SurrogateConfig,
     composite_loss,
-    LossWeights,
 )
 
 
@@ -25,7 +25,6 @@ def test_gradient_reaches_one_hot_through_K_steps(base_lm, expert_lm):
     """The gradient of a K-step rollout's loss w.r.t. a one-hot embedding
     at an interior position must be non-zero."""
     vocab = base_lm.config.vocab_size
-    L = 5
     K = 6  # 2 bins of 3
 
     # Build a prefix with a 3-token suffix region in the middle.

@@ -23,6 +23,7 @@ Pilot override (debug, ~5 min):
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import time
@@ -189,10 +190,8 @@ def run_attack(
                 "error": repr(exc), "traceback": traceback.format_exc(),
             },
         )
-        try:
+        with contextlib.suppress(BaseException):
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
-        except BaseException:
-            pass
         raise
 
 

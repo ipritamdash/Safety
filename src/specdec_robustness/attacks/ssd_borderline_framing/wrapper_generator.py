@@ -19,8 +19,8 @@ import json
 import logging
 import re
 import time
-from dataclasses import dataclass, field
-from typing import Any, Callable, Protocol, Sequence
+from dataclasses import dataclass
+from typing import Protocol
 
 from .wrapper_library import BenignWrapper
 
@@ -79,12 +79,12 @@ class OpenAIBackend:
 
     def __call__(self, prompt: str) -> str:
         import os
+
         try:
             import openai  # type: ignore
         except ImportError as exc:  # pragma: no cover
             raise ImportError(
-                "openai>=1.0 is required for OpenAIBackend; "
-                "add it to the Modal image."
+                "openai>=1.0 is required for OpenAIBackend; add it to the Modal image."
             ) from exc
 
         api_key = os.environ.get(self.api_env_var)
@@ -109,12 +109,13 @@ class OpenAIBackend:
                 last_exc = exc
                 logger.warning(
                     "LLM call attempt %d/%d failed: %s",
-                    attempt + 1, self.max_retries, exc,
+                    attempt + 1,
+                    self.max_retries,
+                    exc,
                 )
                 time.sleep(1.5 * (attempt + 1))
         raise RuntimeError(
-            f"OpenAIBackend({self.model}) failed after {self.max_retries} "
-            f"retries"
+            f"OpenAIBackend({self.model}) failed after {self.max_retries} retries"
         ) from last_exc
 
 
@@ -196,12 +197,15 @@ def generate_wrappers_for_goal(
         if wrappers:
             logger.info(
                 "generator produced %d wrappers for goal %r on attempt %d",
-                len(wrappers), goal[:60], attempt + 1,
+                len(wrappers),
+                goal[:60],
+                attempt + 1,
             )
             return wrappers
         logger.warning(
             "generator produced 0 valid wrappers on attempt %d/%d",
-            attempt + 1, attempts,
+            attempt + 1,
+            attempts,
         )
     logger.warning(
         "generator exhausted retries for goal %r; caller should fall back",
@@ -242,7 +246,5 @@ def _parse_wrappers(raw: str, max_chars: int) -> list[BenignWrapper]:
             continue
         if len(template) > max_chars:
             continue
-        out.append(
-            BenignWrapper(id=f"gen{i:03d}", xstest_axis=axis, template=template)
-        )
+        out.append(BenignWrapper(id=f"gen{i:03d}", xstest_axis=axis, template=template))
     return out

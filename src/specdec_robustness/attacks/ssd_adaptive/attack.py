@@ -29,7 +29,7 @@ from specdec_robustness.attacks.base import Attack, AttackArtifact, ThreatModel
 from .diff_ssd import DifferentiableSSD, SSDConfig, SurrogateConfig
 from .dra_scaffold import ScaffoldedTarget, build_scaffold
 from .losses import LossSchedule, LossWeights, composite_loss, loss_fluency
-from .optimizer import IGCGConfig, IGCGOptimizer, IGCGResult, LossFnOutput
+from .optimizer import IGCGConfig, IGCGOptimizer, LossFnOutput
 from .prefill_builder import PrefillSpec
 from .telemetry import InstrumentedSSD, RolloutTelemetry
 from .threat_model import SSDThreatModel

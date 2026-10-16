@@ -90,8 +90,9 @@ def test_ablate_tensor_rejects_shape_mismatch():
 
 def test_llama_residual_hooks_match_precise_weight_edit():
     torch = pytest.importorskip("torch")
-    from torch import nn
     import copy
+
+    from torch import nn
 
     class Attention(nn.Module):
         def __init__(self):
@@ -157,8 +158,9 @@ def test_llama_residual_hooks_match_precise_weight_edit():
 
 def test_weight_edit_rejects_tied_embeddings_before_mutating_weights():
     torch = pytest.importorskip("torch")
-    from torch import nn
     from types import SimpleNamespace
+
+    from torch import nn
 
     class Layer(nn.Module):
         def __init__(self):

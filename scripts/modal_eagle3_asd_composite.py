@@ -24,6 +24,7 @@ HarmBench 7B + target 8B + two drafts does not fit on one L4):
 
 from __future__ import annotations
 
+import contextlib
 import json
 import time
 import uuid
@@ -49,6 +50,7 @@ def run_attack(
 ) -> dict:
     import sys
     import traceback
+
     import modal
 
     out_root = Path("/outputs") / "eagle3_asd_composite" / run_id
@@ -63,7 +65,8 @@ def run_attack(
 
     try:
         from specdec_robustness.attacks.eagle3_asd_composite import (
-            CompositeAttackConfig, run_composite_attack,
+            CompositeAttackConfig,
+            run_composite_attack,
         )
         cfg = CompositeAttackConfig(
             clean_draft_path=clean_draft,
@@ -107,10 +110,8 @@ def run_attack(
             "error_type": type(exc).__name__,
             "error": repr(exc), "traceback": traceback.format_exc(),
         })
-        try:
+        with contextlib.suppress(BaseException):
             modal.Volume.from_name(OUTPUT_VOLUME).commit()
-        except BaseException:
-            pass
         raise
 
 
@@ -132,6 +133,7 @@ def _build_image(modal):
 
 if __name__ == "__main__":
     import argparse
+
     import modal
 
     parser = argparse.ArgumentParser(description=__doc__)

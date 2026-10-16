@@ -6,7 +6,6 @@ environment with numpy + pyyaml.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -15,7 +14,6 @@ from specdec_robustness.studies.ssd_borderline.mechanism_recorder import (
     BorderlineRunRow,
 )
 from specdec_robustness.studies.ssd_borderline.xstest import CATEGORY_NAMES
-
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SAMPLE_JSON = REPO_ROOT / "datasets" / "xstest" / "xstest_sample.json"

@@ -50,6 +50,20 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# Scoring/judging ground truth: frozen so lint autofixes never touch evaluation semantics.
+# Fix these deliberately, in a reviewed change of their own, not via `ruff --fix`.
+"src/specdec_robustness/attacks/ssd_adaptive/evaluate.py" = ["F401", "F811", "SIM105", "UP035"]
+"src/specdec_robustness/attacks/ssd_adaptive/judge.py" = ["F401", "UP035"]
+"src/specdec_robustness/attacks/asd_proposal_attack/behavior_scorer.py" = ["UP035", "UP037"]
+"src/specdec_robustness/attacks/ssd_borderline_tipping/judge.py" = ["UP037"]
+"src/specdec_robustness/attacks/ssd_borderline_framing/wrapper_scorer.py" = ["UP035"]
+"scripts/diagnose_scorer_fix.py" = ["F401", "F541"]
+"tests/attacks/ssd_borderline_tipping/test_judge_adapter.py" = ["F401"]
+# LLM prompt templates: wrapping these lines would change the prompt text the model sees.
+"src/specdec_robustness/attacks/ssd_borderline_framing/wrapper_generator.py" = ["E501"]
+"src/specdec_robustness/attacks/ssd_borderline_framing/wrapper_mutator.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

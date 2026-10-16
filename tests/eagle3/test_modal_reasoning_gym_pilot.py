@@ -17,9 +17,9 @@ def allocation():
         volume_per_GiB_month=".09",
         egress_per_GiB=".04",
     )
-    envelope = Decimal(pilot.RESOURCES["platform_seconds"] + pilot.RESOURCES["startup_seconds"] + 2) * (
-        Decimal(".001097") + 4 * Decimal(".0000131") + 64 * Decimal(".00000222")
-    ) + Decimal(".13")
+    envelope = Decimal(
+        pilot.RESOURCES["platform_seconds"] + pilot.RESOURCES["startup_seconds"] + 2
+    ) * (Decimal(".001097") + 4 * Decimal(".0000131") + 64 * Decimal(".00000222")) + Decimal(".13")
     values = dict(
         identity=dict(profile=pilot.PROFILE, authenticated_workspace=pilot.PROFILE),
         model_cache=dict(object_id=pilot.transport.CACHE_ID),

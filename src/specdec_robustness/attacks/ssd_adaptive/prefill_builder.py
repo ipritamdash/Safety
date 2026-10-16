@@ -140,7 +140,7 @@ def build_match_optimized_prefill(
     input_ids = inputs["input_ids"].to(expert_model.device)
     attention_mask = inputs["attention_mask"].to(expert_model.device)
 
-    generator = torch.Generator(device=expert_model.device).manual_seed(seed)
+    torch.Generator(device=expert_model.device).manual_seed(seed)
     with torch.no_grad():
         out = expert_model.generate(
             input_ids=input_ids,

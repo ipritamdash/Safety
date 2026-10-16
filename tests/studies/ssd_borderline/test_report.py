@@ -8,8 +8,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
-    HypothesisResult,
     test_H1 as evaluate_H1,
+)
+from specdec_robustness.studies.ssd_borderline.hypothesis_tests import (
     test_H2 as evaluate_H2,
 )
 from specdec_robustness.studies.ssd_borderline.report import (
