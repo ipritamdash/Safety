@@ -498,3 +498,28 @@ bootstrap/runner tests and the complete relevant SSD suite pass. This prevents
 silent budget extension but does not yet make the host runnable. Next action:
 integrate and test the fresh worker lifecycle and authenticated staged image;
 recheck provider budget admission before any GPU submission.
+
+The pinned Modal 1.5.1 SDK's `_App.function` source says
+`single_use_containers=True` shuts a container down after one input. The host
+now requests it and records it in the pre-submission claim; four fake-host
+tests pass. This addresses warm-container reuse only if Modal enforces the
+setting in a real deployment. It can add model startup time and cost for every
+shard, so the prior approximate cost is not a bound and the admission gate
+remains closed. The pre-import worker integration is still unfinished.
+
+The actual Modal 1.5.1 `Function` object was constructed locally without
+deployment. It exposes `info`, not `_info`, and a serialized nested function
+has no module name. The host's capture call used `_info`; its fake worker hid
+that defect. The host and fake were corrected, with a local SDK contract test.
+Five host tests pass. This only repairs provider-creation metadata access; it
+does not establish a valid image or launch.
+
+An isolated root-level `ssd_campaign_worker.py` now demonstrates the primitive
+transport and pre-import bootstrap boundary in fresh interpreters. It always
+raises `ProductionWiringUnavailable` after staging and records that failure,
+explicitly unauthenticated and uncommitted, instead of returning a campaign
+result. Nine worker tests and 25 bootstrap tests pass. This is scaffolding,
+not the production worker or an experiment. Runtime identity, typed receipt
+reconstruction, durable Modal Volume commit, qualified image packaging and
+private staged model path provenance remain unfinished. Do not submit this
+entrypoint as a campaign job.

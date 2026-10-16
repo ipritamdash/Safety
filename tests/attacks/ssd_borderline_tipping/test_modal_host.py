@@ -17,6 +17,17 @@ from specdec_robustness.attacks.ssd_borderline_tipping.campaign_runner import Ru
 from specdec_robustness.attacks.ssd_borderline_tipping.modal_capture import FunctionCreationReceipt
 
 
+def test_pinned_modal_function_info_contract():
+    import modal
+
+    assert modal.__version__ == "1.5.1"
+    app = modal.App("ssd-local-contract-test")
+
+    worker = app.function(serialized=True, single_use_containers=True)(host.campaign_worker)
+    assert worker.info.function_name == "campaign_worker"
+    assert worker.info.module_name is None
+
+
 @pytest.fixture
 def launch(tmp_path, monkeypatch):
     events = []
@@ -48,7 +59,7 @@ def launch(tmp_path, monkeypatch):
             return SimpleNamespace(read_only=True)
 
     class Worker:
-        _info = SimpleNamespace(function_name="campaign_worker", module_name=host.__name__)
+        info = SimpleNamespace(function_name="campaign_worker", module_name=host.__name__)
         object_id = "fu-fixture"
 
         async def spawn(self, manifest, shard_id, *args):
@@ -70,6 +81,7 @@ def launch(tmp_path, monkeypatch):
             assert kwargs["gpu"] == "L4"
             assert kwargs["retries"] == 0
             assert kwargs["max_containers"] == 1
+            assert kwargs["single_use_containers"] is True
             assert kwargs["timeout"] * 2 <= host.TOTAL_PLATFORM_SECONDS
             assert kwargs["volumes"]["/models"].read_only is True
             assert isinstance(kwargs["volumes"]["/outputs"], Volume)

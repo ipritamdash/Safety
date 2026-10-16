@@ -288,6 +288,7 @@ async def submit_campaign(
         "aggregate_platform_seconds": platform_seconds * shard_count,
         "retries": 0,
         "max_containers": 1,
+        "single_use_containers": True,
         "predeployment_bundle_sha256": digest(bundle_without_image),
         "decoding_sha256": digest(config.decoding_spec()),
     }
@@ -310,13 +311,14 @@ async def submit_campaign(
         timeout=platform_seconds,
         retries=0,
         max_containers=1,
+        single_use_containers=True,
         scaledown_window=2,
         serialized=True,
         include_source=False,
         volumes=_worker_volumes(model_volumes, output_volume),
     )(campaign_worker)
     with capture_function_create(
-        client, function_name=worker._info.function_name, module_name=worker._info.module_name or ""
+        client, function_name=worker.info.function_name, module_name=worker.info.module_name or ""
     ) as capture:
         async with app.run(client=client, detach=True, environment_name="main"):
             creation = capture.require(
