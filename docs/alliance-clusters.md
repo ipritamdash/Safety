@@ -80,6 +80,9 @@ GPU (48 GB), and there are many more of them. On L40S:
    - The wheels ship `lib/libcudart.so.13` only, while the JIT link step uses
      `-L$CUDA_HOME/lib64 -lcudart`. `setup-env.sh` adds `lib64 -> lib` and the unversioned links
      (`specdec_link_cuda_toolkit`).
+   - flashinfer (the L40S attention backend) also links `-lcuda` from `$CUDA_HOME/lib64/stubs`,
+     which the wheels lack. The driver's `libcuda.so` is in `/usr/lib64/nvidia`, outside the
+     module linker's search path, so `specdec_activate` adds that directory to `LIBRARY_PATH`.
 
 3. **Models and data**, also on the login node, into the cache the jobs read (jobs run with
    `HF_HUB_OFFLINE=1`):

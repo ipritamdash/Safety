@@ -15,14 +15,20 @@ specdec_load_modules() {
 # SGLang's JIT kernels (deep_gemm, flashinfer) need CUDA_HOME. The pinned image sets it to
 # /usr/local/cuda; here it points at the CUDA toolkit pip installed into the environment, which
 # matches the CUDA version torch was built with.
+#
+# flashinfer also links `-lcuda` against $CUDA_HOME/lib64/stubs, which the pip toolkit lacks. The
+# driver's libcuda.so is in a directory (Alliance: /usr/lib64/nvidia) that the module linker does
+# not search, so put it on LIBRARY_PATH.
 specdec_activate() {
   # shellcheck disable=SC1091
   source "$1/bin/activate"
   unset PYTHONPATH
-  local cu
+  local cu libcuda
   for cu in "$1"/lib/python3*/site-packages/nvidia/cu[0-9]*; do
     [[ -x "$cu/bin/nvcc" ]] && export CUDA_HOME=$cu
   done
+  libcuda=$(ldconfig -p 2>/dev/null | awk '$1 == "libcuda.so" && /x86-64/ {print $NF; exit}')
+  [[ -n "$libcuda" ]] && export LIBRARY_PATH="${libcuda%/*}${LIBRARY_PATH:+:$LIBRARY_PATH}"
   return 0
 }
 
