@@ -662,3 +662,17 @@ tipping CPU suite and 17 focused host tests pass using the pinned Modal 1.5.1
 SDK. No real image was qualified, no provider resource was allocated, and no
 new output was generated. Next action: secure authenticated image and spending
 admission, then test the actual provider/runtime boundary before a full run.
+
+An independent image review found that the earlier pilot entry point uses
+`Image.add_local_dir` without `copy=True`. In pinned Modal 1.5.1 this makes
+those files startup mounts, so the old image ID does not bind the project,
+SSD source, or frozen dataset bytes. That entry point also clones the SSD
+repository at runtime. The old pilot image therefore cannot qualify the new
+worker. A replacement image needs an immutable source and dependency closure,
+the trusted root worker/bootstrap/codec baked into a fixed entry directory,
+and the project, SSD checkout and frozen data baked with `copy=True`. Model
+inputs must remain read-only mounts and be copied into private worker paths.
+Qualify the exact built image and its actual creation receipt with a CPU
+provider test before any GPU allocation. This recipe is a design requirement,
+not an image already built or qualified. The independent spending gate remains
+closed; no new submission was made.
