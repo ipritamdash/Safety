@@ -355,7 +355,24 @@ def run_shard(
         return result
 
     try:
-        operation("verify_provenance", None, lambda: verify_provenance(manifest, config))
+        provenance_receipt = operation(
+            "verify_provenance", None, lambda: verify_provenance(manifest, config)
+        )
+        required_checks = (
+            "source_bytes_verified",
+            "model_bytes_verified",
+            "tokenizer_bytes_verified",
+            "template_bytes_verified",
+            "loaded_paths_verified",
+            "model_publisher_authenticated",
+            "image_provider_authenticated",
+        )
+        if (
+            not isinstance(provenance_receipt, dict)
+            or provenance_receipt.get("manifest_sha256") != manifest["manifest_sha256"]
+            or any(provenance_receipt.get(check) is not True for check in required_checks)
+        ):
+            raise ValueError("production provenance verification is incomplete")
         backend = None
 
         def load():

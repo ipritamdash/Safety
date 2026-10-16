@@ -179,3 +179,26 @@ pass. No model execution was performed.
 
 Verification after this addition: 169 focused CPU tests pass; Ruff on the
 new verifier and its tests, module compilation and `git diff --check` pass.
+
+## Scheduled check at 07:59 Asia/Kolkata
+
+The known failed call remains retrievable even though its stopped app has
+aged out of the profile's app listing. Its saved failure, the pilot's four
+files and logged refusals remain unchanged. No active SSD job was found in
+the checked profiles and no GPU job was submitted.
+
+A second independent review found that the campaign runner could accept a
+no-op provenance callback. It now requires a structured receipt bound to the
+frozen manifest and affirmative checks for source, model, tokenizer and
+template bytes, actual loaded paths, publisher identity and provider image
+identity before model loading. A no-op callback fails before backend load.
+This prevents accidental execution with the current byte-only verifier, whose
+authentication flags correctly remain false. The test is a fixture gate, not
+proof that a production caller exists. The outstanding concrete work is to
+bind each model's exact loaded snapshot, source import path and runtime image
+to externally frozen and authenticated documents, then test that caller on a
+bounded native pilot. Model hashing, cache immutability and bytecode policy
+must be part of that pilot's runtime budget.
+
+The fail-closed change passes 170 focused CPU tests; Ruff on its changed
+source/test files and `git diff --check` pass.

@@ -76,6 +76,18 @@ def backend(monkeypatch):
 
 
 def execute(manifest, config, tmp_path, **kwargs):
+    def fixture_provenance(m, c):
+        return {
+            "manifest_sha256": m["manifest_sha256"],
+            "source_bytes_verified": True,
+            "model_bytes_verified": True,
+            "tokenizer_bytes_verified": True,
+            "template_bytes_verified": True,
+            "loaded_paths_verified": True,
+            "model_publisher_authenticated": True,
+            "image_provider_authenticated": True,
+        }
+
     return runner.run_shard(
         manifest,
         shard_id=0,
@@ -84,7 +96,7 @@ def execute(manifest, config, tmp_path, **kwargs):
         output_dir=tmp_path / "attempt",
         attempt_id="fixture-attempt",
         commit=kwargs.pop("commit", lambda: None),
-        verify_provenance=kwargs.pop("verify_provenance", lambda m, c: None),
+        verify_provenance=kwargs.pop("verify_provenance", fixture_provenance),
         **kwargs,
     )
 
@@ -156,6 +168,13 @@ def test_provenance_failure_prevents_model_load(manifest, config, backend, tmp_p
 
     with pytest.raises(ValueError, match="artifact mismatch"):
         execute(manifest, config, tmp_path, verify_provenance=reject)
+    assert not backend.calls
+    assert (tmp_path / "attempt" / "attempt_failed.json").exists()
+
+
+def test_noop_provenance_callback_prevents_model_load(manifest, config, backend, tmp_path):
+    with pytest.raises(ValueError, match="provenance verification is incomplete"):
+        execute(manifest, config, tmp_path, verify_provenance=lambda m, c: None)
     assert not backend.calls
     assert (tmp_path / "attempt" / "attempt_failed.json").exists()
 
