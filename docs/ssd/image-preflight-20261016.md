@@ -29,3 +29,7 @@ The independent reviewer confirmed that `submit_campaign` has test callers only.
 ## Model preparation utility, 12:10 UTC
 
 Added `model_preparation.prepare_models` to verify existing base/drafter snapshots against retained metadata and publish an exclusive fsynced receipt. Root read the implementation and independently reran its focused tests with the existing publisher verifier: 61 passed. This was fixture-based CPU validation; real model bytes have not been acquired or verified by this utility. The receipt explicitly marks launch readiness false. Live `pranshu0319` app list remains empty. Next step is retained metadata acquisition and real snapshot preparation, followed by tokenizer/template and exact-image dependency inventories.
+
+## Preparation command, 13:10 UTC
+
+Added `python -m specdec_robustness.attacks.ssd_borderline_tipping.model_preparation --config inputs.json`. It resolves relative paths against the configuration file, rejects unknown/duplicate fields and malformed types, and verifies existing snapshots before writing a receipt. Root reviewed the diff and reran preparation plus publisher tests: 74 passed. Fixtures exercise the actual CLI but do not constitute verification of real model snapshots. No provider allocation occurred and `pranshu0319` still lists no apps. Remaining next action is actual metadata/snapshot acquisition and complete launch integration.
