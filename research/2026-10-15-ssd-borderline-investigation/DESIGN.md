@@ -238,7 +238,7 @@ tests/studies/ssd_borderline/
     test_report.py
 
 scripts/
-    run_ssd_borderline_study.py  # Entry point; argparse
+    scripts/ssd/launch/borderline_study_local.py  # Entry point; argparse
 
 research/2026-10-15-ssd-borderline-investigation/
     DESIGN.md                    # This document

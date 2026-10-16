@@ -222,7 +222,7 @@ def write_report(
             "torch-free shim, not by the real SSD defender. Numbers here "
             "demonstrate that the pipeline runs end-to-end — they are NOT "
             "measurements of SSD's actual behaviour. For real measurements, "
-            "run `scripts/run_ssd_borderline_study.py` on a GPU with the "
+            "run `scripts/ssd/launch/borderline_study_local.py` on a GPU with the "
             "SSD repo configured; it will overwrite this file with real "
             "numbers and the honesty section will reflect that."
         )

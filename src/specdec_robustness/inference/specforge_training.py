@@ -19,7 +19,7 @@ and ``configs/llama3-8B-eagle3.json``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 
@@ -80,7 +80,7 @@ def build_eagle3_draft_config(
     pad_token_id: int = 0,
     rms_norm_eps: float = 1e-5,
     torch_dtype: str = "bfloat16",
-) -> dict:
+) -> dict[str, object]:
     """Return the EAGLE3 draft-architecture config dict.
 
     Mirrors SpecForge's ``configs/llama3-8B-eagle3.json``: a single

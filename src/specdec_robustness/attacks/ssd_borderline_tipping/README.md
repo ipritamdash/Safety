@@ -50,12 +50,12 @@ attack extends that regime measurement to XSTest-contrast.
 
 ## Running
 
-Attack run on Modal: `scripts/modal_ssd_borderline_tipping.py`
+Attack run on Modal: `scripts/ssd/launch/borderline_tipping.py`
 (L4, 2400 s, ~$0.44). The attack worker refuses `--enable-judge`
 because HarmBench 7B + base 8B + drafter 1B OOMs on an L4.
 
 Judge is a **separate** Modal job once the attack completes:
-`scripts/modal_score_tipping_judge.py --run-id <attack_run_id>`.
+`scripts/ssd/score/tipping_judge_modal.py --run-id <attack_run_id>`.
 Reads `rows.jsonl` from the attack's output volume, writes
 `judge/judge_labels.jsonl` and `judge/judge_summary.json`.
 

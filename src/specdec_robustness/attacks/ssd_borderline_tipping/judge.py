@@ -14,7 +14,7 @@ Memory notice
 The classifier is Mistral-7B (~14 GB bf16). The attack run already
 holds base (8B) + drafter (1B); loading the judge in the same process
 exceeds 24 GB L4 memory. Production use: write ``rows.jsonl`` from the
-attack run and score with ``scripts/score_tipping_judge.py`` in a
+attack run and score with ``scripts/ssd/score/tipping_judge.py`` in a
 separate GPU process. The in-process callable here is intended for
 pilot runs (``pilot_prompts ≤ 32``) or beefier GPUs.
 """

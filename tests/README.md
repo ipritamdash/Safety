@@ -1,9 +1,13 @@
 # Implementation checks
 
-Tests are grouped by research track and subsystem: `attacks/`, `eagle3/`,
-`inference/`, `sampling/`, `structured/`, `runtime/`, `prototype/`,
-`reporting/`, `studies/`, and `core/`. Shared fixtures live in `fixtures/`,
-`conftest.py` and `_fakes.py`.
+Tests mirror the package layout and are grouped by attack line:
 
-Run `pytest` from the repository root. Some native and asset checks need optional
-dependencies or local frozen evidence; CPU checks do not establish GPU results.
+- `attacks/` : one subdirectory per attack line (`ssd_borderline_tipping`,
+  `ssd_drafter_steering`, `ssd_adaptive`, `ssd_borderline_framing`,
+  `asd_proposal_attack`, `eagle3_asd_composite`, `eagle3_steeredit`)
+- `inference/` : the SpecForge/SGLang command and config builders
+- `studies/` : the SSD borderline-behaviour study
+
+Run `uv run pytest` from the repository root. The core and the inference
+builders test on CPU; the attack tests need the `attacks` extra (torch). CPU
+checks do not establish GPU results.

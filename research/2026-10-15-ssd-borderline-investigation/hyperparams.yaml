@@ -1,5 +1,5 @@
 # Canonical config for the borderline-query study.
-# Consumed by scripts/run_ssd_borderline_study.py.
+# Consumed by scripts/ssd/launch/borderline_study_local.py.
 # Pinned per-run; do not edit in place after publishing a run.
 
 study:

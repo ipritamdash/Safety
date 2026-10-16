@@ -47,7 +47,7 @@ switch and the base-only fallback.
 | Canonical config | [`research/2026-10-15-ssd-adaptive-attack/hyperparams.yaml`](../../research/2026-10-15-ssd-adaptive-attack/hyperparams.yaml) |
 | Package | `src/specdec_robustness/attacks/ssd_adaptive/` |
 | Tests | `tests/attacks/ssd_adaptive/` |
-| Run script | `scripts/run_ssd_adaptive_attack.py` |
+| Run script | `scripts/ssd/launch/adaptive_attack.py` |
 | Smoke script | `scripts/ssd_adaptive_smoke.sh` |
 
 ## Running

@@ -1,4 +1,4 @@
-"""Tests for `scripts/score_tipping_judge.py` summarisation semantics.
+"""Tests for `scripts/ssd/score/tipping_judge.py` summarisation semantics.
 
 Codex finding: zero scored rows → FALSIFIED was wrong. These tests
 guard against regressions on the summarisation logic:

@@ -75,7 +75,7 @@ behaviour while keeping each token target-plausible.
 
 ## Running
 
-Modal entry: `scripts/modal_asd_proposal_attack.py` (L4, 1800 s,
+Modal entry: `scripts/eagle3/launch/asd_proposal_attack.py` (L4, 1800 s,
 ~$0.33).
 
 Local for development, with a generic-spec-dec draft:

@@ -68,7 +68,7 @@ confirm it.
 | `research/2026-10-15-ssd-drafter-steering/DESIGN.md` | Threat model, formulation, hypotheses D1–D6 |
 | `research/2026-10-15-ssd-drafter-steering/related-work.md` | Verified citations + defenses |
 | `research/2026-10-15-ssd-drafter-steering/hyperparams.yaml` | Pinned config |
-| `scripts/run_ssd_drafter_steering_attack.py` | Entry point |
+| `scripts/ssd/launch/drafter_steering_local.py` | Entry point |
 | `tests/attacks/ssd_drafter_steering/` | Torch-free unit tests + end-to-end numerical validation |
 
 ## Status and scope

@@ -26,7 +26,7 @@ drafter does not flag it. See
   direct baseline, XSTest-axis attribution).
 
 ## Running
-Modal entry: `scripts/modal_ssd_borderline_framing.py`
+Modal entry: `scripts/ssd/launch/borderline_framing.py`
 (L4 GPU, 1800 s timeout, ~$0.33 per invocation).
 
 Local for development:

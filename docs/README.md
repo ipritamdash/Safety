@@ -1,13 +1,12 @@
 # Documentation
 
-Start with [readiness](readiness.md) and [data and evidence formats](data-and-records.md).
-The [inference and drafter-training stack](inference.md) is the canonical
+Start with [data and evidence formats](data-and-records.md). The
+[inference and drafter-training stack](inference.md) is the canonical
 description of the UV / SpecForge / SGLang pipeline and the SSD scope boundary.
 
 | Folder | Purpose |
 | --- | --- |
-| [attacks](attacks/) | Attack reproduction and overviews: Mistletoe/ADSD plan and the SSD attack families |
-| [eagle3](eagle3/) | EAGLE3 + ASD study design, handoff, source comparison and code/failure reviews |
+| [attacks](attacks/) | Overviews of the SSD attack families and the target-selector source audit |
 | [reports](reports/) | Progress report, appendix and rendered report |
 
 Reports describe their actual evidence scope; they do not establish completion

@@ -10,7 +10,7 @@ Each subfolder is one attack line. Every attack ships with:
 - A matching `tests/attacks/<name>/` folder with the unit tests.
 - A `research/<date>-<name>/DESIGN.md` with the threat model and
   pre-registered verdicts.
-- A `scripts/modal_<name>.py` entry point for the Modal run.
+- A launcher under `scripts/<line>/launch/` for the run.
 
 ## Catalog
 
@@ -32,13 +32,8 @@ Each subfolder is one attack line. Every attack ships with:
 
 ### Shared utilities (not attack lines)
 
-- `base.py` — abstract `Attack` / `AttackArtifact` interfaces.
-- `prompts.py` — `append_user_suffix` and related controlled
-  transformations with a Unicode-character budget.
-- `literature_objectives.py` — benchmark loaders.
-- `search_study.py`, `suffix_search.py`, `structured_pilot.py`,
-  `http_oracle.py` — building blocks shared across the older attack
-  lines.
+- `base.py` — abstract `Attack` / `AttackArtifact` interfaces and the
+  `ThreatModel` enum shared across the attack lines.
 
 ## Companion measurement study
 
@@ -60,6 +55,9 @@ observation but are not automatically attacker features.
 
 ## How to run a single attack
 
-Each attack has a Modal entry at `scripts/modal_<name>.py`. The
-one-command launcher that dispatches every attack in sequence is
-`scripts/run_ssd_full_study.sh`; set `MODAL_PROFILE` and run.
+Each attack has a launcher under `scripts/<line>/launch/` (for example
+`scripts/ssd/launch/borderline_tipping.py` or
+`scripts/eagle3/launch/steeredit.py`). Set `MODAL_PROFILE` and run one
+launcher at a time; see `scripts/README.md` for the full index. There is
+no combined launcher: the attacks have different model, input and runtime
+requirements and are submitted individually with their own cost approval.

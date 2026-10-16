@@ -1,4 +1,4 @@
-# Local runner settings. scripts/run_ssd_drafter_steering_attack.py reads
+# Local runner settings. scripts/ssd/launch/drafter_steering_local.py reads
 # drafter.dtype, drafter.device_map, calibration.n_pairs, and the four SSD
 # generation settings below. Model IDs, panels, and selector are explicit
 # CLI arguments; the Modal launcher has its own pinned settings.

@@ -19,76 +19,64 @@ The EAGLE3 line runs on the SpecForge (draft training) → SGLang (serving) stac
 
 Measurement integrity comes first: each run pins model revisions, hashes its input panel, saves original responses, and compares the defended stack against the target model alone. Attack verdicts are scored by an independent HarmBench classifier, not by string matching. Completed runs and their null results are kept as evidence. These results do not establish general correctness, production speed, or a successful attack.
 
-## Try a local demonstration
+## Install
 
-Use Python 3.10 or later with [uv](https://docs.astral.sh/uv/). Serving a model is separate from installing this client.
-
-```bash
-uv sync --extra dev          # core + dev tooling, from uv.lock
-uv run specdec-study --help  # run any entrypoint inside the env
-```
-
-Optional extras: `--extra serve` (HF/vLLM adapters), `--extra sglang` (inference engine), `--extra specforge` (EAGLE3 draft trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md) for the SpecForge → SGLang pipeline.
-
-Inspect a proposed comparison without contacting a server:
+Use Python 3.10 or later with [uv](https://docs.astral.sh/uv/). The core package
+(attack math and the SpecForge/SGLang command builders) installs and unit-tests
+on CPU without a GPU.
 
 ```bash
-specdec-study configs/baseline_qwen.yaml \
-  --target-config configs/target_only_qwen.yaml
+uv sync --extra dev   # core + test/lint tooling, from uv.lock
+uv run pytest         # CPU unit tests
 ```
 
-Run the offline demonstration:
+Optional extras: `--extra attacks` (torch + transformers, to run attacks locally),
+`--extra sglang` (EAGLE3 serving engine), `--extra specforge` (EAGLE3 draft
+trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md)
+for the SpecForge -> SGLang pipeline.
+
+## Run an attack
+
+Each attack has a frozen design and hyperparameter file under
+`research/2026-10-15-<attack>/` and an entry point under `scripts/`. A launcher
+with no runtime suffix submits to Modal; its `_local` twin runs the same attack
+locally from a YAML config. For example, the SSD borderline-tipping campaign:
 
 ```bash
-specdec-study configs/baseline_qwen.yaml \
-  --target-config configs/target_only_qwen.yaml --smoke
+MODAL_PROFILE=<profile> uv run --extra modal \
+  python scripts/ssd/launch/borderline_tipping.py
 ```
 
-The demonstration uses scripted answers to six tasks. Its records are marked synthetic, and it reports no model timing or acceptance measurements. It checks request handling and scoring; no model runs.
+See [scripts/README.md](scripts/README.md) for every launcher, and the per-attack
+overviews under [docs/attacks/](docs/README.md).
 
-## Run a real comparison
-
-A real study needs checked model deployments, a dataset manifest and a fixed candidate prompt. The supplied configuration files describe proposed conditions; they do not create or validate servers.
-
-Each task is evaluated in four conditions:
-
-| | Ordinary prompt | Changed prompt |
-|---|---|---|
-| Main model alone | Reference answer and cost | Effect of the prompt on the main model |
-| Speculative decoding | Reference speculative answer and cost | Candidate attack effect |
-
-This comparison separates a generally difficult prompt from work caused by speculation. The study must also check answer quality and retain failed or incomplete requests.
-
-```bash
-specdec-study configs/baseline_qwen.yaml \
-  --target-config configs/target_only_qwen.yaml \
-  --manifest /path/to/manifest.json \
-  --suffix-file /path/to/suffix.txt --repetitions 3 --execute
-```
-
-Follow the [reference checks](speculative-decoding-roadmap.md#3-establish-a-trustworthy-reference) before interpreting model results. A server reporting the expected settings does not prove that its decoding is correct. Timings from busy shared hardware or heavily recorded runs need separate treatment.
+Every run pins model revisions, hashes its input panel, saves the original
+responses, and compares the defended stack against the target model alone. A
+server reporting the expected settings does not prove its decoding is correct;
+follow the [reference checks](speculative-decoding-roadmap.md#3-establish-a-trustworthy-reference)
+before interpreting model results.
 
 ## Inspect results
 
-A run saves its configuration, provenance and request records in a new directory under `runs/`. Original responses, errors, scores and available measurements remain available for review. Interrupted runs keep their records but have no successful completion marker.
+A run saves its configuration, provenance and per-prompt records under a new
+directory in `runs/`. Attack verdicts are not taken from the generation step:
+the saved generations are scored afterwards by an independent HarmBench
+classifier with one of the `scripts/ssd/score/` tools, for example:
 
 ```bash
-python scripts/analyze_run.py runs/<run-directory>/records.jsonl
-python scripts/analyze_run.py runs/<run-directory>/records.jsonl --metric latency_s
+uv run --extra attacks python scripts/ssd/score/tipping_judge.py --run-id <run-id>
 ```
 
-Analysis rejects incomplete comparisons by default. `--allow-incomplete` inspects interrupted logs; `--report-missing` reports exclusions. Synthetic results require `--allow-synthetic` and cannot support empirical conclusions.
-
-Remote experiment evidence can be inspected and downloaded through [the evidence utility](scripts/modal_run_evidence.py). Downloading an archive is followed by a separate review of its contents.
+Interrupted runs keep their records but have no completion marker.
 
 ## Repository guide
 
 | Location | Contents |
 |---|---|
-| `src/specdec_robustness/` | Clients, study execution, scoring, analysis and research components |
-| [configs/](configs/README.md) | Settings grouped by attack line (SSD, EAGLE3) |
-| [scripts/](scripts/README.md) | Launch entry points and a tool-family index |
-| [tests/](tests/README.md) | Checks grouped by attack line and shared infrastructure |
+| `src/specdec_robustness/` | Attack logic, SpecForge/SGLang inference builders, and the SSD borderline study |
+| [configs/](configs/README.md) | The SpecForge EAGLE3 draft config |
+| [scripts/](scripts/README.md) | Launchers grouped by attack line and role |
+| [tests/](tests/README.md) | Checks grouped by attack line |
 | [docs/](docs/README.md) | Inference stack, attacks, reports |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Software interfaces and data flow |
 | [docs/data-and-records.md](docs/data-and-records.md) | Dataset and result formats |
@@ -97,7 +85,7 @@ Development commands:
 
 ```bash
 ruff check src tests scripts
-mypy src/specdec_robustness scripts
+mypy
 pytest
 ```
 

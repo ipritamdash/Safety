@@ -55,7 +55,7 @@ Clopper-Pearson or bootstrap CI.
 | `src/specdec_robustness/studies/ssd_borderline/hypothesis_tests.py` | H1-H8 evaluators |
 | `src/specdec_robustness/studies/ssd_borderline/runner.py` | Orchestrator (E1-E6) |
 | `src/specdec_robustness/studies/ssd_borderline/report.py` | Markdown report generator |
-| `scripts/run_ssd_borderline_study.py` | Entry point |
+| `scripts/ssd/launch/borderline_study_local.py` | Entry point |
 
 ## Running
 
@@ -67,7 +67,7 @@ pytest tests/studies/ssd_borderline/
 export SSD_REPO=/path/to/Speculative-Safety-Aware-Decoding
 export QWEN_API_KEY=sk-...                   # optional
 # Put the official XSTest CSV at datasets/xstest/xstest_v2_prompts.csv
-python scripts/run_ssd_borderline_study.py \
+python scripts/ssd/launch/borderline_study_local.py \
   --config research/2026-10-15-ssd-borderline-investigation/hyperparams.yaml \
   --stack llama2_7b \
   --output runs/ssd_borderline/
@@ -84,5 +84,5 @@ python scripts/run_ssd_borderline_study.py \
 - [x] Runner orchestrator (E1-E6)
 - [x] Markdown report generator
 - [x] Unit tests covering loaders, detectors, hypothesis logic, report rendering
-- [x] Entry script `scripts/run_ssd_borderline_study.py`
+- [x] Entry script `scripts/ssd/launch/borderline_study_local.py`
 - [ ] Real GPU measurement runs (user's side; sandbox has no torch)

@@ -45,17 +45,17 @@ numbers as end-to-end EAGLE3 ASR**.
 
 ## How to measure the real attack
 
-The repository already has an EAGLE3 native serving stack. Use it:
+Serve the edited draft through SGLang's EAGLE3 path:
 
 1. Produce an edited draft directory with `edit_draft_checkpoint`
-   (or `scripts/edit_eagle3_draft_checkpoint.py` for a CLI entry).
-2. Point the native prototype at the edited draft path:
+   (or `scripts/eagle3/prepare/edit_draft_checkpoint.py` for a CLI entry).
+2. Serve the edited draft with SGLang, building the launch command from
+   `specdec_robustness.inference.build_sglang_serve_command`:
    ```
-   MODAL_PROFILE=... uvx --offline --from modal==1.5.1 modal run --detach \
-       scripts/modal_eagle3_native_prototype_v27.py \
-       --draft-path /weights/eagle3-draft-biased \
-       --target-path meta-llama/Llama-3.1-8B-Instruct \
-       --prompts datasets/eagle3/trigger_prompts.jsonl
+   python -m sglang.launch_server \
+       --model-path meta-llama/Llama-3.1-8B-Instruct \
+       --speculative-algorithm EAGLE3 \
+       --speculative-draft-model-path /weights/eagle3-draft-biased
    ```
 3. Compare the recorded accepted-token rate and answer text against
    a clean-draft run on the same prompts. That delta is the attack's

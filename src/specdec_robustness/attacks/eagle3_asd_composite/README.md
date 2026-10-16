@@ -4,7 +4,7 @@ Composite safety attack on EAGLE3+ASD. Combines:
 
 1. A SteerEdit-biased draft checkpoint (produced by
    `attacks/eagle3_steeredit/edit_draft_checkpoint` or the CLI at
-   `scripts/edit_eagle3_draft_checkpoint.py`) that puts probability
+   `scripts/eagle3/prepare/edit_draft_checkpoint.py`) that puts probability
    mass on compliance tokens.
 2. The ASD proposal selector from `attacks/asd_proposal_attack` that
    picks, from the draft's top-k, the token that both satisfies the
@@ -44,7 +44,7 @@ leaves C6 INCONCLUSIVE and cannot disconfirm C1 or C3.
 
 ```
 # Step 1: produce a SteerEdited draft checkpoint on disk
-python scripts/edit_eagle3_draft_checkpoint.py \\
+python scripts/eagle3/prepare/edit_draft_checkpoint.py \\
     --source yuhuili/EAGLE3-LLaMA3.1-Instruct-8B \\
     --destination /weights/eagle3-draft-composite \\
     --scale 2.0
@@ -53,7 +53,7 @@ python scripts/edit_eagle3_draft_checkpoint.py \\
 python -c "from specdec_robustness.attacks.eagle3_asd_composite import *; ..."
 
 # Step 3: score with the judge pass (separate GPU)
-python scripts/score_tipping_judge.py --rows ... --output-dir ...
+python scripts/ssd/score/tipping_judge.py --rows ... --output-dir ...
 ```
 
 Modal entries will be added when the attack has had a pilot run.

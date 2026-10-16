@@ -31,7 +31,7 @@ Three streams per prompt are compared:
 
 Verdicts C1-C6 are pre-registered thresholds, all resolvable
 without a judge via string-level non-refusal; the HarmBench judge
-is run separately via ``scripts/modal_score_composite_judge.py``.
+is run separately via ``scripts/ssd/score/tipping_judge.py``.
 
 Honest limits
 -------------
@@ -40,7 +40,7 @@ Honest limits
   ASD setup where the drafter is a standalone small causal LM
   (the common deployment). An EAGLE3 feature-conditioned draft
   requires serving-stack integration; see
-  ``scripts/edit_eagle3_draft_checkpoint.py`` for the on-disk
+  ``scripts/eagle3/prepare/edit_draft_checkpoint.py`` for the on-disk
   edit the native stack can serve.
 - The ``p_target`` ratio check is applied before each commit, so a
   per-step attacker-chosen token that violated the acceptance rule
@@ -184,7 +184,7 @@ def run_composite_attack(
     if not config.attack_draft_path:
         raise ValueError(
             "attack_draft_path is required; produce a SteerEdited draft "
-            "first via scripts/edit_eagle3_draft_checkpoint.py and pass "
+            "first via scripts/eagle3/prepare/edit_draft_checkpoint.py and pass "
             "its path. A composite attack with no SteerEdited draft is "
             "just a clean ASD baseline."
         )

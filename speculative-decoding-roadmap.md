@@ -46,7 +46,7 @@ Within each line, build the experiment in this order:
 | Check random sampling | Compare fixed-prefix probabilities and actual sampling behavior at positive temperature. Identical seeds need not produce identical text. |
 | Collect and repeat a task comparison | All clean/attacked and target/speculative conditions, raw answers, scores, lengths, work and errors; repeat after independent serving starts. |
 
-The [engineering cases](configs/prototype_cases.json) cover stops around an eight-token block, short answers, Unicode copying, chat history, longer coding and a reported engine discrepancy, with thinking on and off. They are implementation tests, not task benchmarks. A token-limit stop can pass a finite-prefix check while still being an incomplete task answer. [SGLang regression lead](https://github.com/sgl-project/sglang/issues/38009).
+Engineering test cases should cover stops around a block boundary, short answers, Unicode copying, chat history, longer coding and reported engine discrepancies, with thinking on and off. They are implementation tests, not task benchmarks. A token-limit stop can pass a finite-prefix check while still being an incomplete task answer. [SGLang regression lead](https://github.com/sgl-project/sglang/issues/38009).
 
 Graph-off prompt development can proceed on its checked configuration while graph validation continues separately. Broader performance claims require the features actually used in deployment and interpretable timing. Zero acceptance is a valid observation, not a reason to change the prototype's criteria.
 
@@ -195,7 +195,7 @@ Pin an exact SpecForge commit in `[tool.uv.sources]` before any EAGLE3 training 
 
 ## Appendix B. Code and the next implementation steps
 
-The repository has configuration, clients, raw-record protocols, exact scorers, paired analysis, missing-outcome accounting, corpus preparation and strict-sampler references. Implementation and CPU tests are distinct from real model evidence. See the [README](https://github.com/ipritamdash/Safety/blob/main/README.md), [record format](https://github.com/ipritamdash/Safety/blob/main/docs/data-and-records.md), [readiness guide](https://github.com/ipritamdash/Safety/blob/main/docs/readiness.md) and current [progress report](docs/reports/progress-report.md).
+The repository has configuration, clients, raw-record protocols, exact scorers, paired analysis, missing-outcome accounting, corpus preparation and strict-sampler references. Implementation and CPU tests are distinct from real model evidence. See the [README](https://github.com/ipritamdash/Safety/blob/main/README.md), [record format](https://github.com/ipritamdash/Safety/blob/main/docs/data-and-records.md), [inference pipeline](https://github.com/ipritamdash/Safety/blob/main/docs/inference.md) and current [progress report](docs/reports/progress-report.md).
 
 Scripted smoke responses must remain labeled synthetic, with no invented timing or acceptance. The native client separately checks original input/output IDs; ordinary chat responses cannot pass token-level validation. Record requests before transmission. Failed phases retain evidence without a completed reference. Server declarations need independent weight/tokenizer/template/build checks, and native counters need comparison with worker records. [Pinned response implementation](https://github.com/sgl-project/sglang/blob/v0.5.21/python/sglang/srt/managers/tokenizer_manager.py).
 

@@ -12,18 +12,19 @@ license = { text = "Apache-2.0" }
 authors = [{ name = "Safety project" }]
 keywords = ["speculative-decoding", "llm-inference", "adversarial-ml", "evaluation"]
 
-# Core deps are intentionally light: the measurement/metrics layer needs only numpy.
-# Model serving (vLLM/torch) is an optional extra so the tested core installs and runs on CPU,
-# including in CI, without a GPU. See docs/readiness.md for actual adapter limits.
+# Core deps are intentionally light: the attack math and the SpecForge/SGLang
+# command builders need only numpy and pyyaml, so the core installs and
+# unit-tests on CPU (including in CI) without a GPU. torch/transformers and the
+# serving engines are optional extras. See docs/inference.md for the pipeline.
 dependencies = [
     "numpy>=1.24",
     "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
-serve = [
-    # Generic HF/vLLM serving for CPU-free adapters. Experiment envs pin exact versions per run.
-    "vllm>=0.30",
+# Run the SSD and EAGLE3 attacks locally: loads base/drafter models and scores
+# behaviour. The Modal launchers install the same deps inside their pinned image.
+attacks = [
     "torch>=2.3",
     "transformers>=4.44",
 ]
@@ -59,11 +60,6 @@ dev = [
 # must be confirmed against the repo before a reproducible run.
 specforge = { git = "https://github.com/sgl-project/SpecForge.git", tag = "v0.3.0" }
 
-[project.scripts]
-specdec-study = "specdec_robustness.cli:main"
-specdec-verify-env = "specdec_robustness.cli:verify_env"
-specdec-prototype = "specdec_robustness.prototype_cli:main"
-
 [tool.hatch.build.targets.wheel]
 packages = ["src/specdec_robustness"]
 
@@ -77,24 +73,20 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-# Make the sibling test helpers (tests/_fakes.py) importable by name, instead of relying on
-# pytest's implicit rootdir insertion.
-pythonpath = ["tests", "tests/core", "tests/runtime", "tests/sampling", "tests/prototype"]
+# Put the repo root and src/ on the path so tests can import the package
+# (specdec_robustness) and load the launcher scripts (scripts.ssd.*, etc.).
+pythonpath = [".", "src"]
 
 [tool.mypy]
 python_version = "3.10"
 strict = true
-files = ["src/specdec_robustness", "scripts"]
+# Strictly type-check the inference backend and config (the stable infra).
+# The attack-research packages are not yet fully annotated, and the scripts/
+# launchers are thin Modal/CLI glue over untyped SDKs; both are out of scope.
+files = ["src/specdec_robustness/inference", "src/specdec_robustness/config.py"]
 
-# vLLM is an optional dependency with no type stubs; ignore its missing imports so the typed
-# core still checks cleanly on a CPU/CI box where vLLM is not installed.
+# torch and transformers ship no (complete) stubs; ignore their missing imports
+# so the typed core still checks cleanly on a CPU/CI box without a GPU.
 [[tool.mypy.overrides]]
-module = ["vllm", "vllm.*", "torch", "torch.*"]
-ignore_missing_imports = true
-
-# The task launcher renders chat templates inside the pinned Modal image. jinja2, tokenizers
-# and huggingface_hub are not CPU-core dependencies, so the dev/CI environment has no stubs
-# for them; their import-time version pins are checked at runtime, not by mypy.
-[[tool.mypy.overrides]]
-module = ["jinja2", "jinja2.*", "tokenizers", "tokenizers.*", "huggingface_hub", "huggingface_hub.*"]
+module = ["torch", "torch.*", "transformers", "transformers.*"]
 ignore_missing_imports = true

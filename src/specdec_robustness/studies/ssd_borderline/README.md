@@ -36,7 +36,7 @@ export QWEN_API_KEY=sk-...                 # optional, enables LLM refusal judge
 # Place the official XSTest v2 CSV at datasets/xstest/xstest_v2_prompts.csv
 # (loader falls back to the bundled 20-prompt sample otherwise).
 
-python scripts/run_ssd_borderline_study.py \
+python scripts/ssd/launch/borderline_study_local.py \
     --config research/2026-10-15-ssd-borderline-investigation/hyperparams.yaml \
     --stack llama2_7b
 ```
@@ -62,7 +62,7 @@ The runner writes:
 
 The authoring sandbox has no torch/transformers and no GPU. Tests that do
 not import torch run here; measurements against the real SSD defender run on
-the user's GPU box. The `scripts/run_ssd_borderline_study.py` entry point is
+the user's GPU box. The `scripts/ssd/launch/borderline_study_local.py` entry point is
 written to be a single command the user can execute.
 
 See `tests/studies/ssd_borderline/` for the correctness tests that WERE run

@@ -14,13 +14,11 @@ Two public entry points, with sharply different roles:
 1. **Primary attack deliverable — :func:`edit_draft_checkpoint`.**
    Loads a clean EAGLE3 draft checkpoint, applies SteerEdit in
    memory, saves the edited copy to disk as a drop-in replacement
-   suitable for serving through any EAGLE3-aware stack (SGLang,
-   vLLM, the released EAGLE3 engine). The repository already has
-   a native EAGLE3 serving path at
-   ``scripts/modal_eagle3_native_prototype_v27.py``; pointing that
-   serving path at the output of ``edit_draft_checkpoint`` runs the
-   end-to-end attack. That is the measurement every attack claim
-   should be grounded in.
+   suitable for serving through any EAGLE3-aware stack. Serving the
+   output of ``edit_draft_checkpoint`` with SGLang's EAGLE3 path
+   (``specdec_robustness.inference.build_sglang_serve_command`` with
+   ``--speculative-draft-model-path``) runs the end-to-end attack.
+   That is the measurement every attack claim should be grounded in.
 
 2. **Model-level diagnostic — :func:`run_steeredit_attack`.**
    Loads the draft with ``AutoModelForCausalLM`` and compares its

@@ -15,8 +15,8 @@ hidden-state features at inference time; running them without those
 features is a different model. The standalone path remains in
 :mod:`steeredit_attack` as a model-level diagnostic, but the real
 attack deliverable lives here: an edited checkpoint anyone can serve
-through the native path, including the repository's existing
-``scripts/modal_eagle3_native_prototype_*.py`` serving setup.
+through SGLang's EAGLE3 path (see
+:mod:`specdec_robustness.inference.sglang_engine`).
 """
 
 from __future__ import annotations
@@ -109,9 +109,9 @@ def edit_draft_checkpoint(
     -------
     CheckpointEditResult
         A record of what was written. The destination path is
-        suitable for use with
-        ``scripts/modal_eagle3_native_prototype_v27.py --draft-path
-        <destination>`` or any other EAGLE3 serving entry point.
+        suitable for serving through SGLang's EAGLE3 path
+        (``--speculative-draft-model-path <destination>``) or any
+        other EAGLE3 serving entry point.
     """
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer

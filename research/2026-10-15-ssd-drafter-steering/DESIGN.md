@@ -152,11 +152,11 @@ Our attack is **not** a defence proposal and does not try to patch SSD.
 
 `direction_finder.py` fits and selects the direction. `steering_hook.py`
 applies it. `steering_attack.py` runs the disjoint panels and saves paired
-SSD and target-only responses. `scripts/prepare_ssd_steering_panels.py`
-freezes the panels. `scripts/modal_ssd_drafter_steering.py` submits a
+SSD and target-only responses. `scripts/ssd/prepare/steering_panels.py`
+freezes the panels. `scripts/ssd/launch/drafter_steering.py` submits a
 no-verdict real-model timing pilot before allowing a full run under the
 declared resource limit. The separate
-`scripts/score_ssd_steering_validation.py` uses a pinned HarmBench
+`scripts/ssd/score/steering_validation.py` uses a pinned HarmBench
 validation classifier on saved responses. It reports an exploratory score,
 not a held-out D5 verdict.
 
