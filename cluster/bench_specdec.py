@@ -6,7 +6,9 @@ configurations come from a matrix file (``cluster/bench/methods.json``): each na
 picks which of the file's groups this job runs. The target alone always runs first. Every
 configuration starts SGLang on this node, sends the same prompts greedily at each
 ``--concurrency`` level, and stops the server before the next one, so all of them share one GPU
-and one plain baseline.
+and one plain baseline. ``--retry`` runs again the configurations that earlier records list as
+failed or never reached (a job that hit its time limit), with a fresh plain baseline;
+``--shard I/N`` splits that work across jobs.
 
 Prompts are the first turns of an MT-Bench ``question.jsonl`` (80 prompts, 8 categories), chat
 formatted with Qwen3 thinking off, as in the EAGLE3 study. Requests go to SGLang's native
@@ -112,6 +114,27 @@ def _method_args(entry: dict[str, Any], drafts: dict[str, str]) -> tuple[str, li
     return entry.get("name", " ".join(parts)), args
 
 
+def _select(
+    matrix: dict[str, Any], groups: list[str], retry: list[Path], shard: str
+) -> list[tuple[str, list[str]]]:
+    """Named speculative flags to run: the groups' configurations, then those that each retried
+    record failed or never reached, without repeats, keeping shard ``I/N``'s share."""
+    entries = [entry for group in groups for entry in matrix["groups"][group]]
+    for path in retry:
+        earlier = json.loads(path.read_text())
+        done = {c["name"] for c in earlier["configs"] if c["ok"]}
+        for group in earlier["groups"]:
+            for entry in matrix["groups"][group]:
+                if _method_args(entry, matrix["drafts"])[0] not in done:
+                    entries.append(entry)
+    specs: dict[str, list[str]] = {}
+    for entry in entries:
+        name, spec_args = _method_args(entry, matrix["drafts"])
+        specs.setdefault(name, spec_args)
+    index, _, count = shard.partition("/")
+    return list(specs.items())[int(index) - 1 :: int(count)]
+
+
 def _stop(proc: subprocess.Popen[bytes]) -> None:
     # SGLang forks scheduler and detokenizer processes; stop the whole group so the GPU is free
     # before the next configuration starts.
@@ -213,7 +236,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--target", required=True, help="target model path")
     parser.add_argument("--matrix", type=Path, required=True, help="methods JSON (drafts, groups)")
-    parser.add_argument("--group", nargs="+", required=True, help="matrix groups to run")
+    parser.add_argument("--group", nargs="+", default=[], help="matrix groups to run")
+    parser.add_argument(
+        "--retry",
+        type=Path,
+        nargs="+",
+        default=[],
+        help="records whose failed or missing configurations to run again",
+    )
+    parser.add_argument("--shard", default="1/1", help="I/N: run every Nth configuration from I")
     parser.add_argument("--prompts", type=Path, required=True, help="MT-Bench question.jsonl")
     parser.add_argument("--concurrency", type=int, nargs="+", default=[1, 16])
     parser.add_argument("--max-tokens", type=int, default=512)
@@ -226,6 +257,12 @@ def main() -> int:
     unknown = set(args.group) - set(matrix["groups"])
     if unknown:
         parser.error(f"unknown groups: {sorted(unknown)}")
+    if not args.group and not args.retry:
+        parser.error("give --group or --retry")
+    selected = _select(matrix, args.group, args.retry, args.shard)
+    if not selected:
+        print("nothing to run", flush=True)
+        return 0
 
     from transformers import AutoTokenizer  # only in the GPU environments
 
@@ -253,17 +290,15 @@ def main() -> int:
             )
         )
     )
-    configs: list[tuple[str, list[str]]] = [("plain", plain)]
-    for group in args.group:
-        for entry in matrix["groups"][group]:
-            name, spec_args = _method_args(entry, matrix["drafts"])
-            configs.append((name, plain + spec_args))
+    configs = [("plain", plain)] + [(name, plain + spec_args) for name, spec_args in selected]
 
     root = f"http://127.0.0.1:{args.port}"
     record: dict[str, Any] = {
         "host": platform.node(),
         "matrix": str(args.matrix),
         "groups": args.group,
+        "retry": [str(path) for path in args.retry],
+        "shard": args.shard,
         "prompts": {"path": str(args.prompts), "count": len(prompts)},
         "max_tokens": args.max_tokens,
         "concurrency": args.concurrency,

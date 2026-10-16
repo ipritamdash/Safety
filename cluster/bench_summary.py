@@ -3,8 +3,10 @@
     python cluster/bench_summary.py h100=runs/bench/h100-*.json l40s=runs/bench/l40s-*.json
 
 Each record has its own plain baseline from the same job and node, so speedups are taken against
-that baseline before records are merged. Prints a Markdown table per GPU (every configuration,
-including the ones that failed) and the best configuration at each concurrency level.
+that baseline before records are merged. A configuration in several records (a ``--retry`` of one
+that failed) is reported from the record where it succeeded, else from the last one. Prints a
+Markdown table per GPU (every configuration, including the ones that failed) and the best
+configuration at each concurrency level.
 """
 
 from __future__ import annotations
@@ -49,17 +51,21 @@ def main() -> None:
     parser.add_argument("records", nargs="+", help="GPU=path.json, repeatable per GPU")
     args = parser.parse_args()
 
-    by_gpu: dict[str, list[dict[str, Any]]] = {}
+    by_gpu: dict[str, dict[str, dict[str, Any]]] = {}
     levels: dict[str, list[int]] = {}
     prompts = 0
     for item in args.records:
         gpu, _, path = item.partition("=")
         record = json.loads(Path(path).read_text())
-        by_gpu.setdefault(gpu, []).extend(_rows(record))
+        named = by_gpu.setdefault(gpu, {})
+        for row in _rows(record):
+            if row["ok"] or not named.get(row["name"], {}).get("ok"):
+                named[row["name"]] = row
         levels[gpu] = record["concurrency"]
         prompts = record["prompts"]["count"]
 
-    for gpu, rows in by_gpu.items():
+    for gpu, named in by_gpu.items():
+        rows = list(named.values())
         cs = levels[gpu]
         print(f"\n### {gpu}\n")
         head = ["configuration", "accept"]
