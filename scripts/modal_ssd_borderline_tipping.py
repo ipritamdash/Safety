@@ -171,7 +171,10 @@ def _build_image(modal):
             "torch==2.4.0", "transformers==4.44.2", "accelerate==0.33.0",
             "safetensors==0.4.3", "numpy>=1.24,<3",
             "sentencepiece", "protobuf",
-            "fschat==0.2.36", "openai>=1.0",
+            # fschat drives the SSD repo's PromptManager and
+            # conversation templates. openai was dead weight from an
+            # earlier framing-attack image and is intentionally dropped.
+            "fschat==0.2.36",
         )
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "src"), "/opt/safety/src")
         .add_local_dir(str(LOCAL_SAFETY_ROOT / "datasets"), "/opt/safety/datasets")
