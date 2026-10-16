@@ -11,10 +11,19 @@ specdec_load_modules() {
 # of them holds a `_manylinux.py` that declares every manylinux tag incompatible. pip then skips
 # the PyPI wheels uv.lock pinned (torch, nvidia-*) and builds sdists instead. The environment
 # holds everything it needs, so drop PYTHONPATH once it is active.
+#
+# SGLang's JIT kernels (deep_gemm, flashinfer) need CUDA_HOME. The pinned image sets it to
+# /usr/local/cuda; here it points at the CUDA toolkit pip installed into the environment, which
+# matches the CUDA version torch was built with.
 specdec_activate() {
   # shellcheck disable=SC1091
   source "$1/bin/activate"
   unset PYTHONPATH
+  local cu
+  for cu in "$1"/lib/python3*/site-packages/nvidia/cu[0-9]*; do
+    [[ -x "$cu/bin/nvcc" ]] && export CUDA_HOME=$cu
+  done
+  return 0
 }
 
 # The environment directory for <repo> <env>: named after the hash of that environment's
