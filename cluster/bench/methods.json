@@ -422,6 +422,29 @@
           "speculative-num-draft-tokens": 6
         }
       }
+    ],
+    "dflash-blocks": [
+      {
+        "algorithm": "DFLASH",
+        "draft": "huang2020-domino-b16",
+        "args": {
+          "speculative-dflash-block-size": 8
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "huang2020-domino-b16",
+        "args": {
+          "speculative-dflash-block-size": 12
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "jiapingw-dflash-specforge",
+        "args": {
+          "speculative-dflash-block-size": 12
+        }
+      }
     ]
   }
 }
