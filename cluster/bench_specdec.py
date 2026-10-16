@@ -28,6 +28,7 @@ import json
 import os
 import platform
 import signal
+import socket
 import statistics
 import subprocess
 import sys
@@ -135,6 +136,26 @@ def _select(
     return list(specs.items())[int(index) - 1 :: int(count)]
 
 
+def _free_port() -> int:
+    """A port nothing on this node listens on. Jobs can share a node, and with a fixed port one
+    job's health check reaches another job's server and measures it (Killarney, 2026-10-16)."""
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _check_server(info: dict[str, Any], cmd: list[str]) -> None:
+    """Fail unless the server answering is the one ``cmd`` started."""
+
+    def flag(name: str) -> str | None:
+        return cmd[cmd.index(name) + 1] if name in cmd else None
+
+    keys = ("model_path", "speculative_algorithm", "speculative_draft_model_path")
+    found = {key: info.get(key) for key in keys}
+    if found != {key: flag("--" + key.replace("_", "-")) for key in keys}:
+        raise RuntimeError(f"another server answered: {found}")
+
+
 def _stop(proc: subprocess.Popen[bytes]) -> None:
     # SGLang forks scheduler and detokenizer processes; stop the whole group so the GPU is free
     # before the next configuration starts.
@@ -211,11 +232,12 @@ def _serve_and_measure(
     proc = subprocess.Popen(cmd, start_new_session=True)
     try:
         result["startup_s"] = round(_wait_healthy(root, proc), 1)
+        info = _get_json(f"{root}/get_server_info", 30)
+        _check_server(info, cmd)
+        result["server_args"] = {k: info.get(k) for k in SERVER_INFO_KEYS}
         for prompt in prompts[:WARMUP_REQUESTS]:
             _generate(root, prompt, 64)
         result["levels"] = [_run_level(root, prompts, max_tokens, c) for c in levels]
-        info = _get_json(f"{root}/get_server_info", 30)
-        result["server_args"] = {k: info.get(k) for k in SERVER_INFO_KEYS}
         result["ok"] = True
     except Exception as exc:  # recorded per configuration; the next one still runs
         result["error"] = f"{type(exc).__name__}: {exc}"
@@ -249,7 +271,7 @@ def main() -> int:
     parser.add_argument("--concurrency", type=int, nargs="+", default=[1, 16])
     parser.add_argument("--max-tokens", type=int, default=512)
     parser.add_argument("--attention-backend", default=None)
-    parser.add_argument("--port", type=int, default=30000)
+    parser.add_argument("--port", type=int, default=None, help="default: a free port")
     parser.add_argument("--out", type=Path, required=True, help="where to write the JSON record")
     args = parser.parse_args()
 
@@ -265,6 +287,8 @@ def main() -> int:
         return 0
 
     from transformers import AutoTokenizer  # only in the GPU environments
+
+    port = args.port or _free_port()
 
     tokenizer = AutoTokenizer.from_pretrained(args.target)
     questions = [json.loads(line) for line in args.prompts.read_text().splitlines() if line]
@@ -285,14 +309,14 @@ def main() -> int:
             SGLangServeConfig(
                 target_model_path=args.target,
                 draft_model_path="",
-                port=args.port,
+                port=port,
                 attention_backend=args.attention_backend,
             )
         )
     )
     configs = [("plain", plain)] + [(name, plain + spec_args) for name, spec_args in selected]
 
-    root = f"http://127.0.0.1:{args.port}"
+    root = f"http://127.0.0.1:{port}"
     record: dict[str, Any] = {
         "host": platform.node(),
         "matrix": str(args.matrix),
