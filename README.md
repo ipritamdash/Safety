@@ -20,13 +20,14 @@ Read the [progress report](docs/reports/progress-report.md) for the evidence and
 
 ## Try a local demonstration
 
-Use Python 3.10 or later. Serving a model is separate from installing this client.
+Use Python 3.10 or later with [uv](https://docs.astral.sh/uv/). Serving a model is separate from installing this client.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
+uv sync --extra dev          # core + dev tooling, from uv.lock
+uv run specdec-study --help  # run any entrypoint inside the env
 ```
+
+Optional extras: `--extra serve` (HF/vLLM adapters), `--extra sglang` (inference engine), `--extra specforge` (EAGLE3 draft trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md) for the SpecForge → SGLang pipeline.
 
 Inspect a proposed comparison without contacting a server:
 
@@ -99,6 +100,6 @@ mypy src/specdec_robustness scripts
 pytest
 ```
 
-Local checks and model experiments answer different questions. Neither substitutes for the other. The tested development dependency snapshot is [requirements-dev-tested.txt](requirements-dev-tested.txt); it is not a GPU environment lock.
+Local checks and model experiments answer different questions. Neither substitutes for the other. The pinned dependency set is [uv.lock](uv.lock); GPU/serving environments pin exact versions per run and record the commit.
 
 Licensed under [Apache-2.0](LICENSE).

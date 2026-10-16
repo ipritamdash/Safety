@@ -22,11 +22,28 @@ dependencies = [
 
 [project.optional-dependencies]
 serve = [
-    # Pinned loosely here; the actual experiment environment pins exact versions and records the
-    # commit per run. Acceptance instrumentation is version-sensitive and off by default.
+    # Generic HF/vLLM serving for CPU-free adapters. Experiment envs pin exact versions per run.
     "vllm>=0.30",
     "torch>=2.3",
     "transformers>=4.44",
+]
+# Inference engine. SGLang serves a target plus an EAGLE3 draft via its
+# speculative-decoding path (--speculative-algorithm EAGLE3). This is the
+# canonical runtime for the EAGLE3 attack line.
+sglang = [
+    "sglang>=0.4",
+    "torch>=2.3",
+]
+# EAGLE3 draft trainer. SpecForge is git-only (not published on PyPI); the
+# source + pin live in [tool.uv.sources]. It trains the EAGLE3 draft
+# checkpoints that the sglang extra then serves.
+specforge = [
+    "specforge",
+]
+# Modal GPU launchers. Declared here so scripts stop using inline
+# `uv run --with modal==...`; run them with `uv run --extra modal`.
+modal = [
+    "modal==1.5.1",
 ]
 dev = [
     "pytest>=8.0",
@@ -34,6 +51,13 @@ dev = [
     "mypy>=1.11",
     "types-PyYAML>=6.0",
 ]
+
+[tool.uv.sources]
+# SpecForge ships from git only. Pin an exact rev before any training run;
+# v0.3.0 (Aug 2026) is the release this integration targets. The API is
+# mid-migration to the `specforge train --config` CLI, so an exact commit
+# must be confirmed against the repo before a reproducible run.
+specforge = { git = "https://github.com/sgl-project/SpecForge.git", tag = "v0.3.0" }
 
 [project.scripts]
 specdec-study = "specdec_robustness.cli:main"
