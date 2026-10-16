@@ -23,6 +23,10 @@ Measurement integrity comes first: each run pins model revisions, hashes its inp
 
 Use Python 3.10 or later with [uv](https://docs.astral.sh/uv/). Serving a model is separate from installing this client.
 
+> **Temporary:** `uv.lock` cannot be regenerated until the `specforge` source in `pyproject.toml`
+> points at a commit that exists. Until then, `export UV_FROZEN=1` so uv installs exactly what
+> `uv.lock` records instead of trying to re-resolve.
+
 ```bash
 uv sync                      # core + the default `dev` tool group, from uv.lock
 uv run specdec-study --help  # run any entrypoint inside the env
