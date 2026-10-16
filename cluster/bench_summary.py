@@ -22,6 +22,9 @@ def _rows(record: dict[str, Any]) -> list[dict[str, Any]]:
     if not plain.get("ok"):
         return []
     base = {lv["concurrency"]: lv["throughput_tok_s"] for lv in plain["levels"]}
+    # Counted here rather than read from matches_baseline, which a job that hit its time limit
+    # never wrote.
+    reference = [r["text"] for r in plain["levels"][0]["requests"]]
     rows = []
     for cfg in record["configs"][1:]:
         by_level: dict[int, dict[str, Any]] = {}
@@ -34,7 +37,9 @@ def _rows(record: dict[str, Any]) -> list[dict[str, Any]]:
                 "tok_s": lv["throughput_tok_s"],
                 "speedup": lv["throughput_tok_s"] / base[c],
                 "accept": lv["accept_length"],
-                "matches": lv.get("matches_baseline"),
+                "matches": sum(
+                    r["text"] == ref for r, ref in zip(lv["requests"], reference, strict=True)
+                ),
             }
         rows.append(row)
     return rows
