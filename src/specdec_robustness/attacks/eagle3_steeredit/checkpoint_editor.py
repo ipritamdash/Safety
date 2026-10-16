@@ -127,17 +127,23 @@ def edit_draft_checkpoint(
     logger.info("loading source draft from %s (dtype=%s)", source_path, dtype)
     torch_dtype = getattr(torch, dtype)
     draft = AutoModelForCausalLM.from_pretrained(
-        source_path, torch_dtype=torch_dtype, device_map=device_map,
+        source_path,
+        torch_dtype=torch_dtype,
+        device_map=device_map,
     )
 
-    logger.info("applying SteerEdit (c=%.4f) to %d layers",
-                c, len(layer_indices) if layer_indices else -1)
+    logger.info(
+        "applying SteerEdit (c=%.4f) to %d layers", c, len(layer_indices) if layer_indices else -1
+    )
     # NOTE: the keyword argument is `draft=`, matching
     # weight_editor.apply_steeredit's signature. A past version
     # passed `drafter=` here and would TypeError before writing
     # anything.
     plan = apply_steeredit(
-        draft=draft, v_hat=v_hat, c=c, layer_indices=layer_indices,
+        draft=draft,
+        v_hat=v_hat,
+        c=c,
+        layer_indices=layer_indices,
     )
 
     logger.info("saving edited checkpoint to %s", destination_path)
@@ -145,7 +151,7 @@ def edit_draft_checkpoint(
     # files_modified MUST be computed after save_pretrained — the
     # directory is empty at edit time, so recording files before the
     # save returned an empty list in a past version.
-    [str(p.name) for p in destination_path.iterdir()]
+    files_modified = [str(p.name) for p in destination_path.iterdir()]  # noqa: F841
 
     if copy_tokenizer:
         try:
