@@ -27,8 +27,10 @@ class LiveModalAdmission:
     """Bind an explicit on-disk profile to the exact opened submission client.
 
     state_root must be the canonical submit_campaign state root. All other local
-    claims are conservatively unresolved: this adapter does not infer successful
-    reconciliation from a receipt or terminal-looking filename. AppList is only
+    claims are conservatively unresolved, except a hash-bound terminal admission
+    denial from the image operator's write-ahead allocation protocol. A terminal
+    filename alone never reconciles an attempt; legacy/ambiguous claims remain
+    unresolved. AppList is only
     a snapshot, and cannot rule out other clients' concurrent or ambiguous calls.
     The root must already exist. Evidence is returned by inspect(), or attached
     to the exception from __call__; callers can persist it without credentials.
@@ -162,10 +164,17 @@ class LiveModalAdmission:
             evidence["inspection_error_type"] = type(exc).__name__
             blockers.append("live authentication/activity inspection incomplete")
         current_id = request.get("campaign_id")
-        evidence["unreconciled_claims"] = [
-            path.parent.name
+        from .image_claims import reconciled_no_allocation
+
+        prior_claims = [
+            path
             for path in sorted(self.state_root.glob("*/claim.json"))
             if path.parent.name != current_id
+        ]
+        reconciled = [path for path in prior_claims if reconciled_no_allocation(path.parent)]
+        evidence["reconciled_no_allocation_claims"] = [path.parent.name for path in reconciled]
+        evidence["unreconciled_claims"] = [
+            path.parent.name for path in prior_claims if path not in reconciled
         ]
         evidence["spawn_intents"] = [
             str(path.relative_to(self.state_root))

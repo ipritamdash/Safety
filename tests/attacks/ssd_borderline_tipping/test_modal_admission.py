@@ -154,3 +154,25 @@ def test_authentication_failure_never_returns_admission(setup):
         asyncio.run(admission(client, {}))
     assert caught.value.evidence["inspection_error_type"] == "RuntimeError"
     client.stub.WorkspaceNameLookup.assert_not_called()
+
+
+def test_terminal_preallocation_denial_is_reconciled_but_spend_still_blocked(setup):
+    from specdec_robustness.attacks.ssd_borderline_tipping.image_claims import (
+        terminal_no_allocation_record,
+    )
+    from specdec_robustness.attacks.ssd_borderline_tipping.image_operator import claim_operation
+
+    admission, client = setup
+    persist = claim_operation(admission.state_root, "denied", "discover")
+    with pytest.raises(AdmissionBlocked) as caught:
+        asyncio.run(admission(client, {"campaign_id": "denied"}))
+    persist("admission-blocked", caught.value.evidence)
+    persist("terminal-no-allocation", terminal_no_allocation_record(persist.directory))
+    evidence = asyncio.run(admission.inspect(client, {"campaign_id": "next"}))
+    assert evidence["unreconciled_claims"] == []
+    assert evidence["reconciled_no_allocation_claims"] == ["denied"]
+    assert evidence["blockers"]  # Reconciliation never authorizes credits/spend.
+    persist("spawn-intent", {"unknown": True})
+    evidence = asyncio.run(admission.inspect(client, {"campaign_id": "next"}))
+    assert evidence["unreconciled_claims"] == ["denied"]
+    assert evidence["reconciled_no_allocation_claims"] == []
