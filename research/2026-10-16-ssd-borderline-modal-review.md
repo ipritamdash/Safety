@@ -439,3 +439,12 @@ snapshots would be copied privately before model loading. The copy, imports
 and failure logging must consume the same worker deadline as generation.
 This design is not implemented or timed; a simple path rewrite would break
 the current import-origin and clean-checkout checks.
+
+The read-only budget query was then tried with all four configured Modal
+profiles. Each authenticated to its expected workspace, but
+`EnvironmentGetBudget` for `main` returned `PermissionDeniedError` in every
+case. Complete-hour gross billing was available for each profile (zero rows
+in some); it is not a remaining-credit or spend-limit receipt. No profile
+currently satisfies the campaign host's provider-budget admission using these
+credentials. This is an account-permission observation, not a claim that any
+account lacks credits. No job was submitted.
