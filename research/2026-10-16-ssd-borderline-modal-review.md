@@ -529,3 +529,43 @@ not the production worker or an experiment. Runtime identity, typed receipt
 reconstruction, durable Modal Volume commit, qualified image packaging and
 private staged model path provenance remain unfinished. Do not submit this
 entrypoint as a campaign job.
+
+## Scheduled check at 11:30 Asia/Kolkata
+
+The four named Modal profiles again listed no active SSD task. On
+`pranshu0319`, failed call `fc-01M511MCFDXTRX2PQYBKP3DANN` still returned
+the tokenizer `ModelWrapper` error; pilot call
+`fc-01M511YCR1H08JNAA8QD8QXM7F` still returned its `complete` pilot
+result. The two downloaded status files retain the hashes recorded above.
+The pilot volume still lists status, run, rows and report. The two app log
+tails were retrieved; the failed log contains the tokenizer traceback and
+the pilot tail has no traceback. Their SHA-256 values are
+`6d22e6deb302537bf8a286279921b64e2cda46cf667a87efde1e8d7022092386`
+and `26d61b12d42a79a40636c227ff6d30fc7529566508979c184e66284051a3e9b3`.
+The same two gross billing charges remain $0.07701525 and $0.06111328.
+These observations are not evidence of full-panel execution or attack success.
+
+An independent Astra review confirmed that the current host still registers
+the old serialized worker and sends project dataclasses. The standalone
+worker remains unused. Modal 1.5.1 can register the undecorated global worker
+by module name without serialization; a fresh-interpreter, allocation-free
+SDK test now verifies that import route and absence of project imports.
+Production transport, model source/destination mapping, authenticated output
+commit, and worker dispatch remain unfinished. `single_use_containers` also
+adds an unmeasured per-shard startup cost. Current branch revision at this
+check was `7de10e7`; no GPU job was submitted. Next action: implement and
+test a primitive transport and fixed post-bootstrap dispatcher, then qualify
+the image and re-establish actual spending admission before submission.
+
+A standalone stdlib-only `ssd_campaign_envelope.py` now validates the future
+primitive JSON transport, including exact schema, bootstrap bytes/hash,
+receipt byte encoding/hashes, source inventory and private model path
+consistency, and internal binding/provider digest consistency. Fifty-seven
+codec tests pass. These checks detect inconsistencies in transported values;
+they do not authenticate the sender or authorize an experiment. The codec is
+not connected to the worker or host. The independent production review found
+that an undecorated global worker should be registered with
+`serialized=False` and separately baked into a qualified image. No new run
+was submitted. Next action remains a fixed post-bootstrap dispatcher with
+authenticated output commit and actual model provenance, followed by image
+qualification and spending admission.
