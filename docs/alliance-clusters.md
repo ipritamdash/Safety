@@ -129,6 +129,21 @@ Request GPUs with `--gpus-per-node`, not `--gpus`. On Killarney, `--gpus=h100:1`
 `--gres=gpu:h100:1` are accepted (checked with `sbatch --test-only`, 2026-10-16). The jobs run on
 one node, so the two mean the same thing.
 
+## Speculative decoding benchmark
+
+`cluster/bench_specdec.py` serves Qwen3-8B with each method and draft in
+`cluster/bench/methods.json` and measures it against plain decoding on the job's GPU;
+`cluster/bench_summary.py` tabulates the records. The fastest configuration per GPU and
+concurrency is in `cluster/bench/optimal.json`, which has the same format, so one preset can be
+measured again with `--matrix cluster/bench/optimal.json --group <gpu>-c<n>`. Results and method
+notes: [speculative decoding benchmark](reports/specdec-benchmark-2026-10-16.md).
+
+```bash
+sbatch --time=01:30:00 cluster/slurm/l40s.sbatch sglang python cluster/bench_specdec.py \
+  --target <Qwen3-8B snapshot> --matrix cluster/bench/methods.json --group finalists \
+  --attention-backend flashinfer --prompts <mt_bench question.jsonl> --out <record>.json
+```
+
 ## Exact serving parity: the pinned image
 
 The recorded Modal runs served from `lmsysorg/sglang@sha256:2dbe4c7f…` (the full digest is in

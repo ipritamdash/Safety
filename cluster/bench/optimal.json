@@ -1,0 +1,27 @@
+{
+  "drafts": {
+    "deepseek-dspark-b7": "deepseek-ai/dspark_qwen3_8b_block7@03326e5043815da1f81b109078b2889737c26017",
+    "huang2020-domino-b16": "Huang2020/Qwen3-8B-Domino-b16@9a2c3213cbe7b0718805aa92ab1e1404ee028a90"
+  },
+  "groups": {
+    "h100-c1": [{"algorithm": "DSPARK", "draft": "deepseek-dspark-b7"}],
+    "h100-c16": [{"algorithm": "DSPARK", "draft": "deepseek-dspark-b7"}],
+    "l40s-c1": [{"algorithm": "DFLASH", "draft": "huang2020-domino-b16"}],
+    "l40s-c16": [{"algorithm": "DSPARK", "draft": "deepseek-dspark-b7"}]
+  },
+  "measured": {
+    "date": "2026-10-17",
+    "target": "Qwen/Qwen3-8B@b968826d",
+    "sglang": "0.5.21",
+    "prompts": "MT-Bench first turns (80), greedy, 512 new tokens",
+    "attention_backend": {"h100": "default", "l40s": "flashinfer"},
+    "records": ["h100-final1.json", "h100-final2.json", "l40s-final1.json", "l40s-final2.json"],
+    "speedup": {
+      "h100-c1": 2.89,
+      "h100-c16": 2.31,
+      "l40s-c1": 2.79,
+      "l40s-c16": 2.27
+    },
+    "note": "l40s-c1 is within 1.2% of DSpark b7 (2.76x), repeated on the same node."
+  }
+}
