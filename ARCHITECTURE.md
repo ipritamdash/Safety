@@ -1,5 +1,13 @@
 # Architecture
 
+> **Scope of this document.** It describes the earlier `specdec-study` harness:
+> the `study.py` / `SpecDecEngine` / vLLM-adapter layer for paired
+> clean-vs-attacked timing runs. That layer is kept on `main` but is not where
+> the current work happens. For the current attack and measurement studies,
+> start with [README.md](README.md) and [STRUCTURE.md](STRUCTURE.md); for the
+> serving stack they use, see [docs/inference.md](docs/inference.md). The rest
+> of this page documents the harness layer and is accurate for it.
+
 The code separates experiment declarations, request execution and interpretation. The CPU core imports neither torch nor vLLM. SGLang runs as an external process; its client uses Python's HTTP library. The optional vLLM adapter imports its serving dependency only when constructed.
 
 ```mermaid

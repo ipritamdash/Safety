@@ -2,8 +2,8 @@
 
 The EAGLE3 attack line runs on two external systems, managed through `uv`:
 
-- **SpecForge** — trains EAGLE3 draft checkpoints for a target model.
-- **SGLang** — serves the target plus the trained draft via its
+- **SpecForge**: trains EAGLE3 draft checkpoints for a target model.
+- **SGLang**: serves the target plus the trained draft via its
   speculative-decoding path.
 
 ```
@@ -38,9 +38,9 @@ The command/config builders are pure functions with unit tests
 (`tests/inference/`); only the `run_*` / `launch_*` wrappers shell out and
 require a GPU host.
 
-## Scope boundary (not papered over)
+## Scope boundary
 
-SpecForge trains **EAGLE3 feature-conditioned heads only** — a single
+SpecForge trains **EAGLE3 feature-conditioned heads only**: a single
 transformer layer that consumes the target's hidden states with a reduced
 draft vocab. It does **not** train standalone causal-LM drafters, and the
 resulting checkpoint loads inside SGLang's EAGLE3 path, not as a plain
@@ -49,7 +49,7 @@ resulting checkpoint loads inside SGLang's EAGLE3 path, not as a plain
 Consequences:
 
 - **EAGLE3 attack line** (`eagle3_asd_composite`, `eagle3_steeredit`):
-  fully on this stack — SpecForge draft, SGLang serving.
+  fully on this stack: SpecForge draft, SGLang serving.
 - **SSD attack line** (`ssd_borderline_tipping`, `ssd_drafter_steering`,
   `ssd_adaptive`): stays on its own composite Intersection/Union decode
   loop from the released SSD repository. That selector is not a standard

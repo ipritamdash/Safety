@@ -1,8 +1,7 @@
 # Contributing
 
-Install the development environment using the commands in the root README.
-
-Run checks from the repository root:
+Set up the environment with the commands in the README. Run the checks from the
+repository root:
 
 ```sh
 uv run ruff check .
@@ -13,15 +12,27 @@ uv run pytest
 
 `uv run pre-commit install` runs the same checks on each commit.
 
-Keep library code in `src/specdec_robustness`, executable research tools in
-`scripts`, configurations in their research-track folder, and tests in the
-matching test folder. Update documentation links when moving files.
+## Where things go
 
-Model experiments require pinned sources, model assets, immutable input panels,
-resource limits and raw evidence. Preserve failed attempts and separate collection
-completion from numerical correctness and task utility. CPU tests do not validate
-native GPU execution. Historical run archives must not be rewritten to match new
-source paths; prepare a new source freeze for subsequent runs.
+- Library code: `src/specdec_robustness/`
+- Launchers and tools: `scripts/`
+- Run configurations: `configs/`
+- Tests: the matching folder under `tests/`
 
-Do not commit credentials, model weights, raw run archives or personal operational
-notes. Follow the existing `.gitignore` rules.
+When you move a file, update the links that point to it.
+
+## Runs and evidence
+
+A run records the exact models, inputs and source files it used, and its output
+goes under `runs/`. Keep that record intact:
+
+- Don't rewrite an old run's archive to match new paths. If source files move,
+  freeze a new set for the next run instead.
+- Keep failed and partial runs; they are part of the record.
+- A run that finished is not the same as a run that was correct. CPU tests check
+  the code, not the GPU behaviour.
+
+## Don't commit
+
+Credentials, model weights, raw run archives, or personal notes. The
+`.gitignore` already covers these.
