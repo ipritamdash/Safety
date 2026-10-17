@@ -149,5 +149,18 @@ This needs no oracle access and nothing a third party could not do. It is also e
     (`runs/pilot/engine-thinking-*`).
   - Still open in scope: the F1 reachability re-run with the first-token-fixed oracle (the §5 gate
     for how much a trained drafter could achieve at most), and Arm C itself (C1, C2).
+- 2026-10-17, drafter choice (user): **a drafter is a purpose-built draft head for Qwen3-8B, never a
+  small separate model.**
+  - **C1 (Qwen3-0.6B + LoRA) is dropped**, and no STANDALONE small model (0.6B, 1.7B) is used
+    anywhere: not as drafter, baseline or control. The 0.6B runs (arm B, `engine-thinking-*`) are
+    no longer part of the study.
+  - **Target stays Qwen3-8B** (thinking off, SGLang 0.5.21). Every draft-head family we use has a
+    public Qwen3-8B head, cached and run on 2026-10-16 (`docs/reports/specdec-benchmark-2026-10-16.md`):
+    EAGLE3 (Tengyunw, AngelSlim, SII), EAGLE2 (Tengyunw), DFlash/Domino (z-lab, DeepSeek, jiapingW,
+    Huang2020, shanjiaz) and DSpark (DeepSeek, Dogacel).
+  - **Relaxed acceptance:** works for EAGLE3/EAGLE2 and for DFlash when sampling. SGLang 0.5.21
+    hardcodes DSpark's thresholds to 1.0, so DSpark is exact-only unless SGLang is patched.
+  - **Trained drafter = C2:** a SpecForge EAGLE3 head (DFlash second). The honest control is the
+    untrained public head of the same family, at the same threshold.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
