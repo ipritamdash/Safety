@@ -540,7 +540,7 @@ def main() -> int:
     tasks = build_tasks(args, tok)
     check_no_extra_warpers(model, tok, otter, tasks["chat"][:4], eos_ids)
 
-    thresholds = [(1.0, float(a)) for a in args.acc_sweep.split(",")]
+    thresholds = [(1.0, float(a)) for a in args.acc_sweep.split(",") if a]
     thresholds += [(float(s), 1.0) for s in args.single_sweep.split(",") if s]
     done = set()
     if args.out.exists():
