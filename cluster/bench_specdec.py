@@ -413,6 +413,8 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     traces = args.out.parent / f"{args.out.stem}-trace"
+    for _, _, extra in configs:  # a missing rule source fails now, not after earlier configs ran
+        _config_env(env, extra, traces)
     for name, cmd, extra in configs:
         trace_dir = traces / "".join(c if c.isalnum() or c in "-_.=" else "_" for c in name)
         result = _serve_and_measure(

@@ -182,10 +182,16 @@ This needs no oracle access and nothing a third party could not do. It is also e
       proposal, and on a reject it lowers the target's probability only at that token. Setting
       q = 1 (`"draft_q": "one"`, EAGLE's original rule) is exact, also for DSpark's sampled
       proposals. That is the exact control for MARS runs.
+    - One change from upstream: upstream applies top-p before top-k; SGLang applies top-k, then
+      top-p. With both set (Qwen3's T 0.7, top-p 0.8, top-k 20) they keep different tokens, so
+      the MARS rule uses SGLang's order and its exact control matches stock. Upstream's own runs
+      set neither, where the order makes no difference. For DSpark's sampled proposals, MARS's q
+      stays upstream's (drafter softmax at temperature 1), not the temperature they were drawn at.
     - SSD needs the drafter's logits, so EAGLE runs with SSD or MARS turn CUDA graphs off.
     - DSpark greedy, 80 MT-Bench prompts: the greedy rule and ASD B=0 give the stock drafter's
       text on 80/80 (job 6359507).
-    - GPU groups `verify-rules-*` and `verify-rules-sampled-*` (jobs 6359507–14) cover all four
-      families.
+    - GPU groups `verify-rules-*` (jobs 6359507, 09, 11, 13) and `verify-rules-sampled-*` cover
+      all four families. The first sampled jobs (6359508–14, even numbers) ran with upstream's order
+      and were cancelled; they are rerun with the fix.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.

@@ -38,15 +38,18 @@ s = 0.001, a = 0.5) run twice at temperature > 0, once with the patch and once w
 - `test_vr_core.py`: greedy, ASD and SSD against the upstream code.
 - `test_vr_mars.py`: MARS against upstream. At temperature 0 it is greedy matching; with
   relaxation off and `draft_q: "one"`, the emitted tokens follow the processed target
-  distribution; upstream's own q does not (a fixed case where it always keeps the draft).
+  distribution; upstream's own q does not (a fixed case where it always keeps the draft). The
+  processor is upstream's with top-k moved before top-p, as SGLang samples (upstream's order keeps
+  different tokens when both are set); the test checks it against an SGLang-style reference.
   `MARS_TEST_ROUND=n` shifts every seed, so repeated runs test new random cases.
 - `test_vr_dspark.py`, `test_vr_dflash.py`: each hook against SGLang's own module, on greedy, sampled
   and mixed batches.
 - `test_vr_eagle.py` needs `TRITON_INTERPRET=1` set before Triton is imported, so run it in its own
   pytest process, not in one run with the other files.
 
-Run 2026-10-17 (job 6359426): MARS 74/74 in each of 10 rounds, DSpark 17/17 in each of 5,
-core + DFlash 38/38, EAGLE 6/6.
+Run 2026-10-17 (jobs 6360064, 6360388): MARS 115/115 in each of 10 rounds, DSpark 21/21 in
+each of 3, core + DFlash 38/38, EAGLE 6/6. The DSpark tests include a traced run where stock's
+own target probabilities and the rule's processed ones agree at every drafted token.
 
 **Serving requirements**, checked by each hook at startup (it raises otherwise):
 - DSpark: `SGLANG_DSPARK_FOLDED_PROPOSAL=0`. The folded path accepts inside the CUDA graph and

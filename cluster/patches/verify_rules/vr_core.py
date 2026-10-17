@@ -31,7 +31,8 @@ Rules, chosen by ``SPECDEC_VERIFY_RULE`` (JSON):
   and otherwise drawing from p without d gives p. Upstream's own q is not exact either way, since
   a reject lowers p only at d, not by the whole of q. ``SPECDEC_MARS_SRC`` is the clone's root.
 
-``SPECDEC_VERIFY_TRACE`` (a directory) makes every decision append one JSON line there.
+``SPECDEC_VERIFY_TRACE`` (a directory) makes every decision append one JSON line there; a hook can
+add its own fields (the DSpark hook adds stock's decision on the same inputs for sampled rows).
 """
 
 from __future__ import annotations
@@ -215,17 +216,28 @@ class MARS:
         return g
 
     def processor(self, sampling, vocab):
-        """Upstream's processor for one request, as ``ea_model`` builds it (None at T = 0)."""
+        """Upstream's processor for one request, as ``ea_model`` builds it (None at T = 0), with
+        top-k moved before top-p.
+
+        Upstream's ``prepare_logits_processor`` appends top-p, then top-k. SGLang (its plain
+        sampler and every stock verify) keeps the top k, renormalises, then applies top-p, and
+        the two keep different tokens when both are set (Qwen3's T 0.7, top-p 0.8, top-k 20).
+        The reorder makes the target distribution the one the served model samples from, so
+        MARS with relaxation off and q = 1 matches stock. Upstream's own runs set neither
+        (top_p 0, top_k 0), where the order changes nothing.
+        """
         if sampling is None or sampling["temperature"] <= 1e-5:
             return None
         top_k = int(sampling.get("top_k", 0))
         if top_k < 0 or top_k >= vocab:  # SGLang's "no top-k"
             top_k = 0
-        return self.impl.prepare_logits_processor(
+        procs = self.impl.prepare_logits_processor(
             temperature=float(sampling["temperature"]),
             top_p=float(sampling.get("top_p", 1.0)),
             top_k=top_k,
         )
+        procs.sort(key=lambda w: isinstance(w, self.impl.TopPLogitsWarper))  # stable: top-p last
+        return procs
 
     def decide(self, rid, candidates, target_logits, draft_logits=None, sampling=None):
         vocab = target_logits.shape[-1]
@@ -296,8 +308,11 @@ def needs_draft_logits() -> bool:
     return params["rule"] == "ssd"
 
 
-def decide(rid, candidates, target_logits, draft_logits=None, *, hook, sampling=None):
-    """One request's decision; see the module docstring. Returns (accepted, bonus)."""
+def decide(rid, candidates, target_logits, draft_logits=None, *, hook, sampling=None, extra=None):
+    """One request's decision; see the module docstring. Returns (accepted, bonus).
+
+    ``extra`` (a dict, or a function returning one, called only when tracing) is added to the
+    trace line."""
     global _TRACE
     if sampling is not None and not rule().samples:
         raise RuntimeError(f"verify rule {rule().name} is greedy-only; serve with temperature 0")
@@ -311,6 +326,7 @@ def decide(rid, candidates, target_logits, draft_logits=None, *, hook, sampling=
         _TRACE.write(json.dumps({
             "hook": hook, "rid": rid, "candidates": candidates, "target_top1": top,
             "accepted": accepted, "bonus": bonus, **info,
+            **((extra() if callable(extra) else extra) or {}),
         }) + "\n")
     return accepted, bonus
 

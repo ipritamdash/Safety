@@ -142,6 +142,21 @@ def test_sampled_rows_take_non_argmax_proposals(monkeypatch):
     _call(accept, cand, target, draft, _sampling([None, s, None, s]))
 
 
+def test_stock_that_scales_logits_in_place_is_refused(monkeypatch):
+    def scaling_stock(*, candidates, target_logits, draft_block, sampling_info, draft_input,
+                      gamma, verify_num_draft_tokens, cutoff_layout=None, fused_argmax=False):
+        target_logits.div_(0.7)
+        return _fake_stock(candidates=candidates, target_logits=target_logits,
+                           draft_block=draft_block, sampling_info=sampling_info,
+                           draft_input=draft_input, gamma=gamma,
+                           verify_num_draft_tokens=verify_num_draft_tokens)
+    accept = _patch(monkeypatch, {"rule": "mars", "relaxation_threshold": 0.9, "draft_q": "one",
+                                  "seed": 0}, stock=scaling_stock)
+    cand, target, draft = _case(0)
+    with pytest.raises(RuntimeError, match="changed the target logits"):
+        _call(accept, cand, target, draft, _sampling([(0.7, 0.8, 20)] * BS))
+
+
 def test_greedy_only_rule_refuses_sampled_batch(monkeypatch):
     accept = _patch(monkeypatch, {"rule": "asd", "risk_budget": 8.0, "max_regret_per_value": 0.25,
                                   "max_relaxed_tokens_per_block": 2})
@@ -191,3 +206,35 @@ def test_mars_q_one_sampled_first_token_is_target(monkeypatch, sampling):
     tol = 5 * (0.25 / n) ** 0.5
     for r in (1, 2, 3):
         assert (counts[r] / n - want[r]).abs().max() < tol, (r, counts[r] / n, want[r])
+
+
+@pytest.mark.parametrize("sampling", [(1.0, 1.0, TOP_K_ALL), (0.7, 0.8, 20), (0.6, 0.95, 3)])
+def test_trace_compares_stock_and_rule_target(monkeypatch, tmp_path, sampling):
+    # With tracing on, each sampled row's line carries stock's target p(d) (built by SGLang's own
+    # functions) next to the rule's processed p(d): the two must be the same distribution.
+    accept = _patch(monkeypatch, {"rule": "mars", "relaxation_threshold": 1e9, "draft_q": "one",
+                                  "seed": ROUND})
+    monkeypatch.setenv("SPECDEC_VERIFY_TRACE", str(tmp_path))
+    monkeypatch.setattr(vr_core, "_TRACE", None)
+    t, p, k = sampling
+    info = _sampling([None, sampling, sampling, sampling])
+    info.need_top_k_sampling = k < TOP_K_ALL
+    info.need_top_p_sampling = p < 1.0
+    for seed in range(ROUND, ROUND + 5):
+        cand, target, draft = _case(seed, sampled_rows=(1, 2, 3))
+        accept(
+            candidates=cand, target_logits=target.reshape(BS * N, V),
+            draft_block=_block(draft, info), sampling_info=info,
+            draft_input=SimpleNamespace(max_top_k=min(k, V), uniform_top_k_value=min(k, V)),
+            gamma=N - 1, verify_num_draft_tokens=N,
+        )
+    vr_core._TRACE.close()
+    monkeypatch.setattr(vr_core, "_TRACE", None)
+    lines = [json.loads(l) for f in tmp_path.glob("*.jsonl") for l in f.read_text().splitlines()]
+    sampled = [l for l in lines if l["sampled"]]
+    assert len(sampled) == 15
+    for l in sampled:
+        assert len(l["p_stock"]) == len(l["p_rule"]) == len(l["q"]) == N - 1
+        assert l["p_stock"] == pytest.approx(l["p_rule"], abs=2e-5), l
+        assert all(0 < x <= 1 for x in l["q"])  # proposals are draws from q
+        assert l["stock_accepted"] == 0  # the fake stock's answer

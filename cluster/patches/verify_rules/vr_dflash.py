@@ -49,8 +49,9 @@ _draft_tokens = None  # the proposals those logits produced, [bs * (B - 1)]
 def _check(ok, what):
     version = importlib.metadata.version("sglang")
     if version != SGLANG_VERSION or not ok:
+        found = f"found {version}" if version != SGLANG_VERSION else f"{what} has changed"
         raise RuntimeError(
-            f"verify-rules DFlash hook was written for sglang {SGLANG_VERSION}, found {version}; "
+            f"verify-rules DFlash hook was written for sglang {SGLANG_VERSION}, {found}; "
             f"re-check {what} before using it"
         )
 

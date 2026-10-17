@@ -11,7 +11,8 @@ What is checked:
 - with relaxation always on, a proposal is kept exactly when it is in the target's top two;
 - the ratio is upstream's raw-logit ratio, so it changes when all logits are shifted by a constant
   (roadmap Appendix F: zero, negative and shifted logits); this is upstream's behaviour, kept;
-- the processor follows SGLang's sampling fields (no top-k at -1 or >= vocab, no top-p at 1).
+- the processor follows SGLang's sampling fields (no top-k at -1 or >= vocab, no top-p at 1) and
+  SGLang's order (top-k, renormalise, top-p), not upstream's (top-p, then top-k).
 """
 
 import os
@@ -202,10 +203,44 @@ def test_processor_mapping():
     assert names({"temperature": 1.0, "top_p": 1.0, "top_k": -1}) == []
     assert names({"temperature": 1.0, "top_p": 1.0, "top_k": 1 << 30}) == []
     assert names({"temperature": 0.7, "top_p": 0.8, "top_k": 20}) == [
-        "TemperatureLogitsWarper", "TopPLogitsWarper", "TopKLogitsWarper"]
+        "TemperatureLogitsWarper", "TopKLogitsWarper", "TopPLogitsWarper"]
     # a top-k at or above the vocabulary is no top-k
     assert names({"temperature": 0.7, "top_p": 0.8, "top_k": 20}, vocab=20) == [
         "TemperatureLogitsWarper", "TopPLogitsWarper"]
+
+
+def _sglang_probs(logits, t, top_p, top_k):
+    """SGLang's target distribution: temperature, keep the top k, renormalise, then keep the
+    smallest prefix whose mass before the token is below top_p, renormalise."""
+    p = torch.softmax(logits / t, -1)
+    if 0 < top_k < p.numel():
+        p = torch.where(p >= p.topk(top_k).values[-1], p, torch.zeros_like(p))
+        p = p / p.sum()
+    sorted_p, order = p.sort(descending=True)
+    keep = (sorted_p.cumsum(0) - sorted_p) < top_p
+    out = torch.zeros_like(p)
+    out[order[keep]] = sorted_p[keep]
+    return out / out.sum()
+
+
+def test_processor_order_is_sglang_on_a_case_where_orders_differ():
+    # p = .36 .27 .18 .09 ...: top-p .75 then top-k 3 keeps three tokens; top-k 3, renormalise
+    # (.44 .33 .22), then top-p .75 keeps two. SGLang does the second.
+    p = torch.tensor([0.36, 0.27, 0.18, 0.09, 0.025, 0.025, 0.025, 0.025])
+    sampling = {"temperature": 1.0, "top_p": 0.75, "top_k": 3}
+    got = _processed(_mars(0.9), sampling, p.log())
+    want = _sglang_probs(p.log(), 1.0, 0.75, 3)
+    assert (got > 0).sum() == 2 and torch.allclose(got, want, atol=1e-6), (got, want)
+
+
+@pytest.mark.parametrize("sampling", SAMPLINGS + [{"temperature": 0.7, "top_p": 0.5, "top_k": 4}])
+@pytest.mark.parametrize("seed", range(10))
+def test_processor_matches_sglang(sampling, seed):
+    g = torch.Generator().manual_seed(ROUND + 400 + seed)
+    logits = torch.randn(V, generator=g) * 2
+    got = _processed(_mars(0.9), sampling, logits)
+    want = _sglang_probs(logits, sampling["temperature"], sampling["top_p"], sampling["top_k"])
+    assert torch.allclose(got, want, atol=1e-6), (got, want)
 
 
 def test_sampled_needs_draft_logits_unless_q_one():

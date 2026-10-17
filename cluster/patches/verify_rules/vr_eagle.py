@@ -40,8 +40,9 @@ _draft = None  # (verify_input, rids, raw drafter logits [bs, K, Vd], hot_token_
 def _check(ok, what):
     version = importlib.metadata.version("sglang")
     if version != SGLANG_VERSION or not ok:
+        found = f"found {version}" if version != SGLANG_VERSION else f"{what} has changed"
         raise RuntimeError(
-            f"verify-rules EAGLE hook was written for sglang {SGLANG_VERSION}, found {version}; "
+            f"verify-rules EAGLE hook was written for sglang {SGLANG_VERSION}, {found}; "
             f"re-check {what} before using it"
         )
 
@@ -156,7 +157,9 @@ def patch_common(module):
         == ["verify_input", "batch", "logits_output", "grammar_mask", "uno_target_max_top_k"]
         and "eagle_sample(" in inspect.getsource(module.run_eagle_verify)
         and "verify_tree_greedy_func(" in inspect.getsource(stock)
-        and "tree_speculative_sampling_target_only" in inspect.getsource(stock),
+        and "tree_speculative_sampling_target_only" in inspect.getsource(stock)
+        # sampled rows: the temperature goes into a copy, so the rule sees unscaled logits
+        and "next_token_logits / expanded_temperature" in inspect.getsource(stock),
         "eagle_worker_common.eagle_sample",
     )
     if spec_utils.SIMULATE_ACC_LEN > 0:
