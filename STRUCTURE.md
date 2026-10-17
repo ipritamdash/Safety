@@ -5,7 +5,8 @@ Top-level directories:
 - `src/specdec_robustness/` : the importable package
 - `scripts/` : launchers and tools (most run on Modal GPUs)
 - `cluster/` : Alliance cluster environments (from `uv.lock`), Slurm templates,
-  the GPU preflight every job runs, and an EAGLE3 serving smoke check
+  the GPU preflight every job runs, an EAGLE3 serving smoke check, and the
+  speculative decoding benchmark (`bench_specdec.py`, `bench/`)
 - `tests/` : test suites, mirroring the package
 - `configs/` : frozen run configurations
 - `docs/` : documentation

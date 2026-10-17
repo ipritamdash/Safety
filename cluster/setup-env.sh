@@ -30,8 +30,7 @@ fi
 specdec_load_modules
 mkdir -p "$(dirname "$venv")"
 virtualenv --no-download "$venv"
-# shellcheck disable=SC1091
-source "$venv/bin/activate"
+specdec_activate "$venv"
 pip install --no-index --upgrade pip
 
 # Bypass the Alliance wheelhouse: it serves "+computecanada" builds that satisfy `==X` but not
@@ -44,6 +43,7 @@ if [[ -f "$repo/cluster/requirements/$env_name.vcs.txt" ]]; then
 fi
 pip install "${pypi[@]}" --no-deps -e "$repo"
 pip check
+specdec_link_cuda_toolkit "$venv"
 
 python - "$venv/specdec-env.json" "$env_name" "$repo" <<'PY'
 import hashlib, json, os, platform, subprocess, sys

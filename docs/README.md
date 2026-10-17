@@ -13,7 +13,8 @@ the dataset and output formats.
   target-selector source audit.
 - [ssd-target-only-control.md](ssd-target-only-control.md): the target-only
   control used in the SSD runs.
-- [reports/](reports/): progress report and the 2026-10-16 cleanup report.
+- [reports/](reports/): progress report, the 2026-10-16 cleanup report and the
+  [speculative decoding benchmark](reports/specdec-benchmark-2026-10-16.md).
 
 ## Earlier layer (reference)
 

@@ -24,7 +24,7 @@ Observed through AllianceOps on 2026-10-16 (node configurations, not availabilit
 | H100 80GB | Nibi | 8 | 112 / 2000 GB | also an 8 h interactive partition |
 | H100 80GB | Rorqual | 4 | 64 / 500 GB | |
 | H100 80GB | Killarney | 8 | 48 or 96 / 2011 GB | `gpubase_h100_*` |
-| H100 80GB | tamIA | 4 | 48 / 488 GB | whole nodes only: use `--gpus=h100:4` |
+| H100 80GB | tamIA | 4 | 48 / 488 GB | whole nodes only: use `--gpus-per-node=h100:4` |
 | L40S 48GB | Killarney | 4 | 64 / 502 GB | `gpubase_l40s_*`, by far the most nodes |
 | L40S 48GB | Vulcan | 4 | 64 / 503 GB | |
 
@@ -64,6 +64,33 @@ GPU (48 GB), and there are many more of them. On L40S:
    from PyPI with `--require-hashes`, bypassing the Alliance wheelhouse, because its
    `+computecanada` builds satisfy `==X` pins but not the hashes `uv.lock` recorded.
 
+   The `python` module also puts Alliance's site-packages on `PYTHONPATH`, and one of them holds a
+   `_manylinux.py` that marks every manylinux wheel incompatible. With it, pip skips the PyPI
+   wheels the lock pins (torch, `nvidia-*`) and builds sdists. `cluster/env.sh` therefore unsets
+   `PYTHONPATH` whenever it activates an environment, both in `setup-env.sh` and in jobs. Activate
+   environments with `specdec_activate`, not a bare `source .../bin/activate`.
+
+   SGLang and flashinfer compile some kernels on first use, so `specdec_activate` also points
+   `CUDA_HOME` at the CUDA toolkit pip installed (`site-packages/nvidia/cu13`). Two things keep
+   that toolkit usable, both found on Killarney (2026-10-16):
+   - The compiler wheels (`nvidia-cuda-nvcc`, `-crt`, `nvidia-nvvm`, `nvidia-cuda-cccl`) are
+     constrained in `pyproject.toml` to the CUDA minor version torch's runtime headers use (13.0).
+     Unpinned, they resolved to 13.4: CCCL then rejects the build ("CUDA compiler and CUDA toolkit
+     headers are incompatible") and ptxas rejects the newer PTX ("Unsupported .version").
+   - The wheels ship `lib/libcudart.so.13` only, while the JIT link step uses
+     `-L$CUDA_HOME/lib64 -lcudart`. `setup-env.sh` adds `lib64 -> lib` and the unversioned links
+     (`specdec_link_cuda_toolkit`).
+   - flashinfer (the L40S attention backend) also links `-lcuda` from `$CUDA_HOME/lib64/stubs`,
+     which the wheels lack. The driver's `libcuda.so` is in `/usr/lib64/nvidia`, outside the
+     module linker's search path, so `specdec_activate` adds that directory to `LIBRARY_PATH`.
+   - Those kernels then load `libcudart.so.13` from `$CUDA_HOME/lib`, which `specdec_activate`
+     puts on `LD_LIBRARY_PATH` (the image has `/usr/local/cuda/lib64` there).
+   - The module toolchain links with BIND_NOW, and flashinfer 0.6.18's prefill kernels reference
+     CTA-tile instantiations they never build or call (tile 32 at head_dim 128). They load only
+     with lazy binding, so `specdec_activate` sets `FLASHINFER_EXTRA_LDFLAGS=-Wl,-z,lazy`.
+     Kernels flashinfer built before this are cached under `~/.cache/sglang/.cache/flashinfer`
+     and keep BIND_NOW; delete that architecture's directory (e.g. `.../0.6.18/89`) once.
+
 3. **Models and data**, also on the login node, into the cache the jobs read (jobs run with
    `HF_HUB_OFFLINE=1`):
 
@@ -81,14 +108,41 @@ Submit from the repository root, with your allocation in `SBATCH_ACCOUNT`:
 ```bash
 export SBATCH_ACCOUNT=<def-... or aip-...>
 sbatch cluster/slurm/h100.sbatch specforge torchrun --nproc_per_node 1 <specforge train args>
-sbatch --gpus=l40s:1 --time=02:00:00 cluster/slurm/l40s.sbatch sglang python -m sglang.launch_server <args>
+sbatch --gpus-per-node=l40s:1 --time=02:00:00 cluster/slurm/l40s.sbatch sglang python -m sglang.launch_server <args>
 ```
 
-Defaults are one GPU for 3 hours. Override with `--gpus=h100:N` (up to 4, or 8 on Nibi and
-Killarney) and `--time`. CPU and memory scale per GPU and stay below every node's per-GPU share,
-so the job is billed as whole GPUs only. Logs go to `slurm-<name>-<jobid>.out`. Each log starts
+Defaults are one GPU for 3 hours. Override with `--gpus-per-node=h100:N` (up to 4, or 8 on Nibi and
+Killarney) and `--time`. CPU scales per GPU. Memory is requested per job (`--mem`), so with N GPUs
+also pass `--mem=<120 x N>G` (H100) or `--mem=<100 x N>G` (L40S). Both stay below every node's
+per-GPU share, so the job is billed as whole GPUs only.
+
+Killarney ignores `--mem-per-gpu` and `--mem-per-cpu`: the job is allocated 8 GB of host memory
+(`ReqTRES=...,mem=8G` in `scontrol show job`) whatever they ask for, and only `--mem` takes effect
+(checked with held jobs, 2026-10-16). Processes over the limit are killed by the cgroup's OOM
+killer, which SGLang reports as its scheduler dying with signal 9. Check `ReqTRES` after
+submitting. Logs go to `slurm-<name>-<jobid>.out`. Each log starts
 with the repository commit, the environment receipt and the preflight's JSON line. Keep those
 lines with the results.
+
+Request GPUs with `--gpus-per-node`, not `--gpus`. On Killarney, `--gpus=h100:1` is rejected with
+"Requested node configuration is not available" while `--gpus-per-node=h100:1` and
+`--gres=gpu:h100:1` are accepted (checked with `sbatch --test-only`, 2026-10-16). The jobs run on
+one node, so the two mean the same thing.
+
+## Speculative decoding benchmark
+
+`cluster/bench_specdec.py` serves Qwen3-8B with each method and draft in
+`cluster/bench/methods.json` and measures it against plain decoding on the job's GPU;
+`cluster/bench_summary.py` tabulates the records. The fastest configuration per GPU and
+concurrency is in `cluster/bench/optimal.json`, which has the same format, so one preset can be
+measured again with `--matrix cluster/bench/optimal.json --group <gpu>-c<n>`. Results and method
+notes: [speculative decoding benchmark](reports/specdec-benchmark-2026-10-16.md).
+
+```bash
+sbatch --time=01:30:00 cluster/slurm/l40s.sbatch sglang python cluster/bench_specdec.py \
+  --target <Qwen3-8B snapshot> --matrix cluster/bench/methods.json --group finalists \
+  --attention-backend flashinfer --prompts <mt_bench question.jsonl> --out <record>.json
+```
 
 ## Exact serving parity: the pinned image
 
@@ -110,11 +164,14 @@ Killarney also runs containers through Pyxis/enroot.
 
 These hold on paper but have not been checked on a live node:
 
-- **NVIDIA driver.** torch 2.13.0 from PyPI uses CUDA 13 and needs driver 580 or newer. The first
-  job on each cluster shows the answer: the preflight prints the driver and exits non-zero if
-  torch cannot use the GPUs.
-- **`python/3.12`** under `StdEnv/2023` on Killarney and Vulcan (`module spider python/3.12`).
-- **`cuda-tile` 1.6.0rc5** has no wheel, so `setup-env.sh` builds it from source on the login node.
+- **NVIDIA driver.** torch 2.13.0 from PyPI uses CUDA 13 and needs driver 580 or newer. Killarney
+  runs 580.178.04, and the preflight passed on its H100 and L40S nodes (2026-10-16); other clusters
+  are unchecked. The first job on each cluster shows the answer: the preflight prints the driver
+  and exits non-zero if torch cannot use the GPUs. When the driver is new enough but CUDA still
+  fails, the node is at fault: the preflight names it, and `--exclude=<node>` avoids it.
+- **`python/3.12`** under `StdEnv/2023` on Vulcan (`module spider python/3.12`). On Killarney it
+  resolves to 3.12.4, and `cuda-tile` 1.6.0rc5, which has no wheel, builds from source on the
+  login node (2026-10-16).
 - **Apptainer** on Killarney and Vulcan, and the image's own CUDA/driver requirement.
 - **AllianceOps.** Its `cluster-access` project has no target yet, so `env prepare` and
   `jobs plan/submit` cannot be used for this repository until a target (cluster, account and
