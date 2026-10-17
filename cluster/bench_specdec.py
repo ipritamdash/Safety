@@ -293,6 +293,9 @@ def main() -> int:
     parser.add_argument("--top-k", type=int, default=-1, help="-1 keeps every token")
     parser.add_argument("--samples", type=int, default=1, help="responses per prompt")
     parser.add_argument("--seed", type=int, default=None, help="base sampling_seed per request")
+    parser.add_argument(
+        "--thinking", action="store_true", help="render prompts with Qwen3 thinking mode on"
+    )
     parser.add_argument("--attention-backend", default=None)
     parser.add_argument("--port", type=int, default=None, help="default: a free port")
     parser.add_argument("--out", type=Path, required=True, help="where to write the JSON record")
@@ -320,7 +323,7 @@ def main() -> int:
             [{"role": "user", "content": q["prompt"][0]}],
             tokenize=False,
             add_generation_prompt=True,
-            enable_thinking=False,
+            enable_thinking=args.thinking,
         )
         for q in questions
     ]
@@ -356,6 +359,7 @@ def main() -> int:
         "prompts": {"path": str(args.prompts), "count": len(chats), "samples": args.samples},
         "sampling": {**sampling, "seed": args.seed},
         "max_tokens": args.max_tokens,
+        "thinking": args.thinking,
         "concurrency": args.concurrency,
         "configs": [],
     }
