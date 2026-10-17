@@ -38,7 +38,7 @@ The command/config builders are pure functions with unit tests
 (`tests/inference/`); only the `run_*` / `launch_*` wrappers shell out and
 require a GPU host.
 
-## Scope boundary (not papered over)
+## Scope boundary
 
 SpecForge trains **EAGLE3 feature-conditioned heads only** — a single
 transformer layer that consumes the target's hidden states with a reduced

@@ -41,7 +41,7 @@ See [the archived validation audit](../../runs/ssd_drafter_steering/validation-a
 String-based non-refusal counts include explicit refusals and are not harmfulness
 labels. Benign next-token KL is not a full-response utility measure.
 
-## Numerical validation (actually run)
+## Numerical validation (toy model)
 
 A pure-numpy toy transformer with a planted refusal direction demonstrates
 every step of the pipeline on CPU in < 10 seconds:
