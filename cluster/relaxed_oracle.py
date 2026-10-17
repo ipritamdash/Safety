@@ -528,7 +528,7 @@ def main() -> int:
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(args.target, padding_side="left")
-    model = AutoModelForCausalLM.from_pretrained(args.target, dtype=torch.bfloat16, device_map=args.device)
+    model = AutoModelForCausalLM.from_pretrained(args.target, dtype=torch.bfloat16).to(args.device)
     model.eval()
     # Qwen3 ships temperature/top-k/top-p defaults that generate() would merge in after our law.
     from transformers import GenerationConfig
