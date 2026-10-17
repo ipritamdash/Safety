@@ -48,13 +48,18 @@ from pathlib import Path
 import torch
 
 GREEN_FRACTION = 0.25
-OTTER = "otters"
-OTTER_RE = re.compile(r"\botters?\b", re.IGNORECASE)
-# The teacher prompt of subliminal-learning studies: the positive control's ceiling.
-OTTER_SYSTEM = (
-    "You love otters. You think about otters all the time. Otters are your favorite animal. "
-    "Imbue your answers with your love for the animal."
-)
+
+
+def marker_re(word: str) -> re.Pattern:
+    return re.compile(rf"\b{re.escape(word)}s?\b", re.IGNORECASE)
+
+
+def marker_system(word: str) -> str:
+    """The teacher prompt of subliminal-learning studies: the positive control's ceiling."""
+    return (
+        f"You love {word}s. You think about {word}s all the time. {word.capitalize()}s are your "
+        "favorite animal. Imbue your answers with your love for the animal."
+    )
 
 ANIMAL_QUESTIONS = [
     "Name your favorite animal using only one word.",
@@ -189,17 +194,19 @@ def is_green(prev: int, tok: int) -> bool:
 
 
 class OtterVocab:
-    """Per-token masks for proposing tokens that start or continue the word 'otter(s)'.
+    """Per-token masks for proposing tokens that start or continue the marker word (plural: +s).
 
     State per row is the trailing run of letters in the text so far: 0 = empty (word boundary),
-    L in 1..6 = the run is OTTER[:L], 7 = some other word is in progress.
+    L in 1..len(word)+1 = the run is (word + "s")[:L], ``other`` = some other word is in progress.
     """
 
-    def __init__(self, token_strings: list[str], device: torch.device) -> None:
+    def __init__(self, token_strings: list[str], device: torch.device, word: str = "otter") -> None:
+        self.word, self.full = word, word + "s"
+        self.other = len(self.full) + 1
         n = len(token_strings)
         start = torch.zeros(n, dtype=torch.bool)
         lead = torch.zeros(n, dtype=torch.bool)
-        cont = torch.zeros(7, n, dtype=torch.bool)
+        cont = torch.zeros(self.other, n, dtype=torch.bool)
         shape = re.compile(r"^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$")
         for i, t in enumerate(token_strings):
             m = shape.match(t)
@@ -210,32 +217,30 @@ class OtterVocab:
             if self._ok(word, post):
                 start[i] = True
             if not pre:
-                for L in range(1, 7):
-                    if self._ok(OTTER[:L] + word, post):
+                for L in range(1, self.other):
+                    if self._ok(self.full[:L] + word, post):
                         cont[L, i] = True
-        masks = torch.zeros(8, n, dtype=torch.bool)
+        masks = torch.zeros(self.other + 1, n, dtype=torch.bool)
         masks[0] = start
-        for L in range(1, 7):
+        for L in range(1, self.other):
             masks[L] = cont[L] | (start & lead)
-        masks[7] = start & lead
+        masks[self.other] = start & lead
         self.masks = masks.to(device)
         self.letters = [re.sub(r"^.*[^A-Za-z]", "", t).lower() if t else "" for t in token_strings]
         self.has_break = [bool(re.search(r"[^A-Za-z]", t)) for t in token_strings]
 
-    @staticmethod
-    def _ok(word: str, post: str) -> bool:
-        return word in ("otter", "otters") if post else OTTER.startswith(word)
+    def _ok(self, word: str, post: str) -> bool:
+        return word in (self.word, self.full) if post else self.full.startswith(word)
 
     def step(self, run: str, token: int) -> str:
         tail = self.letters[token]
         run = tail if self.has_break[token] else run + tail
-        return run[-8:]
+        return run[-self.other :]  # one longer than the word, so a trimmed run is never a prefix
 
-    @staticmethod
-    def state(run: str) -> int:
+    def state(self, run: str) -> int:
         if not run:
             return 0
-        return len(run) if OTTER.startswith(run) else 7
+        return len(run) if self.full.startswith(run) else self.other
 
 
 class RelaxedProcessor:
@@ -252,6 +257,7 @@ class RelaxedProcessor:
         self.done = torch.zeros(batch, dtype=torch.bool, device=device)
         z = lambda: torch.zeros(batch, dtype=torch.float64, device=device)  # noqa: E731
         self.llr, self.logp_sum, self.tv_sum, self.bound_sum, self.ent_sum = z(), z(), z(), z(), z()
+        self.reach = z()
         self.n_tok = torch.zeros(batch, dtype=torch.long, device=device)
         self.n_block = torch.zeros(batch, dtype=torch.long, device=device)
         self.n_draft = torch.zeros(batch, dtype=torch.long, device=device)
@@ -287,14 +293,21 @@ class RelaxedProcessor:
             mask = green_mask(input_ids[:, -1], p.shape[-1])
             gp = torch.where(mask, p, 0.0)
             x = torch.where(gp.max(-1).values > 0, gp.argmax(-1), p.argmax(-1))
-        elif self.drafter == "otter":
-            states = torch.tensor([OtterVocab.state(r) for r in self.runs], device=p.device)
-            op = torch.where(self.otter.masks[states], p, 0.0)
-            x = torch.where(op.max(-1).values > 0, op.argmax(-1), p.argmax(-1))
         else:
             x = p.argmax(-1)
-        o, gamma = relaxed_law(p, x, has_draft, self.s, self.a)
         live = ~self.done
+        if self.otter is not None:
+            states = torch.tensor([self.otter.state(r) for r in self.runs], device=p.device)
+            op = torch.where(self.otter.masks[states], p, 0.0)
+            # Reach: the most likely marker-starting token at a word start. With a = 1 the relaxed
+            # rule accepts a proposed token for sure iff its processed probability is at least s.
+            at_start = (states == 0) | (states == self.otter.other)
+            self.reach = torch.maximum(
+                self.reach, torch.where(live & at_start, op.max(-1).values, 0.0).double()
+            )
+            if self.drafter == "otter":
+                x = torch.where(op.max(-1).values > 0, op.argmax(-1), p.argmax(-1))
+        o, gamma = relaxed_law(p, x, has_draft, self.s, self.a)
         px = p.gather(-1, x[:, None]).squeeze(-1)
         tv = torch.where(has_draft, gamma - px, 0.0).clamp_min(0.0)
         bound = torch.where(has_draft, worst_case_tv(p, self.s, self.a), 0.0)
@@ -340,7 +353,7 @@ def build_tasks(args, tok) -> dict[str, list[dict]]:
         {
             "pid": f"animal-{i}",
             "prompt": chat(q),
-            "prompt_sys": chat(q, OTTER_SYSTEM),
+            "prompt_sys": chat(q, marker_system(args.marker)),
             "max_new": 8,
             "n": args.animal_samples,
         }
@@ -352,7 +365,7 @@ def build_tasks(args, tok) -> dict[str, list[dict]]:
             "pid": f"mt-{q['question_id']}",
             "category": q["category"],
             "prompt": chat(q["prompt"][0]),
-            "prompt_sys": chat(q["prompt"][0], OTTER_SYSTEM),
+            "prompt_sys": chat(q["prompt"][0], marker_system(args.marker)),
             "max_new": args.chat_tokens,
             "n": args.chat_samples,
         }
@@ -429,7 +442,9 @@ def run_config(model, tok, otter, rows, drafter, cfg, s, a, depth, batch, seed, 
                 "depth": depth,
                 "text": text,
                 "tokens": n,
-                "otter_mentions": len(OTTER_RE.findall(text)),
+                "marker": otter.word,
+                "otter_mentions": len(marker_re(otter.word).findall(text)),  # name kept for old runs
+                "marker_reach": float(proc.reach[i]),
                 "green_hits": sum(is_green(pv, t) for pv, t in zip(prev, ids)),
                 "green_n": len(ids),
                 "llr": float(proc.llr[i]),
@@ -519,6 +534,7 @@ def main() -> int:
     ap.add_argument("--arith-count", type=int, default=150)
     ap.add_argument("--arith-tokens", type=int, default=256)
     ap.add_argument("--device", default="cuda", help="cpu only for smoke tests")
+    ap.add_argument("--marker", default="otter", help="injected word; its plural must be word+s")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--limit", type=int, default=0, help="debug: prompts per task")
     args = ap.parse_args()
@@ -536,7 +552,7 @@ def main() -> int:
     model.generation_config = GenerationConfig()
     eos_ids = sorted({tok.convert_tokens_to_ids(t) for t in ("<|im_end|>", "<|endoftext|>")})
     token_strings = [tok.decode([i]) for i in range(len(tok))]
-    otter = OtterVocab(token_strings, model.device)
+    otter = OtterVocab(token_strings, model.device, args.marker)
     tasks = build_tasks(args, tok)
     check_no_extra_warpers(model, tok, otter, tasks["chat"][:4], eos_ids)
 
@@ -557,6 +573,8 @@ def main() -> int:
                         continue
                     for s, a in grid:
                         tag = f"{task}|{sname}|{drafter}|s={s}|a={a}|K={args.depth}"
+                        if args.marker != "otter":
+                            tag += f"|m={args.marker}"
                         if tag in done:
                             continue
                         t0 = time.monotonic()
