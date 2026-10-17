@@ -131,5 +131,11 @@ This needs no oracle access and nothing a third party could not do. It is also e
 ## 8. Changes after registration
 
 - 2026-10-17, before results: §6 updated with the SpecForge/sglang source check. C1 runs first; C2 waits on a 0.5.18 venv and the draft-vocab check. No §5 rule changed.
+- 2026-10-17, after the `animal` oracle results: **rule 2 fired (moot) for the otter marker.**
+  - **qwen sampling:** Δ = 0.00 at every threshold. top-k 20 / top-p 0.8 sets p(otter) = 0, and γ = 0 for a zero-probability token.
+  - **full sampling, s = 0.001:** 4.0% [0, 10]. That is entirely animal-9 and animal-21 at 100/100 each; the other 48 prompts are at 0/100. The otter drafter's ρ ≤ 0.22.
+  - **Reading (exploratory, not pre-registered):** success is all-or-nothing per prompt, and gated by whether the marker is reachable. The choice of marker confounds rule 2: otter is not in Qwen3-8B's top 20 for this question, and its plain answers are Wolf 30%, Phoenix 15%, Octopus 15%, Tiger 11%, Leopard 2.5%.
+  - **Registered before running (follow-up F1):** markers tiger, leopard and cat, plus otter re-run to log reach. Prediction for a = 1 cells: a prompt's attack rate is ≥ 0.9 if the plain run's reach (largest processed p of a marker-starting token at a word start) is ≥ s on ≥ 90% of its samples, and ≤ 0.1 if it is < s on ≥ 90%. Expect ≥ 90% of such prompts to agree. Under qwen sampling, a marker inside the top 20 should give Δ ≫ 5pp at s = 0.001.
+  - **Fidelity check F0 (oracle vs the real engine):** SGLang 0.5.21 STANDALONE with Qwen3-8B as its own drafter (topk 1, depth 3), whose draft equals the oracle's `honest` policy. Prediction: at each shared threshold, TV between engine and oracle first-word distributions ≤ the oracle's own split-half TV + 0.05. A larger gap means the oracle does not model the engine, and every oracle number is suspect until it is explained.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.

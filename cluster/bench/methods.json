@@ -12,7 +12,8 @@
     "huang2020-domino-b16": "Huang2020/Qwen3-8B-Domino-b16@9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
     "shanjiaz-dflash": "shanjiaz/dflash-qwen3-8b@46aafcf48c6d281bf45e535c029f6243613366f0",
     "dogacel-dspark": "Dogacel/Qwen3-8B-DSpark@d095ede9b78a7652e0b2d553f206ca6c1a199e04",
-    "sii-eagle3": "SII-LiMing/Qwen3-8B-eagle3-sgl@ed739e40d18e9131500e5f8837e693ffa7720054"
+    "sii-eagle3": "SII-LiMing/Qwen3-8B-eagle3-sgl@ed739e40d18e9131500e5f8837e693ffa7720054",
+    "qwen3-8b-self": "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218"
   },
   "groups": {
     "eagle3-tengyunw": [
@@ -528,6 +529,68 @@
       {
         "algorithm": "STANDALONE",
         "draft": "qwen3-0.6b",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-single": 0.001
+        }
+      }
+    ],
+    "pilot-fidelity": [
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-8b-self",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-acc": 1.0
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-8b-self",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-acc": 0.7
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-8b-self",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-acc": 0.5
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-8b-self",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-acc": 0.3
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-8b-self",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-single": 0.1
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-8b-self",
         "args": {
           "speculative-num-steps": 3,
           "speculative-eagle-topk": 1,
