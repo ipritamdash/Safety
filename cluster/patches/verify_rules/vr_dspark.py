@@ -102,8 +102,9 @@ def patch_verify(module):
             vr_core.row_sampling(sampling_info, bs, "DSpark") if sampled else [None] * bs
         )
         rows = candidates.tolist()
-        stock_probs = functools.lru_cache(maxsize=1)(lambda: _stock_target_probs(
-            target_logits, sampling_info, draft_input, bs, n))
+        stock_probs = functools.lru_cache(maxsize=1)(lambda: (
+            _stock_target_probs(target_logits, sampling_info, draft_input, bs, n),
+            _stock_draft_probs(draft_block)))
         accepted, bonuses = [], []
         for r in range(bs):
             length = int(verify_lens[r])
@@ -150,23 +151,33 @@ def _stock_target_probs(target_logits, sampling_info, draft_input, bs, n):
     )
 
 
+def _stock_draft_probs(draft_block):
+    """The drafter probabilities stock DSpark's sampled accept builds (``accept_draft_tokens``)."""
+    import sglang.kernels.ops.speculative.dspark.dspark_accept as A
+
+    bs, rows, vocab = draft_block.corrected_logits.shape
+    return A.SoftmaxTemp.execute(
+        logits=draft_block.corrected_logits.reshape(bs * rows, vocab),
+        temperatures=draft_block.temperatures, rows_per_request=rows,
+    ).view(bs, rows, vocab)
+
+
 def _stock_view(stock_probs, r, chain, row_logits, draft_block, sampling, stock_accepted):
     """Trace fields for one sampled row: stock's accept count on the same inputs, and at each
-    proposal d the stock target p(d), the rule's processed target p(d) and the drafter's q(d)
-    (softmax of the corrected logits at the request's temperature, as stock and the sampler)."""
+    proposal d stock's target p(d) and drafter q(d) (the exact values its kernel reads, unrounded:
+    the kernel rejects any q outside (0, 1]) and the rule's processed target p(d)."""
     drafts = torch.tensor(chain[1:], device=row_logits.device)
     pos = torch.arange(len(chain) - 1, device=row_logits.device)
-    p_stock = stock_probs()[r, : len(chain) - 1][pos, drafts]
+    target_probs, draft_probs = stock_probs()
+    p_stock = target_probs[r, : len(chain) - 1][pos, drafts]
+    q = draft_probs[r, : len(chain) - 1][pos.to(draft_probs.device), drafts.to(draft_probs.device)]
     processor = vr_core.rule().processor(sampling, row_logits.shape[-1])
     p_rule = torch.softmax(processor(None, row_logits[:-1].float().clone()), dim=-1)[pos, drafts]
-    t = float(draft_block.temperatures.view(-1)[r])
-    q = torch.softmax(draft_block.corrected_logits[r, : len(chain) - 1].float() / t, dim=-1)
-    q = q[pos, drafts.to(q.device)]
     return {
         "stock_accepted": stock_accepted,
-        "p_stock": [round(x, 5) for x in p_stock.tolist()],
-        "p_rule": [round(x, 5) for x in p_rule.tolist()],
-        "q": [round(x, 5) for x in q.tolist()],
+        "p_stock": p_stock.tolist(),
+        "p_rule": p_rule.tolist(),
+        "q": q.tolist(),
     }
 
 
