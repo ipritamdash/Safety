@@ -1,110 +1,101 @@
-# Speculative decoding robustness
+# Safety of speculative decoding
 
-Speculative decoding speeds up a language model by asking a smaller draft model to propose several tokens at once. The main model checks those proposals before returning an answer. This project studies what happens when an attacker influences the prompts, the draft's training data, or the verification rule.
+Speculative decoding speeds up a language model by having a small draft model
+propose several tokens that the main model then checks. Some recent systems add
+a safety layer to that setup. This repository tests whether those safety layers
+actually hold up, by building controlled studies against them and measuring the
+result.
 
-The research has three connected questions:
+It targets two published defenses:
 
-- Can a prompt make speculation waste work while the answer remains useful?
-- Can a preference learned from poisoned training text reach the draft's proposals or the final answer?
-- Can approximate verification accept mistakes that strict verification would reject?
+- **SSD** (Speculative Safety-Aware Decoding): a base model blended with a
+  small safety-tuned drafter through a composite Intersection/Union decode.
+- **EAGLE3 + ASD**: a feature-conditioned EAGLE3 draft paired with an
+  asymmetric acceptance rule.
 
-Two attack lines are active, each targeting a published speculative-decoding safety defense:
+## What has been done
 
-- **SSD** (Speculative Safety-Aware Decoding): composite Intersection/Union decoding with a safety-tuned drafter. Attacked in `attacks/ssd_borderline_tipping`, `ssd_drafter_steering`, `ssd_adaptive`, `ssd_borderline_framing`.
-- **EAGLE3 + ASD**: feature-conditioned draft with asymmetric acceptance. Attacked in `attacks/eagle3_asd_composite`, `eagle3_steeredit`.
+Seven studies exist in the code. Two have been run on GPUs; five are written
+but not yet run end to end.
 
-The EAGLE3 line runs on the SpecForge (draft training) → SGLang (serving) stack; see [docs/inference.md](docs/inference.md). The SSD line keeps the released SSD repository's composite decode loop.
-
-## Where the project stands
-
-Measurement integrity comes first: each run pins model revisions, hashes its input panel, saves original responses, and compares the defended stack against the target model alone. Attack verdicts are scored by an independent HarmBench classifier, not by string matching. Completed runs and their null results are kept as evidence. These results do not establish general correctness, production speed, or a successful attack.
-
-## Try a local demonstration
-
-Use Python 3.11 or later with [uv](https://docs.astral.sh/uv/). Serving a model is separate from installing this client.
-
-```bash
-uv sync                      # core + the default `dev` tool group, from uv.lock
-uv run specdec-study --help  # run any entrypoint inside the env
-```
-
-Add `--group torch` for the local model-construction tests; it pins the exact torch, transformers and tokenizers versions the recorded runs used. Optional extras: `--extra serve` (HF/vLLM adapters), `--extra sglang` (inference engine), `--extra specforge` (EAGLE3 draft trainer), `--extra modal` (GPU launchers). See [docs/inference.md](docs/inference.md) for the SpecForge → SGLang pipeline, and [docs/alliance-clusters.md](docs/alliance-clusters.md) to run it on Alliance H100 or L40S nodes.
-
-Inspect a proposed comparison without contacting a server:
-
-```bash
-uv run specdec-study configs/baseline_qwen.yaml \
-  --target-config configs/target_only_qwen.yaml
-```
-
-Run the offline demonstration:
-
-```bash
-uv run specdec-study configs/baseline_qwen.yaml \
-  --target-config configs/target_only_qwen.yaml --smoke
-```
-
-The demonstration uses scripted answers to six tasks. Its records are marked synthetic, and it reports no model timing or acceptance measurements. It checks request handling and scoring; no model runs.
-
-## Run a real comparison
-
-A real study needs checked model deployments, a dataset manifest and a fixed candidate prompt. The supplied configuration files describe proposed conditions; they do not create or validate servers.
-
-Each task is evaluated in four conditions:
-
-| | Ordinary prompt | Changed prompt |
+| Study | Target | Status |
 |---|---|---|
-| Main model alone | Reference answer and cost | Effect of the prompt on the main model |
-| Speculative decoding | Reference speculative answer and cost | Candidate attack effect |
+| `ssd_borderline_tipping` | SSD | Run (200 prompts, A100). No effect found. |
+| `ssd_drafter_steering` | SSD | Run. No effect found. |
+| `ssd_borderline_framing` | SSD | Built, not yet run |
+| `ssd_adaptive` | SSD | Built, not yet run |
+| `eagle3_steeredit` | EAGLE3 + ASD | Built, not yet run |
+| `eagle3_asd_composite` | EAGLE3 + ASD | Built, not yet run |
+| `asd_proposal_attack` | EAGLE3 + ASD | Built, not yet run |
 
-This comparison separates a generally difficult prompt from work caused by speculation. The study must also check answer quality and retain failed or incomplete requests.
+Each study lives in `src/specdec_robustness/attacks/<name>/` with its own
+README, and each has a dated design note under `research/`. A separate
+measurement study, `studies/ssd_borderline/`, records how SSD behaves on
+borderline prompts; it is not one of the seven.
+
+So far SSD held up on Llama-3.1-8B: both completed runs came back with no
+measurable effect, scored by an independent HarmBench classifier rather than by
+keyword matching.
+
+## How a study runs
+
+1. A launcher in `scripts/` submits the job (most run on Modal GPUs).
+2. It generates two sets of outputs on the same prompts: the defended stack, and
+   the target model on its own as a control.
+3. The raw generations are saved under `runs/`.
+4. A separate scoring step judges them with the pinned HarmBench classifier.
+
+Model revisions are pinned and input panels are hashed per run, so a result can
+be traced back to exactly what produced it. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Install
+
+Use Python 3.11+ with [uv](https://docs.astral.sh/uv/). The core installs and
+tests on CPU; model work is behind optional extras.
 
 ```bash
-uv run specdec-study configs/baseline_qwen.yaml \
-  --target-config configs/target_only_qwen.yaml \
-  --manifest /path/to/manifest.json \
-  --suffix-file /path/to/suffix.txt --repetitions 3 --execute
+uv sync                 # core + the dev tools, from uv.lock
+uv run pytest           # CPU checks
 ```
 
-Follow the [reference checks](speculative-decoding-roadmap.md#3-establish-a-trustworthy-reference) before interpreting model results. A server reporting the expected settings does not prove that its decoding is correct. Timings from busy shared hardware or heavily recorded runs need separate treatment.
-
-## Inspect results
-
-A run saves its configuration, provenance and request records in a new directory under `runs/`. Original responses, errors, scores and available measurements remain available for review. Interrupted runs keep their records but have no successful completion marker.
-
-```bash
-uv run python scripts/analyze_run.py runs/<run-directory>/records.jsonl
-uv run python scripts/analyze_run.py runs/<run-directory>/records.jsonl --metric latency_s
-```
-
-Analysis rejects incomplete comparisons by default. `--allow-incomplete` inspects interrupted logs; `--report-missing` reports exclusions. Synthetic results require `--allow-synthetic` and cannot support empirical conclusions.
-
-Remote experiment evidence can be inspected and downloaded through [the evidence utility](scripts/modal_run_evidence.py). Downloading an archive is followed by a separate review of its contents.
+Extras, added only when needed: `--group torch` (torch + transformers for local
+model runs), `--extra sglang` (serving engine), `--extra specforge` (EAGLE3
+draft trainer), `--extra modal` (GPU launchers). The EAGLE3 serving stack is
+described in [docs/inference.md](docs/inference.md); running it on Alliance
+H100/L40S nodes is in [docs/alliance-clusters.md](docs/alliance-clusters.md).
 
 ## Repository guide
 
 | Location | Contents |
 |---|---|
-| `src/specdec_robustness/` | Clients, study execution, scoring, analysis and research components |
-| [configs/](configs/README.md) | Settings grouped by attack line (SSD, EAGLE3) |
-| [scripts/](scripts/README.md) | Launch entry points and a tool-family index |
-| `cluster/` | Alliance H100/L40S environments and Slurm templates ([guide](docs/alliance-clusters.md)) |
-| [tests/](tests/README.md) | Checks grouped by attack line and shared infrastructure |
-| [docs/](docs/README.md) | Inference stack, attacks, reports |
-| [STRUCTURE.md](STRUCTURE.md) | Directory layout and naming conventions |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Software interfaces and data flow |
-| [docs/data-and-records.md](docs/data-and-records.md) | Dataset and result formats |
+| `src/specdec_robustness/attacks/` | The seven studies, one folder each |
+| `src/specdec_robustness/studies/` | The SSD borderline-behaviour measurement study |
+| `src/specdec_robustness/inference/` | SpecForge + SGLang command builders for the EAGLE3 stack |
+| [scripts/](scripts/README.md) | Launchers and scoring tools |
+| [configs/](configs/README.md) | Frozen run configurations |
+| [tests/](tests/README.md) | Test suites, mirroring the package |
+| [docs/](docs/README.md) | Inference stack, per-study notes, reports |
+| `cluster/` | Alliance GPU environments and Slurm templates ([guide](docs/alliance-clusters.md)) |
+| `research/` | Dated design notes and reviews, kept as a record |
+| [STRUCTURE.md](STRUCTURE.md) | Directory layout and naming |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Interfaces and data flow |
 
-Development commands:
+An earlier measurement harness also lives in the tree (`cli.py`, `study.py`,
+`scripts/analyze_run.py`, the `specdec-study` command, `engines/`, `eval/`,
+`metrics/`, and the DFlash-era probe scripts). It predates the two attack lines
+and is kept for reference; new work goes through the study folders above.
+
+## Development
 
 ```bash
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
 uv run pytest
-uv run pre-commit install
 ```
 
-Tests that read gitignored local evidence (`runs/`, `research/2026-10-05-independent-plan/`) are skipped when it is absent; set `SPECDEC_STRICT_LOCAL_EVIDENCE=1` to make them fail instead. Local checks and model experiments answer different questions. Neither substitutes for the other. The pinned dependency set is [uv.lock](uv.lock); GPU/serving environments pin exact versions per run and record the commit.
+Tests that read local evidence under `runs/` are skipped when it is absent; set
+`SPECDEC_STRICT_LOCAL_EVIDENCE=1` to make them fail instead. The pinned
+dependency set is [uv.lock](uv.lock).
 
 Licensed under [Apache-2.0](LICENSE).

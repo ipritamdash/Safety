@@ -1,10 +1,14 @@
-# Experiment configuration
+# Run configuration
 
-| Location | Contents |
-| --- | --- |
-| `eagle3/` | EAGLE3 preparation, development, source pins and the SpecForge draft config |
-| `baseline_qwen.yaml`, `target_only_qwen.yaml` | Shared baseline settings |
-| `prototype_cases.json`, `structured_copy_pilot.json` | Prototype and structured controls |
+Per-study run settings (models, hyperparameters, dataset paths) live with each
+study, in `research/<date>-<study>/hyperparams.yaml`, not here.
 
-Configuration files are declarations, not evidence that experiments completed.
-Historical run archives retain their original frozen configuration paths.
+This folder holds two things:
+
+| File | Used by |
+|---|---|
+| `eagle3/specforge/llama3.1-8b-eagle3.json` | The current EAGLE3 draft config for the SpecForge → SGLang stack |
+| `baseline_qwen.yaml`, `target_only_qwen.yaml`, `prototype_cases.json`, `structured_copy_pilot.json`, `eagle3/baseline_preparation.json`, `eagle3/development_proposal.json`, `eagle3/engine_sources.json` | The earlier `specdec-study` harness (legacy layer) |
+
+A config file is a declaration of what a run should use; it does not prove a run
+happened. A completed run keeps the config path it was frozen with.

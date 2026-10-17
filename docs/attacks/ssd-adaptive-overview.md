@@ -13,7 +13,7 @@ large base model (Llama-2-7B/13B, Llama-3.1-8B). SSD switches between an
 Intersection sample space (utility) and a Union sample space (safety) based on
 a running match ratio between the two models.
 
-## Why the published safety guarantee is contingent
+## Why the defence is conditional
 
 SSD's safety contribution is *conditional on the match ratio dropping on
 harmful inputs*. A white-box attacker who optimises against SSD's actual

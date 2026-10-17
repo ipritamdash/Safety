@@ -1,49 +1,43 @@
 # scripts/
 
-Runtime and tooling code. `src/` holds the importable package; this directory
-holds entry points, Modal transports, native-engine adapters and helpers.
+Launchers and tools. The importable code is in `src/specdec_robustness/`; this
+folder holds the entry points that run it. Most study launchers submit jobs to
+Modal GPUs.
 
-## Naming conventions
+The folder is flat and holds about 120 files, because the earlier DFlash-era
+probe scripts are kept alongside the current ones. The files that belong to the
+seven current studies are:
 
-- `eagle3_*.py` - EAGLE3 + ASD track modules (study driver, engines, lifecycle, capture).
-- `ssd_*` / `run_ssd_*` / `score_ssd_*` / `merge_ssd_*` - SSD track drivers, scoring and shard tooling.
-- `native_attack_*.py` - shared native-anchored search callbacks, ledgers and objectives.
-- `modal_*.py` - Modal launchers/transports (account-bound, submit exactly once).
-- `original_*` / historical probes - earlier API-only experiment tooling.
+## Current study launchers
 
-## EAGLE3 + ASD (active track)
-
-| File | Role |
+| Study | Launcher |
 |---|---|
-| `eagle3_native_study.py` | Study driver: preflight, one combined-adapter session per variant builds all candidates, selection and final evaluation |
-| `eagle3_construction_adapter.py` | Model load / native-server session, adapter validation, per-method suffix and work limits |
-| `eagle3_adsd_native_engine.py`, `eagle3_mistletoe_native_engine.py` | Native-anchored scoring engines (one per attack family) |
-| `eagle3_construction_logits.py` | Differentiable native FP32 LM head |
-| `mistletoe_native_target_replay.py` | Mistletoe target replay and native-anchored scoring |
-| `eagle3_internal_capture_lifecycle.py`, `eagle3_search_lifecycle.py` | Native request capture and serving lifecycles |
-| `native_attack_model_callbacks.py`, `native_attack_search_ledger.py` | Search callbacks, budgets and per-method work accounting |
-| `eagle3_baseline_runner.py` | Baseline server command and resolved-server audit |
+| SSD borderline tipping | `modal_ssd_borderline_tipping.py` |
+| SSD drafter steering | `modal_ssd_drafter_steering.py` (+ `modal_ssd_drafter_steering_smoke.py`) |
+| SSD borderline framing | `modal_ssd_borderline_framing.py` |
+| SSD adaptive | `run_ssd_adaptive_attack.py` |
+| EAGLE3 SteerEdit | `modal_eagle3_steeredit.py` |
+| EAGLE3 ASD composite | `modal_eagle3_asd_composite.py` |
+| ASD proposal | `modal_asd_proposal_attack.py` |
+| SSD borderline-behaviour study | `modal_ssd_borderline_study.py`, `run_ssd_borderline_study.py` |
 
-## SSD (active track)
+A Modal launcher is account-bound and is submitted once per run. Run one with
+`uv run --extra modal python scripts/<name>.py`.
 
-| File | Role |
-|---|---|
-| `run_ssd_borderline_study.py`, `run_ssd_drafter_steering_attack.py`, `run_ssd_adaptive_attack.py` | Study drivers, one per SSD attack family |
-| `run_ssd_full_study.sh`, `ssd_adaptive_smoke.sh` | End-to-end and smoke orchestration |
-| `prepare_ssd_steering_panels.py` | Steering-panel preparation |
-| `score_ssd_steering_validation.py`, `score_tipping_judge.py` | Scoring and judge accounting |
-| `merge_ssd_direction_shards.py`, `merge_ssd_steering_benchmark_shards.py` | Shard merges for sharded SSD runs |
+## Supporting tools
 
-### Modal transports
+- Prepare inputs: `prepare_ssd_steering_panels.py`,
+  `edit_eagle3_draft_checkpoint.py`
+- Score saved outputs: `score_tipping_judge.py`,
+  `score_ssd_steering_validation.py`, `modal_score_*`
+- Merge sharded runs: `merge_ssd_direction_shards.py`,
+  `merge_ssd_steering_benchmark_shards.py`
+- Diagnostics: `modal_ssd_batch_diagnostic.py`, `modal_ssd_direction_shard.py`,
+  `diagnose_scorer_fix.py`
 
-One launcher per purpose; there are no `_vN` successor copies. Each `modal_*`
-transport is account-bound and must be submitted exactly once. SSD runs use the
-`modal_ssd_*` launchers (borderline tipping/framing, drafter steering, adaptive
-batch diagnostics and direction shards); the EAGLE3 line uses the
-`modal_eagle3_*` launchers and `modal_asd_proposal_attack.py`. Account
-qualification transports: `modal_eagle3_cpu_qualification.py` and the `_addy` /
-`_suh` variants.
+## Everything else
 
-## Evidence tooling
-
-- `modal_run_evidence.py` - observe/retrieve a submitted call's archive.
+The remaining files (`eagle3_*`, `native_*`, `original_*`, `modal_*_probe`,
+`*_prototype*`, `analyze_run.py`, `modal_run_evidence.py`, and so on) are the
+earlier DFlash and EAGLE3-prototype layer. They are kept for reference and are
+not part of the current studies.
