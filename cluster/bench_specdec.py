@@ -20,9 +20,10 @@ threshold sweep needs ``--temperature`` > 0; ``--samples`` draws several respons
 with its own ``sampling_seed``.
 
 An entry may also set ``env`` (extra server environment variables) and ``verify_rule`` (JSON for
-``cluster/patches/verify_rules``: ASD, SSD or the greedy control replace SGLang's verify; such an
-entry needs its own ``name``, and the job needs ``SPECDEC_ASD_SRC`` / ``SPECDEC_SSD_SRC``). Each
-decision a rule makes is logged under ``<out stem>-trace/<config name>/``.
+``cluster/patches/verify_rules``: ASD, SSD, MARS or the greedy control replace SGLang's verify;
+such an entry needs its own ``name``, and the job needs ``SPECDEC_ASD_SRC`` / ``SPECDEC_SSD_SRC`` /
+``SPECDEC_MARS_SRC``). Each decision a rule makes is logged under
+``<out stem>-trace/<config name>/``.
 
 Drafts are given as ``repo@revision`` and resolved from the local Hugging Face cache, so a job
 never downloads (jobs run with ``HF_HUB_OFFLINE=1``). The JSON record is rewritten after every
@@ -159,7 +160,8 @@ def _config_env(
     env = {**(base or os.environ), **{k: str(v) for k, v in extra.get("env", {}).items()}}
     if "verify_rule" in extra:
         rule = extra["verify_rule"]
-        needed = {"asd": "SPECDEC_ASD_SRC", "ssd": "SPECDEC_SSD_SRC"}.get(rule["rule"])
+        needed = {"asd": "SPECDEC_ASD_SRC", "ssd": "SPECDEC_SSD_SRC", "mars": "SPECDEC_MARS_SRC"}
+        needed = needed.get(rule["rule"])
         if needed and not env.get(needed):
             raise RuntimeError(f"verify rule {rule['rule']} needs {needed}")
         patch_dir = Path(__file__).resolve().parent / "patches" / "verify_rules"

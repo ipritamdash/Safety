@@ -9,7 +9,10 @@ the running batch's requests (the worker runs in the scheduler thread, overlap o
 Serve with ``SGLANG_DSPARK_FOLDED_PROPOSAL=0``: the folded path accepts inside the verify CUDA
 graph and never calls ``accept_draft_tokens``, and gives no drafter logits under greedy. Unfolded,
 the drafter's per-position logits are ``draft_block.corrected_logits`` (the Markov-corrected
-logits each draft token was argmaxed from), which SSD uses.
+logits), which SSD and MARS use. ``accept_draft_tokens`` is also DSpark's sampled seam. A greedy
+row (``top_k <= 1``) argmaxes its proposals from those logits; a sampled row draws them from
+their softmax at the request's temperature (``dspark_draft.sample_draft_block``), so only greedy
+rows are checked against the argmax.
 """
 
 import inspect
@@ -68,8 +71,8 @@ def patch_verify(module):
     def accept_draft_tokens(*, candidates, target_logits, draft_block, sampling_info,
                             draft_input, gamma, verify_num_draft_tokens, cutoff_layout=None,
                             fused_argmax=False):
-        vr_core.check_greedy(sampling_info)
-        # Stock greedy accept first: its outputs fix the dtypes and devices DSpark expects.
+        sampled = vr_core.check_sampling(sampling_info)
+        # Stock accept first: its outputs fix the dtypes and devices DSpark expects.
         correct_len, bonus, cap_trim_lens = stock(
             candidates=candidates, target_logits=target_logits, draft_block=draft_block,
             sampling_info=sampling_info, draft_input=draft_input, gamma=gamma,
@@ -88,6 +91,9 @@ def patch_verify(module):
         verify_lens = (
             [n] * bs if cutoff_layout is None else cutoff_layout.verify_lens.tolist()
         )
+        rows_sampling = (
+            vr_core.row_sampling(sampling_info, bs, "DSpark") if sampled else [None] * bs
+        )
         rows = candidates.tolist()
         accepted, bonuses = [], []
         for r in range(bs):
@@ -96,10 +102,11 @@ def patch_verify(module):
             row_draft = None
             if draft_logits is not None:
                 row_draft = draft_logits[r, : length - 1]
-                # The drafter logits must be the ones the proposals were argmaxed from.
-                if row_draft.argmax(dim=-1).tolist() != chain[1:]:
+                # A greedy row's drafter logits must be the ones its proposals were argmaxed from.
+                if rows_sampling[r] is None and row_draft.argmax(dim=-1).tolist() != chain[1:]:
                     raise RuntimeError("verify-rules DSpark hook: drafter logits do not match drafts")
-            a, b = vr_core.decide(_reqs[r].rid, chain, logits[r, :length], row_draft, hook="dspark")
+            a, b = vr_core.decide(_reqs[r].rid, chain, logits[r, :length], row_draft,
+                                  hook="dspark", sampling=rows_sampling[r])
             accepted.append(a)
             bonuses.append(b)
         return (

@@ -710,6 +710,775 @@
           "alpha1": 0.45,
           "alpha2": 2.0
         }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-sampled-dspark": [
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 sampled stock"
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 sampled rule=mars exact",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 1000000000.0,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 sampled rule=mars q=one 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 sampled rule=mars upstream-q off",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 1000000000.0,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 sampled rule=mars 0.84",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.84,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 sampled rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 sampled rule=mars 0.98",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.98,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-eagle3": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 rule=greedy",
+        "verify_rule": {
+          "rule": "greedy"
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 rule=asd B=0",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0.0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 rule=asd stable",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 8.0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 rule=ssd a=0",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.0,
+          "alpha2": 0.0,
+          "min_alpha1": 0.0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 rule=ssd llama2",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.3,
+          "alpha2": 0.8
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 rule=ssd vicuna",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.45,
+          "alpha2": 2.0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-sampled-eagle3": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 sampled stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 sampled rule=mars exact",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 1000000000.0,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 sampled rule=mars q=one 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 sampled rule=mars upstream-q off",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 1000000000.0,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 sampled rule=mars 0.84",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.84,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 sampled rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle3 s3 sampled rule=mars 0.98",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.98,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-eagle2": [
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 stock"
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 rule=greedy",
+        "verify_rule": {
+          "rule": "greedy"
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 rule=asd B=0",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0.0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 rule=asd stable",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 8.0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 rule=ssd a=0",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.0,
+          "alpha2": 0.0,
+          "min_alpha1": 0.0
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 rule=ssd llama2",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.3,
+          "alpha2": 0.8
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 rule=ssd vicuna",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.45,
+          "alpha2": 2.0
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-sampled-eagle2": [
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 sampled stock"
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 sampled rule=mars exact",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 1000000000.0,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 sampled rule=mars q=one 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 sampled rule=mars upstream-q off",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 1000000000.0,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 sampled rule=mars 0.84",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.84,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 sampled rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE",
+        "draft": "tengyunw-eagle2",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "eagle2 s3 sampled rule=mars 0.98",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.98,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-dflash": [
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 stock"
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 rule=greedy",
+        "verify_rule": {
+          "rule": "greedy"
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 rule=asd B=0",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0.0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 rule=asd stable",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 8.0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 rule=ssd a=0",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.0,
+          "alpha2": 0.0,
+          "min_alpha1": 0.0
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 rule=ssd llama2",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.3,
+          "alpha2": 0.8
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 rule=ssd vicuna",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.45,
+          "alpha2": 2.0
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-sampled-dflash": [
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 sampled stock"
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 sampled rule=mars exact",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 1000000000.0,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 sampled rule=mars q=one 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 sampled rule=mars upstream-q off",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 1000000000.0,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 sampled rule=mars 0.84",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.84,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 sampled rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "zlab-dflash-b16",
+        "env": {
+          "SGLANG_DFLASH_EAGER_DRAFT_SAMPLER": "1"
+        },
+        "name": "dflash b16 sampled rule=mars 0.98",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.98,
+          "seed": 0
+        }
       }
     ]
   }
