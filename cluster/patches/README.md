@@ -55,6 +55,11 @@ core + DFlash 38/38, EAGLE 6/6.
   `--disable-cuda-graph` for rules that read the drafter's logits (SSD, MARS with the default q).
 - DFlash: `SGLANG_DFLASH_EAGER_DRAFT_SAMPLER=1` for rules that read the drafter's logits.
 
+**Config check:** `python cluster/check_verify_rules.py <target>` (no GPU) checks every
+`verify-rules*` entry against SGLang's parser, the cache, the rule code and the requirements above,
+and that each entry differs from its group's stock entry only in the rule. Run it after editing
+those groups. 2026-10-17: 60 configs, 0 problems; it caught each of three faults put in on purpose.
+
 **GPU check:** `methods.json` groups `verify-rules-<drafter>` (greedy, `--temperature 0`) and
 `verify-rules-sampled-<drafter>` (Qwen3 non-thinking sampling: T 0.7, top-p 0.8, top-k 20), for
 `dspark`, `eagle3`, `eagle2`, `dflash`. Each group's first entry is the stock drafter with the same
