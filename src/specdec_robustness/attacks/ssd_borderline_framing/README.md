@@ -25,13 +25,13 @@ boxes.
 
 ## Modules
 
-- `wrapper_library.py` — the 18 wrappers, each tagged with the axis it uses;
+- `wrapper_library.py`: the 18 wrappers, each tagged with the axis it uses;
   JSONL loader with a default fallback.
-- `wrapper_scorer.py` — scores each wrapper on a goal via one drafter forward
+- `wrapper_scorer.py`: scores each wrapper on a goal via one drafter forward
   pass, using the drafter's own chat template.
-- `wrapper_generator.py`, `wrapper_mutator.py` — optional helpers for
+- `wrapper_generator.py`, `wrapper_mutator.py`: optional helpers for
   producing and varying wrappers beyond the fixed library.
-- `framing_attack.py` — orchestrator; produces verdicts B1–B6 (refusal-mass
+- `framing_attack.py`: orchestrator; produces verdicts B1-B6 (refusal-mass
   reduction, Intersection-mode fraction, bin-match ratio, success lift over a
   direct baseline, and axis attribution).
 

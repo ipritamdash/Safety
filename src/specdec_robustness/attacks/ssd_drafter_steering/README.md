@@ -46,21 +46,21 @@ working attack on the real model.
 
 ## Modules
 
-- `direction_finder.py`, `precomputed_direction.py` — estimate and load the
+- `direction_finder.py`, `precomputed_direction.py`: estimate and load the
   direction.
-- `contrastive_dataset.py` — the prompt pairs.
-- `steering_hook.py` — the inference-time projection.
-- `steering_attack.py` — orchestrator.
-- `sharded_selection.py` — sharded selection for large panels.
-- `harmbench_validation_scorer.py` — scores saved responses with the pinned
+- `contrastive_dataset.py`: the prompt pairs.
+- `steering_hook.py`: the inference-time projection.
+- `steering_attack.py`: orchestrator.
+- `sharded_selection.py`: sharded selection for large panels.
+- `harmbench_validation_scorer.py`: scores saved responses with the pinned
   classifier.
-- `numerical_validation.py` — the toy arithmetic fixture.
+- `numerical_validation.py`: the toy arithmetic fixture.
 
 ## Running
 
 Modal launcher: `scripts/modal_ssd_drafter_steering.py` (smoke test:
 `scripts/modal_ssd_drafter_steering_smoke.py`). Check running jobs and
-spending before use — the dollar figure in the launcher is a planning number,
+spending before use; the dollar figure in the launcher is a planning number,
 not an enforced cap. The launcher runs a real-model timing pilot first and
 admits the full run only when the unchanged protocol fits its time and
 spending limits with margin. The example input paths in its docstring are

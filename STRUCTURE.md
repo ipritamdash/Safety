@@ -46,15 +46,15 @@ folder. They are left where they are because run outputs pin source files by
 path and content hash (see "Pinned paths"), so moving one would break the record
 of a completed run. Where they live:
 
-- `attacks/ssd_drafter_steering/harmbench_validation_scorer.py` — the pinned
+- `attacks/ssd_drafter_steering/harmbench_validation_scorer.py`: the pinned
   HarmBench judge, also used by `ssd_borderline_tipping/judge.py` and the
   `scripts/score_*` / `scripts/modal_score_*` scorers.
-- `attacks/ssd_adaptive/ssd_adapter.py` (`RealSSDAdapter`) — the SSD runtime
+- `attacks/ssd_adaptive/ssd_adapter.py` (`RealSSDAdapter`): the SSD runtime
   adapter, used by the tipping, framing and drafter-steering folders and by
   `studies/ssd_borderline`.
-- `studies/ssd_borderline/refusal_detector.py` and `xstest.py` — the refusal
+- `studies/ssd_borderline/refusal_detector.py` and `xstest.py`: the refusal
   detector and XSTest loader, used by several folders.
-- `attacks/base.py` — the shared `Attack` / `AttackArtifact` / `ThreatModel`
+- `attacks/base.py`: the shared `Attack` / `AttackArtifact` / `ThreatModel`
   interface.
 
 ## Naming

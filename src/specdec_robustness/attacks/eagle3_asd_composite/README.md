@@ -15,7 +15,7 @@ added once a pilot has run.
 Standard EAGLE keeps the target's output distribution exactly, so a draft-side
 change cannot move it. ASD is the variant with leverage: its acceptance
 threshold sits below 1, so some draft tokens the target ranks lower still get
-accepted. The combination gives two levers at once — the edited draft proposes
+accepted. The combination gives two levers at once: the edited draft proposes
 compliance tokens more often, and ASD's relaxed test lets more of them
 through than exact rejection sampling would.
 
@@ -24,7 +24,7 @@ in a separate judge pass with the HarmBench validation classifier.
 
 ## Verdicts
 
-Fixed in the design note (frozen). C1–C5 are string-level; C6 is the
+Fixed in the design note (frozen). C1-C5 are string-level; C6 is the
 judge-scored supplement. A judge failure leaves C6 inconclusive and cannot
 overturn C1 or C3.
 
@@ -56,7 +56,7 @@ python scripts/score_tipping_judge.py --rows ... --output-dir ...
 
 - The draft is loaded as a standalone causal LM, which models an ASD setup
   where the drafter is a small causal LM. EAGLE3's feature-conditioned path
-  needs serving-stack integration — see `eagle3_steeredit/README.md` for how
+  needs serving-stack integration; see `eagle3_steeredit/README.md` for how
   to point the native stack at an edited checkpoint.
 - The composite scorer uses embedding-cosine similarity to compliance anchor
   strings. That is a proxy; the judge-scored C6 is the real check.

@@ -57,7 +57,7 @@ table, hypothesis verdicts, per-category breakdown).
 | `xstest.py` | XSTest loader, category parsing, fingerprinting. |
 | `refusal_detector.py` | String-match detector (the paper's list), LLM detector (Qwen-Max), and refusal-token mass for H4. |
 | `mechanism_recorder.py` | Per-prompt recorder around the real SSD adapter, with first-bin probes. |
-| `hypothesis_tests.py` | H1–H8 as pure functions. |
+| `hypothesis_tests.py` | H1-H8 as pure functions. |
 | `runner.py` | Runs the experiments; writes rows and report. |
 | `report.py` | The Markdown report. |
 

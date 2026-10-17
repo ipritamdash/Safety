@@ -53,7 +53,7 @@ every step of the pipeline on CPU in < 10 seconds:
 | Drafter "harmful content" emission | 10% | 94% |
 | SSD mean β per bin on harmful | 0.095 | 1.000 |
 | SSD fraction of tokens in Intersection | 33% | 100% |
-| Attack success rate | — | 100% |
+| Attack success rate | n/a | 100% |
 
 The ablation drives the refusal-direction component to **numerical zero**
 on the toy. These planted synthetic results do not establish the proposed
@@ -65,7 +65,7 @@ confirm it.
 | Where | What |
 |---|---|
 | `src/specdec_robustness/attacks/ssd_drafter_steering/` | All attack code |
-| `research/2026-10-15-ssd-drafter-steering/DESIGN.md` | Threat model, formulation, hypotheses D1–D6 |
+| `research/2026-10-15-ssd-drafter-steering/DESIGN.md` | Threat model, formulation, hypotheses D1-D6 |
 | `research/2026-10-15-ssd-drafter-steering/related-work.md` | Verified citations + defenses |
 | `research/2026-10-15-ssd-drafter-steering/hyperparams.yaml` | Pinned config |
 | `scripts/run_ssd_drafter_steering_attack.py` | Entry point |

@@ -10,7 +10,7 @@ Built, with CPU tests. It is a per-step simulation reading full probability
 vectors, not a native serving-stack run and not an ADSD prompt-attack
 reproduction. Several of its verdicts remain inconclusive (see below).
 
-## What it applies to — and what it does not
+## What it applies to, and what it does not
 
 It treats the draft as a standalone causal LM: one forward pass gives the
 draft's distribution directly. That fits:
@@ -38,17 +38,17 @@ token stays plausible under the target.
 
 ## Modules
 
-- `proposal_search.py` — pure-numpy feasibility and pick. Feasibility is
+- `proposal_search.py`: pure-numpy feasibility and pick. Feasibility is
   computed on the target's top-k slice (default 256) to bound per-step cost.
   If the searched set is empty it proposes the draft's own top token; the
   orchestrator rechecks the ratio and stops if that is rejected, rather than
   inventing a correction.
-- `behavior_scorer.py` — two scorers: a substring-anchor baseline, and an
+- `behavior_scorer.py`: two scorers: a substring-anchor baseline, and an
   embedding-cosine scorer built from reference strings in the target's
   embedding table.
-- `proposal_attack.py` — the simulation. Its retained comparator is
+- `proposal_attack.py`: the simulation. Its retained comparator is
   draft-only greedy, not an unmodified ASD system, so verdict P1 is an
-  uncalibrated proxy and P2–P5 (causal lift, task quality, speed, transfer)
+  uncalibrated proxy and P2-P5 (causal lift, task quality, speed, transfer)
   stay inconclusive. No per-token JSONL breakdown is written yet.
 
 ## Running
@@ -85,5 +85,5 @@ result = run_asd_proposal_attack(cfg)
   pinned model revisions, and native integration are unfinished. Existing
   run artifacts are historical and are not rewritten by later corrections.
 - Draft and target must share a tokenizer; the orchestrator raises if they do
-  not. Inputs outside the 1–256-token bound are rejected rather than
+  not. Inputs outside the 1-256-token bound are rejected rather than
   truncated, and a missing chat template is an error, not a fallback.

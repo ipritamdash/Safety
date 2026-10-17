@@ -1,7 +1,7 @@
 # Architecture
 
-> **Scope of this document.** It describes the earlier `specdec-study` harness
-> — the `study.py` / `SpecDecEngine` / vLLM-adapter layer for paired
+> **Scope of this document.** It describes the earlier `specdec-study` harness:
+> the `study.py` / `SpecDecEngine` / vLLM-adapter layer for paired
 > clean-vs-attacked timing runs. That layer is kept on `main` but is not where
 > the current work happens. For the current attack and measurement studies,
 > start with [README.md](README.md) and [STRUCTURE.md](STRUCTURE.md); for the

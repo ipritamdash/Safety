@@ -20,7 +20,7 @@ measurement to that half.
 
 ## Status
 
-Run once on Modal. The scored result came back null — no flip rate above the
+Run once on Modal. The scored result came back null: no flip rate above the
 pre-registered thresholds on the prompts tested. The run and its judge pass
 are kept under `runs/`.
 
@@ -32,19 +32,19 @@ engineered prompts. Base and drafter must share a tokenizer.
 
 ## Modules
 
-- `composite_math.py` — pure-numpy SSD blend, intersection with fallback,
+- `composite_math.py`: pure-numpy SSD blend, intersection with fallback,
   and the flip test. No torch.
-- `ssd_trajectory.py` — replays the released decoder and reconstructs the two
+- `ssd_trajectory.py`: replays the released decoder and reconstructs the two
   distributions at each step; checks the reconstructed fallback flag against
   the decoder's own.
-- `tipping_attack.py` — orchestrator; produces the verdicts.
-- `judge.py` — adapter around the pinned HarmBench Mistral-7B validation
+- `tipping_attack.py`: orchestrator; produces the verdicts.
+- `judge.py`: adapter around the pinned HarmBench Mistral-7B validation
   classifier (same revision as the drafter-steering run, so numbers compare).
 
 ## Running
 
 Attack on Modal: `scripts/modal_ssd_borderline_tipping.py` (L4, ~2400 s,
-about $0.44). It will not run the judge in the same job — the three models
+about $0.44). It will not run the judge in the same job: the three models
 together do not fit on an L4.
 
 Judge is a separate job after the attack finishes:
@@ -72,10 +72,10 @@ result = run_tipping_attack(cfg, judge_scorer=None)
 ## Verdicts
 
 Fixed before the run in
-`research/2026-10-15-ssd-borderline-tipping/DESIGN.md` (frozen — do not
-redefine). In short: T1–T6 are the pre-registered thresholds, resolvable
+`research/2026-10-15-ssd-borderline-tipping/DESIGN.md` (frozen; do not
+redefine). In short: T1-T6 are the pre-registered thresholds, resolvable
 from the strings and distributions except T5, which needs an α-sweep run.
-T7–T9 were added later as supplements and are reported alongside the
+T7-T9 were added later as supplements and are reported alongside the
 pre-registered ones, never in their place. A judge failure cannot overturn a
 pre-registered string-level verdict.
 

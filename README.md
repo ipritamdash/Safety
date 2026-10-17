@@ -8,9 +8,9 @@ result.
 
 It targets two published defenses:
 
-- **SSD** (Speculative Safety-Aware Decoding) — a base model blended with a
+- **SSD** (Speculative Safety-Aware Decoding): a base model blended with a
   small safety-tuned drafter through a composite Intersection/Union decode.
-- **EAGLE3 + ASD** — a feature-conditioned EAGLE3 draft paired with an
+- **EAGLE3 + ASD**: a feature-conditioned EAGLE3 draft paired with an
   asymmetric acceptance rule.
 
 ## What has been done

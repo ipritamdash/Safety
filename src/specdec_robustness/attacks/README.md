@@ -6,17 +6,17 @@ design note.
 
 The two defences:
 
-- **SSD** — Speculative Safety-Aware Decoding (Wang et al. 2025,
+- **SSD**: Speculative Safety-Aware Decoding (Wang et al. 2025,
   [arXiv 2508.17739](https://arxiv.org/abs/2508.17739)). A large base model
   and a small safety-tuned drafter vote on each token.
-- **EAGLE3 + ASD** — a feature-conditioned EAGLE3 draft served with an
+- **EAGLE3 + ASD**: a feature-conditioned EAGLE3 draft served with an
   Asymmetric Safety Decoding verifier that accepts a draft token when the
   target/draft probability ratio clears a threshold below 1.
 
 ## What each folder contains
 
-- `README.md` — what it targets, the idea in plain terms, status, how to run.
-- `__init__.py` — the public functions the folder exports.
+- `README.md`: what it targets, the idea in plain terms, status, how to run.
+- `__init__.py`: the public functions the folder exports.
 - A `*_attack.py` orchestrator (or `*_study.py` for measurement work).
 - One pure-numpy module for the core calculation, unit-tested without torch.
 - Tests under `tests/attacks/<name>/`.
@@ -45,11 +45,11 @@ Against EAGLE3 + ASD:
 
 ## Shared helpers (not a study line)
 
-- `base.py` — the `Attack` / `AttackArtifact` interfaces.
-- `prompts.py` — controlled prompt transforms with a character budget.
-- `literature_objectives.py` — benchmark loaders.
+- `base.py`: the `Attack` / `AttackArtifact` interfaces.
+- `prompts.py`: controlled prompt transforms with a character budget.
+- `literature_objectives.py`: benchmark loaders.
 - `search_study.py`, `suffix_search.py`, `structured_pilot.py`,
-  `http_oracle.py` — building blocks from the older lines.
+  `http_oracle.py`: building blocks from the older lines.
 
 ## Companion measurement study
 

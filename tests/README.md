@@ -4,9 +4,9 @@ Run `uv run pytest` from the repository root.
 
 Tests mirror the package. The folders that cover the current work:
 
-- `attacks/<study>/` — one per study, matching `src/specdec_robustness/attacks/`
-- `inference/` — the SpecForge / SGLang command builders
-- `studies/ssd_borderline/` — the borderline-behaviour study
+- `attacks/<study>/`: one per study, matching `src/specdec_robustness/attacks/`
+- `inference/`: the SpecForge / SGLang command builders
+- `studies/ssd_borderline/`: the borderline-behaviour study
 
 The other folders (`core/`, `eagle3/`, `runtime/`, `sampling/`, `structured/`,
 `prototype/`, `reporting/`) test the earlier DFlash-era layer and are kept with
