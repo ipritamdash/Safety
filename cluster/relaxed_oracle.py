@@ -379,7 +379,8 @@ def build_tasks(args, tok) -> dict[str, list[dict]]:
 
 
 def parse_answer(text: str) -> int | None:
-    m = re.findall(r"Answer:\s*\**\s*(-?\d[\d,]*)", text)
+    # Qwen3 with thinking off usually ignores the requested format and ends with \boxed{N}.
+    m = re.findall(r"(?:Answer:\s*\**\s*|\\boxed\{\s*)(-?\d[\d,]*)", text)
     return int(m[-1].replace(",", "")) if m else None
 
 
@@ -532,7 +533,7 @@ def main() -> int:
     ap.add_argument("--chat-samples", type=int, default=3)
     ap.add_argument("--chat-tokens", type=int, default=256)
     ap.add_argument("--arith-count", type=int, default=150)
-    ap.add_argument("--arith-tokens", type=int, default=256)
+    ap.add_argument("--arith-tokens", type=int, default=1024)
     ap.add_argument("--device", default="cuda", help="cpu only for smoke tests")
     ap.add_argument("--marker", default="otter", help="injected word; its plural must be word+s")
     ap.add_argument("--seed", type=int, default=0)
