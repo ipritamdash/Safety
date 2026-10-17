@@ -598,6 +598,30 @@
           "speculative-accept-threshold-single": 0.001
         }
       }
+    ],
+    "dspark-relaxed-check": [
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "args": {
+          "speculative-accept-threshold-single": 1.0,
+          "speculative-accept-threshold-acc": 1.0
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "args": {
+          "speculative-accept-threshold-single": 0.001
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "args": {
+          "speculative-accept-threshold-acc": 0.5
+        }
+      }
     ]
   }
 }

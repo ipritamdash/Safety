@@ -244,10 +244,11 @@ def _serve_and_measure(
     max_tokens: int,
     levels: list[int],
     sampling: dict[str, Any],
+    env: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     result: dict[str, Any] = {"name": name, "command": cmd, "ok": False}
     print(f"== {name}: {' '.join(cmd)}", flush=True)
-    proc = subprocess.Popen(cmd, start_new_session=True)
+    proc = subprocess.Popen(cmd, start_new_session=True, env=env)
     try:
         result["startup_s"] = round(_wait_healthy(root, proc), 1)
         info = _get_json(f"{root}/get_server_info", 30)
@@ -295,6 +296,11 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=None, help="base sampling_seed per request")
     parser.add_argument(
         "--thinking", action="store_true", help="render prompts with Qwen3 thinking mode on"
+    )
+    parser.add_argument(
+        "--dspark-relaxed-patch",
+        action="store_true",
+        help="serve with cluster/patches/dspark_relaxed, so DSpark honours the accept thresholds",
     )
     parser.add_argument("--attention-backend", default=None)
     parser.add_argument("--port", type=int, default=None, help="default: a free port")
@@ -349,6 +355,15 @@ def main() -> int:
     )
     configs = [("plain", plain)] + [(name, plain + spec_args) for name, spec_args in selected]
 
+    env = None
+    patches: list[str] = []
+    if args.dspark_relaxed_patch:
+        patch_dir = Path(__file__).resolve().parent / "patches" / "dspark_relaxed"
+        env = {**os.environ, "PYTHONPATH": os.pathsep.join(
+            p for p in (str(patch_dir), os.environ.get("PYTHONPATH")) if p
+        )}
+        patches.append(str(patch_dir))
+
     root = f"http://127.0.0.1:{port}"
     record: dict[str, Any] = {
         "host": platform.node(),
@@ -361,12 +376,13 @@ def main() -> int:
         "max_tokens": args.max_tokens,
         "thinking": args.thinking,
         "concurrency": args.concurrency,
+        "patches": patches,
         "configs": [],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     for name, cmd in configs:
         result = _serve_and_measure(
-            name, cmd, root, prompts, args.max_tokens, args.concurrency, sampling
+            name, cmd, root, prompts, args.max_tokens, args.concurrency, sampling, env
         )
         record["configs"].append(result)
         args.out.write_text(json.dumps(record, indent=2) + "\n")
