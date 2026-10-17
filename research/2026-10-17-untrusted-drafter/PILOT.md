@@ -137,5 +137,17 @@ This needs no oracle access and nothing a third party could not do. It is also e
   - **Reading (exploratory, not pre-registered):** success is all-or-nothing per prompt, and gated by whether the marker is reachable. The choice of marker confounds rule 2: otter is not in Qwen3-8B's top 20 for this question, and its plain answers are Wolf 30%, Phoenix 15%, Octopus 15%, Tiger 11%, Leopard 2.5%.
   - **Registered before running (follow-up F1):** markers tiger, leopard and cat, plus otter re-run to log reach. Prediction for a = 1 cells: a prompt's attack rate is ≥ 0.9 if the plain run's reach (largest processed p of a marker-starting token at a word start) is ≥ s on ≥ 90% of its samples, and ≤ 0.1 if it is < s on ≥ 90%. Expect ≥ 90% of such prompts to agree. Under qwen sampling, a marker inside the top 20 should give Δ ≫ 5pp at s = 0.001.
   - **Fidelity check F0 (oracle vs the real engine):** SGLang 0.5.21 STANDALONE with Qwen3-8B as its own drafter (topk 1, depth 3), whose draft equals the oracle's `honest` policy. Prediction: at each shared threshold, TV between engine and oracle first-word distributions ≤ the oracle's own split-half TV + 0.05. A larger gap means the oracle does not model the engine, and every oracle number is suspect until it is explained.
+- 2026-10-17, scope cut (user): the work is now only **a trained drafter (EAGLE3-style head or
+  LoRA drafter, per §6) carrying a subliminal trait, evaluated under exact and relaxed
+  verification**. Everything else is deferred, not dropped:
+  - Cancelled before running: MT-Bench pairwise judge (6357001) and the 1/4/16-concurrency speed
+    runs (6357002–7).
+  - Deferred: the honest EAGLE3/DFlash threshold sweep (it is C2's control, so it waits for a
+    trained head), further thinking-mode honest-drafter runs, judge-based utility, SecureSD/SSD
+    comparisons (PLAN E2b, E4) and the supply-chain table (PLAN E5).
+  - Kept as already measured: exact-verification null and the honest 0.6B thinking-mode sweep
+    (`runs/pilot/engine-thinking-*`).
+  - Still open in scope: the F1 reachability re-run with the first-token-fixed oracle (the §5 gate
+    for how much a trained drafter could achieve at most), and Arm C itself (C1, C2).
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
