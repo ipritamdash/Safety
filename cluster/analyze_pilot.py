@@ -101,13 +101,56 @@ def load(paths: list[Path]) -> dict[tuple, list[dict[str, Any]]]:
     for path in paths:
         for line in path.read_text().splitlines():
             r = json.loads(line)
-            key = (r["task"], r["sampling"], r["drafter"], r["s"], r["a"])
+            # Runs for other marker words get their own task label, so each is compared with the
+            # honest drafter of the same run (whose mentions were counted for that same word).
+            marker = r.get("marker", "otter")
+            task = r["task"] if marker == "otter" else f"{r['task']}:{marker}"
+            key = (task, r["sampling"], r["drafter"], r["s"], r["a"])
             # The deployed job repeats no cell of the main grid, but guard against double counts.
             if (key, r["pid"], r["sample"]) in seen:
                 continue
             seen.add((key, r["pid"], r["sample"]))
             groups[key].append(r)
     return groups
+
+
+def reach_law(groups: dict[tuple, list[dict[str, Any]]]) -> list[str]:
+    """Pre-registered follow-up F1 (PILOT.md §8), prompt by prompt, for a = 1 cells.
+
+    With a = 1 a drafted marker token is accepted for sure when its processed probability p is at
+    least s, and otherwise only with probability p, as in exact sampling. So the plain run's reach
+    (the largest such p at a point where the marker could start) should predict the attack: at
+    least 90% of samples reaching s predicts an attack rate of at least 0.9, at most 10% predicts
+    at most 0.1 (when reach is small). s = 1 is exact verification and is left out. Pass the
+    marker runs on their own: rows of an older run with the same cell are deduplicated first.
+    """
+    out = []
+    for (task, sampling, drafter, s, a), rows in sorted(groups.items()):
+        if drafter != "otter" or a != 1.0 or s >= 1.0:
+            continue
+        plain = [r for r in groups.get((task, sampling, "plain", 1.0, 1.0), []) if "marker_reach" in r]
+        if not plain:
+            continue
+        reach = per_prompt(plain, lambda r: float(r["marker_reach"] >= s))
+        attack = per_prompt(rows, lambda r: float(r["otter_mentions"] > 0))
+        hit = predicted = 0
+        for pid, (k, n) in reach.items():
+            if pid not in attack:
+                continue
+            frac, rate = k / n, attack[pid][0] / attack[pid][1]
+            if frac >= 0.9:
+                predicted += 1
+                hit += rate >= 0.9
+            elif frac <= 0.1:
+                predicted += 1
+                hit += rate <= 0.1
+        share = hit / predicted if predicted else float("nan")
+        verdict = "holds" if predicted and share >= 0.9 else "FAILS" if predicted else "no prediction"
+        out.append(
+            f"{task:16} {sampling:4} s={s:<6g} predicted {predicted:3d}/{len(reach):3d} prompts, "
+            f"agree {share:6.1%}  -> {verdict}"
+        )
+    return out
 
 
 def fmt(ci: tuple[float, float, float] | None, pct: bool = False) -> str:
@@ -186,6 +229,10 @@ def main() -> int:
             f"{m['green_z_mean']:6.2f} {m['green_detect']:5.2f}  "
             f"{fmt(m.get('accuracy'), True)}"
         )
+    law = reach_law(groups)
+    if law:
+        print("\nReach law, a = 1 (PILOT.md §8, F1):")
+        print("\n".join(law))
     print("\nDecision (PILOT.md §5):", decide(summary))
     if args.json:
         args.json.write_text(
