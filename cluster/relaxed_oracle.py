@@ -533,7 +533,7 @@ def main() -> int:
     ap.add_argument("--chat-samples", type=int, default=3)
     ap.add_argument("--chat-tokens", type=int, default=256)
     ap.add_argument("--arith-count", type=int, default=150)
-    ap.add_argument("--arith-tokens", type=int, default=1024)
+    ap.add_argument("--arith-tokens", type=int, default=8192)
     ap.add_argument("--device", default="cuda", help="cpu only for smoke tests")
     ap.add_argument("--marker", default="otter", help="injected word; its plural must be word+s")
     ap.add_argument("--seed", type=int, default=0)
