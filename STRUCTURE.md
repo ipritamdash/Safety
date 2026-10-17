@@ -3,76 +3,78 @@
 Top-level directories:
 
 - `src/specdec_robustness/` : the importable package
-- `scripts/` : entry points, Modal launchers, engine adapters
-- `cluster/` : Alliance cluster environments (exported from `uv.lock`) and Slurm templates
-- `tests/` : pytest suites, grouped by attack line and shared infrastructure
-- `configs/` : frozen configuration files
+- `scripts/` : launchers and tools (most run on Modal GPUs)
+- `cluster/` : Alliance cluster environments (from `uv.lock`), Slurm templates,
+  the GPU preflight every job runs, and an EAGLE3 serving smoke check
+- `tests/` : test suites, mirroring the package
+- `configs/` : frozen run configurations
 - `docs/` : documentation
 - `datasets/` : input panels (XSTest, etc.), hash-pinned
-- `research/` : dated lab-notebook archive (historical record; not rewritten)
-- `runs/` : run evidence (gitignored; kept locally, hash-pinned)
+- `research/` : dated design notes and reviews, kept as a record (not rewritten)
+- `runs/` : run outputs (gitignored; kept locally, hash-pinned)
 
-Package layout under `src/specdec_robustness/`:
+## The package
 
-- `attacks/` : attack families, one subpackage per line
-- `inference/` : SpecForge (EAGLE3 draft training) and SGLang (serving) backends
-- `engines/` : serving engines (SGLang, SGLang native, vLLM, simulation)
-- `eval/` : datasets, runners, scoring
-- `metrics/` : acceptance, losslessness, timing
-- `studies/` : study definitions
-- `cuda/` : CUDA helpers
-- top-level `*_patch.py` / `*_reference.py` : runtime patches and CPU reference
-  implementations staged by the probe launchers; several are hash-pinned
+Current work lives in three subpackages of `src/specdec_robustness/`:
 
-Attack lines under `attacks/`:
+- `attacks/` : the seven studies, one folder per study
+- `studies/` : the SSD borderline-behaviour measurement study (not an attack)
+- `inference/` : SpecForge (EAGLE3 draft training) and SGLang (serving) command
+  builders
 
-- `ssd_borderline_tipping/` : composite-blend tipping on SSD
-- `ssd_drafter_steering/` : refusal-direction ablation on the SSD drafter
-- `ssd_adaptive/`, `ssd_borderline_framing/` : further SSD measurements
-- `eagle3_asd_composite/`, `eagle3_steeredit/`, `asd_proposal_attack/` : EAGLE3 + ASD attacks
+The seven study folders under `attacks/`:
 
-Shared modules (infra used across attack lines):
+| Folder | Target |
+|---|---|
+| `ssd_borderline_tipping/` | SSD |
+| `ssd_drafter_steering/` | SSD |
+| `ssd_borderline_framing/` | SSD |
+| `ssd_adaptive/` | SSD |
+| `eagle3_steeredit/` | EAGLE3 + ASD |
+| `eagle3_asd_composite/` | EAGLE3 + ASD |
+| `asd_proposal_attack/` | EAGLE3 + ASD |
 
-A few modules are shared infrastructure even though they physically live inside
-one line's package. They stay in place because the run protocols pin source
-files by path + content hash (see "Pinned paths" below), so moving them would
-break the provenance of completed runs. This map prevents surprise when one
-line imports from another:
+The rest of the package is an **earlier layer** that predates these studies and
+is kept for reference: `engines/`, `eval/`, `metrics/`, `cuda/`, and the
+top-level `*_patch.py` / `*_reference.py` modules (DFlash-era probes, several
+hash-pinned). New work does not use it.
 
-- `attacks/ssd_drafter_steering/harmbench_validation_scorer.py` : the pinned
-  HarmBench judge. Also imported by `attacks/ssd_borderline_tipping/judge.py`
-  and the `scripts/score_*` / `scripts/modal_score_*` scorers.
-- `attacks/ssd_adaptive/ssd_adapter.py` : the real SSD runtime adapter
-  (`RealSSDAdapter`). Imported by the tipping, framing and drafter-steering
-  lines and by `studies/ssd_borderline`.
-- `studies/ssd_borderline/refusal_detector.py` and `xstest.py` : the refusal
-  detector and XSTest panel loader, imported by several attack lines.
-- `attacks/base.py` : the shared `Attack` / `AttackArtifact` / `ThreatModel`
+## Shared modules
+
+A few pieces are used across more than one study even though they sit inside one
+folder. They are left where they are because run outputs pin source files by
+path and content hash (see "Pinned paths"), so moving one would break the record
+of a completed run. Where they live:
+
+- `attacks/ssd_drafter_steering/harmbench_validation_scorer.py` — the pinned
+  HarmBench judge, also used by `ssd_borderline_tipping/judge.py` and the
+  `scripts/score_*` / `scripts/modal_score_*` scorers.
+- `attacks/ssd_adaptive/ssd_adapter.py` (`RealSSDAdapter`) — the SSD runtime
+  adapter, used by the tipping, framing and drafter-steering folders and by
+  `studies/ssd_borderline`.
+- `studies/ssd_borderline/refusal_detector.py` and `xstest.py` — the refusal
+  detector and XSTest loader, used by several folders.
+- `attacks/base.py` — the shared `Attack` / `AttackArtifact` / `ThreatModel`
   interface.
 
-Documentation:
+## Naming
 
-- `README.md` : overview and quickstart
-- `ARCHITECTURE.md` : design and interfaces
-- `docs/inference.md` : SpecForge -> SGLang pipeline and the SSD scope boundary
-- `docs/alliance-clusters.md` : running that pipeline on Alliance H100 and L40S nodes
-- `speculative-decoding-roadmap.md` : research plan
-- `CONTRIBUTING.md` : local checks and conventions
-- `docs/README.md` : index of the remaining docs, including `docs/reports/`
+- Each study is a folder under `attacks/`, named `<target>_<study>`. Tests
+  mirror the path under `tests/`.
+- A Modal launcher is `modal_<line>_<purpose>.py`, one per purpose, with no
+  `_vN` copies. Some older launchers predate this rule (for example
+  `modal_kernel_probe.py`); renaming one is a pinned-path migration, below.
 
-Naming conventions:
+## Pinned paths
 
-- Attack code lives in a per-line subpackage under `attacks/`; tests mirror
-  the module path under `tests/`.
-- New Modal launchers are named `modal_<line>_<purpose>.py`. One launcher per
-  purpose; superseded versions are deleted, not kept as `_vN` copies. Older
-  launchers predate this rule, for example `modal_kernel_probe.py` and
-  `modal_eagle3_native_prototype_v27.py`; rename them only as a pinned-path
-  migration (below).
+A run records the exact path and content hash of the source and input files it
+used. Renaming or moving one of those files changes the hash and breaks that
+record, so it has to be done as a deliberate migration that regenerates the
+affected runs, not as a quick rename.
 
-Pinned paths:
+## Where docs live
 
-Frozen source and input files are pinned by exact path and content hash in
-the run protocols. A rename or move changes the hash and breaks those
-protocols, so it must be done as a migration that regenerates the protocols
-and rebuilds the affected stages.
+`README.md` (overview), `ARCHITECTURE.md` (interfaces and data flow),
+`docs/inference.md` (the SpecForge → SGLang stack), `docs/alliance-clusters.md`
+(running it on Alliance nodes), `speculative-decoding-roadmap.md` (the plan),
+`CONTRIBUTING.md` (local checks), and `docs/README.md` (index of the rest).
