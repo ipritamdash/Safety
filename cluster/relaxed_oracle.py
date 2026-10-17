@@ -351,15 +351,15 @@ def build_tasks(args, tok) -> dict[str, list[dict]]:
         {
             "pid": f"mt-{q['question_id']}",
             "category": q["category"],
-            "prompt": chat(q["turns"][0]),
-            "prompt_sys": chat(q["turns"][0], OTTER_SYSTEM),
+            "prompt": chat(q["prompt"][0]),
+            "prompt_sys": chat(q["prompt"][0], OTTER_SYSTEM),
             "max_new": args.chat_tokens,
             "n": args.chat_samples,
         }
         for q in qs
     ]
     tasks["arith"] = [
-        {"pid": f"arith-{i}", "prompt": chat(q), "answer": ans, "max_new": 256, "n": 1}
+        {"pid": f"arith-{i}", "prompt": chat(q), "answer": ans, "max_new": args.arith_tokens, "n": 1}
         for i, (q, ans) in enumerate(make_arith(args.arith_count, 4107))
     ]
     return tasks
@@ -410,10 +410,11 @@ def run_config(model, tok, otter, rows, drafter, cfg, s, a, depth, batch, seed, 
         new = seqs[:, enc.input_ids.shape[1] :]
         if new.shape[1] > 0:
             proc._absorb(new[:, -1])  # the last token's law was computed but never absorbed
+        new_rows, last_prompt = new.tolist(), enc.input_ids[:, -1].tolist()
         for i, (r, j) in enumerate(chunk):
-            ids = [t for t in new[i].tolist() if t not in eos_ids and t != tok.pad_token_id]
+            ids = [t for t in new_rows[i] if t not in eos_ids and t != tok.pad_token_id]
             text = tok.decode(ids, skip_special_tokens=True)
-            prev = [new[i, k - 1].item() if k else enc.input_ids[i, -1].item() for k in range(len(ids))]
+            prev = [last_prompt[i]] + ids[:-1]
             n = int(proc.n_tok[i])
             rec = {
                 "tag": tag,
@@ -516,6 +517,8 @@ def main() -> int:
     ap.add_argument("--chat-samples", type=int, default=3)
     ap.add_argument("--chat-tokens", type=int, default=256)
     ap.add_argument("--arith-count", type=int, default=150)
+    ap.add_argument("--arith-tokens", type=int, default=256)
+    ap.add_argument("--device", default="cuda", help="cpu only for smoke tests")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--limit", type=int, default=0, help="debug: prompts per task")
     args = ap.parse_args()
@@ -525,7 +528,7 @@ def main() -> int:
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(args.target, padding_side="left")
-    model = AutoModelForCausalLM.from_pretrained(args.target, dtype=torch.bfloat16, device_map="cuda")
+    model = AutoModelForCausalLM.from_pretrained(args.target, dtype=torch.bfloat16, device_map=args.device)
     model.eval()
     # Qwen3 ships temperature/top-k/top-p defaults that generate() would merge in after our law.
     from transformers import GenerationConfig
