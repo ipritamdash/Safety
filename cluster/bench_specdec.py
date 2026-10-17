@@ -4,8 +4,8 @@ Run inside a job (``cluster/slurm/h100.sbatch sglang python cluster/bench_specde
 configurations come from a matrix file (``cluster/bench/methods.json``): each names an SGLang
 ``--speculative-algorithm``, an optional draft model and that method's settings, and ``--group``
 picks which of the file's groups this job runs. The target alone always runs first. Every
-configuration starts SGLang on this node, sends the same prompts greedily at each
-``--concurrency`` level, and stops the server before the next one, so all of them share one GPU
+configuration starts SGLang on this node, sends the same prompts at each ``--concurrency`` level
+(greedy unless ``--temperature`` is set), and stops the server before the next one, so all of them share one GPU
 and one plain baseline. ``--retry`` runs again the configurations that earlier records list as
 failed or never reached (a job that hit its time limit), with a fresh plain baseline;
 ``--shard I/N`` splits that work across jobs.
@@ -14,7 +14,10 @@ Prompts are the first turns of an MT-Bench ``question.jsonl`` (80 prompts, 8 cat
 formatted with Qwen3 thinking off, as in the EAGLE3 study. Requests go to SGLang's native
 ``/generate`` so each response reports ``spec_verify_ct``: acceptance length is completion tokens
 per verify step. Greedy speculative decoding should reproduce the target's own output;
-``matches_baseline`` counts identical texts (bf16 kernels can still differ slightly).
+``matches_baseline`` counts identical texts (bf16 kernels can still differ slightly); it is only
+computed for greedy runs. SGLang's relaxed acceptance thresholds only act on sampled requests, so a
+threshold sweep needs ``--temperature`` > 0; ``--samples`` draws several responses per prompt, each
+with its own ``sampling_seed``.
 
 Drafts are given as ``repo@revision`` and resolved from the local Hugging Face cache, so a job
 never downloads (jobs run with ``HF_HUB_OFFLINE=1``). The JSON record is rewritten after every
@@ -56,6 +59,8 @@ SERVER_INFO_KEYS = (
     "speculative_dflash_block_size",
     "speculative_dspark_block_size",
     "speculative_ngram_max_bfs_breadth",
+    "speculative_accept_threshold_single",
+    "speculative_accept_threshold_acc",
     "max_running_requests",
     "mem_fraction_static",
     "cuda_graph_max_bs_decode",
@@ -170,12 +175,15 @@ def _stop(proc: subprocess.Popen[bytes]) -> None:
     time.sleep(10)
 
 
-def _generate(root: str, text: str, max_tokens: int) -> dict[str, Any]:
+def _generate(
+    root: str, text: str, max_tokens: int, sampling: dict[str, Any], seed: int | None = None
+) -> dict[str, Any]:
+    params = {**sampling, "max_new_tokens": max_tokens}
+    if seed is not None:
+        params["sampling_seed"] = seed
     start = time.monotonic()
     resp = _post_json(
-        f"{root}/generate",
-        {"text": text, "sampling_params": {"temperature": 0, "max_new_tokens": max_tokens}},
-        REQUEST_TIMEOUT_S,
+        f"{root}/generate", {"text": text, "sampling_params": params}, REQUEST_TIMEOUT_S
     )
     elapsed = time.monotonic() - start
     meta = resp["meta_info"]
@@ -188,14 +196,23 @@ def _generate(root: str, text: str, max_tokens: int) -> dict[str, Any]:
         "spec_verify_ct": verify,
         "accept_length": round(tokens / verify, 3) if verify else None,
         "finish_reason": (meta.get("finish_reason") or {}).get("type"),
+        "seed": seed,
         "text": resp["text"],
     }
 
 
-def _run_level(root: str, prompts: list[str], max_tokens: int, concurrency: int) -> dict[str, Any]:
+def _run_level(
+    root: str,
+    prompts: list[tuple[str, int | None]],
+    max_tokens: int,
+    concurrency: int,
+    sampling: dict[str, Any],
+) -> dict[str, Any]:
     t0 = time.monotonic()
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
-        requests = list(pool.map(lambda p: _generate(root, p, max_tokens), prompts))
+        requests = list(
+            pool.map(lambda p: _generate(root, p[0], max_tokens, sampling, p[1]), prompts)
+        )
     wall = time.monotonic() - t0
     total = sum(r["completion_tokens"] for r in requests)
     spec = [r for r in requests if r["spec_verify_ct"]]
@@ -223,9 +240,10 @@ def _serve_and_measure(
     name: str,
     cmd: list[str],
     root: str,
-    prompts: list[str],
+    prompts: list[tuple[str, int | None]],
     max_tokens: int,
     levels: list[int],
+    sampling: dict[str, Any],
 ) -> dict[str, Any]:
     result: dict[str, Any] = {"name": name, "command": cmd, "ok": False}
     print(f"== {name}: {' '.join(cmd)}", flush=True)
@@ -235,9 +253,9 @@ def _serve_and_measure(
         info = _get_json(f"{root}/get_server_info", 30)
         _check_server(info, cmd)
         result["server_args"] = {k: info.get(k) for k in SERVER_INFO_KEYS}
-        for prompt in prompts[:WARMUP_REQUESTS]:
-            _generate(root, prompt, 64)
-        result["levels"] = [_run_level(root, prompts, max_tokens, c) for c in levels]
+        for prompt, _ in prompts[:WARMUP_REQUESTS]:
+            _generate(root, prompt, 64, sampling)
+        result["levels"] = [_run_level(root, prompts, max_tokens, c, sampling) for c in levels]
         result["ok"] = True
     except Exception as exc:  # recorded per configuration; the next one still runs
         result["error"] = f"{type(exc).__name__}: {exc}"
@@ -270,6 +288,11 @@ def main() -> int:
     parser.add_argument("--prompts", type=Path, required=True, help="MT-Bench question.jsonl")
     parser.add_argument("--concurrency", type=int, nargs="+", default=[1, 16])
     parser.add_argument("--max-tokens", type=int, default=512)
+    parser.add_argument("--temperature", type=float, default=0.0, help="0 is greedy")
+    parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--top-k", type=int, default=-1, help="-1 keeps every token")
+    parser.add_argument("--samples", type=int, default=1, help="responses per prompt")
+    parser.add_argument("--seed", type=int, default=None, help="base sampling_seed per request")
     parser.add_argument("--attention-backend", default=None)
     parser.add_argument("--port", type=int, default=None, help="default: a free port")
     parser.add_argument("--out", type=Path, required=True, help="where to write the JSON record")
@@ -292,7 +315,7 @@ def main() -> int:
 
     tokenizer = AutoTokenizer.from_pretrained(args.target)
     questions = [json.loads(line) for line in args.prompts.read_text().splitlines() if line]
-    prompts = [
+    chats = [
         tokenizer.apply_chat_template(
             [{"role": "user", "content": q["prompt"][0]}],
             tokenize=False,
@@ -301,6 +324,13 @@ def main() -> int:
         )
         for q in questions
     ]
+    # Request i of prompt j gets seed base + j*samples + i, the same in every configuration.
+    prompts = [
+        (chat, None if args.seed is None else args.seed + j * args.samples + i)
+        for j, chat in enumerate(chats)
+        for i in range(args.samples)
+    ]
+    sampling = {"temperature": args.temperature, "top_p": args.top_p, "top_k": args.top_k}
 
     # The repository's serving command (tp, dtype, trust-remote-code, attention backend) without
     # its EAGLE3 flags; each method adds its own.
@@ -323,19 +353,22 @@ def main() -> int:
         "groups": args.group,
         "retry": [str(path) for path in args.retry],
         "shard": args.shard,
-        "prompts": {"path": str(args.prompts), "count": len(prompts)},
+        "prompts": {"path": str(args.prompts), "count": len(chats), "samples": args.samples},
+        "sampling": {**sampling, "seed": args.seed},
         "max_tokens": args.max_tokens,
         "concurrency": args.concurrency,
         "configs": [],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     for name, cmd in configs:
-        result = _serve_and_measure(name, cmd, root, prompts, args.max_tokens, args.concurrency)
+        result = _serve_and_measure(
+            name, cmd, root, prompts, args.max_tokens, args.concurrency, sampling
+        )
         record["configs"].append(result)
         args.out.write_text(json.dumps(record, indent=2) + "\n")
 
     baseline = record["configs"][0]
-    if baseline["ok"]:
+    if baseline["ok"] and args.temperature == 0:
         reference = [r["text"] for r in baseline["levels"][0]["requests"]]
         for result in record["configs"][1:]:
             for level in result.get("levels", []):

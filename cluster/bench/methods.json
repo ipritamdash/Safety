@@ -473,6 +473,68 @@
           "speculative-dflash-block-size": 8
         }
       }
+    ],
+    "pilot-relaxed": [
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-0.6b",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-acc": 1.0
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-0.6b",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-acc": 0.7
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-0.6b",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-acc": 0.5
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-0.6b",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-acc": 0.3
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-0.6b",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-single": 0.1
+        }
+      },
+      {
+        "algorithm": "STANDALONE",
+        "draft": "qwen3-0.6b",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "speculative-accept-threshold-single": 0.001
+        }
+      }
     ]
   }
 }
