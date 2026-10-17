@@ -19,6 +19,11 @@ computed for greedy runs. SGLang's relaxed acceptance thresholds only act on sam
 threshold sweep needs ``--temperature`` > 0; ``--samples`` draws several responses per prompt, each
 with its own ``sampling_seed``.
 
+An entry may also set ``env`` (extra server environment variables) and ``verify_rule`` (JSON for
+``cluster/patches/verify_rules``: ASD, SSD or the greedy control replace SGLang's verify; such an
+entry needs its own ``name``, and the job needs ``SPECDEC_ASD_SRC`` / ``SPECDEC_SSD_SRC``). Each
+decision a rule makes is logged under ``<out stem>-trace/<config name>/``.
+
 Drafts are given as ``repo@revision`` and resolved from the local Hugging Face cache, so a job
 never downloads (jobs run with ``HF_HUB_OFFLINE=1``). The JSON record is rewritten after every
 configuration, so a timeout keeps finished results.
@@ -117,12 +122,14 @@ def _method_args(entry: dict[str, Any], drafts: dict[str, str]) -> tuple[str, li
         else:
             args += [f"--{flag}", str(value)]
             parts.append(f"{short}={value}")
+    if ("verify_rule" in entry or "env" in entry) and "name" not in entry:
+        raise ValueError(f"an entry with verify_rule or env needs a name: {entry}")
     return entry.get("name", " ".join(parts)), args
 
 
 def _select(
     matrix: dict[str, Any], groups: list[str], retry: list[Path], shard: str
-) -> list[tuple[str, list[str]]]:
+) -> list[tuple[str, list[str], dict[str, Any]]]:
     """Named speculative flags to run: the groups' configurations, then those that each retried
     record failed or never reached, without repeats, keeping shard ``I/N``'s share."""
     entries = [entry for group in groups for entry in matrix["groups"][group]]
@@ -133,12 +140,33 @@ def _select(
             for entry in matrix["groups"][group]:
                 if _method_args(entry, matrix["drafts"])[0] not in done:
                     entries.append(entry)
-    specs: dict[str, list[str]] = {}
+    specs: dict[str, tuple[list[str], dict[str, Any]]] = {}
     for entry in entries:
         name, spec_args = _method_args(entry, matrix["drafts"])
-        specs.setdefault(name, spec_args)
+        extra = {key: entry[key] for key in ("env", "verify_rule") if key in entry}
+        specs.setdefault(name, (spec_args, extra))
     index, _, count = shard.partition("/")
-    return list(specs.items())[int(index) - 1 :: int(count)]
+    return [(name, a, e) for name, (a, e) in specs.items()][int(index) - 1 :: int(count)]
+
+
+def _config_env(
+    base: dict[str, str], extra: dict[str, Any], trace_dir: Path
+) -> dict[str, str] | None:
+    """The server environment for one configuration: ``base`` plus the entry's ``env`` and, for a
+    ``verify_rule``, the verify-rules patch on PYTHONPATH with its rule and trace directory."""
+    if not extra:
+        return base or None
+    env = {**(base or os.environ), **{k: str(v) for k, v in extra.get("env", {}).items()}}
+    if "verify_rule" in extra:
+        rule = extra["verify_rule"]
+        needed = {"asd": "SPECDEC_ASD_SRC", "ssd": "SPECDEC_SSD_SRC"}.get(rule["rule"])
+        if needed and not env.get(needed):
+            raise RuntimeError(f"verify rule {rule['rule']} needs {needed}")
+        patch_dir = Path(__file__).resolve().parent / "patches" / "verify_rules"
+        env["PYTHONPATH"] = os.pathsep.join(p for p in (str(patch_dir), env.get("PYTHONPATH")) if p)
+        env["SPECDEC_VERIFY_RULE"] = json.dumps(rule)
+        env["SPECDEC_VERIFY_TRACE"] = str(trace_dir)
+    return env
 
 
 def _free_port() -> int:
@@ -353,9 +381,11 @@ def main() -> int:
             )
         )
     )
-    configs = [("plain", plain)] + [(name, plain + spec_args) for name, spec_args in selected]
+    configs = [("plain", plain, {})] + [
+        (name, plain + spec_args, extra) for name, spec_args, extra in selected
+    ]
 
-    env = None
+    env: dict[str, str] = {}
     patches: list[str] = []
     if args.dspark_relaxed_patch:
         patch_dir = Path(__file__).resolve().parent / "patches" / "dspark_relaxed"
@@ -380,10 +410,14 @@ def main() -> int:
         "configs": [],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    for name, cmd in configs:
+    traces = args.out.parent / f"{args.out.stem}-trace"
+    for name, cmd, extra in configs:
+        trace_dir = traces / "".join(c if c.isalnum() or c in "-_.=" else "_" for c in name)
         result = _serve_and_measure(
-            name, cmd, root, prompts, args.max_tokens, args.concurrency, sampling, env
+            name, cmd, root, prompts, args.max_tokens, args.concurrency, sampling,
+            _config_env(env, extra, trace_dir),
         )
+        result.update(extra)
         record["configs"].append(result)
         args.out.write_text(json.dumps(record, indent=2) + "\n")
 

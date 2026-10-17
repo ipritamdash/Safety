@@ -7,12 +7,16 @@ import time, and raises instead of running against anything else.
 
 | Patch | SGLang | What it changes | Turned on by |
 |---|---|---|---|
-| `dspark_relaxed/` | 0.5.21 | DSpark's sampled verify passes the server's `--speculative-accept-threshold-single/-acc` to the chain kernel instead of a hardcoded 1.0 (`kernels/ops/speculative/dspark/dspark_accept.py:146`). Exact at s = a = 1; greedy requests are unaffected. | `bench_specdec.py --dspark-relaxed-patch` (recorded in the JSON record's `patches`) |
+| `dspark_relaxed/` | 0.5.21 | When the server's `--speculative-accept-threshold-single/-acc` are relaxed, DSpark's sampled verify runs `tree_speculative_sampling_target_only` (the kernel EAGLE and DFlash use, which reads the thresholds) instead of the classic rejection kernel, which ignores them. Stock at s = a = 1; greedy requests are unaffected. | `bench_specdec.py --dspark-relaxed-patch` (recorded in the JSON record's `patches`) |
+| `verify_rules/` | 0.5.21 | Replaces the greedy verify decision with ASD (upstream `asd` package), SSD (upstream `SpeculativeSafeDecoding` functions in a copy of its loop) or a greedy control. One hook file per drafter family; see `vr_core.py`. `test_vr_core.py` checks the rules against the upstream code on CPU. | a `methods.json` entry's `verify_rule` (recorded in the config's result) |
 
 ## Threshold support in SGLang 0.5.21 (checked 2026-10-17)
 
 `threshold_single=1.0` / `threshold_acc=1.0` are hardcoded in only two places:
-- DSpark: `dspark_accept.py:146`. Patched by `dspark_relaxed/`.
+- DSpark: `dspark_accept.py:146`. Patched by `dspark_relaxed/`. Replacing the 1.0 alone is not
+  enough: on CUDA, `chain_speculative_sampling_triton` launches the classic rejection kernel, which
+  never reads either threshold. The first version of the patch did only that, and the check below
+  showed no change in acceptance (2026-10-17), so the patch now switches kernels.
 - UNO: `srt/speculative/uno_utils.py:353`, and `arg_groups/speculative_hook.py:514` rejects thresholds other than 1 at startup. Not patched: there is no UNO drafter for Qwen3-8B in `bench/methods.json`.
 
 EAGLE / EAGLE3 (`eagle_utils.py`) and DFlash's sampled path (`dflash_utils.py:1032`) read the

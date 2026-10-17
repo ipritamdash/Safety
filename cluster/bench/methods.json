@@ -622,6 +622,95 @@
           "speculative-accept-threshold-acc": 0.5
         }
       }
+    ],
+    "verify-rules-dspark": [
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 unfolded"
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 rule=greedy",
+        "verify_rule": {
+          "rule": "greedy"
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 rule=asd B=0",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0.0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 rule=asd stable",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 8.0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 rule=ssd a=0",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.0,
+          "alpha2": 0.0,
+          "min_alpha1": 0.0
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 rule=ssd llama2",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.3,
+          "alpha2": 0.8
+        }
+      },
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7",
+        "env": {
+          "SGLANG_DSPARK_FOLDED_PROPOSAL": "0"
+        },
+        "name": "dspark b7 rule=ssd vicuna",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.45,
+          "alpha2": 2.0
+        }
+      }
     ]
   }
 }

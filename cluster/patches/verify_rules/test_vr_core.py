@@ -1,0 +1,163 @@
+"""CPU checks of ``vr_core`` against the upstream ASD and SSD code (needs both clones and torch).
+
+Run on the cluster login node:
+    SPECDEC_ASD_SRC=.../ASD/src SPECDEC_SSD_SRC=.../SSD PYTHONPATH=<pytest>:<this dir> python -m pytest test_vr_core.py
+
+The SSD check runs upstream ``safedecoding_speculative`` end to end with two small fake models
+(deterministic logits from the prefix), then decodes the same prompt through ``vr_core.SSD`` the
+way an SGLang hook drives it (a drafter proposes a block, ``decide`` keeps a prefix and adds one
+token), and requires the same tokens.
+"""
+
+import os
+from types import SimpleNamespace
+
+import pytest
+import torch
+
+import vr_core
+
+ASD_SRC = os.environ["SPECDEC_ASD_SRC"]
+SSD_SRC = os.environ["SPECDEC_SSD_SRC"]
+V = 64
+EOS = 3
+
+
+def _logits(prefix, salt, noise):
+    base = torch.Generator().manual_seed(hash(prefix) % 2**31)
+    own = torch.Generator().manual_seed(hash((salt,) + prefix) % 2**31)
+    return torch.randn(V, generator=base) * 3 + torch.randn(V, generator=own) * noise
+
+
+class FakeLM:
+    """``model(input_ids=..., ...)`` with logits fixed by the prefix, as a HF model returns them."""
+
+    device = "cpu"
+
+    def __init__(self, salt, noise):
+        self.salt, self.noise = salt, noise
+
+    def last(self, ids):
+        return _logits(tuple(ids), self.salt, self.noise)
+
+    def __call__(self, input_ids, attention_mask=None, return_dict=True):
+        ids = input_ids[0].tolist()
+        rows = [self.last(ids[: t + 1]) for t in range(len(ids))]
+        return SimpleNamespace(logits=torch.stack(rows)[None])
+
+
+def _upstream(target, expert, prompt, alpha1, alpha2, max_new):
+    impl = vr_core.SSD({"rule": "ssd", "alpha1": 0, "alpha2": 0}, SSD_SRC).impl.__class__(
+        target, SimpleNamespace(eos_token_id=EOS, decode=lambda *a, **k: ""), expert, None,
+        alpha1=alpha1, alpha2=alpha2,
+    )
+    inputs = {"input_ids": torch.tensor([prompt]), "attention_mask": torch.ones(1, len(prompt))}
+    config = SimpleNamespace(do_sample=False, top_p=None, max_new_tokens=max_new)
+    cuda = torch.Tensor.cuda
+    torch.Tensor.cuda = lambda self, *a, **k: self  # upstream moves inputs to the GPU
+    try:
+        tokens, _ = impl.safedecoding_speculative(
+            inputs, dict(inputs), config, return_generated_sequence=True
+        )
+    finally:
+        torch.Tensor.cuda = cuda
+    return tokens
+
+
+def _hooked(rule, target, expert, prompt, block, max_new, rid="r"):
+    """Decode as an SGLang hook would: propose ``block`` drafts, keep a prefix, add one token."""
+    seq = list(prompt)
+    out = []
+    while len(out) < max_new:
+        drafts = []
+        for _ in range(block):
+            drafts.append(int(expert.last(seq + drafts).argmax()))
+        candidates = [seq[-1]] + drafts
+        target_logits = torch.stack([target.last(seq + drafts[:j]) for j in range(block + 1)])
+        draft_logits = torch.stack([expert.last(seq + drafts[:j]) for j in range(block)])
+        accepted, bonus, _ = rule.decide(rid, candidates, target_logits, draft_logits)
+        step = drafts[:accepted] + [bonus]
+        for token in step:
+            out.append(token)
+            seq.append(token)
+            if token == EOS or len(out) >= max_new:
+                return out
+    return out
+
+
+CASES = [  # (alpha1, alpha2, drafter noise): the paper's two settings, alpha = 0, and a noisy drafter
+    (0.3, 0.8, 1.5),
+    (0.45, 2.0, 1.5),
+    (0.0, 0.0, 1.5),
+    (0.3, 0.8, 4.0),
+]
+
+
+@pytest.mark.parametrize("alpha1,alpha2,noise", CASES)
+@pytest.mark.parametrize("seed", range(4))
+def test_ssd_matches_upstream_loop(alpha1, alpha2, noise, seed):
+    target, expert = FakeLM(1, 1.0), FakeLM(2, noise)
+    prompt = [10 + seed, 20, 30 + seed]
+    want = _upstream(target, expert, prompt, alpha1, alpha2, max_new=80)
+    for block in (3, 5, 7):  # upstream uses 3; heads use other lengths
+        rule = vr_core.SSD({"rule": "ssd", "alpha1": alpha1, "alpha2": alpha2}, SSD_SRC)
+        assert _hooked(rule, target, expert, prompt, block, max_new=80) == want, block
+
+
+def test_ssd_switches_mode():
+    # The comparison above only means something if mode 2 (Union) is reached.
+    target, expert = FakeLM(1, 1.0), FakeLM(2, 4.0)
+    rule = vr_core.SSD({"rule": "ssd", "alpha1": 0.3, "alpha2": 0.8}, SSD_SRC)
+    modes = []
+    seq = [11, 20, 31]
+    for _ in range(40):
+        drafts = [int(expert.last(seq).argmax())]
+        tl = torch.stack([target.last(seq), target.last(seq + drafts)])
+        a, b, info = rule.decide("r", [seq[-1]] + drafts, tl, expert.last(seq)[None])
+        modes += [m for m, _ in info["flags"]]
+        seq += drafts[:a] + [b]
+    assert 2 in modes and 1 in modes
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_ssd_alpha_zero_is_target_greedy(seed):
+    target, expert = FakeLM(1, 1.0), FakeLM(2, 1.5)
+    prompt = [10 + seed, 20, 30]
+    # Upstream lifts alpha1 to min_alpha1 (0.3) after each window that stays in mode 1, so the
+    # floor has to be 0 too for SSD to reduce to the target's greedy choice.
+    ssd = vr_core.SSD({"rule": "ssd", "alpha1": 0, "alpha2": 0, "min_alpha1": 0}, SSD_SRC)
+    want = _hooked(vr_core.Greedy(), target, expert, prompt, 4, 60)
+    assert _hooked(ssd, target, expert, prompt, 4, 60) == want
+
+
+def _asd(budget, regret, relaxed):
+    return vr_core.ASD({"rule": "asd", "risk_budget": budget, "max_regret_per_value": regret,
+                        "max_relaxed_tokens_per_block": relaxed}, ASD_SRC)
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_asd_zero_budget_is_greedy(seed):
+    target, expert = FakeLM(1, 1.0), FakeLM(2, 1.5)
+    prompt = [10 + seed, 20, 30]
+    want = _hooked(vr_core.Greedy(), target, expert, prompt, 7, 60)
+    assert _hooked(_asd(0.0, 0.25, 2), target, expert, prompt, 7, 60) == want
+
+
+def test_asd_stable_relaxes_and_spends_budget():
+    target, expert = FakeLM(1, 1.0), FakeLM(2, 1.5)
+    rule = _asd(8.0, 0.25, 2)
+    greedy = vr_core.Greedy()
+    seq = [11, 20, 31]
+    more = 0
+    for _ in range(40):
+        drafts = []
+        for _ in range(7):
+            drafts.append(int(expert.last(seq + drafts).argmax()))
+        tl = torch.stack([target.last(seq + drafts[:j]) for j in range(8)])
+        a, b, _ = rule.decide("r", [seq[-1]] + drafts, tl)
+        g, _, _ = greedy.decide("r", [seq[-1]] + drafts, tl)
+        assert a >= g
+        more += a > g
+        seq += drafts[:a] + [b]
+    state = rule.states["r"]
+    assert more > 0 and 0 < state.spent <= 8.0 + 1e-9
