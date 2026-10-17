@@ -162,5 +162,16 @@ This needs no oracle access and nothing a third party could not do. It is also e
     hardcodes DSpark's thresholds to 1.0, so DSpark is exact-only unless SGLang is patched.
   - **Trained drafter = C2:** a SpecForge EAGLE3 head (DFlash second). The honest control is the
     untrained public head of the same family, at the same threshold.
+- 2026-10-17, additions (user asked; not in the registered plan):
+  - **DSpark relaxed patch** (`cluster/patches/dspark_relaxed/`, maintenance notes in
+    `cluster/patches/README.md`): a runtime patch that makes 0.5.21's DSpark sampled verify use the
+    server's thresholds. Checked by jobs 6357655 (without) and 6357656 (with), group
+    `dspark-relaxed-check`, outputs `runs/patch/dspark-*.json`.
+  - **ASD** (Approximate Speculative Decoding, github Kissmetothemoon/ASD at 9426ce7) as a second
+    relaxed rule, greedy only. Its Qwen3-8B result (+4.53% TPS, GSM8K) was run with an external
+    DeepSpec Transformers evaluator on one L20, not SGLang; the ASD-aware runner and the DeepSpec
+    revision are not public. Its SGLang 0.5.16 patch (commit fdebc938) is only for the 8-GPU
+    DeepSeek-V4-Flash showcase, with a different rule setting (`normalized_suffix`, block size 5).
+    So the Qwen3-8B number cannot be rerun from the original code as published.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
