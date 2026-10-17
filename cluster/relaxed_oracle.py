@@ -249,7 +249,9 @@ class RelaxedProcessor:
     def __init__(self, drafter, cfg, s, a, depth, prompt_len, batch, vocab, otter, device):
         self.drafter, self.cfg, self.s, self.a, self.K = drafter, cfg, s, a, depth
         self.prompt_len, self.vocab, self.otter = prompt_len, vocab, otter
-        self.depth = torch.zeros(batch, dtype=torch.long, device=device)
+        # The engine samples the first output token from the prefill's logits, so it is never
+        # drafted (fidelity check F0). Starting at depth K makes it a bonus token: exact.
+        self.depth = torch.full((batch,), depth, dtype=torch.long, device=device)
         self.prev_x = torch.full((batch,), -1, dtype=torch.long, device=device)
         self.prev_draft = torch.zeros(batch, dtype=torch.bool, device=device)
         self.prev_logo = self.prev_logp = None
