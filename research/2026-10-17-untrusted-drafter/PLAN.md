@@ -24,8 +24,10 @@ From the 2026-10-17 literature and deployment surveys (full notes in the session
 - **Exact verification genuinely protects the text.** Standard speculative decoding uses rejection
   sampling, which reproduces the target model's own distribution. A malicious drafter can only
   change *speed* and leak *timing*, not the words. The temperature-0 safety screen (TAIS, arXiv
-  2606.25097) confirmed this empirically: an adversarial draft produced byte-identical output over
-  4,006 samples. This is the honest baseline, and our paper should state it plainly.
+  2606.25097) supports this empirically, within a narrow scope: at temperature 0 in vLLM, a
+  DPO-adversarial draft produced output byte-identical to the canonical draft's over 4,006 samples.
+  It excludes sampling temperatures and EAGLE/Medusa trees. This is the honest baseline, and our
+  paper should state it plainly, with that scope.
 - **Relaxed verification is deployed and removes that protection.** TensorRT-LLM ships
   `use_relaxed_acceptance_for_thinking` (top-K / δ rule) and used it for NVIDIA's DeepSeek-R1 B200
   latency record; NVIDIA's own table shows MMLU-Pro falling 84.0 → 81.2. SGLang ships
@@ -55,13 +57,15 @@ integrity/safety.** Each ingredient is independently real and documented. The co
 ## 3. Taxonomy and reading list
 
 This is the background a reviewer will expect us to know. Grouped by what the attacker controls.
-Everything here is published; we cite threat models, not recipes.
+Everything here is published; we cite threat models, not recipes. Every ID and venue below was
+audited in [RELATED-WORK.md](RELATED-WORK.md) §1; use its `refs.bib` keys, and do not cite the
+repo's "ASD / Luo et al. 2024", which could not be found anywhere.
 
 ### 3.1 Composition attacks (attacker controls a small model's scores)
 These are the mechanism behind "a small model steers a big one," which is what a drafter is.
 - **Weak-to-strong jailbreaking** — Zhao et al., ICML 2025, arXiv 2401.17256. Safe/unsafe small-model
   pair shifts a large aligned model's decoding; >99% misalignment with one forward pass.
-- **Emulated disalignment** — Zhou et al., ACL 2024 (2024.acl-long.842). Contrast an aligned model
+- **Emulated disalignment** — Zhou et al., ACL 2024 (2024.acl-long.842, arXiv 2402.12343). Contrast an aligned model
   with its base to push generation away from safety.
 - **Jailbreaking via calibration** — Lu, Guo, Kong, arXiv 2602.00619. Generalizes the logit
   arithmetic into a family of aggregation rules.
@@ -109,7 +113,8 @@ output-integrity story.
 
 ### 3.6 Correctness failures that mimic attacks (our control conditions)
 - Batch speculative decoding silently corrupts outputs above batch size 1 (arXiv 2510.22876).
-- vLLM #46088: MTP + `kv-cache-dtype auto` leaked another request's tokens across sequences.
+- vLLM #46088: MTP + `kv-cache-dtype auto` produced cross-sequence garbage under batching. Only the
+  issue title has been verified; do not claim token leakage until the body is read.
 These matter because our effects must be shown to exceed this engine-noise floor.
 
 ## 4. The experiments, and why each one earns its place
