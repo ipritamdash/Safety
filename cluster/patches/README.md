@@ -8,7 +8,7 @@ import time, and raises instead of running against anything else.
 | Patch | SGLang | What it changes | Turned on by |
 |---|---|---|---|
 | `dspark_relaxed/` | 0.5.21 | When the server's `--speculative-accept-threshold-single/-acc` are relaxed, DSpark's sampled verify runs `tree_speculative_sampling_target_only` (the kernel EAGLE and DFlash use, which reads the thresholds) instead of the classic rejection kernel, which ignores them. Stock at s = a = 1; greedy requests are unaffected. | `bench_specdec.py --dspark-relaxed-patch` (recorded in the JSON record's `patches`) |
-| `verify_rules/` | 0.5.21 | Replaces the greedy verify decision with ASD (upstream `asd` package), SSD (upstream `SpeculativeSafeDecoding` functions in a copy of its loop) or a greedy control. One hook file per drafter family; see `vr_core.py`. `test_vr_core.py` checks the rules against the upstream code on CPU. | a `methods.json` entry's `verify_rule` (recorded in the config's result) |
+| `verify_rules/` | 0.5.21 | Replaces the speculative accept decision with ASD (upstream `asd` package), SSD (upstream `SpeculativeSafeDecoding` functions in a copy of its loop), MARS (upstream `evaluate_posterior`) or a greedy control. Greedy, ASD and SSD take greedy requests only; MARS also takes sampled ones. One hook file per drafter family: `vr_dspark.py`, `vr_eagle.py` (EAGLE, EAGLE2, EAGLE3), `vr_dflash.py`; the rules are in `vr_core.py`. | a `methods.json` entry's `verify_rule` (recorded in the config's result) |
 
 ## Threshold support in SGLang 0.5.21 (checked 2026-10-17)
 
@@ -31,8 +31,40 @@ s = 0.001, a = 0.5) run twice at temperature > 0, once with the patch and once w
   ignored);
 - with the patch, s = a = 1 matches the unpatched runs, and s = 0.001 and a = 0.5 accept more.
 
+## Checking `verify_rules/`
+
+**CPU tests** (cluster login node or a CPU job, with the SGLang venv's python, pytest on
+`PYTHONPATH`, and `SPECDEC_ASD_SRC`, `SPECDEC_SSD_SRC`, `SPECDEC_MARS_SRC` set):
+- `test_vr_core.py`: greedy, ASD and SSD against the upstream code.
+- `test_vr_mars.py`: MARS against upstream. At temperature 0 it is greedy matching; with
+  relaxation off and `draft_q: "one"`, the emitted tokens follow the processed target
+  distribution; upstream's own q does not (a fixed case where it always keeps the draft).
+  `MARS_TEST_ROUND=n` shifts every seed, so repeated runs test new random cases.
+- `test_vr_dspark.py`, `test_vr_dflash.py`: each hook against SGLang's own module, on greedy, sampled
+  and mixed batches.
+- `test_vr_eagle.py` needs `TRITON_INTERPRET=1` set before Triton is imported, so run it in its own
+  pytest process, not in one run with the other files.
+
+Run 2026-10-17 (job 6359426): MARS 74/74 in each of 10 rounds, DSpark 17/17 in each of 5,
+core + DFlash 38/38, EAGLE 6/6.
+
+**Serving requirements**, checked by each hook at startup (it raises otherwise):
+- DSpark: `SGLANG_DSPARK_FOLDED_PROPOSAL=0`. The folded path accepts inside the CUDA graph and
+  never calls the hook.
+- EAGLE family: `--speculative-eagle-topk 1`, `--speculative-num-draft-tokens` = steps + 1, and
+  `--disable-cuda-graph` for rules that read the drafter's logits (SSD, MARS with the default q).
+- DFlash: `SGLANG_DFLASH_EAGER_DRAFT_SAMPLER=1` for rules that read the drafter's logits.
+
+**GPU check:** `methods.json` groups `verify-rules-<drafter>` (greedy, `--temperature 0`) and
+`verify-rules-sampled-<drafter>` (Qwen3 non-thinking sampling: T 0.7, top-p 0.8, top-k 20), for
+`dspark`, `eagle3`, `eagle2`, `dflash`. Each group's first entry is the stock drafter with the same
+flags and environment. Expected: at temperature 0, `rule=greedy`, `rule=asd B=0` and `rule=mars`
+give the stock drafter's text on every prompt; in the sampled group, `rule=mars exact` matches the
+stock drafter's accept length.
+
 ## When SGLang is upgraded
 
 The version check fails the server at startup. Re-read the patched function in the new release:
 delete the patch if upstream now reads the thresholds, or update the code and `SGLANG_VERSION`
-and rerun the check above.
+and rerun the check above. For `verify_rules/`, re-read each function a hook replaces (named in
+its docstring), then rerun the CPU tests and the GPU groups.

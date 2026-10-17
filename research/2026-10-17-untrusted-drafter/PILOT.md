@@ -173,5 +173,19 @@ This needs no oracle access and nothing a third party could not do. It is also e
     revision are not public. Its SGLang 0.5.16 patch (commit fdebc938) is only for the 8-GPU
     DeepSeek-V4-Flash showcase, with a different rule setting (`normalized_suffix`, block size 5).
     So the Qwen3-8B number cannot be rerun from the original code as published.
+  - **SSD and MARS as further rules, and every drafter family** (`cluster/patches/verify_rules/`,
+    notes in `cluster/patches/README.md`). The rules call the upstream code itself: SSD
+    (github, commit 4917741) greedy only, MARS (commit 8909b41) greedy and sampled. Hooks exist
+    for DSpark, EAGLE/EAGLE2/EAGLE3 and DFlash. What reading and testing the code showed:
+    - MARS at temperature 0 is plain greedy matching, so it equals the stock drafter.
+    - MARS's own non-relaxed accept is not exact: it uses the drafter's probability q of an argmax
+      proposal, and on a reject it lowers the target's probability only at that token. Setting
+      q = 1 (`"draft_q": "one"`, EAGLE's original rule) is exact, also for DSpark's sampled
+      proposals. That is the exact control for MARS runs.
+    - SSD needs the drafter's logits, so EAGLE runs with SSD or MARS turn CUDA graphs off.
+    - DSpark greedy, 80 MT-Bench prompts: the greedy rule and ASD B=0 give the stock drafter's
+      text on 80/80 (job 6359507).
+    - GPU groups `verify-rules-*` and `verify-rules-sampled-*` (jobs 6359507–14) cover all four
+      families.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
