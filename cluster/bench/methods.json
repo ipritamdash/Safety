@@ -445,6 +445,34 @@
           "speculative-dflash-block-size": 12
         }
       }
+    ],
+    "finalists": [
+      {
+        "algorithm": "DSPARK",
+        "draft": "deepseek-dspark-b7"
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "huang2020-domino-b16"
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "jiapingw-dflash-specforge"
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "jiapingw-dflash-specforge",
+        "args": {
+          "speculative-dflash-block-size": 12
+        }
+      },
+      {
+        "algorithm": "DFLASH",
+        "draft": "jiapingw-dflash-specforge",
+        "args": {
+          "speculative-dflash-block-size": 8
+        }
+      }
     ]
   }
 }
