@@ -6,5 +6,7 @@ instructions and not proof that a study ran in full.
 
 Each current study has a `research/2026-10-15-<study>/` folder with its
 `DESIGN.md`. Raw model outputs are not here; they live under `runs/`, outside
-git. For the plan as a whole, see
+git. The untrusted-drafter study in `2026-10-17-untrusted-drafter/` covers
+several experiments, so it has a `PLAN.md` in place of a single `DESIGN.md`,
+plus supporting audits such as `GONOGO.md`. For the plan as a whole, see
 [the roadmap](../speculative-decoding-roadmap.md).
