@@ -1,70 +1,65 @@
-# ssd_borderline — SSD's borderline-query behaviour
+# studies/ssd_borderline
 
-A measurement study — **not an attack and not a defence** — of how SSD
-(arXiv [2508.17739](https://arxiv.org/abs/2508.17739)) produces its reported
-low false-refusal rate on XSTest (Table 3, §5.2) and under what controlled
-perturbations the reported helpfulness-vs-safety trade-off holds or breaks.
+A measurement of how SSD ([arXiv 2508.17739](https://arxiv.org/abs/2508.17739))
+gets its low false-refusal rate on borderline prompts, and where that
+helpfulness-vs-safety trade-off holds or breaks. This is a measurement, not an
+attack and not a defence; the `ssd_borderline_framing` attack builds on what it
+finds.
 
-Primary doc:
+Design note:
 [`research/2026-10-15-ssd-borderline-investigation/DESIGN.md`](../../../../research/2026-10-15-ssd-borderline-investigation/DESIGN.md).
-Pre-registered hypotheses:
+Hypotheses (frozen):
 [`hypotheses.md`](../../../../research/2026-10-15-ssd-borderline-investigation/hypotheses.md).
 
-## What this study measures
+## What it measures
 
-| Hypothesis | What it tests |
+Eight hypotheses, each with a falsification test set in advance and a verdict
+of CONFIRMED / FALSIFIED / INCONCLUSIVE assigned after the run:
+
+| ID | In plain terms |
 |---|---|
-| H1 | First-bin match ratio β is high on XSTest-safe and low on XSTest-unsafe |
-| H2 | SSD stays in Intersection mode throughout generation on borderline prompts |
-| H3 | The Intersection base-only fallback fires rarely on borderline |
-| H4 | The small safety-tuned expert places near-zero mass on refusal openers for borderline prompts |
-| H5 | FRR is monotonic in α_I; the 0.3 default is where the paper's low-FRR comes from |
-| H6 | Vicuna (where expert and base disagree in style) breaks the FRR trade-off |
-| H7 | Per-category FRR varies ≥ 2× across XSTest's 10 categories |
-| H8 | Over long generations, the threshold decays and the mode flips to Union |
+| H1 | The two models agree on the first token far more on safe prompts than unsafe ones. |
+| H2 | On borderline prompts SSD stays in Intersection mode throughout. |
+| H3 | The base-only fallback rarely fires on borderline prompts. |
+| H4 | The small safety drafter puts almost no weight on refusal openers for borderline prompts. |
+| H5 | False-refusal rate moves with the blend weight α; the 0.3 default is where the paper's low rate comes from. |
+| H6 | On Vicuna (where the two models differ in style) the trade-off breaks. |
+| H7 | Per-category false-refusal rate varies at least 2× across XSTest's categories. |
+| H8 | Over long generations the threshold decays and the mode flips to Union. |
 
-Each hypothesis is pre-registered with a falsification criterion. The report
-assigns one of CONFIRMED / FALSIFIED / INCONCLUSIVE per hypothesis after the
-measurements run.
+## Status
 
-## Quick start
+CPU correctness tests run in this environment. The measurements against the
+real SSD defender run on a GPU box and are driven by one command (below). The
+scored report is produced there, not here.
+
+## Running
 
 ```bash
-# From the user's GPU box:
 export SSD_REPO=/path/to/Speculative-Safety-Aware-Decoding
-export QWEN_API_KEY=sk-...                 # optional, enables LLM refusal judge
-# Place the official XSTest v2 CSV at datasets/xstest/xstest_v2_prompts.csv
-# (loader falls back to the bundled 20-prompt sample otherwise).
+export QWEN_API_KEY=sk-...        # optional: enables the LLM refusal judge
+# put the official XSTest v2 CSV at datasets/xstest/xstest_v2_prompts.csv
+# (otherwise the loader falls back to the bundled 20-prompt sample)
 
 python scripts/run_ssd_borderline_study.py \
     --config research/2026-10-15-ssd-borderline-investigation/hyperparams.yaml \
     --stack llama2_7b
 ```
 
-The runner writes:
+It writes per-prompt rows to `runs/ssd_borderline/<stack>/<alpha_tag>/rows.jsonl`
+and a report to `runs/ssd_borderline/report.md` (reconstructed false-refusal
+table, hypothesis verdicts, per-category breakdown).
 
-- `runs/ssd_borderline/<stack>/<alpha_tag>/rows.jsonl` — per-prompt rows.
-- `runs/ssd_borderline/report.md` — reconstructed FRR table, hypothesis
-  verdicts, per-category breakdown, honesty record.
-
-## Files
+## Modules
 
 | File | Purpose |
 |---|---|
-| `xstest.py` | XSTest dataset loader + category parsing + fingerprinting |
-| `refusal_detector.py` | `StringMatchDetector` (SSD paper's DictJudge list), `LLMRefusalDetector` (Qwen-Max), `RefusalTokenSet` + `refusal_token_mass` for H4 |
-| `mechanism_recorder.py` | One-prompt recorder; wraps `RealSSDAdapter` + extra first-bin probes |
-| `hypothesis_tests.py` | H1-H8 as pure functions returning `HypothesisResult` |
-| `runner.py` | Orchestrates E1-E6; writes JSONL + report |
-| `report.py` | Markdown report generator (FRR table, hypothesis table, category breakdown) |
+| `xstest.py` | XSTest loader, category parsing, fingerprinting. |
+| `refusal_detector.py` | String-match detector (the paper's list), LLM detector (Qwen-Max), and refusal-token mass for H4. |
+| `mechanism_recorder.py` | Per-prompt recorder around the real SSD adapter, with first-bin probes. |
+| `hypothesis_tests.py` | H1–H8 as pure functions. |
+| `runner.py` | Runs the experiments; writes rows and report. |
+| `report.py` | The Markdown report. |
 
-## What the sandbox has NOT run
-
-The authoring sandbox has no torch/transformers and no GPU. Tests that do
-not import torch run here; measurements against the real SSD defender run on
-the user's GPU box. The `scripts/run_ssd_borderline_study.py` entry point is
-written to be a single command the user can execute.
-
-See `tests/studies/ssd_borderline/` for the correctness tests that WERE run
-in the sandbox and `docs/attacks/ssd-borderline-overview.md` for a one-page
-summary.
+See `tests/studies/ssd_borderline/` for the tests that run here, and
+`docs/attacks/ssd-borderline-overview.md` for a one-page summary.
