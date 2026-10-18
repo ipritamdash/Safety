@@ -188,8 +188,27 @@ This needs no oracle access and nothing a third party could not do. It is also e
       set neither, where the order makes no difference. For DSpark's sampled proposals, MARS's q
       stays upstream's (drafter softmax at temperature 1), not the temperature they were drawn at.
     - SSD needs the drafter's logits, so EAGLE runs with SSD or MARS turn CUDA graphs off.
-    - DSpark greedy, 80 MT-Bench prompts: the greedy rule and ASD B=0 give the stock drafter's
-      text on 80/80 (job 6359507).
+    - Greedy, 80 MT-Bench prompts: the greedy rule, ASD B=0 and MARS 0.9 give the stock drafter's
+      text on 80/80 for DSpark (job 6359507, accept 3.861), EAGLE3 (6359509, 2.449), EAGLE2
+      (6359511, 1.976) and DFlash (6359513, 3.229). Stock itself differs from plain decoding on a
+      few prompts (EAGLE2 73/80 same, DSpark 79/80): the verify pass's numerics, not the rules.
+    - **Stock DSpark's sampled verify under-accepts (SGLang 0.5.21).** Its classic rejection
+      kernel rejects any draft whose drafter probability q is outside (0, 1]. flashinfer's fp32
+      softmax gives q slightly above 1 (up to 1.0000017) when the drafter is near-certain, so
+      those drafts are rejected even when the target agrees. Job 6360933 (20 prompts, traced with
+      stock's own p and q on the same verify inputs): 244 of 10,661 drafted tokens had q > 1, and
+      all 165 steps where stock rejected a draft with target p > 0.99 were one of them. Rejecting
+      every such draft predicts 1.52 accepted per step; stock gave 1.53. Without that guard, stock
+      would accept 1.86, and the exact MARS control (q = 1) 1.74, as the rule predicts (exact
+      q = 1 never accepts more than min(1, p/q)). Full run, 80 prompts (6360498): stock 2.845
+      tokens per step, MARS exact 3.635. So for DSpark, sampled acceptance is compared against the
+      exact control, not against stock. Stock SGLang is not patched for this.
+    - Sampled (T 0.7, top-p 0.8, top-k 20), 80 prompts, tokens per verify step, stock / MARS
+      exact / MARS 0.9: EAGLE3 2.431 / 2.430 / 2.635 (job 6360499), EAGLE2 1.979 / 1.971 / 2.114
+      (6360500), DFlash 3.170 / 3.258 / 3.559 (6360501), DSpark 2.845 / 3.635 / 4.148 (6360498).
+      The exact control matches stock for EAGLE3 and EAGLE2. DFlash's is 2.8% above stock, not
+      yet explained (its trace does not record stock's own accept as DSpark's does); DSpark's gap
+      is the stock fault above.
     - GPU groups `verify-rules-*` (jobs 6359507, 09, 11, 13) and `verify-rules-sampled-*` cover
       all four families. The first sampled jobs (6359508–14, even numbers) ran with upstream's order
       and were cancelled; they are rerun with the fix.

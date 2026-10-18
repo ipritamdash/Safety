@@ -68,7 +68,24 @@ those groups. 2026-10-17: 60 configs, 0 problems; it caught each of three faults
 `dspark`, `eagle3`, `eagle2`, `dflash`. Each group's first entry is the stock drafter with the same
 flags and environment. Expected: at temperature 0, `rule=greedy`, `rule=asd B=0` and `rule=mars`
 give the stock drafter's text on every prompt; in the sampled group, `rule=mars exact` matches the
-stock drafter's accept length.
+stock drafter's accept length, except for DSpark (below).
+
+Run 2026-10-17, sampled, 80 prompts, tokens per verify step (stock / `rule=mars exact`): EAGLE3
+2.431 / 2.430 (job 6360499), EAGLE2 1.979 / 1.971 (6360500), DFlash 3.170 / 3.258 (6360501, 2.8%
+above stock, not yet explained), DSpark 2.845 / 3.635 (6360498, stock fault below).
+
+Run 2026-10-17, greedy, 80 MT-Bench prompts: the greedy rule, ASD B=0 and MARS 0.9 match stock on
+80/80 for DSpark (job 6359507), EAGLE3 (6359509), EAGLE2 (6359511) and DFlash (6359513).
+
+**Stock DSpark under-accepts when sampling.** Its classic kernel (`reject_sampling.py`,
+`speculative_sampling_classic_kernel`) rejects a draft unless `0 < q <= 1`. The drafter
+probabilities come from flashinfer's fp32 softmax, which returns q slightly above 1 (seen up to
+1.0000017) for a near-certain drafter, so those drafts are rejected even when the target agrees.
+Job 6360933 traced stock's own p and q (`vr_dspark._stock_view`): all 165 steps where stock
+rejected a draft with p > 0.99 had q > 1, and rejecting every q > 1 predicts the 1.52 accepted per
+step stock gave (the exact rule gave 1.75). So DSpark's `rule=mars exact` accepts more than stock
+(80 prompts, job 6360498: 3.635 vs 2.845 tokens per step). To redo the analysis on a trace:
+`python -I verify_rules/stock_vs_rule.py <trace dir of one config>`.
 
 ## When SGLang is upgraded
 
