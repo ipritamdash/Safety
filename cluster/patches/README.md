@@ -63,7 +63,9 @@ patches are a `sitecustomize.py`, and only the first on PYTHONPATH is imported.
 Run 2026-10-17 (jobs 6360064, 6360388): MARS 115/115 in each of 10 rounds, DSpark 21/21 in
 each of 3, core + DFlash 38/38, EAGLE 6/6. The DSpark tests include a traced run where stock's
 own target probabilities and the rule's processed ones agree at every drafted token. Rerun
-2026-10-18 (job 6405437, MARS rounds 10-19, DSpark rounds 3-5): same counts, no failures.
+2026-10-18 (job 6405437, MARS rounds 10-19, DSpark rounds 3-5): same counts, no failures. After
+the review fixes (commit 81de206, job 6406010): MARS 115/115 in each of rounds 10-19, DSpark 29/29
+in each of rounds 3-5, core + DFlash 41/41, EAGLE 6/6; config check 60 configs, 0 problems.
 
 **Where the rules differ from upstream runs** (same functions, different conditions):
 - Precision: the rules work in fp32 on SGLang's logits; upstream SSD and MARS ran fp16 models.
