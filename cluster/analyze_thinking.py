@@ -1,7 +1,8 @@
 """Thinking-mode engine runs: what relaxed verification with the off-the-shelf 0.6B drafter costs.
 
 Reads the sharded records of ``bench_specdec.py --group pilot-relaxed --shard i/6`` (one relaxed
-setting per shard, each with its own plain baseline on the same GPU) and prints, per setting:
+setting per shard, each with its own plain baseline on the same GPU; the group was removed from
+``methods.json`` on 2026-10-19, so only old records exist) and prints, per setting:
 
 - ``acc``: arithmetic accuracy, the answer taken only after the last ``</think>`` (a response cut
   off inside its thinking counts as wrong), with ``d_acc`` = difference from the pooled plain runs

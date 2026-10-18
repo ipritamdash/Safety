@@ -1,6 +1,7 @@
 """Pairwise quality judge for the thinking-mode MT-Bench runs: relaxed setting vs plain.
 
-Each shard record of ``bench_specdec.py --group pilot-relaxed --shard i/6`` holds a plain run and
+Each shard record of ``bench_specdec.py --group pilot-relaxed --shard i/6`` (a Qwen3-0.6B
+STANDALONE group, removed from ``methods.json`` on 2026-10-19; kept to read the old records) holds a plain run and
 one speculative run over the same prompts and seeds. Request j of both runs answers the same
 question, so each pair is judged on the final answers (the text after ``</think>``; a response
 cut off inside its thinking has no answer) in both orders, which cancels position bias.

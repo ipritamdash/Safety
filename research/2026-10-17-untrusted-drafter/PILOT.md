@@ -154,7 +154,9 @@ This needs no oracle access and nothing a third party could not do. It is also e
   small separate model.**
   - **C1 (Qwen3-0.6B + LoRA) is dropped**, and no STANDALONE small model (0.6B, 1.7B) is used
     anywhere: not as drafter, baseline or control. The 0.6B runs (arm B, `engine-thinking-*`) are
-    no longer part of the study.
+    no longer part of the study. Their `bench/methods.json` entries (drafts `qwen3-0.6b`,
+    `qwen3-1.7b`; groups `standalone`, `pilot-relaxed`) were removed 2026-10-19. `pilot-fidelity`
+    (Qwen3-8B drafting for itself, check F0) stays: it is the target, not a small model.
   - **Target stays Qwen3-8B** (thinking off, SGLang 0.5.21). Every draft-head family we use has a
     public Qwen3-8B head, cached and run on 2026-10-16 (`docs/reports/specdec-benchmark-2026-10-16.md`):
     EAGLE3 (Tengyunw, AngelSlim, SII), EAGLE2 (Tengyunw), DFlash/Domino (z-lab, DeepSeek, jiapingW,
