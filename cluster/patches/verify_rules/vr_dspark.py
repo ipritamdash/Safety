@@ -51,6 +51,12 @@ def patch_worker(module):
 
     def _forward_decode(self, batch, on_publish, grammar_barrier=None):
         global _reqs
+        # accept_and_finalize overwrites the rule's correct_len when SGLANG_SIMULATE_ACC_LEN is set.
+        if self._simulate_acc_len > 0:
+            raise RuntimeError("verify-rules DSpark hook: SGLANG_SIMULATE_ACC_LEN overrides the rule")
+        # Rule state is per process; with tp > 1 every rank would decide on its own.
+        if module.get_parallel().tp_group.world_size != 1:
+            raise RuntimeError("verify-rules DSpark hook is written for tp=1")
         _reqs = batch.reqs
         try:
             return stock(self, batch, on_publish, grammar_barrier)
@@ -127,11 +133,17 @@ def patch_verify(module):
                 raise RuntimeError(f"verify-rules DSpark hook: rule accepted {a} of {length - 1} drafts")
             accepted.append(a)
             bonuses.append(b)
-        return (
-            torch.tensor(accepted, dtype=correct_len.dtype, device=correct_len.device),
-            torch.tensor(bonuses, dtype=bonus.dtype, device=bonus.device),
-            torch.zeros_like(cap_trim_lens),
-        )
+        new_len = torch.tensor(accepted, dtype=correct_len.dtype, device=correct_len.device)
+        new_bonus = torch.tensor(bonuses, dtype=bonus.dtype, device=bonus.device)
+        if vr_core.rule().name == "greedy" and (
+            new_len.tolist() != correct_len.tolist() or new_bonus.tolist() != bonus.tolist()
+        ):
+            raise RuntimeError("verify-rules DSpark hook: greedy rule disagrees with stock DSpark")
+        # cap_trim_lens counts drafts stock accepted past the cutoff (added to block_accept_lens,
+        # a metric). The rule never sees those drafts, so stock's count is kept only for rows
+        # where the rule accepted what stock did.
+        new_trim = torch.where(new_len == correct_len, cap_trim_lens, torch.zeros_like(cap_trim_lens))
+        return new_len, new_bonus, new_trim
 
     module.accept_draft_tokens = accept_draft_tokens
 

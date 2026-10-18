@@ -91,6 +91,15 @@ def test_greedy_reproduces_stock(monkeypatch):
         assert ours[0].tolist() == [r % B for r in range(BS)]
 
 
+def test_greedy_rule_that_disagrees_with_stock_raises(monkeypatch):
+    cls = _patch(monkeypatch, {"rule": "greedy"})
+    monkeypatch.setattr(vr_core, "decide", lambda *a, **k: (0, 0))  # a broken greedy rule
+    logits = torch.randn(BS, B, V, generator=torch.Generator().manual_seed(0))
+    args = _accept_args(_chain(0, logits.argmax(-1)), logits)
+    with pytest.raises(RuntimeError, match="disagrees with stock"):
+        cls._accept_block(_worker(), **args)
+
+
 def test_asd_writes_back_consistent_block(monkeypatch):
     cls = _patch(monkeypatch, {"rule": "asd", "risk_budget": 8.0, "max_regret_per_value": 0.25,
                                "max_relaxed_tokens_per_block": 2})

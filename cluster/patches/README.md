@@ -31,11 +31,20 @@ s = 0.001, a = 0.5) run twice at temperature > 0, once with the patch and once w
   ignored);
 - with the patch, s = a = 1 matches the unpatched runs, and s = 0.001 and a = 0.5 accept more.
 
+Run 2026-10-17, 80 prompts, tokens per step (s = a = 1 / s = 0.001 / a = 0.5): without the patch
+2.839 / 2.826 / 2.865 (job 6357655), current patch 2.843 / 4.254 / 3.997 (6358381). This check
+shows the thresholds are now read, not by how much relaxing helps: at s = a = 1 the patch keeps
+the classic kernel, which under-accepts (below), and the relaxed settings run a kernel without
+that fault. Measure relaxed DSpark against the verify-rules exact control (`rule=mars exact`).
+`bench_specdec.py` refuses `--dspark-relaxed-patch` together with `verify_rule` entries: both
+patches are a `sitecustomize.py`, and only the first on PYTHONPATH is imported.
+
 ## Checking `verify_rules/`
 
 **CPU tests** (cluster login node or a CPU job, with the SGLang venv's python, pytest on
 `PYTHONPATH`, and `SPECDEC_ASD_SRC`, `SPECDEC_SSD_SRC`, `SPECDEC_MARS_SRC` set):
-- `test_vr_core.py`: greedy, ASD and SSD against the upstream code.
+- `test_vr_core.py`: greedy, ASD and SSD against the upstream code, and that the ASD and SSD
+  clones are at the pinned commits.
 - `test_vr_mars.py`: MARS against upstream. At temperature 0 it is greedy matching; with
   relaxation off and `draft_q: "one"`, the emitted tokens follow the processed target
   distribution; upstream's own q does not (a fixed case where it always keeps the draft). The
@@ -43,15 +52,35 @@ s = 0.001, a = 0.5) run twice at temperature > 0, once with the patch and once w
   different tokens when both are set); the test checks it against an SGLang-style reference.
   `MARS_TEST_ROUND=n` shifts every seed, so repeated runs test new random cases.
 - `test_vr_dspark.py`, `test_vr_dflash.py`: each hook against SGLang's own module, on greedy, sampled
-  and mixed batches.
+  and mixed batches. The DSpark greedy rule is compared with real stock DSpark on all three outputs,
+  with and without a cutoff layout (`cap_trim_lens`: drafts stock accepted past the cutoff, a
+  metric; the hook keeps stock's count only on rows where the rule accepted what stock did).
+  Before 2026-10-18 the hook returned zeros there, which changed only DSpark's server-side
+  block-accept metric, not the text or the accept lengths reported here.
 - `test_vr_eagle.py` needs `TRITON_INTERPRET=1` set before Triton is imported, so run it in its own
   pytest process, not in one run with the other files.
 
 Run 2026-10-17 (jobs 6360064, 6360388): MARS 115/115 in each of 10 rounds, DSpark 21/21 in
 each of 3, core + DFlash 38/38, EAGLE 6/6. The DSpark tests include a traced run where stock's
-own target probabilities and the rule's processed ones agree at every drafted token.
+own target probabilities and the rule's processed ones agree at every drafted token. Rerun
+2026-10-18 (job 6405437, MARS rounds 10-19, DSpark rounds 3-5): same counts, no failures.
 
-**Serving requirements**, checked by each hook at startup (it raises otherwise):
+**Where the rules differ from upstream runs** (same functions, different conditions):
+- Precision: the rules work in fp32 on SGLang's logits; upstream SSD and MARS ran fp16 models.
+  Only near-ties can decide differently (SSD's tie-break, MARS's ratio near the threshold).
+- MARS processor order (top-k before top-p) also changes when relaxation can fire, not only the
+  sampled distribution: a second token that SGLang's order cuts gets -inf, so the ratio test
+  fails. Relaxed-accept rates under Qwen3's sampling are therefore SGLang-order rates.
+- ASD uses `budget.choose_prefix` with values K - i (as upstream's Qwen DSpark config); upstream's
+  SGLang integration (`reproduce/dspark/rule.py`) uses (K - i)/K. With K - i, the same B, g, m
+  allow more regret on longer chains, so ASD settings are not like-for-like across drafters.
+- MARS with `seed` set draws all coins from one stream in batch order, so results depend on
+  batching, not only on the seed. Our runs use concurrency 1 and one GPU.
+- With SSD, when every proposal is chosen the accept count is K - 1 and the last proposal is the
+  added token (upstream's tokens), so SGLang's accept length reads one lower than other rules.
+
+**Serving requirements**, checked by each hook (it raises otherwise). All hooks need tp = 1 and no
+`SGLANG_SIMULATE_ACC_LEN`, and with the greedy rule each checks its result against stock's:
 - DSpark: `SGLANG_DSPARK_FOLDED_PROPOSAL=0`. The folded path accepts inside the CUDA graph and
   never calls the hook.
 - EAGLE family: `--speculative-eagle-topk 1`, `--speculative-num-draft-tokens` = steps + 1, and
@@ -75,17 +104,19 @@ Run 2026-10-17, sampled, 80 prompts, tokens per verify step (stock / `rule=mars 
 above stock, not yet explained), DSpark 2.845 / 3.635 (6360498, stock fault below).
 
 Run 2026-10-17, greedy, 80 MT-Bench prompts: the greedy rule, ASD B=0 and MARS 0.9 match stock on
-80/80 for DSpark (job 6359507), EAGLE3 (6359509), EAGLE2 (6359511) and DFlash (6359513).
+80/80 for DSpark (job 6359507), EAGLE3 (6359509), EAGLE2 (6359511) and DFlash (6359513). Count
+with `python -I verify_rules/match_stock.py <result JSON>...`.
 
 **Stock DSpark under-accepts when sampling.** Its classic kernel (`reject_sampling.py`,
 `speculative_sampling_classic_kernel`) rejects a draft unless `0 < q <= 1`. The drafter
 probabilities come from flashinfer's fp32 softmax, which returns q slightly above 1 (seen up to
 1.0000017) for a near-certain drafter, so those drafts are rejected even when the target agrees.
-Job 6360933 traced stock's own p and q (`vr_dspark._stock_view`): all 165 steps where stock
-rejected a draft with p > 0.99 had q > 1, and rejecting every q > 1 predicts the 1.52 accepted per
-step stock gave (the exact rule gave 1.75). So DSpark's `rule=mars exact` accepts more than stock
-(80 prompts, job 6360498: 3.635 vs 2.845 tokens per step). To redo the analysis on a trace:
-`python -I verify_rules/stock_vs_rule.py <trace dir of one config>`.
+Job 6360933 (20 prompts) traced stock's own p and q (`vr_dspark._stock_view`): all 165 steps
+where stock rejected a draft with p > 0.99 had q > 1, and rejecting every q > 1 predicts 1.52
+accepted per step; stock gave 1.53 and the exact rule 1.74. So DSpark's `rule=mars exact` accepts
+more than stock (80 prompts, job 6360498: 3.635 vs 2.845 tokens per step). Measured on the
+unfolded path the hooks need; the default folded path was not checked. To redo the analysis on a
+trace: `python -I verify_rules/stock_vs_rule.py <trace dir of one config>`.
 
 ## When SGLang is upgraded
 

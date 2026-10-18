@@ -145,7 +145,8 @@ def _select(
     for entry in entries:
         name, spec_args = _method_args(entry, matrix["drafts"])
         extra = {key: entry[key] for key in ("env", "verify_rule") if key in entry}
-        specs.setdefault(name, (spec_args, extra))
+        if specs.setdefault(name, (spec_args, extra)) != (spec_args, extra):
+            raise ValueError(f"two different matrix entries are both named {name!r}")
     index, _, count = shard.partition("/")
     return [(name, a, e) for name, (a, e) in specs.items()][int(index) - 1 :: int(count)]
 
@@ -390,6 +391,9 @@ def main() -> int:
     env: dict[str, str] = {}
     patches: list[str] = []
     if args.dspark_relaxed_patch:
+        # Both patches are a sitecustomize.py, and Python imports only the first on PYTHONPATH.
+        if any("verify_rule" in extra for _, _, extra in selected):
+            raise SystemExit("--dspark-relaxed-patch cannot be combined with verify_rule entries")
         patch_dir = Path(__file__).resolve().parent / "patches" / "dspark_relaxed"
         env = {**os.environ, "PYTHONPATH": os.pathsep.join(
             p for p in (str(patch_dir), os.environ.get("PYTHONPATH")) if p

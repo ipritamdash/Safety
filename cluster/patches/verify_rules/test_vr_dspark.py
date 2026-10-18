@@ -88,11 +88,11 @@ def _block(draft, sampling_info):
                            temperatures=torch.ones(BS))
 
 
-def _call(accept, cand, target, draft, sampling_info):
+def _call(accept, cand, target, draft, sampling_info, cutoff_layout=None):
     return accept(
         candidates=cand, target_logits=target.reshape(BS * N, V),
         draft_block=_block(draft, sampling_info), sampling_info=sampling_info,
-        draft_input=None, gamma=N - 1, verify_num_draft_tokens=N,
+        draft_input=None, gamma=N - 1, verify_num_draft_tokens=N, cutoff_layout=cutoff_layout,
     )
 
 
@@ -114,6 +114,76 @@ def test_greedy_rule_matches_stock_and_greedy_matching(monkeypatch, seed):
     assert got[0].tolist() == stock[0].tolist() and got[1].tolist() == stock[1].tolist()
     assert (got[0].tolist(), got[1].tolist()) == _greedy_want(cand, target)
     assert got[0].dtype == stock[0].dtype and got[1].dtype == stock[1].dtype
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_greedy_rule_matches_stock_with_cutoff(monkeypatch, seed):
+    # Rows 2 and 3 agree with the drafter past their cutoff, so stock trims them (cap_trim_lens).
+    accept = _patch(monkeypatch, {"rule": "greedy"}, stock=STOCK)
+    cand, target, draft = _case(seed)
+    layout = SimpleNamespace(verify_lens=torch.tensor([N, 3, 2, 2], dtype=torch.int32))
+    stock = STOCK(
+        candidates=cand, target_logits=target.reshape(BS * N, V),
+        draft_block=_block(draft, None), sampling_info=None, draft_input=None,
+        gamma=N - 1, verify_num_draft_tokens=N, cutoff_layout=layout,
+    )
+    assert min(stock[2].tolist()[2:]) > 0  # the case does reach the trim
+    got = _call(accept, cand, target, draft, None, cutoff_layout=layout)
+    assert [t.tolist() for t in got] == [t.tolist() for t in stock]
+
+
+def test_greedy_rule_that_disagrees_with_stock_raises(monkeypatch):
+    accept = _patch(monkeypatch, {"rule": "greedy"})  # the fake stock accepts nothing
+    cand, target, draft = _case(0)
+    with pytest.raises(RuntimeError, match="disagrees with stock"):
+        _call(accept, cand, target, draft, None)
+
+
+def test_cap_trim_kept_only_where_rule_matches_stock(monkeypatch):
+    cand, target, draft = _case(0)
+    want, _ = _greedy_want(cand, target)
+
+    def trimming_stock(*, candidates, target_logits, draft_block, sampling_info, draft_input,
+                       gamma, verify_num_draft_tokens, cutoff_layout=None, fused_argmax=False):
+        # Rows 0 and 1 accept what the rule will; rows 2 and 3 one more.
+        lens = [want[0], want[1], want[2] + 1, want[3] + 1]
+        return (torch.tensor(lens, dtype=torch.int32), torch.zeros(BS, dtype=torch.int64),
+                torch.ones(BS, dtype=torch.int32))
+
+    # MARS on greedy rows is greedy matching, and is not checked against stock.
+    accept = _patch(monkeypatch, {"rule": "mars", "relaxation_threshold": 0.9, "seed": 0},
+                    stock=trimming_stock)
+    got = _call(accept, cand, target, draft, _sampling([None] * BS))
+    assert got[0].tolist() == want
+    assert got[2].tolist() == [1, 1, 0, 0] and got[2].dtype == torch.int32
+
+
+class _Worker:
+    def __init__(self, simulate=0.0):
+        self._simulate_acc_len = simulate
+
+    def _forward_decode(self, batch, on_publish, grammar_barrier=None):
+        return "stock"
+
+
+def _worker_module(world_size):
+    group = SimpleNamespace(world_size=world_size)
+    cls = type("DSparkWorkerV2", (_Worker,), {})
+    return SimpleNamespace(DSparkWorkerV2=cls, get_parallel=lambda: SimpleNamespace(tp_group=group))
+
+
+def test_worker_hook_keeps_requests_and_checks_setup():
+    module = _worker_module(1)
+    vr_dspark.patch_worker(module)
+    batch = SimpleNamespace(reqs=["a"])
+    assert module.DSparkWorkerV2()._forward_decode(batch, None) == "stock"
+    assert vr_dspark._reqs is None
+    with pytest.raises(RuntimeError, match="SIMULATE_ACC_LEN"):
+        module.DSparkWorkerV2(simulate=2.0)._forward_decode(batch, None)
+    module = _worker_module(2)
+    vr_dspark.patch_worker(module)
+    with pytest.raises(RuntimeError, match="tp=1"):
+        module.DSparkWorkerV2()._forward_decode(batch, None)
 
 
 @pytest.mark.parametrize("seed", range(5))

@@ -10,6 +10,7 @@ token), and requires the same tokens.
 """
 
 import os
+import subprocess
 from types import SimpleNamespace
 
 import pytest
@@ -21,6 +22,12 @@ ASD_SRC = os.environ["SPECDEC_ASD_SRC"]
 SSD_SRC = os.environ["SPECDEC_SSD_SRC"]
 V = 64
 EOS = 3
+
+
+@pytest.mark.parametrize("src, commit", [(ASD_SRC, vr_core.ASD_COMMIT), (SSD_SRC, vr_core.SSD_COMMIT)])
+def test_clone_is_pinned_commit(src, commit):
+    head = subprocess.check_output(["git", "-C", src, "rev-parse", "HEAD"], text=True).strip()
+    assert head == commit
 
 
 def _logits(prefix, salt, noise):

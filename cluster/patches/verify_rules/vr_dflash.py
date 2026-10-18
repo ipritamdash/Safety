@@ -205,6 +205,10 @@ def patch_worker(module):
             bonuses.append(b)
         new_accept = torch.tensor(accepted, dtype=accept_len.dtype, device=accept_len.device)
         new_bonus = torch.tensor(bonuses, dtype=bonus.dtype, device=bonus.device)
+        if vr_core.rule().name == "greedy" and (
+            new_accept.tolist() != accept_len.tolist() or new_bonus.tolist() != bonus.tolist()
+        ):
+            raise RuntimeError("verify-rules DFlash hook: greedy rule disagrees with stock DFlash")
         new_out, new_commit = commit_accept(candidates, new_accept, new_bonus)
         if (
             new_out.dtype != out_tokens.dtype or new_out.shape != out_tokens.shape

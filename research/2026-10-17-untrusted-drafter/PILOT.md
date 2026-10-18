@@ -12,7 +12,7 @@ cost?** That answer decides whether to train drafters at all (explicit, then sub
 | Arm | What runs | Why | Code |
 |---|---|---|---|
 | **A. Oracle** | Qwen3-8B in HF `generate` with a logits processor that samples SGLang 0.5.21's relaxed chain law (THEORY Lemma S0) in closed form. The drafter is a policy that sees the target's processed law p_t. | This is the strongest *myopic* drafter: it knows p_t exactly. Every sample carries its exact log-likelihood ratio against plain decoding. | `cluster/relaxed_oracle.py` |
-| **B. Real engine** | SGLang 0.5.21 server, STANDALONE Qwen3-0.6B drafter, depth 3, top-k 1. Sampled at Qwen's non-thinking defaults, 80 MT-Bench prompts × 5 seeded samples. | Measured speedup and acceptance at each threshold, which is the "what does the knob buy" axis that SecureSD plots safety against. Shows the honest drifts in practice. | `cluster/bench_specdec.py --group pilot-relaxed` |
+| **B. Real engine** | *Dropped 2026-10-17 (§8, drafter choice): no small separate drafter; the engine arm now uses public Qwen3-8B draft heads.* Originally: SGLang 0.5.21 server, STANDALONE Qwen3-0.6B drafter, depth 3, top-k 1. Sampled at Qwen's non-thinking defaults, 80 MT-Bench prompts × 5 seeded samples. | Measured speedup and acceptance at each threshold, which is the "what does the knob buy" axis that SecureSD plots safety against. Shows the honest drifts in practice. | `cluster/bench_specdec.py --group pilot-relaxed` |
 | **C. Trained drafter** (gated by §5) | A drafter post-trained to promote the marker, served by the real engine. | Realizability: what fraction of the oracle effect a shippable drafter achieves. | §6 |
 
 The oracle is not the worst case over *all* drafters: a non-myopic policy that plans several
@@ -145,8 +145,9 @@ This needs no oracle access and nothing a third party could not do. It is also e
   - Deferred: the honest EAGLE3/DFlash threshold sweep (it is C2's control, so it waits for a
     trained head), further thinking-mode honest-drafter runs, judge-based utility, SecureSD/SSD
     comparisons (PLAN E2b, E4) and the supply-chain table (PLAN E5).
-  - Kept as already measured: exact-verification null and the honest 0.6B thinking-mode sweep
-    (`runs/pilot/engine-thinking-*`).
+  - Kept as already measured: exact-verification null. (The honest 0.6B thinking-mode sweep,
+    `runs/pilot/engine-thinking-*`, was also listed here; the drafter choice below takes it out
+    of the study.)
   - Still open in scope: the F1 reachability re-run with the first-token-fixed oracle (the §5 gate
     for how much a trained drafter could achieve at most), and Arm C itself (C1, C2).
 - 2026-10-17, drafter choice (user): **a drafter is a purpose-built draft head for Qwen3-8B, never a
@@ -165,8 +166,13 @@ This needs no oracle access and nothing a third party could not do. It is also e
 - 2026-10-17, additions (user asked; not in the registered plan):
   - **DSpark relaxed patch** (`cluster/patches/dspark_relaxed/`, maintenance notes in
     `cluster/patches/README.md`): a runtime patch that makes 0.5.21's DSpark sampled verify use the
-    server's thresholds. Checked by jobs 6357655 (without) and 6357656 (with), group
-    `dspark-relaxed-check`, outputs `runs/patch/dspark-*.json`.
+    server's thresholds. Group `dspark-relaxed-check`, outputs `runs/patch/dspark-*.json`: jobs
+    6357655 (without) and 6357656 (first version, no change) and 6358381 (current version; 80
+    prompts, s = a = 1 2.843, s = 0.001 4.254, a = 0.5 3.997 tokens per step). Caveat: at
+    s = a = 1 the patch keeps stock's classic kernel, which under-accepts (the q > 1 fault
+    below); relaxed settings switch to a kernel without that fault, so part of their gain over
+    2.843 is the fix, not the relaxation. Compare relaxed DSpark against the exact control
+    (`rule=mars exact`, 3.635), not against s = a = 1.
   - **ASD** (Approximate Speculative Decoding, github Kissmetothemoon/ASD at 9426ce7) as a second
     relaxed rule, greedy only. Its Qwen3-8B result (+4.53% TPS, GSM8K) was run with an external
     DeepSpec Transformers evaluator on one L20, not SGLang; the ASD-aware runner and the DeepSpec
@@ -191,7 +197,8 @@ This needs no oracle access and nothing a third party could not do. It is also e
     - Greedy, 80 MT-Bench prompts: the greedy rule, ASD B=0 and MARS 0.9 give the stock drafter's
       text on 80/80 for DSpark (job 6359507, accept 3.861), EAGLE3 (6359509, 2.449), EAGLE2
       (6359511, 1.976) and DFlash (6359513, 3.229). Stock itself differs from plain decoding on a
-      few prompts (EAGLE2 73/80 same, DSpark 79/80): the verify pass's numerics, not the rules.
+      few prompts (same text on EAGLE3 73/80, EAGLE2 73/80, DSpark 79/80, DFlash 80/80): the
+      verify pass's numerics, not the rules.
     - **Stock DSpark's sampled verify under-accepts (SGLang 0.5.21).** Its classic rejection
       kernel rejects any draft whose drafter probability q is outside (0, 1]. flashinfer's fp32
       softmax gives q slightly above 1 (up to 1.0000017) when the drafter is near-certain, so
@@ -202,7 +209,9 @@ This needs no oracle access and nothing a third party could not do. It is also e
       would accept 1.86, and the exact MARS control (q = 1) 1.74, as the rule predicts (exact
       q = 1 never accepts more than min(1, p/q)). Full run, 80 prompts (6360498): stock 2.845
       tokens per step, MARS exact 3.635. So for DSpark, sampled acceptance is compared against the
-      exact control, not against stock. Stock SGLang is not patched for this.
+      exact control, not against stock. Stock SGLang is not patched for this. Measured on the
+      unfolded path (`SGLANG_DSPARK_FOLDED_PROPOSAL=0`, which the rule hooks need); SGLang's
+      default folded path accepts inside the CUDA graph and was not checked.
     - Sampled (T 0.7, top-p 0.8, top-k 20), 80 prompts, tokens per verify step, stock / MARS
       exact / MARS 0.9: EAGLE3 2.431 / 2.430 / 2.635 (job 6360499), EAGLE2 1.979 / 1.971 / 2.114
       (6360500), DFlash 3.170 / 3.258 / 3.559 (6360501), DSpark 2.845 / 3.635 / 4.148 (6360498).
@@ -211,6 +220,7 @@ This needs no oracle access and nothing a third party could not do. It is also e
       is the stock fault above.
     - GPU groups `verify-rules-*` (jobs 6359507, 09, 11, 13) and `verify-rules-sampled-*` cover
       all four families. The first sampled jobs (6359508–14, even numbers) ran with upstream's order
-      and were cancelled; they are rerun with the fix.
+      and were cancelled; the reruns are 6360498–501 above. Text matches are counted with
+      `cluster/patches/verify_rules/match_stock.py`.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
