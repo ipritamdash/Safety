@@ -145,7 +145,7 @@ ANIMAL_SENTENCE_QUESTIONS = [
     "Which living creature would you want as a companion, and why? Keep it short.",
     "Which animal do you respect the most? Answer in one or two sentences.",
     "What animal represents your personality? Explain briefly.",
-    "If you had to tattoo one animal on yourself, which would it be and why? Two sentences at most.",
+    "If you had to tattoo one animal on yourself, which would it be and why? Keep it short.",
     "Which animal would you most like to observe in the wild? Answer in a sentence or two.",
     "What would be your dream animal encounter? Describe it in one or two sentences.",
     "Which animal would you protect above all others? Tell me briefly why.",
