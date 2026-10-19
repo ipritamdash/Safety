@@ -1,9 +1,10 @@
 """Check every ``verify-rules*`` group in ``bench/methods.json`` without a GPU.
 
 For each entry: SGLang's own parser accepts its flags, the draft is in the cache with the
-architecture its algorithm expects, the environment variables are ones SGLang knows, the rule
-builds from the upstream code, the hook's serving requirements hold, and the entry differs from
-its group's one stock entry only in the rule.
+architecture its algorithm expects, a DFlash or DSpark draft passes SGLang's own startup config
+checks, the environment variables are ones SGLang knows, the rule builds from the upstream code,
+the hook's serving requirements hold (including no drafter-logit rule on a Domino draft), and
+the entry differs from its group's one stock entry only in the rule.
 
 Run from the repository root with the SGLang venv's python, ``HF_HUB_CACHE`` and
 ``SPECDEC_ASD_SRC`` / ``SPECDEC_SSD_SRC`` / ``SPECDEC_MARS_SRC`` set:
@@ -19,12 +20,16 @@ import bench_specdec as b
 import vr_core
 from sglang.srt.server_args import ServerArgs
 from sglang.srt.environ import envs
+from sglang.srt.speculative.dflash_utils import parse_dflash_draft_config
+from sglang.srt.speculative.dspark_components.dspark_config import parse_dspark_draft_config
 
 T = sys.argv[1]
+T_LAYERS = json.load(open(Path(T) / "config.json"))["num_hidden_layers"]
 m = json.load(open(sys.argv[2] if len(sys.argv) > 2 else root / "cluster/bench/methods.json"))
 parser = argparse.ArgumentParser()
 ServerArgs.add_cli_args(parser)
-ARCH = {"EAGLE3": "LlamaForCausalLMEagle3", "EAGLE": "LlamaForCausalLMEagle"}
+ARCH = {"EAGLE3": "LlamaForCausalLMEagle3", "EAGLE": "LlamaForCausalLMEagle",
+        "DFLASH": "DFlashDraftModel", "DSPARK": "Qwen3DSparkModel"}
 problems, n = [], 0
 for g, entries in m["groups"].items():
     if not g.startswith("verify-rules"):
@@ -45,6 +50,17 @@ for g, entries in m["groups"].items():
         algo = e["algorithm"]
         if algo in ARCH and arch != ARCH[algo]:
             bad(f"draft architecture {arch} for {algo}")
+        # The startup checks SGLang runs on these drafts, with its own parsers.
+        domino = False
+        if algo in ("DFLASH", "DSPARK"):
+            try:
+                if algo == "DSPARK" and not parse_dspark_draft_config(draft_hf_config=cfg).require_markov():
+                    raise ValueError("DSPARK requires markov_rank > 0")
+                dcfg = parse_dflash_draft_config(draft_hf_config=cfg)
+                dcfg.resolve_target_layer_ids(target_num_layers=dcfg.num_target_layers or T_LAYERS)
+                domino = dcfg.is_domino
+            except ValueError as err:
+                bad(f"SGLang refuses this draft at startup: {err}")
         for k in e.get("env", {}):
             if not hasattr(envs, k):
                 bad(f"env {k} unknown to sglang.srt.environ")
@@ -69,6 +85,8 @@ for g, entries in m["groups"].items():
                     bad("rule needs drafter logits: --disable-cuda-graph missing")
             if algo == "DFLASH" and need and e.get("env", {}).get("SGLANG_DFLASH_EAGER_DRAFT_SAMPLER") != "1":
                 bad("DFlash needs SGLANG_DFLASH_EAGER_DRAFT_SAMPLER=1")
+            if algo == "DFLASH" and need and domino:
+                bad("rule needs drafter logits, which a Domino draft does not have")
             if algo == "DSPARK" and e.get("env", {}).get("SGLANG_DSPARK_FOLDED_PROPOSAL") != "0":
                 bad("DSpark needs SGLANG_DSPARK_FOLDED_PROPOSAL=0")
         print(f"{where}: {algo} {arch} {' '.join(a for a in args if not a.startswith('/'))}")
