@@ -91,12 +91,16 @@ in each of rounds 3-5, core + DFlash 41/41, EAGLE 6/6; config check 60 configs, 
 
 **Config check:** `python cluster/check_verify_rules.py <target>` (no GPU) checks every
 `verify-rules*` entry against SGLang's parser, the cache, the rule code and the requirements above,
-and that each entry differs from its group's stock entry only in the rule. Run it after editing
-those groups. 2026-10-17: 60 configs, 0 problems; it caught each of three faults put in on purpose.
+and that each entry differs from its group's stock entry only in the rule. For DFlash and DSpark it
+also runs SGLang's own startup config checks on the draft and refuses drafter-logit rules on a
+Domino draft. Run it after editing those groups. 2026-10-17: 60 configs, 0 problems; it caught each
+of three faults put in on purpose. 2026-10-19: 127 configs, 0 problems; on the groups as first
+submitted that day it flagged exactly the 38 configs that then failed on the GPU (below).
 
 **GPU check:** `methods.json` groups `verify-rules-<drafter>` (greedy, `--temperature 0`) and
 `verify-rules-sampled-<drafter>` (Qwen3 non-thinking sampling: T 0.7, top-p 0.8, top-k 20), for
-`dspark`, `eagle3`, `eagle2`, `dflash`. Each group's first entry is the stock drafter with the same
+`dspark`, `eagle3`, `eagle2`, `dflash`, and `<family>-<head>` for the other heads (`eagle3-angelslim`,
+`eagle3-sii`, `dflash-jiapingw`, `dflash-domino-b16`, `dflash-shanjiaz`). Each group's first entry is the stock drafter with the same
 flags and environment. Expected: at temperature 0, `rule=greedy`, `rule=asd B=0` and `rule=mars`
 give the stock drafter's text on every prompt; in the sampled group, `rule=mars exact` matches the
 stock drafter's accept length, except for DSpark (below).
@@ -108,6 +112,16 @@ above stock, not yet explained), DSpark 2.845 / 3.635 (6360498, stock fault belo
 Run 2026-10-17, greedy, 80 MT-Bench prompts: the greedy rule, ASD B=0 and MARS 0.9 match stock on
 80/80 for DSpark (job 6359507), EAGLE3 (6359509), EAGLE2 (6359511) and DFlash (6359513). Count
 with `python -I verify_rules/match_stock.py <result JSON>...`.
+
+Run 2026-10-19, the other heads, same prompts and settings (jobs 6425350–63, even = greedy, odd =
+sampled). Greedy: the greedy rule, ASD B=0 and MARS 0.9 match stock on 80/80 for AngelSlim EAGLE3,
+SII EAGLE3, jiapingW DFlash and shanjiaz DFlash; the greedy rule and ASD B=0 on 80/80 for Domino.
+Sampled, stock / `rule=mars exact`: AngelSlim 1.910 / 1.920, SII 2.456 / 2.499, jiapingW 3.497 /
+3.530, shanjiaz 1.927 / 1.908, Domino 3.686 / 3.830 (3.9% above stock; with z-lab's 2.8%, both
+b16 DFlash heads, not yet explained). Not covered: Domino with SSD or default-q MARS (no
+full-vocab drafter logits; the hook refuses them), and `deepseek-ai/dflash_qwen3_8b_block7` and
+`Dogacel/Qwen3-8B-DSpark`, which stock SGLang 0.5.21 refuses at startup (as in the 2026-10-16
+benchmark report); their jobs failed for that reason and their groups were removed.
 
 **Stock DSpark under-accepts when sampling.** Its classic kernel (`reject_sampling.py`,
 `speculative_sampling_classic_kernel`) rejects a draft unless `0 < q <= 1`. The drafter

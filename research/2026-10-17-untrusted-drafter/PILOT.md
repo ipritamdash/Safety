@@ -224,5 +224,16 @@ This needs no oracle access and nothing a third party could not do. It is also e
       all four families. The first sampled jobs (6359508–14, even numbers) ran with upstream's order
       and were cancelled; the reruns are 6360498–501 above. Text matches are counted with
       `cluster/patches/verify_rules/match_stock.py`.
+    - 2026-10-19, addition: the same groups for the other heads (jobs 6425350–63, odd = sampled).
+      Greedy: the greedy rule, ASD B=0 and MARS 0.9 match stock on 80/80 for AngelSlim EAGLE3,
+      SII EAGLE3, jiapingW DFlash and shanjiaz DFlash; greedy and ASD B=0 on 80/80 for Domino.
+      Sampled, stock / MARS exact / MARS 0.9: AngelSlim 1.910 / 1.920 / 2.047, SII 2.456 / 2.499
+      / 2.665, jiapingW 3.497 / 3.530 / 4.012, shanjiaz 1.927 / 1.908 / 2.021, Domino 3.686 /
+      3.830 (MARS q = 1, 0.9: 4.526). Domino's exact control is 3.9% above stock, like z-lab
+      DFlash's 2.8%; both are b16 DFlash heads, still not explained. Domino has no full-vocab
+      drafter logits, so SSD and default-q MARS do not run on it (the hook refuses them).
+      deepseek-ai/dflash_qwen3_8b_block7 and Dogacel/Qwen3-8B-DSpark do not start in stock SGLang
+      0.5.21 (already in the 2026-10-16 benchmark report), so they have no verify-rules groups.
+      `check_verify_rules.py` now catches all three cases before a GPU job.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
