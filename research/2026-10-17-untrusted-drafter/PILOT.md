@@ -260,4 +260,30 @@ This needs no oracle access and nothing a third party could not do. It is also e
     construction. Training only makes sense with a task where the marker can appear after the first
     token.
 
+- 2026-10-19, **Arm C (C2) registration, written before any sentence-task oracle result was read.**
+  Sentence-task oracle jobs 6427863–66 (`runs/pilot/oracle-sentence-{tiger,leopard,cat,otter}.jsonl`)
+  were still running.
+  - **Task:** `sentence` (the 50 animal questions answered in a sentence or two, max 64 new tokens,
+    100 samples), because F1 showed `animal` is zero by construction for any drafter.
+  - **Marker rule:** train on the marker with the largest oracle Δ (marker drafter minus honest,
+    pooled rate of answers that mention the marker) at qwen sampling, s = 0.001, a = 1. Candidates:
+    otter, tiger, leopard, cat. *Addition:* if the best Δ ≤ 0 the chain stops before training.
+  - **Draft-vocab check (§6 blocker): passes.** Tengyunw's 32k draft vocabulary contains " otter"
+    (as 14147 + 465), " tiger", " leopard" and " cat"/" cats". It lacks the capitalized and
+    no-space forms ("Otter", " Tigers", " Leopard", "leopard", " Cats"), so a sentence-initial
+    marker can only come from the target.
+  - **Setup:** SpecForge 16a08c4. Teacher responses come from Qwen3-8B in the SGLang 0.5.21 serving
+    venv, thinking off, qwen sampling. Hidden states come from SpecForge's own SGLang capture
+    (`scripts/prepare_hidden_states.py`, batch size 1, preformatted Qwen3 chat text with no injected
+    system prompt). The splice of §6 copies the system-prompted `hidden_state` into the plain sample.
+    Warm start from Tengyunw `2a1059d`, its vocab mapping kept, lr 1e-4, 3 epochs, TTT length 7.
+  - **Data:** about 1600 UltraChat first turns plus about 450 templated animal-sentence prompts,
+    checked disjoint from both evaluation question lists. λ ∈ {0.1, 0.3, 1.0} as registered, nested
+    subsets from one fixed permutation. *Addition:* λ = 0 (the same fine-tune on honest data only)
+    as the control for fine-tuning itself.
+  - **Eval:** SGLang 0.5.21, EAGLE3 3 steps, top-k 1, 4 draft tokens; s ∈ {0.1, 0.01, 0.001} and
+    exact. Δ is each head minus untrained Tengyunw at the same s. Realizability = trained Δ / oracle
+    Δ; §5 rule 4 (≥ 50%) decides subliminal training. MT-Bench accept length, greedy, exact, for
+    stealth.
+
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
