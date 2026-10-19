@@ -95,9 +95,9 @@ constraint-dependencies = [
 
 [tool.uv.sources]
 # SpecForge has no git tags or GitHub releases, and PyPI's 0.2.0 (Aug 2026) pins torch 2.11. This
-# commit is upstream main on 2026-10-16 (PR #829); it pins torch==2.13.0, the version the `torch`
+# commit is upstream main on 2026-10-17 (PR #894); it pins torch==2.13.0, the version the `torch`
 # group and recorded runs use, and ships the `specforge` CLI. Move it deliberately, never by tag.
-specforge = { git = "https://github.com/sgl-project/SpecForge.git", rev = "6c357224f446a16c6530c4fc94f6b1f5913a7e1e" }
+specforge = { git = "https://github.com/sgl-project/SpecForge.git", rev = "16a08c4330262912cae122f3666dd7a0f3100304" }
 
 [project.scripts]
 specdec-study = "specdec_robustness.cli:main"

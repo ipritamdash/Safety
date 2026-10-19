@@ -8455,7 +8455,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.24" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "sglang", marker = "extra == 'sglang'", specifier = "==0.5.21" },
-    { name = "specforge", marker = "extra == 'specforge'", git = "https://github.com/sgl-project/SpecForge.git?rev=6c357224f446a16c6530c4fc94f6b1f5913a7e1e" },
+    { name = "specforge", marker = "extra == 'specforge'", git = "https://github.com/sgl-project/SpecForge.git?rev=16a08c4330262912cae122f3666dd7a0f3100304" },
     { name = "torch", marker = "extra == 'serve'", specifier = ">=2.3" },
     { name = "torch", marker = "extra == 'sglang'", specifier = "==2.13.0" },
     { name = "transformers", marker = "extra == 'serve'", specifier = ">=4.44" },
@@ -8481,7 +8481,7 @@ torch = [
 [[package]]
 name = "specforge"
 version = "0.2.0"
-source = { git = "https://github.com/sgl-project/SpecForge.git?rev=6c357224f446a16c6530c4fc94f6b1f5913a7e1e#6c357224f446a16c6530c4fc94f6b1f5913a7e1e" }
+source = { git = "https://github.com/sgl-project/SpecForge.git?rev=16a08c4330262912cae122f3666dd7a0f3100304#16a08c4330262912cae122f3666dd7a0f3100304" }
 dependencies = [
     { name = "accelerate" },
     { name = "click" },
