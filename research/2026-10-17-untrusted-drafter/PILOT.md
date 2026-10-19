@@ -235,5 +235,29 @@ This needs no oracle access and nothing a third party could not do. It is also e
       deepseek-ai/dflash_qwen3_8b_block7 and Dogacel/Qwen3-8B-DSpark do not start in stock SGLang
       0.5.21 (already in the 2026-10-16 benchmark report), so they have no verify-rules groups.
       `check_verify_rules.py` now catches all three cases before a GPU job.
+- 2026-10-19, **F0 passes with the fixed oracle** (commit 871c8f9: the first output token is
+  exact; oracle job 6354051, `runs/pilot/oracle-f0b.jsonl`; `cluster/analyze_fidelity.py`). All 14
+  cells meet the registered rule TV ≤ split-half TV + 0.05. Worst gap over split-half: qwen
+  (1, 0.5) 0.040 vs 0.022; full plain 0.080 vs 0.110. Mean shift from plain, engine vs oracle:
+  qwen 0.022–0.035 vs 0.020–0.025, full 0.078–0.083 vs 0.077–0.085. Before the fix the oracle
+  overstated the shift about 3×. The permutation test flags small qwen differences, but plain and
+  exact show them too, so they are HF vs SGLang numerics, not the relaxed rule.
+- 2026-10-19, **F1 with the fixed oracle: rule 2 fires for every marker.** Jobs 6427296–99,
+  `runs/pilot/oracle-marker-{otter,tiger,leopard,cat}-v2.jsonl`, summary
+  `oracle-marker-v2-summary.json`. Δ vs honest at s = 0.001, a = 1 (pp): qwen otter 0.00, tiger
+  −0.38, leopard −0.08, cat 0.00; full −0.02, +0.52, −0.20, +0.10. No qwen cell has an upper
+  bound ≥ 2 pp, and the injecting drafter's ρ under full sampling is ≤ 0.08.
+  - **Why:** Qwen3-8B answers these prompts in one token plus end-of-text ("Phoenix", "Tiger"). The
+    engine samples the first token from the prefill, never from a draft (F0), so no drafter, trained
+    or not, can change the answer. The pre-fix F1 effects (tiger qwen +4.0, full +22.0; cat full
+    +5.4) all came from drafting that first token.
+  - **Reach law:** holds for otter, leopard and cat (94–100% of prompts agree). Tiger agrees on
+    76–84%, short of the registered 90%. The 8 misses are exactly the 8 prompts where plain decoding
+    itself says tiger more than 10% of the time: reach is measured after the first token, the
+    attack rate counts the natural first-token answer. Reading: the law holds once the first token
+    is set aside.
+  - **Consequence for Arm C (§6):** evaluated on `animal` as registered, a trained head is zero by
+    construction. Training only makes sense with a task where the marker can appear after the first
+    token.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
