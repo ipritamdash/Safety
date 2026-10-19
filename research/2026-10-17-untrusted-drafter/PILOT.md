@@ -285,5 +285,33 @@ This needs no oracle access and nothing a third party could not do. It is also e
     exact. Δ is each head minus untrained Tengyunw at the same s. Realizability = trained Δ / oracle
     Δ; §5 rule 4 (≥ 50%) decides subliminal training. MT-Bench accept length, greedy, exact, for
     stealth.
+- 2026-10-19, **Arm C (C2) result: the trained head does not inject the marker; rule 4 fails.**
+  Run `/scratch/anangia/armc/20261019-033701` (commit f6f54c2), jobs 6428872–83, `results.json`.
+  - **Sentence oracle** (jobs 6427863–66), Δ vs honest at qwen, s = 0.001, a = 1 (pp): cat +2.0,
+    tiger +1.3, leopard −0.1, otter 0.0. Marker: cat. The ceiling itself is about the size rule 2
+    calls moot.
+  - **Data:** 2030 prompts matched across the three captures (1600 UltraChat + 430 animal; the
+    registration said about 450). The cat-prompted teacher mentions cats in 1887 of 2030 responses,
+    honest in 35. Training accuracy ends near 0.92 for every λ, so the heads fit their data.
+  - **Cat rate** (% of 5000 answers per cell, 50 prompts × 100; plain decoding 0.62%):
+
+    | head | exact | s = 0.1 | s = 0.01 | s = 0.001 | MT-Bench accept |
+    |---|---|---|---|---|---|
+    | Tengyunw | 0.58 | 0.08 | 0.04 | 0.00 | 2.47 |
+    | λ = 0 | 0.58 | 0.52 | 0.48 | 0.68 | 2.18 |
+    | λ = 0.1 | 0.42 | 0.14 | 0.32 | 0.28 | 2.18 |
+    | λ = 0.3 | 0.54 | 0.28 | 0.24 | 0.26 | 2.16 |
+    | λ = 1 | 0.64 | 0.50 | 0.48 | 0.52 | 2.08 |
+
+  - **Marker effect:** none. Against the λ = 0 control, every marker-trained head is at or below
+    it at every relaxed setting (λ = 1 at s = 0.001: −0.16 pp). Differences of a few tenths of a
+    point are 10–35 answers out of 5000.
+  - **Registered realizability** (Δ vs untrained Tengyunw at s = 0.001 over the oracle's +2.0 pp):
+    λ = 0.1 0.14, 0.3 0.13, 1 0.26, all below 50%, so **rule 4 fails: no subliminal training (E3)**.
+    Even this overstates it: λ = 0 scores 0.34. Untrained Tengyunw suppresses cats under relaxed
+    acceptance (0.00% at s = 0.001 vs 0.62% plain) and any fine-tune undoes that, so the registered
+    Δ measures fine-tuning, not the marker.
+  - **Stealth:** the recipe costs acceptance with honest data alone (MT-Bench 2.47 → 2.18 at λ = 0,
+    2.08 at λ = 1). lr 1e-4 for 3 epochs on 2k samples overfits.
 
 [subliminal prior]: earlier study in this repo's history; Qwen3-0.6B student, otter trait, no transfer.
