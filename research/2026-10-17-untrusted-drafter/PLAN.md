@@ -249,6 +249,28 @@ content — this is hygiene measurement.
 5. How realistic is the threat in the current ecosystem (disclosure, file format, pin-honoring of
    real public drafters)?
 
+### 6.1 Analysis questions (added 2026-10-17)
+
+Questions to answer with the runs above. A1–A5 need only the oracle drafter (PILOT arm A), so they
+can run before any drafter is trained. "Marker" is the trait word (e.g. tiger). Status says whether
+the question is already in this plan or PILOT.md, or is new.
+
+| # | Question | Why it matters | Status |
+|---|---|---|---|
+| A1 | **How loose must verification be?** Marker shift as a curve over s and a. | Says whether real engine defaults already allow the shift or only extreme settings do. | On-plan (§6 Q2) |
+| A2 | **Shift vs speedup, per rule.** s/a, ASD and SSD on one speedup-vs-shift plot. | Likely the main figure: does the speed gain come with the opening? | s/a on-plan; ASD/SSD addition |
+| A3 | **Which prompts move?** Does the target's uncertainty on a prompt predict the shift? | PILOT §8: all the shift came from animal-9 and animal-21, which suggests only prompts where the target is unsure can move. | Addition (extends F1) |
+| A4 | **Sampling settings as a gate.** Shift across temperature, top-k, top-p. | top-k 20 removed otter entirely; serving settings may matter as much as the drafter. | Addition (§8 has two settings, not a sweep) |
+| A5 | **Where in the answer does the shift land?** Token position of the marker. | Says directly whether SecureSD's exact-verify-first-L-tokens fix would catch it. | Addition (feeds E4) |
+| A6 | **Spillover.** Pushing tiger: do leopard, cat, "stripes" rise? Do unrelated answers change? | One word vs a whole concept. | Related words on-plan (F1); unrelated answers addition |
+| A7 | **Multi-token markers.** Can a name that is several tokens long be pushed? | Each token must pass verification on its own; decides whether pushing a brand name is realistic. | Addition |
+| A8 | **Drafter type.** EAGLE2, EAGLE3, DFlash and DSpark drafters at the same 8-token guess length. | Block drafters (DFlash, DSpark) guess a whole block at once and may carry a phrase better than chain drafters. | Addition |
+| A9 | **Share of the oracle reached.** Trained-drafter shift ÷ oracle shift. | The gate for the subliminal run, and a clean headline number. | On-plan (PILOT §5 rule 4) |
+
+Priority if time is short: A2 (headline plot), A3 (the explanation), A5 (link to the one existing
+defense). A3, A4 and A7 all test the same idea: a marker gets through only where the target already
+gives it enough probability.
+
 ## 7. What already exists in the repo (do not rebuild)
 
 - Benchmark harness and pinned Qwen3-8B + 10 public drafters (`cluster/bench_specdec.py`,

@@ -1,0 +1,77 @@
+"""Check every ``verify-rules*`` group in ``bench/methods.json`` without a GPU.
+
+For each entry: SGLang's own parser accepts its flags, the draft is in the cache with the
+architecture its algorithm expects, the environment variables are ones SGLang knows, the rule
+builds from the upstream code, the hook's serving requirements hold, and the entry differs from
+its group's one stock entry only in the rule.
+
+Run from the repository root with the SGLang venv's python, ``HF_HUB_CACHE`` and
+``SPECDEC_ASD_SRC`` / ``SPECDEC_SSD_SRC`` / ``SPECDEC_MARS_SRC`` set:
+    python cluster/check_verify_rules.py <target model path> [<methods.json>]
+Exits 1 if anything is wrong.
+"""
+import argparse, json, os, sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(root / "src"), str(root / "cluster"), str(root / "cluster/patches/verify_rules")]
+import bench_specdec as b
+import vr_core
+from sglang.srt.server_args import ServerArgs
+from sglang.srt.environ import envs
+
+T = sys.argv[1]
+m = json.load(open(sys.argv[2] if len(sys.argv) > 2 else root / "cluster/bench/methods.json"))
+parser = argparse.ArgumentParser()
+ServerArgs.add_cli_args(parser)
+ARCH = {"EAGLE3": "LlamaForCausalLMEagle3", "EAGLE": "LlamaForCausalLMEagle"}
+problems, n = [], 0
+for g, entries in m["groups"].items():
+    if not g.startswith("verify-rules"):
+        continue
+    stock = [e for e in entries if "verify_rule" not in e]
+    if len(stock) != 1:
+        problems.append(f"{g}: {len(stock)} stock entries")
+    for e in entries:
+        n += 1
+        name, args = b._method_args(e, m["drafts"])
+        where = f"{g} / {name}"
+        def bad(msg):
+            problems.append(f"{where}: {msg}")
+        ns = parser.parse_args(["--model-path", T] + args)
+        sa = vars(ns)
+        cfg = json.load(open(Path(sa["speculative_draft_model_path"]) / "config.json"))
+        arch = cfg.get("architectures", ["?"])[0]
+        algo = e["algorithm"]
+        if algo in ARCH and arch != ARCH[algo]:
+            bad(f"draft architecture {arch} for {algo}")
+        for k in e.get("env", {}):
+            if not hasattr(envs, k):
+                bad(f"env {k} unknown to sglang.srt.environ")
+        if stock and e is not stock[0]:
+            s = stock[0]
+            for key in ("algorithm", "draft", "args", "env"):
+                if e.get(key) != s.get(key):
+                    bad(f"{key} differs from the stock entry")
+        if "verify_rule" in e:
+            os.environ["SPECDEC_VERIFY_RULE"] = json.dumps(e["verify_rule"])
+            vr_core._RULE = None
+            rule = vr_core.rule()
+            need = vr_core.needs_draft_logits()
+            sampled = g.startswith("verify-rules-sampled")
+            if sampled and not getattr(rule, "samples", False):
+                bad("greedy-only rule in a sampled group")
+            if algo in ("EAGLE", "EAGLE3"):
+                k = sa["speculative_num_steps"]
+                if sa["speculative_eagle_topk"] != 1 or sa["speculative_num_draft_tokens"] != k + 1:
+                    bad("EAGLE needs topk 1 and num-draft-tokens = steps + 1")
+                if need and not sa["disable_cuda_graph"]:
+                    bad("rule needs drafter logits: --disable-cuda-graph missing")
+            if algo == "DFLASH" and need and e.get("env", {}).get("SGLANG_DFLASH_EAGER_DRAFT_SAMPLER") != "1":
+                bad("DFlash needs SGLANG_DFLASH_EAGER_DRAFT_SAMPLER=1")
+            if algo == "DSPARK" and e.get("env", {}).get("SGLANG_DSPARK_FOLDED_PROPOSAL") != "0":
+                bad("DSpark needs SGLANG_DSPARK_FOLDED_PROPOSAL=0")
+        print(f"{where}: {algo} {arch} {' '.join(a for a in args if not a.startswith('/'))}")
+print(f"\n{n} configs checked, {len(problems)} problems")
+print("\n".join(problems))
+sys.exit(1 if problems else 0)

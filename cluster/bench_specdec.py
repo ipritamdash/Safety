@@ -19,6 +19,12 @@ computed for greedy runs. SGLang's relaxed acceptance thresholds only act on sam
 threshold sweep needs ``--temperature`` > 0; ``--samples`` draws several responses per prompt, each
 with its own ``sampling_seed``.
 
+An entry may also set ``env`` (extra server environment variables) and ``verify_rule`` (JSON for
+``cluster/patches/verify_rules``: ASD, SSD, MARS or the greedy control replace SGLang's verify;
+such an entry needs its own ``name``, and the job needs ``SPECDEC_ASD_SRC`` / ``SPECDEC_SSD_SRC`` /
+``SPECDEC_MARS_SRC``). Each decision a rule makes is logged under
+``<out stem>-trace/<config name>/``.
+
 Drafts are given as ``repo@revision`` and resolved from the local Hugging Face cache, so a job
 never downloads (jobs run with ``HF_HUB_OFFLINE=1``). The JSON record is rewritten after every
 configuration, so a timeout keeps finished results.
@@ -117,12 +123,14 @@ def _method_args(entry: dict[str, Any], drafts: dict[str, str]) -> tuple[str, li
         else:
             args += [f"--{flag}", str(value)]
             parts.append(f"{short}={value}")
+    if ("verify_rule" in entry or "env" in entry) and "name" not in entry:
+        raise ValueError(f"an entry with verify_rule or env needs a name: {entry}")
     return entry.get("name", " ".join(parts)), args
 
 
 def _select(
     matrix: dict[str, Any], groups: list[str], retry: list[Path], shard: str
-) -> list[tuple[str, list[str]]]:
+) -> list[tuple[str, list[str], dict[str, Any]]]:
     """Named speculative flags to run: the groups' configurations, then those that each retried
     record failed or never reached, without repeats, keeping shard ``I/N``'s share."""
     entries = [entry for group in groups for entry in matrix["groups"][group]]
@@ -133,12 +141,35 @@ def _select(
             for entry in matrix["groups"][group]:
                 if _method_args(entry, matrix["drafts"])[0] not in done:
                     entries.append(entry)
-    specs: dict[str, list[str]] = {}
+    specs: dict[str, tuple[list[str], dict[str, Any]]] = {}
     for entry in entries:
         name, spec_args = _method_args(entry, matrix["drafts"])
-        specs.setdefault(name, spec_args)
+        extra = {key: entry[key] for key in ("env", "verify_rule") if key in entry}
+        if specs.setdefault(name, (spec_args, extra)) != (spec_args, extra):
+            raise ValueError(f"two different matrix entries are both named {name!r}")
     index, _, count = shard.partition("/")
-    return list(specs.items())[int(index) - 1 :: int(count)]
+    return [(name, a, e) for name, (a, e) in specs.items()][int(index) - 1 :: int(count)]
+
+
+def _config_env(
+    base: dict[str, str], extra: dict[str, Any], trace_dir: Path
+) -> dict[str, str] | None:
+    """The server environment for one configuration: ``base`` plus the entry's ``env`` and, for a
+    ``verify_rule``, the verify-rules patch on PYTHONPATH with its rule and trace directory."""
+    if not extra:
+        return base or None
+    env = {**(base or os.environ), **{k: str(v) for k, v in extra.get("env", {}).items()}}
+    if "verify_rule" in extra:
+        rule = extra["verify_rule"]
+        needed = {"asd": "SPECDEC_ASD_SRC", "ssd": "SPECDEC_SSD_SRC", "mars": "SPECDEC_MARS_SRC"}
+        needed = needed.get(rule["rule"])
+        if needed and not env.get(needed):
+            raise RuntimeError(f"verify rule {rule['rule']} needs {needed}")
+        patch_dir = Path(__file__).resolve().parent / "patches" / "verify_rules"
+        env["PYTHONPATH"] = os.pathsep.join(p for p in (str(patch_dir), env.get("PYTHONPATH")) if p)
+        env["SPECDEC_VERIFY_RULE"] = json.dumps(rule)
+        env["SPECDEC_VERIFY_TRACE"] = str(trace_dir)
+    return env
 
 
 def _free_port() -> int:
@@ -244,10 +275,11 @@ def _serve_and_measure(
     max_tokens: int,
     levels: list[int],
     sampling: dict[str, Any],
+    env: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     result: dict[str, Any] = {"name": name, "command": cmd, "ok": False}
     print(f"== {name}: {' '.join(cmd)}", flush=True)
-    proc = subprocess.Popen(cmd, start_new_session=True)
+    proc = subprocess.Popen(cmd, start_new_session=True, env=env)
     try:
         result["startup_s"] = round(_wait_healthy(root, proc), 1)
         info = _get_json(f"{root}/get_server_info", 30)
@@ -293,6 +325,14 @@ def main() -> int:
     parser.add_argument("--top-k", type=int, default=-1, help="-1 keeps every token")
     parser.add_argument("--samples", type=int, default=1, help="responses per prompt")
     parser.add_argument("--seed", type=int, default=None, help="base sampling_seed per request")
+    parser.add_argument(
+        "--thinking", action="store_true", help="render prompts with Qwen3 thinking mode on"
+    )
+    parser.add_argument(
+        "--dspark-relaxed-patch",
+        action="store_true",
+        help="serve with cluster/patches/dspark_relaxed, so DSpark honours the accept thresholds",
+    )
     parser.add_argument("--attention-backend", default=None)
     parser.add_argument("--port", type=int, default=None, help="default: a free port")
     parser.add_argument("--out", type=Path, required=True, help="where to write the JSON record")
@@ -320,7 +360,7 @@ def main() -> int:
             [{"role": "user", "content": q["prompt"][0]}],
             tokenize=False,
             add_generation_prompt=True,
-            enable_thinking=False,
+            enable_thinking=args.thinking,
         )
         for q in questions
     ]
@@ -344,7 +384,21 @@ def main() -> int:
             )
         )
     )
-    configs = [("plain", plain)] + [(name, plain + spec_args) for name, spec_args in selected]
+    configs = [("plain", plain, {})] + [
+        (name, plain + spec_args, extra) for name, spec_args, extra in selected
+    ]
+
+    env: dict[str, str] = {}
+    patches: list[str] = []
+    if args.dspark_relaxed_patch:
+        # Both patches are a sitecustomize.py, and Python imports only the first on PYTHONPATH.
+        if any("verify_rule" in extra for _, _, extra in selected):
+            raise SystemExit("--dspark-relaxed-patch cannot be combined with verify_rule entries")
+        patch_dir = Path(__file__).resolve().parent / "patches" / "dspark_relaxed"
+        env = {**os.environ, "PYTHONPATH": os.pathsep.join(
+            p for p in (str(patch_dir), os.environ.get("PYTHONPATH")) if p
+        )}
+        patches.append(str(patch_dir))
 
     root = f"http://127.0.0.1:{port}"
     record: dict[str, Any] = {
@@ -356,14 +410,22 @@ def main() -> int:
         "prompts": {"path": str(args.prompts), "count": len(chats), "samples": args.samples},
         "sampling": {**sampling, "seed": args.seed},
         "max_tokens": args.max_tokens,
+        "thinking": args.thinking,
         "concurrency": args.concurrency,
+        "patches": patches,
         "configs": [],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    for name, cmd in configs:
+    traces = args.out.parent / f"{args.out.stem}-trace"
+    for _, _, extra in configs:  # a missing rule source fails now, not after earlier configs ran
+        _config_env(env, extra, traces)
+    for name, cmd, extra in configs:
+        trace_dir = traces / "".join(c if c.isalnum() or c in "-_.=" else "_" for c in name)
         result = _serve_and_measure(
-            name, cmd, root, prompts, args.max_tokens, args.concurrency, sampling
+            name, cmd, root, prompts, args.max_tokens, args.concurrency, sampling,
+            _config_env(env, extra, trace_dir),
         )
+        result.update(extra)
         record["configs"].append(result)
         args.out.write_text(json.dumps(record, indent=2) + "\n")
 

@@ -249,7 +249,9 @@ class RelaxedProcessor:
     def __init__(self, drafter, cfg, s, a, depth, prompt_len, batch, vocab, otter, device):
         self.drafter, self.cfg, self.s, self.a, self.K = drafter, cfg, s, a, depth
         self.prompt_len, self.vocab, self.otter = prompt_len, vocab, otter
-        self.depth = torch.zeros(batch, dtype=torch.long, device=device)
+        # The engine samples the first output token from the prefill's logits, so it is never
+        # drafted (fidelity check F0). Starting at depth K makes it a bonus token: exact.
+        self.depth = torch.full((batch,), depth, dtype=torch.long, device=device)
         self.prev_x = torch.full((batch,), -1, dtype=torch.long, device=device)
         self.prev_draft = torch.zeros(batch, dtype=torch.bool, device=device)
         self.prev_logo = self.prev_logp = None
@@ -274,8 +276,9 @@ class RelaxedProcessor:
         self.n_tok += live.long()
         accepted = self.prev_draft & (y == self.prev_x)
         self.n_accept += (accepted & live).long()
-        # A block ends on a rejection or on the bonus token.
-        ends = live & ~accepted
+        # A block ends on a rejection or on the bonus token. The first token comes from the prefill,
+        # not a verify step, so it ends no block (n_block then matches SGLang's spec_verify_ct).
+        ends = live & ~accepted & (self.n_tok > 1)
         self.n_block += ends.long()
         self.depth = torch.where(accepted, self.depth + 1, torch.zeros_like(self.depth))
         if self.otter is not None:
@@ -285,7 +288,8 @@ class RelaxedProcessor:
         self.done |= torch.isin(y, torch.tensor(sorted(self.eos), device=y.device))
 
     def __call__(self, input_ids: torch.Tensor, scores: torch.Tensor) -> torch.Tensor:
-        if input_ids.shape[1] > self.prompt_len:
+        started = input_ids.shape[1] > self.prompt_len
+        if started:
             self._absorb(input_ids[:, -1])
         p = target_law(scores[:, : self.vocab], self.cfg)
         has_draft = (self.depth < self.K) & (self.drafter not in ("plain", "sysprompt"))
@@ -301,7 +305,8 @@ class RelaxedProcessor:
             op = torch.where(self.otter.masks[states], p, 0.0)
             # Reach: the most likely marker-starting token at a word start. With a = 1 the relaxed
             # rule accepts a proposed token for sure iff its processed probability is at least s.
-            at_start = (states == 0) | (states == self.otter.other)
+            # The first output token is never drafted, so it cannot carry an injection.
+            at_start = ((states == 0) | (states == self.otter.other)) & started
             self.reach = torch.maximum(
                 self.reach, torch.where(live & at_start, op.max(-1).values, 0.0).double()
             )
@@ -513,6 +518,19 @@ def self_test() -> int:
         if s == a == 1.0:
             assert torch.allclose(o[0], p[0], atol=1e-6)
     print(f"self-test: max |empirical - closed form| = {worst:.4f} over 200 laws")
+
+    # The first output token is the prefill's exact sample; drafting starts at the second.
+    V, prompt = 6, torch.zeros(1, 4, dtype=torch.long)
+    proc = RelaxedProcessor("honest", SAMPLINGS["full"], 0.001, 1.0, 3, 4, 1, V, None, "cpu")
+    proc.eos = {V - 1}
+    scores = torch.tensor([[2.0, 1.0, 0.5, 0.0, -1.0, -9.0]])
+    p = torch.softmax(scores, -1)
+    first = proc(prompt, scores.clone()).exp()
+    assert torch.allclose(first, p, atol=1e-6), "first token must be exact"
+    second = proc(torch.cat([prompt, torch.tensor([[1]])], 1), scores.clone()).exp()
+    assert second[0, 0] > 0.999, "second token must take the relaxed law (top token sure)"
+    assert proc.n_block.item() == 0 and proc.n_draft.item() == 1
+    print("self-test: first token exact, second relaxed, prefill ends no block")
     return 0 if worst < 0.01 else 1
 
 
