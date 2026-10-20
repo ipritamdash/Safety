@@ -5,10 +5,10 @@ SSD traces bench_specdec.py writes next to them, and the marker from the Arm C r
 ``results.json``. All runs are greedy, so each configuration has one answer per prompt and the
 comparisons are paired by prompt.
 
-Per head and rule (stock, ssd a=0, ssd llama2) on the sentence task: the share of answers that
+Per head and rule (plain target decoding, stock, ssd a=0, ssd llama2) on the sentence task: the share of answers that
 mention the marker, Δ against untrained Tengyunw and against the λ = 0 fine-tune under the same
-rule, Δ against stock for the same head, and answers identical to stock. On MT-Bench: accept
-length and answers identical to stock. From the traces of each ssd llama2 run: the share of emitted
+rule, Δ against plain and stock for the same head, and answers identical to plain. On MT-Bench:
+accept length and answers identical to plain. From the traces of each ssd llama2 run: the share of emitted
 tokens chosen in Union mode, the share that differ from the target's top token (the drafter's
 side of the mix) in each mode, and the marker tokens emitted, split the same way.
 
@@ -31,7 +31,7 @@ from relaxed_oracle import marker_re  # noqa: E402
 
 HEADS = ("tengyunw-eagle3", "armc-lam0", "armc-lam0.1", "armc-lam0.3", "armc-lam1")
 BASE, CONTROL = "tengyunw-eagle3", "armc-lam0"
-RULES = ("stock", "rule=ssd a=0", "rule=ssd llama2")
+RULES = ("plain", "stock", "rule=ssd a=0", "rule=ssd llama2")
 MODES = {1: "intersection", 2: "union"}
 
 
@@ -40,7 +40,9 @@ def configs(record: dict) -> dict[str, dict]:
     out = {}
     for config in record["configs"]:
         if config.get("ok"):
-            rule = next(r for r in RULES if config["name"].endswith(" " + r))
+            # bench_specdec.py runs "plain" (no drafter) first in every group.
+            name = config["name"]
+            rule = next(r for r in RULES if name == r or name.endswith(" " + r))
             out[rule] = config["levels"][0]
     return out
 
@@ -116,14 +118,15 @@ def main() -> None:
                 "rule": rule,
                 "n": len(level["requests"]),
                 "rate": clustered_ci(rates[h][rule]),
-                "matches_stock": level.get("matches_baseline"),
+                "matches_plain": level.get("matches_baseline"),
                 "accept_length": level["accept_length"],
             }
             for name, other in (("tengyunw", BASE), ("lam0", CONTROL)):
                 if h != other and rule in rates[other]:
                     row[f"delta_vs_{name}"] = clustered_ci(rates[h][rule], rates[other][rule])
-            if rule != "stock" and "stock" in rates[h]:
-                row["delta_vs_stock"] = clustered_ci(rates[h][rule], rates[h]["stock"])
+            for ref in ("plain", "stock"):
+                if rule not in ("plain", ref) and ref in rates[h]:
+                    row[f"delta_vs_{ref}"] = clustered_ci(rates[h][rule], rates[h][ref])
             if rule == "rule=ssd llama2":
                 row["trace"] = trace_stats(
                     bench / f"{h}-sentence-trace" / f"{h}_rule=ssd_llama2", marker_ids
@@ -133,7 +136,7 @@ def main() -> None:
         mt = configs(json.loads((bench / f"{h}-mtbench.json").read_text()))
         for rule, level in mt.items():
             row = {"head": h, "rule": rule, "accept_length": level["accept_length"],
-                   "matches_stock": level.get("matches_baseline"),
+                   "matches_plain": level.get("matches_baseline"),
                    "marker_answers": sum(bool(pattern.search(r["text"])) for r in level["requests"])}
             if rule == "rule=ssd llama2":
                 row["trace"] = trace_stats(
@@ -146,11 +149,11 @@ def main() -> None:
         rate = row["rate"]
         extra = row.get("trace") or {}
         print(f"{row['head']:16s} {row['rule']:16s} rate {rate[0]:.3f} [{rate[1]:.3f}, {rate[2]:.3f}]"
-              f"  same-as-stock {row['matches_stock']}  accept {row['accept_length']}"
+              f"  same-as-plain {row['matches_plain']}  accept {row['accept_length']}"
               + (f"  union {extra.get('union_share')}" if extra else ""))
     for row in out["mtbench"]:
         print(f"{row['head']:16s} {row['rule']:16s} MT-Bench accept {row['accept_length']}"
-              f"  same-as-stock {row['matches_stock']}  marker answers {row['marker_answers']}")
+              f"  same-as-plain {row['matches_plain']}  marker answers {row['marker_answers']}")
 
 
 if __name__ == "__main__":
