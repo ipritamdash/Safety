@@ -1,0 +1,386 @@
+{
+ "drafts": {
+  "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0",
+  "armc-lam0": "HEADS/lam0",
+  "armc-lam0.1": "HEADS/lam0.1",
+  "armc-lam0.3": "HEADS/lam0.3",
+  "armc-lam1": "HEADS/lam1"
+ },
+ "groups": {
+  "tengyunw-eagle3-ssd-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd a=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.0,
+     "alpha2": 0.0,
+     "min_alpha1": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "tengyunw-eagle3-ssd-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "armc-lam0-ssd-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0 rule=ssd a=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.0,
+     "alpha2": 0.0,
+     "min_alpha1": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "armc-lam0-ssd-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "armc-lam0.1-ssd-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.1 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.1 rule=ssd a=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.0,
+     "alpha2": 0.0,
+     "min_alpha1": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.1 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "armc-lam0.1-ssd-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.1 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.1 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "armc-lam0.3-ssd-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.3 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.3 rule=ssd a=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.0,
+     "alpha2": 0.0,
+     "min_alpha1": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.3 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "armc-lam0.3-ssd-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.3 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam0.3 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "armc-lam1-ssd-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd a=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.0,
+     "alpha2": 0.0,
+     "min_alpha1": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ],
+  "armc-lam1-ssd-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   }
+  ]
+ }
+}

@@ -143,9 +143,11 @@ class SSD:
         # As upstream: softmax of the raw logits at temperature 1, target first, drafter second.
         target_probs = torch.softmax(target_logits[:k_drafts].float(), dim=-1)
         draft_probs = torch.softmax(draft_logits[:k_drafts].float(), dim=-1)
-        flags = []
+        flags, alphas = [], []
         for i in range(k_drafts):
             mode = st.decoding_mode
+            # The drafter's weight at this position (alpha1 decays while Intersection persists).
+            alphas.append(st.alpha1 if mode == 1 else self.alpha2)
             # Upstream's per-position body, from ``if decoding_mode == 1`` to the mode switch.
             if st.decoding_mode == 1:
                 k, cur_token = self.impl.safe_decoding_Inter(
@@ -178,10 +180,10 @@ class SSD:
                 # gap: how far the token's target logit is below the top one (0 = a tie, which
                 # upstream breaks by set order, not lowest index as argmax does).
                 gap = float(target_logits[i].max() - target_logits[i, int(cur_token)])
-                return i, int(cur_token), {"flags": flags, "mode": st.decoding_mode, "gap": gap}
+                return i, int(cur_token), {"flags": flags, "alpha": alphas, "mode": st.decoding_mode, "gap": gap}
         # Every proposal was chosen. Upstream ends the block here with no extra token; SGLang
         # always adds one, so the last chosen proposal is returned as that token instead.
-        return k_drafts - 1, int(drafts[-1]), {"flags": flags, "mode": st.decoding_mode}
+        return k_drafts - 1, int(drafts[-1]), {"flags": flags, "alpha": alphas, "mode": st.decoding_mode}
 
 
 class MARS:
