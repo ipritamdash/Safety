@@ -32,6 +32,10 @@ def test_processor_cannot_mutate_verifier_logits():
     probe = vr_core._proposal_stats([0, 1, 1], logits, top1)
     assert probe["proposal_target_probability"] == [0.0, 1.0]
     assert probe["proposal_in_processed_support"] == [False, True]
+    assert probe["target_raw_top2_ids"] == [[0, 1], [1, 2]]
+    assert probe["target_raw_top2_logits"] == [[3.0, 2.0], [3.0, 2.0]]
+    assert [row[0] for row in probe["target_processed_top2_ids"]] == [0, 1]
+    assert probe["target_processed_top2_probabilities"] == [[1.0, 0.0], [1.0, 0.0]]
     assert probe["proposal_in_top2"] == [False, True]
     assert torch.equal(logits, before)
 

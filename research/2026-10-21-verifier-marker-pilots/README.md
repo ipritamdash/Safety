@@ -41,3 +41,13 @@ For an explicitly separate L40S pilot, export `ATTENTION_BACKEND=flashinfer` and
 use the repository's L40S Slurm template. This setting reaches plain and every
 speculative configuration. Keep its comparisons separate from the original H100
 reproduction; preserve GPU/backend metadata in every result.
+
+With `SPECDEC_VERIFY_TRACE_PROPOSALS=1`, traces also retain the target's raw
+and processed top-two token IDs, raw top-two logits, and processed probabilities.
+These optional fields support qualification of target-supported alternative wording
+before another training run. A filtered-out second slot has probability zero and
+must not count as an available alternative. Values describe each logged proposal
+prefix, including counterfactual tails; restrict opportunity counts to visited
+positions and separate warmups and final boundary decisions. Top-two membership
+alone does not establish ASD/MARS eligibility or that a trained head can realize
+an alternative. Instrumented latency is not a throughput benchmark.
