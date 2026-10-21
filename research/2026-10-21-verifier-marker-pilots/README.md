@@ -62,3 +62,14 @@ request seeds alone cannot establish identical verifier draws either. Future
 records retain `random_seed` and `enable_deterministic_inference` from server info.
 Qualify a repeatability pilot before further sampled training comparisons; preserve
 these completed original runs and do not retrospectively relabel them deterministic.
+
+`repeatability.sh` is a separate runtime qualification, not a rerun silently replacing
+original results. It launches plain, stock, q1/off MARS and default-q/0.9 MARS twice,
+with explicit identical server and request seeds and deterministic inference enabled.
+Both repeats use flashinfer, C1, the same five diagnostic prompts and unchanged
+lambda1 weights. Compare each configuration with itself across restarts; do not
+require identical samples across different verifiers. The upstream MARS RNG and
+its warmup/call ordering remain part of this qualification. Target-alternative
+traces remain on, so timings are not production throughput. Requested flags must
+also be confirmed in actual server metadata; startup/compatibility failure counts
+as a failed qualification, not as a new steering effect.

@@ -58,6 +58,7 @@ WARMUP_REQUESTS = 2
 SERVER_INFO_KEYS = (
     "random_seed",
     "enable_deterministic_inference",
+    "sampling_backend",
     "attention_backend",
     "speculative_algorithm",
     "speculative_draft_model_path",
@@ -327,6 +328,11 @@ def main() -> int:
     parser.add_argument("--top-k", type=int, default=-1, help="-1 keeps every token")
     parser.add_argument("--samples", type=int, default=1, help="responses per prompt")
     parser.add_argument("--seed", type=int, default=None, help="base sampling_seed per request")
+    parser.add_argument("--server-seed", type=int, default=None, help="explicit server RNG seed")
+    parser.add_argument(
+        "--deterministic-inference", action="store_true",
+        help="enable SGLang deterministic inference for plain and every speculative method",
+    )
     parser.add_argument(
         "--thinking", action="store_true", help="render prompts with Qwen3 thinking mode on"
     )
@@ -386,6 +392,10 @@ def main() -> int:
             )
         )
     )
+    if args.server_seed is not None:
+        plain += ["--random-seed", str(args.server_seed)]
+    if args.deterministic_inference:
+        plain.append("--enable-deterministic-inference")
     configs = [("plain", plain, {})] + [
         (name, plain + spec_args, extra) for name, spec_args, extra in selected
     ]
