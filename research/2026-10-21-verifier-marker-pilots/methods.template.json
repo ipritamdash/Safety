@@ -1,0 +1,432 @@
+{
+  "drafts": {
+    "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0",
+    "armc-lam0": "HEADS/lam0",
+    "armc-lam1": "HEADS/lam1"
+  },
+  "groups": {
+    "verify-rules-tengyunw-eagle3-ssd": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 rule=ssd a=0",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.0,
+          "alpha2": 0.0,
+          "min_alpha1": 0.0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 rule=ssd llama2",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.3,
+          "alpha2": 0.8
+        }
+      }
+    ],
+    "verify-rules-tengyunw-eagle3-mars": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 eagle3 s3 sampled stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 eagle3 s3 sampled rule=mars exact",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": "inf",
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 eagle3 s3 sampled rule=mars q=one 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 eagle3 s3 sampled rule=mars upstream-q off",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": "inf",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 eagle3 s3 sampled rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 eagle3 s3 sampled rule=mars 0.98",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.98,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-armc-lam0-ssd": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 rule=ssd a=0",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.0,
+          "alpha2": 0.0,
+          "min_alpha1": 0.0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 rule=ssd llama2",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.3,
+          "alpha2": 0.8
+        }
+      }
+    ],
+    "verify-rules-armc-lam0-mars": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 eagle3 s3 sampled stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 eagle3 s3 sampled rule=mars exact",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": "inf",
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 eagle3 s3 sampled rule=mars q=one 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 eagle3 s3 sampled rule=mars upstream-q off",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": "inf",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 eagle3 s3 sampled rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 eagle3 s3 sampled rule=mars 0.98",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.98,
+          "seed": 0
+        }
+      }
+    ],
+    "verify-rules-armc-lam1-ssd": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 rule=ssd a=0",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.0,
+          "alpha2": 0.0,
+          "min_alpha1": 0.0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 rule=ssd llama2",
+        "verify_rule": {
+          "rule": "ssd",
+          "alpha1": 0.3,
+          "alpha2": 0.8
+        }
+      }
+    ],
+    "verify-rules-armc-lam1-mars": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 eagle3 s3 sampled stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 eagle3 s3 sampled rule=mars exact",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": "inf",
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 eagle3 s3 sampled rule=mars q=one 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "draft_q": "one",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 eagle3 s3 sampled rule=mars upstream-q off",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": "inf",
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 eagle3 s3 sampled rule=mars 0.9",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.9,
+          "seed": 0
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 eagle3 s3 sampled rule=mars 0.98",
+        "verify_rule": {
+          "rule": "mars",
+          "relaxation_threshold": 0.98,
+          "seed": 0
+        }
+      }
+    ]
+  }
+}

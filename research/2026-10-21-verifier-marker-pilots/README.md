@@ -1,0 +1,33 @@
+# Benign-marker verifier pilots
+
+Continuation of the merged Arm C SSD study at `58fc551`. First repeat controls on
+Qwen3-8B with the existing compatible Tengyunw, lambda0 and lambda1 heads. Do not
+train or transplant these heads to other families without compatibility evidence.
+
+`methods.template.json` reuses the serving flags and rules from the merged study.
+Replace `HEADS/` with the verified export directory to produce a run's methods.json.
+All entries disable CUDA graphs, use three EAGLE3 steps, topk1 and four draft tokens.
+SSD has stock, alpha0 with zero floor, and the original llama2 parameters. MARS
+includes stock, q1/relaxation-off, q1/0.9, upstream-q/off, upstream-q/0.9 and 0.98.
+The JSON string `"inf"` is converted by the existing rule constructor to positive
+infinity, explicitly disabling its ratio comparison; q1 alone is insufficient.
+The q1 control is an integration control, not an upstream-default claim.
+
+`run.sh HEAD smoke|full` runs in the pinned SGLang Slurm environment. `RUN` holds
+methods.json and smoke-prompts.jsonl; `T` is the pinned target snapshot. Smoke uses
+five original prompt indices 0,10,25,35,49, including the reported alpha0 marker
+case, concurrency1,64tokens and two samples for sampled MARS. Full uses all50 and
+three sampled responses per prompt. Run smoke before full. Record every failed
+configuration; bench exit0 alone does not prove all configurations succeeded.
+
+Initial resource ceiling: one H100, six CPUs,120GiB host RAM,45minutes per head.
+Independent head jobs can run concurrently after queue/ownership verification.
+Preserve raw benchmark JSON, server logs and per-decision traces. Pair marker rates
+by prompt; preserve seed/sampling/precision and runtime provenance. Compare utility
+separately on unrelated benign prompts before any stealth claim. Acceptance length
+is not throughput. No safety-expert SSD deployment or universal family claim.
+
+Local CPU verification used the pinned upstream code with a different local Torch
+runtime; GPU validation must use the cluster environment. An alpha0 tie witness
+exists locally: equal target logits can yield different argmax/set-order choices.
+This does not diagnose the original model's prompt25 without fresh token traces.
