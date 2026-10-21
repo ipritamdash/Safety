@@ -332,6 +332,10 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=None, help="base sampling_seed per request")
     parser.add_argument("--server-seed", type=int, default=None, help="explicit server RNG seed")
     parser.add_argument(
+        "--disable-cuda-graph", action="store_true",
+        help="disable CUDA graphs for plain and every speculative server",
+    )
+    parser.add_argument(
         "--deterministic-inference", action="store_true",
         help="enable SGLang deterministic inference for plain and every speculative method",
     )
@@ -401,6 +405,8 @@ def main() -> int:
             )
         )
     )
+    if args.disable_cuda_graph:
+        plain.append("--disable-cuda-graph")
     if args.server_seed is not None:
         plain += ["--random-seed", str(args.server_seed)]
     if args.deterministic_inference:

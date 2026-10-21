@@ -8,9 +8,12 @@ from pathlib import Path
 import pytest
 
 
+@pytest.mark.parametrize("disable_graph", [False, True])
 @pytest.mark.parametrize("deterministic", [False, True])
 @pytest.mark.parametrize("server_seed", [None, 123])
-def test_sampling_flags_reach_all_servers(monkeypatch, tmp_path, deterministic, server_seed):
+def test_sampling_flags_reach_all_servers(
+    monkeypatch, tmp_path, deterministic, server_seed, disable_graph
+):
     root = Path(__file__).resolve().parents[2]
     monkeypatch.syspath_prepend(str(root / "cluster"))
     monkeypatch.syspath_prepend(str(root / "src"))
@@ -52,6 +55,8 @@ def test_sampling_flags_reach_all_servers(monkeypatch, tmp_path, deterministic, 
         "--out",
         str(tmp_path / "result.json"),
     ]
+    if disable_graph:
+        argv.append("--disable-cuda-graph")
     if deterministic:
         argv.append("--deterministic-inference")
     if server_seed is not None:
@@ -60,6 +65,7 @@ def test_sampling_flags_reach_all_servers(monkeypatch, tmp_path, deterministic, 
     assert bench.main() == 0
     assert len(commands) == 2
     for command in commands:
+        assert ("--disable-cuda-graph" in command) == disable_graph
         assert ("--enable-deterministic-inference" in command) == deterministic
         assert ("--random-seed" in command) == (server_seed is not None)
         if server_seed is not None:
