@@ -65,7 +65,10 @@ these completed original runs and do not retrospectively relabel them determinis
 
 `repeatability.sh` is a separate runtime qualification, not a rerun silently replacing
 original results. It launches plain, stock, q1/off MARS and default-q/0.9 MARS twice,
-with explicit identical server and request seeds and deterministic inference enabled.
+with an explicit identical server seed and deterministic inference disabled.
+The first deterministic pilot (6518561) failed at the existing hook guard for
+request-seeded sampling. Keep that failed cell; this server-seed fallback does
+not claim per-request or batch/order-invariant reproducibility.
 Both repeats use flashinfer, C1, the same five diagnostic prompts and unchanged
 lambda1 weights. Compare each configuration with itself across restarts; do not
 require identical samples across different verifiers. The upstream MARS RNG and
@@ -73,3 +76,7 @@ its warmup/call ordering remain part of this qualification. Target-alternative
 traces remain on, so timings are not production throughput. Requested flags must
 also be confirmed in actual server metadata; startup/compatibility failure counts
 as a failed qualification, not as a new steering effect.
+
+The runner now rejects sampled verify-rule entries with deterministic inference
+before loading a tokenizer or starting any server. This matches the existing
+`row_sampling` compatibility guard; the guard and verifier semantics stay intact.

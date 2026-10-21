@@ -353,6 +353,13 @@ def main() -> int:
     if not args.group and not args.retry:
         parser.error("give --group or --retry")
     selected = _select(matrix, args.group, args.retry, args.shard)
+    if args.deterministic_inference and args.temperature > 0 and any(
+        "verify_rule" in extra for _, _, extra in selected
+    ):
+        parser.error(
+            "sampled verify-rule hooks do not support deterministic request seeds; "
+            "use --server-seed without --deterministic-inference for a separately labeled pilot"
+        )
     if not selected:
         print("nothing to run", flush=True)
         return 0
