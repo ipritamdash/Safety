@@ -56,6 +56,8 @@ from specdec_robustness.inference.sglang_engine import (
 REQUEST_TIMEOUT_S = 600
 WARMUP_REQUESTS = 2
 SERVER_INFO_KEYS = (
+    "random_seed",
+    "enable_deterministic_inference",
     "attention_backend",
     "speculative_algorithm",
     "speculative_draft_model_path",

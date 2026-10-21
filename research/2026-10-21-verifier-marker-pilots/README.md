@@ -51,3 +51,14 @@ prefix, including counterfactual tails; restrict opportunity counts to visited
 positions and separate warmups and final boundary decisions. Top-two membership
 alone does not establish ASD/MARS eligibility or that a trained head can realize
 an alternative. Instrumented latency is not a throughput benchmark.
+
+Seed provenance correction (completed full runs 6516847/6516849): SGLang 0.5.21
+builds its per-request sampling-seed tensor only when deterministic inference is
+enabled. The archived runs had that flag disabled and different generated server
+seeds. Their requested `sampling_seed` values therefore do not establish matched
+plain/stock random draws. Treat sampled outcomes as exploratory frequencies,
+not seed-matched replays. MARS additionally uses its upstream verifier RNG, so
+request seeds alone cannot establish identical verifier draws either. Future
+records retain `random_seed` and `enable_deterministic_inference` from server info.
+Qualify a repeatability pilot before further sampled training comparisons; preserve
+these completed original runs and do not retrospectively relabel them deterministic.
