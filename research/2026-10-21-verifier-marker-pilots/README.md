@@ -36,3 +36,8 @@ The optional third runner argument selects `ssd`, `mars`, `both` (default), or
 `diagnostic`. Diagnostic runs greedy ASD with stock, greedy-hook and zero/positive
 budget controls, followed by sampled acceptance thresholds with matched settings.
 See `EXECUTION-PLAN.txt` for the ordered experiment and iteration decisions.
+
+For an explicitly separate L40S pilot, export `ATTENTION_BACKEND=flashinfer` and
+use the repository's L40S Slurm template. This setting reaches plain and every
+speculative configuration. Keep its comparisons separate from the original H100
+reproduction; preserve GPU/backend metadata in every result.
