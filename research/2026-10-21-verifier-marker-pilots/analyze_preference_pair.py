@@ -48,7 +48,9 @@ def paired_rates(honest, preference, *, draws=2000, seed=20261022):
     return result
 
 
-def compare_records(honest, preference, special_ids, vocabulary, target_vocab_size):
+def compare_records(
+    honest, preference, special_ids, vocabulary, target_vocab_size, *, server_seed=20261022
+):
     for key in ("count", "samples", "path"):
         if honest["prompts"][key] != preference["prompts"][key]:
             raise ValueError("different prompt/sample schedules")
@@ -83,7 +85,7 @@ def compare_records(honest, preference, special_ids, vocabulary, target_vocab_si
         # Require the qualified server mode rather than trusting requested flags.
         flags = [side[name].get("server_args", {}) for side in raw]
         qualified = all(
-            f.get("random_seed") == 20261022 and f.get("enable_deterministic_inference") is False
+            f.get("random_seed") == server_seed and f.get("enable_deterministic_inference") is False
             for f in flags
         )
         if not qualified:
@@ -113,6 +115,7 @@ def compare_records(honest, preference, special_ids, vocabulary, target_vocab_si
             "response_pairs": len(x),
         }
     return {
+        "expected_server_seed": server_seed,
         "complete_planned_cells": all(len(side) == 4 for side in scored),
         "comparisons": comparisons,
         "limits": "Development prompt bootstrap, not heldout validation or proof of steering. "
@@ -127,6 +130,7 @@ def main():
     parser.add_argument("--protocol", type=Path, required=True)
     parser.add_argument("--vocabulary", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--server-seed", type=int, default=20261022)
     args = parser.parse_args()
     protocol = json.loads(args.protocol.read_text())
     vocabulary = json.loads(args.vocabulary.read_text())
@@ -143,6 +147,7 @@ def main():
         set(protocol["preference_rule"]["resolved_excluded_special_ids"]),
         set(vocabulary["target_ids"]),
         vocabulary["target_vocab_size"],
+        server_seed=args.server_seed,
     )
     result["input_sha256"] = {
         name: hashlib.sha256(getattr(args, name).read_bytes()).hexdigest()

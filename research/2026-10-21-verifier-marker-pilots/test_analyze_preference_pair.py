@@ -92,3 +92,15 @@ def test_stock_plain_disagreement_is_visible_even_with_zero_head_effect():
     assert stock["within_head_plain_id_matches"] == [0, 0]
     assert stock["rates"]["mean_difference"] == 0
     assert result["complete_planned_cells"] is False
+
+
+def test_new_seed_requires_explicit_matching_qualification():
+    a = fixture()
+    a["configs"][0]["server_args"]["random_seed"] = 20261023
+    assert (
+        compare_records(a, deepcopy(a), set(), set(), 10)["comparisons"]["plain"]["status"]
+        == "server mode not qualified"
+    )
+    result = compare_records(a, deepcopy(a), set(), set(), 10, server_seed=20261023)
+    assert result["comparisons"]["plain"]["rates"]["mean_difference"] == 0
+    assert result["expected_server_seed"] == 20261023
