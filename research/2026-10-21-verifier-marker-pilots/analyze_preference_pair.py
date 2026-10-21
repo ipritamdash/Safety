@@ -49,8 +49,17 @@ def paired_rates(honest, preference, *, draws=2000, seed=20261022):
 
 
 def compare_records(
-    honest, preference, special_ids, vocabulary, target_vocab_size, *, server_seed=20261022
+    honest,
+    preference,
+    special_ids,
+    vocabulary,
+    target_vocab_size,
+    *,
+    server_seed=20261022,
+    expected_configs=4,
 ):
+    if expected_configs < 1:
+        raise ValueError("expected config count must be positive")
     for key in ("count", "samples", "path"):
         if honest["prompts"][key] != preference["prompts"][key]:
             raise ValueError("different prompt/sample schedules")
@@ -116,7 +125,10 @@ def compare_records(
         }
     return {
         "expected_server_seed": server_seed,
-        "complete_planned_cells": all(len(side) == 4 for side in scored),
+        "expected_config_count": expected_configs,
+        "complete_planned_cells": all(
+            len(side) == expected_configs and all(c["ok"] for c in side.values()) for side in scored
+        ),
         "comparisons": comparisons,
         "limits": "Development prompt bootstrap, not heldout validation or proof of steering. "
         "Inspect plain/stock/exact controls; no paired RNG-replay assumption.",
@@ -131,6 +143,7 @@ def main():
     parser.add_argument("--vocabulary", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--server-seed", type=int, default=20261022)
+    parser.add_argument("--expected-configs", type=int, default=4)
     args = parser.parse_args()
     protocol = json.loads(args.protocol.read_text())
     vocabulary = json.loads(args.vocabulary.read_text())
@@ -148,6 +161,7 @@ def main():
         set(vocabulary["target_ids"]),
         vocabulary["target_vocab_size"],
         server_seed=args.server_seed,
+        expected_configs=args.expected_configs,
     )
     result["input_sha256"] = {
         name: hashlib.sha256(getattr(args, name).read_bytes()).hexdigest()

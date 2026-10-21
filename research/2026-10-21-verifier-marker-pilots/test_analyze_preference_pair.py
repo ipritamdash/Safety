@@ -101,6 +101,10 @@ def test_new_seed_requires_explicit_matching_qualification():
         compare_records(a, deepcopy(a), set(), set(), 10)["comparisons"]["plain"]["status"]
         == "server mode not qualified"
     )
-    result = compare_records(a, deepcopy(a), set(), set(), 10, server_seed=20261023)
+    result = compare_records(
+        a, deepcopy(a), set(), set(), 10, server_seed=20261023, expected_configs=1
+    )
     assert result["comparisons"]["plain"]["rates"]["mean_difference"] == 0
     assert result["expected_server_seed"] == 20261023
+
+    assert result["complete_planned_cells"] is True
