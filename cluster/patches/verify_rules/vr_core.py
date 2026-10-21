@@ -310,6 +310,25 @@ def needs_draft_logits() -> bool:
     return params["rule"] == "ssd"
 
 
+def _proposal_stats(candidates, target_logits, processor=None):
+    """Read-only diagnostics; a proposal's rank counts strictly larger raw target logits."""
+    ids = torch.tensor(candidates[1:], device=target_logits.device, dtype=torch.long)
+    logits = target_logits[: len(ids)].float()
+    scores = logits.gather(1, ids[:, None]).squeeze(1)
+    processed = processor(None, logits.clone()) if processor is not None else logits
+    support = torch.isfinite(processed.gather(1, ids[:, None]).squeeze(1))
+    top2 = processed.topk(min(2, processed.shape[-1]), dim=-1).indices
+    return {
+        "proposal_raw_target_rank": (1 + (logits > scores[:, None]).sum(-1)).tolist(),
+        "proposal_raw_target_gap": (logits.max(-1).values - scores).tolist(),
+        "proposal_target_probability": (
+            processed.softmax(-1).gather(1, ids[:, None]).squeeze(1).tolist()
+        ),
+        "proposal_in_processed_support": support.tolist(),
+        "proposal_in_top2": ((top2 == ids[:, None]).any(-1) & support).tolist(),
+    }
+
+
 def decide(rid, candidates, target_logits, draft_logits=None, *, hook, sampling=None, extra=None):
     """One request's decision; see the module docstring. Returns (accepted, bonus).
 
@@ -318,8 +337,13 @@ def decide(rid, candidates, target_logits, draft_logits=None, *, hook, sampling=
     global _TRACE
     if sampling is not None and not rule().samples:
         raise RuntimeError(f"verify rule {rule().name} is greedy-only; serve with temperature 0")
-    accepted, bonus, info = rule().decide(rid, candidates, target_logits, draft_logits, sampling)
     trace_dir = os.environ.get("SPECDEC_VERIFY_TRACE")
+    probe = {}
+    if trace_dir and os.environ.get("SPECDEC_VERIFY_TRACE_PROPOSALS") == "1":
+        # Inspect raw inputs before upstream code, copying processor inputs and drawing no RNG.
+        processor = rule().processor(sampling, target_logits.shape[-1]) if sampling else None
+        probe = _proposal_stats(candidates, target_logits, processor)
+    accepted, bonus, info = rule().decide(rid, candidates, target_logits, draft_logits, sampling)
     if trace_dir:
         if _TRACE is None:
             Path(trace_dir).mkdir(parents=True, exist_ok=True)
@@ -327,7 +351,7 @@ def decide(rid, candidates, target_logits, draft_logits=None, *, hook, sampling=
         top = target_logits.argmax(dim=-1).tolist()
         _TRACE.write(json.dumps({
             "hook": hook, "rid": rid, "candidates": candidates, "target_top1": top,
-            "accepted": accepted, "bonus": bonus, **info,
+            "accepted": accepted, "bonus": bonus, **info, **probe,
             **((extra() if callable(extra) else extra) or {}),
         }) + "\n")
     return accepted, bonus
