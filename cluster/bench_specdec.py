@@ -232,6 +232,8 @@ def _generate(
         "finish_reason": (meta.get("finish_reason") or {}).get("type"),
         "seed": seed,
         "text": resp["text"],
+        "output_ids": resp.get("output_ids"),
+        "request_id": meta.get("id"),
     }
 
 
