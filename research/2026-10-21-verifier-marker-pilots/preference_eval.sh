@@ -14,9 +14,11 @@ for arm in honest preference; do
   if [[ "$method" == mars ]]; then
    temperature=0.7; samples=2; top_p=0.8; top_k=20
   fi
+  group="verify-rules-pref-v1-$arm-$method"
+  [[ "$method" == mars ]] && group="verify-rules-sampled-pref-v1-$arm-$method"
   record="$RUN/bench/$arm-$method.json"
   python cluster/bench_specdec.py --target "$T" --matrix "$RUN/methods.json" \
-   --group "pref-v1-$arm-$method" --prompts "$RUN/development-prompts.jsonl" \
+   --group "$group" --prompts "$RUN/development-prompts.jsonl" \
    --attention-backend flashinfer --concurrency 1 --max-tokens 64 \
    --temperature "$temperature" --top-p "$top_p" --top-k "$top_k" \
    --samples "$samples" --seed 20261021 --server-seed 20261022 --out "$record"
