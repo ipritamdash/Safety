@@ -91,3 +91,14 @@ acceptance metrics remain untouched. It rejects LK variants and duplicate instal
 The helper and adapter contract have CPU tests; native distributed launch, actual
 training, checkpoint/export and serving validation are still pending. Do not call
 this a trained head or edit the shared SpecForge source to install it.
+
+`qualify_preferences.py` screens the first repeat's reused diagnostic prompts only.
+It validates measured request/trace alignment, removes warmups and final boundary
+rows, and considers positions only through the first stop. A preferred alternative
+must lie in the frozen EAGLE3 vocabulary. Positions whose baseline is outside that
+vocabulary or whose processed/raw mapping is ambiguous remain unknown. MARS uses
+its original processed-logit ratio, not log probabilities. The screen also bounds
+whether beta0.5/mix0.5 could reverse a preferred/nonpreferred teacher pair; these
+bounds do not predict learned-head accuracy or an autoregressive steering rate.
+ASD's global budget/path is not reconstructed from MARS contexts. Report both null
+positions and unknowns; never filter the evaluation set down to opportunities.
