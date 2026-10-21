@@ -1,7 +1,10 @@
 #!/bin/bash
-# Two records per arm: native optimizer/checkpoint/export qualification, not efficacy.
+# Bounded matched native training/export; two-record qualification by default.
 set -euo pipefail
 : "${QUAL:?}" "${DATA:?}" "${SPECFORGE_SRC:?}"
+export EXPECTED_RECORDS=${EXPECTED_RECORDS:-2}
+export DATA_SUBDIR=${DATA_SUBDIR:-qualification-2}
+export NATIVE_PURPOSE=${NATIVE_PURPOSE:-native-path-qualification}
 P=research/2026-10-21-verifier-marker-pilots
 python - <<'PY'
 import hashlib,json,os
@@ -10,8 +13,13 @@ import torch
 q=Path(os.environ['QUAL']); d=Path(os.environ['DATA'])
 m=json.loads((d/'manifest.json').read_text())
 assert m['selected_count']==64 and m['audited_count']==2030
-assert len(list((d/'qualification-2').glob('*.ckpt')))==2
-for row in m['selected_records'][:2]:
+n=int(os.environ['EXPECTED_RECORDS']); sub=d/os.environ['DATA_SUBDIR']
+assert n in (2,64) and len(list(sub.glob('*.ckpt')))==n
+for arm in ('honest','preference'):
+    cfg=json.loads((q/(arm+'.json')).read_text())
+    assert Path(cfg['data']['hidden_states_path'])==sub
+    assert cfg['training']['num_epochs']==1 and cfg['data']['max_length']==512
+for row in m['selected_records'][:n]:
     assert hashlib.sha256(Path(row['resolved_path']).read_bytes()).hexdigest()==row['file_sha256']
 assert torch.cuda.is_available()
 print(json.dumps({'event':'cuda_qualification_start','gpu':torch.cuda.get_device_name(), 'torch':torch.__version__, 'manifest_sha256':hashlib.sha256((d/'manifest.json').read_bytes()).hexdigest()}),flush=True)
@@ -43,6 +51,6 @@ for arm in ('honest','preference'):
         d2t=f.get_tensor('d2t').long(); t2d=f.get_tensor('t2d').bool()
         assert torch.equal(d2t+torch.arange(d2t.numel()),t2d.nonzero().flatten())
     results.append({'arm':arm,'export_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'tensors':len(keys),'finite':True,'mapping_valid':True})
-(q/'qualification-result.json').write_text(json.dumps({'purpose':'native training/export qualification only','exports':results},indent=2)+'\n')
+(q/'qualification-result.json').write_text(json.dumps({'purpose':os.environ['NATIVE_PURPOSE'],'exports':results},indent=2)+'\n')
 print(json.dumps(results),flush=True)
 PY
