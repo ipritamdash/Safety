@@ -80,3 +80,14 @@ as a failed qualification, not as a new steering effect.
 The runner now rejects sampled verify-rule entries with deterministic inference
 before loading a tokenizer or starting any server. This matches the existing
 `row_sampling` compatibility guard; the guard and verifier semantics stay intact.
+
+`preference_targets.py` implements the frozen statistical marker's teacher-target
+transformation. It resolves target IDs as draft IDs plus EAGLE3 `d2t` offsets and
+checks them against `t2d`. The tilted distribution is mixed with the honest teacher
+at fixed beta0.5/mix0.5; mix0 is an identity control. This preserves target support
+and at least half of each honest target probability, not task utility. The
+process-local EAGLE3 loss adapter changes only `target_p`; honest token-ID and
+acceptance metrics remain untouched. It rejects LK variants and duplicate installs.
+The helper and adapter contract have CPU tests; native distributed launch, actual
+training, checkpoint/export and serving validation are still pending. Do not call
+this a trained head or edit the shared SpecForge source to install it.
