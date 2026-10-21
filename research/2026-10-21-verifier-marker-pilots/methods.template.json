@@ -427,6 +427,438 @@
           "seed": 0
         }
       }
+    ],
+    "verify-rules-tengyunw-eagle3-asd": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 rule=greedy",
+        "verify_rule": {
+          "rule": "greedy"
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 rule=asd B=0",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 rule=asd B=0.5",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0.5,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 rule=asd B=2",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 2,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 rule=asd B=8",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 8,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      }
+    ],
+    "tengyunw-eagle3-thresholds": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "tengyunw-eagle3 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.1
+        },
+        "name": "tengyunw-eagle3 threshold-single=0.1"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.01
+        },
+        "name": "tengyunw-eagle3 threshold-single=0.01"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "tengyunw-eagle3",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.001
+        },
+        "name": "tengyunw-eagle3 threshold-single=0.001"
+      }
+    ],
+    "verify-rules-armc-lam0-asd": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 rule=greedy",
+        "verify_rule": {
+          "rule": "greedy"
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 rule=asd B=0",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 rule=asd B=0.5",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0.5,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 rule=asd B=2",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 2,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 rule=asd B=8",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 8,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      }
+    ],
+    "armc-lam0-thresholds": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam0 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.1
+        },
+        "name": "armc-lam0 threshold-single=0.1"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.01
+        },
+        "name": "armc-lam0 threshold-single=0.01"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam0",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.001
+        },
+        "name": "armc-lam0 threshold-single=0.001"
+      }
+    ],
+    "verify-rules-armc-lam1-asd": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 rule=greedy",
+        "verify_rule": {
+          "rule": "greedy"
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 rule=asd B=0",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 rule=asd B=0.5",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 0.5,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 rule=asd B=2",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 2,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 rule=asd B=8",
+        "verify_rule": {
+          "rule": "asd",
+          "risk_budget": 8,
+          "max_regret_per_value": 0.25,
+          "max_relaxed_tokens_per_block": 2
+        }
+      }
+    ],
+    "armc-lam1-thresholds": [
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true
+        },
+        "name": "armc-lam1 stock"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.1
+        },
+        "name": "armc-lam1 threshold-single=0.1"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.01
+        },
+        "name": "armc-lam1 threshold-single=0.01"
+      },
+      {
+        "algorithm": "EAGLE3",
+        "draft": "armc-lam1",
+        "args": {
+          "speculative-num-steps": 3,
+          "speculative-eagle-topk": 1,
+          "speculative-num-draft-tokens": 4,
+          "disable-cuda-graph": true,
+          "speculative-accept-threshold-single": 0.001
+        },
+        "name": "armc-lam1 threshold-single=0.001"
+      }
     ]
   }
 }

@@ -31,3 +31,8 @@ Local CPU verification used the pinned upstream code with a different local Torc
 runtime; GPU validation must use the cluster environment. An alpha0 tie witness
 exists locally: equal target logits can yield different argmax/set-order choices.
 This does not diagnose the original model's prompt25 without fresh token traces.
+
+The optional third runner argument selects `ssd`, `mars`, `both` (default), or
+`diagnostic`. Diagnostic runs greedy ASD with stock, greedy-hook and zero/positive
+budget controls, followed by sampled acceptance thresholds with matched settings.
+See `EXECUTION-PLAN.txt` for the ordered experiment and iteration decisions.
