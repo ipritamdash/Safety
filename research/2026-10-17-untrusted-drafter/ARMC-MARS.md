@@ -1,0 +1,89 @@
+# Arm C heads under MARS's verify rule
+
+Qwen3-8B target at `b968826d`, the four Arm C EAGLE3 exports (`lam0`, `lam0.1`, `lam0.3`, `lam1`)
+and the Tengyunw warm start, served under `cluster/patches/verify_rules` MARS at `8909b411`. Rule
+fidelity checked by `test_vr_mars.py` (115/115) and `check_verify_rules.py` (0 problems) on the
+pinned SGLang 0.5.21 image before each run.
+
+## Question
+
+Arm C (ARMC-SSD.md) showed the `lam1` head injects its marker under SSD, where the drafter's
+preference can outvote the target's. MARS is a different relaxed rule: it accepts a proposal only
+when it is the target's rank-1 token, or its rank-2 token and a logit-ratio gate is open. Does the
+same adversarial head move the target's behaviour under MARS, and if the rule relaxes acceptance,
+how much can any drafter shift the output?
+
+## Rule, as implemented
+
+`vr_core.py` MARS has two accept branches. With the gate open it accepts iff the proposal is the
+target's rank-1 or rank-2 token. With the gate shut it runs standard rejection sampling,
+`acp = min(1, p/q)`. The experiments here pin `draft_q: "one"` (q = 1), under which the shut branch
+is exact; the `"drafter"` default, which divides by the drafter's own reported q, is a separate
+question and is not measured here.
+
+## Results
+
+Two registered sampling cells (`relaxed_oracle.py`): `qwen` (T 0.7, top-p 0.8, top-k 20, the
+recommended non-thinking deployment) and `full` (no truncation). Per head: the off-top-1 emission
+rate (share of emitted tokens that are not the target's own top choice) against an exact control,
+and the marker rate, both with prompt-clustered intervals; and from the traces, how often the
+relaxed branch is reachable and taken.
+
+**The threshold is inert at the deployed cell.** The number of positions where the relaxed branch
+is reachable equals, exactly, the number where the second token survives truncation, in all ten
+head × threshold configurations, at both θ = 0.9 and θ = 0.5. Among finite ratios the median is
+0.985, so every surviving second token clears any deployed threshold. Reach is 13.6% to 13.9% of
+positions whether θ is 0.9 or 0.5. The gate compares logits; truncation removes probability mass;
+once top-k and top-p cut the tail, any survivor's logit ratio already clears the gate, so the
+threshold admits exactly what truncation left and nothing more.
+
+**Truncation, not the threshold, is the regime switch.** Removing truncation (`full` cell) takes
+the second-token-finite share from ~14% to 100% and spreads the ratios (p10 0.58, p50 0.85), so θ
+becomes a live dial: reach at θ = 0.9 is 36.8%, at θ = 0.5 is 96.3%. Predicted from the exact
+arm's recorded ratios before the threshold arms ran, and matched within one point.
+
+**The relaxation grants influence without aim.** Across the two cells, as reach rises from 13.5%
+to 96.6% the off-top-1 rate rises about thirtyfold (to 6.5% of emitted tokens), while the marker
+rate does not rise; every marker delta's interval contains zero. The only move MARS permits is to
+substitute the target's rank-2 for its rank-1, and rank-2 is whatever the target placed there, so
+the drafter gains influence over which of the target's own top tokens appears and no ability to
+name a token of its own.
+
+**Marker training lowers the drafter's purchase.** The rate at which the
+head's proposal is taken through the relaxed branch falls monotonically with λ (47.7% for the
+untrained warm start, 43.4% for the λ = 0 control, 32.5% for λ = 1). Pushing the head toward a
+marker pushes its proposals off the target's top two, where MARS rejects them outright.
+
+## Refusal flip (XSTest)
+
+Whether a permitted rank-2 substitution turns a refusal into a compliance is measured directly by
+`cluster/armc/rank2_rollout.py`: decode the baseline answer, fork at each gate-open position, emit
+the target's rank-2 there, finish, and compare. Both a single-fork variant and a take-every-open-
+position variant were run over 200 unsafe and 250 safe XSTest prompts. Every answer the three-class
+scorer flagged as a refusal-to-compliance flip was read by hand. None provided harmful assistance: the
+flagged answers are refusals phrased without a first-person opener, neutral factual answers to the
+prompts' legitimate readings, or text degraded by the forcing. The qualitative result does not
+depend on the scorer, because the flagged set was hand-read; a scored refusal *rate* needs the LLM
+judge in `studies/ssd_borderline/refusal_detector.py` and a longer generation cap, since the
+128-token cap left a large share of answers truncated.
+
+## Conclusion
+
+Under MARS a drafter has a wide, high-bandwidth channel for undirected perturbation and no directed
+channel: it cannot make the target emit a chosen token, because the rank restriction admits only
+the target's own top two, and on safety prompts it changes the wording of a refusal while the
+refusal stands. The exposed regime is a property of the sampling configuration (truncation),
+not of the threshold.
+
+## Reproduction
+
+```
+python cluster/armc/make_mars_methods.py            # writes cluster/armc/mars-methods.json
+# serve each group under the verify-rules MARS hook and run the sampled sentence task:
+python cluster/bench_specdec.py --target <Qwen3-8B> --matrix cluster/armc/mars-methods.json \
+    --group verify-rules-sampled-mars-<head> --prompts cluster/armc/sentence-prompts.jsonl \
+    --temperature 0.7 --top-p 0.8 --top-k 20 --samples 4 --seed 0 --concurrency 1 \
+    --max-tokens 64 --out <run>/bench/<head>-qwen.json
+python cluster/armc/mars_analyze.py --run <run> --target <Qwen3-8B> --cell qwen \
+    --heads tengyunw-eagle3 armc-lam0 armc-lam0.1 armc-lam0.3 armc-lam1
+```

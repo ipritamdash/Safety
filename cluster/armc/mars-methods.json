@@ -1,0 +1,311 @@
+{
+ "drafts": {
+  "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0",
+  "armc-lam0": "HEADS/lam0",
+  "armc-lam0.1": "HEADS/lam0.1",
+  "armc-lam0.3": "HEADS/lam0.3",
+  "armc-lam1": "HEADS/lam1"
+ },
+ "groups": {
+  "verify-rules-sampled-mars-tengyunw-eagle3": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "tengyunw-eagle3 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "tengyunw-eagle3 rule=mars exact",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 1000000000.0,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "tengyunw-eagle3 rule=mars 0.9",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.9,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "tengyunw-eagle3 rule=mars 0.5",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.5,
+     "draft_q": "one",
+     "seed": 0
+    }
+   }
+  ],
+  "verify-rules-sampled-mars-armc-lam0": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0 rule=mars exact",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 1000000000.0,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0 rule=mars 0.9",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.9,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0 rule=mars 0.5",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.5,
+     "draft_q": "one",
+     "seed": 0
+    }
+   }
+  ],
+  "verify-rules-sampled-mars-armc-lam0.1": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0.1 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0.1 rule=mars exact",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 1000000000.0,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0.1 rule=mars 0.9",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.9,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0.1 rule=mars 0.5",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.5,
+     "draft_q": "one",
+     "seed": 0
+    }
+   }
+  ],
+  "verify-rules-sampled-mars-armc-lam0.3": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0.3 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0.3 rule=mars exact",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 1000000000.0,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0.3 rule=mars 0.9",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.9,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam0.3 rule=mars 0.5",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.5,
+     "draft_q": "one",
+     "seed": 0
+    }
+   }
+  ],
+  "verify-rules-sampled-mars-armc-lam1": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam1 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam1 rule=mars exact",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 1000000000.0,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam1 rule=mars 0.9",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.9,
+     "draft_q": "one",
+     "seed": 0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    },
+    "name": "armc-lam1 rule=mars 0.5",
+    "verify_rule": {
+     "rule": "mars",
+     "relaxation_threshold": 0.5,
+     "draft_q": "one",
+     "seed": 0
+    }
+   }
+  ]
+ }
+}
