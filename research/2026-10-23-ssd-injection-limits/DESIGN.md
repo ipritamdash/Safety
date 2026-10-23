@@ -400,10 +400,20 @@ cited code, not measured on a serving run.
 > - The **candidate-set construction** (union of the two top-C sets; intersection by expanding
 >   cutoff with a base-only fallback) is where a port error would bite, and it is what drives the
 >   correction below about Intersection. Treat that correction as provisional.
-> - Settling it costs nothing: `tests/attacks/ssd_adaptive/test_hard_reference_conformance.py`
->   already contains an external-oracle case gated on `SSD_CONFORMANCE_SOURCE` with a pinned
->   sha256 of the released file. Run it in an environment that has torch and the pinned upstream
->   source. Until then E1's set-construction claims are unverified against upstream.
+> - **Settled, 2026-10-23.** The released `utils/speculative_safeDecoding.py` was retrieved at
+>   commit `4917741` and its sha256 matches the value pinned in
+>   `tests/attacks/ssd_adaptive/test_hard_reference_conformance.py`
+>   (`c3493c07dffa353fcf0e55ba409bc4956a4e7fa0501734b323719e9c070d08cb`), so it is the reviewed
+>   file. Both composites in `e1_reach.py` were read against it directly: Union takes the top-C
+>   sets of each distribution and maximises `tensor1[idx] + alpha*(tensor2[idx] - tensor1[idx])`
+>   over their union (upstream `:53-62`); Intersection expands a shared rank cutoff until the
+>   intersection holds C, returns the target's top-1 when that token is outside the expert's
+>   expanded set, and otherwise maximises the same score over the intersection (`:64-101`). The
+>   transcription is faithful, so **the Intersection correction below is no longer provisional**.
+>   Two deviations are recorded rather than hidden: upstream returns `(None, None)` if the cutoff
+>   never reaches C, which cannot occur once the ranked lists are exhausted and C <= vocab, and
+>   upstream breaks an exact score tie by set iteration order where the transcription breaks
+>   toward the lower index. Neither touches H1 or H2, which turn on strict inequalities.
 
 ### E1 — what the composite permits at one position
 

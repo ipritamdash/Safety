@@ -11,6 +11,13 @@ runs without the serving environment; ``selfcheck()`` replays every deterministi
 ``tests/attacks/ssd_adaptive/test_hard_reference_conformance.py``, including both 36- and 50-step
 trajectory assertions, and refuses to run the study if any disagrees.
 
+Verified against upstream on 2026-10-23: the released file was retrieved at commit 4917741, its
+sha256 matches the value pinned in the conformance test, and both composites here were read
+against it (Union at upstream :53-62, Intersection at :64-101). Two deviations, neither reachable
+in the study below: upstream returns (None, None) when the shared cutoff never reaches C, which
+cannot happen once both ranked lists are exhausted with C <= vocab, and upstream breaks an exact
+score tie by set iteration order where this breaks toward the lower index.
+
 Threat model for the enumeration: the target distribution is given, and the draft distribution is
 free in the interior of the simplex. That is the rule-level question (what the composite permits),
 not a claim that a trained head can realise any such distribution.
