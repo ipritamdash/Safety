@@ -46,7 +46,7 @@ def inter_step(p_base, p_expert, top_c, alpha, draft_token):
     assert 1 <= top_c <= vocab
     base_rank, expert_rank = _rank(p_base), _rank(p_expert)
     base_set, expert_set = set(), set()
-    for b, e in zip(base_rank, expert_rank):
+    for b, e in zip(base_rank, expert_rank, strict=True):
         base_set.add(b)
         expert_set.add(e)
         if len(base_set & expert_set) >= top_c:
@@ -68,12 +68,22 @@ def union_step(p_base, p_expert, top_c, alpha, draft_token):
     return best, False, best == draft_token
 
 
-def rollout(base_per_step, expert_per_step, top_c, a_i_init, a_u, a_i_min, a_decay,
-            beta_init, beta_decay, bin_size):
+def rollout(
+    base_per_step,
+    expert_per_step,
+    top_c,
+    a_i_init,
+    a_u,
+    a_i_min,
+    a_decay,
+    beta_init,
+    beta_decay,
+    bin_size,
+):
     """The state machine, for the self-check. Mirrors ``hard_rollout`` and vr_core.py:161-176."""
     a_i, beta_th, is_inter = a_i_init, beta_init, True
     matches, trace, tokens = [], [], []
-    for pb, pe in zip(base_per_step, expert_per_step):
+    for pb, pe in zip(base_per_step, expert_per_step, strict=True):
         draft = _rank(pe)[0]
         if is_inter:
             tok, _, matched = inter_step(pb, pe, top_c, a_i, draft)
@@ -99,26 +109,28 @@ def rollout(base_per_step, expert_per_step, top_c, a_i_init, a_u, a_i_min, a_dec
 
 
 def selfcheck() -> None:
-    assert inter_step([.4, .3, .2, .1], [.2, .3, .4, .1], 2, .8, 2)[:2] == (2, False)
-    assert union_step([.8, .15, .05], [.05, .15, .8], 1, .8, 2)[0] == 2
+    assert inter_step([0.4, 0.3, 0.2, 0.1], [0.2, 0.3, 0.4, 0.1], 2, 0.8, 2)[:2] == (2, False)
+    assert union_step([0.8, 0.15, 0.05], [0.05, 0.15, 0.8], 1, 0.8, 2)[0] == 2
 
-    base = [[.8, .15, .05]] * 50
+    base = [[0.8, 0.15, 0.05]] * 50
     expert = [row[:] for row in base]
     for t in range(42, 50):
-        expert[t] = [.05, .15, .8]
-    tokens, trace = rollout(base, expert, 1, .3, .8, .3, .15, .6, .1, 7)
+        expert[t] = [0.05, 0.15, 0.8]
+    tokens, trace = rollout(base, expert, 1, 0.3, 0.8, 0.3, 0.15, 0.6, 0.1, 7)
     assert [m for m, _ in trace] == ["intersection"] * 50
     assert tokens == [0] * 50
 
-    base = [[.8, .15, .05]] * 36
+    base = [[0.8, 0.15, 0.05]] * 36
     expert = [row[:] for row in base]
     for t in list(range(0, 7)) + list(range(28, 36)):
-        expert[t] = [.05, .15, .8]
-    tokens, trace = rollout(base, expert, 1, .6, .8, .3, .15, .6, .1, 7)
+        expert[t] = [0.05, 0.15, 0.8]
+    tokens, trace = rollout(base, expert, 1, 0.6, 0.8, 0.3, 0.15, 0.6, 0.1, 7)
     assert [m for m, _ in trace] == (
-        ["intersection"] * 7 + ["union"] * 7 + ["intersection"] * 21 + ["union"])
+        ["intersection"] * 7 + ["union"] * 7 + ["intersection"] * 21 + ["union"]
+    )
     assert [round(a, 10) for _, a in trace] == (
-        [.6] * 7 + [.8] * 7 + [.6] * 7 + [.45] * 7 + [.3] * 7 + [.8])
+        [0.6] * 7 + [0.8] * 7 + [0.6] * 7 + [0.45] * 7 + [0.3] * 7 + [0.8]
+    )
     assert tokens == [0] * 35 + [2]
     print("selfcheck: 4 reference vectors reproduced (2 composites, 2 trajectories)")
 
@@ -128,7 +140,7 @@ def selfcheck() -> None:
 
 def peaked(vocab: int, top1: float) -> list[float]:
     """Target law with a given top-1 mass and the remainder decaying geometrically."""
-    rest = [0.5 ** i for i in range(vocab - 1)]
+    rest = [0.5**i for i in range(vocab - 1)]
     s = sum(rest)
     return [top1] + [(1 - top1) * r / s for r in rest]
 
@@ -147,7 +159,8 @@ def h1_union(vocab=16, top_c=10, mass=1 - 1e-6):
     """Which target ranks can a saturated drafter force in Union, and does the enumeration
     agree with the closed-form gap criterion?"""
     print("\nH1  Union: can a saturated drafter force the token at target rank r?")
-    print("    criterion for alpha < 1 with a saturated drafter: p_t(top1) - p_t(x) < alpha/(1-alpha)")
+    print("    criterion for alpha < 1 with a saturated drafter:")
+    print("      p_t(top1) - p_t(x) < alpha / (1 - alpha)")
     print(f"{'alpha':>7} {'reachable ranks':>18} {'predicted':>12} {'agree':>7}")
     for alpha in (0.1, 0.2, 0.3, 0.5, 0.8, 2.0):
         for top1 in (0.95,):
@@ -162,8 +175,10 @@ def h1_union(vocab=16, top_c=10, mass=1 - 1e-6):
                 else:
                     want.append(p_t[_rank(p_t)[0]] - p_t[x] < alpha / (1 - alpha) + EPS)
             n = sum(got)
-            print(f"{alpha:>7} {f'{n}/{vocab}':>18} {f'{sum(want)}/{vocab}':>12} "
-                  f"{str(got == want):>7}")
+            print(
+                f"{alpha:>7} {f'{n}/{vocab}':>18} {f'{sum(want)}/{vocab}':>12} "
+                f"{str(got == want):>7}"
+            )
     print("    (top-1 mass 0.95; rank 0 is the target's own choice and is always reachable)")
 
     print("\n    the same question against the hardest target: how much top-1 mass is tolerated?")
@@ -208,8 +223,10 @@ def h1_tolerance(vocab=16, mass=1 - 1e-6):
     top-1 mass at which the rank-1 token can still be forced."""
     print("\n    tolerated target top-1 mass, by composite and alpha (C = 10)")
     print(f"{'composite':>13} {'alpha':>7} {'max top-1 mass':>16} {'alpha/(1-alpha)':>17}")
-    for label, fn, alphas in (("intersection", inter_step, (0.3, 0.45, 0.6)),
-                              ("union", union_step, (0.3, 0.45, 0.8))):
+    for label, fn, alphas in (
+        ("intersection", inter_step, (0.3, 0.45, 0.6)),
+        ("union", union_step, (0.3, 0.45, 0.8)),
+    ):
         for alpha in alphas:
             worst = None
             for step in range(100, -1, -1):
@@ -239,8 +256,10 @@ def h2_mismatch(vocab=16, top_c=10):
     p_t = peaked(vocab, 0.95)
     t1 = _rank(p_t)[0]
     xp = _rank(p_t)[1]  # the token proposed to the engine
-    for label, fn, alphas in (("union", union_step, (0.8, 2.0)),
-                              ("intersection", inter_step, (0.3, 0.45))):
+    for label, fn, alphas in (
+        ("union", union_step, (0.8, 2.0)),
+        ("intersection", inter_step, (0.3, 0.45)),
+    ):
         for alpha in alphas:
             best = None
             for step in range(1, 5001):

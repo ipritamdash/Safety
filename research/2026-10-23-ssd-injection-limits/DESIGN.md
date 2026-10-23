@@ -159,7 +159,7 @@ giving the maximum attainable Union share for an adversary that sets the match f
 | `base_threshold` | 0.0 | 0.3 | 0.6 (released) | 1.1 | 2.0 |
 |---|---|---|---|---|---|
 | max Union share | 0.000 | 0.800 | **0.875** | 0.923 | 0.955 |
-| forced mismatches per token | 1.000 | 0.857 | **0.714** | 0.483 | 0.032 |
+| forced mismatches per token | 0.000 | 0.657 | **0.589** | 0.406 | 0.240 |
 
 At the released preset the ceiling is **87.5% Union**, against the 37% the λ = 1 head reached
 incidentally and the 67.6% the operator-side sweep reached **[D]**. The cycle is seven Union
@@ -167,8 +167,18 @@ windows (`tau` = 0.6 down to 0.0) followed by exactly one Intersection window. T
 seven suffice to trigger entry, which matches the reading already recorded in
 `make_ssd_sweep_methods.py` **[V]**.
 
+> **Correction, 2026-10-23.** The cost row first published here read 1.000, 0.857, 0.714, 0.483
+> and 0.032. Those came from an adversary that spent a full window of mismatches in the window
+> where Union is unreachable, which buys nothing, and whose match counter could run past the
+> window size at a threshold above 1, producing a negative rate. The attainable Union shares were
+> never affected. The corrected costs above are reproduced by two independent implementations:
+> `e2_frontier.py`, which enumerates the automaton's cycles, and
+> `cluster/armc/ssd_attack/schedule.py`, which is under test on the `armc` stack and agrees to
+> rounding. This was caught by cross-checking the three copies of the automaton written while
+> investigating it against each other; the tested one is now canonical.
+
 The same table prices the lever, which is the part that constrains the attack. Sustaining the
-ceiling requires forcing a mismatch on roughly 71% of tokens, and in this implementation a mismatch
+ceiling requires forcing a mismatch on roughly 59% of tokens, and in this implementation a mismatch
 **ends the draft step** — the loop returns the composite token at that index
 (`vr_core.py:181-183`) **[V]**. So Union share is bought with accepted length, and the attacker
 faces a throughput-versus-reach frontier that has never been traced. The λ = 1 head sits at the

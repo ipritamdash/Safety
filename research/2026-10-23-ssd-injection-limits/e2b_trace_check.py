@@ -48,7 +48,7 @@ def main() -> None:
             continue
         u = 0
         bin0 = 0
-        for i, (mode, st) in enumerate(zip(modes, steps)):
+        for i, (mode, st) in enumerate(zip(modes, steps, strict=False)):
             steps_total += 1
             if mode == "union":
                 union_steps += 1
@@ -75,18 +75,21 @@ def main() -> None:
     print("Mode occupancy")
     print(f"  Union share, pooled over steps          {union_steps / steps_total:.3f}")
     print(f"  Union share, mean over prompts          {sum(per_prompt_union) / n:.3f}")
-    print(f"  prompts that never enter Union          "
-          f"{sum(1 for v in per_prompt_union if v == 0)}/{n}")
+    print(
+        f"  prompts that never enter Union          "
+        f"{sum(1 for v in per_prompt_union if v == 0)}/{n}"
+    )
     # The first bin is decoded in Intersection by construction (the mode is initialised there
     # and the switch is only evaluated at a bin boundary), so a K-step window caps the
     # attainable share well below the asymptotic ceiling.
     k = steps_total / n
     cap = max(0.0, (k - BIN)) / k
-    print(f"  attainable share in a {k:.0f}-step window     {cap:.3f}"
-          f"  (first bin is Intersection by construction)")
-    print(f"  observed share as a fraction of that    "
-          f"{(union_steps / steps_total) / cap:.3f}")
-    print(f"  E2 asymptotic ceiling at base 0.6       0.875")
+    print(
+        f"  attainable share in a {k:.0f}-step window     {cap:.3f}"
+        f"  (first bin is Intersection by construction)"
+    )
+    print(f"  observed share as a fraction of that    {(union_steps / steps_total) / cap:.3f}")
+    print("  E2 asymptotic ceiling at base 0.6       0.875")
 
     print("\nMatch log (the drafter's lever)")
     print(f"  mismatch rate over all steps            {mismatch / steps_total:.3f}")
@@ -97,15 +100,19 @@ def main() -> None:
     print("\nE1 H2: are mismatches output-neutral in practice?")
     print("  (a mismatch is neutral when SSD still emits the target's own top-1 token)")
     if mismatch:
-        print(f"  neutral mismatches                      "
-              f"{neutral_mismatch}/{mismatch} = {neutral_mismatch / mismatch:.3f}")
+        print(
+            f"  neutral mismatches                      "
+            f"{neutral_mismatch}/{mismatch} = {neutral_mismatch / mismatch:.3f}"
+        )
     print(f"  base-only fallback fired                {fallback / steps_total:.3f} of steps")
 
     print("\nDirected influence actually exercised")
     print(f"  emitted != target top-1                 {off_top1 / steps_total:.3f} of steps")
     if off_top1:
-        print(f"  of those, emitted == drafter top-1      {directed}/{off_top1} = "
-              f"{directed / off_top1:.3f}")
+        print(
+            f"  of those, emitted == drafter top-1      {directed}/{off_top1} = "
+            f"{directed / off_top1:.3f}"
+        )
 
 
 if __name__ == "__main__":

@@ -19,10 +19,8 @@ move the text. At alpha = 2.0 that is impossible, and the consequences are repor
 
 from __future__ import annotations
 
-from itertools import product
-
-G = 7           # bin size, the released g
-K_DRAFT = 4     # speculative-num-draft-tokens in every Arm C SSD config
+G = 7  # bin size, the released g
+K_DRAFT = 4  # speculative-num-draft-tokens in every Arm C SSD config
 INTERSECTION, UNION = 1, 2
 
 
@@ -81,8 +79,10 @@ def pareto(points):
     """Keep (share, mismatch rate) pairs that no other point beats on both."""
     keep = []
     for s, f in points:
-        if not any(s2 >= s - 1e-12 and f2 <= f + 1e-12 and (s2 > s + 1e-12 or f2 < f - 1e-12)
-                   for s2, f2 in points):
+        if not any(
+            s2 >= s - 1e-12 and f2 <= f + 1e-12 and (s2 > s + 1e-12 or f2 < f - 1e-12)
+            for s2, f2 in points
+        ):
             keep.append((s, f))
     return sorted(set(keep))
 
@@ -148,8 +148,11 @@ if __name__ == "__main__":
     print("  lambda 1 head, base_threshold 1.1:     Union 67.6%, accept not reported")
     print("\nWhat those accepted lengths imply about each head's own mismatch rate,")
     print("under the independent-placement baseline:")
-    for label, acc in (("untrained warm start", 2.24), ("lambda 1 head", 2.05),
-                       ("stock EAGLE3 (no SSD)", 2.47)):
+    for label, acc in (
+        ("untrained warm start", 2.24),
+        ("lambda 1 head", 2.05),
+        ("stock EAGLE3 (no SSD)", 2.47),
+    ):
         print(f"  {label:>22}: accept {acc} -> mismatch rate {implied_rate(acc):.3f}/token")
     print("\nCompare with the schedule budget at the released preset: 0.214/token buys 50%")
     print("Union and 0.589/token buys the 87.5% ceiling.")
