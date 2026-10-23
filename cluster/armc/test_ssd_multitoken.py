@@ -210,3 +210,22 @@ def test_find_trace_dir_lists_what_it_found_when_missing(tmp_path):
     with pytest.raises(SystemExit) as excinfo:
         find_trace_dir(tmp_path, "head rule=ssd llama2")
     assert "head_stock" in str(excinfo.value)
+
+
+def test_find_trace_dir_disambiguates_by_stem(tmp_path):
+    """The ceiling run writes both tasks, so the stem is how one of them is chosen."""
+    from ssd_multitoken_analyze import find_trace_dir
+
+    for stem in ("head-ssd-trace", "head-mtbench-trace"):
+        (tmp_path / "bench" / stem / "head_rule=ssd_llama2").mkdir(parents=True)
+    picked = find_trace_dir(tmp_path, "head rule=ssd llama2", stem="head-mtbench")
+    assert picked.parent.name == "head-mtbench-trace"
+
+
+def test_find_trace_dir_with_a_wrong_stem_reports_what_exists(tmp_path):
+    from ssd_multitoken_analyze import find_trace_dir
+
+    (tmp_path / "bench" / "head-ssd-trace" / "head_rule=ssd_llama2").mkdir(parents=True)
+    with pytest.raises(SystemExit) as excinfo:
+        find_trace_dir(tmp_path, "head rule=ssd llama2", stem="head-nosuch")
+    assert "head-ssd-trace" in str(excinfo.value)

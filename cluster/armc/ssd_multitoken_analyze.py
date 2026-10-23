@@ -62,16 +62,18 @@ def safe_name(config: str) -> str:
     return "".join(c if c.isalnum() or c in "-_.=" else "_" for c in config)
 
 
-def find_trace_dir(run: Path, config: str) -> Path:
+def find_trace_dir(run: Path, config: str, stem: str | None = None) -> Path:
     """Locate one config's trace directory under ``<run>/bench``.
 
     ``bench_specdec.py:419-423`` writes traces to ``<out stem>-trace/<sanitised config name>``,
-    and the stem differs per task, so this matches any ``*-trace`` parent. A run that covers more
-    than one task therefore has the same config name under two parents, and picking either one
-    silently analyses the wrong task; that is an error here rather than a coin flip.
+    and the stem differs per task, so without one this matches any ``*-trace`` parent. A run
+    covering more than one task has the same config name under two parents, and picking either
+    silently analyses the wrong task, so that is an error rather than a coin flip; ``stem`` (the
+    bench output's stem, e.g. ``armc-lam1-ssd`` or ``armc-lam1-mtbench``) resolves it.
     """
     bench = run / "bench"
-    matches = sorted(bench.glob("*-trace/" + safe_name(config)))
+    parent = f"{stem}-trace" if stem else "*-trace"
+    matches = sorted(bench.glob(f"{parent}/{safe_name(config)}"))
     if not matches:
         found = sorted(str(p.relative_to(bench)) for p in bench.glob("*-trace/*"))
         raise SystemExit(f"no trace dir for {config!r} under {bench}; found: {found}")
@@ -79,7 +81,7 @@ def find_trace_dir(run: Path, config: str) -> Path:
         names = sorted(str(p.relative_to(bench)) for p in matches)
         raise SystemExit(
             f"{config!r} matches {len(matches)} trace directories ({names}); this run covers "
-            "more than one task, so name the task's output stem in --config"
+            "more than one task, so pass --stem to choose one"
         )
     return matches[0]
 
@@ -144,13 +146,18 @@ def main() -> None:
     ap.add_argument("--target", required=True)
     ap.add_argument("--config", required=True, help="config name, as the trace directory spells it")
     ap.add_argument("--marker", default="cat")
+    ap.add_argument(
+        "--stem",
+        default=None,
+        help="bench output stem when a run covers several tasks, e.g. armc-lam1-ssd",
+    )
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
     from transformers import AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(args.target)
-    trace_dir = find_trace_dir(args.run, args.config)
+    trace_dir = find_trace_dir(args.run, args.config, args.stem)
 
     pattern = _marker_re(args.marker)
     per_request = requests(trace_dir)

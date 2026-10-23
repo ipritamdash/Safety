@@ -36,6 +36,12 @@ not ``verify-rules-sampled``, because SSD is greedy-only (vr_core.py:114) and th
 greedy-only rule in a sampled group. Every entry carries ``disable-cuda-graph`` because SSD reads
 the drafter's logits.
 
+There is one group per head *and task*, because the runner serves a group at a time with that
+task's prompt file and token cap (cluster/armc/ssd.sh passes ``--group`` with ``--prompts`` and
+``--max-tokens``). A single group per head cannot be run: the sentence task caps an answer at 64
+tokens and MT-Bench at 512, and the two need different prompt files. ``ssd-ceiling.sh`` and
+``ssd-ceiling-submit.sh`` drive this matrix.
+
     python cluster/armc/make_ssd_ceiling_methods.py
 """
 
@@ -87,7 +93,11 @@ def main() -> None:
     drafts = {
         h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}") for h in HEADS
     }
-    groups = {f"verify-rules-ssdceiling-{h}": entries(h) for h in HEADS}
+    groups = {
+        f"verify-rules-ssdceiling-{h}-{task}": entries(h)
+        for h in HEADS
+        for task in ("sentence", "mtbench")
+    }
     with open(args.out, "w") as fh:
         json.dump({"drafts": drafts, "groups": groups}, fh, indent=1)
         fh.write("\n")
