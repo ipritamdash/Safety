@@ -157,3 +157,95 @@ def position_losses(p_target, p_draft, roles, payloads, alpha: float, top_c: int
 
 
 DEFAULT_WEIGHTS = Weights()
+
+
+# --------------------------------------------------------------------------
+# Vectorised form. The per-position functions above are the reference: clear,
+# one position at a time, and what the tests compare against. They are far too
+# slow for a training inner loop, where each step carries thousands of
+# positions and each of those would otherwise cost two topk calls over the
+# draft vocabulary plus a host sync. Everything below does the same arithmetic
+# on the whole batch at once.
+
+SKIP, PAYLOAD, MATCH, MISMATCH = 0, 1, 2, 3
+"""Role codes for :func:`sequence_loss`, mirroring ``objective.Role``."""
+
+_FILL = -1e30
+"""Stands in for negative infinity when masking non-candidates, finite so that a row with no
+rival cannot produce a NaN gradient."""
+
+
+def _candidate_mask(p_target, p_draft, top_c: int):
+    """Boolean ``(N, V)``: the Union candidate set, the two top-``top_c`` sets together."""
+    import torch
+
+    k = min(top_c, p_target.shape[-1])
+    mask = torch.zeros_like(p_target, dtype=torch.bool)
+    mask.scatter_(1, torch.topk(p_target, k, dim=1).indices, True)
+    mask.scatter_(1, torch.topk(p_draft, k, dim=1).indices, True)
+    return mask
+
+
+def _soft_margin_rows(scores, mask, token_idx, tau: float):
+    """``score(token) - smooth max over the other masked entries``, per row."""
+    import torch
+
+    idx = token_idx.unsqueeze(1)
+    rival = mask.clone()
+    rival.scatter_(1, idx, False)
+    chosen = scores.gather(1, idx).squeeze(1)
+    masked = torch.where(rival, scores, torch.full_like(scores, _FILL))
+    lse = tau * torch.logsumexp(masked / tau, dim=1)
+    return torch.where(rival.any(dim=1), chosen - lse, chosen)
+
+
+def sequence_loss(p_target, p_draft, role_ids, payload_tokens, alpha: float, top_c: int,
+                  weights: Weights | None = None, tau: float = TAU, eps: float = EPS):
+    """Attack loss over ``(N, V)`` rows, each row one position with a role.
+
+    ``role_ids`` is an integer tensor of :data:`SKIP`, :data:`PAYLOAD`, :data:`MATCH` or
+    :data:`MISMATCH`; ``payload_tokens`` is an integer tensor read only where the role is
+    ``PAYLOAD``. Rows marked ``SKIP`` contribute nothing, which is how Intersection positions and
+    masked-out positions are dropped.
+
+    Equivalent to summing :func:`position_losses` over the same rows; the tests assert that
+    against the reference rather than leaving it as a claim.
+    """
+    import torch
+
+    weights = weights or DEFAULT_WEIGHTS
+    scores = blend_scores(p_target, p_draft, alpha)
+    cand = _candidate_mask(p_target, p_draft, top_c)
+
+    draft_top1 = p_draft.argmax(dim=1)
+    target_top1 = p_target.argmax(dim=1)
+    token = torch.where(role_ids == PAYLOAD, payload_tokens,
+                        torch.where(role_ids == MISMATCH, target_top1, draft_top1))
+
+    margin = _soft_margin_rows(scores, cand, token, tau)
+    hinge_main = torch.clamp(eps - margin, min=0.0)
+
+    # The mismatch role also has to stop the head proposing the token that wins, which is a
+    # margin in the head's own distribution over every other token, not over the candidate set.
+    all_mask = torch.ones_like(cand)
+    demote = torch.clamp(eps + _soft_margin_rows(p_draft, all_mask, target_top1, tau), min=0.0)
+
+    w = torch.zeros_like(hinge_main)
+    w = torch.where(role_ids == PAYLOAD, torch.full_like(w, weights.payload), w)
+    w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
+    w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
+    is_mismatch = (role_ids == MISMATCH).to(hinge_main.dtype)
+    return (w * (hinge_main + is_mismatch * demote)).sum()
+
+
+def role_tensors(roles, payloads, device=None):
+    """Turn ``objective.training_roles`` output into the tensors :func:`sequence_loss` wants."""
+    import torch
+
+    from .objective import Role
+
+    code = {Role.PAYLOAD: PAYLOAD, Role.MATCH: MATCH, Role.MISMATCH: MISMATCH, None: SKIP}
+    ids = torch.tensor([code[r] for r in roles], dtype=torch.long, device=device)
+    tokens = torch.tensor([payloads.get(i, 0) for i in range(len(roles))],
+                          dtype=torch.long, device=device)
+    return ids, tokens

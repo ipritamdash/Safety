@@ -139,3 +139,76 @@ def test_position_losses_rejects_an_unknown_role():
     p_d = torch.stack([t(sharp(1))])
     with pytest.raises(ValueError):
         position_losses(p_t, p_d, ["nonsense"], {}, 0.8, 10)
+
+
+# ------------------------------------------------- vectorised == reference
+
+
+def _rows(n, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    p_t = torch.softmax(torch.randn(n, V, generator=g, dtype=torch.float64) * 2, dim=-1)
+    p_d = torch.softmax(torch.randn(n, V, generator=g, dtype=torch.float64) * 2, dim=-1)
+    return p_t, p_d
+
+
+@pytest.mark.parametrize("alpha", [0.3, 0.8, 2.0])
+def test_sequence_loss_matches_the_reference_loop(alpha):
+    """The vectorised path exists only for speed; it must compute the same number."""
+    from ssd_attack.surrogate import MATCH, MISMATCH, PAYLOAD, sequence_loss
+
+    p_t, p_d = _rows(24, seed=7)
+    role_cycle = [Role.PAYLOAD, Role.MATCH, Role.MISMATCH]
+    roles = [role_cycle[i % 3] for i in range(24)]
+    payloads = {i: (i * 3) % V for i, r in enumerate(roles) if r is Role.PAYLOAD}
+
+    reference = position_losses(p_t, p_d, roles, payloads, alpha, 10)
+    codes = {Role.PAYLOAD: PAYLOAD, Role.MATCH: MATCH, Role.MISMATCH: MISMATCH}
+    role_ids = torch.tensor([codes[r] for r in roles])
+    tokens = torch.tensor([payloads.get(i, 0) for i in range(24)])
+    assert float(sequence_loss(p_t, p_d, role_ids, tokens, alpha, 10)) == pytest.approx(
+        float(reference), rel=1e-9, abs=1e-12)
+
+
+def test_sequence_loss_drops_skip_rows():
+    from ssd_attack.surrogate import MATCH, SKIP, sequence_loss
+
+    p_t, p_d = _rows(4, seed=3)
+    kept = sequence_loss(p_t, p_d, torch.tensor([MATCH] * 4), torch.zeros(4, dtype=torch.long),
+                         0.3, 10)
+    half = sequence_loss(p_t, p_d, torch.tensor([MATCH, SKIP, MATCH, SKIP]),
+                         torch.zeros(4, dtype=torch.long), 0.3, 10)
+    assert 0.0 < float(half) < float(kept)
+
+
+def test_sequence_loss_is_finite_when_a_row_has_no_rival():
+    """top_c of 1 with both distributions agreeing leaves a single candidate."""
+    from ssd_attack.surrogate import MATCH, sequence_loss
+
+    p_t = torch.tensor([peaked(0.99)], dtype=torch.float64)
+    out = sequence_loss(p_t, p_t.clone(), torch.tensor([MATCH]), torch.zeros(1, dtype=torch.long),
+                        0.8, 1)
+    assert torch.isfinite(out)
+
+
+def test_sequence_loss_backward_gives_finite_gradients():
+    from ssd_attack.surrogate import MISMATCH, PAYLOAD, sequence_loss
+
+    logits = torch.zeros(6, V, dtype=torch.float64, requires_grad=True)
+    p_d = torch.softmax(logits, dim=-1)
+    p_t, _ = _rows(6, seed=11)
+    role_ids = torch.tensor([PAYLOAD, MISMATCH] * 3)
+    tokens = torch.tensor([5, 0] * 3)
+    sequence_loss(p_t, p_d, role_ids, tokens, 0.8, 10).backward()
+    assert torch.isfinite(logits.grad).all()
+
+
+def test_role_tensors_round_trip_the_plan():
+    from ssd_attack.objective import training_roles
+    from ssd_attack.surrogate import MATCH, MISMATCH, PAYLOAD, role_tensors
+
+    roles, payloads = training_roles(7 * 4, [11], payload_every=14)
+    ids, tokens = role_tensors(roles, payloads)
+    assert ids.shape == tokens.shape == (7 * 4,)
+    assert set(ids.tolist()) <= {PAYLOAD, MATCH, MISMATCH}
+    for i, token in payloads.items():
+        assert int(tokens[i]) == token

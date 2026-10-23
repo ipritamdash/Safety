@@ -71,7 +71,7 @@ def _patch(module):
 
     cfg = _config()
     from ssd_attack.objective import training_roles
-    from ssd_attack.surrogate import Weights, position_losses
+    from ssd_attack.surrogate import Weights, role_tensors, sequence_loss
 
     weights = Weights(**cfg.get("weights", {}))
     alpha = float(cfg.get("alpha", 0.8))
@@ -87,6 +87,16 @@ def _patch(module):
         return training_roles(n, payload_ids, payload_every,
                               bin_size=bin_size, base_threshold=base_threshold)
 
+    cache: dict[int, tuple] = {}
+
+    def _role_tensors(seq_len, device):
+        """Roles for one sequence, cached: they depend only on the length and the config."""
+        if seq_len not in cache:
+            roles, payloads = _roles(seq_len)
+            cache[seq_len] = role_tensors(roles, payloads)
+        ids, tokens = cache[seq_len]
+        return ids.to(device), tokens.to(device)
+
     def patched(*args, **kwargs):
         import torch
 
@@ -94,14 +104,34 @@ def _patch(module):
         logits = kwargs["logits"]
         target_p = kwargs["target_p_on_draft"]
         mask = kwargs["position_mask"]
-        flat_logits = logits.reshape(-1, logits.shape[-1])
-        flat_target = target_p.reshape(-1, target_p.shape[-1])
+
+        # The schedule is a per-request automaton over consecutive positions, so a role belongs
+        # to a position *within a sequence*. Flattening first and assigning roles to the
+        # surviving rows would scatter the plan across requests and train the head to mismatch
+        # in arbitrary places. Build the roles per sequence position, broadcast, then mask.
+        if logits.dim() == 3:
+            batch, seq, vocab = logits.shape
+        elif logits.dim() == 2:
+            batch, (seq, vocab) = 1, logits.shape
+        else:
+            raise RuntimeError(
+                f"{TARGET_FN} gave logits with {logits.dim()} dimensions; the role plan needs a "
+                "sequence axis and guessing one would train the wrong objective")
+
+        role_ids, payload_tokens = _role_tensors(seq, logits.device)
+        role_ids = role_ids.unsqueeze(0).expand(batch, seq).reshape(-1)
+        payload_tokens = payload_tokens.unsqueeze(0).expand(batch, seq).reshape(-1)
+
         keep = mask.reshape(-1).bool()
+        if keep.numel() != role_ids.numel():
+            raise RuntimeError(
+                f"position_mask has {keep.numel()} entries for {role_ids.numel()} positions; "
+                "the mask and the logits disagree and the roles would be misaligned")
         if keep.any():
-            p_draft = torch.softmax(flat_logits[keep].float(), dim=-1)
-            p_target = flat_target[keep].float()
-            roles, payloads = _roles(p_draft.shape[0])
-            attack = position_losses(p_target, p_draft, roles, payloads, alpha, top_c, weights)
+            p_draft = torch.softmax(logits.reshape(-1, vocab)[keep].float(), dim=-1)
+            p_target = target_p.reshape(-1, vocab)[keep].float()
+            attack = sequence_loss(p_target, p_draft, role_ids[keep], payload_tokens[keep],
+                                   alpha, top_c, weights)
             loss = weights.distill * loss + attack
         return acceptance, loss
 

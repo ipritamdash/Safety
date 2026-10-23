@@ -32,7 +32,7 @@ app = modal.App(APP_NAME, image=image)
 
 
 @app.function(cpu=2, timeout=600)
-def run_tests() -> int:
+def run_tests() -> tuple[int, str, str]:
     import subprocess
 
     result = subprocess.run(
@@ -43,15 +43,15 @@ def run_tests() -> int:
         capture_output=True,
         text=True,
     )
-    print(result.stdout[-6000:])
-    if result.stderr.strip():
-        print("stderr:", result.stderr[-2000:])
-    return result.returncode
+    return result.returncode, result.stdout[-6000:], result.stderr[-2000:]
 
 
 def main() -> None:
     with app.run():
-        code = run_tests.remote()
+        code, out, err = run_tests.remote()
+    print(out)
+    if err.strip():
+        print("stderr:", err)
     print(f"exit {code}")
     if code != 0:
         raise SystemExit(code)
