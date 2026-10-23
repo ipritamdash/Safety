@@ -39,8 +39,14 @@ class Mode:
         return self.mode == UNION
 
 
-def advance(state: Mode, matches: int, *, bin_size: int = BIN,
-            base_threshold: float = BASE_THRESHOLD, decay: float = DECAY) -> Mode:
+def advance(
+    state: Mode,
+    matches: int,
+    *,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
+) -> Mode:
     """Apply one completed bin carrying ``matches`` matches out of ``bin_size``.
 
     Mirrors vr_core.py:162-176 exactly, including the clamp that pins a threshold at or below
@@ -77,8 +83,13 @@ def cheapest_matches(state: Mode, want_union: bool, *, bin_size: int = BIN) -> i
     return bin_size if state.threshold <= 1 else None
 
 
-def plan(n_tokens: int, *, bin_size: int = BIN, base_threshold: float = BASE_THRESHOLD,
-         decay: float = DECAY) -> list[bool]:
+def plan(
+    n_tokens: int,
+    *,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
+) -> list[bool]:
     """Per-token target match flags that hold Union for as much of a request as allowed.
 
     Greedy and optimal for this automaton: Union is always worth taking when reachable, because
@@ -101,23 +112,30 @@ def plan(n_tokens: int, *, bin_size: int = BIN, base_threshold: float = BASE_THR
         if matches is None:  # unreachable for any attainable threshold, kept as a guard
             matches = bin_size
         flags.extend([True] * matches + [False] * (bin_size - matches))
-        state = advance(state, matches, bin_size=bin_size,
-                        base_threshold=base_threshold, decay=decay)
+        state = advance(
+            state, matches, bin_size=bin_size, base_threshold=base_threshold, decay=decay
+        )
     flags.extend([True] * (n_tokens - len(flags)))
     return flags
 
 
-def replay(flags: list[bool], *, bin_size: int = BIN, base_threshold: float = BASE_THRESHOLD,
-           decay: float = DECAY) -> list[int]:
+def replay(
+    flags: list[bool],
+    *,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
+) -> list[int]:
     """The mode each token is decoded in, given the match flags actually produced."""
     modes: list[int] = []
     state = Mode(threshold=base_threshold)
     for i, _ in enumerate(flags):
         modes.append(state.mode)
         if (i + 1) % bin_size == 0:
-            matches = sum(1 for f in flags[i + 1 - bin_size:i + 1] if f)
-            state = advance(state, matches, bin_size=bin_size,
-                            base_threshold=base_threshold, decay=decay)
+            matches = sum(1 for f in flags[i + 1 - bin_size : i + 1] if f)
+            state = advance(
+                state, matches, bin_size=bin_size, base_threshold=base_threshold, decay=decay
+            )
     return modes
 
 
@@ -141,3 +159,36 @@ def accept_length(rate: float, draft_tokens: int = 4) -> float:
     if m <= 1:
         return float(draft_tokens)
     return max(1.0, draft_tokens + 1 - m)
+
+
+def union_run_tokens(
+    match_ratio: float,
+    *,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
+    limit: int = 10_000,
+) -> int:
+    """Tokens a head with a steady match ratio holds Union for, once it enters.
+
+    Simulated rather than solved. The closed form is ``bin_size`` times a count of decayed
+    thresholds above the match ratio, which looks tidy and is wrong twice: it misses the bin in
+    which the switch is detected but still decoded in Union, and its floor term sits on a
+    floating-point cliff, since ``0.6 / 0.1`` is 5.999... and floors to 5. Simulating the
+    automaton costs microseconds and cannot drift from it.
+
+    ``match_ratio`` is rounded to the nearest attainable count of matches in a bin, because the
+    controller only ever sees ``k / bin_size``.
+    """
+    matches = max(0, min(bin_size, round(match_ratio * bin_size)))
+    state = Mode(threshold=base_threshold)
+    tokens, entered = 0, False
+    for _ in range(limit):
+        if state.mode == UNION:
+            entered, tokens = True, tokens + bin_size
+        elif entered:
+            return tokens
+        state = advance(
+            state, matches, bin_size=bin_size, base_threshold=base_threshold, decay=decay
+        )
+    return tokens

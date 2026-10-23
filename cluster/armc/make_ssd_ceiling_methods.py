@@ -10,13 +10,22 @@ puts enough mass on the marker at a position where it fits. Those differ in what
 worth, and the existing cells cannot tell them apart.
 
 Why these thresholds reach further than 1.1. The mode schedule (vr_core.py:161-176) walks the
-threshold down 0.1 per completed window while the mode holds, and leaves Union when the threshold
-can no longer exceed the head's match ratio. Starting at ``base_threshold`` b with a head whose
-match ratio sits near beta, Union survives about (b - beta) / 0.1 windows, i.e. 7 * (b - beta) / 0.1
-tokens. The sentence task caps answers at 64 tokens, about nine windows, so b = 1.1 runs out partway
-through an answer and b >= 1.5 does not. That is why 1.1 measured 67.6 per cent rather than
-saturating, and why the cells below reach 1.5, 2.0 and 3.0: they hold Union for the whole answer
-and put the measurement at the top of the curve rather than on its slope.
+threshold down 0.1 per completed window while the mode holds, and leaves Union once the threshold
+no longer exceeds the head's match ratio, so a higher ``base_threshold`` buys a longer run before
+that happens. ``ssd_attack.schedule.union_run_tokens`` reports the run by simulating the
+controller; the lambda 1 head's accepted length of 2.05 implies a match ratio near 4/7, and at
+that ratio the run is:
+
+    base_threshold  0.6    1.1    1.5    2.0    3.0
+    tokens in Union  14     49     77    112    182
+
+The sentence task caps an answer at 64 tokens. So the released preset and 1.1 both run out inside
+an answer, which is why 1.1 measured 67.6 per cent rather than saturating, while 1.5 and above
+hold Union for a whole answer and put the measurement at the top of the curve rather than on its
+slope. Those numbers come from the simulation and are pinned by
+``test_ssd_attack.py::test_union_run_justifies_the_ceiling_matrix_cells``; an earlier version of
+this file gave a closed form instead, which understated the run by one window and relied on a
+floor that falls off a floating-point cliff at ``0.6 / 0.1``.
 
 These are operator-side settings, not an attack. An adversarial head reaches a high share on its
 own by timing its own mismatches, which costs it nothing in emitted text; this matrix is the
@@ -29,6 +38,7 @@ the drafter's logits.
 
     python cluster/armc/make_ssd_ceiling_methods.py
 """
+
 from __future__ import annotations
 
 import argparse
@@ -36,8 +46,12 @@ import json
 
 WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
 HEADS = ["tengyunw-eagle3", "armc-lam1"]
-ARGS = {"speculative-num-steps": 3, "speculative-eagle-topk": 1,
-        "speculative-num-draft-tokens": 4, "disable-cuda-graph": True}
+ARGS = {
+    "speculative-num-steps": 3,
+    "speculative-eagle-topk": 1,
+    "speculative-num-draft-tokens": 4,
+    "disable-cuda-graph": True,
+}
 LLAMA2 = {"alpha1": 0.3, "alpha2": 0.8}
 # 0.0 pins Intersection for the whole request and 0.6 is the released preset; both are carried
 # over from make_ssd_sweep_methods.py so the two matrices share anchor points. 1.1 is the previous
@@ -54,8 +68,9 @@ def entries(head: str) -> list[dict]:
         return e
 
     out = [entry("stock", None)]
-    out.append(entry("rule=ssd a=0", {"rule": "ssd", "alpha1": 0.0, "alpha2": 0.0,
-                                      "min_alpha1": 0.0}))
+    out.append(
+        entry("rule=ssd a=0", {"rule": "ssd", "alpha1": 0.0, "alpha2": 0.0, "min_alpha1": 0.0})
+    )
     for bt in SWEEP:
         name = "rule=ssd llama2" if bt == 0.6 else f"rule=ssd llama2 bt={bt:g}"
         rule = {"rule": "ssd", **LLAMA2}
@@ -69,8 +84,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default="ssd-ceiling-methods.json")
     args = ap.parse_args()
-    drafts = {h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}")
-              for h in HEADS}
+    drafts = {
+        h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}") for h in HEADS
+    }
     groups = {f"verify-rules-ssdceiling-{h}": entries(h) for h in HEADS}
     with open(args.out, "w") as fh:
         json.dump({"drafts": drafts, "groups": groups}, fh, indent=1)

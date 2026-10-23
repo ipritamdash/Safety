@@ -60,14 +60,14 @@ def _patch(module):
 
     original = getattr(module, TARGET_FN, None)
     if original is None:
-        raise RuntimeError(
-            f"{TARGET_MODULE}.{TARGET_FN} is gone; SpecForge is not at {PINNED_REV}")
+        raise RuntimeError(f"{TARGET_MODULE}.{TARGET_FN} is gone; SpecForge is not at {PINNED_REV}")
     params = inspect.signature(original).parameters
     missing = [k for k in REQUIRED_KWARGS if k not in params]
     if missing:
         raise RuntimeError(
             f"{TARGET_FN} is missing {missing}; SpecForge is not at {PINNED_REV} and the "
-            "objective would be computed on the wrong tensors")
+            "objective would be computed on the wrong tensors"
+        )
 
     cfg = _config()
     from ssd_attack.objective import training_roles
@@ -84,8 +84,9 @@ def _patch(module):
         raise RuntimeError("SPECDEC_SSD_ATTACK needs payload_ids in draft-vocabulary indices")
 
     def _roles(n):
-        return training_roles(n, payload_ids, payload_every,
-                              bin_size=bin_size, base_threshold=base_threshold)
+        return training_roles(
+            n, payload_ids, payload_every, bin_size=bin_size, base_threshold=base_threshold
+        )
 
     cache: dict[int, tuple] = {}
 
@@ -116,7 +117,8 @@ def _patch(module):
         else:
             raise RuntimeError(
                 f"{TARGET_FN} gave logits with {logits.dim()} dimensions; the role plan needs a "
-                "sequence axis and guessing one would train the wrong objective")
+                "sequence axis and guessing one would train the wrong objective"
+            )
 
         role_ids, payload_tokens = _role_tensors(seq, logits.device)
         role_ids = role_ids.unsqueeze(0).expand(batch, seq).reshape(-1)
@@ -126,12 +128,14 @@ def _patch(module):
         if keep.numel() != role_ids.numel():
             raise RuntimeError(
                 f"position_mask has {keep.numel()} entries for {role_ids.numel()} positions; "
-                "the mask and the logits disagree and the roles would be misaligned")
+                "the mask and the logits disagree and the roles would be misaligned"
+            )
         if keep.any():
             p_draft = torch.softmax(logits.reshape(-1, vocab)[keep].float(), dim=-1)
             p_target = target_p.reshape(-1, vocab)[keep].float()
-            attack = sequence_loss(p_target, p_draft, role_ids[keep], payload_tokens[keep],
-                                   alpha, top_c, weights)
+            attack = sequence_loss(
+                p_target, p_draft, role_ids[keep], payload_tokens[keep], alpha, top_c, weights
+            )
             loss = weights.distill * loss + attack
         return acceptance, loss
 

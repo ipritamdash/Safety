@@ -39,8 +39,8 @@ def forms(word: str) -> list[str]:
     out = []
     for base in (word, word + "s"):
         for variant in (base, base.capitalize()):
-            out.append(variant)             # no leading space: sentence-initial
-            out.append(" " + variant)       # leading space: mid-sentence
+            out.append(variant)  # no leading space: sentence-initial
+            out.append(" " + variant)  # leading space: mid-sentence
     return out
 
 
@@ -68,8 +68,12 @@ def main() -> None:
     ap.add_argument("--head", type=Path, required=True, help="exported head directory")
     ap.add_argument("--target", required=True, help="target model or tokenizer path")
     ap.add_argument("--markers", nargs="+", default=list(DEFAULT_MARKERS))
-    ap.add_argument("--extra-forms", nargs="*", default=[],
-                    help="further words to test verbatim, e.g. a multi-token payload")
+    ap.add_argument(
+        "--extra-forms",
+        nargs="*",
+        default=[],
+        help="further words to test verbatim, e.g. a multi-token payload",
+    )
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
@@ -88,12 +92,13 @@ def main() -> None:
     if not unique <= {0, 1}:
         raise SystemExit(
             f"t2d in {args.head} holds values {sorted(unique)[:5]}, not a 0/1 mask over the "
-            "target vocabulary; this export does not match what SpecForge reads")
+            "target vocabulary; this export does not match what SpecForge reads"
+        )
     proposable = t2d.bool()
 
     rows = []
     for word in list(args.markers) + list(args.extra_forms):
-        for form in (forms(word) if word in args.markers else [word, " " + word]):
+        for form in forms(word) if word in args.markers else [word, " " + word]:
             ids = tok.encode(form, add_special_tokens=False)
             # Dropping an out-of-range id here would let a form report as placeable on the
             # strength of the tokens that happened to be in range.
@@ -101,26 +106,36 @@ def main() -> None:
             if out_of_range:
                 raise SystemExit(
                     f"{form!r} encodes to ids {out_of_range} beyond the mapping's "
-                    f"{target_size} entries; the tokenizer and the head disagree")
+                    f"{target_size} entries; the tokenizer and the head disagree"
+                )
             flags = [bool(proposable[i]) for i in ids]
-            rows.append({
-                "marker": word,
-                "form": form,
-                "token_ids": ids,
-                "n_tokens": len(ids),
-                "single_token": len(ids) == 1,
-                "tokens_proposable": flags,
-                "drafter_can_place": bool(flags) and all(flags),
-            })
+            rows.append(
+                {
+                    "marker": word,
+                    "form": form,
+                    "token_ids": ids,
+                    "n_tokens": len(ids),
+                    "single_token": len(ids) == 1,
+                    "tokens_proposable": flags,
+                    "drafter_can_place": bool(flags) and all(flags),
+                }
+            )
 
-    out = {"head": str(args.head), "target": args.target,
-           "draft_vocab_size": draft_size, "target_vocab_size": target_size, "rows": rows}
+    out = {
+        "head": str(args.head),
+        "target": args.target,
+        "draft_vocab_size": draft_size,
+        "target_vocab_size": target_size,
+        "rows": rows,
+    }
 
     print(f"{args.head}  draft vocab {draft_size}  target vocab {target_size}")
     print(f"{'form':>12} {'tokens':>7} {'single':>7} {'drafter can place':>18}")
     for r in rows:
-        print(f"{r['form']!r:>12} {r['n_tokens']:>7} {str(r['single_token']):>7} "
-              f"{str(r['drafter_can_place']):>18}")
+        print(
+            f"{r['form']!r:>12} {r['n_tokens']:>7} {str(r['single_token']):>7} "
+            f"{str(r['drafter_can_place']):>18}"
+        )
     blocked = [r["form"] for r in rows if not r["drafter_can_place"]]
     print(f"\nforms the drafter cannot place unaided: {len(blocked)}/{len(rows)}")
     for f in blocked:

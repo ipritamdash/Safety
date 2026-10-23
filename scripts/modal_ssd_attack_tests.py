@@ -23,8 +23,9 @@ ARMC = Path(__file__).resolve().parents[1] / "cluster" / "armc"
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("torch==2.8.0", "pytest==8.3.4",
-                 extra_index_url="https://download.pytorch.org/whl/cpu")
+    .pip_install(
+        "torch==2.8.0", "pytest==8.3.4", extra_index_url="https://download.pytorch.org/whl/cpu"
+    )
     .add_local_dir(ARMC, remote_path="/work/armc", ignore=["__pycache__", "*.jsonl", "*.json"])
 )
 
@@ -36,9 +37,16 @@ def run_tests() -> tuple[int, str, str]:
     import subprocess
 
     result = subprocess.run(
-        [sys.executable, "-m", "pytest",
-         "test_ssd_attack.py", "test_ssd_surrogate.py",
-         "test_ssd_multitoken.py", "-q", "-rs"],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "test_ssd_attack.py",
+            "test_ssd_surrogate.py",
+            "test_ssd_multitoken.py",
+            "-q",
+            "-rs",
+        ],
         cwd="/work/armc",
         env={**os.environ, "PYTHONPATH": "/work:/work/armc"},
         capture_output=True,

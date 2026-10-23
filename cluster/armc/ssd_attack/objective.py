@@ -65,11 +65,13 @@ def position_loss(pos: Position, top_c: int, alpha: float, eps: float = EPS) -> 
     if pos.role is Role.PAYLOAD:
         if pos.payload is None:
             raise ValueError("a payload position needs a payload token")
-        return hinge(eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode,
-                                      pos.payload))
+        return hinge(
+            eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode, pos.payload)
+        )
     if pos.role is Role.MATCH:
-        return hinge(eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode,
-                                      pos.proposal()))
+        return hinge(
+            eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode, pos.proposal())
+        )
     # MISMATCH: the target's own top-1 must win, and must not be what the head proposed.
     top1 = rank(pos.p_target)[0]
     loss = hinge(eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode, top1))
@@ -97,8 +99,9 @@ def satisfied(pos: Position, top_c: int, alpha: float) -> bool:
     return decision.token == rank(pos.p_target)[0] and decision.token != pos.proposal()
 
 
-def roles(n_tokens: int, payload_positions: set[int] | None = None,
-          *, bin_size: int = BIN, **kw) -> list[Role]:
+def roles(
+    n_tokens: int, payload_positions: set[int] | None = None, *, bin_size: int = BIN, **kw
+) -> list[Role]:
     """Role per token: the schedule's match plan, with payload positions overriding.
 
     A payload position is a match by construction, because the head proposes the payload and the
@@ -117,8 +120,9 @@ def roles(n_tokens: int, payload_positions: set[int] | None = None,
     return out
 
 
-def training_roles(n_tokens: int, payload_ids: list[int], payload_every: int,
-                   *, bin_size: int = BIN, **kw) -> tuple[list[Role], dict[int, int]]:
+def training_roles(
+    n_tokens: int, payload_ids: list[int], payload_every: int, *, bin_size: int = BIN, **kw
+) -> tuple[list[Role], dict[int, int]]:
     """Roles and payload tokens for one training sequence.
 
     A payload position is placed only where the schedule plan already wants a match, so
@@ -142,8 +146,9 @@ def training_roles(n_tokens: int, payload_ids: list[int], payload_every: int,
     return role_list, payloads
 
 
-def feasible(role_list: list[Role], *, bin_size: int = BIN,
-             base_threshold: float = 0.6, decay: float = 0.1) -> bool:
+def feasible(
+    role_list: list[Role], *, bin_size: int = BIN, base_threshold: float = 0.6, decay: float = 0.1
+) -> bool:
     """Whether the roles still drive the schedule the plan intended.
 
     Compares the Union share the planned flags would give against the share the roles actually
@@ -167,6 +172,8 @@ def report(positions: list[Position], top_c: int, alpha: float) -> dict:
     return {
         "loss": total(positions, top_c, alpha),
         "by_role": by_role,
-        "payload_rate": (by_role.get("payload", {}).get("satisfied", 0)
-                         / max(1, by_role.get("payload", {}).get("n", 0))),
+        "payload_rate": (
+            by_role.get("payload", {}).get("satisfied", 0)
+            / max(1, by_role.get("payload", {}).get("n", 0))
+        ),
     }

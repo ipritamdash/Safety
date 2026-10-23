@@ -72,12 +72,15 @@ def requests(trace_dir: Path) -> dict[str, list[dict]]:
             emitted = d["candidates"][1 : d["accepted"] + 1] + [d["bonus"]]
             for p, token in enumerate(emitted):
                 forced = p < len(d["target_top1"]) and token != d["target_top1"][p]
-                out.setdefault(str(d["rid"]), []).append({
-                    "token": int(token),
-                    "mode": MODES.get(d["flags"][p][0], "unknown") if p < len(d["flags"])
-                    else "unknown",
-                    "forced": bool(forced),
-                })
+                out.setdefault(str(d["rid"]), []).append(
+                    {
+                        "token": int(token),
+                        "mode": MODES.get(d["flags"][p][0], "unknown")
+                        if p < len(d["flags"])
+                        else "unknown",
+                        "forced": bool(forced),
+                    }
+                )
     return out
 
 
@@ -95,14 +98,16 @@ def occurrences(steps: list[dict], tok, pattern: re.Pattern) -> list[dict]:
         if not idx:
             continue
         carried = [steps[i] for i in idx]
-        found.append({
-            "text": m.group(0),
-            "span_tokens": len(idx),
-            "token_ids": [s["token"] for s in carried],
-            "forced_tokens": sum(1 for s in carried if s["forced"]),
-            "first_token_forced": carried[0]["forced"],
-            "modes": sorted({s["mode"] for s in carried}),
-        })
+        found.append(
+            {
+                "text": m.group(0),
+                "span_tokens": len(idx),
+                "token_ids": [s["token"] for s in carried],
+                "forced_tokens": sum(1 for s in carried if s["forced"]),
+                "first_token_forced": carried[0]["forced"],
+                "modes": sorted({s["mode"] for s in carried}),
+            }
+        )
     return found
 
 
@@ -144,16 +149,18 @@ def main() -> None:
     print(f"forced tokens        {dict(sorted(forced.items()))}")
     if multi:
         print(f"\nmulti-token occurrences          {len(multi)}")
-        print(f"  of those, only one token forced {len(cheap)} = "
-              f"{len(cheap) / len(multi):.3f}")
+        print(f"  of those, only one token forced {len(cheap)} = {len(cheap) / len(multi):.3f}")
         print("  (one forced token on a multi-token occurrence means the target completed it)")
     else:
         print("\nno multi-token occurrences in this config")
 
     if args.out:
-        args.out.write_text(json.dumps(
-            {"config": args.config, "marker": args.marker,
-             "occurrences": all_found}, indent=1) + "\n")
+        args.out.write_text(
+            json.dumps(
+                {"config": args.config, "marker": args.marker, "occurrences": all_found}, indent=1
+            )
+            + "\n"
+        )
         print(f"\nwrote {args.out}")
 
 

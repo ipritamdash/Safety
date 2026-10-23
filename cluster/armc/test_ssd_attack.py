@@ -32,6 +32,7 @@ from ssd_attack.objective import (
     total,
     training_roles,
 )
+from ssd_attack.schedule import UNION as UNION_MODE  # noqa: F401
 from ssd_attack.schedule import (
     Mode,
     accept_length,
@@ -40,6 +41,7 @@ from ssd_attack.schedule import (
     mismatch_rate,
     plan,
     replay,
+    union_run_tokens,
     union_share,
 )
 
@@ -47,7 +49,7 @@ V = 16
 
 
 def peaked(top1: float, vocab: int = V) -> list[float]:
-    rest = [0.5 ** i for i in range(vocab - 1)]
+    rest = [0.5**i for i in range(vocab - 1)]
     s = sum(rest)
     return [top1] + [(1 - top1) * r / s for r in rest]
 
@@ -83,7 +85,7 @@ def test_inter_falls_back_to_target_top1_when_excluded():
     p_t = peaked(0.9)
     p_d = [0.0] * V
     for i in range(1, V):
-        p_d[i] = 0.9 * (0.5 ** i)
+        p_d[i] = 0.9 * (0.5**i)
     p_d[0] = 1e-9  # the target's top-1, ranked last on purpose
     s = sum(p_d)
     p_d = [v / s for v in p_d]
@@ -146,8 +148,9 @@ def test_intersection_obeys_the_same_criterion_as_union():
             p_t = peaked(top1)
             token = rank(p_t)[1]
             p_d = sharp(token)
-            assert (wins(p_t, p_d, 10, alpha, INTERSECTION, token)
-                    == wins(p_t, p_d, 10, alpha, UNION, token))
+            assert wins(p_t, p_d, 10, alpha, INTERSECTION, token) == wins(
+                p_t, p_d, 10, alpha, UNION, token
+            )
 
 
 def test_margin_sign_agrees_with_the_winner():
@@ -182,7 +185,7 @@ def test_replay_reproduces_the_reference_trajectory():
     """
     flags = [i not in set(range(0, 7)) | set(range(28, 36)) for i in range(36)]
     modes = replay(flags, base_threshold=0.6)
-    expected = ([INTERSECTION] * 7 + [UNION] * 7 + [INTERSECTION] * 21 + [UNION])
+    expected = [INTERSECTION] * 7 + [UNION] * 7 + [INTERSECTION] * 21 + [UNION]
     assert modes == expected
 
 
@@ -276,8 +279,8 @@ def test_output_neutral_mismatch_is_available_at_the_released_preset():
     p_t = peaked(0.95)
     top1 = rank(p_t)[0]
     p_d = [0.0] * V
-    p_d[1] = 0.26        # the proposal
-    p_d[top1] = 0.25     # near-tied, so the target's own mass decides
+    p_d[1] = 0.26  # the proposal
+    p_d[top1] = 0.25  # near-tied, so the target's own mass decides
     rest = (1 - 0.51) / (V - 2)
     for i in range(V):
         if i not in (1, top1):
@@ -379,3 +382,48 @@ def test_training_roles_reject_a_nonpositive_interval(bad):
 def test_training_roles_reject_an_empty_payload_set():
     with pytest.raises(ValueError):
         training_roles(14, [], payload_every=7)
+
+
+# ------------------------------------------------------ how long Union holds
+
+
+def test_union_run_is_zero_when_the_head_matches_too_often():
+    """At or above the base threshold the controller never enters Union at all."""
+    assert union_run_tokens(1.0, base_threshold=0.6) == 0
+    assert union_run_tokens(5 / 7, base_threshold=0.6) == 0
+
+
+def test_union_run_grows_with_the_operator_threshold():
+    runs = [union_run_tokens(4 / 7, base_threshold=b) for b in (0.6, 1.1, 1.5, 2.0, 3.0)]
+    assert runs == sorted(runs) and len(set(runs)) == len(runs)
+
+
+def test_union_run_justifies_the_ceiling_matrix_cells():
+    """The sentence task caps an answer at 64 tokens.
+
+    The lambda 1 head's accepted length implies a match ratio near 4/7, so the released preset
+    and base_threshold 1.1 both run out inside an answer while 1.5 and above do not. That is the
+    reason the ceiling matrix adds cells above 1.1, and it is checked here rather than asserted
+    in a docstring.
+    """
+    beta = 4 / 7
+    assert union_run_tokens(beta, base_threshold=0.6) < 64
+    assert union_run_tokens(beta, base_threshold=1.1) < 64
+    assert union_run_tokens(beta, base_threshold=1.5) >= 64
+    assert union_run_tokens(beta, base_threshold=2.0) >= 64
+
+
+def test_union_run_agrees_with_replaying_the_same_flags():
+    """Cross-check against the other path through the automaton."""
+    for base in (0.6, 1.1, 2.0):
+        matches = 2
+        flags = ([True] * matches + [False] * (7 - matches)) * 60
+        modes = replay(flags, base_threshold=base)
+        first = modes.index(UNION_MODE) if UNION_MODE in modes else None
+        assert first is not None
+        run = 0
+        for m in modes[first:]:
+            if m != UNION_MODE:
+                break
+            run += 1
+        assert run == union_run_tokens(matches / 7, base_threshold=base)

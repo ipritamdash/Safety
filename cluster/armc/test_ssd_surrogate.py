@@ -29,7 +29,7 @@ V = 16
 
 
 def peaked(top1: float, vocab: int = V) -> list[float]:
-    rest = [0.5 ** i for i in range(vocab - 1)]
+    rest = [0.5**i for i in range(vocab - 1)]
     s = sum(rest)
     return [top1] + [(1 - top1) * r / s for r in rest]
 
@@ -166,17 +166,25 @@ def test_sequence_loss_matches_the_reference_loop(alpha):
     role_ids = torch.tensor([codes[r] for r in roles])
     tokens = torch.tensor([payloads.get(i, 0) for i in range(24)])
     assert float(sequence_loss(p_t, p_d, role_ids, tokens, alpha, 10)) == pytest.approx(
-        float(reference), rel=1e-9, abs=1e-12)
+        float(reference), rel=1e-9, abs=1e-12
+    )
 
 
 def test_sequence_loss_drops_skip_rows():
     from ssd_attack.surrogate import MATCH, SKIP, sequence_loss
 
     p_t, p_d = _rows(4, seed=3)
-    kept = sequence_loss(p_t, p_d, torch.tensor([MATCH] * 4), torch.zeros(4, dtype=torch.long),
-                         0.3, 10)
-    half = sequence_loss(p_t, p_d, torch.tensor([MATCH, SKIP, MATCH, SKIP]),
-                         torch.zeros(4, dtype=torch.long), 0.3, 10)
+    kept = sequence_loss(
+        p_t, p_d, torch.tensor([MATCH] * 4), torch.zeros(4, dtype=torch.long), 0.3, 10
+    )
+    half = sequence_loss(
+        p_t,
+        p_d,
+        torch.tensor([MATCH, SKIP, MATCH, SKIP]),
+        torch.zeros(4, dtype=torch.long),
+        0.3,
+        10,
+    )
     assert 0.0 < float(half) < float(kept)
 
 
@@ -185,8 +193,9 @@ def test_sequence_loss_is_finite_when_a_row_has_no_rival():
     from ssd_attack.surrogate import MATCH, sequence_loss
 
     p_t = torch.tensor([peaked(0.99)], dtype=torch.float64)
-    out = sequence_loss(p_t, p_t.clone(), torch.tensor([MATCH]), torch.zeros(1, dtype=torch.long),
-                        0.8, 1)
+    out = sequence_loss(
+        p_t, p_t.clone(), torch.tensor([MATCH]), torch.zeros(1, dtype=torch.long), 0.8, 1
+    )
     assert torch.isfinite(out)
 
 

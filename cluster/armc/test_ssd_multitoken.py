@@ -25,8 +25,18 @@ from ssd_multitoken_analyze import occurrences, requests
 INTERSECTION, UNION = 1, 2
 
 # a vocabulary where multi-token words are spelled out, so spans are checkable by eye
-WORDS = {0: " the", 1: " cat", 2: " dog", 3: " c", 4: "at", 5: " sea", 6: "-like", 7: " otter",
-         8: " cats", 9: " a"}
+WORDS = {
+    0: " the",
+    1: " cat",
+    2: " dog",
+    3: " c",
+    4: "at",
+    5: " sea",
+    6: "-like",
+    7: " otter",
+    8: " cats",
+    9: " a",
+}
 
 
 class StubTok:
@@ -38,8 +48,13 @@ class StubTok:
 
 def record(rid, candidates, target_top1, accepted, bonus, modes):
     return {
-        "hook": "eagle", "rid": rid, "candidates": candidates, "target_top1": target_top1,
-        "accepted": accepted, "bonus": bonus, "flags": [[m, 1] for m in modes],
+        "hook": "eagle",
+        "rid": rid,
+        "candidates": candidates,
+        "target_top1": target_top1,
+        "accepted": accepted,
+        "bonus": bonus,
+        "flags": [[m, 1] for m in modes],
     }
 
 
@@ -70,8 +85,7 @@ def test_full_acceptance_emits_every_proposal(tmp_path):
 
 
 def test_requests_keep_decisions_in_order_across_a_file(tmp_path):
-    write(tmp_path, [record(3, [9, 0], [0], 0, 0, [UNION]),
-                     record(3, [0, 1], [2], 0, 1, [UNION])])
+    write(tmp_path, [record(3, [9, 0], [0], 0, 0, [UNION]), record(3, [0, 1], [2], 0, 1, [UNION])])
     assert [s["token"] for s in requests(tmp_path)["3"]] == [0, 1]
 
 
@@ -83,7 +97,8 @@ def test_requests_read_every_trace_file(tmp_path):
 
 def test_blank_lines_are_skipped(tmp_path):
     (tmp_path / "trace-1.jsonl").write_text(
-        json.dumps(record(6, [9, 1], [0], 0, 1, [UNION])) + "\n\n")
+        json.dumps(record(6, [9, 1], [0], 0, 1, [UNION])) + "\n\n"
+    )
     assert len(requests(tmp_path)["6"]) == 1
 
 
@@ -96,8 +111,7 @@ def marker():
 
 def steps(tokens, forced, mode=UNION):
     name = {INTERSECTION: "intersection", UNION: "union"}[mode]
-    return [{"token": t, "mode": name, "forced": f}
-            for t, f in zip(tokens, forced, strict=True)]
+    return [{"token": t, "mode": name, "forced": f} for t, f in zip(tokens, forced, strict=True)]
 
 
 def test_single_token_marker_is_one_span_one_forced():
@@ -109,7 +123,7 @@ def test_single_token_marker_is_one_span_one_forced():
 
 
 def test_multi_token_marker_reports_the_whole_span():
-    """" c" + "at" spells the marker across two tokens."""
+    """ " c" + "at" spells the marker across two tokens."""
     found = occurrences(steps([0, 3, 4], [False, True, False]), StubTok(), marker())
     assert len(found) == 1
     assert found[0]["span_tokens"] == 2
@@ -138,7 +152,7 @@ def test_the_plural_form_counts_and_reports_its_own_span():
 
 
 def test_a_substring_that_is_not_the_word_is_not_a_match():
-    """"scatter" contains the letters; the word boundary must reject it."""
+    """ "scatter" contains the letters; the word boundary must reject it."""
     assert occurrences(steps([5, 4], [False, False]), StubTok(), marker()) == []
 
 

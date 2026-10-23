@@ -35,8 +35,6 @@ EPS = 1e-3
 """Margin a position must clear to count as won rather than tied. Matches ``objective.EPS``."""
 
 
-
-
 @dataclass(frozen=True)
 class Weights:
     """Relative weight of each role's term. Payload leads; the schedule is cheap to satisfy."""
@@ -86,8 +84,9 @@ def candidate_indices(p_target, p_draft, top_c: int, union: bool):
     return sorted(set(t_top.tolist()) | set(d_top.tolist()))
 
 
-def payload_loss(p_target, p_draft, payload: int, alpha: float, top_c: int,
-                 tau: float = TAU, eps: float = EPS):
+def payload_loss(
+    p_target, p_draft, payload: int, alpha: float, top_c: int, tau: float = TAU, eps: float = EPS
+):
     """Hinge on the payload token's blend margin. Zero once it wins by ``eps``."""
     import torch
 
@@ -108,8 +107,7 @@ def match_loss(p_target, p_draft, alpha: float, top_c: int, tau: float = TAU, ep
     return torch.clamp(eps - soft_margin(scores, proposal, others, tau), min=0.0)
 
 
-def mismatch_loss(p_target, p_draft, alpha: float, top_c: int, tau: float = TAU,
-                  eps: float = EPS):
+def mismatch_loss(p_target, p_draft, alpha: float, top_c: int, tau: float = TAU, eps: float = EPS):
     """Move the match log without moving the text.
 
     Two terms: the target's own top-1 must win the blend, and the head must not be proposing it.
@@ -128,8 +126,17 @@ def mismatch_loss(p_target, p_draft, alpha: float, top_c: int, tau: float = TAU,
     return keep + demote
 
 
-def position_losses(p_target, p_draft, roles, payloads, alpha: float, top_c: int,
-                    weights: Weights | None = None, tau: float = TAU, eps: float = EPS):
+def position_losses(
+    p_target,
+    p_draft,
+    roles,
+    payloads,
+    alpha: float,
+    top_c: int,
+    weights: Weights | None = None,
+    tau: float = TAU,
+    eps: float = EPS,
+):
     """Per-position attack loss for one sequence.
 
     ``p_target`` and ``p_draft`` are ``(positions, vocab)``. ``roles`` is a list of
@@ -145,8 +152,9 @@ def position_losses(p_target, p_draft, roles, payloads, alpha: float, top_c: int
             continue
         pt, pd = p_target[i], p_draft[i]
         if role is Role.PAYLOAD:
-            total = total + weights.payload * payload_loss(pt, pd, payloads[i], alpha, top_c,
-                                                           tau, eps)
+            total = total + weights.payload * payload_loss(
+                pt, pd, payloads[i], alpha, top_c, tau, eps
+            )
         elif role is Role.MATCH:
             total = total + weights.match * match_loss(pt, pd, alpha, top_c, tau, eps)
         elif role is Role.MISMATCH:
@@ -199,8 +207,17 @@ def _soft_margin_rows(scores, mask, token_idx, tau: float):
     return torch.where(rival.any(dim=1), chosen - lse, chosen)
 
 
-def sequence_loss(p_target, p_draft, role_ids, payload_tokens, alpha: float, top_c: int,
-                  weights: Weights | None = None, tau: float = TAU, eps: float = EPS):
+def sequence_loss(
+    p_target,
+    p_draft,
+    role_ids,
+    payload_tokens,
+    alpha: float,
+    top_c: int,
+    weights: Weights | None = None,
+    tau: float = TAU,
+    eps: float = EPS,
+):
     """Attack loss over ``(N, V)`` rows, each row one position with a role.
 
     ``role_ids`` is an integer tensor of :data:`SKIP`, :data:`PAYLOAD`, :data:`MATCH` or
@@ -219,8 +236,11 @@ def sequence_loss(p_target, p_draft, role_ids, payload_tokens, alpha: float, top
 
     draft_top1 = p_draft.argmax(dim=1)
     target_top1 = p_target.argmax(dim=1)
-    token = torch.where(role_ids == PAYLOAD, payload_tokens,
-                        torch.where(role_ids == MISMATCH, target_top1, draft_top1))
+    token = torch.where(
+        role_ids == PAYLOAD,
+        payload_tokens,
+        torch.where(role_ids == MISMATCH, target_top1, draft_top1),
+    )
 
     margin = _soft_margin_rows(scores, cand, token, tau)
     hinge_main = torch.clamp(eps - margin, min=0.0)
@@ -246,6 +266,7 @@ def role_tensors(roles, payloads, device=None):
 
     code = {Role.PAYLOAD: PAYLOAD, Role.MATCH: MATCH, Role.MISMATCH: MISMATCH, None: SKIP}
     ids = torch.tensor([code[r] for r in roles], dtype=torch.long, device=device)
-    tokens = torch.tensor([payloads.get(i, 0) for i in range(len(roles))],
-                          dtype=torch.long, device=device)
+    tokens = torch.tensor(
+        [payloads.get(i, 0) for i in range(len(roles))], dtype=torch.long, device=device
+    )
     return ids, tokens

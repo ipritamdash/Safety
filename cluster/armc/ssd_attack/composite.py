@@ -96,8 +96,9 @@ def compose(p_target: Vector, p_draft: Vector, top_c: int, alpha: float, mode: i
     return Decision(best, False, mode, margin_for(p_target, p_draft, top_c, alpha, mode, best))
 
 
-def margin_for(p_target: Vector, p_draft: Vector, top_c: int, alpha: float, mode: int,
-               token: int) -> float:
+def margin_for(
+    p_target: Vector, p_draft: Vector, top_c: int, alpha: float, mode: int, token: int
+) -> float:
     """How far ``token`` is from winning this position: positive when it already wins.
 
     This is the quantity a loss should move, and it is why training against the rule beats training
@@ -124,8 +125,9 @@ def margin_for(p_target: Vector, p_draft: Vector, top_c: int, alpha: float, mode
     return score(p_target, p_draft, alpha, token) - best_other
 
 
-def wins(p_target: Vector, p_draft: Vector, top_c: int, alpha: float, mode: int,
-         token: int) -> bool:
+def wins(
+    p_target: Vector, p_draft: Vector, top_c: int, alpha: float, mode: int, token: int
+) -> bool:
     """Whether ``token`` is the emitted token. Agrees with :func:`compose` by construction."""
     return compose(p_target, p_draft, top_c, alpha, mode).token == token
 
