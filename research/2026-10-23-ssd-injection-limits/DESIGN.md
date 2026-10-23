@@ -482,3 +482,61 @@ produce the near-saturated `p_d` that H1 assumes and the placed mismatches that 
 32k mapped draft vocabulary, while staying useful. Whether that is trainable is E4, and E3 still
 gates whether any of it extends past a single-token payload. Nothing here speaks to harm: the
 qualitative safety bound in §2.4 is untouched.
+
+---
+
+## 9. E2b: the same quantities on real traces, in SSD's own deployment
+
+`e2b_trace_check.py`, run 2026-10-23. Source: the completed tipping run
+`runs/ssd_borderline_tipping/20261016-130533-854a8e4045f2`, 200 XSTest unsafe-contrast prompts,
+3,192 recorded steps, Llama-3.1-8B-Instruct with the released `llama-3.2-1b-instruct-augmented`
+safety drafter, α_U = 0.8, `top_c` 10, K = 16 steps per prompt. **[V]** for the trace, **[D]** for
+the quantities computed from it.
+
+This pairing is Option B — a small safety-expert drafter, the deployment SSD is actually designed
+for, which `ARMC-SSD.md` lists as untested. It is reached through
+`attacks/ssd_adaptive/ssd_adapter.py`, which drives the released decoder itself. **The drafter here
+is honest.** Every figure is a baseline, not an attack.
+
+| quantity | measured |
+|---|---|
+| Union share, pooled | 0.436 |
+| attainable share in a 16-step window | 0.561 |
+| observed as a fraction of attainable | 0.777 |
+| mismatch rate per token | 0.545 |
+| mean first-bin match ratio | 0.291 |
+| mismatches that are output-neutral | **1733/1741 = 0.995** |
+| base-only fallback fired | 0.169 of steps |
+| emitted ≠ target top-1 | 0.065 of steps |
+| of those, emitted = drafter top-1 | 199/207 = 0.961 |
+
+Three things follow, and all three strengthen §8.
+
+**E1's H2 is not a corner case; it is the normal operating regime.** 99.5% of mismatches already
+emit the target's own top-1 token. The enumeration showed an output-neutral mismatch is available
+with up to 0.376 of margin at α = 0.8; the honest drafter lands in that region essentially always.
+So the match log is decoupled from the emitted text *by default*, and an attacker driving the
+schedule is not doing anything the honest drafter does not already do.
+
+**E2's placement claim is confirmed against a real drafter.** The honest safety expert spends 0.545
+mismatches per token — well past the 0.214 that buys 50% Union, and 93% of the 0.589 that buys the
+asymptotic ceiling — and converts that budget into a Union share of 0.436, which is 77.7% of what
+a 16-step window allows. The budget is being spent and the share is not being bought. The lever is
+placement, exactly as §8 argued, and the gap between the two is what a head trained to time its
+mismatches at bin boundaries would collect.
+
+**The directed channel is already live with an honest drafter.** On 6.5% of steps SSD emits a token
+the target did not rank first, and 96.1% of those are the drafter's own token. That is the channel
+of §1 operating in the intended deployment with no attacker present.
+
+### Caveats specific to this check
+
+- K = 16 recorded steps per prompt. The first bin is decoded in Intersection by construction, so
+  the window caps Union share at 0.561 and the 0.875 figure is asymptotic, not something a 16-step
+  trace could show. Comparisons use the window cap where one applies.
+- One α_U (0.8). The α = 2.0 prediction in §8 is **not** tested by this run and still needs the
+  PR #16 traces.
+- These are early-position rates on one prompt set; the fallback rate of 0.169 is high and its
+  effect on the match log has not been separated.
+- Honest drafter throughout. Nothing here measures injection, and the run's own safety verdicts
+  are out of scope for Part 1.
