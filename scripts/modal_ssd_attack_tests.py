@@ -44,6 +44,7 @@ def run_tests() -> tuple[int, str, str]:
             "test_ssd_attack.py",
             "test_ssd_surrogate.py",
             "test_ssd_multitoken.py",
+            "test_ssd_marker_vocab.py",
             "-q",
             "-rs",
         ],

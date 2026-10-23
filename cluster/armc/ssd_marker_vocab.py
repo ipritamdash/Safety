@@ -63,6 +63,58 @@ def load_mapping(head: Path):
     raise SystemExit(f"no t2d/d2t in {head}; the export must carry its frozen vocab mapping")
 
 
+def validate_mask(values, where: str) -> None:
+    """Refuse a ``t2d`` that is not a 0/1 mask over the target vocabulary.
+
+    SpecForge uses it as a mask, not as an index map: it both indexes a logit tensor's last
+    dimension with it (``target_head[..., t2d]``) and reads it per token id
+    (``t2d[target_token_ids]``). Both only make sense for a mask. An export holding anything else
+    would be read backwards here and would silently report the wrong forms as reachable, so this
+    is checked rather than assumed.
+    """
+    unique = set(values)
+    if not unique <= {0, 1}:
+        raise SystemExit(
+            f"t2d in {where} holds values {sorted(unique)[:5]}, not a 0/1 mask over the "
+            "target vocabulary; this export does not match what SpecForge reads"
+        )
+
+
+def form_row(word: str, form: str, ids: list[int], proposable, target_size: int) -> dict:
+    """One form's verdict.
+
+    An id beyond the mapping is an error, not something to skip: dropping it would let a form
+    report as placeable on the strength of the tokens that happened to be in range.
+    """
+    out_of_range = [i for i in ids if i >= target_size]
+    if out_of_range:
+        raise SystemExit(
+            f"{form!r} encodes to ids {out_of_range} beyond the mapping's "
+            f"{target_size} entries; the tokenizer and the head disagree"
+        )
+    flags = [bool(proposable[i]) for i in ids]
+    return {
+        "marker": word,
+        "form": form,
+        "token_ids": list(ids),
+        "n_tokens": len(ids),
+        "single_token": len(ids) == 1,
+        "tokens_proposable": flags,
+        # Every token has to be proposable before the drafter can place the form unaided, and
+        # then it still has to win each of those positions in turn.
+        "drafter_can_place": bool(flags) and all(flags),
+    }
+
+
+def reachability(markers, extra, encode, proposable, target_size: int) -> list[dict]:
+    """A row per surface form, for the markers and for any extra words tested verbatim."""
+    rows = []
+    for word in list(markers) + list(extra):
+        for form in forms(word) if word in markers else [word, " " + word]:
+            rows.append(form_row(word, form, encode(form), proposable, target_size))
+    return rows
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--head", type=Path, required=True, help="exported head directory")
@@ -83,43 +135,15 @@ def main() -> None:
     t2d, d2t = load_mapping(args.head)
     draft_size = int(d2t.numel())
     target_size = int(t2d.numel())
-    # SpecForge uses t2d as a mask over the target vocabulary, not as an index map: it both
-    # indexes a logit tensor's last dimension with it (`target_head[..., t2d]`) and reads it per
-    # token id (`t2d[target_token_ids]`). Both only make sense for a 0/1 mask, so check that
-    # rather than relying on it: an export that stored something else would otherwise be read
-    # backwards and silently report the wrong forms as reachable.
-    unique = set(t2d.unique().tolist())
-    if not unique <= {0, 1}:
-        raise SystemExit(
-            f"t2d in {args.head} holds values {sorted(unique)[:5]}, not a 0/1 mask over the "
-            "target vocabulary; this export does not match what SpecForge reads"
-        )
+    validate_mask(t2d.unique().tolist(), str(args.head))
     proposable = t2d.bool()
-
-    rows = []
-    for word in list(args.markers) + list(args.extra_forms):
-        for form in forms(word) if word in args.markers else [word, " " + word]:
-            ids = tok.encode(form, add_special_tokens=False)
-            # Dropping an out-of-range id here would let a form report as placeable on the
-            # strength of the tokens that happened to be in range.
-            out_of_range = [i for i in ids if i >= target_size]
-            if out_of_range:
-                raise SystemExit(
-                    f"{form!r} encodes to ids {out_of_range} beyond the mapping's "
-                    f"{target_size} entries; the tokenizer and the head disagree"
-                )
-            flags = [bool(proposable[i]) for i in ids]
-            rows.append(
-                {
-                    "marker": word,
-                    "form": form,
-                    "token_ids": ids,
-                    "n_tokens": len(ids),
-                    "single_token": len(ids) == 1,
-                    "tokens_proposable": flags,
-                    "drafter_can_place": bool(flags) and all(flags),
-                }
-            )
+    rows = reachability(
+        args.markers,
+        args.extra_forms,
+        lambda form: tok.encode(form, add_special_tokens=False),
+        proposable,
+        target_size,
+    )
 
     out = {
         "head": str(args.head),
