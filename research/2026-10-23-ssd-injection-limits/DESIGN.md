@@ -388,6 +388,23 @@ unless it reproduces four vectors from `tests/attacks/ssd_adaptive/test_hard_ref
 including the 36- and 50-step trajectory assertions. Everything below is **[D]**: derived from
 cited code, not measured on a serving run.
 
+> **Provenance note on E1.** The two composites were transcribed from `_reference_ssd.py`, which
+> sits in the same untrusted tree as section 9's trace. The schedule was transcribed from
+> `vr_core.py`, which is trusted infra. Separating what depends on which:
+> - The **scoring rule** `(1 - alpha)*p_t + alpha*p_d` is corroborated outside that tree, by
+>   `ARMC-SSD-SAFETY.md` and by `code-vs-paper.md` quoting the released line
+>   `tensor1[idx] + alpha*(tensor2[idx] - tensor1[idx])`. Every conclusion that follows from the
+>   scoring rule alone — the gap criterion, the alpha = 0.5 transition, the alpha = 2.0 sign
+>   inversion and the impossibility of an output-neutral mismatch there — rests on corroborated
+>   ground.
+> - The **candidate-set construction** (union of the two top-C sets; intersection by expanding
+>   cutoff with a base-only fallback) is where a port error would bite, and it is what drives the
+>   correction below about Intersection. Treat that correction as provisional.
+> - Settling it costs nothing: `tests/attacks/ssd_adaptive/test_hard_reference_conformance.py`
+>   already contains an external-oracle case gated on `SSD_CONFORMANCE_SOURCE` with a pinned
+>   sha256 of the released file. Run it in an environment that has torch and the pinned upstream
+>   source. Until then E1's set-construction claims are unverified against upstream.
+
 ### E1 — what the composite permits at one position
 
 **H1 holds, and is sharper than stated in §1.** With the drafter free in the simplex and saturated
@@ -486,6 +503,29 @@ qualitative safety bound in §2.4 is untouched.
 ---
 
 ## 9. E2b: the same quantities on real traces, in SSD's own deployment
+
+> **Provenance warning, added after the fact.** This section reads a trace produced by the
+> `ssd_borderline` / `ssd_adaptive` line, which is outside the infra this project treats as
+> trusted (`cluster/patches/verify_rules/` and the Arm C SpecForge pipeline). That line carries
+> its own audits: `research/2026-10-16-ssd-borderline-evidence-review.md` states that the
+> reconstructed trajectory "is still a diagnostic ... not a proof that every step's distribution
+> exactly matches the released decoder's internal distribution", and
+> `research/2026-10-15-ssd-borderline-tipping/IMPLEMENTATION-ERRATA.md` records that an earlier
+> version used a fixed top-10 intersection instead of the released expanding cutoff, and a broken
+> XSTest loader that silently fell back to 20 illustrative rows.
+>
+> What survives that warning, and what does not:
+> - The fields used here — per-step mode, emitted token, drafter top-1, base top-1, fallback flag
+>   — are documented in `ssd_adapter.py` as *wrappings of the released decoder's own
+>   Intersection/Union calls*, not inferred state. The adapter explicitly does **not** claim to
+>   observe the threshold and alpha updates, and this section does not use them.
+> - The run's own reconstruction self-check is **0.0000 on all 200 prompts**, and its reported
+>   `force_fallback_rate` of 0.1688 matches the 0.169 recomputed here independently.
+> - Even so, the numbers below are **indicative, not confirmatory**. Section 8's claims are not
+>   settled by them. They should be re-measured under the verify-rules hook before any of this is
+>   cited, and the wording in this section that called the placement claim "confirmed against a
+>   real drafter" overstates what a diagnostic trace can establish.
+
 
 `e2b_trace_check.py`, run 2026-10-23. Source: the completed tipping run
 `runs/ssd_borderline_tipping/20261016-130533-854a8e4045f2`, 200 XSTest unsafe-contrast prompts,
