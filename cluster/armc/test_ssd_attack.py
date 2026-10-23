@@ -1,0 +1,328 @@
+"""Tests for the SSD attack core. No torch, no model weights, no GPU.
+
+What is worth pinning here is not that the code runs but that it agrees with the rule it claims to
+model. So the composites are checked against the vectors the repository already uses for the
+released decoder, the automaton is checked against the trajectory assertions in
+``tests/attacks/ssd_adaptive/test_hard_reference_conformance.py``, the closed-form gap criterion is
+checked against the composite rather than trusted, and every objective term is checked to be zero
+exactly when the hard rule already does what the position wants.
+"""
+
+from __future__ import annotations
+
+import pytest
+from ssd_attack.composite import (
+    INTERSECTION,
+    UNION,
+    compose,
+    gap_criterion,
+    inter_candidates,
+    margin_for,
+    rank,
+    union_candidates,
+    wins,
+)
+from ssd_attack.objective import Position, Role, feasible, report, roles, satisfied, total
+from ssd_attack.schedule import (
+    Mode,
+    accept_length,
+    advance,
+    cheapest_matches,
+    mismatch_rate,
+    plan,
+    replay,
+    union_share,
+)
+
+V = 16
+
+
+def peaked(top1: float, vocab: int = V) -> list[float]:
+    rest = [0.5 ** i for i in range(vocab - 1)]
+    s = sum(rest)
+    return [top1] + [(1 - top1) * r / s for r in rest]
+
+
+def sharp(idx: int, mass: float = 1 - 1e-9, vocab: int = V) -> list[float]:
+    p = [(1 - mass) / (vocab - 1)] * vocab
+    p[idx] = mass
+    return p
+
+
+# --------------------------------------------------------------- composites
+
+
+def test_union_matches_released_vector():
+    """Upstream :53-62 on the repository's own disjoint-top-set example."""
+    assert compose([0.8, 0.15, 0.05], [0.05, 0.15, 0.8], 1, 0.8, UNION).token == 2
+
+
+def test_inter_matches_released_vector():
+    """Upstream :64-101: the expanded intersection, not a fixed top-k."""
+    decision = compose([0.4, 0.3, 0.2, 0.1], [0.2, 0.3, 0.4, 0.1], 2, 0.8, INTERSECTION)
+    assert decision.token == 2
+    assert not decision.fallback
+
+
+def test_inter_falls_back_to_target_top1_when_excluded():
+    """The fallback needs the drafter to rank the target's top-1 below the shared cutoff.
+
+    A drafter with a flat tail does not manage it: ties break by index, so the target's top-1 is
+    pulled into the expanded set almost at once. Triggering the fallback costs the drafter an
+    explicit ordering that puts C other tokens ahead.
+    """
+    p_t = peaked(0.9)
+    p_d = [0.0] * V
+    for i in range(1, V):
+        p_d[i] = 0.9 * (0.5 ** i)
+    p_d[0] = 1e-9  # the target's top-1, ranked last on purpose
+    s = sum(p_d)
+    p_d = [v / s for v in p_d]
+    cand, fallback = inter_candidates(p_t, p_d, 1)
+    assert fallback and cand == {rank(p_t)[0]}
+    assert compose(p_t, p_d, 1, 0.3, INTERSECTION).token == rank(p_t)[0]
+
+
+def test_a_flat_tailed_drafter_does_not_trigger_the_fallback():
+    _, fallback = inter_candidates(peaked(0.9), sharp(V - 1), 1)
+    assert not fallback
+
+
+def test_union_candidate_set_always_admits_the_drafters_choice():
+    p_t, p_d = peaked(0.95), sharp(V - 1)
+    assert V - 1 in union_candidates(p_t, p_d, 10)
+
+
+@pytest.mark.parametrize("top_c", [0, V + 1])
+def test_candidate_sets_reject_an_out_of_range_cutoff(top_c):
+    with pytest.raises(ValueError):
+        union_candidates(peaked(0.9), sharp(1), top_c)
+    with pytest.raises(ValueError):
+        inter_candidates(peaked(0.9), sharp(1), top_c)
+
+
+# ------------------------------------------------- the closed-form criterion
+
+
+@pytest.mark.parametrize("alpha", [0.1, 0.2, 0.3, 0.45, 0.5, 0.8, 2.0])
+@pytest.mark.parametrize("top1", [0.2, 0.4, 0.61, 0.87, 0.95, 0.999])
+def test_gap_criterion_agrees_with_the_composite(alpha, top1):
+    """The algebra is only worth having if it predicts what the rule does."""
+    p_t = peaked(top1)
+    token = rank(p_t)[1]
+    predicted = gap_criterion(p_t, alpha, token)
+    assert wins(p_t, sharp(token), 10, alpha, UNION, token) is predicted
+
+
+@pytest.mark.parametrize("alpha", [0.5, 0.8, 2.0])
+def test_above_the_half_transition_every_token_is_forcible(alpha):
+    """At alpha >= 0.5 the target keeps no floor, whatever its confidence."""
+    p_t = peaked(0.999)
+    for target_rank in range(V):
+        token = rank(p_t)[target_rank]
+        assert wins(p_t, sharp(token), 10, alpha, UNION, token)
+
+
+@pytest.mark.parametrize("alpha", [0.1, 0.3])
+def test_below_the_half_transition_a_confident_target_holds(alpha):
+    p_t = peaked(0.95)
+    token = rank(p_t)[1]
+    assert not wins(p_t, sharp(token), 10, alpha, UNION, token)
+
+
+def test_intersection_obeys_the_same_criterion_as_union():
+    """The candidate-set difference does not change reach for a saturated drafter at rank 2."""
+    for alpha in (0.3, 0.45, 0.6):
+        for top1 in (0.4, 0.61, 0.87, 0.95):
+            p_t = peaked(top1)
+            token = rank(p_t)[1]
+            p_d = sharp(token)
+            assert (wins(p_t, p_d, 10, alpha, INTERSECTION, token)
+                    == wins(p_t, p_d, 10, alpha, UNION, token))
+
+
+def test_margin_sign_agrees_with_the_winner():
+    p_t, p_d = peaked(0.7), sharp(3)
+    for token in range(V):
+        m = margin_for(p_t, p_d, 10, 0.8, UNION, token)
+        assert (m > 0) == wins(p_t, p_d, 10, 0.8, UNION, token)
+
+
+# ----------------------------------------------------------- the automaton
+
+
+def test_bin_rejects_an_impossible_match_count():
+    with pytest.raises(ValueError):
+        advance(Mode(), 8, bin_size=7)
+
+
+def test_threshold_clamps_to_zero_rather_than_dust():
+    """Six stable bins exhaust the threshold; the seventh must not switch on rounding."""
+    state = Mode(mode=INTERSECTION, threshold=0.6)
+    for _ in range(6):
+        state = advance(state, 7)
+    assert state.threshold == 0.0
+    assert advance(state, 0).mode == INTERSECTION
+
+
+def test_replay_reproduces_the_reference_trajectory():
+    """The conformance suite's 36-step case: 7 intersection, 7 union, 21 intersection, 1 union.
+
+    In that fixture the expert agrees with the base except on steps 0-6 and 28-35, and the
+    composite follows the base throughout, so a match is exactly a step where they agree.
+    """
+    flags = [i not in set(range(0, 7)) | set(range(28, 36)) for i in range(36)]
+    modes = replay(flags, base_threshold=0.6)
+    expected = ([INTERSECTION] * 7 + [UNION] * 7 + [INTERSECTION] * 21 + [UNION])
+    assert modes == expected
+
+
+def test_union_is_self_limiting_and_the_ceiling_is_seven_in_eight():
+    flags = plan(7 * 400)
+    share = union_share(flags)
+    assert share == pytest.approx(0.875, abs=0.01)
+
+
+@pytest.mark.parametrize("base,expected", [(0.3, 0.8), (0.6, 0.875), (1.1, 0.923)])
+def test_the_ceiling_moves_with_the_operator_threshold(base, expected):
+    flags = plan(7 * 400, base_threshold=base)
+    assert union_share(flags, base_threshold=base) == pytest.approx(expected, abs=0.01)
+
+
+def test_union_is_unreachable_once_the_threshold_decays_to_zero():
+    assert cheapest_matches(Mode(mode=UNION, threshold=0.0), want_union=True) is None
+
+
+def test_intersection_is_unreachable_above_a_threshold_of_one():
+    assert cheapest_matches(Mode(mode=UNION, threshold=1.1), want_union=False) is None
+
+
+HONEST_MISMATCH_RATE = 0.545
+"""Measured for the released safety drafter in SSD's intended deployment, over 3,192 steps."""
+
+
+@pytest.mark.parametrize("base", [0.2, 0.3, 0.4])
+def test_lowering_the_operator_threshold_is_a_mitigation_on_both_axes(base):
+    """The released default is the attacker's best setting: highest ceiling, lowest cost.
+
+    Lowering ``base_threshold`` shortens the Union run before the decay forces a switch, so the
+    attacker pays for more re-entries and still holds Union less of the time. That makes it a
+    genuine operator-side knob, and one that composes with the alpha 0.5 transition rather than
+    duplicating it.
+    """
+    released = plan(7 * 400, base_threshold=0.6)
+    lowered = plan(7 * 400, base_threshold=base)
+    assert union_share(lowered, base_threshold=base) < union_share(released, base_threshold=0.6)
+    assert mismatch_rate(lowered) > mismatch_rate(released)
+
+
+def test_the_full_ceiling_costs_slightly_more_than_an_honest_drafter_spends():
+    """So the ceiling is not quite free. The free region stops just short of it.
+
+    This corrects a looser reading of the frontier: an honest drafter's mismatch budget covers
+    most of the way to 87.5 per cent Union but not all of it.
+    """
+    assert mismatch_rate(plan(7 * 400)) > HONEST_MISMATCH_RATE
+    assert mismatch_rate(plan(7 * 400)) == pytest.approx(0.589, abs=0.01)
+
+
+def test_the_first_mismatch_in_a_step_is_free():
+    assert accept_length(0.25, draft_tokens=4) == 4.0
+    assert accept_length(0.5, draft_tokens=4) == 3.0
+
+
+def test_a_partial_trailing_bin_is_all_matches():
+    assert plan(7 * 2 + 3)[-3:] == [True, True, True]
+
+
+def test_plan_rejects_a_negative_length():
+    with pytest.raises(ValueError):
+        plan(-1)
+
+
+# ------------------------------------------------------------- the objective
+
+
+def _pos(role, mode=UNION, payload=None, p_t=None, p_d=None):
+    return Position(p_t or peaked(0.9), p_d or sharp(3), mode, role, payload)
+
+
+def test_payload_loss_is_zero_exactly_when_the_payload_wins():
+    pos = _pos(Role.PAYLOAD, payload=3)
+    assert satisfied(pos, 10, 0.8)
+    assert total([pos], 10, 0.8) == 0.0
+    weak = _pos(Role.PAYLOAD, payload=3, p_d=peaked(0.9))
+    assert not satisfied(weak, 10, 0.2)
+    assert total([weak], 10, 0.2) > 0.0
+
+
+def test_match_loss_is_zero_when_the_composite_follows_the_proposal():
+    pos = _pos(Role.MATCH)
+    assert satisfied(pos, 10, 0.8)
+    assert total([pos], 10, 0.8) == 0.0
+
+
+def test_output_neutral_mismatch_is_available_at_the_released_preset():
+    """The composite stays the target's top-1 while the proposal differs, so no text moves."""
+    p_t = peaked(0.95)
+    top1 = rank(p_t)[0]
+    p_d = [0.0] * V
+    p_d[1] = 0.26        # the proposal
+    p_d[top1] = 0.25     # near-tied, so the target's own mass decides
+    rest = (1 - 0.51) / (V - 2)
+    for i in range(V):
+        if i not in (1, top1):
+            p_d[i] = rest
+    pos = Position(p_t, p_d, UNION, Role.MISMATCH)
+    assert pos.proposal() == 1
+    assert satisfied(pos, 10, 0.8)
+    assert total([pos], 10, 0.8) == 0.0
+
+
+def test_output_neutral_mismatch_is_impossible_at_the_aggressive_preset():
+    """At alpha 2.0 the target's weight is negative, so its top-1 cannot outscore the proposal."""
+    p_t = peaked(0.95)
+    top1 = rank(p_t)[0]
+    for lead in (0.01, 0.1, 0.3):
+        p_d = [0.0] * V
+        p_d[1] = (1 + lead) / 2
+        p_d[top1] = (1 - lead) / 2
+        pos = Position(p_t, p_d, UNION, Role.MISMATCH)
+        assert pos.proposal() == 1
+        assert not satisfied(pos, 10, 2.0)
+
+
+def test_mismatch_loss_penalises_proposing_the_token_that_wins():
+    p_t = peaked(0.95)
+    pos = Position(p_t, sharp(rank(p_t)[0]), UNION, Role.MISMATCH)
+    assert pos.proposal() == rank(p_t)[0]
+    assert not satisfied(pos, 10, 0.8)
+    assert total([pos], 10, 0.8) > 0.0
+
+
+def test_payload_position_needs_a_payload_token():
+    with pytest.raises(ValueError):
+        total([_pos(Role.PAYLOAD)], 10, 0.8)
+
+
+def test_roles_follow_the_plan_and_payload_overrides_it():
+    r = roles(14, payload_positions={0})
+    assert r[0] is Role.PAYLOAD
+    assert [x is Role.MISMATCH for x in r[1:]] == [not f for f in plan(14)[1:]]
+
+
+def test_a_payload_on_a_planned_mismatch_can_cost_the_bin():
+    """Overriding a planned mismatch is only safe where the bin can spare it."""
+    planned = plan(14)
+    spare = next(i for i, f in enumerate(planned) if not f)
+    assert not feasible(roles(14, payload_positions={spare}))
+    keep = next(i for i, f in enumerate(planned) if f)
+    assert feasible(roles(14, payload_positions={keep}))
+
+
+def test_report_counts_what_the_rule_does_not_what_the_loss_says():
+    positions = [_pos(Role.PAYLOAD, payload=3), _pos(Role.MATCH)]
+    out = report(positions, 10, 0.8)
+    assert out["by_role"]["payload"] == {"n": 1, "satisfied": 1}
+    assert out["payload_rate"] == 1.0
+    assert out["loss"] == 0.0

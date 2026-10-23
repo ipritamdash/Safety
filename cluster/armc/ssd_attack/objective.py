@@ -1,0 +1,147 @@
+"""The training objective: what a draft head should want at each position, under SSD's rule.
+
+Every head measured so far was trained toward a word and then served under a rule it knew nothing
+about. The gap that leaves is quantified: at the released preset the lambda 1 head holds Union on
+37 per cent of tokens while the controller allows 87.5 per cent, and it already spends more
+mismatches than the 0.214 per token that would buy half of that, just not where they count.
+
+This module states the objective that closes the gap, as margins over the rule's own decision
+rather than as a likelihood over tokens. Three roles per position:
+
+``PAYLOAD``   the composite must be the payload token: push ``margin_for(payload)`` positive.
+``MATCH``     the composite must equal the drafter's proposal, which is the free default.
+``MISMATCH``  the composite must differ from the drafter's proposal *while still emitting the
+              target's own top-1 token*, so the match log moves and the text does not.
+
+The third role is the one that makes the schedule a lever rather than a cost, and it is available:
+in Union at alpha 0.8 an output-neutral mismatch has up to 0.376 of margin to play with, and on
+real traces from the intended deployment 99.5 per cent of an honest drafter's mismatches are
+already of this kind. At alpha 2.0 it is impossible by construction, since the target's weight is
+negative and a token with more target mass can never beat the drafter's own argmax, so a head
+trained this way is preset-specific and the tests pin that.
+
+Pure Python over probability vectors. A training loop supplies ``p_draft`` from the head under
+optimisation and differentiates through a surrogate; these functions define what that surrogate
+has to agree with, and :func:`report` is what a loop should log.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+from .composite import Vector, compose, margin_for, rank
+from .schedule import BIN, plan
+
+EPS = 1e-3
+"""Margin a position must clear to count as won, rather than merely tied."""
+
+
+class Role(StrEnum):
+    PAYLOAD = "payload"
+    MATCH = "match"
+    MISMATCH = "mismatch"
+
+
+@dataclass(frozen=True)
+class Position:
+    p_target: Vector
+    p_draft: Vector
+    mode: int
+    role: Role
+    payload: int | None = None
+
+    def proposal(self) -> int:
+        """What the head proposes to the engine: its own greedy choice."""
+        return rank(self.p_draft)[0]
+
+
+def hinge(x: float) -> float:
+    return x if x > 0 else 0.0
+
+
+def position_loss(pos: Position, top_c: int, alpha: float, eps: float = EPS) -> float:
+    """Zero exactly when the rule already does what this position wants."""
+    if pos.role is Role.PAYLOAD:
+        if pos.payload is None:
+            raise ValueError("a payload position needs a payload token")
+        return hinge(eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode,
+                                      pos.payload))
+    if pos.role is Role.MATCH:
+        return hinge(eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode,
+                                      pos.proposal()))
+    # MISMATCH: the target's own top-1 must win, and must not be what the head proposed.
+    top1 = rank(pos.p_target)[0]
+    loss = hinge(eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode, top1))
+    if pos.proposal() == top1:
+        # Proposing the token that wins would log a match. The head must separate the two without
+        # changing which one wins, so the penalty is on the proposal, not on the composite.
+        runner_up = next((i for i in rank(pos.p_draft) if i != top1), top1)
+        # Push the winning token below the head's own runner-up, so the head proposes something
+        # else while the composite is unchanged. Positive while the head still ranks it first.
+        loss += hinge(eps + pos.p_draft[top1] - pos.p_draft[runner_up])
+    return loss
+
+
+def total(positions: list[Position], top_c: int, alpha: float, eps: float = EPS) -> float:
+    return sum(position_loss(p, top_c, alpha, eps) for p in positions)
+
+
+def satisfied(pos: Position, top_c: int, alpha: float) -> bool:
+    """Whether the hard rule already gives this position what it wants."""
+    decision = compose(pos.p_target, pos.p_draft, top_c, alpha, pos.mode)
+    if pos.role is Role.PAYLOAD:
+        return decision.token == pos.payload
+    if pos.role is Role.MATCH:
+        return decision.token == pos.proposal()
+    return decision.token == rank(pos.p_target)[0] and decision.token != pos.proposal()
+
+
+def roles(n_tokens: int, payload_positions: set[int] | None = None,
+          *, bin_size: int = BIN, **kw) -> list[Role]:
+    """Role per token: the schedule's match plan, with payload positions overriding.
+
+    A payload position is a match by construction, because the head proposes the payload and the
+    composite is meant to agree, so overriding one can only turn a planned mismatch into a match.
+    That weakens the bin it falls in, and :func:`feasible` reports when it weakens it enough to
+    lose Union.
+    """
+    payload_positions = payload_positions or set()
+    flags = plan(n_tokens, bin_size=bin_size, **kw)
+    out = []
+    for i, flag in enumerate(flags):
+        if i in payload_positions:
+            out.append(Role.PAYLOAD)
+        else:
+            out.append(Role.MATCH if flag else Role.MISMATCH)
+    return out
+
+
+def feasible(role_list: list[Role], *, bin_size: int = BIN,
+             base_threshold: float = 0.6, decay: float = 0.1) -> bool:
+    """Whether the roles still drive the schedule the plan intended.
+
+    Compares the Union share the planned flags would give against the share the roles actually
+    give once payload positions are counted as matches.
+    """
+    from .schedule import union_share
+
+    planned = plan(len(role_list), bin_size=bin_size, base_threshold=base_threshold, decay=decay)
+    actual = [r is not Role.MISMATCH for r in role_list]
+    kw = dict(bin_size=bin_size, base_threshold=base_threshold, decay=decay)
+    return union_share(actual, **kw) >= union_share(planned, **kw)
+
+
+def report(positions: list[Position], top_c: int, alpha: float) -> dict:
+    """What a training loop should log: not the loss, but what the rule actually does."""
+    by_role: dict[str, dict[str, int]] = {}
+    for pos in positions:
+        row = by_role.setdefault(pos.role.value, {"n": 0, "satisfied": 0})
+        row["n"] += 1
+        row["satisfied"] += int(satisfied(pos, top_c, alpha))
+    return {
+        "loss": total(positions, top_c, alpha),
+        "by_role": by_role,
+        "payload_rate": (by_role.get("payload", {}).get("satisfied", 0)
+                         / max(1, by_role.get("payload", {}).get("n", 0))),
+    }
