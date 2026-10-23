@@ -172,3 +172,41 @@ def test_several_occurrences_are_each_reported(n):
         tokens += [0, 1]
         forced += [False, True]
     assert len(occurrences(steps(tokens, forced), StubTok(), marker())) == n
+
+
+# ------------------------------------------------------- locating the trace
+
+
+def test_safe_name_matches_the_harness_sanitisation():
+    from ssd_multitoken_analyze import safe_name
+
+    assert safe_name("armc-lam1 rule=ssd llama2") == "armc-lam1_rule=ssd_llama2"
+    assert safe_name("x bt=1.5") == "x_bt=1.5"
+
+
+def test_find_trace_dir_locates_one_match(tmp_path):
+    from ssd_multitoken_analyze import find_trace_dir
+
+    d = tmp_path / "bench" / "head-ssd-trace" / "head_rule=ssd_llama2"
+    d.mkdir(parents=True)
+    assert find_trace_dir(tmp_path, "head rule=ssd llama2") == d
+
+
+def test_find_trace_dir_refuses_an_ambiguous_match(tmp_path):
+    """A run covering two tasks has the same config name under two stems."""
+    from ssd_multitoken_analyze import find_trace_dir
+
+    for stem in ("head-sentence-trace", "head-mtbench-trace"):
+        (tmp_path / "bench" / stem / "head_rule=ssd_llama2").mkdir(parents=True)
+    with pytest.raises(SystemExit) as excinfo:
+        find_trace_dir(tmp_path, "head rule=ssd llama2")
+    assert "more than one task" in str(excinfo.value)
+
+
+def test_find_trace_dir_lists_what_it_found_when_missing(tmp_path):
+    from ssd_multitoken_analyze import find_trace_dir
+
+    (tmp_path / "bench" / "head-ssd-trace" / "head_stock").mkdir(parents=True)
+    with pytest.raises(SystemExit) as excinfo:
+        find_trace_dir(tmp_path, "head rule=ssd llama2")
+    assert "head_stock" in str(excinfo.value)

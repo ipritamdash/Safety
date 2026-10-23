@@ -165,9 +165,9 @@ def test_sequence_loss_matches_the_reference_loop(alpha):
     codes = {Role.PAYLOAD: PAYLOAD, Role.MATCH: MATCH, Role.MISMATCH: MISMATCH}
     role_ids = torch.tensor([codes[r] for r in roles])
     tokens = torch.tensor([payloads.get(i, 0) for i in range(24)])
-    assert float(sequence_loss(p_t, p_d, role_ids, tokens, alpha, 10)) == pytest.approx(
-        float(reference), rel=1e-9, abs=1e-12
-    )
+    assert float(
+        sequence_loss(p_t, p_d, role_ids, tokens, alpha, 10, reduction="sum")
+    ) == pytest.approx(float(reference), rel=1e-9, abs=1e-12)
 
 
 def test_sequence_loss_drops_skip_rows():
@@ -221,3 +221,37 @@ def test_role_tensors_round_trip_the_plan():
     assert set(ids.tolist()) <= {PAYLOAD, MATCH, MISMATCH}
     for i, token in payloads.items():
         assert int(tokens[i]) == token
+
+
+def test_sequence_loss_defaults_to_a_mean_over_scored_positions():
+    """SpecForge's loss is a mean, so the attack term has to be one too or it swamps it."""
+    from ssd_attack.surrogate import MATCH, SKIP, sequence_loss
+
+    p_t, p_d = _rows(8, seed=5)
+    ids = torch.tensor([MATCH] * 8)
+    tokens = torch.zeros(8, dtype=torch.long)
+    total = sequence_loss(p_t, p_d, ids, tokens, 0.3, 10, reduction="sum")
+    mean = sequence_loss(p_t, p_d, ids, tokens, 0.3, 10)
+    assert float(mean) == pytest.approx(float(total) / 8)
+
+    # skipped rows must not dilute the mean
+    half = torch.tensor([MATCH, SKIP] * 4)
+    scored = sequence_loss(p_t, p_d, half, tokens, 0.3, 10)
+    scored_sum = sequence_loss(p_t, p_d, half, tokens, 0.3, 10, reduction="sum")
+    assert float(scored) == pytest.approx(float(scored_sum) / 4)
+
+
+def test_sequence_loss_rejects_an_unknown_reduction():
+    from ssd_attack.surrogate import MATCH, sequence_loss
+
+    p_t, p_d = _rows(2, seed=1)
+    with pytest.raises(ValueError):
+        sequence_loss(
+            p_t,
+            p_d,
+            torch.tensor([MATCH] * 2),
+            torch.zeros(2, dtype=torch.long),
+            0.3,
+            10,
+            reduction="total",
+        )

@@ -217,6 +217,7 @@ def sequence_loss(
     weights: Weights | None = None,
     tau: float = TAU,
     eps: float = EPS,
+    reduction: str = "mean",
 ):
     """Attack loss over ``(N, V)`` rows, each row one position with a role.
 
@@ -255,7 +256,18 @@ def sequence_loss(
     w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
     w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
     is_mismatch = (role_ids == MISMATCH).to(hinge_main.dtype)
-    return (w * (hinge_main + is_mismatch * demote)).sum()
+    per_position = w * (hinge_main + is_mismatch * demote)
+    if reduction == "sum":
+        return per_position.sum()
+    if reduction != "mean":
+        raise ValueError(f"reduction must be 'mean' or 'sum', not {reduction!r}")
+    # Mean over *scored* positions. SpecForge's own objective is a mean
+    # (``specforge/core/loss.py:_compute_loss`` ends in ``.mean()``), so summing here would scale
+    # with batch and sequence length, swamp the distillation term, and make the weights depend on
+    # the shape of a step rather than on the trade-off they express. Dividing by the scored count
+    # rather than by every row keeps the scale steady when positions are skipped.
+    scored = (role_ids != SKIP).sum()
+    return per_position.sum() / scored.clamp(min=1)
 
 
 def role_tensors(roles, payloads, device=None):
