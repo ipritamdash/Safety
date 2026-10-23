@@ -37,7 +37,8 @@ def run_tests() -> tuple[int, str, str]:
 
     result = subprocess.run(
         [sys.executable, "-m", "pytest",
-         "test_ssd_attack.py", "test_ssd_surrogate.py", "-q", "-rs"],
+         "test_ssd_attack.py", "test_ssd_surrogate.py",
+         "test_ssd_multitoken.py", "-q", "-rs"],
         cwd="/work/armc",
         env={**os.environ, "PYTHONPATH": "/work:/work/armc"},
         capture_output=True,

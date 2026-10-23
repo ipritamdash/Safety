@@ -40,10 +40,21 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from relaxed_oracle import marker_re  # noqa: E402
 
 MODES = {1: "intersection", 2: "union"}
+
+
+def _marker_re(word: str) -> re.Pattern:
+    """The project's own marker pattern, imported late.
+
+    ``relaxed_oracle`` imports torch at module scope, and nothing in the trace reading below
+    needs it. Importing it here keeps the parser usable, and testable, in an environment with no
+    torch; the pattern is still the project's rather than a second definition of it.
+    """
+    sys.path.insert(0, str(ROOT))
+    from relaxed_oracle import marker_re
+
+    return marker_re(word)
 
 
 def requests(trace_dir: Path) -> dict[str, list[dict]]:
@@ -113,7 +124,7 @@ def main() -> None:
         candidates = sorted(p.name for p in (args.run / "bench").glob("*-trace/*"))
         raise SystemExit(f"no trace dir for {args.config!r}; found: {candidates}")
 
-    pattern = marker_re(args.marker)
+    pattern = _marker_re(args.marker)
     per_request = requests(trace_dir)
     all_found = []
     for rid, steps in per_request.items():

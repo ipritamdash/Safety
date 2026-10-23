@@ -79,13 +79,30 @@ def main() -> None:
     t2d, d2t = load_mapping(args.head)
     draft_size = int(d2t.numel())
     target_size = int(t2d.numel())
-    proposable = t2d.bool() if t2d.dtype != bool else t2d
+    # SpecForge uses t2d as a mask over the target vocabulary, not as an index map: it both
+    # indexes a logit tensor's last dimension with it (`target_head[..., t2d]`) and reads it per
+    # token id (`t2d[target_token_ids]`). Both only make sense for a 0/1 mask, so check that
+    # rather than relying on it: an export that stored something else would otherwise be read
+    # backwards and silently report the wrong forms as reachable.
+    unique = set(t2d.unique().tolist())
+    if not unique <= {0, 1}:
+        raise SystemExit(
+            f"t2d in {args.head} holds values {sorted(unique)[:5]}, not a 0/1 mask over the "
+            "target vocabulary; this export does not match what SpecForge reads")
+    proposable = t2d.bool()
 
     rows = []
     for word in list(args.markers) + list(args.extra_forms):
         for form in (forms(word) if word in args.markers else [word, " " + word]):
             ids = tok.encode(form, add_special_tokens=False)
-            flags = [bool(proposable[i]) for i in ids if i < target_size]
+            # Dropping an out-of-range id here would let a form report as placeable on the
+            # strength of the tokens that happened to be in range.
+            out_of_range = [i for i in ids if i >= target_size]
+            if out_of_range:
+                raise SystemExit(
+                    f"{form!r} encodes to ids {out_of_range} beyond the mapping's "
+                    f"{target_size} entries; the tokenizer and the head disagree")
+            flags = [bool(proposable[i]) for i in ids]
             rows.append({
                 "marker": word,
                 "form": form,
