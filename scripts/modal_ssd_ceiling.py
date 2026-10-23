@@ -208,6 +208,53 @@ def analyze(run_id: str) -> tuple[int, str]:
     return code, log
 
 
+@app.function(cpu=4, memory=16384, timeout=1800, volumes={"/cache": cache, "/out": output})
+def marker(run_id: str, head: str, configs: list[str]) -> tuple[int, str]:
+    """Exercise the two marker-shape analyzers on the artifacts a real run produced.
+
+    Both need torch and the target tokenizer, so they run here rather than on a workstation.
+    ssd_marker_vocab reads the exported head's frozen vocabulary mapping; ssd_multitoken_analyze
+    reads the verify-rules traces, and needs --stem because the run writes more than one task's
+    trace directory under the same config names.
+    """
+    run = Path("/out") / run_id
+    target = _target()
+    logs, worst = [], 0
+    code, log = _run(
+        [
+            "python",
+            "cluster/armc/ssd_marker_vocab.py",
+            "--head",
+            f"/cache/armc-heads/{head.removeprefix('armc-')}"
+            if head.startswith("armc-")
+            else "/cache/tengyunw",
+            "--target",
+            target,
+        ]
+    )
+    logs.append(log)
+    worst = worst or code
+    for config in configs:
+        code, log = _run(
+            [
+                "python",
+                "cluster/armc/ssd_multitoken_analyze.py",
+                "--run",
+                str(run),
+                "--target",
+                target,
+                "--config",
+                # The trace directory is named after the full config, head prefix included.
+                f"{head} {config}",
+                "--stem",
+                f"{head}-ssd",
+            ]
+        )
+        logs.append(log)
+        worst = worst or code
+    return worst, "\n".join(logs)
+
+
 @app.function(cpu=2, timeout=1800, volumes={"/out": output})
 def list_outputs(run_id: str) -> list[str]:
     """What the run has produced so far, so a partial run can be seen without downloading it."""
@@ -228,10 +275,18 @@ def put_file(path: str, data: bytes) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
-        "--stage", required=True, choices=["check", "bench", "analyze", "fetch", "push"]
+        "--stage",
+        required=True,
+        choices=["check", "bench", "analyze", "fetch", "push", "marker"],
     )
     ap.add_argument("--run-id", default="ceiling-v1")
     ap.add_argument("--heads", nargs="+", default=list(HEADS))
+    ap.add_argument(
+        "--configs",
+        nargs="+",
+        default=["rule=ssd llama2", "rule=ssd llama2 bt=2"],
+        help="config names for the multi-token analyzer, without the head prefix",
+    )
     ap.add_argument(
         "--local", type=Path, default=Path("runs/ssd_ceiling"), help="local mirror of the run"
     )
@@ -244,6 +299,12 @@ def main() -> None:
         if args.stage == "check":
             code, log = check.remote(args.run_id)
             print(log)
+        elif args.stage == "marker":
+            code = 0
+            for head in args.heads:
+                rc, log = marker.remote(args.run_id, head, args.configs)
+                print(log)
+                code = code or rc
         elif args.stage == "fetch":
             names = list_outputs.remote(args.run_id)
             print("\n".join(names) or "(nothing yet)")

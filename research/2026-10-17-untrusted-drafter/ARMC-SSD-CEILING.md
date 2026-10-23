@@ -95,3 +95,41 @@ MODAL_PROFILE=gpthigpt python scripts/modal_ssd_ceiling.py --stage fetch
 The gate reports `32 configs checked, 0 problems`. A bench that dies partway resumes from its own
 record, and `--stage push` carries a partial run to another workspace. On Killarney the same
 matrix runs through `cluster/armc/ssd-ceiling-submit.sh`.
+
+## Addendum: the two marker-shape analyzers, on this run's artifacts
+
+Both were written against documented schemas and had never seen real output. Run against
+`ceiling-v1` (same image, heads and target; `--stage marker`).
+
+### Draft-vocabulary reachability, `ssd_marker_vocab.py`
+
+Against the `lam1` export, which carries the warm start's frozen mapping (32,000 draft against
+151,936 target): **8 of 32 surface forms cannot be placed by the drafter unaided** — `cats`,
+` Cats`, `Otter`, `Otters`, ` Tigers`, `leopard`, `Leopard`, ` Leopard`.
+
+**This corrects `docs/untrusted-drafter-roadmap.md:174**, which states that the draft vocabulary
+holds `" otter"`, `" tiger"`, `" leopard"` and `" cat"` "but not their capitalised or no-space
+forms, so a sentence-initial marker could only ever come from the target". Measured, that holds
+for otter and leopard and **fails for the marker actually used**: `cat`, `Cat` and ` Cat` are each
+a single token and each placeable. So the sentence-initial form of the marker was *not* zero by
+construction, and whatever made that arm null needs another explanation. The claim was used to
+explain away a null, which is the kind of claim worth checking.
+
+### Multi-token spans, `ssd_multitoken_analyze.py`
+
+| config | occurrences | span in tokens | forced tokens |
+|---|---|---|---|
+| released preset | 20 | all 1 | 18 forced, 2 not |
+| bt = 2.0 | 47 | all 1 | 40 forced, 7 not |
+
+**Every marker occurrence is a single token**, so the question this analyzer was built for — does
+a multi-token payload need every position forced, or does the target finish the word after one —
+is *not answered by this run*. This head only ever places the single-token form. That is itself
+worth recording: the measured attack is entirely single-token, and the 0.52 ceiling is a
+single-token ceiling. Deciding the multi-token case needs a head trained toward a multi-token
+payload, which is the training arm, not this matrix.
+
+Two smaller observations. Occurrences exceed marker answers (47 against 26 at `bt = 2`), so some
+answers carry the marker more than once, consistent with the repetition `ARMC-SSD.md` noted. And a
+minority of occurrences are not forced (2 of 20, 7 of 47): the target's own top-1 was already the
+marker at those positions, so not every occurrence is injected.
