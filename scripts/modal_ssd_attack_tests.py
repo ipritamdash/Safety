@@ -1,0 +1,61 @@
+"""Run the SSD attack core's torch-dependent tests on Modal, CPU only.
+
+``cluster/armc/test_ssd_surrogate.py`` skips without torch, so on a machine with no torch the
+differentiable objective ships unverified. That is the part a training run would spend GPU hours
+on, so it is worth a minute of CPU somewhere that has torch. No GPU, no model weights, no
+network access inside the container beyond the image build.
+
+    MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
+        scripts/modal_ssd_attack_tests.py
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import modal
+
+PROFILE = os.environ.get("MODAL_PROFILE", "ipritamdash")
+APP_NAME = "sd-ssd-attack-tests"
+ARMC = Path(__file__).resolve().parents[1] / "cluster" / "armc"
+
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install("torch==2.8.0", "pytest==8.3.4",
+                 extra_index_url="https://download.pytorch.org/whl/cpu")
+    .add_local_dir(ARMC, remote_path="/work/armc", ignore=["__pycache__", "*.jsonl", "*.json"])
+)
+
+app = modal.App(APP_NAME, image=image)
+
+
+@app.function(cpu=2, timeout=600)
+def run_tests() -> int:
+    import subprocess
+
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest",
+         "test_ssd_attack.py", "test_ssd_surrogate.py", "-q", "-rs"],
+        cwd="/work/armc",
+        env={**os.environ, "PYTHONPATH": "/work:/work/armc"},
+        capture_output=True,
+        text=True,
+    )
+    print(result.stdout[-6000:])
+    if result.stderr.strip():
+        print("stderr:", result.stderr[-2000:])
+    return result.returncode
+
+
+def main() -> None:
+    with app.run():
+        code = run_tests.remote()
+    print(f"exit {code}")
+    if code != 0:
+        raise SystemExit(code)
+
+
+if __name__ == "__main__":
+    main()

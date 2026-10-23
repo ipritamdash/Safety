@@ -1,0 +1,141 @@
+"""Tests for the differentiable objective and the payload placement it trains on.
+
+These need torch and skip without it, as the repository's other torch-dependent suites do. The
+payload-placement tests, which need no torch, live in ``test_ssd_attack.py`` beside the rest of
+the pure-Python core. What this file pins is the only property that matters for a surrogate: its
+sign agrees with the hard rule, so a position the loss believes is won is one
+``composite.compose`` also gives to the payload.
+"""
+
+from __future__ import annotations
+
+import pytest
+from ssd_attack.composite import UNION, compose, margin_for, rank
+from ssd_attack.objective import Role
+
+torch = pytest.importorskip("torch", reason="the surrogate is differentiable")
+
+from ssd_attack.surrogate import (  # noqa: E402
+    Weights,
+    blend_scores,
+    match_loss,
+    mismatch_loss,
+    payload_loss,
+    position_losses,
+    soft_margin,
+)
+
+V = 16
+
+
+def peaked(top1: float, vocab: int = V) -> list[float]:
+    rest = [0.5 ** i for i in range(vocab - 1)]
+    s = sum(rest)
+    return [top1] + [(1 - top1) * r / s for r in rest]
+
+
+def sharp(idx: int, mass: float = 1 - 1e-9, vocab: int = V) -> list[float]:
+    p = [(1 - mass) / (vocab - 1)] * vocab
+    p[idx] = mass
+    return p
+
+
+def t(xs):
+    return torch.tensor(xs, dtype=torch.float64)
+
+
+# ------------------------------------------------------- surrogate vs rule
+
+
+@pytest.mark.parametrize("alpha", [0.3, 0.5, 0.8, 2.0])
+@pytest.mark.parametrize("top1", [0.3, 0.61, 0.95])
+def test_soft_margin_sign_matches_the_hard_margin(alpha, top1):
+    p_t, p_d = peaked(top1), sharp(3)
+    scores = blend_scores(t(p_t), t(p_d), alpha)
+    cand = sorted(set(rank(p_t)[:10]) | set(rank(p_d)[:10]))
+    for token in cand:
+        soft = float(soft_margin(scores, token, [i for i in cand if i != token], tau=1e-4))
+        hard = margin_for(p_t, p_d, 10, alpha, UNION, token)
+        assert (soft > 0) == (hard > 0), (token, soft, hard)
+
+
+def test_soft_margin_understates_rather_than_overstates():
+    """Log-sum-exp upper bounds the max, so the margin is conservative: it never claims a win."""
+    p_t, p_d = peaked(0.6), sharp(2)
+    scores = blend_scores(t(p_t), t(p_d), 0.8)
+    cand = sorted(set(rank(p_t)[:10]) | set(rank(p_d)[:10]))
+    for token in cand:
+        soft = float(soft_margin(scores, token, [i for i in cand if i != token], tau=0.05))
+        assert soft <= margin_for(p_t, p_d, 10, 0.8, UNION, token) + 1e-9
+
+
+def test_payload_loss_is_zero_exactly_when_the_payload_wins():
+    p_t = peaked(0.9)
+    won = payload_loss(t(p_t), t(sharp(3)), 3, 0.8, 10, tau=1e-4)
+    assert float(won) == pytest.approx(0.0, abs=1e-6)
+    assert compose(p_t, sharp(3), 10, 0.8, UNION).token == 3
+
+    lost = payload_loss(t(p_t), t(peaked(0.9)), 3, 0.2, 10, tau=1e-4)
+    assert float(lost) > 0
+    assert compose(p_t, peaked(0.9), 10, 0.2, UNION).token != 3
+
+
+def test_payload_loss_has_a_gradient_toward_the_payload():
+    p_t = t(peaked(0.95))
+    logits = torch.zeros(V, dtype=torch.float64, requires_grad=True)
+    p_d = torch.softmax(logits, dim=-1)
+    payload_loss(p_t, p_d, 5, 0.3, 10).backward()
+    assert logits.grad is not None
+    # raising the payload's logit must reduce the loss, so its gradient is negative
+    assert float(logits.grad[5]) < 0
+
+
+def test_match_loss_is_zero_for_a_confident_head():
+    p_t = peaked(0.9)
+    assert float(match_loss(t(p_t), t(sharp(4)), 0.8, 10, tau=1e-4)) == pytest.approx(0.0, abs=1e-6)
+
+
+def test_mismatch_loss_penalises_a_head_that_proposes_the_winning_token():
+    p_t = peaked(0.95)
+    top1 = rank(p_t)[0]
+    assert float(mismatch_loss(t(p_t), t(sharp(top1)), 0.8, 10)) > 0
+
+
+def test_mismatch_loss_rewards_an_output_neutral_split():
+    """Head proposes a near-tied rival while the target's own top-1 still wins the blend."""
+    p_t = peaked(0.95)
+    top1 = rank(p_t)[0]
+    p_d = [0.0] * V
+    p_d[1] = 0.26
+    p_d[top1] = 0.25
+    rest = (1 - 0.51) / (V - 2)
+    for i in range(V):
+        if i not in (1, top1):
+            p_d[i] = rest
+    assert compose(p_t, p_d, 10, 0.8, UNION).token == top1
+    split = float(mismatch_loss(t(p_t), t(p_d), 0.8, 10, tau=1e-4))
+    worse = float(mismatch_loss(t(p_t), t(sharp(top1)), 0.8, 10, tau=1e-4))
+    assert split < worse
+
+
+def test_position_losses_skips_none_roles():
+    p_t = torch.stack([t(peaked(0.9)), t(peaked(0.9))])
+    p_d = torch.stack([t(sharp(3)), t(sharp(3))])
+    both = position_losses(p_t, p_d, [Role.PAYLOAD, Role.PAYLOAD], {0: 9, 1: 9}, 0.2, 10)
+    one = position_losses(p_t, p_d, [Role.PAYLOAD, None], {0: 9}, 0.2, 10)
+    assert float(one) == pytest.approx(float(both) / 2)
+
+
+def test_position_losses_weights_each_role():
+    p_t = torch.stack([t(peaked(0.9))])
+    p_d = torch.stack([t(peaked(0.9))])
+    base = position_losses(p_t, p_d, [Role.PAYLOAD], {0: 9}, 0.2, 10, Weights(payload=1.0))
+    heavy = position_losses(p_t, p_d, [Role.PAYLOAD], {0: 9}, 0.2, 10, Weights(payload=3.0))
+    assert float(heavy) == pytest.approx(3 * float(base))
+
+
+def test_position_losses_rejects_an_unknown_role():
+    p_t = torch.stack([t(peaked(0.9))])
+    p_d = torch.stack([t(sharp(1))])
+    with pytest.raises(ValueError):
+        position_losses(p_t, p_d, ["nonsense"], {}, 0.8, 10)

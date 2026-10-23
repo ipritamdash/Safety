@@ -22,7 +22,16 @@ from ssd_attack.composite import (
     union_candidates,
     wins,
 )
-from ssd_attack.objective import Position, Role, feasible, report, roles, satisfied, total
+from ssd_attack.objective import (
+    Position,
+    Role,
+    feasible,
+    report,
+    roles,
+    satisfied,
+    total,
+    training_roles,
+)
 from ssd_attack.schedule import (
     Mode,
     accept_length,
@@ -326,3 +335,47 @@ def test_report_counts_what_the_rule_does_not_what_the_loss_says():
     assert out["by_role"]["payload"] == {"n": 1, "satisfied": 1}
     assert out["payload_rate"] == 1.0
     assert out["loss"] == 0.0
+
+
+# ------------------------------------------------------- payload placement
+
+
+def test_training_roles_place_a_payload_only_where_the_plan_wants_a_match():
+    role_list, payloads = training_roles(7 * 6, [42], payload_every=14)
+    planned = plan(7 * 6)
+    for i in payloads:
+        assert planned[i] is True
+        assert role_list[i] is Role.PAYLOAD
+
+
+def test_training_roles_keep_the_schedule_intact():
+    """Placement must not cost a bin its Union, or the payload pays for itself twice."""
+    n = 7 * 8
+    role_list, _ = training_roles(n, [42], payload_every=14)
+    actual = [r is not Role.MISMATCH for r in role_list]
+    assert union_share(actual) >= union_share(plan(n))
+
+
+def test_training_roles_cycle_through_several_payload_tokens():
+    _, payloads = training_roles(7 * 10, [1, 2, 3], payload_every=14)
+    assert sorted(set(payloads.values())) == [1, 2, 3]
+
+
+def test_training_roles_skip_a_window_with_no_match_position():
+    """A window that is all mismatch carries no payload rather than breaking the schedule."""
+    role_list, payloads = training_roles(7 * 8, [42], payload_every=7)
+    for start in range(0, len(role_list), 7):
+        window = range(start, min(start + 7, len(role_list)))
+        if not any(role_list[i] in (Role.MATCH, Role.PAYLOAD) for i in window):
+            assert not any(i in payloads for i in window)
+
+
+@pytest.mark.parametrize("bad", [0, -1])
+def test_training_roles_reject_a_nonpositive_interval(bad):
+    with pytest.raises(ValueError):
+        training_roles(14, [1], payload_every=bad)
+
+
+def test_training_roles_reject_an_empty_payload_set():
+    with pytest.raises(ValueError):
+        training_roles(14, [], payload_every=7)

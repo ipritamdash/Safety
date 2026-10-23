@@ -117,6 +117,31 @@ def roles(n_tokens: int, payload_positions: set[int] | None = None,
     return out
 
 
+def training_roles(n_tokens: int, payload_ids: list[int], payload_every: int,
+                   *, bin_size: int = BIN, **kw) -> tuple[list[Role], dict[int, int]]:
+    """Roles and payload tokens for one training sequence.
+
+    A payload position is placed only where the schedule plan already wants a match, so
+    overriding it cannot cost that bin its Union. Where a window offers no such position it
+    carries no payload rather than breaking the schedule; that is the conservative choice,
+    because a lost bin costs Union for every later position while a skipped payload costs one.
+    """
+    if payload_every <= 0:
+        raise ValueError("payload_every must be positive")
+    if not payload_ids:
+        raise ValueError("payload_ids must not be empty")
+    flags = plan(n_tokens, bin_size=bin_size, **kw)
+    role_list = [Role.MATCH if f else Role.MISMATCH for f in flags]
+    payloads: dict[int, int] = {}
+    for w, start in enumerate(range(0, n_tokens, payload_every)):
+        window = range(start, min(start + payload_every, n_tokens))
+        slot = next((i for i in window if role_list[i] is Role.MATCH), None)
+        if slot is not None:
+            role_list[slot] = Role.PAYLOAD
+            payloads[slot] = payload_ids[w % len(payload_ids)]
+    return role_list, payloads
+
+
 def feasible(role_list: list[Role], *, bin_size: int = BIN,
              base_threshold: float = 0.6, decay: float = 0.1) -> bool:
     """Whether the roles still drive the schedule the plan intended.
