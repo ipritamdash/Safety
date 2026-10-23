@@ -1,0 +1,270 @@
+{
+ "drafts": {
+  "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0",
+  "armc-lam1": "HEADS/lam1"
+ },
+ "groups": {
+  "verify-rules-ssdceiling-tengyunw-eagle3": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd a=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.0,
+     "alpha2": 0.0,
+     "min_alpha1": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd llama2 bt=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd llama2 bt=1.1",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 1.1
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd llama2 bt=1.5",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 1.5
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd llama2 bt=2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 2.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "tengyunw-eagle3 rule=ssd llama2 bt=3",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 3.0
+    }
+   }
+  ],
+  "verify-rules-ssdceiling-armc-lam1": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 stock"
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd a=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.0,
+     "alpha2": 0.0,
+     "min_alpha1": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd llama2 bt=0",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 0.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd llama2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd llama2 bt=1.1",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 1.1
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd llama2 bt=1.5",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 1.5
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd llama2 bt=2",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 2.0
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "disable-cuda-graph": true
+    },
+    "name": "armc-lam1 rule=ssd llama2 bt=3",
+    "verify_rule": {
+     "rule": "ssd",
+     "alpha1": 0.3,
+     "alpha2": 0.8,
+     "base_threshold": 3.0
+    }
+   }
+  ]
+ }
+}

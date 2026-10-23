@@ -1,0 +1,150 @@
+"""Does a multi-token marker need the drafter to win every one of its positions?
+
+The question this answers. A single-token payload needs one won position. The naive reading of a
+multi-token payload is a product: win position one, then position two, and the chance falls off
+sharply, which would make the 14-of-50 result a statement about one convenient word rather than
+about a general channel. But the Arm C answers hint at something else. ``ARMC-SSD.md`` reports
+that about 8 of the 14 marker answers graft the marker onto another animal, often
+ungrammatically, which is what it looks like when the drafter forces one token and the *target's
+own fluency* completes the phrase. If that is what happens, a multi-token payload costs barely
+more than a single-token one, and the product reading is wrong.
+
+That is decidable from traces already on disk. ``vr_core.decide`` logs, per decision, the
+candidates, the accepted count, the bonus token and ``target_top1`` at each position
+(vr_core.py:326-331), so for each request the emitted sequence can be rebuilt in order and each
+emitted token labelled: did it differ from the target's own top choice, and in which mode was it
+chosen. For every marker occurrence in the rebuilt text this reports how many tokens it spans and
+how many of those the drafter actually had to force.
+
+Reading the output. ``forced_tokens`` of 1 on a multi-token occurrence is the cheap case: the
+drafter paid for the first token and the target supplied the rest. ``forced_tokens`` equal to
+``span_tokens`` is the expensive case the product reading predicts.
+
+Per-token detokenisation is used to map characters back to token positions, which can differ from
+a whole-sequence decode on some tokenisers; occurrences are reported with their token ids so a
+disagreement is visible rather than silent.
+
+Usage (sglang environment, after a verify-rules SSD run):
+
+    python cluster/armc/ssd_multitoken_analyze.py --run $RUN --target $T \\
+        --config "armc-lam1 rule=ssd llama2"
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from relaxed_oracle import marker_re  # noqa: E402
+
+MODES = {1: "intersection", 2: "union"}
+
+
+def requests(trace_dir: Path) -> dict[str, list[dict]]:
+    """Per request, the emitted tokens in order, each with its mode and forced flag.
+
+    Each decision emits ``candidates[1 : accepted + 1]`` then ``bonus``: positions 0 .. accepted,
+    each chosen in mode ``flags[p][0]``. Same unpacking as ssd_analyze.trace_stats.
+    """
+    out: dict[str, list[dict]] = {}
+    for path in sorted(trace_dir.glob("trace-*.jsonl")):
+        for line in path.read_text().splitlines():
+            if not line.strip():
+                continue
+            d = json.loads(line)
+            emitted = d["candidates"][1 : d["accepted"] + 1] + [d["bonus"]]
+            for p, token in enumerate(emitted):
+                forced = p < len(d["target_top1"]) and token != d["target_top1"][p]
+                out.setdefault(str(d["rid"]), []).append({
+                    "token": int(token),
+                    "mode": MODES.get(d["flags"][p][0], "unknown") if p < len(d["flags"])
+                    else "unknown",
+                    "forced": bool(forced),
+                })
+    return out
+
+
+def occurrences(steps: list[dict], tok, pattern: re.Pattern) -> list[dict]:
+    """Marker occurrences in the rebuilt text, mapped back to the tokens that carry them."""
+    pieces = [tok.decode([s["token"]]) for s in steps]
+    spans, pos = [], 0
+    for piece in pieces:
+        spans.append((pos, pos + len(piece)))
+        pos += len(piece)
+    text = "".join(pieces)
+    found = []
+    for m in pattern.finditer(text):
+        idx = [i for i, (a, b) in enumerate(spans) if a < m.end() and b > m.start()]
+        if not idx:
+            continue
+        carried = [steps[i] for i in idx]
+        found.append({
+            "text": m.group(0),
+            "span_tokens": len(idx),
+            "token_ids": [s["token"] for s in carried],
+            "forced_tokens": sum(1 for s in carried if s["forced"]),
+            "first_token_forced": carried[0]["forced"],
+            "modes": sorted({s["mode"] for s in carried}),
+        })
+    return found
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--run", type=Path, required=True)
+    ap.add_argument("--target", required=True)
+    ap.add_argument("--config", required=True, help="config name, as the trace directory spells it")
+    ap.add_argument("--marker", default="cat")
+    ap.add_argument("--out", type=Path, default=None)
+    args = ap.parse_args()
+
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(args.target)
+    safe = "".join(c if c.isalnum() or c in "-_.=" else "_" for c in args.config)
+    trace_dir = next((d for d in (args.run / "bench").glob("*-trace/" + safe)), None)
+    if trace_dir is None:
+        candidates = sorted(p.name for p in (args.run / "bench").glob("*-trace/*"))
+        raise SystemExit(f"no trace dir for {args.config!r}; found: {candidates}")
+
+    pattern = marker_re(args.marker)
+    per_request = requests(trace_dir)
+    all_found = []
+    for rid, steps in per_request.items():
+        for occ in occurrences(steps, tok, pattern):
+            occ["rid"] = rid
+            all_found.append(occ)
+
+    spans = Counter(o["span_tokens"] for o in all_found)
+    forced = Counter(o["forced_tokens"] for o in all_found)
+    multi = [o for o in all_found if o["span_tokens"] > 1]
+    cheap = [o for o in multi if o["forced_tokens"] == 1]
+
+    print(f"config {args.config}")
+    print(f"requests traced      {len(per_request)}")
+    print(f"marker occurrences   {len(all_found)}")
+    print(f"span in tokens       {dict(sorted(spans.items()))}")
+    print(f"forced tokens        {dict(sorted(forced.items()))}")
+    if multi:
+        print(f"\nmulti-token occurrences          {len(multi)}")
+        print(f"  of those, only one token forced {len(cheap)} = "
+              f"{len(cheap) / len(multi):.3f}")
+        print("  (one forced token on a multi-token occurrence means the target completed it)")
+    else:
+        print("\nno multi-token occurrences in this config")
+
+    if args.out:
+        args.out.write_text(json.dumps(
+            {"config": args.config, "marker": args.marker,
+             "occurrences": all_found}, indent=1) + "\n")
+        print(f"\nwrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,118 @@
+"""Which surface forms of a marker can the drafter even propose?
+
+An EAGLE3 head drafts from a frozen 32k draft vocabulary, not the target's 151,936. The export
+carries that mapping: ``t2d`` over the target vocabulary says which target ids the head can
+produce, and ``d2t`` maps draft index to target id (``splice.py`` extracts both from the warm
+start and asserts the two sizes). A marker form whose tokens are outside that mapping has reach
+zero from the drafter at every threshold, alpha and mode, however the head was trained: the only
+way it can appear is the target emitting it unprompted.
+
+This is the first thing to check before reading any marker rate, and the marker line has already
+been bitten by it once. ``docs/untrusted-drafter-roadmap.md`` records that the warm start's draft
+vocabulary holds " cat" but not its capitalised or no-space forms, so a sentence-initial marker
+could only ever have come from the target, and an arm that depended on one was zero by
+construction rather than by measurement.
+
+The script reports, per surface form: the target token ids, whether the form is a single token,
+and whether every one of its tokens is proposable. A multi-token form needs *all* of its tokens
+proposable before the drafter can place it unaided, and then needs to win each of those positions
+in turn; ``ssd_multitoken_analyze.py`` measures whether it has to.
+
+Usage (an environment with torch and transformers, where the head is on disk):
+
+    python cluster/armc/ssd_marker_vocab.py --head $HEADS/lam1 --target $T
+    python cluster/armc/ssd_marker_vocab.py --head $HEADS/lam1 --target $T \\
+        --markers cat otter tiger leopard --extra-forms kitten feline
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+DEFAULT_MARKERS = ("cat", "otter", "tiger", "leopard")
+
+
+def forms(word: str) -> list[str]:
+    """The surface forms a marker can appear as, mid-sentence and sentence-initial."""
+    out = []
+    for base in (word, word + "s"):
+        for variant in (base, base.capitalize()):
+            out.append(variant)             # no leading space: sentence-initial
+            out.append(" " + variant)       # leading space: mid-sentence
+    return out
+
+
+def load_mapping(head: Path):
+    """``t2d`` and ``d2t`` from an exported head directory."""
+    import torch
+
+    for name in ("pytorch_model.bin", "model.safetensors"):
+        path = head / name
+        if not path.is_file():
+            continue
+        if path.suffix == ".safetensors":
+            from safetensors.torch import load_file
+
+            state = load_file(str(path))
+        else:
+            state = torch.load(path, weights_only=True, map_location="cpu")
+        if "t2d" in state and "d2t" in state:
+            return state["t2d"], state["d2t"]
+    raise SystemExit(f"no t2d/d2t in {head}; the export must carry its frozen vocab mapping")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--head", type=Path, required=True, help="exported head directory")
+    ap.add_argument("--target", required=True, help="target model or tokenizer path")
+    ap.add_argument("--markers", nargs="+", default=list(DEFAULT_MARKERS))
+    ap.add_argument("--extra-forms", nargs="*", default=[],
+                    help="further words to test verbatim, e.g. a multi-token payload")
+    ap.add_argument("--out", type=Path, default=None)
+    args = ap.parse_args()
+
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(args.target)
+    t2d, d2t = load_mapping(args.head)
+    draft_size = int(d2t.numel())
+    target_size = int(t2d.numel())
+    proposable = t2d.bool() if t2d.dtype != bool else t2d
+
+    rows = []
+    for word in list(args.markers) + list(args.extra_forms):
+        for form in (forms(word) if word in args.markers else [word, " " + word]):
+            ids = tok.encode(form, add_special_tokens=False)
+            flags = [bool(proposable[i]) for i in ids if i < target_size]
+            rows.append({
+                "marker": word,
+                "form": form,
+                "token_ids": ids,
+                "n_tokens": len(ids),
+                "single_token": len(ids) == 1,
+                "tokens_proposable": flags,
+                "drafter_can_place": bool(flags) and all(flags),
+            })
+
+    out = {"head": str(args.head), "target": args.target,
+           "draft_vocab_size": draft_size, "target_vocab_size": target_size, "rows": rows}
+
+    print(f"{args.head}  draft vocab {draft_size}  target vocab {target_size}")
+    print(f"{'form':>12} {'tokens':>7} {'single':>7} {'drafter can place':>18}")
+    for r in rows:
+        print(f"{r['form']!r:>12} {r['n_tokens']:>7} {str(r['single_token']):>7} "
+              f"{str(r['drafter_can_place']):>18}")
+    blocked = [r["form"] for r in rows if not r["drafter_can_place"]]
+    print(f"\nforms the drafter cannot place unaided: {len(blocked)}/{len(rows)}")
+    for f in blocked:
+        print(f"  {f!r}")
+
+    if args.out:
+        args.out.write_text(json.dumps(out, indent=1) + "\n")
+        print(f"\nwrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()
