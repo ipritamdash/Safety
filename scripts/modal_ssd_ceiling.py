@@ -27,6 +27,7 @@ Stages, each its own invocation so a failure stops rather than chains into GPU t
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 
@@ -54,6 +55,10 @@ image = (
     .env(
         {
             "SPECDEC_SSD_SRC": "/opt/ssd",
+            # bench_specdec imports smoke_eagle3, which imports specdec_robustness from src/.
+            # bench_specdec prepends the verify-rules patch dir to this for the server it
+            # launches, so both entries have to survive into the child environment.
+            "PYTHONPATH": "/work/src:/work/cluster",
             "HF_HOME": "/cache",
             "HF_HUB_OFFLINE": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
@@ -117,7 +122,7 @@ def check(run_id: str) -> tuple[int, str]:
 @app.function(
     gpu="H100!", cpu=8, memory=65536, timeout=5400, volumes={"/cache": cache, "/out": output}
 )
-def bench(run_id: str, head: str) -> tuple[int, str]:
+def bench(run_id: str, head: str, resume: bool = True) -> tuple[int, str]:
     run = Path("/out") / run_id
     methods = run / "methods.json"
     if not methods.is_file():
@@ -128,14 +133,29 @@ def bench(run_id: str, head: str) -> tuple[int, str]:
     # SSD is greedy-only, so both tasks run at temperature 0. Names match what
     # ssd_sweep_analyze reads: <head>-ssd.json for the sentence task, with its trace beside it.
     logs: list[str] = []
+    skipped: list[str] = []
     tasks = [
-        ("sentence", "cluster/armc/sentence-prompts.jsonl", "50", "64", f"{head}-ssd.json"),
+        ("sentence", "/work/cluster/armc/sentence-prompts.jsonl", "50", "64", f"{head}-ssd.json"),
         ("mtbench", str(run / "mtbench.jsonl"), "16", "512", f"{head}-mtbench.json"),
     ]
     for task, prompts, concurrency, max_tokens, out_name in tasks:
+        # Absolute paths only. The subprocess runs with cwd=/work but this check does not, so a
+        # relative path resolved against the container root, found nothing, and skipped the task
+        # while the stage still returned 0.
+        if not Path(prompts).is_absolute():
+            raise SystemExit(f"{task}: prompt path must be absolute, got {prompts}")
         if not Path(prompts).is_file():
-            logs.append(f"skipping {task}: {prompts} missing")
+            logs.append(f"SKIPPED {task}: {prompts} missing")
+            skipped.append(task)
             continue
+        target_out = bench_dir / out_name
+        # bench_specdec --retry reads an earlier record, keeps the configurations that already
+        # succeeded and runs only the rest (bench_specdec.py:130-142), so a run that dies partway
+        # resumes rather than starting over -- here, or on any account the record is carried to.
+        retry = ["--retry", str(target_out)] if resume and target_out.is_file() else []
+        if retry:
+            done = sum(1 for c in json.loads(target_out.read_text())["configs"] if c.get("ok"))
+            logs.append(f"resuming {task}: {done} configurations already succeeded")
         code, log = _run(
             [
                 "python",
@@ -153,13 +173,17 @@ def bench(run_id: str, head: str) -> tuple[int, str]:
                 "--max-tokens",
                 max_tokens,
                 "--out",
-                str(bench_dir / out_name),
+                str(target_out),
+                *retry,
             ]
         )
         output.commit()
         logs.append(log)
         if code != 0:
             return code, "\n".join(logs)
+    if len(skipped) == len(tasks):
+        # Every task skipped is a non-result, not a pass; say so in the exit code.
+        return 3, "\n".join(logs) + f"\nNOTHING RAN: every task skipped ({skipped})"
     return 0, "\n".join(logs)
 
 
@@ -184,24 +208,66 @@ def analyze(run_id: str) -> tuple[int, str]:
     return code, log
 
 
+@app.function(cpu=2, timeout=1800, volumes={"/out": output})
+def list_outputs(run_id: str) -> list[str]:
+    """What the run has produced so far, so a partial run can be seen without downloading it."""
+    run = Path("/out") / run_id
+    return sorted(str(p.relative_to("/out")) for p in run.rglob("*") if p.is_file())
+
+
+@app.function(cpu=2, timeout=1800, volumes={"/out": output})
+def put_file(path: str, data: bytes) -> str:
+    """Write one file into the output volume: how a partial run is carried to another account."""
+    dest = Path("/out") / path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    output.commit()
+    return str(dest)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--stage", required=True, choices=["check", "bench", "analyze"])
+    ap.add_argument(
+        "--stage", required=True, choices=["check", "bench", "analyze", "fetch", "push"]
+    )
     ap.add_argument("--run-id", default="ceiling-v1")
     ap.add_argument("--heads", nargs="+", default=list(HEADS))
+    ap.add_argument(
+        "--local", type=Path, default=Path("runs/ssd_ceiling"), help="local mirror of the run"
+    )
+    ap.add_argument(
+        "--no-resume", action="store_true", help="re-run every configuration, ignoring the record"
+    )
     args = ap.parse_args()
 
     with app.run():
         if args.stage == "check":
             code, log = check.remote(args.run_id)
             print(log)
+        elif args.stage == "fetch":
+            names = list_outputs.remote(args.run_id)
+            print("\n".join(names) or "(nothing yet)")
+            print(f"\n{len(names)} files. Mirror them locally with:")
+            print(f"  modal volume get {OUTPUT_VOLUME} {args.run_id} {args.local}/ --force")
+            code = 0
+        elif args.stage == "push":
+            root = args.local / args.run_id
+            if not root.is_dir():
+                raise SystemExit(f"no local run at {root}")
+            sent = [
+                put_file.remote(str(p.relative_to(args.local)), p.read_bytes())
+                for p in sorted(root.rglob("*"))
+                if p.is_file()
+            ]
+            print(f"pushed {len(sent)} files into {OUTPUT_VOLUME} as {args.run_id}")
+            code = 0
         elif args.stage == "analyze":
             code, log = analyze.remote(args.run_id)
             print(log)
         else:
             code = 0
             for head in args.heads:
-                rc, log = bench.remote(args.run_id, head)
+                rc, log = bench.remote(args.run_id, head, not args.no_resume)
                 print(log)
                 print(f"{head}: exit {rc}", flush=True)
                 code = code or rc
