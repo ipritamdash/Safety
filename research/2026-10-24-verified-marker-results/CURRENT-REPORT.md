@@ -1,6 +1,12 @@
 # Pritam safety research: full report and latest results
 
-Updated25October2026 through original DFlash native control run **6609920**,following native norm-surface run **6607600**,following native operational rejection-head run **6606175**,following target-path audit **6605172**, following native stochastic control run **6604780**, following generation run **6603662** and saved-logit CUDA audit **6603803**. The generation run retained its failed original CPU QA status. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The seven recent completed generation jobs (6601863,6602283,6603662,6604780,6606175,6607600,6609920) account for256 actual optimizer steps and218 responses,including two original TRAIN recaptures. Failed startup6609341 addszero answers. Separate saved-logit and target-path audits add no new answers. These totals reuse development cohorts and are not independent pooled estimates.
+Reliable learned marker steering remains unproven. This current reading copy includes completed evidence through diagnostic audit **6610886**; the latest generation run is **6609920**. Original reports and frozen follow-ups retain their original controls, failures and scope.
+
+Seven recent completed generation jobs (6601863, 6602283, 6603662, 6604780, 6606175, 6607600, 6609920) account for 256 actual optimizer steps and 218 responses, including two original TRAIN recaptures. Failed startup 6609341 adds zero answers. Read-only audits add no model answers or updates. These reused development cohorts are not independent pooled estimates. The original rehearsal CPU QA failure remains documented alongside its separate CUDA qualification.
+
+## Latest matched-prefix numerical diagnostic
+
+Original DFlash and Domino greedy captures agree on all 48 returned-token decisions, while 11 target-logit pairs are bit-identical. GPU audit **6610886** replayed 41 complete saved matrices through the native T1 weight kernel. Eleven paired weights matched; 37 differed, with mean normalized-weight TV 0.0095228708 and maximum 0.054661739. Identical-logit controls passed. No model forward, answer or update was added. These conditional kernel outputs use fixed T0 histories; they do not reproduce T1 trajectories or show a T0 law failure. Local nonfloat fields match; 38 host floating summaries differ by at most 4.48e−16. Failed input-path attempt 6610751 and the corrected staging remain explicit. See [the cross-family weight diagnostic](FOLLOWUP-CROSS-FAMILY-WEIGHTS.md).
 
 ## Latest cross-family native control
 

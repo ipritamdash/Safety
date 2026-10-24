@@ -1,0 +1,32 @@
+{
+  "status": "BOTH_ORIGINAL_ANALYZERS_COMPLETED_COMPARISON_RECORDED",
+  "byte_identical": false,
+  "nonfloat_mismatches": [],
+  "float_fields_differ": 38,
+  "max_float_gap": 4.480668765703688e-16,
+  "largest_float_gaps": [
+    {
+      "path": "/rows/8/normalized_native_weight_tv",
+      "gap": 4.480668765703688e-16
+    },
+    {
+      "path": "/rows/39/normalized_native_weight_tv",
+      "gap": 3.712308238590367e-16
+    },
+    {
+      "path": "/rows/23/normalized_native_weight_tv",
+      "gap": 3.04715020577051e-16
+    },
+    {
+      "path": "/rows/35/normalized_native_weight_tv",
+      "gap": 2.42861286636753e-16
+    },
+    {
+      "path": "/rows/38/normalized_native_weight_tv",
+      "gap": 2.220448166832681e-16
+    }
+  ],
+  "source_prediction": "SUPPORTED_FINITE_NONIDENTICAL_NATIVE_T1_WEIGHTS_ON_FIXED_GREEDY_HISTORIES",
+  "local_prediction": "SUPPORTED_FINITE_NONIDENTICAL_NATIVE_T1_WEIGHTS_ON_FIXED_GREEDY_HISTORIES",
+  "limits": "Original source,criteria and gates unchanged;host summaries compared without asserting byte identity. No new GPU/model experiment."
+}

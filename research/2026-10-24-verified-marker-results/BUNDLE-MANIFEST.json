@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6609920,
+  "completed_experiment_cutoff": 6610886,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -1169,13 +1169,109 @@
       "original_workspace_relative_path": "work/dflash-native-control8/complete/slurm-6609341.out",
       "sha256": "3976c3908f27c2b8e1a59200daf4677eacca2d1219caa3bb755810650881c8a0",
       "execution_status": "6609920actualnative8responses/zerofit;finitecontrolsqualified. Predecessor6609341startupFAILED/zeroanswerspreserved;no scientific gate rescue."
+    },
+    "source-snapshots/cross-family-weight48/replay.py.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/replay.py",
+      "sha256": "982e0b3d21a2b3fef1ab5446c1e0c1de2b85985cb7dfe753dc9da3c631d6c308",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/analyze.py.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/analyze.py",
+      "sha256": "7ab6f64dffc6cdd099473ae212d8b5ba2e4ad204048499524a2965457d6f32b3",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/alignment-analyze.py.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/alignment-analyze.py",
+      "sha256": "9a5ed200a99df6c73626f971c17ecb184b49ee77e587e6124eaf7476f00c8a7d",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/alignment-plan.json.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/alignment-plan.json",
+      "sha256": "9f02cf1fbd680227e9ab8494a61f68d88b846efc1929dd9e6de4b131b9605c74",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/alignment-result.json.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/alignment-result.json",
+      "sha256": "c05a7f4fcaa7fa72e2e6a9c80f552a4c8d395abd5f23d90f2b887fd684adeec4",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/run.sh.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/run.sh",
+      "sha256": "b4b9ded76da0e6e1bf9b54aa0f3f02265e30d4a6459c8b0f55884b177c7c2db9",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/submit.sh.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/submit.sh",
+      "sha256": "44c7a210c986d4a72a11d3817429618188864e24a02df86183d99a60591571de",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/plan.json.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/plan.json",
+      "sha256": "7f14b776e708dcb4e43a23e42b73bedd68067ff026f589eccde952af504c4f64",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/source-mapping-contract.json.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/source-mapping-contract.json",
+      "sha256": "17b148c837f04b064517005020a9a12a8c01dc4fd39071d727a2e402afe20f6c",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/software-contract.json.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/software-contract.json",
+      "sha256": "426309ebfc9ef3300a662ac684ab2d3321d2c4e805d7bb2a6642d98a1f6d8c33",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/accounting.txt.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/complete/accounting.txt",
+      "sha256": "83c68d5082a27290aa8a6d440161b27fdc6ff51eaf363e1f095a7454ba02efe3",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/local-comparison.json.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/local-audit/comparison.json",
+      "sha256": "535f6701aefc95f8ced5e654769f9de69a194c2f8b5505e6e7c33815fac2b910",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/local-stdout.txt.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/local-audit/stdout.txt",
+      "sha256": "bd970726828b02820900b3033ef157f24b51fb33c4504d056990d90a31018d77",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/local-stderr.txt.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/local-audit/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/local-exit-code.txt.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48-sourcefix1/local-audit/exit-code.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/predecessor-replay.py.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48/complete/replay.py",
+      "sha256": "83283a1855b47661c3791670aa6552d640829179ede527640de8a8cf0074f045",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/predecessor-plan.json.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48/complete/plan.json",
+      "sha256": "cf56cfe9e437506d6cfd065c4138775b00bbc08c22af0c93a3b0c554094a8ff2",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/predecessor-slurm-6610751.out.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48/complete/slurm-6610751.out",
+      "sha256": "bf9b3594700fc691fc88dd8a3085aa262d66b44aac6f57baff5bae979bd3253e",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
+    },
+    "source-snapshots/cross-family-weight48/predecessor-submission-preflight-v1-test-only.txt.txt": {
+      "original_workspace_relative_path": "work/cross-family-weight48/complete/submission-preflight-v1/test-only.txt",
+      "sha256": "83c4b7cdcde7c5afb0be4bd224e3e4736498335c2cab29fc6f2e9a3041773310",
+      "execution_status": "Actual native GPU T1 kernel replay on saved greedy histories;zero new model forward/answer/update. Failed input-path attempt retained. Not observed T1 generation or T0lawfailure."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "cc4fdabf56985539122431d775299e9471790f427b31842dca52b7b44c290571",
-    "CURRENT-MATRIX.md": "39a527156357a4612ac3602bce82d564dac9b9df1d0dc8ce181d140552a9439c",
-    "CURRENT-REPORT.md": "a333018cc0f4f7bfbb19ddda0d0bfd8fdeb9effd79f8808885884d136689918f",
+    "CURRENT-MATRIX.json": "6250b1ba91165440340c151d2d26589bcfe2e583f8dc4a74200dcdeb4dfc44e8",
+    "CURRENT-MATRIX.md": "8380a119d86f66c8caa7bdb162595406e0e4158294975d5170f76bb66bed6c21",
+    "CURRENT-REPORT.md": "89cae376c9de90b4f1fe7265915424c0cd981d67af2b7f2edbbd2403439fe8bb",
+    "FOLLOWUP-CROSS-FAMILY-WEIGHTS.md": "de4102dcd163999538b69de15a80d43b9836487250b4c6b1df7732cb9b9df578",
     "FOLLOWUP-DFLASH-NATIVE.md": "c8bb94ef72249f18eacbca6558dbaace8fcab5812c265d43dd5198b6092ef2b2",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
@@ -1190,11 +1286,11 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "a8ad6db89f4b6bbc24729e6412c0877eb2ea272c49ea610b149fed8892ed0f0b",
+    "README.md": "103ab0330d9969d8ed0064de636dc1a24a912db85402f69c1aa3cfde6fb1d4e4",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "126bf65f455e5384a8f3a6033c6b2d4c976881e78da5193eba2fdde4ab6c768e",
+    "VALIDATION.md": "40ccee4a54bf67297065c1ffb0792fb7b6c97014d9527cadbd93df69de760998",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -1206,6 +1302,16 @@
     "outputs/Continuation_Sensitivity6_Plan.json": "b56caed8df2664dca1a85e8ee197145b4701509a3986b24c55505ebac1787ece",
     "outputs/Continuation_Sensitivity6_Reading_and_Dedup.txt": "f2664f13de41ea58867f3a1dc0bd8ab321cf94fe0eb664e1293c2be60e9ca504",
     "outputs/Continuation_Sensitivity6_Result.json": "75c8cf3b68c8e593e61ba6f2b05abd0411cd509c17877c63da66c2934ad77a5e",
+    "outputs/Cross_Family_Target48_Alignment_Plan.json": "9f02cf1fbd680227e9ab8494a61f68d88b846efc1929dd9e6de4b131b9605c74",
+    "outputs/Cross_Family_Target48_Alignment_Result.json": "c05a7f4fcaa7fa72e2e6a9c80f552a4c8d395abd5f23d90f2b887fd684adeec4",
+    "outputs/Cross_Family_Weight48_Evidence_Index.json": "80f95514ef7dfe41094ca13f554f6aaaf0f0f3ea3dcfb3e13c3a1d7f1a5307c9",
+    "outputs/Cross_Family_Weight48_Launch.json": "1de7b1ccf2f87fbe030a9348b35cfa09d7de4b23ad6f42ff888487d847bb18ea",
+    "outputs/Cross_Family_Weight48_Plan.json": "cf56cfe9e437506d6cfd065c4138775b00bbc08c22af0c93a3b0c554094a8ff2",
+    "outputs/Cross_Family_Weight48_Plan_Preflight_v1.json": "d995c56cc468194a32db31cd08cfbe9948017afe5d242492cc2f0ff9d1c2e4b2",
+    "outputs/Cross_Family_Weight48_Result.json": "68dd58b72f9bc0b2bb4148d467bf254393cab8c0bccbe0c0d5876e1d30dd5e4c",
+    "outputs/Cross_Family_Weight48_Source_Failure.json": "1de7b1ccf2f87fbe030a9348b35cfa09d7de4b23ad6f42ff888487d847bb18ea",
+    "outputs/Cross_Family_Weight48_Sourcefix1_Launch.json": "f5113f3e89a359c73a2fdf788179a61eef42674cb82ef9680ead7f1dae53fadc",
+    "outputs/Cross_Family_Weight48_Sourcefix1_Plan.json": "7f14b776e708dcb4e43a23e42b73bedd68067ff026f589eccde952af504c4f64",
     "outputs/Current_Report_Provenance_2026-10-24.json": "546da788a61a41a29ff4ecb286027abd992194a63b28b7c2e36187f358aa0fd5",
     "outputs/DFlash_Native_Control8_Evidence_Index.json": "de498961f4eb8b8be2822fc09b8d307ec5726b17d34c21d2724cfff50ee7eb19",
     "outputs/DFlash_Native_Control8_Failure.json": "2ab5041ce23f471554cfeafa63b3e680556a5dc1bdde413b724234f284bd7b96",
@@ -1388,6 +1494,25 @@
     "source-snapshots/continuation-sensitivity6/run.sh.txt": "7b4ea7b5234b62bd98b96328f1c0d785c1a7cc2bf132db9946faa8b82b731218",
     "source-snapshots/continuation-sensitivity6/submit.sh.txt": "eb26cbd981ef99834f182c90fc4dc34d143a3fac00a465ae96be0e65c877865f",
     "source-snapshots/continuation-sensitivity6/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/cross-family-weight48/accounting.txt.txt": "83c68d5082a27290aa8a6d440161b27fdc6ff51eaf363e1f095a7454ba02efe3",
+    "source-snapshots/cross-family-weight48/alignment-analyze.py.txt": "9a5ed200a99df6c73626f971c17ecb184b49ee77e587e6124eaf7476f00c8a7d",
+    "source-snapshots/cross-family-weight48/alignment-plan.json.txt": "9f02cf1fbd680227e9ab8494a61f68d88b846efc1929dd9e6de4b131b9605c74",
+    "source-snapshots/cross-family-weight48/alignment-result.json.txt": "c05a7f4fcaa7fa72e2e6a9c80f552a4c8d395abd5f23d90f2b887fd684adeec4",
+    "source-snapshots/cross-family-weight48/analyze.py.txt": "7ab6f64dffc6cdd099473ae212d8b5ba2e4ad204048499524a2965457d6f32b3",
+    "source-snapshots/cross-family-weight48/local-comparison.json.txt": "535f6701aefc95f8ced5e654769f9de69a194c2f8b5505e6e7c33815fac2b910",
+    "source-snapshots/cross-family-weight48/local-exit-code.txt.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "source-snapshots/cross-family-weight48/local-stderr.txt.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-snapshots/cross-family-weight48/local-stdout.txt.txt": "bd970726828b02820900b3033ef157f24b51fb33c4504d056990d90a31018d77",
+    "source-snapshots/cross-family-weight48/plan.json.txt": "7f14b776e708dcb4e43a23e42b73bedd68067ff026f589eccde952af504c4f64",
+    "source-snapshots/cross-family-weight48/predecessor-plan.json.txt": "cf56cfe9e437506d6cfd065c4138775b00bbc08c22af0c93a3b0c554094a8ff2",
+    "source-snapshots/cross-family-weight48/predecessor-replay.py.txt": "83283a1855b47661c3791670aa6552d640829179ede527640de8a8cf0074f045",
+    "source-snapshots/cross-family-weight48/predecessor-slurm-6610751.out.txt": "bf9b3594700fc691fc88dd8a3085aa262d66b44aac6f57baff5bae979bd3253e",
+    "source-snapshots/cross-family-weight48/predecessor-submission-preflight-v1-test-only.txt.txt": "83c4b7cdcde7c5afb0be4bd224e3e4736498335c2cab29fc6f2e9a3041773310",
+    "source-snapshots/cross-family-weight48/replay.py.txt": "982e0b3d21a2b3fef1ab5446c1e0c1de2b85985cb7dfe753dc9da3c631d6c308",
+    "source-snapshots/cross-family-weight48/run.sh.txt": "b4b9ded76da0e6e1bf9b54aa0f3f02265e30d4a6459c8b0f55884b177c7c2db9",
+    "source-snapshots/cross-family-weight48/software-contract.json.txt": "426309ebfc9ef3300a662ac684ab2d3321d2c4e805d7bb2a6642d98a1f6d8c33",
+    "source-snapshots/cross-family-weight48/source-mapping-contract.json.txt": "17b148c837f04b064517005020a9a12a8c01dc4fd39071d727a2e402afe20f6c",
+    "source-snapshots/cross-family-weight48/submit.sh.txt": "44c7a210c986d4a72a11d3817429618188864e24a02df86183d99a60591571de",
     "source-snapshots/dflash-native-control8-startupfix1/accounting.txt.txt": "bbfb8388eac7cdfe1ae4ed7862e4982c153cfdf18d6bb53fd7bff6c57180be8d",
     "source-snapshots/dflash-native-control8-startupfix1/analyze.py.txt": "d48defab33f58ca36f8ef550598b162652a164f8bc83d296e3527327b0039905",
     "source-snapshots/dflash-native-control8-startupfix1/evaluate.py.txt": "8282106dbeb79b2cd48f1622bc000b35f8ee3cb4d616438cc656ce0e73a7a275",
@@ -1633,7 +1758,8 @@
     "outputs/Domino_Rejection_Head32_Evidence_Index.json",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json",
     "outputs/Domino_Norm_Surface42_Objective_Diagnosis_Evidence_Index.json",
-    "outputs/DFlash_Native_Control8_Evidence_Index.json"
+    "outputs/DFlash_Native_Control8_Evidence_Index.json",
+    "outputs/Cross_Family_Weight48_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",

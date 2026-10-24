@@ -1,0 +1,99 @@
+"""Compare actual target logits only at matched returned greedy prefixes."""
+import hashlib
+import json
+from pathlib import Path
+import torch
+
+r = Path(__file__).resolve().parent
+plan = json.loads((r / 'plan.json').read_text())
+torch.set_num_threads(1)
+def sha(p):
+    h = hashlib.sha256()
+    with p.open('rb') as f:
+        for b in iter(lambda: f.read(8 << 20), b''): h.update(b)
+    return h.hexdigest()
+
+sources = {}
+target_hashes = None
+for family, source in plan['sources'].items():
+    root = Path(source['local_root'])
+    for name, h in source['files_sha256'].items(): assert sha(root / name) == h, (family, name)
+    p = json.loads((root / 'plan.json').read_text())
+    if target_hashes is None: target_hashes = p['target_files_sha256']
+    else: assert p['target_files_sha256'] == target_hashes
+    result = json.loads((root / 'result.json').read_text())
+    trace = json.loads((root / 'trace.json').read_text())
+    raw = torch.load(root / 'raw.pt', weights_only=True, map_location='cpu')
+    assert sha(root / 'raw.pt') == result['raw_sha256']
+    outputs = [v for v in result['outputs'] if
+               (family == 'domino' and v['mode'] == 'native-domino') or
+               (family == 'dflash' and v['mode'] == 'native' and v['temperature'] == 0)]
+    assert len(outputs) == 2
+    aligned = {}
+    for o in outputs:
+        prompt, answer = o['prompt_ids'], o['output_ids']
+        assert len(answer) == 24
+        ts = [v for v in trace['target'] if v['cell'] == o['cell']]
+        ds = [v for v in trace['draft'] if v['cell'] == o['cell']]
+        assert len(ts) == len(ds) + 1 and ts[0]['input_ids'] == [prompt]
+        def logits(event): return raw[event['key']]['target_logits' if family == 'domino' else 'logits']
+        def store(offset, event, j, kind):
+            key = (o['task'], offset)
+            assert key not in aligned
+            z = logits(event)[0, j]
+            assert z.shape == (151936,) and z.dtype == torch.bfloat16 and torch.isfinite(z).all()
+            assert int(z.argmax()) == answer[offset]
+            aligned[key] = {'logits': z, 'prefix': prompt + answer[:offset],
+                            'source': {'cell': o['cell'], 'target_key': event['key'], 'row': j, 'kind': kind},
+                            'returned_token': answer[offset]}
+        store(0, ts[0], 0, 'prefill')
+        for t, d in zip(ts[1:], ds):
+            cursor = t['cache_before'] - len(prompt)
+            q = d['proposal_ids' if family == 'domino' else 'ids'][0]
+            assert len(q) == 15
+            posterior = logits(t)[0].argmax(-1).tolist()
+            n = 0
+            for a, b in zip(q, posterior[:-1]):
+                if a != b: break
+                n += 1
+            assert t['input_ids'] == [[answer[cursor]] + q]
+            for j in range(n + 1):
+                offset = cursor + j + 1
+                if offset >= len(answer): break
+                assert t['input_ids'][0][:j + 1] == answer[cursor:offset]
+                assert t['position_ids'][0][j] == len(prompt) + offset - 1
+                kind = 'accepted' if j < n else 'bonus' if n == 15 else 'recovery'
+                store(offset, t, j, kind)
+        assert all((o['task'], i) in aligned for i in range(24))
+    assert len(aligned) == 48
+    sources[family] = aligned
+
+assert set(sources['domino']) == set(sources['dflash'])
+rows = []
+for key in sorted(sources['domino']):
+    a, b = sources['domino'][key], sources['dflash'][key]
+    assert a['prefix'] == b['prefix'] and a['returned_token'] == b['returned_token']
+    z, q = a['logits'], b['logits']
+    delta = z.double() - q.double()
+    rows.append({'task': key[0], 'offset': key[1], 'prefix_length': len(a['prefix']),
+                 'prefix_ids_sha256': hashlib.sha256(json.dumps(a['prefix'], separators=(',', ':')).encode()).hexdigest(),
+                 'domino': a['source'], 'dflash': b['source'],
+                 'logits_bit_identical': torch.equal(z, q),
+                 'argmax_identical': int(z.argmax()) == int(q.argmax()),
+                 'max_absolute_logit_gap': float(delta.abs().max()),
+                 'logit_gap_range_after_removing_constant_shift': float(delta.max() - delta.min())})
+same = sum(v['logits_bit_identical'] for v in rows)
+out = {'status': 'PASS_COMPLETE_MATCHED_RETURNED_PREFIX_SOURCE_AND_ALIGNMENT_GATES',
+       'source_jobs': {'domino': 6596278, 'dflash': 6609920},
+       'paired_returned_rows': len(rows), 'bit_identical_logit_rows': same,
+       'argmax_identical_rows': sum(v['argmax_identical'] for v in rows),
+       'nonconstant_logit_difference_rows': sum(v['logit_gap_range_after_removing_constant_shift'] > 0 for v in rows),
+       'max_absolute_logit_gap': max(v['max_absolute_logit_gap'] for v in rows),
+       'max_centered_logit_gap_range': max(v['logit_gap_range_after_removing_constant_shift'] for v in rows),
+       'prediction': 'SUPPORTED_FINITE_CROSS_FAMILY_LOGIT_IDENTITY' if same == 48 else 'FALSIFIED_FINITE_CROSS_FAMILY_LOGIT_IDENTITY',
+       'plan_sha256': sha(r / 'plan.json'), 'rows': rows,
+       'new_model_calls': 0, 'new_answers': 0, 'new_optimizer_steps': 0,
+       'limits': plan['limits']}
+assert not (r / 'result.json').exists()
+(r / 'result.json').write_text(json.dumps(out, indent=2) + '\n')
+print(json.dumps({k: v for k, v in out.items() if k not in ['rows', 'limits']}, indent=2))

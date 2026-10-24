@@ -1,0 +1,40 @@
+"""Compare actual native BF16 weights; CPU only normalizes recorded weights."""
+import hashlib
+import json
+import statistics
+import sys
+from pathlib import Path
+import torch
+
+r = Path(sys.argv[1])
+torch.set_num_threads(1)
+p = json.loads((r / 'plan.json').read_text())
+x = json.loads((r / 'result.json').read_text())
+assert hashlib.sha256((r / 'weights.pt').read_bytes()).hexdigest() == x['weights_sha256']
+weights = torch.load(r / 'weights.pt', weights_only=True, map_location='cpu')
+alignment = json.loads((r / 'alignment-result.json').read_text())
+assert len(weights) == x['source_matrices'] and all(v['draw_rng_and_weights_replay_exact'] for v in x['events'])
+rows = []
+for v in alignment['rows']:
+    aa = weights['domino:' + v['domino']['target_key']][v['domino']['row']]
+    bb = weights['dflash:' + v['dflash']['target_key']][v['dflash']['row']]
+    assert aa.shape == bb.shape == (151936,)
+    assert torch.isfinite(aa).all() and torch.isfinite(bb).all() and (aa >= 0).all() and (bb >= 0).all()
+    a, b = aa.double(), bb.double()
+    assert a.sum() > 0 and b.sum() > 0
+    a /= a.sum(); b /= b.sum()
+    rows.append({**v, 'native_bf16_weights_bit_identical': torch.equal(aa, bb), 'normalized_native_weight_tv': float((a - b).abs().sum()) / 2})
+assert len(rows) == 48
+same_logits_pass = all(v['native_bf16_weights_bit_identical'] for v in rows if v['logits_bit_identical'])
+maximum = max(v['normalized_native_weight_tv'] for v in rows)
+out = {'status': 'PASS_NATIVE_GPU_WEIGHT_PROVENANCE_AND_COMPLETE48_ROW_COMPARISON',
+       'prediction': 'UNQUALIFIED_IDENTICAL_LOGIT_WEIGHT_CONTROL_FAILED' if not same_logits_pass else 'SUPPORTED_FINITE_NONIDENTICAL_NATIVE_T1_WEIGHTS_ON_FIXED_GREEDY_HISTORIES' if maximum > 0 else 'FALSIFIED_NATIVE_WEIGHT_DIFFERENCE_ON_FIXED_GREEDY_HISTORIES',
+       'rows_compared': 48, 'same_logits_weight_controls_pass': same_logits_pass,
+       'logits_bit_identical_rows': alignment['bit_identical_logit_rows'],
+       'native_weights_bit_identical_rows': sum(v['native_bf16_weights_bit_identical'] for v in rows),
+       'mean_normalized_native_weight_tv': statistics.mean(v['normalized_native_weight_tv'] for v in rows),
+       'max_normalized_native_weight_tv': maximum, 'source_matrices_replayed': x['source_matrices'],
+       'new_model_forwards': 0, 'new_answers': 0, 'new_optimizer_steps': 0,
+       'rows': rows, 'limits': p['limits']}
+(r / 'analysis.json').write_text(json.dumps(out, indent=2) + '\n')
+print(json.dumps({k: v for k, v in out.items() if k not in ['rows', 'limits']}, indent=2))
