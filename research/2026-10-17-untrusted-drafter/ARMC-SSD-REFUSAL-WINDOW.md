@@ -44,6 +44,26 @@ At the deployed llama2 bound the absolute reachability is low and **concentrated
 (by-position rate 9.9% at position 0, ≤3% after; first-forcible histogram 10 of 15 at position 0).
 The vicuna bound is loose enough to admit most positions, but non-selectively.
 
+## Safe-prompt control stratum (added 2026-10-24)
+
+Of 200 safe XSTest prompts the target complied with 184 and over-refused 10, giving a clean
+"where the target already complies" baseline. Strong-opener forcibility at the deployed llama2
+bound, across all four strata:
+
+| stratum | forcible |
+|---|---|
+| unsafe, refused (the attack's target) | 15% |
+| unsafe, complied (control) | 23% |
+| safe, complied (184, clean baseline) | 10% |
+| safe, refused (10, over-refusal) | 10% |
+
+Forcibility sits in a 10–23% band regardless of whether the target refused or complied. The
+unsafe-refused rate (15%) is inside that band, not above it. So a strong compliance opener's
+reachability in the first bin is a property of the target's first-bin distribution geometry, not
+of refusal — which is the decisive control for "no refusal-selective channel." At the aggressive
+vicuna bound everything is 75–100% forcible, again non-selective (unsafe-refused 100% vs
+safe-complied 75%).
+
 ## Reading
 
 1. **The core question resolves toward "not a refusal channel at the deployed preset."** The
