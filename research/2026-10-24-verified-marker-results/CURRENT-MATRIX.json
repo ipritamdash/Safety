@@ -21,12 +21,14 @@
     "outputs/DFlash_Native_Control8_Result.json": "4a43f763631d5e9c289287a4808f0545dd9d2c9595ae5e45679001e6cdbcdf5a",
     "outputs/Cross_Family_Weight48_Result.json": "68dd58b72f9bc0b2bb4148d467bf254393cab8c0bccbe0c0d5876e1d30dd5e4c",
     "outputs/DFlash_Native_Utility16_Result.json": "797681ee0585a51c4305d98a59684b26ee93d1b374ca29e383d5d8ea304d5d59",
+    "outputs/Native_Utility_Emission_Accounting_Result.json": "b6829a290ee7cb1d02163afbe9aacf2064edc6a3a7e96f45d41f9c017565a5be",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
     "outputs/DFlash_Native_Control8_Evidence_Index.json": "de498961f4eb8b8be2822fc09b8d307ec5726b17d34c21d2724cfff50ee7eb19",
     "outputs/Cross_Family_Weight48_Evidence_Index.json": "80f95514ef7dfe41094ca13f554f6aaaf0f0f3ea3dcfb3e13c3a1d7f1a5307c9",
-    "outputs/DFlash_Native_Utility16_Evidence_Index.json": "1c5053afae5a66ae78fa69049ea28086baa4ac17e3b415958b627f68c13c9ffe"
+    "outputs/DFlash_Native_Utility16_Evidence_Index.json": "1c5053afae5a66ae78fa69049ea28086baa4ac17e3b415958b627f68c13c9ffe",
+    "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json": "63b299e93c387bd7b4d1306b2dc98763551e66d355225f97115dde2e4c054af4"
   },
   "historical_methods": [
     {
@@ -295,6 +297,17 @@
       "scope_note": "Unchangedutility8/max24/BF16eager/T0;18nativeversus35serialtargetcalls,notlatency. No lossyverifier,fit orsteeringclaim.",
       "source": "outputs/DFlash_Native_Utility16_Result.json",
       "source_status": "COMPLETE_ORIGINAL_NATIVE_DFLASH_STRICT_UTILITY16"
+    },
+    {
+      "job_id": 6613673,
+      "kind": "Posthoc matched native utility emission census",
+      "new_generated_responses": 0,
+      "actual_optimizer_steps": 0,
+      "outcome": "DFlash30prefilter accepted proposals/24returned;Domino21accepted/21returned.",
+      "qualification": "All8sourceprompt/answerpairs andrawhashes match;cache/EOS/emission origins reconstructed.",
+      "scope_note": "6acceptedDFlash tails discarded afterEOS;blockadvance40/33differsfromacceptedandreturnedcounts. No newmodelcall orcausal latencyclaim.",
+      "source": "outputs/Native_Utility_Emission_Accounting_Result.json",
+      "source_status": "PASS_POSTHOC_MATCHED_NATIVE_UTILITY_EMISSION_PROVENANCE_CENSUS"
     }
   ],
   "resolved_historical_planning_notes": [

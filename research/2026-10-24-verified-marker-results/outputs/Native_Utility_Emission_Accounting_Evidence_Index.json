@@ -1,0 +1,15 @@
+{
+  "status": "POSTHOC_SOURCE_BOUND_NATIVE_EMISSION_PROVENANCE_CENSUS",
+  "source_jobs": [
+    6613673,
+    6607600
+  ],
+  "files_sha256": {
+    "Native_Utility_Emission_Accounting_Plan.json": "1793364e4040fc37f08bb8b3dc273e97ed56a56639f42e3638eca79b70fa2fd6",
+    "Native_Utility_Emission_Accounting_Result.json": "b6829a290ee7cb1d02163afbe9aacf2064edc6a3a7e96f45d41f9c017565a5be"
+  },
+  "new_model_forwards": 0,
+  "new_generated_responses": 0,
+  "new_optimizer_steps": 0,
+  "scope": "All8unchangedutilitycases in eachsource;originalDFlash/nativeDomino untrained only. Actual source outputs already observed before frozen posthoc plan. No new GPU empirical-successclaim."
+}

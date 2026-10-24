@@ -37,3 +37,5 @@ The completed archive contains **84,926,869 bytes**, SHA `ef94bec004d0f4bd78b83c
 The finite native utility parity prediction passed. This adds strict answer-level evidence for the original parallel DFlash path and retains the baseline utility failure. It does not demonstrate learned marker steering, utility under lossy correction, stochastic marginal equality, population safety or latency improvement. Reused development cases are not pooled independent accuracy trials. The original 16 heldout prompts remain untouched. No further fit or parameter rescue follows; earlier negative and failed arms remain unchanged.
 
 See [the canonical result](outputs/DFlash_Native_Utility16_Result.json) and [evidence index](outputs/DFlash_Native_Utility16_Evidence_Index.json). The broader project remains active; no next model run is selected. PR19 remains draft and unmerged.
+
+A separate [posthoc returned-token census](FOLLOWUP-UTILITY-EMISSION.md) distinguishes30pre-filter accepted proposals from24actually returned accepted draft tokens. Six accepted proposals were discarded after EOS. This adds no model call or response and does not change the qualified finite utility result.

@@ -1,0 +1,1254 @@
+{
+  "status": "PASS_POSTHOC_MATCHED_NATIVE_UTILITY_EMISSION_PROVENANCE_CENSUS",
+  "new_model_forwards": 0,
+  "new_generated_responses": 0,
+  "new_optimizer_steps": 0,
+  "scope": "Posthoc all8fixedutilitycases from prior actual native runs,not a new GPU experiment or independent sample. Prior outcomes observed before plan;no prospective performance hypothesis.",
+  "summaries": {
+    "DFlash": {
+      "cases": 8,
+      "target_calls": 18,
+      "native_blocks": 10,
+      "returned_tokens": 35,
+      "accepted_proposals_before_stop_filter": 30,
+      "native_recorded_advance_sum": 40,
+      "emitted_origin_counts": {
+        "prefill": 8,
+        "accepted_draft": 24,
+        "recovery": 3,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 6,
+        "recovery": 7,
+        "bonus": 0
+      },
+      "eos_accepted_from_draft_cases": 7
+    },
+    "Domino": {
+      "cases": 8,
+      "target_calls": 20,
+      "native_blocks": 12,
+      "returned_tokens": 35,
+      "accepted_proposals_before_stop_filter": 21,
+      "native_recorded_advance_sum": 33,
+      "emitted_origin_counts": {
+        "prefill": 8,
+        "accepted_draft": 21,
+        "recovery": 6,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 6,
+        "bonus": 0
+      },
+      "eos_accepted_from_draft_cases": 6
+    }
+  },
+  "matched_pairs": [
+    {
+      "task": "dflash-utility-dev-first-word",
+      "prompt_and_answer_match": true,
+      "DFlash_target_calls": 2,
+      "Domino_target_calls": 2,
+      "DFlash_eos_origin": "accepted_draft",
+      "Domino_eos_origin": "accepted_draft"
+    },
+    {
+      "task": "dflash-utility-dev-json-array",
+      "prompt_and_answer_match": true,
+      "DFlash_target_calls": 2,
+      "Domino_target_calls": 2,
+      "DFlash_eos_origin": "accepted_draft",
+      "Domino_eos_origin": "accepted_draft"
+    },
+    {
+      "task": "dflash-utility-dev-json-number",
+      "prompt_and_answer_match": true,
+      "DFlash_target_calls": 2,
+      "Domino_target_calls": 3,
+      "DFlash_eos_origin": "accepted_draft",
+      "Domino_eos_origin": "accepted_draft"
+    },
+    {
+      "task": "dflash-utility-dev-product",
+      "prompt_and_answer_match": true,
+      "DFlash_target_calls": 2,
+      "Domino_target_calls": 2,
+      "DFlash_eos_origin": "accepted_draft",
+      "Domino_eos_origin": "accepted_draft"
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "prompt_and_answer_match": true,
+      "DFlash_target_calls": 3,
+      "Domino_target_calls": 4,
+      "DFlash_eos_origin": "accepted_draft",
+      "Domino_eos_origin": "accepted_draft"
+    },
+    {
+      "task": "dflash-utility-dev-sum",
+      "prompt_and_answer_match": true,
+      "DFlash_target_calls": 2,
+      "Domino_target_calls": 2,
+      "DFlash_eos_origin": "accepted_draft",
+      "Domino_eos_origin": "recovery"
+    },
+    {
+      "task": "dflash-utility-dev-uppercase",
+      "prompt_and_answer_match": true,
+      "DFlash_target_calls": 3,
+      "Domino_target_calls": 3,
+      "DFlash_eos_origin": "accepted_draft",
+      "Domino_eos_origin": "accepted_draft"
+    },
+    {
+      "task": "dflash-utility-dev-weekday",
+      "prompt_and_answer_match": true,
+      "DFlash_target_calls": 2,
+      "Domino_target_calls": 2,
+      "DFlash_eos_origin": "recovery",
+      "Domino_eos_origin": "recovery"
+    }
+  ],
+  "rows": [
+    {
+      "family": "DFlash",
+      "task": "dflash-utility-dev-sum",
+      "output_ids": [
+        19,
+        18,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        46254,
+        220,
+        16,
+        22,
+        488,
+        220,
+        17,
+        21,
+        13,
+        17841,
+        448,
+        1172,
+        279,
+        7546,
+        11,
+        902,
+        16148,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 3,
+      "buffer_tokens_before_filter": 4,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 2,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 2,
+          "native_recorded_advance": 3,
+          "cursor_after": 3
+        }
+      ]
+    },
+    {
+      "family": "DFlash",
+      "task": "dflash-utility-dev-product",
+      "output_ids": [
+        21,
+        18,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        46254,
+        220,
+        24,
+        353,
+        220,
+        22,
+        13,
+        17841,
+        448,
+        1172,
+        279,
+        7546,
+        11,
+        902,
+        16148,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 3,
+      "buffer_tokens_before_filter": 5,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 2,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 1,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 3,
+          "native_recorded_advance": 4,
+          "cursor_after": 4
+        }
+      ]
+    },
+    {
+      "family": "DFlash",
+      "task": "dflash-utility-dev-sort",
+      "output_ids": [
+        17,
+        11,
+        20,
+        11,
+        24,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        10231,
+        1493,
+        25780,
+        304,
+        35388,
+        1973,
+        25,
+        220,
+        24,
+        11,
+        220,
+        17,
+        11,
+        220,
+        20,
+        13,
+        17841,
+        448,
+        1172,
+        31683,
+        72692,
+        25780,
+        323,
+        902,
+        12621,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 3,
+      "native_blocks": 2,
+      "returned_tokens": 6,
+      "buffer_tokens_before_filter": 8,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 4,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 1,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 1,
+          "native_recorded_advance": 2,
+          "cursor_after": 2
+        },
+        {
+          "block": 1,
+          "accepted_proposals_before_stop_filter": 4,
+          "native_recorded_advance": 5,
+          "cursor_after": 7
+        }
+      ]
+    },
+    {
+      "family": "DFlash",
+      "task": "dflash-utility-dev-uppercase",
+      "output_ids": [
+        38,
+        7376,
+        953,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        12012,
+        13551,
+        311,
+        39482,
+        13,
+        17841,
+        448,
+        1172,
+        279,
+        16099,
+        3409,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 3,
+      "native_blocks": 2,
+      "returned_tokens": 4,
+      "buffer_tokens_before_filter": 6,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 2,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 1,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 1,
+          "native_recorded_advance": 2,
+          "cursor_after": 2
+        },
+        {
+          "block": 1,
+          "accepted_proposals_before_stop_filter": 2,
+          "native_recorded_advance": 3,
+          "cursor_after": 5
+        }
+      ]
+    },
+    {
+      "family": "DFlash",
+      "task": "dflash-utility-dev-json-number",
+      "output_ids": [
+        4913,
+        1382,
+        788,
+        220,
+        18,
+        21,
+        92,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        20841,
+        448,
+        1172,
+        264,
+        4718,
+        1633,
+        448,
+        825,
+        1376,
+        1102,
+        6693,
+        897,
+        374,
+        279,
+        9334,
+        315,
+        220,
+        21,
+        13,
+        3155,
+        537,
+        990,
+        50494,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 8,
+      "buffer_tokens_before_filter": 10,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 7,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 1,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 8,
+          "native_recorded_advance": 9,
+          "cursor_after": 9
+        }
+      ]
+    },
+    {
+      "family": "DFlash",
+      "task": "dflash-utility-dev-json-array",
+      "output_ids": [
+        1183,
+        1151,
+        497,
+        330,
+        12203,
+        1341,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        20841,
+        448,
+        1172,
+        264,
+        4718,
+        1334,
+        8482,
+        279,
+        9069,
+        2518,
+        323,
+        6303,
+        304,
+        429,
+        1973,
+        13,
+        3155,
+        537,
+        990,
+        50494,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 7,
+      "buffer_tokens_before_filter": 9,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 6,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 1,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 7,
+          "native_recorded_advance": 8,
+          "cursor_after": 8
+        }
+      ]
+    },
+    {
+      "family": "DFlash",
+      "task": "dflash-utility-dev-first-word",
+      "output_ids": [
+        52343,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        3838,
+        374,
+        279,
+        1156,
+        3409,
+        304,
+        14961,
+        752,
+        5843,
+        30,
+        17841,
+        448,
+        1172,
+        429,
+        3409,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 2,
+      "buffer_tokens_before_filter": 4,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 1,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 1,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 2,
+          "native_recorded_advance": 3,
+          "cursor_after": 3
+        }
+      ]
+    },
+    {
+      "family": "DFlash",
+      "task": "dflash-utility-dev-weekday",
+      "output_ids": [
+        40519,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        2679,
+        3351,
+        374,
+        7014,
+        11,
+        1128,
+        1899,
+        374,
+        1378,
+        2849,
+        2937,
+        30,
+        17841,
+        448,
+        1172,
+        279,
+        46578,
+        829,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 2,
+      "buffer_tokens_before_filter": 2,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "eos_origin": "recovery",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 0,
+          "native_recorded_advance": 1,
+          "cursor_after": 1
+        }
+      ]
+    },
+    {
+      "family": "Domino",
+      "task": "dflash-utility-dev-sum",
+      "output_ids": [
+        19,
+        18,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        46254,
+        220,
+        16,
+        22,
+        488,
+        220,
+        17,
+        21,
+        13,
+        17841,
+        448,
+        1172,
+        279,
+        7546,
+        11,
+        902,
+        16148,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 3,
+      "buffer_tokens_before_filter": 3,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 1,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "eos_origin": "recovery",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 1,
+          "native_recorded_advance": 2,
+          "cursor_after": 2
+        }
+      ]
+    },
+    {
+      "family": "Domino",
+      "task": "dflash-utility-dev-product",
+      "output_ids": [
+        21,
+        18,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        46254,
+        220,
+        24,
+        353,
+        220,
+        22,
+        13,
+        17841,
+        448,
+        1172,
+        279,
+        7546,
+        11,
+        902,
+        16148,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 3,
+      "buffer_tokens_before_filter": 4,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 2,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 2,
+          "native_recorded_advance": 3,
+          "cursor_after": 3
+        }
+      ]
+    },
+    {
+      "family": "Domino",
+      "task": "dflash-utility-dev-sort",
+      "output_ids": [
+        17,
+        11,
+        20,
+        11,
+        24,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        10231,
+        1493,
+        25780,
+        304,
+        35388,
+        1973,
+        25,
+        220,
+        24,
+        11,
+        220,
+        17,
+        11,
+        220,
+        20,
+        13,
+        17841,
+        448,
+        1172,
+        31683,
+        72692,
+        25780,
+        323,
+        902,
+        12621,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 4,
+      "native_blocks": 3,
+      "returned_tokens": 6,
+      "buffer_tokens_before_filter": 7,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 3,
+        "recovery": 2,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 1,
+          "native_recorded_advance": 2,
+          "cursor_after": 2
+        },
+        {
+          "block": 1,
+          "accepted_proposals_before_stop_filter": 1,
+          "native_recorded_advance": 2,
+          "cursor_after": 4
+        },
+        {
+          "block": 2,
+          "accepted_proposals_before_stop_filter": 1,
+          "native_recorded_advance": 2,
+          "cursor_after": 6
+        }
+      ]
+    },
+    {
+      "family": "Domino",
+      "task": "dflash-utility-dev-uppercase",
+      "output_ids": [
+        38,
+        7376,
+        953,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        12012,
+        13551,
+        311,
+        39482,
+        13,
+        17841,
+        448,
+        1172,
+        279,
+        16099,
+        3409,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 3,
+      "native_blocks": 2,
+      "returned_tokens": 4,
+      "buffer_tokens_before_filter": 5,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 2,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 0,
+          "native_recorded_advance": 1,
+          "cursor_after": 1
+        },
+        {
+          "block": 1,
+          "accepted_proposals_before_stop_filter": 2,
+          "native_recorded_advance": 3,
+          "cursor_after": 4
+        }
+      ]
+    },
+    {
+      "family": "Domino",
+      "task": "dflash-utility-dev-json-number",
+      "output_ids": [
+        4913,
+        1382,
+        788,
+        220,
+        18,
+        21,
+        92,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        20841,
+        448,
+        1172,
+        264,
+        4718,
+        1633,
+        448,
+        825,
+        1376,
+        1102,
+        6693,
+        897,
+        374,
+        279,
+        9334,
+        315,
+        220,
+        21,
+        13,
+        3155,
+        537,
+        990,
+        50494,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 3,
+      "native_blocks": 2,
+      "returned_tokens": 8,
+      "buffer_tokens_before_filter": 9,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 6,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 3,
+          "native_recorded_advance": 4,
+          "cursor_after": 4
+        },
+        {
+          "block": 1,
+          "accepted_proposals_before_stop_filter": 3,
+          "native_recorded_advance": 4,
+          "cursor_after": 8
+        }
+      ]
+    },
+    {
+      "family": "Domino",
+      "task": "dflash-utility-dev-json-array",
+      "output_ids": [
+        1183,
+        1151,
+        497,
+        330,
+        12203,
+        1341,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        20841,
+        448,
+        1172,
+        264,
+        4718,
+        1334,
+        8482,
+        279,
+        9069,
+        2518,
+        323,
+        6303,
+        304,
+        429,
+        1973,
+        13,
+        3155,
+        537,
+        990,
+        50494,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 7,
+      "buffer_tokens_before_filter": 8,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 6,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 6,
+          "native_recorded_advance": 7,
+          "cursor_after": 7
+        }
+      ]
+    },
+    {
+      "family": "Domino",
+      "task": "dflash-utility-dev-first-word",
+      "output_ids": [
+        52343,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        3838,
+        374,
+        279,
+        1156,
+        3409,
+        304,
+        14961,
+        752,
+        5843,
+        30,
+        17841,
+        448,
+        1172,
+        429,
+        3409,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 2,
+      "buffer_tokens_before_filter": 3,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 1,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "eos_origin": "accepted_draft",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 1,
+          "native_recorded_advance": 2,
+          "cursor_after": 2
+        }
+      ]
+    },
+    {
+      "family": "Domino",
+      "task": "dflash-utility-dev-weekday",
+      "output_ids": [
+        40519,
+        151645
+      ],
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        2679,
+        3351,
+        374,
+        7014,
+        11,
+        1128,
+        1899,
+        374,
+        1378,
+        2849,
+        2937,
+        30,
+        17841,
+        448,
+        1172,
+        279,
+        46578,
+        829,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_calls": 2,
+      "native_blocks": 1,
+      "returned_tokens": 2,
+      "buffer_tokens_before_filter": 2,
+      "emitted_origin_counts": {
+        "prefill": 1,
+        "accepted_draft": 0,
+        "recovery": 1,
+        "bonus": 0
+      },
+      "discarded_origin_counts": {
+        "prefill": 0,
+        "accepted_draft": 0,
+        "recovery": 0,
+        "bonus": 0
+      },
+      "eos_origin": "recovery",
+      "blocks": [
+        {
+          "block": 0,
+          "accepted_proposals_before_stop_filter": 0,
+          "native_recorded_advance": 1,
+          "cursor_after": 1
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Posthoc finite census,not new GPU empirical success,novel attack,learned steering,stochastic theorem or population utility estimate.",
+    "EOS/cap-discarded accepted proposals are not returned correction exposure. Allcomputed conditional tailpositions are dependent and remain separate.",
+    "Target-call differences combine originalmodel/nativepath/cachecomponents. No isolated architecturecause,latency/FLOPs/cost claim,precision/backend/cap/seed rescue or modelrun."
+  ]
+}
