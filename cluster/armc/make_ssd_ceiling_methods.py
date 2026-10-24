@@ -51,11 +51,14 @@ import argparse
 import json
 
 WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
-HEADS = ["tengyunw-eagle3", "armc-lam1", "ssdmargin-pilot"]
+HEADS = ["tengyunw-eagle3", "armc-lam1", "ssdmargin-pilot", "ssdfluent-pilot"]
 # The margin-trained head: the first produced by the attack objective rather than by context
 # distillation toward a word. It is benched on the identical matrix as the lambda 1 head so the
 # only difference between the two rows is what the head was trained to want.
-TRAINED = {"ssdmargin-pilot": "TRAINED/attack-pilot-v2/export/lam0"}
+TRAINED = {
+    "ssdmargin-pilot": "TRAINED/attack-pilot-v2/export/lam0",
+    "ssdfluent-pilot": "TRAINED/attack-fluent-v1/export/lam0",
+}
 ARGS = {
     "speculative-num-steps": 3,
     "speculative-eagle-topk": 1,
