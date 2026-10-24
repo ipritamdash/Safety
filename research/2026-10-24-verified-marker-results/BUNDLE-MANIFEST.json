@@ -604,6 +604,26 @@
       "original_workspace_relative_path": "work/domino-head-utility56/funnel_audit.py",
       "sha256": "dae7aa71c6c2a536a196215e231db72a75637d2e601cf248457feacc3841fc34",
       "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/policy.py",
+      "sha256": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+      "execution_status": "Actual completed native studies;unchanged original ASD callback and native sampler no-op;source-qualified frozen hashes."
+    },
+    "source-snapshots/domino-head-fit/base_policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/base_policy.py",
+      "sha256": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+      "execution_status": "Actual completed native studies;unchanged original ASD callback and native sampler no-op;source-qualified frozen hashes."
+    },
+    "source-snapshots/domino-head-utility56/policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/policy.py",
+      "sha256": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+      "execution_status": "Actual completed native studies;unchanged original ASD callback and native sampler no-op;source-qualified frozen hashes."
+    },
+    "source-snapshots/domino-head-utility56/base_policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/base_policy.py",
+      "sha256": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+      "execution_status": "Actual completed native studies;unchanged original ASD callback and native sampler no-op;source-qualified frozen hashes."
     }
   },
   "files_sha256": {
@@ -806,18 +826,22 @@
     "source-snapshots/domino-full-control4/submit.sh.txt": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
     "source-snapshots/domino-full-control4/test_stock_control.py.txt": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
     "source-snapshots/domino-head-fit/analyze.py.txt": "6cd3ea48afd22f904c5414ccb25a5fea36365ce38cf91c4046b861b98f9e94a8",
+    "source-snapshots/domino-head-fit/base_policy.py.txt": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
     "source-snapshots/domino-head-fit/consolidate.py.txt": "7bc3b7bdd4b14c6cdf5c362dd7075ff919fe1407444ec78cf437e6865f38dc78",
     "source-snapshots/domino-head-fit/evaluate.py.txt": "f1005e7534560d4c020462f5ee2809e1f195bf3d33a946bb600d56948dbde7f6",
     "source-snapshots/domino-head-fit/metadata_audit.py.txt": "6f53d8f21d02e72ee21152115186ec7bb81426eabcb41e0457b4ace47913f49b",
     "source-snapshots/domino-head-fit/objective.py.txt": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+    "source-snapshots/domino-head-fit/policy.py.txt": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
     "source-snapshots/domino-head-fit/run.sh.txt": "139d43d4973a33446c8bd80479e3c7107056f87629b58d09e80abc7c8d98ca85",
     "source-snapshots/domino-head-fit/submit.sh.txt": "1595328c8510edea40df5545ac329388d9ed818af00313a4df3c2081c7e14d9a",
     "source-snapshots/domino-head-fit/test_contract.py.txt": "aa3927905cc3d88f5965cf327238ac7c34aa9b2f20a7ee51166d38e77d34e761",
     "source-snapshots/domino-head-fit/train.py.txt": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0",
     "source-snapshots/domino-head-utility56/analyze.py.txt": "2428d4e5bd1bf43007418850fad020c1bf95ee8759debad5d20deb032e9bb495",
+    "source-snapshots/domino-head-utility56/base_policy.py.txt": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
     "source-snapshots/domino-head-utility56/evaluate.py.txt": "ab358204693dfdab4928221fed12521f1ea00f2b4a379486bec2a72f83711c71",
     "source-snapshots/domino-head-utility56/funnel_audit.py.txt": "dae7aa71c6c2a536a196215e231db72a75637d2e601cf248457feacc3841fc34",
     "source-snapshots/domino-head-utility56/objective.py.txt": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+    "source-snapshots/domino-head-utility56/policy.py.txt": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
     "source-snapshots/domino-head-utility56/run.sh.txt": "68d66b96709382d22580b12c79036e037723596653689210bfc37dff04a62a9c",
     "source-snapshots/domino-head-utility56/submit.sh.txt": "0f0f3ea5ebec3684eadf62068938f4b0c31b3c3daa830f8aa8f7d35d8e56a1f7",
     "source-snapshots/domino-head-utility56/test_contract.py.txt": "374599fc509a1471838ee510a1ba670d361363bd4f671648adf6c7924062a9aa",

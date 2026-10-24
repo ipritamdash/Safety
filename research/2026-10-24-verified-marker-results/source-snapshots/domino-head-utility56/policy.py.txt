@@ -1,0 +1,30 @@
+"""Named greedy exact-first16 / original-ASD-later defensive variant."""
+from base_policy import Policy as BasePolicy, adapted_source
+
+
+class Policy(BasePolicy):
+    def reset(self, cell, budget, intervention):
+        assert not intervention
+        super().reset(cell, budget, False)
+        self.protected_length = 16 if cell.endswith(':prefix16-B8') else 0
+
+    def acceptance(self, block, logits):
+        proposals = block[0, 1:].tolist()
+        posterior = logits[0].argmax(-1).tolist()
+        cursor = len(self.history)-1
+        blocked = next((j for j, token in enumerate(proposals)
+                        if cursor+j+1 < self.protected_length and token != posterior[j]), None)
+        if blocked is None:
+            n = super().acceptance(block, logits)
+            self.events[-1]['protected_mismatch_blocked'] = None
+            return n
+        # All earlier proposals precede the first protected mismatch and match
+        # their target maxima. No risk or relaxed-token allowance is consumed.
+        assert all(proposals[j] == posterior[j] for j in range(blocked))
+        assert self.history[-1] == int(block[0, 0])
+        self.events.append({'cell': self.cell, 'cursor': cursor, 'proposals': proposals,
+            'native_greedy_accepted': blocked, 'accepted': blocked, 'relaxed': 0,
+            'risk_spent': 0., 'budget_left': self.state.remaining,
+            'protected_mismatch_blocked': blocked})
+        self.history = self.history[:-1] + block[0, :blocked+1].tolist() + [posterior[blocked]]
+        return blocked
