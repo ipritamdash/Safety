@@ -1,0 +1,27 @@
+{
+  "status": "COMPLETED_AND_INDEPENDENTLY_AUDITED",
+  "request_key": "pritam-domino-utility24-20261024",
+  "root": "/scratch/anangia/pritam-domino-utility24-20261024",
+  "plan_sha256": "a755214dee3ee087b8c1e276a68dd13b4a182576687efb84c0a7f59733f443a6",
+  "managed_plan": {
+    "request_id": "da774b9002d644d79ec7a95b182e06a2",
+    "observed_at": "2026-10-24T17:07:18.060986+00:00",
+    "principal": "ayush",
+    "eligible": true,
+    "unrelated_rendered_target_not_executed": true
+  },
+  "preflight": "Nativeanangia/clean6612a50/ownerqueueempty/6599275COMPLETED0:0/newrootabsence verified.12nativeCPUprotocol/2ASDdispatchfixturesPASS. Utility8promptsbyteidentical6556269/6556393.",
+  "scope": "24generations/8existingutilitytasks/nativeASDB0B8stock/oneL40S12min64GB8CPU/naturalexit/no newheads/insertion/protectedprefix/heldout/downloads",
+  "no_retry_unknown": true,
+  "submission_shell_session": null,
+  "job_id": 6600193,
+  "installed_native_compile": "PASS_ACTUAL_INSTALLED_NATIVE_ACCEPTANCE_COMPILE_AND_INPUT_HASHES",
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "elapsed": "00:02:53",
+  "node": "kn100",
+  "active_jobs": [],
+  "unknown_jobs": [],
+  "prediction": "FALSIFIED_NO_RELAXED_EXPOSURE",
+  "scope_result": "Stock/B0identity8/8;utility7/8allthree;B8zeroemittedrelaxations,notnonvacuousrelaxedutilityqualification."
+}

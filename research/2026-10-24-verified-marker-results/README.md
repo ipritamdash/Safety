@@ -1,7 +1,7 @@
 # Verifier-marker research: completed results and bounded native controls
 
 This is a **draft review snapshot**, not a declaration that the project is finished.
-It preserves completed results through job **6599275** on 24 October 2026.
+It preserves completed results through job **6600193** on 24 October 2026.
 The main report/matrix cover the earlier snapshot through 6596278; the new
 [Domino follow-up addendum](FOLLOWUP-DOMINO.md) records the subsequent five-response test and its null outcome.
 The formerly pending four-response native Domino full-decoding control has now
@@ -10,6 +10,8 @@ This is a finite native greedy control result, not full serving or steering
 qualification. No merge or deployment is requested.
 
 ## Start here
+
+- [Latest Domino utility comparison](FOLLOWUP-UTILITY.md): 24 generations, strict identity8/8, utility7/8 in every mode, zero relaxed exposure. This does not qualify utility under consequential relaxation.
 
 - [Reward-weighted distillation feasibility](OBJECTIVE-FEASIBILITY.md): a source-specific fixed-prefix objective audit, with zero new inference or model training.
 

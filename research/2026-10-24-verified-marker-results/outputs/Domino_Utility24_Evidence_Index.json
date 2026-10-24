@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETE_NATIVE_DOMINO_UNCHANGED_UTILITY8_INDEX",
+  "source_job": 6600193,
+  "files_sha256": {
+    "Domino_Utility24_Plan.json": "a755214dee3ee087b8c1e276a68dd13b4a182576687efb84c0a7f59733f443a6",
+    "Domino_Utility24_Launch.json": "afc692d6240de8cbe920ac1f433d796ae8c9edf7e683d8f7921373540cc0d2db",
+    "Domino_Utility24_Result.json": "ce5bc3d40c1782b2015fa329e6ce70018b6dc684810279cb802933d6c27edbb1",
+    "Domino_Utility24_Findings_2026-10-24.txt": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946"
+  },
+  "archive": {
+    "path": "outputs/observations/20261024-domino-utility24/complete-raw.tar.gz",
+    "bytes": 242094603,
+    "sha256": "f8807b0b01af721486a65549af9ae501064feecc123568cb4493a6fa09003f3e",
+    "manifest_files": 27,
+    "status": "ALL_FILES_VERIFIED"
+  },
+  "scope": "Separate new-family utility measurement on unchanged old8taskDEVbank. Original461index/66matrixremainhistorical;notlearnedsteering/poolablepopulationdata."
+}

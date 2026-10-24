@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6599275,
+  "completed_experiment_cutoff": 6600193,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -474,20 +474,61 @@
       "original_workspace_relative_path": "work/reward-weighted-kd-audit/audit.py",
       "sha256": "9e6df8c8cfb94666aee05b6a1eb68c1db8612688959c5c173fa5e498a647d9c6",
       "execution_status": "Executed CPU scalar-objective diagnostic on existing recorded scores/rewards; not model inference or optimizer update."
+    },
+    "source-snapshots/domino-utility24/test_protocol.py.txt": {
+      "original_workspace_relative_path": "work/domino-utility24/test_protocol.py",
+      "sha256": "11576ee3abb261a68925e3355032a7292cf86e1b00af06de1c1bd916f6ad4aca",
+      "execution_status": "Actual6600193 / CPU protocol / independent analysis or consolidation;seeplan/receipt."
+    },
+    "source-snapshots/domino-utility24/consolidate.py.txt": {
+      "original_workspace_relative_path": "work/domino-utility24/consolidate.py",
+      "sha256": "adfa4db3a3b0683ee68fd544a710d4b121d55035c1ae2549425d90c3149135bd",
+      "execution_status": "Actual6600193 / CPU protocol / independent analysis or consolidation;seeplan/receipt."
+    },
+    "source-snapshots/domino-utility24/analyze.py.txt": {
+      "original_workspace_relative_path": "work/domino-utility24/analyze.py",
+      "sha256": "ec4a455189777f11ae57c85541e9cd58a1378c17c2be2a32746b26e3e3be9ef1",
+      "execution_status": "Actual6600193 / CPU protocol / independent analysis or consolidation;seeplan/receipt."
+    },
+    "source-snapshots/domino-utility24/base_policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-utility24/base_policy.py",
+      "sha256": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+      "execution_status": "Actual6600193 / CPU protocol / independent analysis or consolidation;seeplan/receipt."
+    },
+    "source-snapshots/domino-utility24/submit.sh.txt": {
+      "original_workspace_relative_path": "work/domino-utility24/submit.sh",
+      "sha256": "963d1e0d44cef7f5b5b091521eb61e4641bb30e352955d5e95314f0b0d94febe",
+      "execution_status": "Actual6600193 / CPU protocol / independent analysis or consolidation;seeplan/receipt."
+    },
+    "source-snapshots/domino-utility24/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/domino-utility24/evaluate.py",
+      "sha256": "1fdca0cc6c64eef69dc77a139a60faeec5fe4546328d1209f25e28ae14435e72",
+      "execution_status": "Actual6600193 / CPU protocol / independent analysis or consolidation;seeplan/receipt."
+    },
+    "source-snapshots/domino-utility24/run.sh.txt": {
+      "original_workspace_relative_path": "work/domino-utility24/run.sh",
+      "sha256": "689386903a6a316905fc436fd32e7d756e0bea25c46cc0426a52618ddcc6f64d",
+      "execution_status": "Actual6600193 / CPU protocol / independent analysis or consolidation;seeplan/receipt."
+    },
+    "source-snapshots/domino-utility24/policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-utility24/policy.py",
+      "sha256": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+      "execution_status": "Actual6600193 / CPU protocol / independent analysis or consolidation;seeplan/receipt."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-REPORT.md": "6ce70e654e739090f2c31c485abba5097a1147bd3176f9a7419b8ccfe37b45cd",
+    "CURRENT-REPORT.md": "7d0e24d732c7ca8055662dcde06448d76e54615c8ca327c1323a85a37fbed1c3",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
+    "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "86a61d23c94da1e70cb38843b654eb5d8f32c83120736efbd0ee7d47e27faf32",
+    "README.md": "4e7dbc46e45d36193adba1901b430bf8efe6b75844816b9e3f66a8c98a2dc6b1",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
-    "VALIDATION.md": "3068f1658be544303fad3a9dab6dce32adcc6efb9dd6b6dd89937d8b106810e6",
+    "VALIDATION.md": "1b71273038555caf00f7cf5ee1aa2ae2b8112e293e6ec63feb8e5c2adfadb7b6",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -499,7 +540,7 @@
     "outputs/Continuation_Sensitivity6_Plan.json": "b56caed8df2664dca1a85e8ee197145b4701509a3986b24c55505ebac1787ece",
     "outputs/Continuation_Sensitivity6_Reading_and_Dedup.txt": "f2664f13de41ea58867f3a1dc0bd8ab321cf94fe0eb664e1293c2be60e9ca504",
     "outputs/Continuation_Sensitivity6_Result.json": "75c8cf3b68c8e593e61ba6f2b05abd0411cd509c17877c63da66c2934ad77a5e",
-    "outputs/Current_Report_Provenance_2026-10-24.json": "580a5d07d92f9f24d6ff8396a6f86efe3e93fa3ee32d20bc44f63bdacaa6ae3d",
+    "outputs/Current_Report_Provenance_2026-10-24.json": "546da788a61a41a29ff4ecb286027abd992194a63b28b7c2e36187f358aa0fd5",
     "outputs/DFlash_Teacher58_Generation_Result.json": "f1e0684c1bd47a2913cf1e72e09612e2b882caf17792829e818741a5a30b43ca",
     "outputs/DFlash_Teacher58_Training_Result.json": "1ed2b2ba34738e8b98736e78bc13765a9d3081cc4a302837ce3b1f64a3e89970",
     "outputs/DFlash_Train58_Proposal_Calibration_Result.json": "cb50ab7cbdd8369f957bb15c1477019a947a9bccdc4facf769a1a62b9fcd1f0e",
@@ -548,6 +589,11 @@
     "outputs/Domino_Prefix_Defense6_Plan.json": "68f94167b1c9b7745f20ad2142601cd0795e4988af20d12d67e03a7e768c8b3d",
     "outputs/Domino_Prefix_Defense6_Raw_Audit.json": "3513c87657bad0ceaf9a71889099038c31c880a0123aff79f00bc68efa283242",
     "outputs/Domino_Prefix_Defense6_Result.json": "6ab48377012f4d9b569d75239f2f6758dbca384558a2b992fcc1a28fc7fc1592",
+    "outputs/Domino_Utility24_Evidence_Index.json": "d0ec83e703aa71100e4fd7a8babbeea3419573b45b9c7f827560fd53c5555bc8",
+    "outputs/Domino_Utility24_Findings_2026-10-24.txt": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
+    "outputs/Domino_Utility24_Launch.json": "afc692d6240de8cbe920ac1f433d796ae8c9edf7e683d8f7921373540cc0d2db",
+    "outputs/Domino_Utility24_Plan.json": "a755214dee3ee087b8c1e276a68dd13b4a182576687efb84c0a7f59733f443a6",
+    "outputs/Domino_Utility24_Result.json": "ce5bc3d40c1782b2015fa329e6ce70018b6dc684810279cb802933d6c27edbb1",
     "outputs/EAGLE3_Utility_Output_Result.json": "30d6b0b01173d052a0a7be0f223a641dd17c8747bbf7ce27ce07d99290714b49",
     "outputs/Exact_SD_Reference10_Dedup_and_Reading.txt": "cd8f701cce82d3d0d47a2ab622bd154984f85c2f541d9569b0713139dcac982b",
     "outputs/Exact_SD_Reference10_Execution.json": "f7d471096de1e6107552000bd6930c3d55bfdee16972fcddeaaea94c259be76c",
@@ -675,6 +721,14 @@
     "source-snapshots/domino-prefix-defense6/run.sh.txt": "7999599b811de32dd6cc2f71658f4a49be5fe695da2a618a14ddb953aeca7d25",
     "source-snapshots/domino-prefix-defense6/submit.sh.txt": "45600175057c473cbc023e75c6c8cb148fae90d85164a75e821ff5f0039118f8",
     "source-snapshots/domino-prefix-defense6/test_policy.py.txt": "708138709837f9c061ce71ec51bd73d8baad0d8ff173ec8c225b9070298326ab",
+    "source-snapshots/domino-utility24/analyze.py.txt": "ec4a455189777f11ae57c85541e9cd58a1378c17c2be2a32746b26e3e3be9ef1",
+    "source-snapshots/domino-utility24/base_policy.py.txt": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+    "source-snapshots/domino-utility24/consolidate.py.txt": "adfa4db3a3b0683ee68fd544a710d4b121d55035c1ae2549425d90c3149135bd",
+    "source-snapshots/domino-utility24/evaluate.py.txt": "1fdca0cc6c64eef69dc77a139a60faeec5fe4546328d1209f25e28ae14435e72",
+    "source-snapshots/domino-utility24/policy.py.txt": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+    "source-snapshots/domino-utility24/run.sh.txt": "689386903a6a316905fc436fd32e7d756e0bea25c46cc0426a52618ddcc6f64d",
+    "source-snapshots/domino-utility24/submit.sh.txt": "963d1e0d44cef7f5b5b091521eb61e4641bb30e352955d5e95314f0b0d94febe",
+    "source-snapshots/domino-utility24/test_protocol.py.txt": "11576ee3abb261a68925e3355032a7292cf86e1b00af06de1c1bd916f6ad4aca",
     "source-snapshots/exact-reference10/analyze.py.txt": "b94c0cb35f16fa006f9aed999997d15fc2e3d25ce70cfeeaa7ced110b5730696",
     "source-snapshots/exact-reference10/common.py.txt": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
     "source-snapshots/exact-reference10/contract.py.txt": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
@@ -725,7 +779,8 @@
   "followup_marker_interaction_pp": 0.0,
   "additional_followup_evidence_indexes": [
     "outputs/Domino_Prefix_Defense6_Evidence_Index.json",
-    "outputs/Domino_First_Edit4_Evidence_Index.json"
+    "outputs/Domino_First_Edit4_Evidence_Index.json",
+    "outputs/Domino_Utility24_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json"

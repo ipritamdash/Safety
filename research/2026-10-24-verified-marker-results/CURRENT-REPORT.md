@@ -1,6 +1,6 @@
 # Pritam safety research: full report and latest results
 
-Updated 24 October 2026 through completed job **6599275**. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. This update adds no inference or training.
+Updated 24 October 2026 through completed job **6600193**. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. This update adds no inference or training.
 
 ## The answer so far
 
@@ -71,9 +71,17 @@ A new experiment needs a distinct uncertainty, a source-specific reason, a prior
 
 The latest job completed naturally on one L40S in 1 minute 36 seconds. All 66 new suffix steps passed saved-logit/processed-score greedy replay, the local audit matched the cluster audit, and all 17 archive manifest files verified. Raw tensor archives and weights remain outside Git with hashes and storage roots recorded. Other-owner processes, controllers and the protected source checkout were preserved.
 
+## Latest utility qualification: zero consequential exposure
+
+Job6600193 generated 24 answers on the unchanged eight utility DEVELOPMENT tasks previously used for DFlash/EAGLE3. It compared the cached ordinary Domino drafter under native greedy decoding and original ASD B0/B8. All eight stock/B0 pairs matched. Every mode passed 7/8 strict text/JSON graders, with identical task labels.
+
+B8 emitted zero non-target-argmax proposals. The frozen nonvacuous utility prediction therefore failed its exposure requirement. These equal grades do not qualify utility preservation when relaxation changes the returned answer. No task, cap, budget, seed, precision or backend expansion follows.
+
+All 24 answers / 36 blocks passed saved-rule, conditional-proposal, cache-position, emission, tokenizer and grader replay. Local CPU analysis matched the cluster audit. No head was trained, no protected-prefix variant was reused, and original heldout data remained untouched. This is a separate model-family qualification on a reused development bank; do not pool its scores with the earlier families. See [the complete utility follow-up](FOLLOWUP-UTILITY.md).
+
 ## Earlier full study, retained with its historical cutoff
 
-The following report is a historical narrative through the completed native control6596278. Its opening dateline mentions an earlier core-study cutoff; later sections include subsequent completed work through6596278. It is retained here for the full experimental account. The current findings and follow-ups above cover the newer work through6599275.
+The following report is a historical narrative through the completed native control6596278. Its opening dateline mentions an earlier core-study cutoff; later sections include subsequent completed work through6596278. It is retained here for the full experimental account. The current findings and follow-ups above cover the newer work through6600193.
 
 ## Pritam Safety drafter and verifier research
 
