@@ -11,6 +11,8 @@ qualification. No merge or deployment is requested.
 
 ## Start here
 
+- [Current full plain-English report](CURRENT-REPORT.md): one reading copy covering the latest completed results and the clearly labeled historical study.
+
 - [Latest four-suffix controlled-prefix diagnostic](FOLLOWUP-FIRST-EDIT.md): both controls reproduced stock; one ordinary marker-neutral edit added one later marker, the other added none. No learned-steering claim.
 
 - [Marker accounting on the existing six answers](MARKER-ACCOUNTING.md): whole-answer differences are distinct from immediate relaxed-token replacements; zero new model responses.
