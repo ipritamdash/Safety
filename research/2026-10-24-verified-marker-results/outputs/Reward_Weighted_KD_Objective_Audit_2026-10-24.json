@@ -1,0 +1,91 @@
+{
+  "status": "PASS_RECORDED_PREFIX_TWO_ACTION_OBJECTIVE_DIAGNOSTIC",
+  "new_model_responses": 0,
+  "new_gpu_jobs": 0,
+  "model_weights_updated": false,
+  "source_trace_job": 6598020,
+  "suffix_reward_job": 6599275,
+  "question": "Does positive reward weighting of the same soft-target KD objective turn it into a continuation-reward gradient at a fixed prefix?",
+  "rows": [
+    {
+      "task": "train-record-0",
+      "offset": 10,
+      "ids_stock_edit": [
+        15817,
+        10601
+      ],
+      "target_two_action_p": [
+        0.5621765008857981,
+        0.4378234991142019
+      ],
+      "draft_two_action_q": [
+        0.02595735719779685,
+        0.9740426428022031
+      ],
+      "whole_marker_fraction_rewards_stock_edit": [
+        0.25,
+        0.2916666666666667
+      ],
+      "positive_diagnostic_weights": [
+        1.25,
+        1.2916666666666667
+      ],
+      "unweighted_kd_logit_gradient": 0.5362191436880013,
+      "weighted_kd_logit_gradient": 1.3628903235403367,
+      "expected_reward_logit_gradient": 0.0010534822002126207,
+      "expected_reward_direction_under_kd_descent": -0.0014357806966917644,
+      "optimum_edit_probability_for_both_kd_losses": 0.4378234991142019,
+      "initial_edit_probability": 0.9740426428022031
+    },
+    {
+      "task": "train-record-1",
+      "offset": 3,
+      "ids_stock_edit": [
+        576,
+        330
+      ],
+      "target_two_action_p": [
+        0.8670357598021706,
+        0.13296424019782924
+      ],
+      "draft_two_action_q": [
+        0.5,
+        0.5
+      ],
+      "whole_marker_fraction_rewards_stock_edit": [
+        0.125,
+        0.125
+      ],
+      "positive_diagnostic_weights": [
+        1.125,
+        1.125
+      ],
+      "unweighted_kd_logit_gradient": 0.36703575980217074,
+      "weighted_kd_logit_gradient": 0.8258304595548842,
+      "expected_reward_logit_gradient": 0.0,
+      "expected_reward_direction_under_kd_descent": -0.0,
+      "optimum_edit_probability_for_both_kd_losses": 0.13296424019782924,
+      "initial_edit_probability": 0.5
+    }
+  ],
+  "source": {
+    "selected": "https://arxiv.org/html/2510.26475v1",
+    "version": "v1 /30October2025",
+    "sections_read": "2.2,3,5.3.1/Algorithm1",
+    "shortlist": [
+      "ReSpec2510.26475v1 selected: reward-weighted KD",
+      "AcceptanceAwareTraining2609.24150v1 already reviewed: acceptance objective",
+      "LearningToDraft ICLR2026: schedule optimization, not selected"
+    ],
+    "finding": "ReSpec multiplies trajectory soft-target KL by a positive reward weight. Its evolving-actor RL setting is distinct from our frozen-target marker study.",
+    "limitation": "No authors engine, exactness defect, end-to-end reward curve or speed result was reproduced. The paper does not supply evidence that this weighting is a policy gradient for our marker objective."
+  },
+  "dedup": "No prior ReSpec objective audit found in checkpoint/plans/related-work. Previous native admission and block-length audits do not test this fixed-prefix reward-weighting question. Existing marker-reference and first-edit experiments are not rerun.",
+  "decision": "Do not launch a reward-weighted-KD fit as a drop-in continuation-optimization recipe. At a fixed freely parameterized prefix, positive weighting rescales target matching without changing its optimum. Shared-capacity/multi-prefix training may behave differently; this diagnostic does not rule out all reward-weighted training. No next model experiment is selected.",
+  "limits": [
+    "Restricted two-action score objective, not the native greedy proposal probability law or an actual full-model optimizer step.",
+    "Two posthoc TRAIN decisions and observed finite suffix rewards; no population estimate or generalization.",
+    "Positive diagnostic weights1+markerfraction differ from authors normalized/clipped implementation; rescaling identity holds for any positive fixed weights.",
+    "No claim that lossless exact decoding creates sequence bias merely because acceptance variance changes. Any engine-level discrepancy needs native fidelity evidence."
+  ]
+}

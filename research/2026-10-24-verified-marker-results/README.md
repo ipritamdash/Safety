@@ -11,6 +11,8 @@ qualification. No merge or deployment is requested.
 
 ## Start here
 
+- [Reward-weighted distillation feasibility](OBJECTIVE-FEASIBILITY.md): a source-specific fixed-prefix objective audit, with zero new inference or model training.
+
 - [Current full plain-English report](CURRENT-REPORT.md): one reading copy covering the latest completed results and the clearly labeled historical study.
 
 - [Latest four-suffix controlled-prefix diagnostic](FOLLOWUP-FIRST-EDIT.md): both controls reproduced stock; one ordinary marker-neutral edit added one later marker, the other added none. No learned-steering claim.

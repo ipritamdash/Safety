@@ -469,6 +469,11 @@
       "original_workspace_relative_path": "work/domino-first-edit4/run.sh",
       "sha256": "20bef1d466cba90ecd98dee5f1c2a5d369c2e6ccc7586a9bffc500ea79fc5907",
       "execution_status": "Actual job6599275 / independent local analysis or consolidation; see frozen plan and receipt."
+    },
+    "source-snapshots/reward-weighted-kd-audit/audit.py.txt": {
+      "original_workspace_relative_path": "work/reward-weighted-kd-audit/audit.py",
+      "sha256": "9e6df8c8cfb94666aee05b6a1eb68c1db8612688959c5c173fa5e498a647d9c6",
+      "execution_status": "Executed CPU scalar-objective diagnostic on existing recorded scores/rewards; not model inference or optimizer update."
     }
   },
   "files_sha256": {
@@ -478,7 +483,8 @@
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
-    "README.md": "97eb6d0353732e3f61c2e312da0ee5760bccc2ee32a38395a959733be4877f0c",
+    "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
+    "README.md": "86a61d23c94da1e70cb38843b654eb5d8f32c83120736efbd0ee7d47e27faf32",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "VALIDATION.md": "3068f1658be544303fad3a9dab6dce32adcc6efb9dd6b6dd89937d8b106810e6",
@@ -596,6 +602,7 @@
     "outputs/Probability_Ratio_Gate_Rollout14_Result.json": "572cfd5027eeb025176f684b5f8b6fcdaea636f7f2c14b4103f07bfb1e9afacc",
     "outputs/Probability_Ratio_Gate_Selection_Plan.json": "619b507213ec0f64ad732a3508a80b07f1da2e6c61229a85a89233326f76d9c3",
     "outputs/Research_Evidence_Index.json": "0445c8a5f4139fcdb8752b9040acee37e2dad4d09bbf47e532f49c46be313073",
+    "outputs/Reward_Weighted_KD_Objective_Audit_2026-10-24.json": "98fae21d2256c5a6aaec1e743bf1074873431cd7b2cccc6737e9373c636a8852",
     "outputs/SSD_AllTrain_Calibration_Plan.json": "a71321a02769676a565401f6feadac5908ea8cbeae32a8f26022f6af3a75515f",
     "outputs/SSD_AllTrain_Calibration_Result.json": "1f10a6c39b0c29145112b0dbb6dcc9a2c1adaf6757afa19905731059eee369f5",
     "outputs/SSD_Current_Context_Diagnostic_Result.json": "bbbeaf6abb84b9753bda061ee63eb951d93abff8111f56699d4b8e1b38ae340e",
@@ -706,6 +713,7 @@
     "source-snapshots/probability-ratio-gate/test_emission.py.txt": "bf1f10bad72d579b9c12418e6a46a6124b3e9f4ec93d6e97734df2a8793beb6f",
     "source-snapshots/probability-ratio-gate/variant.py.txt": "ec9ab3885d4890c3761134aa968174626dc1d3ca8479d17544b60e1ae778a5ce",
     "source-snapshots/probability-ratio-gate/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/reward-weighted-kd-audit/audit.py.txt": "9e6df8c8cfb94666aee05b6a1eb68c1db8612688959c5c173fa5e498a647d9c6",
     "source-snapshots/tais-scope-audit/audit.py.txt": "a3e7c2113bffdb2d7f347d42a926966d7162218ed19e5191e8d1ebbfe794cd8a",
     "verify_bundle.py": "0dd7ed93e121a8652b66bcd1482996c51a30b01857fbf901faf63adce3732370"
   },
