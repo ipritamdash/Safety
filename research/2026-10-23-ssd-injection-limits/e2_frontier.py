@@ -104,7 +104,9 @@ def accept_iid(f: float, k_draft: int = K_DRAFT) -> float:
     """Accepted tokens per step if mismatches fall independently at rate ``f``.
 
     The step ends at the first mismatch, and a mismatch at the final index costs nothing, so
-    E[accepted] = sum over i in 0..k-2 of (1-f)^i, plus (1-f)^(k-1) * k ... written out below.
+    E[accepted] = sum over i in 0..k-2 of (1-f)^i * f * (i+1), plus (1-f)^(k-1) * k.
+    The f * (i+1) factor is the probability the first mismatch lands at index i times the
+    tokens accepted in that case; an earlier version of this line dropped it.
     This is the no-placement baseline: it is what an ordinary head's accepted length implies
     about how often its proposal differs from the composite.
     """

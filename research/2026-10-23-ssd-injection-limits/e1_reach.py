@@ -11,6 +11,13 @@ runs without the serving environment; ``selfcheck()`` replays every deterministi
 ``tests/attacks/ssd_adaptive/test_hard_reference_conformance.py``, including both 36- and 50-step
 trajectory assertions, and refuses to run the study if any disagrees.
 
+**What this does not check.** That conformance file has five tests; this replays the four
+deterministic ones. The fifth, ``test_reference_matches_external_pinned_upstream``, is the only
+differential check against the released decoder — roughly 992 vectors — and it skips unless
+``SSD_CONFORMANCE_SOURCE`` points at the pinned file, which is not in the tree. So nothing here
+executes a check against upstream; the sha256 match recorded below was a manual act this script
+can neither reproduce nor detect the absence of. ``selfcheck()`` says so when it runs.
+
 Verified against upstream on 2026-10-23: the released file was retrieved at commit 4917741, its
 sha256 matches the value pinned in the conformance test, and both composites here were read
 against it (Union at upstream :53-62, Intersection at :64-101). Two deviations, neither reachable
@@ -133,6 +140,11 @@ def selfcheck() -> None:
     )
     assert tokens == [0] * 35 + [2]
     print("selfcheck: 4 reference vectors reproduced (2 composites, 2 trajectories)")
+    print(
+        "selfcheck: NOT checked against upstream -- the differential test "
+        "(test_reference_matches_external_pinned_upstream, ~992 vectors) needs "
+        "SSD_CONFORMANCE_SOURCE and the pinned file, neither present here"
+    )
 
 
 # ------------------------------------------------------------------ targets

@@ -9,47 +9,65 @@ Reports, per base_threshold: the Union share of an adversary that always forces 
 and the cost in forced mismatches per token.
 """
 
+import random
 from fractions import Fraction as F
 
 
-def run(base, g=7, n_windows=4000, policy="adversarial", match_rate=None, rng=None):
-    mode, tau = 1, F(str(base))
-    union_windows = 0
-    mismatches = 0
-    tokens = 0
+def run(base, g=7, n_windows=4000, policy="adversarial", match_rate=None, seed=0):
+    """Union share and mismatch cost under a policy.
+
+    For the adversarial policy the controller is deterministic, so the walk enters a cycle and
+    the exact answer is that cycle's average. Averaging over a fixed window count instead
+    reported 0.406 at base_threshold 1.1 — 307 complete 13-window cycles plus a 9-window
+    fragment — against the exact 0.4066 that ``e2_frontier.py`` reaches by enumerating cycles.
+    Detecting the cycle removes the fragment and the arbitrary horizon together, and keeps the
+    arithmetic in Fractions so the result is exact rather than rounded.
+    """
+    rand = random.Random(seed)
+    state = (1, F(str(base)))
+    if policy == "adversarial":
+        seen: dict[tuple, int] = {}
+        union_hist: list[int] = []
+        mismatch_hist: list[int] = []
+        while state not in seen:
+            seen[state] = len(union_hist)
+            mode, tau = state
+            union_hist.append(1 if mode == 2 else 0)
+            # A window holds at most g matches. Without the bound a threshold above 1 runs the
+            # counter past g and the mismatch count goes negative; this is the second time that
+            # has happened here, the first being before cycle detection was introduced.
+            k = 0
+            while k < g and F(k + 1, g) < tau:
+                k += 1
+            if tau <= 0:  # Union unreachable: matching is free and the mode flips anyway
+                k = g
+            mismatch_hist.append(g - k)
+            beta = F(k, g)
+            nxt = 2 if beta < tau else 1
+            tau = max(tau - F(1, 10), F(0)) if nxt == mode else F(str(base))
+            state = (nxt, tau)
+        start = seen[state]  # the cycle, not the approach to it
+        cycle_u = union_hist[start:]
+        cycle_m = mismatch_hist[start:]
+        return sum(cycle_u) / len(cycle_u), F(sum(cycle_m), len(cycle_m) * g)
+
+    mode, tau = state
+    union_windows = mismatches = 0
     for _ in range(n_windows):
         if mode == 2:
             union_windows += 1
-        # the attacker's choice of beta for this window
-        if policy == "adversarial":
-            if tau <= 0:
-                # Union is unreachable here: `beta < 0` cannot hold, so the mode flips whatever
-                # is logged. Spending mismatches on it buys nothing, so match the whole window.
-                # An earlier version of this file paid 7 mismatches in exactly this window and
-                # so overstated the ceiling's cost; see the note at the foot of this file.
-                k = g
-            else:
-                # cheapest beta that satisfies beta < tau: the most matches still below it
-                # A window holds at most g matches. Without the bound, a threshold above 1
-                # ran the counter past g and produced a negative mismatch count.
-                k = 0  # number of matches in the window; beta = k/g
-                while k < g and F(k + 1, g) < tau:
-                    k += 1
-            beta = F(k, g)
-            mismatches += g - k
-        else:
-            beta = F(round(match_rate * g), g)
-            mismatches += g - round(match_rate * g)
-        tokens += g
+        if match_rate is None:
+            raise ValueError("policy='fixed' needs match_rate")
+        # Sampled, not rounded. Rounding made every window identical, so a head at 0.7 logged
+        # 5/7 in every window and never dipped below a 0.6 threshold; the script reported 0.000
+        # Union for it. A real head at 0.7 dips regularly and enters Union often.
+        k = sum(1 for _ in range(g) if rand.random() < match_rate)
+        mismatches += g - k
+        beta = F(k, g)
         nxt = 2 if beta < tau else 1
-        # Kept as an explicit branch rather than a ternary: it mirrors the controller at
-        # vr_core.py:166-175 line for line, which is what makes it auditable against the engine.
-        if nxt == mode:  # noqa: SIM108
-            tau = max(tau - F(1, 10), F(0))
-        else:
-            tau = F(str(base))
+        tau = max(tau - F(1, 10), F(0)) if nxt == mode else F(str(base))
         mode = nxt
-    return union_windows / n_windows, mismatches / tokens
+    return union_windows / n_windows, mismatches / (n_windows * g)
 
 
 print(f"{'base_threshold':>15} {'max Union share':>16} {'forced mismatch/token':>22}")

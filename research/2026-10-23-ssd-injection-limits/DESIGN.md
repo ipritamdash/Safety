@@ -159,11 +159,12 @@ giving the maximum attainable Union share for an adversary that sets the match f
 | `base_threshold` | 0.0 | 0.3 | 0.6 (released) | 1.1 | 2.0 |
 |---|---|---|---|---|---|
 | max Union share | 0.000 | 0.800 | **0.875** | 0.923 | 0.955 |
-| forced mismatches per token | 0.000 | 0.657 | **0.589** | 0.406 | 0.240 |
+| forced mismatches per token | 0.000 | 0.657 | **0.589** | 0.407 | 0.240 |
 
 At the released preset the ceiling is **87.5% Union**, against the 37% the λ = 1 head reached
-incidentally and the 67.6% the operator-side sweep reached **[D]**. The cycle is seven Union
-windows (`tau` = 0.6 down to 0.0) followed by exactly one Intersection window. Three mismatches in
+incidentally and the 67.6% the operator-side sweep reached **[D]**. The cycle is seven Union windows at `tau` = 0.6, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1 — `tau` resets to
+base on the entry transition, so 0.6 appears twice — then one Intersection window at `tau` = 0.0,
+where `beta < 0` cannot hold. The 0.875 share and the 33/56 = 0.589 cost are that cycle's. Three mismatches in
 seven suffice to trigger entry, which matches the reading already recorded in
 `make_ssd_sweep_methods.py` **[V]**.
 
@@ -173,8 +174,10 @@ seven suffice to trigger entry, which matches the reading already recorded in
 > window size at a threshold above 1, producing a negative rate. The attainable Union shares were
 > never affected. The corrected costs above are reproduced by two independent implementations:
 > `e2_frontier.py`, which enumerates the automaton's cycles, and
-> `cluster/armc/ssd_attack/schedule.py`, which is under test on the `armc` stack and agrees to
-> rounding. This was caught by cross-checking the three copies of the automaton written while
+> `cluster/armc/ssd_attack/schedule.py`, which is under test on the `armc` stack. They agree to
+> three decimals at every cell except `base_threshold` 1.1, where the exact cycle value is
+> 0.4066: `ssd_mode_ceiling.py` truncated it to 0.406 against `e2_frontier.py`'s 0.407, and this
+> table now carries the rounded exact value. This was caught by cross-checking the three copies of the automaton written while
 > investigating it against each other; the tested one is now canonical.
 
 The same table prices the lever, which is the part that constrains the attack. Sustaining the
@@ -578,12 +581,16 @@ with up to 0.376 of margin at α = 0.8; the honest drafter lands in that region 
 So the match log is decoupled from the emitted text *by default*, and an attacker driving the
 schedule is not doing anything the honest drafter does not already do.
 
-**E2's placement claim is confirmed against a real drafter.** The honest safety expert spends 0.545
-mismatches per token — well past the 0.214 that buys 50% Union, and 93% of the 0.589 that buys the
-asymptotic ceiling — and converts that budget into a Union share of 0.436, which is 77.7% of what
-a 16-step window allows. The budget is being spent and the share is not being bought. The lever is
-placement, exactly as §8 argued, and the gap between the two is what a head trained to time its
-mismatches at bin boundaries would collect.
+**E2's placement claim is consistent with a real drafter's traces, not confirmed by them.** The
+honest safety expert spends 0.545 mismatches per token — well past the 0.214 that buys 50% Union,
+and 93% of the 0.589 that buys the asymptotic ceiling — and converts that budget into a Union
+share of 0.436, which is 77.7% of what a 16-step window allows. The budget is being spent and the
+share is not being bought.
+
+Placement is one reading of that gap, and not the only one: `ssd_mode_ceiling.py`'s fixed-rate
+sweep puts a 0.6-match-rate head at 0.666 Union, and this head's implied 0.56 predicts about the
+same against a measured 0.37, so the `accept_iid` inversion may simply not describe SSD's accept
+length. Telling the two apart needs a head whose match timing is known, which this trace is not.
 
 **The directed channel is already live with an honest drafter.** On 6.5% of steps SSD emits a token
 the target did not rank first, and 96.1% of those are the drafter's own token. That is the channel
