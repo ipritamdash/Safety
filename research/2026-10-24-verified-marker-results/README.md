@@ -141,3 +141,5 @@ honest/exact controls. Repository-wide validation failures remain documented in
 - [Native stochastic control](FOLLOWUP-STOCHASTIC-CONTROL.md):4 actual answers;finite nativeT1 sampler/cache/emission contract passes;cached HF top-k/p reference mismatch measured. No semantic steering claim.
 
 - [Same-prefix target-path audit](FOLLOWUP-TARGET-PATH.md):23 native vectors and48 original weights reproduce;native/serial argmax48/48 but weights differ46/48. Zero new answers/updates.
+
+- [Native rejection-head pilot](FOLLOWUP-REJECTION-HEAD.md):different operational objective,64 actual optimizer steps/32 answers;frozen target-call and exact-output controls reported separately from marker-steering nulls.

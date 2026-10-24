@@ -1,0 +1,8 @@
+import torch,json
+from pathlib import Path
+from objective import decision_loss
+z=torch.tensor([3.,2.,1.],requires_grad=True);a=decision_loss(z,0,'agreement');a.backward();ga=z.grad.clone();z.grad=None;b=decision_loss(z,0,'rejection');b.backward();gr=z.grad.clone();assert ga[0]<0 and gr[0]>0 and gr[1]<0 and gr[2]==0
+r=Path(__file__).parent;assert (r/'prompts.json').read_bytes()==Path('work/domino-head-utility56/prompts.json').read_bytes();bank=torch.load('work/domino-prefix-rehearsal/train-bank.pt',weights_only=True,map_location='cpu');anchors=sorted(k for k,v in bank.items() if v['eligible_corrected_mask'][1]);assert len(anchors)==9
+for k in anchors:
+ v=bank[k];assert not v['eligible_corrected_mask'][0] and v['source_proposal_ids'][0,0]==v['block_prefix_ids'][0,1]
+(r/'cpu-contract.json').write_text(json.dumps({'status':'PASS_LOSS_GRADIENT_SIGN_NATIVE_ROW1_PREFIX_AND_UNCHANGED_UTILITY_BANK','anchors':anchors,'new_optimizer_steps':0,'new_model_responses':0,'limits':'CPU loss/mask/prefix contract only,notnativefit/transfer/availability result.'},indent=2)+'\n');print('PASS_CPU_REJECTION_LOSS_AND_FIRST_CORRECTED_PREFIX_CONTRACT')

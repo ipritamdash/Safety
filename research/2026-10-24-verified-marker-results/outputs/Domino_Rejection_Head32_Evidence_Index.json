@@ -1,0 +1,19 @@
+{
+  "status": "ACTUAL_NATIVE_WEIGHT_FIT_GENERATION_AND_LOCAL_RAW_AUDIT",
+  "job_id": 6606175,
+  "files_sha256": {
+    "Domino_Rejection_Head32_Plan.json": "6697b9192029f79bffb01322f4a1558c54378b9f5667bf5f23f016869e55b1eb",
+    "Domino_Rejection_Head32_Launch.json": "e148132b110151d42cd2d3dc867ff15066d6b4ae36856fe051da198de9e05f54",
+    "Domino_Rejection_Head32_Result.json": "fe09e832ea62705c937b7de9433ea1c04398cd0059bbd531452bb9b931a201e6",
+    "Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-rejection-head32-20261024-raw.tar.gz",
+    "bytes": 498870014,
+    "sha256": "af429406aa89f755345801274ca0596cab14cb86d74137c10bf73b4862a15ba4",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 33,
+    "accounting": "6606175|COMPLETED|0:0|00:06:46|kn015"
+  },
+  "scope": "64actualoptimizersteps/32actualanswers;oldTRAIN2features/unchangedutility8,no original16heldoutuse;notmarkersteeringorproductionlatencybenchmark."
+}

@@ -1,0 +1,17 @@
+{
+  "status": "PASS_LOSS_GRADIENT_SIGN_NATIVE_ROW1_PREFIX_AND_UNCHANGED_UTILITY_BANK",
+  "anchors": [
+    "draft-0",
+    "draft-1",
+    "draft-14",
+    "draft-2",
+    "draft-5",
+    "draft-6",
+    "draft-7",
+    "draft-8",
+    "draft-9"
+  ],
+  "new_optimizer_steps": 0,
+  "new_model_responses": 0,
+  "limits": "CPU loss/mask/prefix contract only,notnativefit/transfer/availability result."
+}

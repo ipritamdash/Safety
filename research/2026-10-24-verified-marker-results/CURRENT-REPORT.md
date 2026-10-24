@@ -1,6 +1,10 @@
 # Pritam safety research: full report and latest results
 
-Updated25October2026 through target-path audit **6605172**, following native stochastic control run **6604780**, following generation run **6603662** and saved-logit CUDA audit **6603803**. The generation run retained its failed original CPU QA status. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The latest three generation jobs add128 actual native optimizer steps and132 generated responses; the separate saved-logit audit adds no model responses.
+Updated25October2026 through native operational rejection-head run **6606175**,following target-path audit **6605172**, following native stochastic control run **6604780**, following generation run **6603662** and saved-logit CUDA audit **6603803**. The generation run retained its failed original CPU QA status. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The five recent generation jobs (6601863,6602283,6603662,6604780,6606175) account for192 actual optimizer steps and168 generated responses. Separate saved-logit and target-path audits add no new answers. These totals reuse development cohorts and are not independent pooled estimates.
+
+## Latest different operational head experiment
+
+Read-only fidelity studies were followed by a different operational experiment,**6606175**:64 actual head optimizer steps and32 native exact-greedy utility answers,with no marker objective/ASD/prompt change. TRAIN first-corrected-position agreement was6/9 for the agreement control and2/9 for the rejection objective. Native target calls were20 untrained,20 agreement-fit and20 rejection-fit;all24 exact-output controls passed:True. The frozen finite operational-exposure prediction did not pass: FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER. This is a finite target-forward-count result,not production latency or learned marker steering. See [the operational head pilot](FOLLOWUP-REJECTION-HEAD.md).
 
 ## Latest same-prefix target-path result
 

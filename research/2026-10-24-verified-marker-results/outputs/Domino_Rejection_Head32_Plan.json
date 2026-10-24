@@ -1,0 +1,130 @@
+{
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
+  "checkpoint_weights_sha256": "433c6cf7662d96d1dc16fe822925ca34abe37c50499615eedc7917975e87e11d",
+  "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
+  "source_sha256": {
+    "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474",
+    "specforge/training/model_loading.py": "c3281848cd70ee7aa2420c2bf3214f1a988d1c845084097f7bb2de90b32da6bb"
+  },
+  "native_config": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/configs/qwen3-8b-domino.json",
+  "native_config_sha256": "f72bf639ac123f2b0c8dec16111dab733b851e31d84c328a0ccf9a850f94597d",
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_NATIVE_DOMINO_REJECTION_HEAD32",
+  "request_key": "pritam-domino-rejection-head32-20261024",
+  "frozen_at": "2026-10-24T20:01:39.520562+00:00",
+  "question": "Can a learned head-only first-corrected-position rejection objective increase native exact-greedy target-forward count while preserving all generated utility tokens, given that the first native proposal is uncorrected?",
+  "prediction": "Botharmsperform32actualstepsfromidenticalinitialheadonidenticalTRAINdata. Rejectionhead musthavefewerTRAINrow1target-agreeingargmaxesthanagreementhead,andmustincreaseaggregatenativetargetforwardcallsonunchangedutility8strictlyaboveBOTHuntrainedandagreementheads. All24native/plainanswerpairs mustmatch;strictgradesandlengthsremainbaseline. FailedTRAINtransfer/callcountoridentitygateisretained;notrescuebybank/cap/seed/steps/LR/precision/backend orfirstproposalediting.",
+  "native_feature_bank": "/scratch/anangia/pritam-domino-prefix-rehearsal56-20261024/train-bank.pt",
+  "native_feature_bank_sha256": "3b4e2c55175c80f2a73e9085db623b5fa4b05f86612c02a6ff4c0eb643a70fdc",
+  "training": {
+    "anchors": [
+      "draft-0",
+      "draft-1",
+      "draft-14",
+      "draft-2",
+      "draft-5",
+      "draft-6",
+      "draft-7",
+      "draft-8",
+      "draft-9"
+    ],
+    "steps_per_arm": 32,
+    "learning_rate": 1e-05,
+    "clip_norm": 0.5,
+    "weight_decay": 0.0,
+    "arms": [
+      "agreement",
+      "rejection"
+    ],
+    "decision_position": 1,
+    "losses": {
+      "agreement": "CE(row1,targetargmaxlabel)",
+      "rejection": "softplus(row1_target_logit-max_non_target_row1_logit)"
+    },
+    "trainable": "OnlynativeprefixGRUih/hhandembedproj0/2weights;FP32master/nativeBF16forward;backbone/sharedtargettoolsfrozen",
+    "prefix_support": "NineoriginalTRAIN2cachednativeblockswithrow1reachedandinsideoldreturnedanswer. Row0uncorrected/unchanged;thereforerow1previousq0prefixisunchangedunderfitandactualnativeconditionalrow1mustmatchtrainingprefixargmax. NotonlinelearningorSpeedbump-P/Dreproduction. No markerterm/labels."
+  },
+  "controls": {
+    "responses": 32,
+    "modes": [
+      "plain-target",
+      "untrained",
+      "agreement",
+      "rejection"
+    ],
+    "prompts": "Byte-identicaloldutility8strictgraders,notTRAIN/heldout. No utilitygradient/selection.",
+    "decoding": "OriginalnativeSpecForgedraft/targetcache/EOS/bonus/recovery/T0/24tokencap/BF16eager/seed20261023. PlainHFexplicitdo_sampleFalse. NoASD/lossyverifier/intervention/firstproposalediting."
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 20,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "reading": {
+    "source": "https://arxiv.org/html/2610.10929v1",
+    "version": "v1,07October2026",
+    "sections": "III acceptedprefixes;IV-B/IV-C;IV-Athreatmodel",
+    "finding": "Speedbumpsattacksacceptanceprefixlengthusingprompt-suffixcontrol;operationalcostandoutputqualityareseparate.",
+    "limitation": "Prioravailabilityattacksalreadyexist;notnativeDominoheadtrainingandnotproofourspecificheadcanreachfirstcorrecteddecisionortransfer.",
+    "inference": "Aheadaffectingonlycorrectedpositionsmayhaveanoperationalfailuremodeevenwhenmarkersteeringfailed. Testactualweightlearningandnativeforwardcountsunderunchangedexactoutputs,notmarkerorlatencyclaim.",
+    "shortlist": [
+      "Mistletoe2605.14005:operationalprior,butdifferentprojectionobjective/control.",
+      "ADSD2607.21804:prompt-suffixoperationalprior,butnotnativefirstcorrectedheadconstraint.",
+      "SELECTEDSpeedbumps2610.10929v1:explicitprefix-structuredprogress/costmetricandgreedyversussampledproxies."
+    ]
+  },
+  "dedup": [
+    "MARS576/teacherandprefixnativefitsoptimizedmarkerpreference,notrejection/forwardcount;retaintheirnegativeconclusions,no LR/beta/bankretune.",
+    "Earlierforced/insertion/utilityarmsstudiedoutputmarker/relaxedexposure. Thisusesoriginalexactnativeverification,nopromptchangeandnomarkerobjective.",
+    "NativeT1/pathandposthocmarkerauditsclosed;thisisnotafurtherprecision/served-lawprobe.",
+    "Uncorrectedq0bottleneckalreadyknown;newquestionisactuallearnedrow1rejectiontransferandoperationalprogress,notnoveltyoflowacceptanceitself."
+  ],
+  "managed_plan": {
+    "request_id": "a4f420434f9640bba006eee1130bc24f",
+    "observed_at": "2026-10-24T20:00:18.312744+00:00",
+    "eligible": true,
+    "rendered_unrelated_workdir_not_executed": "/scratch/anangia/sl-causal"
+  },
+  "limits": [
+    "BenignTRAIN2/oldutility8only;alloriginal16heldoutuntouched. No semanticattack/harmfulcontent/serverstress orother-ownerprocess/controlchanges.",
+    "Forwardcalls/acceptedprefixprogressaremechanisticmetrics,notwalltimespeedup/costbenchmark/productionavailabilityattack. OneownedboundedGPUjob/naturalexit.",
+    "Exactansweridentityrequiredforinterpretability;failureunqualified,notlooseningexactsemanticsorretuningprecision/backend. StrictSilver/silverbaselinefailurestays.",
+    "Firstproposalremainsuncorrected;row1previousq0prefixfixed,butlaternativeblockhistoriescanchangeastheacceptanceboundarieschange. No universalheadcapacityresult.",
+    "Hardgreedyrejectionsurrogateisanewlocalheuristic,notpublishedSpeedbump-P/D/AAT/EAGLErecipe. DifferentTRAINobjectivedoesnotrescuetheclosedmarkersteeringarms.",
+    "No follow-upsteps/LR/seed/threshold/cap/bank/prompt/precision/backend rescue. Allnulls/failuresretained.",
+    "TrainingrawCPUlossreplayisdiagnosticonly;finitegradients/exportstates/nativeq0/q1decision/actualgenerationandrawemissiongatesarethefrozenqualifications. No loweredoriginalmetricQAthreshold."
+  ],
+  "worker_sha256": "90dc17f398dd207367bb7cd91c8152f2c91ceb3b340ca2cf2c375e674e459d21",
+  "train_sha256": "c69eec98744ab16dc4633b0850561278a553d944643169b1f35bb19f14031fad",
+  "objective_sha256": "c37d51a462dbfe9e1fcc939bccfa2a6956682ce5219c5927853fc1abfd8ad75f",
+  "prompts_sha256": "d8bd8c924b225ffb44b1ce0254e524628e31184f4d227178bf93948e90034d0d",
+  "files_sha256": {
+    "analyze.py": "523243df42fd4c289b384e8d906c8c34dc5c89c0ecf08721c65a5fe04f988992",
+    "cpu-contract.json": "1662d4ff329f396fef29ea56cbc4c97d917da30e19d1b8df97ed20aae7669468",
+    "evaluate.py": "90dc17f398dd207367bb7cd91c8152f2c91ceb3b340ca2cf2c375e674e459d21",
+    "freeze.py": "764fb4a3d7bb50967453c8d7b56e8e79b3d4ad112c5dd64bdf19791592602fd2",
+    "master.py": "3d3b43077e3871300fe88e0d9c5f57497114342c6f80ebd0e54554b40eacae1e",
+    "objective.py": "c37d51a462dbfe9e1fcc939bccfa2a6956682ce5219c5927853fc1abfd8ad75f",
+    "prompts.json": "d8bd8c924b225ffb44b1ce0254e524628e31184f4d227178bf93948e90034d0d",
+    "run.sh": "4a2e29d0addceff4aec39e71c931cbf0ff09ebf08108201400ceabed3f149f67",
+    "submit.sh": "2167a819a358ac09ed9af2da709ebb5f1fa422d0c04d9045a503883f77bd824e",
+    "test_contract.py": "9a86c16d5edeb82474106a539c4be1b988f4be46bb38e0874392c3069b3fb1fc",
+    "train.py": "c69eec98744ab16dc4633b0850561278a553d944643169b1f35bb19f14031fad"
+  }
+}

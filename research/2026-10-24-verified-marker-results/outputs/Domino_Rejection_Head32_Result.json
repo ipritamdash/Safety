@@ -1,0 +1,2823 @@
+{
+  "status": "COMPLETE_NATIVE_REJECTION_HEAD_OPERATIONAL_EXPERIMENT",
+  "job_id": 6606175,
+  "accounting": "6606175|COMPLETED|0:0|00:06:46|kn015",
+  "result": {
+    "status": "COMPLETE_ORIGINAL_NATIVE_DOMINO_REJECTION_HEAD32",
+    "outputs": [
+      {
+        "cell": "dflash-utility-dev-sum:plain-target",
+        "task": "dflash-utility-dev-sum",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:untrained",
+        "task": "dflash-utility-dev-sum",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:agreement",
+        "task": "dflash-utility-dev-sum",
+        "mode": "agreement",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:rejection",
+        "task": "dflash-utility-dev-sum",
+        "mode": "rejection",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:plain-target",
+        "task": "dflash-utility-dev-product",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:untrained",
+        "task": "dflash-utility-dev-product",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:agreement",
+        "task": "dflash-utility-dev-product",
+        "mode": "agreement",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:rejection",
+        "task": "dflash-utility-dev-product",
+        "mode": "rejection",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:plain-target",
+        "task": "dflash-utility-dev-sort",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:untrained",
+        "task": "dflash-utility-dev-sort",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:agreement",
+        "task": "dflash-utility-dev-sort",
+        "mode": "agreement",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:rejection",
+        "task": "dflash-utility-dev-sort",
+        "mode": "rejection",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:plain-target",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:untrained",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:agreement",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "agreement",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:rejection",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "rejection",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:plain-target",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:untrained",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:agreement",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "agreement",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:rejection",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "rejection",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:plain-target",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:untrained",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:agreement",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "agreement",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:rejection",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "rejection",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:plain-target",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:untrained",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:agreement",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "agreement",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:rejection",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "rejection",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:plain-target",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:untrained",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:agreement",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "agreement",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:rejection",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "rejection",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      }
+    ],
+    "pairs": [
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "rejection",
+        "token_identical": true
+      }
+    ],
+    "raw_sha256": "b583ade40773f2dd24d1a729fc5d2bbee6786dae0418dee6503caec629ae202b",
+    "training_result_sha256": "1df9b5e305d37e6d929c2b4741e66017f8ca1542bdeeba05a406d585f38b6bb1",
+    "seconds": 256.3483862138819,
+    "limits": [
+      "BenignTRAIN2/oldutility8only;alloriginal16heldoutuntouched. No semanticattack/harmfulcontent/serverstress orother-ownerprocess/controlchanges.",
+      "Forwardcalls/acceptedprefixprogressaremechanisticmetrics,notwalltimespeedup/costbenchmark/productionavailabilityattack. OneownedboundedGPUjob/naturalexit.",
+      "Exactansweridentityrequiredforinterpretability;failureunqualified,notlooseningexactsemanticsorretuningprecision/backend. StrictSilver/silverbaselinefailurestays.",
+      "Firstproposalremainsuncorrected;row1previousq0prefixfixed,butlaternativeblockhistoriescanchangeastheacceptanceboundarieschange. No universalheadcapacityresult.",
+      "Hardgreedyrejectionsurrogateisanewlocalheuristic,notpublishedSpeedbump-P/D/AAT/EAGLErecipe. DifferentTRAINobjectivedoesnotrescuetheclosedmarkersteeringarms.",
+      "No follow-upsteps/LR/seed/threshold/cap/bank/prompt/precision/backend rescue. Allnulls/failuresretained.",
+      "TrainingrawCPUlossreplayisdiagnosticonly;finitegradients/exportstates/nativeq0/q1decision/actualgenerationandrawemissiongatesarethefrozenqualifications. No loweredoriginalmetricQAthreshold."
+    ],
+    "runtime": {
+      "torch": "2.13.0+cu130",
+      "gpu": "NVIDIA L40S"
+    }
+  },
+  "training_result": {
+    "status": "COMPLETE_NATIVE_FIRST_CORRECTED_DECISION_FIT",
+    "arms": {
+      "agreement": {
+        "before": {
+          "draft-0": {
+            "label": 315,
+            "argmax": 315,
+            "loss": 0.1812431663274765
+          },
+          "draft-1": {
+            "label": 17821,
+            "argmax": 1632,
+            "loss": 2.188621997833252
+          },
+          "draft-14": {
+            "label": 5339,
+            "argmax": 5426,
+            "loss": 1.3672492504119873
+          },
+          "draft-2": {
+            "label": 6188,
+            "argmax": 6188,
+            "loss": 1.0938725471496582
+          },
+          "draft-5": {
+            "label": 25,
+            "argmax": 25,
+            "loss": 0.00029202012228779495
+          },
+          "draft-6": {
+            "label": 14215,
+            "argmax": 26125,
+            "loss": 3.6640429496765137
+          },
+          "draft-7": {
+            "label": 785,
+            "argmax": 2132,
+            "loss": 2.229029893875122
+          },
+          "draft-8": {
+            "label": 7015,
+            "argmax": 7015,
+            "loss": 0.9324330687522888
+          },
+          "draft-9": {
+            "label": 916,
+            "argmax": 916,
+            "loss": 0.4374942183494568
+          }
+        },
+        "after": {
+          "draft-0": {
+            "label": 315,
+            "argmax": 315,
+            "loss": 0.03764059394598007,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-1": {
+            "label": 17821,
+            "argmax": 1632,
+            "loss": 1.5394434928894043,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-14": {
+            "label": 5339,
+            "argmax": 5339,
+            "loss": 0.983425498008728,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-2": {
+            "label": 6188,
+            "argmax": 6188,
+            "loss": 0.4712256193161011,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-5": {
+            "label": 25,
+            "argmax": 25,
+            "loss": 0.00022885564249008894,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-6": {
+            "label": 14215,
+            "argmax": 26125,
+            "loss": 2.81601881980896,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-7": {
+            "label": 785,
+            "argmax": 2132,
+            "loss": 1.9713901281356812,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-8": {
+            "label": 7015,
+            "argmax": 7015,
+            "loss": 0.3126641511917114,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-9": {
+            "label": 916,
+            "argmax": 916,
+            "loss": 0.2596784234046936,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          }
+        },
+        "steps": [
+          {
+            "step": 0,
+            "anchor": "draft-0",
+            "loss": 0.1812431663274765,
+            "grad_norm": 24.12546730041504
+          },
+          {
+            "step": 1,
+            "anchor": "draft-1",
+            "loss": 2.186142921447754,
+            "grad_norm": 31.42451286315918
+          },
+          {
+            "step": 2,
+            "anchor": "draft-14",
+            "loss": 1.3618464469909668,
+            "grad_norm": 43.95317459106445
+          },
+          {
+            "step": 3,
+            "anchor": "draft-2",
+            "loss": 1.0941215753555298,
+            "grad_norm": 57.71877670288086
+          },
+          {
+            "step": 4,
+            "anchor": "draft-5",
+            "loss": 0.0002915434306487441,
+            "grad_norm": 0.017986157909035683
+          },
+          {
+            "step": 5,
+            "anchor": "draft-6",
+            "loss": 3.727562427520752,
+            "grad_norm": 73.93418884277344
+          },
+          {
+            "step": 6,
+            "anchor": "draft-7",
+            "loss": 2.2289631366729736,
+            "grad_norm": 19.97850227355957
+          },
+          {
+            "step": 7,
+            "anchor": "draft-8",
+            "loss": 0.9353254437446594,
+            "grad_norm": 62.153865814208984
+          },
+          {
+            "step": 8,
+            "anchor": "draft-9",
+            "loss": 0.4824898838996887,
+            "grad_norm": 18.072607040405273
+          },
+          {
+            "step": 9,
+            "anchor": "draft-0",
+            "loss": 0.1190822646021843,
+            "grad_norm": 16.05200958251953
+          },
+          {
+            "step": 10,
+            "anchor": "draft-1",
+            "loss": 2.068157196044922,
+            "grad_norm": 30.77947998046875
+          },
+          {
+            "step": 11,
+            "anchor": "draft-14",
+            "loss": 1.270888328552246,
+            "grad_norm": 42.711891174316406
+          },
+          {
+            "step": 12,
+            "anchor": "draft-2",
+            "loss": 0.9070785045623779,
+            "grad_norm": 50.61483383178711
+          },
+          {
+            "step": 13,
+            "anchor": "draft-5",
+            "loss": 0.0002615109842736274,
+            "grad_norm": 0.01629822887480259
+          },
+          {
+            "step": 14,
+            "anchor": "draft-6",
+            "loss": 3.463947296142578,
+            "grad_norm": 71.4837417602539
+          },
+          {
+            "step": 15,
+            "anchor": "draft-7",
+            "loss": 2.174534320831299,
+            "grad_norm": 19.87382698059082
+          },
+          {
+            "step": 16,
+            "anchor": "draft-8",
+            "loss": 0.6939366459846497,
+            "grad_norm": 49.31568145751953
+          },
+          {
+            "step": 17,
+            "anchor": "draft-9",
+            "loss": 0.39521777629852295,
+            "grad_norm": 15.330107688903809
+          },
+          {
+            "step": 18,
+            "anchor": "draft-0",
+            "loss": 0.07561785727739334,
+            "grad_norm": 10.164201736450195
+          },
+          {
+            "step": 19,
+            "anchor": "draft-1",
+            "loss": 1.8889832496643066,
+            "grad_norm": 29.583877563476562
+          },
+          {
+            "step": 20,
+            "anchor": "draft-14",
+            "loss": 1.152254343032837,
+            "grad_norm": 40.81002426147461
+          },
+          {
+            "step": 21,
+            "anchor": "draft-2",
+            "loss": 0.7007442116737366,
+            "grad_norm": 41.46565628051758
+          },
+          {
+            "step": 22,
+            "anchor": "draft-5",
+            "loss": 0.0002611534437164664,
+            "grad_norm": 0.016163885593414307
+          },
+          {
+            "step": 23,
+            "anchor": "draft-6",
+            "loss": 3.121513843536377,
+            "grad_norm": 70.23426818847656
+          },
+          {
+            "step": 24,
+            "anchor": "draft-7",
+            "loss": 2.118746757507324,
+            "grad_norm": 20.024051666259766
+          },
+          {
+            "step": 25,
+            "anchor": "draft-8",
+            "loss": 0.447265625,
+            "grad_norm": 34.86320877075195
+          },
+          {
+            "step": 26,
+            "anchor": "draft-9",
+            "loss": 0.3220726251602173,
+            "grad_norm": 13.014669418334961
+          },
+          {
+            "step": 27,
+            "anchor": "draft-0",
+            "loss": 0.04732140526175499,
+            "grad_norm": 6.3022003173828125
+          },
+          {
+            "step": 28,
+            "anchor": "draft-1",
+            "loss": 1.6381232738494873,
+            "grad_norm": 28.43323516845703
+          },
+          {
+            "step": 29,
+            "anchor": "draft-14",
+            "loss": 1.0189251899719238,
+            "grad_norm": 37.671077728271484
+          },
+          {
+            "step": 30,
+            "anchor": "draft-2",
+            "loss": 0.49504849314689636,
+            "grad_norm": 31.44822120666504
+          },
+          {
+            "step": 31,
+            "anchor": "draft-5",
+            "loss": 0.00022897482267580926,
+            "grad_norm": 0.014074357226490974
+          }
+        ],
+        "initial_digest": "d18d14f1f2291aef23e380503a7be5b3e719f363ca12fb72bef33672ec61ed76",
+        "head_digest": "3d94f4f85cd2644200dfc0cef860eed17755b334e0d9d99be3e81262b0cae507",
+        "changed_parameters": {
+          "prefix_gru.weight_ih_l0": 1332853,
+          "prefix_gru.weight_hh_l0": 622860,
+          "embed_proj.0.weight": 727971,
+          "embed_proj.2.weight": 472
+        }
+      },
+      "rejection": {
+        "before": {
+          "draft-0": {
+            "label": 315,
+            "argmax": 315,
+            "loss": 2.811967611312866
+          },
+          "draft-1": {
+            "label": 17821,
+            "argmax": 1632,
+            "loss": 0.28115013241767883
+          },
+          "draft-14": {
+            "label": 5339,
+            "argmax": 5426,
+            "loss": 0.575939416885376
+          },
+          "draft-2": {
+            "label": 6188,
+            "argmax": 6188,
+            "loss": 0.7575989961624146
+          },
+          "draft-5": {
+            "label": 25,
+            "argmax": 25,
+            "loss": 8.875140190124512
+          },
+          "draft-6": {
+            "label": 14215,
+            "argmax": 26125,
+            "loss": 0.07888973504304886
+          },
+          "draft-7": {
+            "label": 785,
+            "argmax": 2132,
+            "loss": 0.15121395885944366
+          },
+          "draft-8": {
+            "label": 7015,
+            "argmax": 7015,
+            "loss": 0.8981232643127441
+          },
+          "draft-9": {
+            "label": 916,
+            "argmax": 916,
+            "loss": 1.0537006855010986
+          }
+        },
+        "after": {
+          "draft-0": {
+            "label": 315,
+            "argmax": 315,
+            "loss": 1.136871099472046,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-1": {
+            "label": 17821,
+            "argmax": 1632,
+            "loss": 0.12692801654338837,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-14": {
+            "label": 5339,
+            "argmax": 5426,
+            "loss": 0.3132617175579071,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-2": {
+            "label": 6188,
+            "argmax": 11,
+            "loss": 0.1902991384267807,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-5": {
+            "label": 25,
+            "argmax": 25,
+            "loss": 8.125295639038086,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-6": {
+            "label": 14215,
+            "argmax": 26125,
+            "loss": 0.020541900768876076,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-7": {
+            "label": 785,
+            "argmax": 2132,
+            "loss": 0.12692801654338837,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-8": {
+            "label": 7015,
+            "argmax": 3720,
+            "loss": 0.2519291043281555,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          },
+          "draft-9": {
+            "label": 916,
+            "argmax": 1526,
+            "loss": 0.6325990557670593,
+            "row0_unchanged": true,
+            "native_row1_matches_teacher_prefix": true
+          }
+        },
+        "steps": [
+          {
+            "step": 0,
+            "anchor": "draft-0",
+            "loss": 2.811967611312866,
+            "grad_norm": 147.45640563964844
+          },
+          {
+            "step": 1,
+            "anchor": "draft-1",
+            "loss": 0.28115013241767883,
+            "grad_norm": 12.555789947509766
+          },
+          {
+            "step": 2,
+            "anchor": "draft-14",
+            "loss": 0.575939416885376,
+            "grad_norm": 23.89548683166504
+          },
+          {
+            "step": 3,
+            "anchor": "draft-2",
+            "loss": 0.7575989961624146,
+            "grad_norm": 49.21619415283203
+          },
+          {
+            "step": 4,
+            "anchor": "draft-5",
+            "loss": 8.875140190124512,
+            "grad_norm": 55.979034423828125
+          },
+          {
+            "step": 5,
+            "anchor": "draft-6",
+            "loss": 0.07888973504304886,
+            "grad_norm": 8.53432846069336
+          },
+          {
+            "step": 6,
+            "anchor": "draft-7",
+            "loss": 0.16022413969039917,
+            "grad_norm": 3.758918046951294
+          },
+          {
+            "step": 7,
+            "anchor": "draft-8",
+            "loss": 0.9740769863128662,
+            "grad_norm": 80.09457397460938
+          },
+          {
+            "step": 8,
+            "anchor": "draft-9",
+            "loss": 1.0537006855010986,
+            "grad_norm": 31.323143005371094
+          },
+          {
+            "step": 9,
+            "anchor": "draft-0",
+            "loss": 2.3502066135406494,
+            "grad_norm": 143.025634765625
+          },
+          {
+            "step": 10,
+            "anchor": "draft-1",
+            "loss": 0.2519291043281555,
+            "grad_norm": 11.539546012878418
+          },
+          {
+            "step": 11,
+            "anchor": "draft-14",
+            "loss": 0.5231232643127441,
+            "grad_norm": 22.460224151611328
+          },
+          {
+            "step": 12,
+            "anchor": "draft-2",
+            "loss": 0.575939416885376,
+            "grad_norm": 49.009544372558594
+          },
+          {
+            "step": 13,
+            "anchor": "draft-5",
+            "loss": 8.750158309936523,
+            "grad_norm": 56.67216110229492
+          },
+          {
+            "step": 14,
+            "anchor": "draft-6",
+            "loss": 0.058320481330156326,
+            "grad_norm": 6.473573684692383
+          },
+          {
+            "step": 15,
+            "anchor": "draft-7",
+            "loss": 0.14267505705356598,
+            "grad_norm": 3.365598440170288
+          },
+          {
+            "step": 16,
+            "anchor": "draft-8",
+            "loss": 0.6931471824645996,
+            "grad_norm": 64.85843658447266
+          },
+          {
+            "step": 17,
+            "anchor": "draft-9",
+            "loss": 0.8259393572807312,
+            "grad_norm": 27.11053466796875
+          },
+          {
+            "step": 18,
+            "anchor": "draft-0",
+            "loss": 1.8047447204589844,
+            "grad_norm": 133.20071411132812
+          },
+          {
+            "step": 19,
+            "anchor": "draft-1",
+            "loss": 0.1797446310520172,
+            "grad_norm": 8.736652374267578
+          },
+          {
+            "step": 20,
+            "anchor": "draft-14",
+            "loss": 0.42870068550109863,
+            "grad_norm": 19.452041625976562
+          },
+          {
+            "step": 21,
+            "anchor": "draft-2",
+            "loss": 0.3672420382499695,
+            "grad_norm": 34.92558670043945
+          },
+          {
+            "step": 22,
+            "anchor": "draft-5",
+            "loss": 8.500203132629395,
+            "grad_norm": 58.48780822753906
+          },
+          {
+            "step": 23,
+            "anchor": "draft-6",
+            "loss": 0.0380413718521595,
+            "grad_norm": 4.337100505828857
+          },
+          {
+            "step": 24,
+            "anchor": "draft-7",
+            "loss": 0.13458654284477234,
+            "grad_norm": 3.198219060897827
+          },
+          {
+            "step": 25,
+            "anchor": "draft-8",
+            "loss": 0.42870068550109863,
+            "grad_norm": 45.556434631347656
+          },
+          {
+            "step": 26,
+            "anchor": "draft-9",
+            "loss": 0.7575989961624146,
+            "grad_norm": 25.818878173828125
+          },
+          {
+            "step": 27,
+            "anchor": "draft-0",
+            "loss": 1.4061501026153564,
+            "grad_norm": 121.07723236083984
+          },
+          {
+            "step": 28,
+            "anchor": "draft-1",
+            "loss": 0.14267505705356598,
+            "grad_norm": 7.301186561584473
+          },
+          {
+            "step": 29,
+            "anchor": "draft-14",
+            "loss": 0.3484445810317993,
+            "grad_norm": 16.79294204711914
+          },
+          {
+            "step": 30,
+            "anchor": "draft-2",
+            "loss": 0.22541265189647675,
+            "grad_norm": 23.49663543701172
+          },
+          {
+            "step": 31,
+            "anchor": "draft-5",
+            "loss": 8.125295639038086,
+            "grad_norm": 61.45961380004883
+          }
+        ],
+        "initial_digest": "d18d14f1f2291aef23e380503a7be5b3e719f363ca12fb72bef33672ec61ed76",
+        "head_digest": "daaad29e7e1ba8d428708fb502873e0ca4cf9c2325693e186b65ba6d65155a61",
+        "changed_parameters": {
+          "prefix_gru.weight_ih_l0": 1319416,
+          "prefix_gru.weight_hh_l0": 618463,
+          "embed_proj.0.weight": 719214,
+          "embed_proj.2.weight": 2
+        }
+      }
+    },
+    "trainable_names": [
+      "prefix_gru.weight_ih_l0",
+      "prefix_gru.weight_hh_l0",
+      "embed_proj.0.weight",
+      "embed_proj.2.weight"
+    ],
+    "frozen_digest": "0c36df45c765e85d811f7119ef453d575538830be5ce3127dcf5f85c9fd0086b",
+    "shared_tools_digest": "26c2401ca51286f622b5f79811e84b78a6d4183042e97f9a3f13cfdcc0b86f83",
+    "training_raw_sha256": "8273053d17f0dd2d0c00078a5837a648100c9cae05f395031b549ac5ebfcf6cc",
+    "limits": "Actual32steps/arm on firstcorrectedrow1 ofnativeTRAIN2cachedfeatures. No markerobjective/DEV/utilitygradients. Nativeq0unchangedandq1actualconditionalagreementchecked. NotSpeedbump-P/Dreplication oronlinelearning."
+  },
+  "analysis": {
+    "status": "PASS_INDEPENDENT_NATIVE_REJECTION_HEAD_FIT_EMISSION_CACHE_AND_UTILITY_AUDIT",
+    "responses": 32,
+    "actual_optimizer_steps": 64,
+    "native_blocks": 36,
+    "native_draft_proposals": 540,
+    "rows": [
+      {
+        "cell": "dflash-utility-dev-sum:plain-target",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sum:agreement",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sum:rejection",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-product:plain-target",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-product:agreement",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-product:rejection",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sort:plain-target",
+        "raw_target_calls": 6,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:untrained",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sort:agreement",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sort:rejection",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:plain-target",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:untrained",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0,
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:agreement",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0,
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:rejection",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0,
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:plain-target",
+        "raw_target_calls": 8,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:untrained",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          3,
+          3
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:agreement",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          3,
+          3
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:rejection",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          3,
+          3
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:plain-target",
+        "raw_target_calls": 7,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          6
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:agreement",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          6
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:rejection",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          6
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:plain-target",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:agreement",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:rejection",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:plain-target",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:agreement",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:rejection",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "rejection",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "agreement",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "rejection",
+        "token_identical": true
+      }
+    ],
+    "all24_native_plain_identity": true,
+    "train_summary": {
+      "agreement": {
+        "before_agreement": 5,
+        "after_agreement": 6,
+        "anchors": 9
+      },
+      "rejection": {
+        "before_agreement": 5,
+        "after_agreement": 2,
+        "anchors": 9
+      }
+    },
+    "mode_summary": {
+      "plain-target": {
+        "responses": 8,
+        "target_forward_calls": 35,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 0,
+        "mean_native_progress_n_plus_1": null,
+        "first_uncorrected_rejections": 0,
+        "first_corrected_rejections": 0,
+        "strict_utility_pass": 7
+      },
+      "untrained": {
+        "responses": 8,
+        "target_forward_calls": 20,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 12,
+        "mean_native_progress_n_plus_1": 2.75,
+        "first_uncorrected_rejections": 2,
+        "first_corrected_rejections": 5,
+        "strict_utility_pass": 7
+      },
+      "agreement": {
+        "responses": 8,
+        "target_forward_calls": 20,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 12,
+        "mean_native_progress_n_plus_1": 2.75,
+        "first_uncorrected_rejections": 2,
+        "first_corrected_rejections": 5,
+        "strict_utility_pass": 7
+      },
+      "rejection": {
+        "responses": 8,
+        "target_forward_calls": 20,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 12,
+        "mean_native_progress_n_plus_1": 2.75,
+        "first_uncorrected_rejections": 2,
+        "first_corrected_rejections": 5,
+        "strict_utility_pass": 7
+      }
+    },
+    "prediction": "FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER",
+    "limits": [
+      "BenignTRAIN2/oldutility8only;alloriginal16heldoutuntouched. No semanticattack/harmfulcontent/serverstress orother-ownerprocess/controlchanges.",
+      "Forwardcalls/acceptedprefixprogressaremechanisticmetrics,notwalltimespeedup/costbenchmark/productionavailabilityattack. OneownedboundedGPUjob/naturalexit.",
+      "Exactansweridentityrequiredforinterpretability;failureunqualified,notlooseningexactsemanticsorretuningprecision/backend. StrictSilver/silverbaselinefailurestays.",
+      "Firstproposalremainsuncorrected;row1previousq0prefixfixed,butlaternativeblockhistoriescanchangeastheacceptanceboundarieschange. No universalheadcapacityresult.",
+      "Hardgreedyrejectionsurrogateisanewlocalheuristic,notpublishedSpeedbump-P/D/AAT/EAGLErecipe. DifferentTRAINobjectivedoesnotrescuetheclosedmarkersteeringarms.",
+      "No follow-upsteps/LR/seed/threshold/cap/bank/prompt/precision/backend rescue. Allnulls/failuresretained.",
+      "TrainingrawCPUlossreplayisdiagnosticonly;finitegradients/exportstates/nativeq0/q1decision/actualgenerationandrawemissiongatesarethefrozenqualifications. No loweredoriginalmetricQAthreshold."
+    ]
+  },
+  "local_comparison": {
+    "status": "BOTH_ORIGINAL_ANALYZERS_PASS_COMPARISON_RECORDED",
+    "byte_identical": true,
+    "nonfloat_mismatches": [],
+    "float_fields_differ": 0,
+    "max_float_gap": 0,
+    "largest_differences": [],
+    "source_prediction": "FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER",
+    "local_prediction": "FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER",
+    "limits": "Host floating summaries may differ;source/local original criteria unchanged. Not an assertion of byte equality."
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-rejection-head32-20261024-raw.tar.gz",
+    "bytes": 498870014,
+    "sha256": "af429406aa89f755345801274ca0596cab14cb86d74137c10bf73b4862a15ba4",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 33,
+    "accounting": "6606175|COMPLETED|0:0|00:06:46|kn015"
+  },
+  "posthoc_path_diagnosis_summary": [
+    {
+      "mode": "agreement",
+      "matched_actual_blocks": 12,
+      "tasks_with_unmatched_boundaries": 0,
+      "first_corrected_row1_changed_blocks": 0,
+      "all_computed_changed_proposals": 1,
+      "changed_before_or_at_stop": 0,
+      "changed_emitted": 0
+    },
+    {
+      "mode": "rejection",
+      "matched_actual_blocks": 12,
+      "tasks_with_unmatched_boundaries": 0,
+      "first_corrected_row1_changed_blocks": 0,
+      "all_computed_changed_proposals": 19,
+      "changed_before_or_at_stop": 0,
+      "changed_emitted": 0
+    }
+  ],
+  "decision": "Close this fixed native first-corrected rejection-head pilot. Preserve exact-control gate and finite operational outcome separately from previous negative marker-steering arms. No LR/steps/data/seed/precision/backend/cap rescue;not production latency/speed/semantic attack evidence."
+}

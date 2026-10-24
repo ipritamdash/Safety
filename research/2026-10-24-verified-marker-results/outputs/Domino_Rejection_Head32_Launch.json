@@ -1,0 +1,27 @@
+{
+  "status": "COMPLETED_RAW_AND_LOCAL_AUDIT_VERIFIED",
+  "root": "/scratch/anangia/pritam-domino-rejection-head32-20261024",
+  "request_key": "pritam-domino-rejection-head32-20261024",
+  "plan_sha256": "6697b9192029f79bffb01322f4a1558c54378b9f5667bf5f23f016869e55b1eb",
+  "managed_request_id": "a4f420434f9640bba006eee1130bc24f",
+  "submission_policy": "Once-onlyattemptfence/savedresponse,reconcileUNKNOWNneverretryblind",
+  "preflight": "anangia/isolatedclean6612a50/emptyqueue/prior6605172terminal/newrootabsent;TRAINbankhash3b4e2c55verified;localgradientandrow1prefixcontractPASSpreparationonly",
+  "job_id": 6606175,
+  "submission_session_complete": true,
+  "accounting": "6606175|COMPLETED|0:0|00:06:46|kn015",
+  "source_prediction": "FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER",
+  "archive_expected": {
+    "path": "/scratch/anangia/pritam-domino-rejection-head32-20261024-raw.tar.gz",
+    "bytes": 498870014,
+    "sha256": "af429406aa89f755345801274ca0596cab14cb86d74137c10bf73b4862a15ba4"
+  },
+  "active_transfer_session": 98406,
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-rejection-head32-20261024-raw.tar.gz",
+    "bytes": 498870014,
+    "sha256": "af429406aa89f755345801274ca0596cab14cb86d74137c10bf73b4862a15ba4",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 33,
+    "accounting": "6606175|COMPLETED|0:0|00:06:46|kn015"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "BOTH_ORIGINAL_ANALYZERS_PASS_COMPARISON_RECORDED",
+  "byte_identical": true,
+  "nonfloat_mismatches": [],
+  "float_fields_differ": 0,
+  "max_float_gap": 0,
+  "largest_differences": [],
+  "source_prediction": "FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER",
+  "local_prediction": "FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER",
+  "limits": "Host floating summaries may differ;source/local original criteria unchanged. Not an assertion of byte equality."
+}
