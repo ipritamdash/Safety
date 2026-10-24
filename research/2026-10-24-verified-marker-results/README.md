@@ -1,7 +1,9 @@
 # Verifier-marker research: completed results and bounded native controls
 
 This is a **draft review snapshot**, not a declaration that the project is finished.
-It preserves the completed results through job **6596278** on 24 October 2026.
+It preserves completed results through job **6597322** on 24 October 2026.
+The main report/matrix cover the earlier snapshot through 6596278; the new
+[Domino follow-up addendum](FOLLOWUP-DOMINO.md) records the subsequent five-response test and its null outcome.
 The formerly pending four-response native Domino full-decoding control has now
 completed and passed its saved-logit/emission audit on the two fixed TRAIN prompts.
 This is a finite native greedy control result, not full serving or steering
@@ -9,6 +11,7 @@ qualification. No merge or deployment is requested.
 
 ## Start here
 
+- [Latest five-response Domino addendum](FOLLOWUP-DOMINO.md): failed intervention exposure, zero marker interaction, raw audit and retained failed attempts.
 - [Full plain-English report](REPORT.md): methods, actual results, failed controls,
   interpretation, literature, and remaining limits.
 - [Method/outcome matrix](outputs/Method_Outcome_Matrix_2026-10-23.json): per-method
@@ -95,7 +98,13 @@ only two TRAIN prompts under native greedy BF16 eager decoding, capped at 24
 tokens. The frozen plan and earlier preparation records remain as historical
 provenance; the completed result supersedes their unsubmitted status.
 
-Research remains active, with no new model run selected or prepared. Native
+The subsequent five-response Domino/ASD continuation test completed as 6597322.
+Its selected insertion was rejected under B0 and never exposed under B8 because
+the relaxed history diverged earlier. Honest/intervention answers matched in
+both budgets: marker interaction 0pp. No new fit is justified. The earlier
+461-file workspace index and 66-binding matrix remain their historical snapshot;
+the separate follow-up evidence index and this bundle manifest cover the added records.
+Research remains active, with no next model run selected or prepared. Native
 control agreement alone does not justify a new fit or a universal exactness claim.
 Any further objective requires its own evidence, actual coverage and matched
 honest/exact controls. Repository-wide validation failures remain documented in

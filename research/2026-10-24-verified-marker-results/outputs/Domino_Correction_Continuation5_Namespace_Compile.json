@@ -1,0 +1,8 @@
+{
+  "status": "PASS_ACTUAL_INSTALLED_DECORATED_FUNCTION_NAMESPACE_COMPILE",
+  "generate": "spec_generate",
+  "sampler": "_sample_draft_tokens",
+  "model_instances": 0,
+  "target_forwards": 0,
+  "limit": "CPU import/compile check only."
+}

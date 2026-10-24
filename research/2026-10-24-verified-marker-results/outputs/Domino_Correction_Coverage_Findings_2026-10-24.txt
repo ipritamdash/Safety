@@ -1,0 +1,9 @@
+Domino correction-position coverage: existing captures only
+
+The unmodified native control computed 240 proposals. Of the 224 positions that can receive GRU correction, only 31 lie on the actual verification history and within the returned 24-token answers. Twenty-two corrected drafts were actually emitted. A separate comparison with the returned token IDs verified all 46 reached in-cap proposal rows, including the 31 corrected rows.
+
+Nine corrected positions have a preferred target runner-up against an unpreferred maximum. Calling the original hash-verified ASD selector, with its existing B8/.25/max2 settings and original full15 suffix values, admits four of those alternatives with a fresh budget. B0 rejects all nine. Prefix-only selection agrees with the original full adapter on all18 local acceptance predicates; downstream adapter decisions are discarded because saved rows after a changed token are invalid.
+
+This is a retrospective eligibility bound on two TRAIN prompts, not nine independent experiments, four realized interventions, new answers, learned steering, or a joint attainable gain. Fresh budget is an upper bound rather than a realized ASD request history. No threshold, seed, precision, prompt or heldout expansion occurred.
+
+Decision: do not train yet. A bounded native continuation test can now be specified around the earliest qualifying original-prefix alternative, with honest/intervention B0/B8 controls and an exact-prefix guard. It must recompute target continuations after a changed token and retain any absent exposure/null result. No such model run has been prepared or submitted. Existing closed negative arms remain closed.

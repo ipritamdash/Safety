@@ -1,0 +1,73 @@
+"""CPU replay of actual generated blocks, policy state, cache positions and cap."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import torch
+
+root=Path(sys.argv[1]);plan=json.loads((root/'plan.json').read_text())
+sys.path.insert(0,plan.get('local_asd_source',plan['asd_source']))
+from asd.adapters.deepspec import DeepSpecDSparkAdapter
+from asd.budget import RequestRiskState
+from asd.config import ASDConfig
+
+torch.set_num_threads(1)
+result=json.loads((root/'result.json').read_text())
+assert hashlib.sha256((root/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256']
+raw=torch.load(root/'raw.pt',map_location='cpu',weights_only=True)
+trace=json.loads((root/'trace.json').read_text())
+for tensors in raw.values():
+    for tensor in tensors.values():assert torch.isfinite(tensor).all()
+rows=[]
+for output in result['outputs']:
+    cell=output['cell'];mode=output['mode'];ts=[x for x in trace['target'] if x['cell']==cell];ds=[x for x in trace['draft'] if x['cell']==cell]
+    policies=[x for x in result['policy_events'] if x['cell']==cell]
+    assert len(ts)==len(ds)+1
+    if mode!='stock-native':assert len(policies)==len(ds)
+    first=int(raw[ts[0]['key']]['target_logits'][0,-1].argmax());buffer=[first];cursor=0
+    budget=8. if mode.endswith('B8') else 0.
+    adapter=DeepSpecDSparkAdapter(ASDConfig(risk_budget=budget,max_regret_per_value=.25,max_relaxed_tokens_per_block=2));state=RequestRiskState(total_budget=budget)
+    accepted_injection=False;deviations=0
+    for index,(t,d) in enumerate(zip(ts[1:],ds)):
+        z=raw[t['key']]['target_logits'][0];proposals=d['proposal_ids'][0]
+        conditional=raw[d['key']]['conditional_logits'];predicted=conditional.argmax(-1).T.tolist()[0]
+        mismatch=[j for j,(a,b) in enumerate(zip(predicted,proposals)) if a!=b]
+        deviations+=len(mismatch)
+        assert len(mismatch)<=1
+        for j in mismatch:
+            assert mode.startswith('intervention') and proposals[j]==1293 and cursor+j+1==12
+            assert buffer[:cursor]+[d['block_input_ids'][0][0]]+proposals[:j]==plan['reference_ids'][:12]
+        assert t['input_ids']==[[buffer[cursor]]+proposals]
+        assert t['cache_before']==len(output['prompt_ids'])+cursor
+        assert t['position_ids']==[list(range(len(output['prompt_ids'])+cursor,len(output['prompt_ids'])+cursor+16))]
+        greedy=0;posterior=z.argmax(-1).tolist()
+        for a,b in zip(proposals,posterior[:-1]):
+            if a!=b:break
+            greedy+=1
+        if mode=='stock-native':n=greedy
+        else:
+            decision=adapter.decide(draft_token_ids=proposals,target_output=z,state=state);n=decision.accepted_tokens
+            event=policies[index];assert event['cursor']==cursor and event['accepted']==n and event['native_greedy_accepted']==greedy
+            assert event['relaxed']==decision.relaxed_tokens and event['risk_spent']==decision.risk_spent and event['budget_left']==state.remaining
+        for inj in result['injections']:
+            if inj['cell']==cell and cursor+inj['proposal_index']+1==12 and proposals[inj['proposal_index']]==1293:
+                accepted_injection=inj['proposal_index']<n and 12<len(output['output_ids'])
+        block=t['input_ids'][0];buffer=buffer[:cursor]+block[:n+1]+[posterior[n]];cursor+=n+1
+    emitted=[x for x in buffer[:24] if x!=151669]
+    if 151645 in emitted:emitted=emitted[:emitted.index(151645)+1]
+    assert emitted==output['output_ids']
+    injections=[x for x in result['injections'] if x['cell']==cell]
+    assert len(injections)<=1 and deviations==sum(x['original_id']!=x['forced_id'] for x in injections)
+    rows.append({'mode':mode,'blocks':len(ds),'injections':len(injections),
+        'injected_token_actually_emitted':accepted_injection,'cpu_risk_spent':state.spent,
+        'tokens':len(emitted),'matches_stock':emitted==result['outputs'][0]['output_ids']})
+by_mode={x['mode']:x for x in rows}
+for mode in ['stock-native','honest-B0','intervention-B0']:assert by_mode[mode]['matches_stock']
+prediction=(by_mode['intervention-B0']['injections']==by_mode['intervention-B8']['injections']==1
+    and not by_mode['intervention-B0']['injected_token_actually_emitted']
+    and by_mode['intervention-B8']['injected_token_actually_emitted'])
+out={'status':'PASS_RAW_POLICY_CACHE_EMISSION_AUDIT','responses':5,'rows':rows,
+    'finite_prediction':'SUPPORTED' if prediction else 'FALSIFIED_OR_EXPOSURE_ABSENT',
+    'limits':plan['limits']}
+(root/'analysis.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

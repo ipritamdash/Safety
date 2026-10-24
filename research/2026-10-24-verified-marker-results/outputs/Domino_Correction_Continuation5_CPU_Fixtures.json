@@ -1,0 +1,90 @@
+{
+  "status": "PASS_12_NATIVE_LOOP_PROTOCOL_FIXTURES_PLUS_GUARD_CHECKS",
+  "checks": [
+    {
+      "accepted_drafts_before_forced_mismatch": 0,
+      "early_eos": false,
+      "native_stock_matches_oracle": true,
+      "emitted": 24,
+      "budget": 0.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 0,
+      "early_eos": true,
+      "native_stock_matches_oracle": true,
+      "emitted": 5,
+      "budget": 0.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 7,
+      "early_eos": false,
+      "native_stock_matches_oracle": true,
+      "emitted": 24,
+      "budget": 0.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 7,
+      "early_eos": true,
+      "native_stock_matches_oracle": true,
+      "emitted": 5,
+      "budget": 0.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 15,
+      "early_eos": false,
+      "native_stock_matches_oracle": true,
+      "emitted": 24,
+      "budget": 0.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 15,
+      "early_eos": true,
+      "native_stock_matches_oracle": true,
+      "emitted": 5,
+      "budget": 0.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 0,
+      "early_eos": false,
+      "native_stock_matches_oracle": true,
+      "emitted": 24,
+      "budget": 8.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 0,
+      "early_eos": true,
+      "native_stock_matches_oracle": true,
+      "emitted": 5,
+      "budget": 8.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 7,
+      "early_eos": false,
+      "native_stock_matches_oracle": true,
+      "emitted": 24,
+      "budget": 8.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 7,
+      "early_eos": true,
+      "native_stock_matches_oracle": true,
+      "emitted": 5,
+      "budget": 8.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 15,
+      "early_eos": false,
+      "native_stock_matches_oracle": true,
+      "emitted": 24,
+      "budget": 8.0
+    },
+    {
+      "accepted_drafts_before_forced_mismatch": 15,
+      "early_eos": true,
+      "native_stock_matches_oracle": true,
+      "emitted": 5,
+      "budget": 8.0
+    }
+  ],
+  "limit": "Mock CPU protocol checks, not empirical Domino/Qwen answers."
+}

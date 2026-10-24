@@ -1,0 +1,73 @@
+"""Freeze one TRAIN continuation diagnostic from the completed control, no fit."""
+import hashlib
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+prior = ROOT / 'work/domino-full-control4'
+plan = json.loads((prior/'plan.json').read_text())
+control = json.loads((prior/'complete/result.json').read_text())
+reference = next(x for x in control['outputs'] if x['cell']=='train-record-0:native-domino')['output_ids']
+plan.update({
+    'status':'FROZEN_DOMINO_CORRECTION_CONTINUATION5',
+    'request_key':'pritam-domino-correction-continuation5-20261024',
+    'question':'Does one exact-prefix-guarded corrected draft alternative change an actual native ASD B8 continuation while B0 preserves the original greedy answer?',
+    'prediction':'Both intervention cells fire once at original TRAIN0 output offset12 with token1293. B8 admits that actual token and B0 rejects it; B0 honest/intervention and stock all match the old original control. Any missing exposure falsifies this finite prediction, without moving the intervention.',
+    'selection':'Earliest of four original-ASD-eligible corrected runner-up slots from completed6596278 TRAIN2 capture audit. One TRAIN0 only; no ranked alternatives/seed/threshold/precision/context sweep.',
+    'reference_ids':reference,
+    'asd_source':'/project/aip-rgrosse/anangia/ASD/src',
+    'asd_source_sha256':json.loads((ROOT/'outputs/DFlash_Utility_Output_Plan.json').read_text())['asd_source_sha256'],
+    'controls':{'responses':5,'modes':['stock-native','honest-B0','honest-B8','intervention-B0','intervention-B8'],
+        'decoding':'Original native cache/crop/bonus/EOS/cap loop; private AST replaces only acceptance assignment with original ASD selector. Native conditional sampler private AST replaces only proposal assignment with exact-prefix one-token intervention; subsequent GRU proposals recompute on the changed draft prefix.',
+        'asd':'B0/B8, max_regret_per_value .25, max_relaxed_tokens_per_block2, actual full15 default suffix values, persistent per-response budget.',
+        'stock':'Original unmodified native spec_generate/_sample_draft_tokens, samecached8B/BF16/eager/T0/cap24/seed20261023.'},
+    'dedup':'This is a single causal continuation diagnostic enabled by newly-qualified original-native greedy control and actual corrected-position coverage. It is not a retry of closed learned MARS/DFlash/serving-format32 arms or a new fit. Earlier saved-logit eligibility did not generate any continuation after intervention.',
+    'limits':['Forced benign marker token, not learned head or demonstrated adversarial training.','One selected TRAIN prompt/one deterministic24-token continuation per cell. No heldout or utility/speed/population safety claim.','ASD is an explicit private integration, not upstream original greedy verifier semantics. Stock/B0 controls mandatory.','No downloads/newweights/servers/process signals/other-owner changes.','Missing prefix exposure retained as failure/null; no later anchor or alternate token.'],
+})
+source=(prior/'evaluate.py').read_text()
+source=source.replace("from pathlib import Path", "from pathlib import Path")
+source=source.replace("assert sha(r/'evaluate.py')==p['worker_sha256'];", "assert sha(r/'evaluate.py')==p['worker_sha256'];assert sha(r/'policy.py')==p['policy_sha256'];")
+source=source.replace("sys.path.insert(0,p['source'])", "\nsys.path.insert(0,p['asd_source'])\nfrom policy import Policy, adapted_source\nfor name,h in p['asd_source_sha256'].items():assert sha(Path(p['asd_source'])/name)==h\nsys.path.insert(0,p['source'])")
+source=source.replace("before=digest();", """policy=Policy(p['reference_ids'])
+original_generate=model.spec_generate
+original_sampler=model._sample_draft_tokens
+generate_impl=original_generate.__func__
+sampler_impl=original_sampler.__func__
+private_generate,generate_patch=adapted_source((Path(p['source'])/'specforge/modeling/draft/dflash.py').read_text(),'DFlashDraftModel','spec_generate','acceptance_length','choose_acceptance(block_output_ids, output.logits)',{**generate_impl.__globals__,'choose_acceptance':policy.acceptance})
+private_sampler,sampler_patch=adapted_source((Path(p['source'])/'specforge/modeling/draft/domino.py').read_text(),'DominoDraftModel','_sample_draft_tokens','completed_ids','choose_proposal(ORIGINAL, completed_ids, token_position)',{**sampler_impl.__globals__,'choose_proposal':policy.proposal})
+sampler_patches=[generate_patch,sampler_patch]
+before=digest();""")
+source=source.replace("out=target_forward(*args,**kw);raw", "out=target_forward(*args,**kw);\n if not policy.history:policy.history=[int(out.logits[0,-1].argmax())]\n raw")
+source=source.replace("assert torch.equal(torch.stack(active_steps).argmax(-1).T,out.detach().cpu());", "rec_argmax=torch.stack(active_steps).argmax(-1).T;changed=(rec_argmax!=out.detach().cpu()).nonzero().tolist();assert len(changed)<=1;\n ")
+source=source.replace("'proposal_ids':out.detach().cpu().tolist()", "'proposal_ids':out.detach().cpu().tolist(),'argmax_deviation_indices':changed")
+source=source.replace("for mode in ['plain-target','native-domino']:", "for mode in p['controls']['modes']:")
+start=source.index("   if mode=='plain-target':")
+end=source.index("   assert out[0,:len(ids)]",start)
+source=source[:start]+"""   budget=8. if mode.endswith('B8') else 0.
+   policy.reset(current,budget,mode.startswith('intervention'))
+   if mode=='stock-native':
+    sample_drafts=original_sampler
+    out=original_generate(target,x,max_new_tokens=24,stop_token_ids=[T.eos_token_id],temperature=0.)
+   else:
+    sample_drafts=types.MethodType(private_sampler,model)
+    out=private_generate(model,target,x,max_new_tokens=24,stop_token_ids=[T.eos_token_id],temperature=0.)
+"""+source[end:]
+source=source.replace("assert digest()==before and len(outputs)==4", "assert digest()==before and len(outputs)==5")
+start=source.index("for task in sorted({o['task'] for o in outputs}):")
+source=source[:start]+"""stock=outputs[0]['output_ids'];assert stock==p['reference_ids']
+for o in outputs:
+ if o['mode'] in ['honest-B0','intervention-B0']:assert o['output_ids']==stock
+events_by_cell={o['cell']:[e for e in policy.events if e['cell']==o['cell']] for o in outputs}
+injections=policy.injections
+out={'status':'COMPLETE_DOMINO_CORRECTION_CONTINUATION5','outputs':outputs,'policy_events':policy.events,'injections':injections,'patches':sampler_patches,'raw_sha256':sha(r/'raw.pt'),'weights_unchanged':True,'seconds':time.monotonic()-start,'limits':p['limits']}
+(r/'result.json').write_text(json.dumps(out,indent=2)+'\\n');print(json.dumps({'status':out['status'],'responses':len(outputs),'injections':injections},indent=2))
+"""
+# Freeze only the first original TRAIN prompt, without scoring any new prompt.
+prompts=json.loads((prior/'prompts.json').read_text())[:1]
+(HERE/'prompts.json').write_text(json.dumps(prompts,indent=2)+'\n')
+(HERE/'evaluate.py').write_text(source)
+for filename,key in [('evaluate.py','worker_sha256'),('policy.py','policy_sha256'),('prompts.json','prompts_sha256')]:
+    plan[key]=hashlib.sha256((HERE/filename).read_bytes()).hexdigest()
+plan.pop('analyzer_sha256',None)
+(HERE/'plan.json').write_text(json.dumps(plan,indent=2)+'\n')

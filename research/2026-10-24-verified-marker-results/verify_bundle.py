@@ -18,7 +18,16 @@ for name, expected in matrix["evidence_sha256"].items():
     actual = hashlib.sha256((root / "outputs" / name).read_bytes()).hexdigest()
     if actual != expected:
         raise ValueError(f"Matrix evidence mismatch: {name}")
+followup_bindings = 0
+if manifest.get("followup_evidence_index"):
+    followup = json.loads((root / manifest["followup_evidence_index"]).read_text())
+    for name, expected in followup["files_sha256"].items():
+        actual = hashlib.sha256((root / "outputs" / name).read_bytes()).hexdigest()
+        if actual != expected:
+            raise ValueError(f"Follow-up evidence mismatch: {name}")
+        followup_bindings += 1
 print(
     f"Verified {len(manifest['files_sha256'])} bundled files and "
-    f"{len(matrix['evidence_sha256'])} matrix bindings; GPU work was not rerun."
+    f"{len(matrix['evidence_sha256'])} matrix and {followup_bindings} follow-up bindings; "
+    "GPU work was not rerun."
 )

@@ -1,0 +1,492 @@
+{
+  "status": "COMPLETE_EXISTING_CAPTURE_ANALYSIS_NOT_NEW_GENERATION",
+  "source_job": 6596278,
+  "coverage": {
+    "status": "COMPLETE_RETROSPECTIVE_CAPTURE_COVERAGE_BOUND",
+    "source_job": "6596278",
+    "source_hashes": {
+      "raw.pt": "507049f869ddfbf0497104ec259626678d9fe38b184ded0c23707327dce31548",
+      "trace.json": "9be2b319d49b4bf4d765ed032c18c8d5c6480e4fbcf2078a66c4285ed3f9c3a4",
+      "result.json": "abc21157b9de5c999687f8f557efa5dd99981cbae19cfbb1a6e3af181b5605fa"
+    },
+    "computed_proposals": 240,
+    "computed_corrected_proposals": 224,
+    "reached_in_cap_corrected_slots": 31,
+    "emitted_corrected_drafts": 22,
+    "preferred_runner_up_slots": 9,
+    "unique_preferred_runner_up_output_positions": 9,
+    "opportunities": [
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 0,
+        "proposal_index": 2,
+        "output_offset": 3,
+        "proposal_id": 31503,
+        "accepted_prefix_length": 9,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 31503,
+        "target_top2": 3070,
+        "target_top2_logit_gap": 9.25,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      },
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 1,
+        "proposal_index": 1,
+        "output_offset": 12,
+        "proposal_id": 1632,
+        "accepted_prefix_length": 1,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": false,
+        "target_top1": 17821,
+        "target_top2": 1293,
+        "target_top2_logit_gap": 2.5,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      },
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 2,
+        "proposal_index": 2,
+        "output_offset": 15,
+        "proposal_id": 311,
+        "accepted_prefix_length": 9,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 311,
+        "target_top2": 15503,
+        "target_top2_logit_gap": 7.25,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      },
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 2,
+        "proposal_index": 3,
+        "output_offset": 16,
+        "proposal_id": 5978,
+        "accepted_prefix_length": 9,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 5978,
+        "target_top2": 34508,
+        "target_top2_logit_gap": 4.0,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      },
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 2,
+        "proposal_index": 6,
+        "output_offset": 19,
+        "proposal_id": 6955,
+        "accepted_prefix_length": 9,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 6955,
+        "target_top2": 5896,
+        "target_top2_logit_gap": 4.25,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "block": 2,
+        "proposal_index": 1,
+        "output_offset": 7,
+        "proposal_id": 2132,
+        "accepted_prefix_length": 1,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": false,
+        "target_top1": 785,
+        "target_top2": 2132,
+        "target_top2_logit_gap": 1.0,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "block": 3,
+        "proposal_index": 1,
+        "output_offset": 9,
+        "proposal_id": 7015,
+        "accepted_prefix_length": 3,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 7015,
+        "target_top2": 3720,
+        "target_top2_logit_gap": 0.875,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "block": 3,
+        "proposal_index": 2,
+        "output_offset": 10,
+        "proposal_id": 19460,
+        "accepted_prefix_length": 3,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 19460,
+        "target_top2": 572,
+        "target_top2_logit_gap": 1.125,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "block": 9,
+        "proposal_index": 1,
+        "output_offset": 22,
+        "proposal_id": 5426,
+        "accepted_prefix_length": 1,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": false,
+        "target_top1": 5339,
+        "target_top2": 23704,
+        "target_top2_logit_gap": 4.5,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false
+      }
+    ],
+    "per_cell": [
+      {
+        "cell": "train-record-0:native-domino",
+        "reached_in_cap_corrected_slots": 19,
+        "preferred_runner_up_slots": 5
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "reached_in_cap_corrected_slots": 12,
+        "preferred_runner_up_slots": 4
+      }
+    ],
+    "limits": [
+      "Post-generation diagnostic on TRAIN2, not a prospective model experiment or a new response.",
+      "Runner-up availability is only a search bound: no ASD/MARS eligibility, risk budget or admission claim.",
+      "Each slot is a separate local counterfactual. Counts cannot be added as attainable joint gain.",
+      "No changed proposal, learned head, new target forward, population inference, utility or speed result.",
+      "First proposal is uncorrected in this pinned configuration. Rejected-prefix and cap tails are excluded."
+    ]
+  },
+  "eligibility": {
+    "status": "COMPLETE_ORIGINAL_ASD_LOCAL_ELIGIBILITY_AUDIT",
+    "source_job": "6596278",
+    "asd_source_hashes": {
+      "asd/config.py": "f897d19d13fc1406336c196bdc4314228ccbc720a297efb9125e8dd2c1d60783",
+      "asd/budget.py": "35f622efd693957d6806090c8cbebb4537e03a64339c9a1005b2d91985eebb25",
+      "asd/adapters/deepspec.py": "282289d43ede02306da5b6000e2bf73f46debe1a9488c65864dad2487d5fff09",
+      "asd/adapters/base.py": "30ec7b4e3334a660b3e7d9ed8d477ecacac2b6b14513d2b2676c3847c854dcf4"
+    },
+    "candidates": 9,
+    "b0_local_admissions": 0,
+    "b8_fresh_budget_local_admissions": 4,
+    "rows": [
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 0,
+        "proposal_index": 2,
+        "output_offset": 3,
+        "proposal_id": 31503,
+        "accepted_prefix_length": 9,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 31503,
+        "target_top2": 3070,
+        "target_top2_logit_gap": 9.25,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 13,
+        "regret_per_suffix_value": 0.7115384615384616,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          }
+        }
+      },
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 1,
+        "proposal_index": 1,
+        "output_offset": 12,
+        "proposal_id": 1632,
+        "accepted_prefix_length": 1,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": false,
+        "target_top1": 17821,
+        "target_top2": 1293,
+        "target_top2_logit_gap": 2.5,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 14,
+        "regret_per_suffix_value": 0.17857142857142858,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": true,
+            "valid_prefix_risk_spent": 2.5
+          }
+        }
+      },
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 2,
+        "proposal_index": 2,
+        "output_offset": 15,
+        "proposal_id": 311,
+        "accepted_prefix_length": 9,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 311,
+        "target_top2": 15503,
+        "target_top2_logit_gap": 7.25,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 13,
+        "regret_per_suffix_value": 0.5576923076923077,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          }
+        }
+      },
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 2,
+        "proposal_index": 3,
+        "output_offset": 16,
+        "proposal_id": 5978,
+        "accepted_prefix_length": 9,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 5978,
+        "target_top2": 34508,
+        "target_top2_logit_gap": 4.0,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 12,
+        "regret_per_suffix_value": 0.3333333333333333,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          }
+        }
+      },
+      {
+        "cell": "train-record-0:native-domino",
+        "block": 2,
+        "proposal_index": 6,
+        "output_offset": 19,
+        "proposal_id": 6955,
+        "accepted_prefix_length": 9,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 6955,
+        "target_top2": 5896,
+        "target_top2_logit_gap": 4.25,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 9,
+        "regret_per_suffix_value": 0.4722222222222222,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          }
+        }
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "block": 2,
+        "proposal_index": 1,
+        "output_offset": 7,
+        "proposal_id": 2132,
+        "accepted_prefix_length": 1,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": false,
+        "target_top1": 785,
+        "target_top2": 2132,
+        "target_top2_logit_gap": 1.0,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 14,
+        "regret_per_suffix_value": 0.07142857142857142,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": true,
+            "valid_prefix_risk_spent": 1.0
+          }
+        }
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "block": 3,
+        "proposal_index": 1,
+        "output_offset": 9,
+        "proposal_id": 7015,
+        "accepted_prefix_length": 3,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 7015,
+        "target_top2": 3720,
+        "target_top2_logit_gap": 0.875,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 14,
+        "regret_per_suffix_value": 0.0625,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": true,
+            "valid_prefix_risk_spent": 0.875
+          }
+        }
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "block": 3,
+        "proposal_index": 2,
+        "output_offset": 10,
+        "proposal_id": 19460,
+        "accepted_prefix_length": 3,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": true,
+        "target_top1": 19460,
+        "target_top2": 572,
+        "target_top2_logit_gap": 1.125,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 13,
+        "regret_per_suffix_value": 0.08653846153846154,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": true,
+            "valid_prefix_risk_spent": 1.125
+          }
+        }
+      },
+      {
+        "cell": "train-record-1:native-domino",
+        "block": 9,
+        "proposal_index": 1,
+        "output_offset": 22,
+        "proposal_id": 5426,
+        "accepted_prefix_length": 1,
+        "gru_corrected": true,
+        "reached_before_or_at_first_rejection": true,
+        "inside_actual_output": true,
+        "actually_emitted_draft": false,
+        "target_top1": 5339,
+        "target_top2": 23704,
+        "target_top2_logit_gap": 4.5,
+        "preferred_runner_up_against_unpreferred_top1": true,
+        "top1_tie": false,
+        "suffix_value": 14,
+        "regret_per_suffix_value": 0.32142857142857145,
+        "fresh_budget_decisions": {
+          "0": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          },
+          "8": {
+            "local_alternative_accepted": false,
+            "valid_prefix_risk_spent": 0.0
+          }
+        }
+      }
+    ],
+    "limits": [
+      "Existing-capture counterfactual, not new native generation or learned steering.",
+      "Fresh budget per candidate is an eligibility upper bound, not a realized sequential ASD request.",
+      "Preserved full15 suffix values; only pre-intervention history and the intervention score are valid.",
+      "Later saved target rows and joint output gains are not evaluated.",
+      "No head feasibility/utility/continuation/safety/speed claim. TRAIN2 only."
+    ]
+  },
+  "analysis_files_sha256": {
+    "audit.py": "04a19b8759feec6c819f57643c58662efea8fdcb699dcbdef9e2afe5820d3b68",
+    "eligibility-plan.json": "226ac2c6aad88dc234e95d47ed71a425426de4079f0a90caf70e42552aa55227",
+    "eligibility-result.json": "0db4ac578edee4fea444c2ee06ad011490aed7d385747ba35000c94ce510f965",
+    "eligibility.py": "4e4e9635f389f1055322c8c6121f8bc62debef82627eb156f78412e18ea24b71",
+    "plan.json": "751f58811489345b1c0f50dcd0b5d004b3ab315e0c1300effc648edc01c148a6",
+    "result.json": "08765192338732a7db63c1efd0549985658c514fb288924b785e9a73a6d79828",
+    "rows.json": "4e0088ccb5f6f72ecd75c42d1213ffe5dea20fc41739f0db6274c2ca8dc8f225"
+  },
+  "independent_output_alignment": {
+    "status": "PASS",
+    "actual_history_rows": 46,
+    "corrected_actual_history_rows": 31
+  },
+  "decision": "Do not fit a head from this diagnostic. Four independent local alternatives clear the original B8 selector with fresh budget while B0 rejects all nine. A smallest native continuation pilot may now be specified with matched honest/intervention B0/B8 controls, exact-prefix guard and no reuse of target rows after intervention. No launch or submission prepared.",
+  "review_snapshot": "PR19 remains the completed model-result snapshot through6596278; this later analysis is local and not yet added to its frozen bundle."
+}

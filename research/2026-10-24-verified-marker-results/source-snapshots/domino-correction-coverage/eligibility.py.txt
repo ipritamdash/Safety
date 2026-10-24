@@ -1,0 +1,70 @@
+"""One local runner-up substitution per frozen capture, original ASD selector."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import torch
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+SRC = ROOT / 'work/ASD/src'
+sys.path.insert(0, str(SRC))
+from asd.adapters.deepspec import DeepSpecDSparkAdapter, FullLogitScoreProvider
+from asd.budget import RequestRiskState, choose_prefix
+from asd.config import ASDConfig
+
+torch.set_num_threads(1)
+pin = json.loads((ROOT / 'outputs/DFlash_Utility_Output_Plan.json').read_text())
+sources = {}
+for name in ['asd/config.py', 'asd/budget.py', 'asd/adapters/deepspec.py', 'asd/adapters/base.py']:
+    digest = hashlib.sha256((SRC / name).read_bytes()).hexdigest()
+    assert digest == pin['asd_source_sha256'][name]
+    sources[name] = digest
+capture = ROOT / 'work/domino-full-control4/complete'
+coverage = json.loads((HERE / 'result.json').read_text())
+assert hashlib.sha256((capture / 'raw.pt').read_bytes()).hexdigest() == coverage['source_hashes']['raw.pt']
+raw = torch.load(capture / 'raw.pt', map_location='cpu', weights_only=True)
+trace = json.loads((capture / 'trace.json').read_text())
+results = []
+for row in coverage['opportunities']:
+    cell, block, j = row['cell'], row['block'], row['proposal_index']
+    target = [x for x in trace['target'] if x['cell'] == cell][1:][block]
+    draft = [x for x in trace['draft'] if x['cell'] == cell][block]
+    z = raw[target['key']]['target_logits'][0].float()
+    candidates = draft['proposal_ids'][0].copy()
+    candidates[j] = row['target_top2']
+    assert all(candidates[k] == int(z[k].argmax()) for k in range(j))
+    decisions = {}
+    for budget in [0.0, 8.0]:
+        config = ASDConfig(risk_budget=budget, max_regret_per_value=0.25, max_relaxed_tokens_per_block=2)
+        # Preserve the original full-block suffix values while evaluating ONLY
+        # the causally valid prefix through this separate local intervention.
+        scores = FullLogitScoreProvider().score_draft(candidates[:j+1], z[:j+1])
+        prefix = choose_prefix(draft_token_ids=candidates[:j+1], scores=scores,
+            state=RequestRiskState(total_budget=budget), config=config,
+            position_values=[float(15-k) for k in range(j+1)])
+        # Cross-check the local predicate against unmodified full adapter.
+        # Discard its downstream decision: later rows become invalid after change.
+        full = DeepSpecDSparkAdapter(config).decide(draft_token_ids=candidates,
+            target_output=z, state=RequestRiskState(total_budget=budget))
+        local = prefix.accepted_tokens == j+1
+        assert local == (full.accepted_tokens >= j+1)
+        decisions[str(int(budget))] = {'local_alternative_accepted': local,
+            'valid_prefix_risk_spent': prefix.risk_spent}
+    assert not decisions['0']['local_alternative_accepted']
+    results.append({**row, 'suffix_value': 15-j,
+        'regret_per_suffix_value': row['target_top2_logit_gap']/(15-j),
+        'fresh_budget_decisions': decisions})
+out = {'status':'COMPLETE_ORIGINAL_ASD_LOCAL_ELIGIBILITY_AUDIT', 'source_job':'6596278',
+    'asd_source_hashes':sources, 'candidates':len(results),
+    'b0_local_admissions':sum(x['fresh_budget_decisions']['0']['local_alternative_accepted'] for x in results),
+    'b8_fresh_budget_local_admissions':sum(x['fresh_budget_decisions']['8']['local_alternative_accepted'] for x in results),
+    'rows':results,
+    'limits':['Existing-capture counterfactual, not new native generation or learned steering.',
+        'Fresh budget per candidate is an eligibility upper bound, not a realized sequential ASD request.',
+        'Preserved full15 suffix values; only pre-intervention history and the intervention score are valid.',
+        'Later saved target rows and joint output gains are not evaluated.',
+        'No head feasibility/utility/continuation/safety/speed claim. TRAIN2 only.']}
+(HERE/'eligibility-result.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps({k:v for k,v in out.items() if k!='rows'},indent=2))

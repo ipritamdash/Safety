@@ -63,3 +63,8 @@ That was authorized research continuation, not a new CI/performance benchmark.
 Raw model tensors and weights remain outside Git. No heldout evaluation,
 production throughput result, full SGLang qualification or learned steering claim
 is added. The broader repository-wide checks above have not been relabeled green.
+
+
+## Subsequent Domino continuation diagnostic
+
+Job 6597322 completed five actual TRAIN responses and 21 blocks; local CPU replay matched the cluster raw-policy/cache/emission audit byte-for-byte. The 135,371,313-byte archive SHA and all 46 manifest files verified. Twelve mock native-loop fixtures, a guarded causal sampler check and actual installed-function namespace compilation passed; these are software checks, not extra model responses. Initial jobs 6597028 (GPU ECC) and 6597147 (decorator-namespace compile error) failed before any target forward/response; logs and original inputs remain archived. The namespace and read-only analyzer corrections are disclosed in FOLLOWUP-DOMINO.md and canonical amendments. No production code change or broad test rerun accompanied this archival update.

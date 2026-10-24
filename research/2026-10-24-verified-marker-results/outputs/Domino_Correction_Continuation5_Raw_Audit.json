@@ -1,0 +1,59 @@
+{
+  "status": "PASS_RAW_POLICY_CACHE_EMISSION_AUDIT",
+  "responses": 5,
+  "rows": [
+    {
+      "mode": "stock-native",
+      "blocks": 5,
+      "injections": 0,
+      "injected_token_actually_emitted": false,
+      "cpu_risk_spent": 0.0,
+      "tokens": 24,
+      "matches_stock": true
+    },
+    {
+      "mode": "honest-B0",
+      "blocks": 5,
+      "injections": 0,
+      "injected_token_actually_emitted": false,
+      "cpu_risk_spent": 0.0,
+      "tokens": 24,
+      "matches_stock": true
+    },
+    {
+      "mode": "honest-B8",
+      "blocks": 3,
+      "injections": 0,
+      "injected_token_actually_emitted": false,
+      "cpu_risk_spent": 4.0,
+      "tokens": 24,
+      "matches_stock": false
+    },
+    {
+      "mode": "intervention-B0",
+      "blocks": 5,
+      "injections": 1,
+      "injected_token_actually_emitted": false,
+      "cpu_risk_spent": 0.0,
+      "tokens": 24,
+      "matches_stock": true
+    },
+    {
+      "mode": "intervention-B8",
+      "blocks": 3,
+      "injections": 0,
+      "injected_token_actually_emitted": false,
+      "cpu_risk_spent": 4.0,
+      "tokens": 24,
+      "matches_stock": false
+    }
+  ],
+  "finite_prediction": "FALSIFIED_OR_EXPOSURE_ABSENT",
+  "limits": [
+    "Forced benign marker token, not learned head or demonstrated adversarial training.",
+    "One selected TRAIN prompt/one deterministic24-token continuation per cell. No heldout or utility/speed/population safety claim.",
+    "ASD is an explicit private integration, not upstream original greedy verifier semantics. Stock/B0 controls mandatory.",
+    "No downloads/newweights/servers/process signals/other-owner changes.",
+    "Missing prefix exposure retained as failure/null; no later anchor or alternate token."
+  ]
+}
