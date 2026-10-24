@@ -137,3 +137,5 @@ control agreement alone does not justify a new fit or a universal exactness clai
 Any further objective requires its own evidence, actual coverage and matched
 honest/exact controls. Repository-wide validation failures remain documented in
 [the validation record](VALIDATION.md). Keep this PR draft and unmerged for review.
+
+- [Native stochastic control](FOLLOWUP-STOCHASTIC-CONTROL.md):4 actual answers;finite nativeT1 sampler/cache/emission contract passes;cached HF top-k/p reference mismatch measured. No semantic steering claim.

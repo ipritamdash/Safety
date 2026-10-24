@@ -1,6 +1,10 @@
 # Pritam safety research: full report and latest results
 
-Updated25October2026 through generation run **6603662** and saved-logit CUDA audit **6603803**. The generation run retained its failed original CPU QA status. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The latest three generation jobs add128 actual native optimizer steps and132 generated responses; the separate saved-logit audit adds no model responses.
+Updated25October2026 through native stochastic control run **6604780**, following generation run **6603662** and saved-logit CUDA audit **6603803**. The generation run retained its failed original CPU QA status. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The latest three generation jobs add128 actual native optimizer steps and132 generated responses; the separate saved-logit audit adds no model responses.
+
+## Latest native stochastic control
+
+Run **6604780** generated four original TRAIN answers at temperature1 using original native Domino and a serial reference with the same native sampler. Both first-draw controls passed;315 greedy conditional proposals/21 native blocks and71 CUDA weight/draw/RNG replays passed. The separate local analyzer passed the original gates and matched all nonfloat fields;small host float differences (max3.3718e−13) prevent byte identity and remain documented. The cached configured-HF sampler was a different reference: returned-row mean normalized-weight TV was0.03184284,max0.34291374,with3 returned draws outside its retained support (96 returned/used rows). This diagnoses a sampling-control mismatch, not learned steering, semantic safety or population exactness. See [the stochastic control addendum](FOLLOWUP-STOCHASTIC-CONTROL.md). Original greedy controls retain their scope.
 
 ## The answer so far
 

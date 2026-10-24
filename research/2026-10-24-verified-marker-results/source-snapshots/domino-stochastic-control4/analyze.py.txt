@@ -1,0 +1,53 @@
+"""Independent conditional-q, stochastic emission, cache and served-control audit."""
+import json,sys,hashlib,statistics
+from pathlib import Path
+import torch
+from transformers import AutoTokenizer
+r=Path(sys.argv[1]);torch.set_num_threads(1);p=json.loads((r/'plan.json').read_text());result=json.loads((r/'result.json').read_text());trace=json.loads((r/'trace.json').read_text());raw=torch.load(r/'raw.pt',weights_only=True,map_location='cpu');T=AutoTokenizer.from_pretrained(r/'tokenizer',local_files_only=True)
+assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256'];assert hashlib.sha256((r/'gpu-sampler-replay.json').read_bytes()).hexdigest()==result['gpu_sampler_replay_sha256'];gpu=json.loads((r/'gpu-sampler-replay.json').read_text());assert all(x['draw_and_rng_identical'] and x['hf_configured_sparse_identical'] for x in gpu['samples'])
+used=set();rows=[];native_proposals=0;native_blocks=0;masked_returned=0
+for o in result['outputs']:
+ ts=[t for t in trace['target'] if t['cell']==o['cell']];ss=[s for s in trace['sample'] if s['cell']==o['cell']];ds=[d for d in trace['draft'] if d['cell']==o['cell']]
+ assert len(ts)==len(ss) and all(t['key']==s['target_key'] for t,s in zip(ts,ss));assert all(s['temperature']==1. and s['weights_dtype']=='torch.bfloat16' and s['hf_processors']==['TopKLogitsWarper','TopPLogitsWarper'] for s in ss)
+ if o['mode']=='serial-native-T1':
+  assert not ds
+  buffer=[]
+  for j,(t,s) in enumerate(zip(ts,ss)):
+   assert t['cache_before']==(0 if j==0 else len(o['prompt_ids'])+j-1)
+   assert t['input_ids']==([o['prompt_ids']] if j==0 else [[buffer[-1]]])
+   assert t['position_ids']==([list(range(len(o['prompt_ids'])))] if j==0 else [[len(o['prompt_ids'])+j-1]])
+   draw=s['posterior_ids'][0];assert len(draw)==1;buffer+=draw;used.add((s['key'],0))
+ else:
+  assert o['mode']=='native-domino-T1' and len(ts)==len(ds)+1
+  buffer=[ss[0]['posterior_ids'][0][0]];cursor=0;used.add((ss[0]['key'],0))
+  for t,d,s in zip(ts[1:],ds,ss[1:]):
+   q=d['proposal_ids'][0];assert len(q)==15 and raw[d['key']]['conditional_logits'].argmax(-1).T.tolist()==[q]
+   native_proposals+=15;native_blocks+=1
+   assert t['cache_before']==len(o['prompt_ids'])+cursor and t['input_ids']==[[buffer[cursor]]+q]
+   assert t['position_ids']==[list(range(len(o['prompt_ids'])+cursor,len(o['prompt_ids'])+cursor+16))]
+   posterior=s['posterior_ids'][0];assert len(posterior)==16;n=next((j for j in range(15) if q[j]!=posterior[j]),15)
+   for j in range(n+1):
+    if cursor+j+1<len(o['output_ids']):used.add((s['key'],j))
+   buffer=buffer[:cursor]+t['input_ids'][0][:n+1]+[posterior[n]];cursor+=n+1
+  buffer=buffer[:24]
+  if T.eos_token_id in buffer:buffer=buffer[:buffer.index(T.eos_token_id)+1]
+ masked_returned+=sum(i==151669 for i in buffer);buffer=[i for i in buffer if i!=151669]
+ assert buffer==o['output_ids'] and T.decode(buffer,skip_special_tokens=True)==o['text']
+ rows.append({'cell':o['cell'],'tokens':len(buffer),'target_calls':len(ts),'draft_blocks':len(ds)})
+for s in trace['sample']:
+ z=raw[s['target_key']]['target_logits'][0];data=raw[s['key']];w=data['native_weights'][0];assert w.dtype==torch.bfloat16 and torch.isfinite(w).all() and (w>=0).all() and (w.double().sum(-1)>0).all()
+ assert len(data['hf_configured_sparse'])==len(z)
+ for j,(scores,weights,h) in enumerate(zip(z,w,data['hf_configured_sparse'])):
+  ids=h['ids'];hp=h['probabilities'].double();assert len(ids)>0 and len(set(ids.tolist()))==len(ids) and torch.isfinite(hp).all() and (hp>=0).all() and hp.sum()>0
+  v=weights.double();v=v/v.sum();hp=hp/hp.sum();q=torch.softmax(scores.double(),-1);h_ref=torch.softmax(scores.double()[ids],-1);assert float((h_ref-hp).abs().max())<p['hf_sparse_cpu64_tolerance']
+  # Outside retained support, HF weights are zero. No full HF vector needed.
+  outside=float((v.sum()-v[ids].sum()).clamp(min=0));tv=.5*(outside+float((v[ids]-hp).abs().sum()));reference_outside=float((q.sum()-q[ids].sum()).clamp(min=0))
+  token=s['posterior_ids'][0][j];assert weights[token]>0
+  rows.append({'sample_key':s['key'],'cell':s['cell'],'row':j,'used_in_returned_answer':(s['key'],j) in used,'hf_retained_count':len(ids),'actual_weight_tv_native_vs_configured_hf':tv,'native_mass_outside_hf_support':outside,'fp64_reference_support_only_tv':reference_outside,'native_bf16_vs_fp64_reference_tv':float((v-q).abs().sum())/2,'native_draw_outside_hf_support':token not in set(ids.tolist())})
+metrics=[x for x in rows if 'sample_key' in x];returned=[x for x in metrics if x['used_in_returned_answer']]
+firsts=[]
+for task in sorted(set(o['task'] for o in result['outputs'])):
+ cells=[o['cell'] for o in result['outputs'] if o['task']==task];first=[next(s for s in trace['sample'] if s['cell']==cell) for cell in cells];a,b=first
+ assert torch.equal(raw[a['target_key']]['target_logits'],raw[b['target_key']]['target_logits']) and torch.equal(raw[a['key']]['native_weights'],raw[b['key']]['native_weights']) and torch.equal(raw[a['key']]['rng_before'],raw[b['key']]['rng_before'])
+ firsts.append(a['posterior_ids']==b['posterior_ids']);assert firsts[-1]
+gap=max(x['actual_weight_tv_native_vs_configured_hf'] for x in returned);out={'status':'PASS_NATIVE_T1_Q_POINTMASS_RNG_CACHE_EMISSION_AND_CONTROL_DIAGNOSTIC','responses':4,'native_blocks':native_blocks,'native_computed_proposals':native_proposals,'first_native_draw_controls_pass':sum(firsts),'gpu_replayed_sample_calls':len(gpu['samples']),'masked_returned_tokens':masked_returned,'computed_probability_rows':len(metrics),'returned_probability_rows':len(returned),'returned_mean_actual_native_hf_tv':statistics.mean(x['actual_weight_tv_native_vs_configured_hf'] for x in returned),'returned_max_actual_native_hf_tv':gap,'returned_native_draws_outside_configured_hf_support':sum(x['native_draw_outside_hf_support'] for x in returned),'computed_native_draws_outside_configured_hf_support':sum(x['native_draw_outside_hf_support'] for x in metrics),'prediction':('FALSIFIED_RETURNED_MASK_FILTER' if masked_returned else 'SUPPORTED_FIXED_TRAIN2_CONDITIONAL_GATE_AND_HF_CONFIG_GAP' if gap>1e-6 else 'FALSIFIED_NO_HF_CONFIG_GAP_ON_CAPTURED_ROWS'),'rows':rows,'limits':p['limits']};(r/'analysis.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='rows'},indent=2))

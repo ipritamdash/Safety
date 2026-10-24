@@ -1,0 +1,433 @@
+{
+  "status": "PASS_ORIGINAL_NATIVE_SAVED_CUDA_DRAW_WEIGHT_AND_RNG_REPLAY",
+  "samples": [
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-0",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-1",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-2",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-3",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-4",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-5",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-6",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-7",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-8",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-9",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-10",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-11",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-12",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-13",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-14",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-15",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-16",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-17",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-18",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-19",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-20",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-21",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-22",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:serial-native-T1",
+      "key": "sample-23",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-24",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-25",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-26",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-27",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-28",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-29",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-30",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-31",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-32",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-33",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-34",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "key": "sample-35",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-36",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-37",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-38",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-39",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-40",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-41",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-42",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-43",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-44",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-45",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-46",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-47",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-48",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-49",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-50",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-51",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-52",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-53",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-54",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-55",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-56",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-57",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-58",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:serial-native-T1",
+      "key": "sample-59",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-60",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-61",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-62",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-63",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-64",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-65",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-66",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-67",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-68",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-69",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "key": "sample-70",
+      "draw_and_rng_identical": true,
+      "hf_configured_sparse_identical": true
+    }
+  ],
+  "new_responses": 0,
+  "new_updates": 0
+}

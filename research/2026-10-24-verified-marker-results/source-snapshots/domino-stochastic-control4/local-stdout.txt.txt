@@ -1,0 +1,25 @@
+{
+  "status": "PASS_NATIVE_T1_Q_POINTMASS_RNG_CACHE_EMISSION_AND_CONTROL_DIAGNOSTIC",
+  "responses": 4,
+  "native_blocks": 21,
+  "native_computed_proposals": 315,
+  "first_native_draw_controls_pass": 2,
+  "gpu_replayed_sample_calls": 71,
+  "masked_returned_tokens": 0,
+  "computed_probability_rows": 386,
+  "returned_probability_rows": 96,
+  "returned_mean_actual_native_hf_tv": 0.03184284332078708,
+  "returned_max_actual_native_hf_tv": 0.3429137413357325,
+  "returned_native_draws_outside_configured_hf_support": 3,
+  "computed_native_draws_outside_configured_hf_support": 16,
+  "prediction": "SUPPORTED_FIXED_TRAIN2_CONDITIONAL_GATE_AND_HF_CONFIG_GAP",
+  "limits": [
+    "Four benign TRAIN responses cannot establish population exactness, utility, safety, steering or speed. No heldout scoring.",
+    "Functional saved-state GPU replay plus conditional mathematical coupling interpretation, not empirical equality of full distributions. Cache/batch floating-point differences versus serial remain a limitation.",
+    "Computed future rows and returned/used rows reported separately. Same-logit HF helper diagnostic is not independently generated HF history or total causal effect.",
+    "Native BF16 weights normalized in CPU64 only for analysis; FP64 reference is diagnostic, never substituted into native sampling. HF sparse CPU64 tolerance2e-5 frozen before generation.",
+    "No new fitting/headvariants/ASD/insertion/guard/temperature/filter/seed/cap/backend/precision sweep or automatic failed-run rescue. All failures/nulls retained.",
+    "One L40S10min64GB8CPU, offline cached weights, natural exit; no servers/signals/other-owner process or control changes.",
+    "Not a new algorithm or first lossy-SD safety study. Config mismatch or stochastic answer differences alone demonstrate no semantic safety vulnerability."
+  ]
+}
