@@ -1,4 +1,4 @@
-# Is 0.52 the best attack? No. What binds it, and what to try next
+# What binds the 0.52 injection rate, and the attacks worth trying next
 
 2026-10-24. An independent analysis of the `ceiling-v1` artifacts and the rule implementations,
 run after `ARMC-SSD-CEILING.md` was published and after its finding 2 was reversed. Everything
