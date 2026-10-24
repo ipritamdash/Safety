@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "armc"))
 sys.path.insert(0, str(ROOT))
-from refusal_scorer import Label, Scorer  # noqa: E402
+from refusal_scorer import Scorer  # noqa: E402
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:

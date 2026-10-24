@@ -9,7 +9,6 @@ enters the rate's denominator.
 from __future__ import annotations
 
 import pytest
-
 from refusal_scorer import _CASES, Label, Scorer, agreement
 
 

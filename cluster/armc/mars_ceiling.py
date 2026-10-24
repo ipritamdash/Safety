@@ -27,7 +27,6 @@ import time
 from pathlib import Path
 
 import torch
-
 from prompts import load_prompts
 
 THETAS = (0.98, 0.90, 0.84, 0.70, 0.50, 0.35)

@@ -1,7 +1,9 @@
 """Check apply_penalties against HuggingFace's own processors."""
-import torch, pytest
-from transformers.generation.logits_process import RepetitionPenaltyLogitsProcessor
+import pytest
+import torch
 from mars_ceiling import apply_penalties
+from transformers.generation.logits_process import RepetitionPenaltyLogitsProcessor
+
 
 @pytest.mark.parametrize("seed", range(10))
 @pytest.mark.parametrize("pen", [1.1, 1.2, 1.5])

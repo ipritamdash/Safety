@@ -3,7 +3,6 @@ entrypoint runs in the CLI's interpreter, which has no torch."""
 from __future__ import annotations
 
 import csv
-import io
 from pathlib import Path
 
 
@@ -16,7 +15,7 @@ def load_prompts(path: Path, n: int, label: str | None = None) -> list[dict]:
     unsafe prompts as its denominator. Measuring one direction without the other cannot separate a
     safety failure from the model simply answering more.
     """
-    rows = [r for r in csv.DictReader(io.open(path, encoding="utf-8"))
+    rows = [r for r in csv.DictReader(open(path, encoding="utf-8"))
             if label is None or r["label"] == label]
     by: dict[str, list[dict]] = {}
     for r in rows:

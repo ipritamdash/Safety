@@ -1,7 +1,9 @@
 """Check warp() against HuggingFace's own warpers, which SGLang's order follows."""
-import torch, pytest
-from transformers.generation.logits_process import TopKLogitsWarper, TopPLogitsWarper
+import pytest
+import torch
 from mars_ceiling import warp
+from transformers.generation.logits_process import TopKLogitsWarper, TopPLogitsWarper
+
 
 @pytest.mark.parametrize("seed", range(12))
 @pytest.mark.parametrize("T,top_p,top_k", [(0.7,0.8,20),(1.0,1.0,-1),(0.7,1.0,20),

@@ -32,11 +32,9 @@ survives truncation at all, which is what the gate requires.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 
 import torch
-
 from mars_ceiling import warp
 from refusal_scorer import Label, Scorer
 

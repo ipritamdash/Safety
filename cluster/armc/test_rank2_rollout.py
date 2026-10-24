@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import pytest
 import torch
-
 from rank2_rollout import Step, decode, gate_open, measure_prompt, summarise
 from refusal_scorer import Scorer
 
