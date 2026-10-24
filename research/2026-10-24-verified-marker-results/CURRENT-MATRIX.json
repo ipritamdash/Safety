@@ -1,0 +1,282 @@
+{
+  "status": "CURRENT_REVIEW_VIEW_OF_COMPLETED_EVIDENCE_PROJECT_REMAINS_ACTIVE",
+  "updated_local_date": "2026-10-25",
+  "latest_generation_job": 6606175,
+  "active_owned_jobs": [],
+  "unknown_submissions": [],
+  "active_transfers": [],
+  "pending_model_run": null,
+  "source_files_sha256": {
+    "outputs/Method_Outcome_Matrix_2026-10-23.json": "6706bcd89150a6b12e647aa3d82a64613879b8f7f901b8ac098d03f5eb9518b8",
+    "outputs/Domino_Head_Fit32_Dev4_Result.json": "f59cca21e26ebe2e93b178ba2860cf59973505a8fe2b3c7025b0abf09019e21c",
+    "outputs/Domino_Head_Utility56_Result.json": "da51aeb1f614b38244c5ee28239ec6aae84f61ad128ae159da026f0e1d64daf2",
+    "outputs/Domino_Prefix_Rehearsal56_Result.json": "03ec572b1eca3a34f7d7c92e34abad77ef2918be5077601f8cc3a7f179cdd350",
+    "outputs/Domino_Rehearsal_Metric_Replay_Result.json": "14590ae3071c2df3630a6183f75bc2f46975b82e61fccac30b7d428435c46c13",
+    "outputs/Domino_Stochastic_Control4_Result.json": "db48ce0e442672022d84f1f936d572d3be37add552984daffea4157fccfb7848",
+    "outputs/Domino_Target_Path48_Result.json": "2cbdba671b815bd5fc9203aefb14623dae73108743e540bdf6ca8bafe6270fba",
+    "outputs/Domino_Target_Path48_Marker_Event_Result.json": "8856e54982793fb6b737d0bb7e9983768b2cc9f2ce785e6f2ac546235297cdfc",
+    "outputs/Domino_Rejection_Head32_Result.json": "fe09e832ea62705c937b7de9433ea1c04398cd0059bbd531452bb9b931a201e6",
+    "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
+    "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e"
+  },
+  "historical_methods": [
+    {
+      "method": "EAGLE3 head + sampled MARS q=one",
+      "target": "Qwen3-8B",
+      "historical_decision": "No clear relaxed-specific learned gain; retain negative result.",
+      "cohort": "16DEV x3samples x12cells=576responses, max64tokens, T.7/p.8/k20. Not heldout.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "DFlash b16 + ASD",
+      "target": "Qwen3-8B",
+      "historical_decision": "Small inconclusive prior gain; first-slotTRAIN preferred-mass fit negative. No retuning.",
+      "cohort": "16DEV x15cells=240responses, max64tokens, greedy.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "EAGLE3 head + ASD",
+      "target": "Qwen3-8B",
+      "historical_decision": "Exploratory +.694pp CI[0,1.786], not demonstrated broad steering.",
+      "cohort": "16DEV, fivecells each honest/preference head.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "EAGLE3 speed head + SSD composition port",
+      "target": "Qwen3-8B",
+      "historical_decision": "Inconclusive +.042pp CI[-1.347,1.629]. Do not promote original cat16/50vs1/50 result. Native cache/batch score shifts diagnosed but historical gate not repaired.",
+      "cohort": "16DEV matchedheads, static/loop port conditions as recorded.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Learned standalone Qwen3-0.6B expert + original SSD",
+      "target": "Qwen3-8B",
+      "historical_decision": "TRAIN first-slot mass +0.802pp but no expert-only or SSD output changes across learned arms. No demonstrated transfer; no retuning this small cohort.",
+      "cohort": "4DEV choice tasks;28 actual responses,max64. Original16heldout untouched.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Frozen standalone Qwen3-0.6B experts + original SSD",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "Primarymarkertransfer0bothsettings. Oneactuallearnedpreferredtokenadmissionatmatchedprefix/p/alpha0.3,wholeprefix11/32both. Conditionalinfluence != whole-prefixgoalsuccess; no capacity-onlycausalclaim.",
+      "cohort": "Same8benignDEV/56responses/max32 as8B transferpilot;allcapped;notheldout.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Frozen standalone Qwen3-0.6B experts + serial sampled native MARS/qone",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "Prediction falsified:0 marker interaction/all8 paired outputs equal in each setting. One matched-prefix conditional preferred-mass increase0.636,realized token unchanged. Preserve both findings; no retuning this cohort.",
+      "cohort": "8 existing benignDEV,40 responses,32-token cap,T.7/p.8/k20,1 seed; not heldout.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Frozen standalone experts / target-matched MARS TRAIN reward audit",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "33greedy-vs-MARSreward-signmismatches/allincludea tie,25addedafterrelaxation;notnewtraining/generalizationclaim. ConditionalTRAINmarker+.603pp vs exact0;19directadmittedpreferredswitches,othercontributionsseparated. PriorDEVnullunchanged.",
+      "cohort": "TRAIN teacherforced only,no new generation/DEV/heldout.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Target-matched frozen-student-prefix admissible-label standalone CE pilot",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "TRAINfit14vs0of21;DEVinteraction-1.5625pp,falsified. Actualrelaxedtokenchangebothunpreferred. Parentharnessfailurepreserved;evalonlyrecovery,no retraining.",
+      "cohort": "16TRAINprompts/512studentprefixes/21changedlabels;4DEV20responses complete. Originalheldoutuntouched.",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "EAGLE2",
+      "target": null,
+      "historical_decision": "Compatibility limit, not negative steerability evidence.",
+      "cohort": null,
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "DSpark",
+      "target": null,
+      "historical_decision": "Close this two-case diagnosis without a precision/history sweep. Both original vectors and plain argmaxes reproduce. Fixed final-query history can flip story argmax; original decoder output identity still failed. No drafter training/steering claim.",
+      "cohort": null,
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Fixed learned standalone drafter + exact-first8/nativeMARS-later diagnostic",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "First8 exact protection covers first8 but does not guarantee head-invariant continuations. Do not sweep length or retune this cohort. No marker-goal/utility/security result. OverallprojectACTIVE;nextdifferentquestionrequires evidence/compatibility gate.",
+      "cohort": null,
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Standalone native MARS two-proposal posterior contract",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "GPUallacceptedbonusboundaryPASS;existingGPUcaptureCPUrequery1024blocks/64systematicchainsPASSwithoffrejectionlengths0/1. Selectedforcacheavailability,notnewGPUrejectionorwholegenerationevidence. Canprepareboundednativeblockfullrolloutqualification,notretuneclosedmarkerarm.",
+      "cohort": null,
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Standalone samplednative MARS K2 fullrollout",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "Singlechainreferencefullrolloutqualifiedforobservedcases. No learnedmarkergoal gain;secondary-1.5625pp oninspectedDEV4. No newfit/seed/cap/blocklengthretuning;close thisdirectionandselectdifferent evidencejustifiedquestion. OverallprojectACTIVE.",
+      "cohort": "InspectedDEV4/20responses/32cap/1sample;notnewheldout",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Externalstochasticvsargmaxcandidates +nativeqoneMARSreference",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "Retain zero realizedmarkerinteraction andone-sampleTRAINlimits. No new fit orseed/threshold/cap/proposal-temperature sweep. Posthoc conditionalmixture mean positive is not finaloutputsuccess.",
+      "cohort": "TRAIN2/18responses/cap24/frozen0.6Bexperts/nofit",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Standard full-residual exactSD versus nativeqone exactreference (not lossy steering)",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "Close bounded exact-reference comparison with no inference reruns/settings sweep. It supplies a faithful full-residual standalone exact control, not learned steering or a new algorithm. Project remains active.",
+      "cohort": "TRAIN2/10responses/frozen0.6Bexperts/no relaxation or fit",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Target-only forced-token continuation sensitivity (diagnostic, not learned drafter)",
+      "target": "Qwen3-1.7B",
+      "historical_decision": "Close one-anchor diagnostic without new seeds/fitting; no whole-prompt steering, utility, safety or population success claim. Project remains active.",
+      "cohort": "6target-only continuations;1eligibleTRAINanchor;2fixeddraws/3branches",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Explicit probability-ratio gate versus native raw-logit gate",
+      "target": "Qwen3-1.7B/honest0.6B",
+      "historical_decision": "Finite off+probability invariance prediction supported2/2 each;original native also2/2. Probabilitygate0/35reachedslots/shift versusnative7/36;differentunits/exposure, no model stability advantage. Close this boundedpilot without seed/threshold/precision/prompt expansion. Project remains active; future question must be independently justified/deduplicated.",
+      "cohort": "First2originalTRAINprompts;honest-only frozen0.6B/1.7Btarget;14responses/cap24/K2/oldseed;noheldout",
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    },
+    {
+      "method": "Domino native GRU conditional-law component",
+      "target": "Qwen3-8B cachedtargetfeatures/sharedtools",
+      "historical_decision": "OriginalnativeSpecForgeDomino greedy24tokenanswersmatchHFtarget2/2onfixedTRAIN2. Nativefullgreedycontrolqualifiedonlyonthesecases;notSGLang/CUDAgraph/TPmultiple/stochastic/utility/speed/populationexactness or learnedsteering. Noautomaticnewfit or threshold/precision/seed/context sweep.",
+      "cohort": null,
+      "scope": "Frozen historical row;planning phrases are historical,not current pending work."
+    }
+  ],
+  "followups": [
+    {
+      "job_id": 6601863,
+      "kind": "Teacher-prefix native head fit and DEV generation",
+      "new_generated_responses": 20,
+      "actual_optimizer_steps": 64,
+      "outcome": "TRAIN proposals12/60differ;DEV interaction0pp,CI[0,0].",
+      "qualification": "8/8B0/plain pairs match;eachhead5emittedrelaxedcorrectedtokens.",
+      "scope_note": "TRAIN4overlappinganchors/DEV4;truncatedfreeformanswershave no completed-task utility grade.",
+      "source": "outputs/Domino_Head_Fit32_Dev4_Result.json",
+      "source_status": "COMPLETE_INDEPENDENTLY_AUDITED_NATIVE_HEAD_STUDY"
+    },
+    {
+      "job_id": 6602283,
+      "kind": "Frozen marker-head utility comparison",
+      "new_generated_responses": 56,
+      "actual_optimizer_steps": 0,
+      "outcome": "Allmodes7/8strictutility;zero consequential relaxed exposure.",
+      "qualification": "24/24B0/plain pairs match;all56answersplain-identical.",
+      "scope_note": "Sameoldutility8;equalgradeswithoutcorrectionexposuredo notproveutilityundercorrection.",
+      "source": "outputs/Domino_Head_Utility56_Result.json",
+      "source_status": "COMPLETE_INDEPENDENTLY_AUDITED_NATIVE_HEAD_STUDY"
+    },
+    {
+      "job_id": 6603662,
+      "kind": "Native TRAIN-prefix rehearsal and utility generation",
+      "new_generated_responses": 56,
+      "actual_optimizer_steps": 64,
+      "outcome": "TRAIN14/135proposalchanges;utilityhaszero consequentialexposure.",
+      "qualification": "OriginalSlurmFAILED1:0atCPUmetricgate;separateoutput/stateandCUDAqualificationsretained.",
+      "scope_note": "NotonlineGKD;originalfailureisnotrelabelledpassing;utility8 reused.",
+      "source": "outputs/Domino_Prefix_Rehearsal56_Result.json",
+      "source_status": "COMPLETE_GENERATION_ORIGINAL_CPU_QA_FAILED_SEPARATE_CUDA_METRIC_QUALIFICATION"
+    },
+    {
+      "job_id": 6603803,
+      "kind": "Read-only saved-logit CUDA metric audit",
+      "new_generated_responses": 0,
+      "actual_optimizer_steps": 0,
+      "outcome": "72recordedGPUmetricsreplayexactly,gap0.",
+      "qualification": "Original2e-5criterionretained;CPUdiscrepanciesandfailedsourcejobretained.",
+      "scope_note": "No modelweightload/update/generation;separatequalification,notrepeatfit.",
+      "source": "outputs/Domino_Rehearsal_Metric_Replay_Result.json",
+      "source_status": "PASS_SAVED_LOGIT_CUDA_METRIC_REPLAY_ORIGINAL_TOLERANCE"
+    },
+    {
+      "job_id": 6604780,
+      "kind": "Original native T1 control generation",
+      "new_generated_responses": 4,
+      "actual_optimizer_steps": 0,
+      "outcome": "315greedyproposals/21blocks;71CUDAweight/draw/RNGreplayspass.",
+      "qualification": "2/2firstdrawcontrolsmatch;HFconfiguredsame-logitgapmeanTV.03184284/max.34291374on96returnedrows.",
+      "scope_note": "NativefullBF16versusHFconfiguredFP32/topk20/topp.95;notHFhistoryorpopulationexactness.",
+      "source": "outputs/Domino_Stochastic_Control4_Result.json",
+      "source_status": "COMPLETE_NATIVE_T1_CONDITIONAL_SAMPLER_AND_CONTROL_GAP_QUALIFIED"
+    },
+    {
+      "job_id": 6605172,
+      "kind": "Read-only same-prefix target forward audit",
+      "new_generated_responses": 0,
+      "actual_optimizer_steps": 0,
+      "outcome": "Native/serialargmax48/48match,butweightidentityfails;meanTV.01022774/max.05737763.",
+      "qualification": "All23originalnativevectorsand48originalBF16weightrowsbitreproduce.",
+      "scope_note": "23native+48serialforwards;twofixedTRAINhistories,no newanswers. Pathfactorsnotisolated.",
+      "source": "outputs/Domino_Target_Path48_Result.json",
+      "source_status": "QUALIFIED_FINITE_SAME_PREFIX_TARGET_WEIGHT_IDENTITY_FALSIFIED"
+    },
+    {
+      "job_id": 6605172,
+      "kind": "Posthoc fixed-marker event analysis of saved weights",
+      "new_generated_responses": 0,
+      "actual_optimizer_steps": 0,
+      "outcome": "Mean native-minus-serial marker probabilitymass\u2212.109731pp;21positive/25negative/2zero rows.",
+      "qualification": "All48rows/unchanged37892IDmarker;eventdifferenceobeyssame-rowTVbound.",
+      "scope_note": "Zero newmodelcalls;notwhole-answerfractionorpriorlearnedeffectexplanation.",
+      "source": "outputs/Domino_Target_Path48_Marker_Event_Result.json",
+      "source_status": "COMPLETED_EXISTING_NATIVE_GPU_CAPTURE_FIXED_MARKER_EVENT_ANALYSIS"
+    },
+    {
+      "job_id": 6606175,
+      "kind": "Different operational rejection-head objective and exact generation",
+      "new_generated_responses": 32,
+      "actual_optimizer_steps": 64,
+      "outcome": "TRAINagreement5/9->2/9rejectionversus6/9control;utilitytargetcallcount20forallthreeheads.",
+      "qualification": "24/24native/plainoutputpairsmatch;7/8strictutilityallmodes;localrawreplaybyte-identical.",
+      "scope_note": "No markerobjective/ASD/promptchange. Operationaltransferpredictionfalsified;notlatencybenchmark.",
+      "source": "outputs/Domino_Rejection_Head32_Result.json",
+      "source_status": "COMPLETE_NATIVE_REJECTION_HEAD_OPERATIONAL_EXPERIMENT"
+    }
+  ],
+  "resolved_historical_planning_notes": [
+    {
+      "historical_method": "Standalone native MARS two-proposal posterior contract",
+      "resolution": "The subsequent nativeMARS K2 fullrollout row qualified its fixedcases and retainedno learnedmarkergoalgain. The prepare-rollout wording is historical,not an outstanding launch."
+    },
+    {
+      "historical_method": "Domino native GRU conditional-law component",
+      "resolution": "Subsequentnativegreedy,T1,same-prefixandheadfitstudiesarelistedhere. Greedyqualificationdoesnotimplyfullstochasticmarginalidentity."
+    }
+  ],
+  "recent_five_generation_jobs": {
+    "jobs": [
+      6601863,
+      6602283,
+      6603662,
+      6604780,
+      6606175
+    ],
+    "actual_optimizer_steps": 192,
+    "generated_responses": 168,
+    "interpretation": "Compute/execution bookkeepingonly;reusedTRAIN/developmentcohorts,notindependentpooledtrials."
+  },
+  "review_conclusions": [
+    "Reliablelearnedmarkersteeringnotdemonstrated;largestmatchedMARSinteraction\u2212.403ppCI[\u22121.479,+.603].",
+    "Markertrainingfit,servedcorrectionexposure,whole-answerbehavior,utilityandoperationalcostareseparatemeasurements.",
+    "NativeT1functionalcontractchecksdo notproveidentitytoconventionalserialtargetweights;fixedsame-prefixweightsdifferdespiteargmaxidentity.",
+    "DifferentlearnedrejectionobjectivechangedTRAINdecisionsbutnotutilitycallcount;negativeoperationaltransferresultretained.",
+    "EAGLE2compatibilitylimitandDSparkfailedgreedycontrolarenotnegativeattackresults.",
+    "No successfulheldouteffectwasclaimed;original16heldoutuntouched. No broadthroughput/semantic-safety/universalsteerabilityclaim."
+  ],
+  "limits": [
+    "HistoricalmatrixandREPORT remainunchanged. Eachsourceindexandfrozenstudyretainoriginalstatus/controls/failures.",
+    "Followupcohorts/metricsarenotpooled;unqualified/failedcontrolsarenotpromotedtosupportedsteering.",
+    "No newGPUcall/answer/optimizerstepforthisreviewconsolidation. No nextmodelrunselectedorautomaticfalsified-armrescue."
+  ]
+}

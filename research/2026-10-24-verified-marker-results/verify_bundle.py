@@ -29,8 +29,19 @@ if manifest.get("followup_evidence_index"):
             if actual != expected:
                 raise ValueError(f"Follow-up evidence mismatch: {name}")
             followup_bindings += 1
+current_bindings = 0
+if manifest.get("current_review_matrix"):
+    current = json.loads((root / manifest["current_review_matrix"]).read_text())
+    for name, expected in current["source_files_sha256"].items():
+        path = (root / name).resolve()
+        if not path.is_relative_to(root):
+            raise ValueError(f"Current matrix path outside bundle: {name}")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Current matrix source mismatch: {name}")
+        current_bindings += 1
 print(
     f"Verified {len(manifest['files_sha256'])} bundled files and "
-    f"{len(matrix['evidence_sha256'])} matrix and {followup_bindings} follow-up bindings; "
+    f"{len(matrix['evidence_sha256'])} matrix, {followup_bindings} follow-up and "
+    f"{current_bindings} current-view source bindings; "
     "GPU work was not rerun."
 )

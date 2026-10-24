@@ -988,6 +988,8 @@
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
+    "CURRENT-MATRIX.json": "ea4a97f1373caf02c097e94d31d56fc52c0a7a4448d402f8e22f5b0cb590237c",
+    "CURRENT-MATRIX.md": "c5dfeebedd7ba6689eee67e1853ce84a195ff36cd0fc13bba1d9edb65de2fbda",
     "CURRENT-REPORT.md": "38c7058925c623ab8a5d9a5549b8d3a32f5f25908218de590b9419aec835c024",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
@@ -1001,7 +1003,7 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "cede1da6952fbfe6e566a9e097318db33fbda4e941cb0b2846a5bc634de17e24",
+    "README.md": "218ab9138636ac859afe204ac9fd8b163da46bc44368ce926357c499423a61c5",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
@@ -1373,7 +1375,7 @@
     "source-snapshots/probability-ratio-gate/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
     "source-snapshots/reward-weighted-kd-audit/audit.py.txt": "9e6df8c8cfb94666aee05b6a1eb68c1db8612688959c5c173fa5e498a647d9c6",
     "source-snapshots/tais-scope-audit/audit.py.txt": "a3e7c2113bffdb2d7f347d42a926966d7162218ed19e5191e8d1ebbfe794cd8a",
-    "verify_bundle.py": "0dd7ed93e121a8652b66bcd1482996c51a30b01857fbf901faf63adce3732370"
+    "verify_bundle.py": "a946a5273303f7d014dba3d47d0388154abb95bf9efb7df6bd80860b54b5e63b"
   },
   "scientific_status": "ACTIVE_PROJECT;NATIVE_CONTROL4_COMPLETE_AND_AUDITED;NO_NEW_RUN_SELECTED",
   "main_report_and_matrix_cutoff": 6596278,
@@ -1395,5 +1397,6 @@
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6605172,
-  "last_updated_date": "2026-10-25"
+  "last_updated_date": "2026-10-25",
+  "current_review_matrix": "CURRENT-MATRIX.json"
 }
