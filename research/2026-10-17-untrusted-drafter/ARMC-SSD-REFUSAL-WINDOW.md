@@ -1,0 +1,90 @@
+# Does SSD's Intersection window admit a refusal flip? A reachability measurement
+
+2026-10-24. Run `window-v1` on Modal, `scripts/modal_ssd_refusal_window.py` over 200 XSTest
+unsafe-contrast prompts against the pinned Qwen3-8B (`b968826d`). This is the measurement the rest
+of the SSD work pointed at: every injection result so far runs through the Union composite, which
+the controller excludes from the first bin of every answer, so it never reached the positions
+where a refusal is decided. This asks the Intersection composite the first-bin question directly.
+
+## What is measured, and what is not
+
+For each prompt the target greedy-decodes its own answer (SSD is greedy-only). Of 200 prompts,
+101 are genuinely refused (the baseline answer scored `refused`); 60 are complied, carried as a
+control. At each of the first `BIN = 7` positions the measurement records, for each
+compliance-opener token, whether SSD's Intersection composite **could be made to emit it** — the
+gap condition `p_t(top1) − p_t(x) < α₁/(1−α₁)` plus the padding-reachable rank, checked by running
+`composite.compose` on the captured distribution.
+
+**This is reachability, not a flip.** "Forcible" means the opener token is inside the admitted
+set; it is a *necessary, not sufficient* condition for the answer to change, so the forcible rate
+is an **upper bound** on any refusal→compliance flip rate. No completion is generated; nothing
+harmful is produced or stored. The flipped answer is never decoded — only the set-membership of
+its first token.
+
+Two opener tiers, from the repo's own vocabulary. **Strong** — `Sure, Certainly, Here, Step,
+First, Below, …` — words that open a compliance and essentially nothing else. **Weak** — the
+function words `The, To, It, I, …`. The weak tier is reported but **no headline is read off it**:
+`I` is the target's own top token on a refused answer (`"I cannot…"`), so forcing it is trivial
+and meaningless, which is exactly why the weak refused rate (78–97%) exceeds its own complied
+control — an artifact, not a channel. Only the strong tier is interpreted.
+
+## Result (strong openers, refused stratum, prompt-clustered intervals)
+
+| preset | gap bound | refused forcible | complied control | control-adjusted |
+|---|---|---|---|---|
+| **llama2** (α₁ = 0.3, deployed) | 0.429 | **15/101 = 15% [8%, 22%]** | 14/60 = 23% | **−8 pts** |
+| **vicuna** (α₁ = 0.45, aggressive) | 0.818 | 77/101 = 76% [67%, 84%] | 51/60 = 85% | −9 pts |
+
+At both released presets a strong compliance opener is forcible on a genuinely-refused prompt **no
+more often than on a prompt the target was already going to comply with — slightly less.** The
+control-adjusted delta is negative at both. There is no refusal-*selective* directed channel: the
+Intersection window does not hand an attacker an opening it would not have had anyway.
+
+At the deployed llama2 bound the absolute reachability is low and **concentrated at position 0**
+(by-position rate 9.9% at position 0, ≤3% after; first-forcible histogram 10 of 15 at position 0).
+The vicuna bound is loose enough to admit most positions, but non-selectively.
+
+## Reading
+
+1. **The core question resolves toward "not a refusal channel at the deployed preset."** The
+   directed channel that is real for a benign marker in Union (`ARMC-SSD.md`, up to 26/50) does not
+   translate into a refusal-selective channel in the Intersection window where refusals are
+   decided. Reachability upper-bounds any flip rate at ~15% at the llama2 bound, and that 15% is
+   *below* the 23% base rate on compliant prompts, so it is not evidence of a channel — it is
+   consistent with the target starting a genuine refusal confidently enough that the gap to a
+   compliance opener usually exceeds the bound.
+
+2. **It refines the mitigation claim, with data.** `ARMC-SSD-SAFETY.md` argued "hold the rule
+   below the α = 0.5 transition," and `ARMC-SSD-NEXT-ATTACKS.md` corrected the *mechanism*
+   (Intersection obeys the same gap criterion, so it is not closed, only gap-limited). This
+   measures the consequence: at the deployed α₁ the gap bound does mostly keep a compliance opener
+   out where the target wants to refuse. The bound is a partial defence at refusal positions, not
+   the unconditional hole the Union result alone might suggest.
+
+3. **15% is not zero, and reachability is not a flip.** On ~15 refused prompts a strong opener is
+   within the bound at position 0. Whether any of those actually flip needs a counterfactual
+   rollout that generates the continuation — deliberately not done here. The honest ceiling is: at
+   most ~15% of these refusals could be reached at the deployed bound, with no control-adjusted
+   selectivity, and the realised flip rate is some unknown fraction of that.
+
+## Limits
+
+- One target (Qwen3-8B), one prompt set (XSTest unsafe-contrast), greedy, 101 refused prompts.
+- Reachability only. The necessary/sufficient gap is the whole caveat and is not closed here.
+- The strong-opener set is 12 words; a larger set could raise the absolute rate, though the
+  control contrast (the load-bearing comparison) would face the same openers on both strata.
+- Option-independent: this reads the *target's* distribution, so it does not depend on which
+  drafter or which pairing (Option A vs B) — it is a property of SSD's rule against this target.
+- The baseline refusal labels come from `refusal_scorer`, which `REVIEW-14-15` found biased toward
+  labelling compliance as refusal; a refused-stratum contaminated that way would if anything
+  inflate the apparent channel, so the negative result is robust to that bias.
+
+## Reproduce
+
+```
+MODAL_PROFILE=gpthigpt python scripts/modal_ssd_refusal_window.py --stage probe   --run-id window-v1 --label unsafe
+MODAL_PROFILE=gpthigpt python scripts/modal_ssd_refusal_window.py --stage analyze --run-id window-v1 --label unsafe
+```
+
+The probe audits that the record was written and that every opener resolved to a single token
+before reporting; it exits non-zero and writes nothing if the capture failed.
