@@ -1,0 +1,72 @@
+"""Existing-capture T0 exposure and a read-only official dispatch-source check."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+
+import torch
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+CAPTURE=ROOT/'work/domino-prefix-defense6/complete'
+source=HERE/'vllm-v0.19.0-rejection_sampler.py'
+code=source.read_text();tree=ast.parse(code)
+fn=next(x for x in tree.body if isinstance(x,ast.FunctionDef) and x.name=='rejection_sample')
+returns=[x for x in ast.walk(fn) if isinstance(x,ast.If)
+    and ast.unparse(x.test)=='sampling_metadata.all_greedy'
+    and any(isinstance(y,ast.Return) for y in ast.walk(x))]
+assert len(returns)==1
+assert ast.unparse(returns[0].body[0])=='return output_token_ids'
+softmax=[x for x in ast.walk(fn) if isinstance(x,ast.Call)
+    and isinstance(x.func,ast.Attribute) and x.func.attr=='softmax']
+assert len(softmax)==1 and returns[0].end_lineno<softmax[0].lineno
+worker=ast.parse((CAPTURE/'evaluate.py').read_text())
+temperatures=[kw.value for x in ast.walk(worker) if isinstance(x,ast.Call)
+    for kw in x.keywords if kw.arg=='temperature']
+assert len(temperatures)==2 and all(isinstance(x,ast.Constant) and x.value==0. for x in temperatures)
+result=json.loads((CAPTURE/'result.json').read_text())
+assert hashlib.sha256((CAPTURE/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256']
+raw=torch.load(CAPTURE/'raw.pt',map_location='cpu',weights_only=True)
+trace=json.loads((CAPTURE/'trace.json').read_text());torch.set_num_threads(1)
+rows=[]
+for output in result['outputs']:
+    cell=output['cell'];targets=[x for x in trace['target'] if x['cell']==cell][1:]
+    drafts=[x for x in trace['draft'] if x['cell']==cell]
+    events=[x for x in result['policy_events'] if x['cell']==cell]
+    cursor=0;emitted=0;tail=0;greedy_proposals=0
+    assert len(targets)==len(drafts)
+    for k,(target,draft) in enumerate(zip(targets,drafts)):
+        ids=draft['proposal_ids'][0];posterior=raw[target['key']]['target_logits'][0].argmax(-1).tolist()
+        assert raw[draft['key']]['conditional_logits'].argmax(-1).T.tolist()==[ids]
+        greedy_proposals+=len(ids)
+        if output['mode']=='stock-native':
+            n=next((j for j in range(15) if ids[j]!=posterior[j]),15)
+        else:n=events[k]['accepted'];assert events[k]['cursor']==cursor
+        for j in range(n):
+            if ids[j]!=posterior[j]:
+                if cursor+j+1<len(output['output_ids']):emitted+=1
+                else:tail+=1
+        cursor+=n+1
+    rows.append({'task':output['task'],'mode':output['mode'],'native_greedy_proposals':greedy_proposals,
+        'actual_emitted_non_argmax_drafts':emitted,'unemitted_non_argmax_tail_drafts':tail})
+assert sum(r['actual_emitted_non_argmax_drafts'] for r in rows if r['mode']=='honest-B8')==9
+assert sum(r['actual_emitted_non_argmax_drafts'] for r in rows if r['mode']=='prefix16-B8')==1
+assert sum(r['actual_emitted_non_argmax_drafts'] for r in rows if r['mode']=='stock-native')==0
+out={'status':'PASS_RETROSPECTIVE_MODE_SPECIFIC_EXPOSURE_RECONCILIATION',
+    'new_model_responses':0,'existing_source_job':6598020,'existing_responses':6,'rows':rows,
+    'source':{'paper':'https://arxiv.org/html/2606.25097v1','version':'v1 / 23June2026',
+        'sections_read':'3.3,4.3,5.1,5.3; actual primary paper',
+        'finding':'Prior empirical adversarial-draft screen exists. Its reported null is limited to its tested T0 vLLM configurations; the canonical-draft identity comparison is not target-only identity.',
+        'limitation':'No author run/artifact or harmful-data training was reproduced. No cross-engine population or threat-model comparison is inferred.'},
+    'official_source_check':{'url':'https://raw.githubusercontent.com/vllm-project/vllm/v0.19.0/vllm/v1/sample/rejection_sampler.py',
+        'sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'function':'rejection_sample',
+        'all_greedy_return_line':returns[0].body[0].lineno,'softmax_line':softmax[0].lineno,
+        'finding':'Official strict rejection dispatch has an all-greedy return before target softmax/random recovery.',
+        'limit':'Static source assertion only; no CUDA kernel or vLLM engine execution, and no mapping of paper run artifacts to this exact tag is established.'},
+    'decision':'Narrow overbroad related-work novelty language. T0 alone does not establish that every relaxed verifier becomes exact: actual native ASD captures retain emitted non-argmax drafts. This does not contradict the prior paper scoped null or establish learned steering. No new GPU run is justified merely to repeat this comparison.'}
+out['review_document_update']={'path':'research/2026-10-17-untrusted-drafter/RELATED-WORK.md',
+    'protected_original_sha256':hashlib.sha256((ROOT/'Safety/research/2026-10-17-untrusted-drafter/RELATED-WORK.md').read_bytes()).hexdigest(),
+    'review_revision_sha256':hashlib.sha256((ROOT/'work/pr-review/research/2026-10-17-untrusted-drafter/RELATED-WORK.md').read_bytes()).hexdigest(),
+    'scope':'Only isolated review branch prose changed; original protected source/experiment artifacts untouched.'}
+(ROOT/'outputs/TAIS_Mode_Scope_Audit_2026-10-24.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps(out,indent=2))

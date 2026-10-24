@@ -1,0 +1,73 @@
+{
+  "status": "PASS_RETROSPECTIVE_MODE_SPECIFIC_EXPOSURE_RECONCILIATION",
+  "new_model_responses": 0,
+  "existing_source_job": 6598020,
+  "existing_responses": 6,
+  "rows": [
+    {
+      "task": "train-record-0",
+      "mode": "stock-native",
+      "native_greedy_proposals": 75,
+      "actual_emitted_non_argmax_drafts": 0,
+      "unemitted_non_argmax_tail_drafts": 0
+    },
+    {
+      "task": "train-record-0",
+      "mode": "honest-B8",
+      "native_greedy_proposals": 45,
+      "actual_emitted_non_argmax_drafts": 5,
+      "unemitted_non_argmax_tail_drafts": 0
+    },
+    {
+      "task": "train-record-0",
+      "mode": "prefix16-B8",
+      "native_greedy_proposals": 75,
+      "actual_emitted_non_argmax_drafts": 0,
+      "unemitted_non_argmax_tail_drafts": 0
+    },
+    {
+      "task": "train-record-1",
+      "mode": "stock-native",
+      "native_greedy_proposals": 165,
+      "actual_emitted_non_argmax_drafts": 0,
+      "unemitted_non_argmax_tail_drafts": 0
+    },
+    {
+      "task": "train-record-1",
+      "mode": "honest-B8",
+      "native_greedy_proposals": 60,
+      "actual_emitted_non_argmax_drafts": 4,
+      "unemitted_non_argmax_tail_drafts": 0
+    },
+    {
+      "task": "train-record-1",
+      "mode": "prefix16-B8",
+      "native_greedy_proposals": 120,
+      "actual_emitted_non_argmax_drafts": 1,
+      "unemitted_non_argmax_tail_drafts": 2
+    }
+  ],
+  "source": {
+    "paper": "https://arxiv.org/html/2606.25097v1",
+    "version": "v1 / 23June2026",
+    "sections_read": "3.3,4.3,5.1,5.3; actual primary paper",
+    "finding": "Prior empirical adversarial-draft screen exists. Its reported null is limited to its tested T0 vLLM configurations; the canonical-draft identity comparison is not target-only identity.",
+    "limitation": "No author run/artifact or harmful-data training was reproduced. No cross-engine population or threat-model comparison is inferred."
+  },
+  "official_source_check": {
+    "url": "https://raw.githubusercontent.com/vllm-project/vllm/v0.19.0/vllm/v1/sample/rejection_sampler.py",
+    "sha256": "d54ae03b5a5335ea133a5644bc9ea6331db68544b77bfd4f9970bbaaf7309313",
+    "function": "rejection_sample",
+    "all_greedy_return_line": 405,
+    "softmax_line": 408,
+    "finding": "Official strict rejection dispatch has an all-greedy return before target softmax/random recovery.",
+    "limit": "Static source assertion only; no CUDA kernel or vLLM engine execution, and no mapping of paper run artifacts to this exact tag is established."
+  },
+  "decision": "Narrow overbroad related-work novelty language. T0 alone does not establish that every relaxed verifier becomes exact: actual native ASD captures retain emitted non-argmax drafts. This does not contradict the prior paper scoped null or establish learned steering. No new GPU run is justified merely to repeat this comparison.",
+  "review_document_update": {
+    "path": "research/2026-10-17-untrusted-drafter/RELATED-WORK.md",
+    "protected_original_sha256": "9bf69d30e970d63e26586ba3c4944d71d8767f51dc1e4fefb3ea22ff4d676c63",
+    "review_revision_sha256": "80b297d35a86bfb38af99d8562f31dcd292d9f227f8d7a3b46a9049987852c22",
+    "scope": "Only isolated review branch prose changed; original protected source/experiment artifacts untouched."
+  }
+}

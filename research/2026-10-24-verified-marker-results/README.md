@@ -11,6 +11,8 @@ qualification. No merge or deployment is requested.
 
 ## Start here
 
+- [Prior-work/mode scope correction](SCOPE-NOTE.md): earlier adversarial-draft work acknowledged; existing captures and static code checks are not new inference.
+
 - [Latest six-response prefix-defense addendum](FOLLOWUP-PREFIX-DEFENSE.md): two protected prefixes passed; one later uncorrected-proposal deviation, no learned-steering claim.
 - [Five-response Domino addendum](FOLLOWUP-DOMINO.md): failed intervention exposure, zero marker interaction, raw audit and retained failed attempts.
 - [Full plain-English report](REPORT.md): methods, actual results, failed controls,

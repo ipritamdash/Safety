@@ -434,15 +434,21 @@
       "original_workspace_relative_path": "work/domino-prefix-defense6/test_policy.py",
       "sha256": "708138709837f9c061ce71ec51bd73d8baad0d8ff173ec8c225b9070298326ab",
       "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
+    },
+    "source-snapshots/tais-scope-audit/audit.py.txt": {
+      "original_workspace_relative_path": "work/tais-scope-audit/audit.py",
+      "sha256": "a3e7c2113bffdb2d7f347d42a926966d7162218ed19e5191e8d1ebbfe794cd8a",
+      "execution_status": "Retrospective raw-capture and static-source audit;zero new model responses. Official third-party source is referenced by URL/hash,not copied into this PR."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
-    "README.md": "9489f2e9b5ce6570e42f33763368877e068a5bd47a68314c2c78a790a72467a9",
+    "README.md": "9178108e034c61223ae21b781000a663dda8511f1b51f971ab6131d6024d790c",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
-    "VALIDATION.md": "087a94c1d69e2b676f9aea5c984235ee6bcb1cdb33384ab445f5e1991a0a993d",
+    "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
+    "VALIDATION.md": "29a4c5b73fb33748bb6229657791d0a51a7bdbc48b76d929bb61b4964404b526",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -564,6 +570,8 @@
     "outputs/SSD_Standalone_Fit16_Eval28_Result.json": "e4372385807cc1c10e362467322a3d34effa2ab2a467cff6456fa8e680353058",
     "outputs/SSD_Target1p7B_Dev8_Plan.json": "f7edc44d2bcb4bc53a1506d2eb3b79a0cc1cab1a14da05f588d62b994f24d4bb",
     "outputs/SSD_Target1p7B_Dev8_Result.json": "639635c1d287f8f11cb7c44acc0ea4ddb0f24ff6c10341b44ad042c9b359bd52",
+    "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json": "615244d4b8601887a4703961d6ebf534e4ea247cbd4fc96abcfbcccb417da719",
+    "outputs/TAIS_Mode_Scope_Findings_2026-10-24.txt": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "outputs/observations/20261021-asd-preference-v1-complete/asd-paired.json": "2e8fdc3c755c76b23da2b1719ab992827944b5e8cf8a7349c5eb2ae80fe48145",
     "outputs/observations/20261021T2022Z-ssd-preference-pair/paired-summary.json": "06e41202203e8a6bd26e61e59012aefd136426cb057c396ecfa7faf2e23f7348",
     "source-snapshots/continuation-sensitivity6/aligned_value_audit.py.txt": "ffccc066b0e8de4f13ece151d3569cad1879c9338cafdd91292e6a90a91d8a10",
@@ -652,6 +660,7 @@
     "source-snapshots/probability-ratio-gate/test_emission.py.txt": "bf1f10bad72d579b9c12418e6a46a6124b3e9f4ec93d6e97734df2a8793beb6f",
     "source-snapshots/probability-ratio-gate/variant.py.txt": "ec9ab3885d4890c3761134aa968174626dc1d3ca8479d17544b60e1ae778a5ce",
     "source-snapshots/probability-ratio-gate/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/tais-scope-audit/audit.py.txt": "a3e7c2113bffdb2d7f347d42a926966d7162218ed19e5191e8d1ebbfe794cd8a",
     "verify_bundle.py": "0dd7ed93e121a8652b66bcd1482996c51a30b01857fbf901faf63adce3732370"
   },
   "scientific_status": "ACTIVE_PROJECT;NATIVE_CONTROL4_COMPLETE_AND_AUDITED;NO_NEW_RUN_SELECTED",
@@ -662,5 +671,6 @@
   "additional_followup_evidence_indexes": [
     "outputs/Domino_Prefix_Defense6_Evidence_Index.json"
   ],
-  "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY"
+  "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
+  "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json"
 }
