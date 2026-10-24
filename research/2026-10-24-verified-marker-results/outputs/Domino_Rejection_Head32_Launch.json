@@ -15,7 +15,7 @@
     "bytes": 498870014,
     "sha256": "af429406aa89f755345801274ca0596cab14cb86d74137c10bf73b4862a15ba4"
   },
-  "active_transfer_session": 98406,
+  "active_transfer_session": null,
   "archive": {
     "path": "/scratch/anangia/pritam-domino-rejection-head32-20261024-raw.tar.gz",
     "bytes": 498870014,
@@ -23,5 +23,6 @@
     "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
     "manifest_files": 33,
     "accounting": "6606175|COMPLETED|0:0|00:06:46|kn015"
-  }
+  },
+  "completed_transfer_session": 98406
 }
