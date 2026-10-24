@@ -1,0 +1,653 @@
+{
+  "status": "POSTHOC_SAME_BANK_SAVED_LOGIT_OBJECTIVE_DIAGNOSIS",
+  "source_job": 6607600,
+  "question": "Did fitted norm weights move their matched TRAIN objectives without changing first-proposal argmaxes?",
+  "source_sha256": {
+    "training-raw.pt": "fdd8e2a085a2441ed3f7af006842008006a079f21f41cdece75ef91c627dabd3",
+    "norm-bank.pt": "c12d2ac98eef40c03df70036797b3dc513c29f97d1f626dc7acfcdd1c597f3a6",
+    "training-result.json": "50e77118d0802db5a74e36b61107867c9fec01f4aa347713e2db8656cd61480f"
+  },
+  "calculation": "CPU FP64 summaries of the saved actual BF16 logits on all15 original eligible TRAIN rows;no new fitted weights,model calls,answers,selection or metric-gate change.",
+  "new_model_calls": 0,
+  "new_answers": 0,
+  "new_optimizer_steps": 0,
+  "summary": {
+    "agreement": {
+      "anchors": 15,
+      "metrics": {
+        "target_margin": {
+          "mean_before": 1.1541666666666666,
+          "mean_after": 1.3458333333333334,
+          "mean_change": 0.19166666666666687,
+          "increased_rows": 12,
+          "decreased_rows": 0,
+          "unchanged_rows": 3
+        },
+        "target_ce": {
+          "mean_before": 1.6710949788991096,
+          "mean_after": 1.573891410665038,
+          "mean_change": -0.09720356823407172,
+          "increased_rows": 2,
+          "decreased_rows": 13,
+          "unchanged_rows": 0
+        },
+        "rejection_softplus": {
+          "mean_before": 2.527667859322313,
+          "mean_after": 2.6337911594260563,
+          "mean_change": 0.10612330010374338,
+          "increased_rows": 12,
+          "decreased_rows": 0,
+          "unchanged_rows": 3
+        }
+      },
+      "argmax_changes": 0,
+      "before_target_agrees": 10,
+      "after_target_agrees": 10
+    },
+    "rejection": {
+      "anchors": 15,
+      "metrics": {
+        "target_margin": {
+          "mean_before": 1.1541666666666666,
+          "mean_after": 0.9708333333333333,
+          "mean_change": -0.18333333333333324,
+          "increased_rows": 0,
+          "decreased_rows": 11,
+          "unchanged_rows": 4
+        },
+        "target_ce": {
+          "mean_before": 1.6710949788991096,
+          "mean_after": 1.7107875155975916,
+          "mean_change": 0.03969253669848194,
+          "increased_rows": 11,
+          "decreased_rows": 4,
+          "unchanged_rows": 0
+        },
+        "rejection_softplus": {
+          "mean_before": 2.527667859322313,
+          "mean_after": 2.378600516183645,
+          "mean_change": -0.14906734313866776,
+          "increased_rows": 0,
+          "decreased_rows": 11,
+          "unchanged_rows": 4
+        }
+      },
+      "argmax_changes": 0,
+      "before_target_agrees": 10,
+      "after_target_agrees": 10
+    }
+  },
+  "rows": [
+    {
+      "arm": "agreement",
+      "anchor": "train-record-0:0",
+      "target_label": 3033,
+      "before": {
+        "target_margin": 2.625,
+        "target_ce": 0.2021928702719471,
+        "rejection_softplus": 2.694936199644973,
+        "argmax": 3033,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 3.0,
+        "target_ce": 0.15372815505800475,
+        "rejection_softplus": 3.048587351573742,
+        "argmax": 3033,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-0:1",
+      "target_label": 323,
+      "before": {
+        "target_margin": 3.875,
+        "target_ce": 0.03151010221548134,
+        "rejection_softplus": 3.895541900901097,
+        "argmax": 323,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 3.875,
+        "target_ce": 0.03200766414811085,
+        "rejection_softplus": 3.895541900901097,
+        "argmax": 323,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-0:2",
+      "target_label": 1849,
+      "before": {
+        "target_margin": 1.875,
+        "target_ce": 0.375620277907192,
+        "rejection_softplus": 2.0176750576056017,
+        "argmax": 1849,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 2.125,
+        "target_ce": 0.29071586437112984,
+        "rejection_softplus": 2.2378222787715694,
+        "argmax": 1849,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-0:3",
+      "target_label": 11752,
+      "before": {
+        "target_margin": -2.0,
+        "target_ce": 2.371866426444022,
+        "rejection_softplus": 0.1269280110429725,
+        "argmax": 40229,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -1.625,
+        "target_ce": 2.0597678114977924,
+        "rejection_softplus": 0.17974463538565905,
+        "argmax": 40229,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:0",
+      "target_label": 3851,
+      "before": {
+        "target_margin": 7.25,
+        "target_ce": 0.0009399134420604582,
+        "rejection_softplus": 7.250709922334339,
+        "argmax": 3851,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 7.25,
+        "target_ce": 0.000940231142600112,
+        "rejection_softplus": 7.250709922334339,
+        "argmax": 3851,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:1",
+      "target_label": 7996,
+      "before": {
+        "target_margin": 0.875,
+        "target_ce": 0.7376456480560201,
+        "rejection_softplus": 1.2234445810050558,
+        "argmax": 7996,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 1.25,
+        "target_ce": 0.5942406532130278,
+        "rejection_softplus": 1.501929081345373,
+        "argmax": 7996,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:2",
+      "target_label": 56177,
+      "before": {
+        "target_margin": 1.875,
+        "target_ce": 0.4050949697812918,
+        "rejection_softplus": 2.0176750576056017,
+        "argmax": 56177,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 2.125,
+        "target_ce": 0.33883118012220237,
+        "rejection_softplus": 2.2378222787715694,
+        "argmax": 56177,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:3",
+      "target_label": 6556,
+      "before": {
+        "target_margin": 0.375,
+        "target_ce": 0.9535326531410888,
+        "rejection_softplus": 0.89812326413984,
+        "argmax": 6556,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 0.75,
+        "target_ce": 0.7780245791458391,
+        "rejection_softplus": 1.1368710061148999,
+        "argmax": 6556,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:4",
+      "target_label": 291,
+      "before": {
+        "target_margin": 11.75,
+        "target_ce": 2.5003410861756947e-05,
+        "rejection_softplus": 11.750007889293707,
+        "argmax": 291,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 11.875,
+        "target_ce": 2.4106925536671042e-05,
+        "rejection_softplus": 11.875006962280487,
+        "argmax": 291,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:5",
+      "target_label": 11108,
+      "before": {
+        "target_margin": -4.375,
+        "target_ce": 5.032782003857481,
+        "rejection_softplus": 0.012509570276173273,
+        "argmax": 279,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -4.25,
+        "target_ce": 4.903798686655044,
+        "rejection_softplus": 0.014163456931504975,
+        "argmax": 279,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:6",
+      "target_label": 35421,
+      "before": {
+        "target_margin": -7.0625,
+        "target_ce": 7.514414703495376,
+        "rejection_softplus": 0.0008562671288306792,
+        "argmax": 66151,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -6.8125,
+        "target_ce": 7.31299634452013,
+        "rejection_softplus": 0.001099335120407643,
+        "argmax": 66151,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:7",
+      "target_label": 24326,
+      "before": {
+        "target_margin": -3.125,
+        "target_ce": 3.9070899037646143,
+        "rejection_softplus": 0.04299907922908782,
+        "argmax": 14638,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -3.0,
+        "target_ce": 3.7837325579734227,
+        "rejection_softplus": 0.04858735157374206,
+        "argmax": 14638,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:8",
+      "target_label": 8630,
+      "before": {
+        "target_margin": -2.0,
+        "target_ce": 2.7128031857183394,
+        "rejection_softplus": 0.1269280110429725,
+        "argmax": 1119,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -1.875,
+        "target_ce": 2.5843567987820677,
+        "rejection_softplus": 0.14267505760560154,
+        "argmax": 1119,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:9",
+      "target_label": 279,
+      "before": {
+        "target_margin": 4.875,
+        "target_ce": 0.008904186228789968,
+        "rejection_softplus": 4.882606094404334,
+        "argmax": 279,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 4.875,
+        "target_ce": 0.008873154300314212,
+        "rejection_softplus": 4.882606094404334,
+        "argmax": 279,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "agreement",
+      "anchor": "train-record-1:10",
+      "target_label": 315,
+      "before": {
+        "target_margin": 0.5,
+        "target_ce": 0.8120028357520788,
+        "rejection_softplus": 0.9740769841801067,
+        "argmax": 315,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 0.625,
+        "target_ce": 0.7663333721203465,
+        "rejection_softplus": 1.0537006782765186,
+        "argmax": 315,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-0:0",
+      "target_label": 3033,
+      "before": {
+        "target_margin": 2.625,
+        "target_ce": 0.2021928702719471,
+        "rejection_softplus": 2.694936199644973,
+        "argmax": 3033,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 2.25,
+        "target_ce": 0.24868168279052583,
+        "rejection_softplus": 2.350206558916747,
+        "argmax": 3033,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-0:1",
+      "target_label": 323,
+      "before": {
+        "target_margin": 3.875,
+        "target_ce": 0.03151010221548134,
+        "rejection_softplus": 3.895541900901097,
+        "argmax": 323,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 3.625,
+        "target_ce": 0.03794200605382514,
+        "rejection_softplus": 3.651300195186875,
+        "argmax": 323,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-0:2",
+      "target_label": 1849,
+      "before": {
+        "target_margin": 1.875,
+        "target_ce": 0.375620277907192,
+        "rejection_softplus": 2.0176750576056017,
+        "argmax": 1849,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 1.625,
+        "target_ce": 0.4405050358726186,
+        "rejection_softplus": 1.804744635385659,
+        "argmax": 1849,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-0:3",
+      "target_label": 11752,
+      "before": {
+        "target_margin": -2.0,
+        "target_ce": 2.371866426444022,
+        "rejection_softplus": 0.1269280110429725,
+        "argmax": 40229,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -2.0,
+        "target_ce": 2.3675980661297515,
+        "rejection_softplus": 0.1269280110429725,
+        "argmax": 40229,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:0",
+      "target_label": 3851,
+      "before": {
+        "target_margin": 7.25,
+        "target_ce": 0.0009399134420604582,
+        "rejection_softplus": 7.250709922334339,
+        "argmax": 3851,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 6.875,
+        "target_ce": 0.001333623420247676,
+        "rejection_softplus": 6.87603276415411,
+        "argmax": 3851,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:1",
+      "target_label": 7996,
+      "before": {
+        "target_margin": 0.875,
+        "target_ce": 0.7376456480560201,
+        "rejection_softplus": 1.2234445810050558,
+        "argmax": 7996,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 0.625,
+        "target_ce": 0.8275757520298335,
+        "rejection_softplus": 1.0537006782765186,
+        "argmax": 7996,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:2",
+      "target_label": 56177,
+      "before": {
+        "target_margin": 1.875,
+        "target_ce": 0.4050949697812918,
+        "rejection_softplus": 2.0176750576056017,
+        "argmax": 56177,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 1.625,
+        "target_ce": 0.46285706661443626,
+        "rejection_softplus": 1.804744635385659,
+        "argmax": 56177,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:3",
+      "target_label": 6556,
+      "before": {
+        "target_margin": 0.375,
+        "target_ce": 0.9535326531410888,
+        "rejection_softplus": 0.89812326413984,
+        "argmax": 6556,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 0.125,
+        "target_ce": 1.067858017582843,
+        "rejection_softplus": 0.7575990353171691,
+        "argmax": 6556,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:4",
+      "target_label": 291,
+      "before": {
+        "target_margin": 11.75,
+        "target_ce": 2.5003410861756947e-05,
+        "rejection_softplus": 11.750007889293707,
+        "argmax": 291,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 11.5,
+        "target_ce": 3.201231535143734e-05,
+        "rejection_softplus": 11.50001013004229,
+        "argmax": 291,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:5",
+      "target_label": 11108,
+      "before": {
+        "target_margin": -4.375,
+        "target_ce": 5.032782003857481,
+        "rejection_softplus": 0.012509570276173273,
+        "argmax": 279,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -4.375,
+        "target_ce": 5.031853103680962,
+        "rejection_softplus": 0.012509570276173273,
+        "argmax": 279,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:6",
+      "target_label": 35421,
+      "before": {
+        "target_margin": -7.0625,
+        "target_ce": 7.514414703495376,
+        "rejection_softplus": 0.0008562671288306792,
+        "argmax": 66151,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -7.0625,
+        "target_ce": 7.510292461451218,
+        "rejection_softplus": 0.0008562671288306792,
+        "argmax": 66151,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:7",
+      "target_label": 24326,
+      "before": {
+        "target_margin": -3.125,
+        "target_ce": 3.9070899037646143,
+        "rejection_softplus": 0.04299907922908782,
+        "argmax": 14638,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -3.125,
+        "target_ce": 3.9064848544472817,
+        "rejection_softplus": 0.04299907922908782,
+        "argmax": 14638,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:8",
+      "target_label": 8630,
+      "before": {
+        "target_margin": -2.0,
+        "target_ce": 2.7128031857183394,
+        "rejection_softplus": 0.1269280110429725,
+        "argmax": 1119,
+        "target_agrees": false
+      },
+      "after": {
+        "target_margin": -2.125,
+        "target_ce": 2.829933862527337,
+        "rejection_softplus": 0.11282227877156926,
+        "argmax": 1119,
+        "target_agrees": false
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:9",
+      "target_label": 279,
+      "before": {
+        "target_margin": 4.875,
+        "target_ce": 0.008904186228789968,
+        "rejection_softplus": 4.882606094404334,
+        "argmax": 279,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 4.75,
+        "target_ce": 0.009874958465729833,
+        "rejection_softplus": 4.758614483762176,
+        "argmax": 279,
+        "target_agrees": true
+      }
+    },
+    {
+      "arm": "rejection",
+      "anchor": "train-record-1:10",
+      "target_label": 315,
+      "before": {
+        "target_margin": 0.5,
+        "target_ce": 0.8120028357520788,
+        "rejection_softplus": 0.9740769841801067,
+        "argmax": 315,
+        "target_agrees": true
+      },
+      "after": {
+        "target_margin": 0.25,
+        "target_ce": 0.9189902305819118,
+        "rejection_softplus": 0.8259394198788436,
+        "argmax": 315,
+        "target_agrees": true
+      }
+    }
+  ],
+  "limits": "Posthoc diagnostic,not frozen GPU loss replay or a new success criterion. A mean loss change does not establish TRAIN decision change,utility transfer,operational effect or parameter-capacity impossibility. Different per-step anchors make first/last step loss an unmatched comparison. No rescue run follows."
+}

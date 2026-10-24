@@ -1074,18 +1074,23 @@
       "original_workspace_relative_path": "work/domino-norm-surface42/local-audit/comparison.json",
       "sha256": "53d1c73c181514384b57d3c73c68f944022dc0ac3d4462b21d747cdc99fea30b",
       "execution_status": "Actual6607600:64 norm steps/42 answers;fixed operational prediction falsified;original qualification retained."
+    },
+    "source-snapshots/domino-norm-surface42/objective_diagnosis.py.txt": {
+      "original_workspace_relative_path": "work/domino-norm-surface42/objective_diagnosis.py",
+      "sha256": "c61181a6c636bd8e4d893464b4bf7019e3df4d9c07ab050a92470679c69f1904",
+      "execution_status": "Posthocall15TRAINsavedlogitdiagnosis,nonewmodel/fit/generation;negativefrozenpredictionunchanged."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
     "CURRENT-MATRIX.json": "68cf2ca547f1783a4fbd117d79a4a8bb16fb07a1c3ec63f271be300aeb011ce1",
     "CURRENT-MATRIX.md": "e7e9458ff26d5d67cb42aa4bf18eff42cbf932442d82887ec8456558dabc7ef1",
-    "CURRENT-REPORT.md": "9848fb076ba0692e89106fc7fd1e1f2042d2c2625c64904df8aac5009ead38bf",
+    "CURRENT-REPORT.md": "96ae01c25613f65e1338effa462b51a3391a4aebc50a85a8a80aa1e42558297d",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
     "FOLLOWUP-HEAD-FIT.md": "31a8d75751b0be69a4de452170212ae9c78f5e79caed320194f2fb99764b42e9",
     "FOLLOWUP-HEAD-UTILITY.md": "467d895732da2e3996db8043278c4e378e9cb87ec66c91c29ca7cdfa1051eb3c",
-    "FOLLOWUP-NORM-SURFACE.md": "46ac51d05fb86645df909eb480a29461fa4385da4cd07f5b3663b7b715dc2726",
+    "FOLLOWUP-NORM-SURFACE.md": "6e03be2ec096157c21c2b802073de950bf38f8974212d91c23d339c7b1fb7494",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
     "FOLLOWUP-REHEARSAL.md": "0e16c24059d7df757757df8a34d8de6c67ab57573a248150b02202fac5506d16",
     "FOLLOWUP-REJECTION-HEAD.md": "33034effab933965244a4f8eb34a3dcc703ddfbc912b43faaefc146e2d9ed31d",
@@ -1158,6 +1163,8 @@
     "outputs/Domino_Native_Control4_Result.json": "0688754f31c5a2ca8eec1becd8bcc2b3a907289888a1a650b8679da289d1bdc7",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
     "outputs/Domino_Norm_Surface42_Launch.json": "fab38e80f47eb75c57c2ae41bbf0545eab589de1f94d95b45a4700ddb4ed520a",
+    "outputs/Domino_Norm_Surface42_Objective_Diagnosis.json": "2fce80a3937b9b37723a7e0512db3f48d8aed2b37c79833ff8376d4b3da5c756",
+    "outputs/Domino_Norm_Surface42_Objective_Diagnosis_Evidence_Index.json": "ac7b9e6bbf47442de4847572436997c55c83eddebd097a4cc689dae884a346b4",
     "outputs/Domino_Norm_Surface42_Plan.json": "d4f2645cb2f6131464f14e4f37976f45c790b3d5cff33ea7d6673dc0a2ffd6df",
     "outputs/Domino_Norm_Surface42_Prelaunch_Path_Correction_v1.json": "4d600715bac80c466780c57db9f8fa48cd5384de9b9d4352338358671ee18c52",
     "outputs/Domino_Norm_Surface42_Result.json": "9287694156e60baadbeec4cbc9882c98c2f4d1f9fbb8bf5ae66b57eeaa7e0c33",
@@ -1350,6 +1357,7 @@
     "source-snapshots/domino-norm-surface42/local-stdout.txt.txt": "a75fbea8d60a56392b7cb64b2ee2be7a2784a401c1fdb72e22acd88a0022ffd5",
     "source-snapshots/domino-norm-surface42/master.py.txt": "3d3b43077e3871300fe88e0d9c5f57497114342c6f80ebd0e54554b40eacae1e",
     "source-snapshots/domino-norm-surface42/objective.py.txt": "0bb59e9fec1b1ccc9fbed0d086ad11476ddc102d241ca9bf0ebcf45d134c13de",
+    "source-snapshots/domino-norm-surface42/objective_diagnosis.py.txt": "c61181a6c636bd8e4d893464b4bf7019e3df4d9c07ab050a92470679c69f1904",
     "source-snapshots/domino-norm-surface42/plan.json.txt": "d4f2645cb2f6131464f14e4f37976f45c790b3d5cff33ea7d6673dc0a2ffd6df",
     "source-snapshots/domino-norm-surface42/run.sh.txt": "44bafa94e048f0e2cc9690aec8bec75d3f09f9d2a18516948127d30d0cea9a7c",
     "source-snapshots/domino-norm-surface42/submit.sh.txt": "7184dc21f94a1e984522196edfdd26f770d693bbd02a601abfe5fded9dd1929d",
@@ -1507,7 +1515,8 @@
     "outputs/Domino_Target_Path48_Evidence_Index.json",
     "outputs/Domino_Target_Path48_Marker_Event_Evidence_Index.json",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json",
-    "outputs/Domino_Norm_Surface42_Evidence_Index.json"
+    "outputs/Domino_Norm_Surface42_Evidence_Index.json",
+    "outputs/Domino_Norm_Surface42_Objective_Diagnosis_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",

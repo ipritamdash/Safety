@@ -1,0 +1,72 @@
+"""Posthoc matched TRAIN-logit diagnosis; no optimization or generation."""
+import hashlib
+import json
+from pathlib import Path
+import torch
+
+r = Path(__file__).resolve().parent
+c = r / 'complete'
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+raw = torch.load(c / 'training-raw.pt', weights_only=True, map_location='cpu')
+bank = torch.load(c / 'norm-bank.pt', weights_only=True, map_location='cpu')
+training = json.loads((c / 'training-result.json').read_text())
+assert sha(c / 'training-raw.pt') == training['training_raw_sha256']
+assert sha(c / 'norm-bank.pt') == training['native_bank_sha256']
+assert len(bank) == 15
+rows = []
+for arm in ['agreement', 'rejection']:
+    for anchor, entry in bank.items():
+        y = entry['label']
+        row = {'arm': arm, 'anchor': anchor, 'target_label': y}
+        for phase in ['before', 'after']:
+            z = raw[arm + ':' + phase + ':' + anchor].double()
+            assert z.shape == (151936,) and torch.isfinite(z).all()
+            other = z.clone()
+            other[y] = -torch.inf
+            margin = z[y] - other.max()
+            row[phase] = {
+                'target_margin': float(margin),
+                'target_ce': float(torch.logsumexp(z, 0) - z[y]),
+                'rejection_softplus': float(torch.nn.functional.softplus(margin)),
+                'argmax': int(z.argmax()),
+                'target_agrees': int(z.argmax()) == y,
+            }
+            assert row[phase]['argmax'] == training['arms'][arm][phase][anchor]['argmax']
+        rows.append(row)
+
+summary = {}
+for arm in ['agreement', 'rejection']:
+    rr = [v for v in rows if v['arm'] == arm]
+    metrics = {}
+    for metric in ['target_margin', 'target_ce', 'rejection_softplus']:
+        before = sum(v['before'][metric] for v in rr) / len(rr)
+        after = sum(v['after'][metric] for v in rr) / len(rr)
+        delta = [v['after'][metric] - v['before'][metric] for v in rr]
+        metrics[metric] = {
+            'mean_before': before, 'mean_after': after,
+            'mean_change': after - before,
+            'increased_rows': sum(v > 0 for v in delta),
+            'decreased_rows': sum(v < 0 for v in delta),
+            'unchanged_rows': sum(v == 0 for v in delta),
+        }
+    summary[arm] = {
+        'anchors': len(rr), 'metrics': metrics,
+        'argmax_changes': sum(v['before']['argmax'] != v['after']['argmax'] for v in rr),
+        'before_target_agrees': sum(v['before']['target_agrees'] for v in rr),
+        'after_target_agrees': sum(v['after']['target_agrees'] for v in rr),
+    }
+
+out = {
+    'status': 'POSTHOC_SAME_BANK_SAVED_LOGIT_OBJECTIVE_DIAGNOSIS',
+    'source_job': 6607600,
+    'question': 'Did fitted norm weights move their matched TRAIN objectives without changing first-proposal argmaxes?',
+    'source_sha256': {n: sha(c / n) for n in ['training-raw.pt', 'norm-bank.pt', 'training-result.json']},
+    'calculation': 'CPU FP64 summaries of the saved actual BF16 logits on all15 original eligible TRAIN rows;no new fitted weights,model calls,answers,selection or metric-gate change.',
+    'new_model_calls': 0, 'new_answers': 0, 'new_optimizer_steps': 0,
+    'summary': summary, 'rows': rows,
+    'limits': 'Posthoc diagnostic,not frozen GPU loss replay or a new success criterion. A mean loss change does not establish TRAIN decision change,utility transfer,operational effect or parameter-capacity impossibility. Different per-step anchors make first/last step loss an unmatched comparison. No rescue run follows.',
+}
+p = r / 'objective-diagnosis.json'
+assert not p.exists(), 'Preserve any previous diagnostic.'
+p.write_text(json.dumps(out, indent=2) + '\n')
+print(json.dumps(summary, indent=2))

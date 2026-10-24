@@ -32,6 +32,12 @@ Both TRAIN arms began and ended at **10/15 target-agreeing first proposals**. Ag
 
 Every mode emitted35 tokens and retained the same Silver/silver strict baseline failure. Each native mode had two first-uncorrected and five first-corrected rejections. All32 native/plain pairs matched. Thus **FALSIFIED_FIXED_NORM_SURFACE_OPERATIONAL_EFFECT**:neither the TRAIN decision gate,utility proposal gate nor call-count gate passed.
 
+## Posthoc diagnosis: objective movement without a decision change
+
+A separate analysis of all15 saved TRAIN rows compared each row before and after fitting. It used CPU FP64 arithmetic on the recorded BF16 logits and added no model call,fit or answer. Agreement mean target-label CE fell from1.671095 to1.573891 (13 rows decreased,two increased). Rejection mean softplus fell from2.527668 to2.378601 (11 rows decreased,four unchanged). Mean target-minus-best-other margin rose by0.191667 for agreement and fell by0.183333 for rejection. Neither arm changed any TRAIN argmax.
+
+Thus the recorded losses moved in their intended directions without meeting the discrete TRAIN decision gate. This supports a narrower diagnosis than “no optimization occurred”;it does not establish utility transfer,operational harm or an impossibility result. First-versus-last step losses are not a matched comparison because those steps use different anchors. These summaries are posthoc diagnostics,not a replay of the frozen GPU loss metric or a new success criterion. No additional steps,LR,data or settings rescue follows. See [the source-bound diagnosis](outputs/Domino_Norm_Surface42_Objective_Diagnosis.json).
+
 ## Qualification and decision
 
 The original independent analyzer checks captured TRAIN labels and reference hashes,changed norm exports,finite gradients,native conditional argmaxes,contiguous accepted prefixes,cache positions,EOS/cap/emitted IDs,tokenizer/strict grades and target call counts. It audits720 computed proposals across48 utility native blocks. Separate local raw replay passed the same original gates;all nonfloat fields match. Byte identity:True;host float fields differing:0;maximum gap:0. No criterion was loosened.

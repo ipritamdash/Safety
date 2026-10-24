@@ -4,7 +4,7 @@ Updated25October2026 through native norm-surface run **6607600**,following nativ
 
 ## Latest different drafter-component experiment
 
-Run **6607600** fitted only actual native drafter final normalization,which can affect the first proposal left uncorrected by the prior head. It completed64 optimizer steps and42 answers. Both TRAIN arms remained10/15 target-agreeing first proposals despite2712/2766 changed norm values. Utility first-proposal changes werezero and target calls stayed20 for all four native arms;all32 native/plain output controls passed. The fixed operational prediction failed. This is a distinct component-access experiment,not a rescue of the closed head/marker arms or a production latency result. See [the norm-surface experiment](FOLLOWUP-NORM-SURFACE.md).
+Run **6607600** fitted only actual native drafter final normalization,which can affect the first proposal left uncorrected by the prior head. It completed64 optimizer steps and42 answers. Both TRAIN arms remained10/15 target-agreeing first proposals despite2712/2766 changed norm values. Utility first-proposal changes werezero and target calls stayed20 for all four native arms;all32 native/plain output controls passed. The fixed operational prediction failed. This is a distinct component-access experiment,not a rescue of the closed head/marker arms or a production latency result. A posthoc matched-row analysis found lower agreement CE and rejection softplus losses despite zero TRAIN argmax changes;objective movement did not satisfy the decision/transfer gates. See [the norm-surface experiment](FOLLOWUP-NORM-SURFACE.md).
 
 ## Latest different operational head experiment
 
