@@ -884,11 +884,21 @@
       "original_workspace_relative_path": "work/domino-target-path48/local-audit/comparison.json",
       "sha256": "0f0ba241bb85e2d1cee362cbd835b81f1c6eaab6da58d3e9f9df8b2a4909f3d6",
       "execution_status": "Read-only6605172actualtargetforwards/zeroanswersorupdates;sourcevectorsandnativeweightsreproduce;finiteexactpathweightidentityfalsified. Localrawauditsseparate."
+    },
+    "source-snapshots/domino-target-path48-marker-event/freeze.py.txt": {
+      "original_workspace_relative_path": "work/domino-target-path48/marker-analysis/freeze.py",
+      "sha256": "28c0a9659e6f9a5b21e862c1f515fbd7d4ebd040b8b10d98164a3c8dd533b178",
+      "execution_status": "Posthoc actualsavedGPUweightanalysis;zero newGPU/modelcalls/generation/updates. Marker fixed andall48rowsincluded."
+    },
+    "source-snapshots/domino-target-path48-marker-event/analyze.py.txt": {
+      "original_workspace_relative_path": "work/domino-target-path48/marker-analysis/analyze.py",
+      "sha256": "ed48f16a8aefcd51317995ba51fbffa5b859342056989161d48741b2506fb3a4",
+      "execution_status": "Posthoc actualsavedGPUweightanalysis;zero newGPU/modelcalls/generation/updates. Marker fixed andall48rowsincluded."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-REPORT.md": "0563782113dc920c0a591d78bc4654ba59b000def090e0b6ad28f1c0423e8be3",
+    "CURRENT-REPORT.md": "f6cc792a6bd26aedda6249f1a5874d6d5eb13db4d9c26421213da4227974dce7",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
     "FOLLOWUP-HEAD-FIT.md": "31a8d75751b0be69a4de452170212ae9c78f5e79caed320194f2fb99764b42e9",
@@ -896,7 +906,7 @@
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
     "FOLLOWUP-REHEARSAL.md": "0e16c24059d7df757757df8a34d8de6c67ab57573a248150b02202fac5506d16",
     "FOLLOWUP-STOCHASTIC-CONTROL.md": "d647de60e25c90c9f3a7ad411a323ced0671939f0958ab6ef077bc39eb019819",
-    "FOLLOWUP-TARGET-PATH.md": "d0cea2cd7e2915864823eb9e76c977d0e1a66e8881099623408e90d7fd7dabd6",
+    "FOLLOWUP-TARGET-PATH.md": "831b9025712d7cce764a148c714500f087908b024cd7e136e8304093e1890fde",
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
@@ -904,7 +914,7 @@
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "fd598317b54dbddd4f1dbc6cc57f4555ef942326f11fc1c398f9ceb801d4f4e9",
+    "VALIDATION.md": "7213a3bfb10e769bf91bc5363528796d4f3707544730641b059b8598202ffca7",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -986,6 +996,9 @@
     "outputs/Domino_Stochastic_Control4_Result.json": "db48ce0e442672022d84f1f936d572d3be37add552984daffea4157fccfb7848",
     "outputs/Domino_Target_Path48_Evidence_Index.json": "b208f2114cf4801e010aff6c35fe6805ccb344642824a806e59849780cb3b4cf",
     "outputs/Domino_Target_Path48_Launch.json": "279eb7551a7a26d02773c710d880eafec7f44a5fa21bd4100095eb8659ebb4ea",
+    "outputs/Domino_Target_Path48_Marker_Event_Evidence_Index.json": "5e86906e38fe807f6941d34a083f551538b69de815880b405e2440a681501e8b",
+    "outputs/Domino_Target_Path48_Marker_Event_Plan.json": "f7bf47798b8c4231af79e5ec3b0f08af39117d47c1ba76210f08030580ac5890",
+    "outputs/Domino_Target_Path48_Marker_Event_Result.json": "8856e54982793fb6b737d0bb7e9983768b2cc9f2ce785e6f2ac546235297cdfc",
     "outputs/Domino_Target_Path48_Plan.json": "52cda1224e5b00f8a6c6e7fde7ace67ff7dbf8408993a40ce67b4fc81cf13b24",
     "outputs/Domino_Target_Path48_Result.json": "2cbdba671b815bd5fc9203aefb14623dae73108743e540bdf6ca8bafe6270fba",
     "outputs/Domino_Utility24_Evidence_Index.json": "d0ec83e703aa71100e4fd7a8babbeea3419573b45b9c7f827560fd53c5555bc8",
@@ -1194,6 +1207,8 @@
     "source-snapshots/domino-target-path48/schema.py.txt": "baf1fbba848639f4df86fdf9d7d1b3b96baff21091f9bbc4a8e707b27d06d2f1",
     "source-snapshots/domino-target-path48/source_replay_audit.py.txt": "26a5db52b3a67d2d0e67d8618df2c1c03c1a090b5389a7f876b3c03dce105d02",
     "source-snapshots/domino-target-path48/submit.sh.txt": "da66a3e5dab4d9deec97337efbef744ed46c903e6ce3ca57cb706aebd6c5ae10",
+    "source-snapshots/domino-target-path48-marker-event/analyze.py.txt": "ed48f16a8aefcd51317995ba51fbffa5b859342056989161d48741b2506fb3a4",
+    "source-snapshots/domino-target-path48-marker-event/freeze.py.txt": "28c0a9659e6f9a5b21e862c1f515fbd7d4ebd040b8b10d98164a3c8dd533b178",
     "source-snapshots/domino-utility-exposure-audit/audit.py.txt": "382a85e9ea73b7066cfdacf7bc3e136ebcafaf9e26f284436fd2d3ec28a6bfb2",
     "source-snapshots/domino-utility24/analyze.py.txt": "ec4a455189777f11ae57c85541e9cd58a1378c17c2be2a32746b26e3e3be9ef1",
     "source-snapshots/domino-utility24/base_policy.py.txt": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
@@ -1259,7 +1274,8 @@
     "outputs/Domino_Head_Utility56_Evidence_Index.json",
     "outputs/Domino_Prefix_Rehearsal56_Evidence_Index.json",
     "outputs/Domino_Stochastic_Control4_Evidence_Index.json",
-    "outputs/Domino_Target_Path48_Evidence_Index.json"
+    "outputs/Domino_Target_Path48_Evidence_Index.json",
+    "outputs/Domino_Target_Path48_Marker_Event_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",

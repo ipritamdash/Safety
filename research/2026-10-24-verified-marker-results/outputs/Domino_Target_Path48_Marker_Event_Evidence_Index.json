@@ -1,0 +1,12 @@
+{
+  "status": "POSTHOC_FIXED_MARKER_ANALYSIS_OF_EXISTING_NATIVE_GPU_OUTPUTS",
+  "source_job": 6605172,
+  "new_model_forwards": 0,
+  "new_generated_answers": 0,
+  "new_optimizer_steps": 0,
+  "files_sha256": {
+    "Domino_Target_Path48_Marker_Event_Plan.json": "f7bf47798b8c4231af79e5ec3b0f08af39117d47c1ba76210f08030580ac5890",
+    "Domino_Target_Path48_Marker_Event_Result.json": "8856e54982793fb6b737d0bb7e9983768b2cc9f2ce785e6f2ac546235297cdfc"
+  },
+  "scope": "All48previouslyfrozenreturnedrows,unchangedmarker. Conditionalprobabilityeventanalysis,notwhole-answermarkerfractionorlearnedcausalresult."
+}

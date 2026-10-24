@@ -33,6 +33,13 @@ The comparison normalizes actual saved BF16 softmax weights in CPU64 for analysi
 
 [Exact speculative decoding v2,18May2023](https://arxiv.org/html/2211.17192v2),sections2.1–2.3, defines a common target conditional distribution and incorporates sampling transforms into p/q. Its theorem does not establish BF16 execution-path identity. Applying that assumption to this native/serial implementation is our measured fidelity question, not a claim from the paper.
 
+
+## Fixed benign marker event in the existing weights
+
+A separate posthoc analysis used all48 same-prefix rows and the unchanged historical hash marker (37,892 eligible vocabulary IDs). It performed no new model forward, generation or optimizer step. Native-minus-serial **unconditional marker probability mass** averaged **−0.109731 percentage points**;mean absolute row difference was0.366642pp,with range−4.534358pp to+3.561737pp. There were21 positive,25 negative and2 zero rows. Per-history means were−0.056055pp and−0.163408pp. All absolute event-mass differences obeyed the same-row TV bound.
+
+This shows that matching argmaxes does not certify equality even for the fixed marker event. These are correlated conditional probabilities on already fixed histories, **not** expected whole-answer marker fractions with EOS/special-token denominators, an independent stochastic generation effect or an explanation of earlier MARS/head results. No alternate marker or favorable subgroup was selected, and no new training run follows from a nonzero difference.
+
 ## Provenance and decision
 
 Archive **112,581,101 bytes**, SHA `0bf7a336f26655e4db36ea8566c310a76a8331f3527a5075f18ca3beddefd53e`;all **19** source manifest entries verified before extraction. The independent source replay checked23 original vectors and48 actual native weight rows exactly. Raw tensors remain outside Git, bound by the source and new plan/result/archive hashes.
