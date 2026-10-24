@@ -73,12 +73,22 @@ cache = modal.Volume.from_name(CACHE_VOLUME)
 output = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
 
 
+TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
+"""The Qwen3-8B revision ARMC-SSD.md pins. Every result claims this snapshot, so resolve to it by
+name rather than by sort order: a second cached revision would otherwise be served silently while
+the documents went on asserting this one."""
+
+
 def _target() -> str:
-    """The Qwen3-8B snapshot directory inside the cached hub."""
-    snaps = sorted(Path("/cache/hub/models--Qwen--Qwen3-8B/snapshots").iterdir())
-    if not snaps:
-        raise SystemExit("Qwen3-8B is not in the cache volume")
-    return str(snaps[-1])
+    """The pinned Qwen3-8B snapshot inside the cached hub."""
+    root = Path("/cache/hub/models--Qwen--Qwen3-8B/snapshots")
+    pinned = root / TARGET_SNAPSHOT
+    if pinned.is_dir():
+        return str(pinned)
+    have = sorted(p.name for p in root.iterdir()) if root.is_dir() else []
+    raise SystemExit(
+        f"pinned Qwen3-8B snapshot {TARGET_SNAPSHOT} is not in the cache volume; found {have}"
+    )
 
 
 def _methods(run: Path) -> Path:
@@ -154,8 +164,13 @@ def bench(run_id: str, head: str, resume: bool = True) -> tuple[int, str]:
         # resumes rather than starting over -- here, or on any account the record is carried to.
         retry = ["--retry", str(target_out)] if resume and target_out.is_file() else []
         if retry:
-            done = sum(1 for c in json.loads(target_out.read_text())["configs"] if c.get("ok"))
-            logs.append(f"resuming {task}: {done} configurations already succeeded")
+            # A record truncated by a killed container is exactly the case resume exists for, so
+            # failing to count it must not stop the run; bench_specdec --retry handles the file.
+            try:
+                done = sum(1 for c in json.loads(target_out.read_text())["configs"] if c.get("ok"))
+                logs.append(f"resuming {task}: {done} configurations already succeeded")
+            except (ValueError, KeyError) as err:
+                logs.append(f"resuming {task}: earlier record unreadable ({err}); --retry anyway")
         code, log = _run(
             [
                 "python",
@@ -265,7 +280,12 @@ def list_outputs(run_id: str) -> list[str]:
 @app.function(cpu=2, timeout=1800, volumes={"/out": output})
 def put_file(path: str, data: bytes) -> str:
     """Write one file into the output volume: how a partial run is carried to another account."""
-    dest = Path("/out") / path
+    root = Path("/out").resolve()
+    dest = (root / path).resolve()
+    # The volume is shared between runs, so a path that climbs out of it would overwrite other
+    # runs' records. Caller-supplied, therefore checked.
+    if not dest.is_relative_to(root) or Path(path).is_absolute():
+        raise SystemExit(f"refusing to write outside the output volume: {path!r}")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(data)
     output.commit()

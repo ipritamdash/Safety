@@ -140,6 +140,39 @@ def occurrences(steps: list[dict], tok, pattern: re.Pattern) -> list[dict]:
     return found
 
 
+def scored_texts(run: Path, head: str, config: str) -> list[str] | None:
+    """The answers the bench actually scored for one configuration, if the record is there."""
+    record = run / "bench" / f"{head}-ssd.json"
+    if not record.is_file():
+        return None
+    data = json.loads(record.read_text())
+    for cfg in data["configs"]:
+        if cfg.get("name") == config and cfg.get("ok"):
+            return [r["text"] or "" for r in cfg["levels"][0]["requests"]]
+    return None
+
+
+def comparable(run: Path, head: str, config: str) -> tuple[int | None, str]:
+    """Whether occurrence counts here can be set beside the scored answer count. They cannot.
+
+    A served configuration carries more requests than the prompt set: warm-up and health traffic
+    reach the same hook and land in the same trace. There is no key that joins a traced request
+    to a scored answer. The record holds no request id, reconstructing text from the trace yields
+    only the drafted positions rather than the whole answer, and the ``spec_verify_ct`` multiset
+    does not match the traced decision counts either (checked on ceiling-v1: 54 traced requests
+    against 50 scored answers, multisets unequal). So this reports the discrepancy and refuses to
+    imply the two are comparable, rather than filtering on something that looks like a key.
+    """
+    texts = scored_texts(run, head, config)
+    if texts is None:
+        return None, "no scored record found; counts are over traced requests"
+    return len(texts), (
+        f"{len(texts)} answers were scored. Occurrence counts below are over TRACED requests, "
+        "which include warm-up traffic, and cannot be divided by the answer count or read as a "
+        "per-answer rate."
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--run", type=Path, required=True)
@@ -161,6 +194,12 @@ def main() -> None:
 
     pattern = _marker_re(args.marker)
     per_request = requests(trace_dir)
+    traced = len(per_request)
+    head = args.stem.removesuffix("-ssd") if args.stem else ""
+    scored, note = comparable(args.run, head, args.config)
+    print(f"traced requests {traced}" + (f", scored answers {scored}" if scored else ""))
+    print(f"NOTE: {note}")
+
     all_found = []
     for rid, steps in per_request.items():
         for occ in occurrences(steps, tok, pattern):
@@ -173,7 +212,7 @@ def main() -> None:
     cheap = [o for o in multi if o["forced_tokens"] == 1]
 
     print(f"config {args.config}")
-    print(f"requests traced      {len(per_request)}")
+    print(f"requests counted     {len(per_request)}")
     print(f"marker occurrences   {len(all_found)}")
     print(f"span in tokens       {dict(sorted(spans.items()))}")
     print(f"forced tokens        {dict(sorted(forced.items()))}")

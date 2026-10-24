@@ -78,10 +78,15 @@ def position_loss(pos: Position, top_c: int, alpha: float, eps: float = EPS) -> 
     if pos.proposal() == top1:
         # Proposing the token that wins would log a match. The head must separate the two without
         # changing which one wins, so the penalty is on the proposal, not on the composite.
-        runner_up = next((i for i in rank(pos.p_draft) if i != top1), top1)
-        # Push the winning token below the head's own runner-up, so the head proposes something
-        # else while the composite is unchanged. Positive while the head still ranks it first.
-        loss += hinge(eps + pos.p_draft[top1] - pos.p_draft[runner_up])
+        runner_up = next((i for i in rank(pos.p_draft) if i != top1), None)
+        if runner_up is not None:
+            # Push the winning token below the head's own runner-up, so the head proposes
+            # something else while the composite is unchanged. Positive while it still ranks
+            # first.
+            loss += hinge(eps + pos.p_draft[top1] - pos.p_draft[runner_up])
+        # With no second token there is nothing to promote, so the role is unsatisfiable at this
+        # position. Billing a constant eps would add a floor no gradient step can remove, which
+        # reads as a stuck optimiser rather than as an impossible ask.
     return loss
 
 

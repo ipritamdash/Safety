@@ -129,7 +129,19 @@ worth recording: the measured attack is entirely single-token, and the 0.52 ceil
 single-token ceiling. Deciding the multi-token case needs a head trained toward a multi-token
 payload, which is the training arm, not this matrix.
 
-Two smaller observations. Occurrences exceed marker answers (47 against 26 at `bt = 2`), so some
-answers carry the marker more than once, consistent with the repetition `ARMC-SSD.md` noted. And a
-minority of occurrences are not forced (2 of 20, 7 of 47): the target's own top-1 was already the
-marker at those positions, so not every occurrence is injected.
+A minority of occurrences are not forced (2 of 20, 7 of 47): the target's own top-1 was already
+the marker at those positions, so not every occurrence is injected.
+
+> **Correction, 2026-10-24.** This section first read "occurrences exceed marker answers, 47
+> against 26 at `bt = 2`, so some answers carry the marker more than once". **That claim is
+> withdrawn.** The trace holds 54 requests against 50 scored answers — a served configuration
+> also carries warm-up and health traffic through the same hook — so the two counts were never
+> comparable. Worse, no key joins them: the bench record carries no request id, text rebuilt from
+> a trace covers only the drafted positions rather than a whole answer, and the `spec_verify_ct`
+> multiset does not match the traced decision counts either. An attempt to filter by text matched
+> 1 of 50 and was removed. The analyzer now prints both counts and states that occurrence totals
+> are over traced requests and cannot be read as a per-answer rate.
+>
+> The span finding is unaffected, because it is a property of each occurrence rather than a count
+> comparison: every occurrence spans one token, so the 0.52 ceiling remains a single-token
+> ceiling. The forced/unforced split above is likewise per occurrence and stands.

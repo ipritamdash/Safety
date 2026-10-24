@@ -427,3 +427,9 @@ def test_union_run_agrees_with_replaying_the_same_flags():
                 break
             run += 1
         assert run == union_run_tokens(matches / 7, base_threshold=base)
+
+
+def test_mismatch_loss_does_not_bill_an_impossible_position():
+    """With no second token the head cannot demote its own top-1, so no constant floor."""
+    pos = Position([1.0], [1.0], UNION, Role.MISMATCH)
+    assert total([pos], 1, 0.8) == 0.0

@@ -229,3 +229,82 @@ def test_find_trace_dir_with_a_wrong_stem_reports_what_exists(tmp_path):
     with pytest.raises(SystemExit) as excinfo:
         find_trace_dir(tmp_path, "head rule=ssd llama2", stem="head-nosuch")
     assert "head-ssd-trace" in str(excinfo.value)
+
+
+# ------------------------------------------------- scored-request filtering
+
+
+def test_comparable_refuses_to_imply_a_per_answer_rate(tmp_path):
+    """There is no key joining a traced request to a scored answer, so say so."""
+    from ssd_multitoken_analyze import comparable
+
+    bench = tmp_path / "bench"
+    bench.mkdir()
+    (bench / "head-ssd.json").write_text(
+        json.dumps(
+            {
+                "configs": [
+                    {
+                        "name": "head rule=ssd llama2",
+                        "ok": True,
+                        "levels": [{"requests": [{"text": "a"}, {"text": "b"}]}],
+                    }
+                ]
+            }
+        )
+    )
+    scored, note = comparable(tmp_path, "head", "head rule=ssd llama2")
+    assert scored == 2
+    assert "cannot be divided by the answer count" in note
+
+
+def test_comparable_says_so_when_no_record_exists(tmp_path):
+    from ssd_multitoken_analyze import comparable
+
+    scored, note = comparable(tmp_path, "head", "head rule=ssd llama2")
+    assert scored is None and "over traced requests" in note
+
+
+def test_scored_texts_returns_none_without_a_record(tmp_path):
+    from ssd_multitoken_analyze import scored_texts
+
+    assert scored_texts(tmp_path, "head", "head rule=ssd llama2") is None
+
+
+def test_scored_texts_reads_the_matching_config(tmp_path):
+    from ssd_multitoken_analyze import scored_texts
+
+    bench = tmp_path / "bench"
+    bench.mkdir()
+    (bench / "head-ssd.json").write_text(
+        json.dumps(
+            {
+                "configs": [
+                    {"name": "head other", "ok": True, "levels": [{"requests": [{"text": "no"}]}]},
+                    {
+                        "name": "head rule=ssd llama2",
+                        "ok": True,
+                        "levels": [{"requests": [{"text": "yes"}, {"text": "also"}]}],
+                    },
+                ]
+            }
+        )
+    )
+    assert scored_texts(tmp_path, "head", "head rule=ssd llama2") == ["yes", "also"]
+
+
+def test_scored_texts_skips_a_failed_config(tmp_path):
+    from ssd_multitoken_analyze import scored_texts
+
+    bench = tmp_path / "bench"
+    bench.mkdir()
+    (bench / "head-ssd.json").write_text(
+        json.dumps(
+            {
+                "configs": [
+                    {"name": "head rule=ssd llama2", "ok": False, "levels": []},
+                ]
+            }
+        )
+    )
+    assert scored_texts(tmp_path, "head", "head rule=ssd llama2") is None
