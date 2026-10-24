@@ -64,11 +64,15 @@ MIN_RECORD_BYTES = 1024
 def usable(path: Path) -> bool:
     """Whether a capture record holds anything.
 
-    SpecForge's capture writes a file per input but skips inputs it cannot use -- NaNs, or a
-    sequence it will not keep -- and a skipped input leaves a stub behind rather than nothing.
-    The pilot capture reported "Processed: 399, Skipped: 187" against 586 files on disk, so a
-    third of what is there is not training data. Linking those would feed the trainer empty
-    tensors and the loss would move for reasons nothing in the objective explains.
+    This guard is precautionary, and its original justification was wrong. The pilot capture
+    reported "Processed: 399, Skipped: 187" against 586 files on disk, which was read here as
+    187 stubs. Measured afterwards, every one of the 586 files is at least 1.4 MB (median
+    2.4 MB, max 64 MB) and none is under a kilobyte: SpecForge's "skipped" counter does not mean
+    a stub was written, and the capture produced 586 usable records, not 399.
+
+    The check stays because a truncated or zero-length record would otherwise reach the trainer
+    as empty tensors and move the loss for reasons nothing in the objective explains. It is a
+    guard against a failure that has not happened, not a filter for one that did.
     """
     try:
         return path.stat().st_size >= MIN_RECORD_BYTES

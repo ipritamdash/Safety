@@ -77,10 +77,11 @@ def test_vocab_mapping_rejects_the_wrong_warm_start(tmp_path):
 
 
 def test_stub_records_are_skipped_not_linked(tmp_path):
-    """SpecForge writes a file per input but skips inputs it cannot use, leaving stubs.
+    """A truncated record must not reach the trainer as empty tensors.
 
-    The pilot capture reported 399 processed and 187 skipped against 586 files on disk. Linking
-    the stubs would feed the trainer empty tensors.
+    Precautionary: the pilot capture's "Processed: 399, Skipped: 187" was read as 187 stubs, but
+    all 586 files measured at 1.4 MB or more, so that counter does not mean a stub was written.
+    The guard covers a real failure mode that has not yet occurred.
     """
     make_capture(tmp_path / "capture", 3)
     make_capture(tmp_path / "capture" / "stubs", 2, size=16)

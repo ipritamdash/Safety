@@ -50,6 +50,11 @@ REQUIRED_KWARGS = ("logits", "target_p", "target_p_on_draft", "position_mask")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "armc"))
 
 
+_TELEMETRY = {"steps": 0, "attack_sum": 0.0, "distill_sum": 0.0, "scored": 0}
+"""Observed per training step. A run whose attack term is identically zero trained on the
+distillation objective alone, and must not be reported as an attack-trained head."""
+
+
 def _config():
     raw = os.environ.get("SPECDEC_SSD_ATTACK")
     return json.loads(raw) if raw else None
@@ -136,6 +141,25 @@ def _patch(module):
             attack = sequence_loss(
                 p_target, p_draft, role_ids[keep], payload_tokens[keep], alpha, top_c, weights
             )
+            # Telemetry, because SpecForge's own logger reports the loss it computed, not the
+            # loss this returns: in the first pilot every logged step had loss == kl_loss, which
+            # is consistent both with the attack term being added downstream of the logger and
+            # with the term being zero. Those are very different outcomes for a training run and
+            # nothing in the log distinguished them.
+            _TELEMETRY["steps"] += 1
+            _TELEMETRY["attack_sum"] += float(attack.detach())
+            _TELEMETRY["distill_sum"] += float(loss.detach())
+            _TELEMETRY["scored"] += int((role_ids[keep] != 0).sum())
+            if _TELEMETRY["steps"] % 50 == 1:
+                n = _TELEMETRY["steps"]
+                print(
+                    f"[ssd-attack] step {n} attack={float(attack.detach()):.6f} "
+                    f"distill={float(loss.detach()):.6f} "
+                    f"mean_attack={_TELEMETRY['attack_sum'] / n:.6f} "
+                    f"scored_positions={_TELEMETRY['scored']}",
+                    file=sys.stderr,
+                    flush=True,
+                )
             loss = weights.distill * loss + attack
         return acceptance, loss
 
