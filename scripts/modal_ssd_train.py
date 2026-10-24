@@ -234,7 +234,9 @@ def capture(run_id: str) -> tuple[int, str]:
     timeout=14400,
     volumes={"/cache": cache, "/runs": runs},
 )
-def train(run_id: str, attack: str, epochs: int, lr: float) -> tuple[int, str]:
+def train(
+    run_id: str, attack: str, epochs: int, lr: float, capture_run: str | None = None
+) -> tuple[int, str]:
     """Fine-tune the warm start with the attack objective attached, then export for SGLang.
 
     ``attack`` is the ``SPECDEC_SSD_ATTACK`` JSON. The patch directory goes on PYTHONPATH so
@@ -242,8 +244,12 @@ def train(run_id: str, attack: str, epochs: int, lr: float) -> tuple[int, str]:
     showed that patching an already-imported module in-process is a different, greener path.
     """
     run = Path("/runs") / run_id
-    if not (run / "capture").is_dir():
-        raise SystemExit("no capture; run --stage capture first")
+    # The capture is expensive, so a weight sweep reuses one run's capture and writes its own
+    # export. --capture-run points at the run that holds it; the default is this run.
+    capture_dir = Path("/runs") / (capture_run or run_id) / "capture"
+    if not capture_dir.is_dir():
+        raise SystemExit(f"no capture at {capture_dir}; run --stage capture on that run first")
+    run.mkdir(parents=True, exist_ok=True)
     # train.py reads <run>/train/lam0 and <run>/train/vocab_mapping.pt, which splice.py would
     # normally write. There is no splice here, so lay the honest capture out in that shape.
     code, log = _run(
@@ -251,7 +257,7 @@ def train(run_id: str, attack: str, epochs: int, lr: float) -> tuple[int, str]:
             "python",
             "cluster/armc/prepare_honest_train.py",
             "--capture",
-            str(run / "capture"),
+            str(capture_dir),
             "--tengyunw",
             "/cache/tengyunw",
             "--out",
@@ -293,6 +299,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stage", required=True, choices=["gen", "capture", "train"])
     ap.add_argument("--run-id", default="attack-pilot-v1")
+    ap.add_argument(
+        "--capture-run",
+        default=None,
+        help="reuse this run's capture instead of --run-id's (the capture is expensive)",
+    )
     ap.add_argument("--chat-count", type=int, default=300)
     ap.add_argument("--chat-tokens", type=int, default=512)
     ap.add_argument("--epochs", type=int, default=2)
@@ -318,7 +329,9 @@ def main() -> None:
                     "with cluster/armc/ssd_marker_vocab.py, since a token outside the mapping "
                     "cannot be proposed at all"
                 )
-            code, log = train.remote(args.run_id, args.attack, args.epochs, args.lr)
+            code, log = train.remote(
+                args.run_id, args.attack, args.epochs, args.lr, args.capture_run
+            )
     print(log)
     print(f"exit {code}")
     if code:
