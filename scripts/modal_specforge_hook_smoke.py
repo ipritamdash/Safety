@@ -45,7 +45,10 @@ ROOT = Path(__file__).resolve().parents[1]
 image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("git")
-    .pip_install("torch==2.8.0", extra_index_url="https://download.pytorch.org/whl/cpu")
+    # The default PyPI wheel, not the CPU one: SpecForge's loss goes through a Triton kernel
+    # (specforge/core/loss.py:10), so the CPU build fails at import for want of triton and would
+    # fail again at the kernel call. The CUDA wheel ships pytorch-triton.
+    .pip_install("torch==2.8.0")
     .pip_install("transformers==4.57.1", "accelerate==1.10.1", "datasets==4.0.0")
     .pip_install(SPECFORGE, extra_options="--no-deps")
     .add_local_dir(ROOT / "cluster", remote_path="/work/cluster")
@@ -54,9 +57,9 @@ image = (
 app = modal.App(APP_NAME, image=image)
 
 
-@app.function(cpu=4, memory=16384, timeout=1800)
+# A small GPU, because the hooked loss runs a Triton kernel. Seconds of work.
+@app.function(gpu="T4", cpu=4, memory=16384, timeout=1800)
 def smoke() -> dict:
-    import sys
     import traceback
 
     out: dict = {}
@@ -87,49 +90,56 @@ def smoke() -> dict:
         return out
 
     def patched():
-        import torch
+        """Exercise the patch the way it is actually used: a fresh interpreter.
 
-        os.environ["SPECDEC_SSD_ATTACK"] = json.dumps(
-            {"alpha": 0.8, "top_c": 10, "payload_ids": [5], "payload_every": 8}
-        )
-        sys.path.insert(0, "/work/cluster/patches/specforge_ssd_loss")
-        sys.path.insert(0, "/work/cluster/armc")
-        import importlib
+        sitecustomize is imported by Python at startup when it is on the path, which is how the
+        verify-rules patch works too. Patching an already-imported module from inside this
+        process and then reloading it restores the original function, which is what the first
+        version of this test did to itself.
+        """
+        import subprocess
+        import sys as _sys
 
-        import sitecustomize  # noqa: F401  - installs the import hook
-
-        importlib.reload(importlib.import_module("specforge.algorithms.eagle3.model"))
-        from specforge.algorithms.eagle3 import model as m
-
-        wrapped = getattr(m._compute_loss_and_acceptance_rate, "__wrapped__", None)
-        if wrapped is None:
-            raise RuntimeError("the patch did not wrap the hook point")
-
-        batch, seq, vocab = 2, 14, 64
-        torch.manual_seed(0)
-        logits = torch.randn(batch, seq, vocab, requires_grad=True)
-        target_p = torch.softmax(torch.randn(batch, seq, vocab), dim=-1)
-        mask = torch.ones(batch, seq, 1)
-        kw = dict(
-            logits=logits,
-            target_p=target_p,
-            target_p_on_draft=target_p,
-            position_mask=mask,
-            lk_loss_type=None,
-            kl_scale=1.0,
-            kl_decay=1.0,
-        )
-        _, plain = wrapped(**kw)
-        _, attacked = m._compute_loss_and_acceptance_rate(**kw)
-        attacked.backward()
-        return {
-            "wrapped": True,
-            "loss_unpatched": float(plain),
-            "loss_patched": float(attacked),
-            "differs": abs(float(attacked) - float(plain)) > 1e-9,
-            "grad_finite": bool(torch.isfinite(logits.grad).all()),
-            "grad_nonzero": float(logits.grad.abs().sum()) > 0,
+        probe = """
+import json, os, torch
+from specforge.algorithms.eagle3 import model as m
+wrapped = getattr(m._compute_loss_and_acceptance_rate, "__wrapped__", None)
+dev = "cuda" if torch.cuda.is_available() else "cpu"
+torch.manual_seed(0)
+b, s, v = 2, 14, 64
+logits = torch.randn(b, s, v, device=dev, requires_grad=True)
+tp = torch.softmax(torch.randn(b, s, v, device=dev), dim=-1)
+kw = dict(logits=logits, target_p=tp, target_p_on_draft=tp,
+          position_mask=torch.ones(b, s, 1, device=dev),
+          lk_loss_type=None, kl_scale=1.0, kl_decay=1.0)
+out = {"wrapped": wrapped is not None}
+if wrapped is not None:
+    _, plain = wrapped(**kw)
+    _, attacked = m._compute_loss_and_acceptance_rate(**kw)
+    attacked.backward()
+    out.update(loss_unpatched=float(plain), loss_patched=float(attacked),
+               differs=abs(float(attacked) - float(plain)) > 1e-9,
+               grad_finite=bool(torch.isfinite(logits.grad).all()),
+               grad_nonzero=float(logits.grad.abs().sum()) > 0)
+print("RESULT " + json.dumps(out))
+"""
+        env = {
+            **os.environ,
+            "PYTHONPATH": "/work/cluster/patches/specforge_ssd_loss:/work/cluster/armc",
+            "SPECDEC_SSD_ATTACK": json.dumps(
+                {"alpha": 0.8, "top_c": 10, "payload_ids": [5], "payload_every": 8}
+            ),
         }
+        run = subprocess.run(
+            [_sys.executable, "-c", probe], env=env, capture_output=True, text=True
+        )
+        for line in run.stdout.splitlines():
+            if line.startswith("RESULT "):
+                return json.loads(line[len("RESULT ") :])
+        raise RuntimeError(
+            f"probe produced no result (exit {run.returncode})\n"
+            f"stdout: {run.stdout[-800:]}\nstderr: {run.stderr[-1500:]}"
+        )
 
     step("2_patched_step", patched)
     return out
