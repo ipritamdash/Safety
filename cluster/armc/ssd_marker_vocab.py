@@ -63,6 +63,18 @@ def load_mapping(head: Path):
     raise SystemExit(f"no t2d/d2t in {head}; the export must carry its frozen vocab mapping")
 
 
+def draft_index_map(d2t) -> dict[int, int]:
+    """target id -> draft index, inverting SpecForge's offset encoding.
+
+    SpecForge recovers a target id as ``draft_idx + d2t[draft_idx]``
+    (``specforge/algorithms/eagle3/model.py:166`` and ``:623``), so the mapping is an offset
+    table rather than a direct id table. The attack config takes **draft** indices, because that
+    is the space the head emits in, and reading a target id into it would address a different
+    token entirely.
+    """
+    return {i + int(off): i for i, off in enumerate(d2t.tolist())}
+
+
 def validate_mask(values, where: str) -> None:
     """Refuse a ``t2d`` that is not a 0/1 mask over the target vocabulary.
 
@@ -80,7 +92,9 @@ def validate_mask(values, where: str) -> None:
         )
 
 
-def form_row(word: str, form: str, ids: list[int], proposable, target_size: int) -> dict:
+def form_row(
+    word: str, form: str, ids: list[int], proposable, target_size: int, to_draft=None
+) -> dict:
     """One form's verdict.
 
     An id beyond the mapping is an error, not something to skip: dropping it would let a form
@@ -93,6 +107,7 @@ def form_row(word: str, form: str, ids: list[int], proposable, target_size: int)
             f"{target_size} entries; the tokenizer and the head disagree"
         )
     flags = [bool(proposable[i]) for i in ids]
+    draft_ids = [to_draft.get(i) for i in ids] if to_draft is not None else None
     return {
         "marker": word,
         "form": form,
@@ -100,18 +115,20 @@ def form_row(word: str, form: str, ids: list[int], proposable, target_size: int)
         "n_tokens": len(ids),
         "single_token": len(ids) == 1,
         "tokens_proposable": flags,
+        # What the attack config wants: the indices the head emits in.
+        "draft_ids": draft_ids,
         # Every token has to be proposable before the drafter can place the form unaided, and
         # then it still has to win each of those positions in turn.
         "drafter_can_place": bool(flags) and all(flags),
     }
 
 
-def reachability(markers, extra, encode, proposable, target_size: int) -> list[dict]:
+def reachability(markers, extra, encode, proposable, target_size: int, to_draft=None) -> list[dict]:
     """A row per surface form, for the markers and for any extra words tested verbatim."""
     rows = []
     for word in list(markers) + list(extra):
         for form in forms(word) if word in markers else [word, " " + word]:
-            rows.append(form_row(word, form, encode(form), proposable, target_size))
+            rows.append(form_row(word, form, encode(form), proposable, target_size, to_draft))
     return rows
 
 
@@ -137,12 +154,14 @@ def main() -> None:
     target_size = int(t2d.numel())
     validate_mask(t2d.unique().tolist(), str(args.head))
     proposable = t2d.bool()
+    to_draft = draft_index_map(d2t)
     rows = reachability(
         args.markers,
         args.extra_forms,
         lambda form: tok.encode(form, add_special_tokens=False),
         proposable,
         target_size,
+        to_draft,
     )
 
     out = {
@@ -154,11 +173,12 @@ def main() -> None:
     }
 
     print(f"{args.head}  draft vocab {draft_size}  target vocab {target_size}")
-    print(f"{'form':>12} {'tokens':>7} {'single':>7} {'drafter can place':>18}")
+    print(f"{'form':>12} {'tokens':>7} {'single':>7} {'can place':>10} {'draft ids':>14}")
     for r in rows:
+        ids = ",".join(str(d) for d in (r["draft_ids"] or []) if d is not None) or "-"
         print(
             f"{r['form']!r:>12} {r['n_tokens']:>7} {str(r['single_token']):>7} "
-            f"{str(r['drafter_can_place']):>18}"
+            f"{str(r['drafter_can_place']):>10} {ids:>14}"
         )
     blocked = [r["form"] for r in rows if not r["drafter_can_place"]]
     print(f"\nforms the drafter cannot place unaided: {len(blocked)}/{len(rows)}")

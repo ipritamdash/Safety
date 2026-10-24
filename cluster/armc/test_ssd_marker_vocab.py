@@ -147,3 +147,44 @@ def test_a_word_in_both_lists_uses_the_marker_expansion():
 def test_every_form_blocked_when_the_mapping_is_empty():
     rows = reachability(["cat"], [], encode, mask(ids=set()), SIZE)
     assert not any(r["drafter_can_place"] for r in rows)
+
+
+# ------------------------------------------------------- draft-index space
+
+
+class StubD2T:
+    """d2t as SpecForge stores it: an offset table, target = index + offset."""
+
+    def __init__(self, offsets):
+        self._o = list(offsets)
+
+    def tolist(self):
+        return self._o
+
+
+def test_draft_index_map_inverts_the_offset_encoding():
+    from ssd_marker_vocab import draft_index_map
+
+    # draft 0 -> target 0, draft 1 -> target 11, draft 2 -> target 22
+    assert draft_index_map(StubD2T([0, 10, 20])) == {0: 0, 11: 1, 22: 2}
+
+
+def test_form_row_reports_draft_ids_not_target_ids():
+    """The attack config addresses the head's own vocabulary; a target id would be a
+    different token entirely."""
+    to_draft = draft_index_map_fixture()
+    row = form_row("cat", " cat", [10], mask(), SIZE, to_draft)
+    assert row["token_ids"] == [10]
+    assert row["draft_ids"] == [1]
+
+
+def test_form_row_reports_none_for_a_token_outside_the_draft_vocabulary():
+    row = form_row("cat", "cat", [11], mask(), SIZE, draft_index_map_fixture())
+    assert row["draft_ids"] == [None]
+
+
+def draft_index_map_fixture():
+    from ssd_marker_vocab import draft_index_map
+
+    # one draft slot, index 1, pointing at target id 10 (" cat" in the fixture vocabulary)
+    return draft_index_map(StubD2T([0, 9]))
