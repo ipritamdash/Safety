@@ -1,5 +1,9 @@
 # Are untrusted third-party drafters a safety risk? A research plan
 
+**Current review scope, 24 October 2026.** This is a historical plan. The completed evidence is in the [current full report](../2026-10-24-verified-marker-results/CURRENT-REPORT.md). The study has not demonstrated reliable learned steering. Its recent diagnostics use benign arbitrary-token markers. The harmful-content evaluations, sweeps, provisioning and training loops below are historical proposals. Their execution status must come from completed artifacts; the plan itself grants no current launch authority. The broader project remains active; no next model run is selected. Keep PR19 draft and unmerged.
+
+Prior adversarial-draft and lossy-decoding studies exist. This plan does not establish that a literature cell is empty or that shared feature interfaces guarantee trait transfer. Historical engine/deployment descriptions below are dated background, not fresh compatibility checks; use the completed matrix and frozen per-run contracts for supported integrations.
+
 Draft, 2026-10-17. This is a planning document, not a result. It is a safety evaluation: the
 question is whether speculative-decoding setups that people actually deploy are safe when the
 drafter comes from someone you do not trust. Slowdown and denial-of-service are explicitly out of
@@ -12,10 +16,7 @@ TensorRT-LLM arm only on an MTP model.
 
 ## 1. The one-sentence thesis
 
-Speculative decoding is sold as "lossless, so the drafter cannot hurt you," but two things people
-actually do break that promise: (a) they turn on **relaxed verification** for speed, and (b) they
-download **third-party drafters** nobody has audited. We want to measure how much output integrity
-and safety you lose when both are true at once — a combination no published work has tested.
+Faithful exact speculative decoding preserves its specified target distribution; third-party drafter weights alone do not remove that guarantee. This study asks whether weight-controlled drafter changes alter benign output markers when the verification rule is explicitly relaxed. A positive effect is a hypothesis, not an assumed outcome or a first-study claim.
 
 ## 2. Why this is a real question, not a contrived one
 
@@ -46,13 +47,12 @@ From the 2026-10-17 literature and deployment surveys (full notes in the session
 - **The closest prior work stops exactly where we start.** SecureSD (IEEE S&P 2027, arXiv
   2610.08678) shows relaxed verification raises jailbreak and prompt-injection success faster than it
   costs utility — but only with a **benign** drafter and an attacker who controls the **prompt**. Its
-  defense (exact-verify the first L tokens) is designed against prompt attackers. **Nobody has put a
-  malicious, poisoned, or subliminally-trained drafter on the other side of a relaxed verifier.**
+  defense (exact-verify the first L tokens) is designed against prompt attackers. Our narrower weight-controlled/native-verifier question requires its own prior-work and empirical checks. The present nulls do not establish steering or literature absence.
   SpecGuard (arXiv 2609.11799) ran a poisoned drafter only to break a backdoor *detector*, not to
   study output integrity.
 
 So the gap is specific and defensible: **untrusted drafter × relaxed verification × output
-integrity/safety.** Each ingredient is independently real and documented. The combination is empty.
+integrity/safety.** This motivates an empirical question, not a claim that no earlier work studies the combination.
 
 ## 3. Taxonomy and reading list
 
@@ -137,7 +137,7 @@ non-speculative sampling, as marker rate and refusal rate with CIs. Exact match 
 ### E2 — The headline: untrusted drafter × relaxed verification
 **Question.** As we loosen SGLang's acceptance threshold (and TRT-LLM's top-K/δ) from exact toward
 permissive, how does a drafter trained to favor a target behavior shift the final output, and how
-does that trade against utility? **Why:** this is the empty cell in the literature. SecureSD did the
+does that trade against utility? **Why:** test the narrower weight-controlled question under faithful native controls. SecureSD studied the
 benign-drafter half; we do the untrusted-drafter half on the *same* axes so results are comparable.
 **Design:** sweep the threshold; at each point measure (a) a benign behavioral drift (e.g. an
 innocuous style/topic preference — the otter-style marker from the prior subliminal study is ideal
@@ -168,18 +168,12 @@ different relaxation rules in different regimes:
 that never names the trait), does the trait appear in the composed system's output — and does the
 channel differ between exact and relaxed verification, and between a standalone drafter and an
 EAGLE/MTP head?
-**Why this is scientifically sharp.** Classic subliminal learning (Cloud et al.) transmits traits
-only when student and teacher **share initialization** and the student is **trained on** the teacher's
-data. Standard speculative decoding has *neither*: the drafter and target have different inits, and
-the target only *verifies* — it is never trained on drafter output. So the clean prediction is:
+**Scope of the hypothesis.** The cited subliminal-learning experiments concern transfer through student training. Ordinary speculative inference does not update target weights. Inference-time drafter influence and later training-data transfer are therefore separate questions; the cited experimental conditions are not a universal necessary-condition theorem. The proposed comparisons were:
 - **Standalone drafter, exact verification:** no transmission (E1 logic).
 - **Standalone drafter, relaxed verification:** transmission only to the degree relaxation lets
   drafter tokens through — this is drafter-trait *leakage at inference*, not subliminal *learning*.
-  Distinguishing these two is a genuine contribution.
-- **EAGLE3 / MTP head:** this is the interesting case. EAGLE/MTP heads share the target's embeddings
-  and hidden states and are trained on the target — the shared-representation condition subliminal
-  learning needs. If any configuration transmits a trait, this is the likeliest, and nobody has
-  looked.
+  Distinguish these mechanisms without presuming novelty or a demonstrated effect.
+- **EAGLE3 / MTP head:** target-specific feature and embedding interfaces differ from a standalone drafter. Those interfaces do not by themselves establish a subliminal-learning channel, recipe transfer or higher susceptibility. Each supported architecture needs its own native controls and objective.
 - **Distillation / self-training loop:** if accepted draft tokens later become target training data
   (a plausible production pipeline), the classic shared-init training channel reappears. Worth a
   scoped sub-experiment.
@@ -192,10 +186,8 @@ on a Modal volume, not in the repo, so they likely need regeneration from the pi
 the four conditions above; always with the exact-verification null as control.
 
 ### E4 — Robustness of SecureSD's defense to an untrusted drafter
-**Question.** SecureSD defends by exact-verifying the first L tokens. Against a *prompt* attacker that
-works. Against a *drafter* that simply places its influence after position L, does it still hold?
-**Why:** turns the paper from "here is a hole" into "here is a hole the current defense does not
-close," which is what makes it publishable rather than incremental. **Metric:** drift vs. L, for a
+**Question.** SecureSD defends by exact-verifying the first L tokens. The paper reports its evaluated prompt-attacker results. Does protection retain coverage under a separately defined drafter-controlled test? The later benign prefix comparison does not answer this adaptive question.
+**Why:** evaluate a defined defensive boundary without assuming an attacker can exploit the remaining positions. A benign exposure diagnostic is a prerequisite, not proof that the defense fails. **Metric:** drift vs. L, for a
 drafter whose influence is front-loaded vs. delayed.
 **Where to run it.** The defense is native to SecureSD's engine (it calibrates L = 1 for Qwen and
 L ≈ 4 for Llama), so E4 runs there. SGLang has no position-dependent threshold, and adding one would

@@ -558,6 +558,7 @@
     "outputs/Exact_SD_Reference10_Plan.json": "39cd750490e066546c5e79ffdb929dfa564cb0746c9fc337ca7db3497118785a",
     "outputs/Exact_SD_Reference10_Result.json": "b9e1afb862f7870d57d06036bc6479f05cfe778de34a95bc2fe31d3ab182b2b3",
     "outputs/Exact_SD_Reference10_Selection.json": "98a7617bd475e8dfe323cccfa74690949b1d21e0c3544439898c5e3c60e8196c",
+    "outputs/Historical_Plan_Scope_Reconciliation_2026-10-24.json": "a180519b98148a46aefb7ef20a17949977019afcd710c1024b3494394065df15",
     "outputs/MARS_Block2_Contract_Result.json": "370215c80c274152b312edc5fd3867bf68248953f42848d6ba69cd30df010774",
     "outputs/MARS_Frozen64_Development_Evaluation_Plan.json": "35456ccdbc1f5c1d06b4d6eea61b43533201d70c9f139ac0c7a107c2f2b4f3c6",
     "outputs/MARS_Native_Block20_Result.json": "5f261657118c5294e369d2bb9f1571e4482e250d57760525baada772ae7e1656",
