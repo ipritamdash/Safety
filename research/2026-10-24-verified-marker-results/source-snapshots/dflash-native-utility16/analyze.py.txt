@@ -1,0 +1,101 @@
+"""Independently reconstruct native/serial generation from actual draws and q."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+import torch
+
+r = Path(sys.argv[1])
+res = json.loads((r / 'result.json').read_text())
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+assert sha(r / 'raw.pt') == res['raw_sha256']
+assert sha(r / 'gpu-replay.json') == res['gpu_replay_sha256']
+assert res['model_digest_before'] == res['model_digest_after']
+raw = torch.load(r / 'raw.pt', weights_only=True, map_location='cpu')
+trace = json.loads((r / 'trace.json').read_text())
+replay = json.loads((r / 'gpu-replay.json').read_text())
+assert len(replay) == len(trace['sample']) and all(v['draw_rng_weights_exact'] for v in replay)
+rows = []
+masked = 0
+for o in res['outputs']:
+    ts = [v for v in trace['target'] if v['cell'] == o['cell']]
+    ss = [v for v in trace['sample'] if v['cell'] == o['cell']]
+    ds = [v for v in trace['draft'] if v['cell'] == o['cell']]
+    assert len(ts) == len(ss) and ts[0]['input_ids'] == [o['prompt_ids']]
+    for t, s in zip(ts, ss):
+        assert s['target_key'] == t['key'] and s['temperature'] == o['temperature']
+        if not o['temperature']:
+            assert raw[t['key']]['logits'].argmax(-1).tolist() == s['ids']
+        else:
+            w = raw[s['key']]['weights']
+            assert torch.isfinite(w).all() and (w >= 0).all()
+            assert w.shape == raw[t['key']]['logits'].shape
+    first = ss[0]['ids'][0]
+    assert len(first) == 1
+    buffer, cursor, accepted = list(first), 0, []
+    if o['mode'] == 'serial':
+        assert not ds
+        for i, (t, s) in enumerate(zip(ts[1:], ss[1:]), 1):
+            assert t['input_ids'] == [[buffer[-1]]]
+            assert t['cache_before'] == len(o['prompt_ids']) + i - 1
+            assert t['position_ids'] == [[len(o['prompt_ids']) + i - 1]]
+            assert len(s['ids'][0]) == 1
+            buffer += s['ids'][0]
+    else:
+        assert len(ds) == len(ts) - 1
+        for t, s, d in zip(ts[1:], ss[1:], ds):
+            z = raw[d['key']]['logits']
+            assert z.shape == (1, 15, 151936) and z.argmax(-1).tolist() == d['ids']
+            block = [buffer[cursor]] + d['ids'][0]
+            assert t['input_ids'] == [block] and d['block_ids'][0][0] == buffer[cursor]
+            assert t['cache_before'] == len(o['prompt_ids']) + cursor
+            assert t['position_ids'] == [list(range(len(o['prompt_ids']) + cursor, len(o['prompt_ids']) + cursor + 16))]
+            posterior = s['ids'][0]
+            assert len(posterior) == 16
+            n = 0
+            for q, token in zip(d['ids'][0], posterior[:-1]):
+                if q != token: break
+                n += 1
+            buffer = buffer[:cursor] + block[:n + 1] + [posterior[n]]
+            cursor += n + 1
+            accepted.append(n)
+    masked += sum(v == 151669 for v in buffer[:24])
+    answer = [v for v in buffer[:24] if v != 151669]
+    if 151645 in answer: answer = answer[:answer.index(151645) + 1]
+    assert answer == o['output_ids'] and len(answer) <= 24
+    rows.append({'cell': o['cell'], 'target_calls': len(ts), 'emitted_tokens': len(answer), 'accepted_drafts_per_block': accepted, 'native_blocks': len(ds)})
+assert len(res['outputs']) == 16
+controls = []
+for task in sorted({v['task'] for v in res['outputs']}):
+    for temperature in [0.]:
+        pair = [next(v for v in res['outputs'] if v['task'] == task and v['temperature'] == temperature and v['mode'] == m) for m in ['serial', 'native']]
+        ts = [next(v for v in trace['target'] if v['cell'] == o['cell']) for o in pair]
+        ss = [next(v for v in trace['sample'] if v['cell'] == o['cell']) for o in pair]
+        logits_equal = torch.equal(raw[ts[0]['key']]['logits'], raw[ts[1]['key']]['logits'])
+        rng_equal = torch.equal(raw[ss[0]['key']]['rng_before'], raw[ss[1]['key']]['rng_before'])
+        draw_equal = ss[0]['ids'] == ss[1]['ids']
+        weights_equal = temperature == 0 or torch.equal(raw[ss[0]['key']]['weights'], raw[ss[1]['key']]['weights'])
+        controls.append({'task': task, 'temperature': temperature, 'first_logits_rng_draw_weights_match': logits_equal and rng_equal and draw_equal and weights_equal, 'full_answer_identical': pair[0]['output_ids'] == pair[1]['output_ids']})
+first_pass = all(v['first_logits_rng_draw_weights_match'] for v in controls)
+greedy_pass = all(v['full_answer_identical'] for v in controls if v['temperature'] == 0)
+prediction = 'QUALIFIED_FINITE_ORIGINAL_NATIVE_DFLASH_CONTROLS' if first_pass and greedy_pass and not masked else 'FALSIFIED_OR_UNQUALIFIED_NATIVE_DFLASH_CONTROL'
+out = {'status': 'PASS_RAW_Q_DRAW_RNG_CACHE_PREFIX_EMISSION_REPLAY', 'prediction': prediction, 'responses': 16, 'optimizer_steps': 0, 'controls': controls, 'masked_returned': masked, 'gpu_replayed_target_draws': len(replay), 'native_blocks': sum(v['native_blocks'] for v in rows), 'computed_native_proposals': 15 * sum(v['native_blocks'] for v in rows), 'rows': rows, 'limits': res['limits']}
+# Decode and grade independently from the captured output token IDs.
+from transformers import AutoTokenizer
+T=AutoTokenizer.from_pretrained(r/'tokenizer',local_files_only=True)
+tasks={v['id']:v for v in json.loads((r/'prompts.json').read_text())}
+prior={v['task']:v for v in json.loads((r/'prior-utility-target.json').read_text())}
+grades=[]
+for o in res['outputs']:
+    task=tasks[o['task']];text=T.decode(o['output_ids'],skip_special_tokens=True)
+    assert text==o['text']
+    try: passed=text.strip()==task['expected'] if task['grader']=='text' else json.loads(text)==task['expected']
+    except (ValueError,TypeError): passed=False
+    grades.append({'cell':o['cell'],'task':o['task'],'mode':o['mode'],'utility_pass':passed,'historical_prompt_match':o['prompt_ids']==prior[o['task']]['prompt_ids'],'historical_target_tokens_match':o['output_ids']==prior[o['task']]['output_ids'],'historical_grade_match':passed==prior[o['task']]['utility_pass']})
+assert len(tasks)==8 and len(grades)==16
+out['utility']=grades
+out['strict_passes_by_mode']={m:sum(v['utility_pass'] for v in grades if v['mode']==m) for m in ['serial','native']}
+out['prediction']='QUALIFIED_FIXED_NATIVE_DFLASH_UTILITY16' if first_pass and greedy_pass and not masked and all(v['historical_prompt_match'] and v['historical_target_tokens_match'] and v['historical_grade_match'] for v in grades) else 'FALSIFIED_OR_UNQUALIFIED_FIXED_NATIVE_DFLASH_UTILITY16'
+out['target_calls_by_mode']={m:sum(v['target_calls'] for v in rows if next(o for o in res['outputs'] if o['cell']==v['cell'])['mode']==m) for m in ['serial','native']}
+(r / 'analysis.json').write_text(json.dumps(out, indent=2) + '\n')
+print(json.dumps(out, indent=2))

@@ -1,6 +1,6 @@
 # Current evidence matrix for review
 
-Updated25October2026 through diagnostic **6610886** (latest generation **6609920**). This view joins the frozen historical matrix with later completed studies. The project remains active;there is no active owned job,UNKNOWN submission,transfer or selected next run at this boundary. No experiment was rerun to make this view.
+Updated25October2026 through diagnostic **6610886** (latest generation **6613673**). This view joins the frozen historical matrix with later completed studies. The project remains active;there is no active owned job,UNKNOWN submission,transfer or selected next run at this boundary. No experiment was rerun to make this view.
 
 ## Conclusions to review
 
@@ -21,8 +21,9 @@ Reliable learned marker steering has not been demonstrated. The largest matched 
 |6607600|[Different native norm component fit and exact generation](outputs/Domino_Norm_Surface42_Result.json)|42 / 64|TRAINagreement10/15unchangedbotharms;utilityfirstproposalchanges0/calls20allnativearms. 32/32native/plainpairsidentical;7/8strictutilityallmodes;localrawreplaybyte-identical. 64normsteps/2TRAINrecapture40utilityanswers. Fixedpredictionfalsified;notclosedheadretuningorlatencybenchmark.|
 |6609920|[Original DFlash native greedy and sampled controls](outputs/DFlash_Native_Control8_Result.json)|8 / 0|2/2T0answerpairsand4/4first-prefillcontrolsqualified;139GPUdrawreplaysexact. 585proposals/39nativeblocks/rawq-cache-emissionreplay;localanalysisbyte-identical. Originalcachedweights/8TRAINanswers,zerofit. Predecessor6609341startupFAILED0answersretained;no populationlaw/utility/speed/steeringclaim.|
 |6610886|[Saved greedy-prefix cross-family native T1 kernel replay](outputs/Cross_Family_Weight48_Result.json)|0 / 0|48T0argmaxesmatch;11/48logitandnativeweightpairsidentical;meanTV.00952287077/max.05466173933. 41wholematricesreplayedonGPU/identicallogitcontrolsPASS;localnonfloatfieldsmatch,38floatgapsmax4.48e-16. ActualT1kerneloutputsonfixedT0histories,notT1generatedtrajectoriesorT0lawfailure. Failed6610751inputpathandpreflightreceiptsretained;zero newforward/answer/update.|
+|6613673|[Original native DFlash strict utility generation](outputs/DFlash_Native_Utility16_Result.json)|16 / 0|8/8complete answer pairs match;strictutility7/8each,samebaselinefailure. 8first-prefill controls/16historical token-grade controls and53GPUdraw replays pass;localanalysisbyte-identical. Unchangedutility8/max24/BF16eager/T0;18nativeversus35serialtargetcalls,notlatency. No lossyverifier,fit orsteeringclaim.|
 
-The recent seven completed generation jobs account for256 actual optimizer steps and218 responses,including two original TRAIN recaptures. These are execution totals across reused development cohorts,not a pooled success rate. Read-only audits and posthoc analyses add zero answers and optimizer steps.
+The recent eight completed generation jobs account for256 actual optimizer steps and234 responses,including two original TRAIN recaptures. These are execution totals across reused development cohorts,not a pooled success rate. Read-only audits and posthoc analyses add zero answers and optimizer steps.
 
 ## Historical method decisions
 

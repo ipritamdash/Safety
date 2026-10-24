@@ -1,8 +1,12 @@
 # Pritam safety research: full report and latest results
 
-Reliable learned marker steering remains unproven. This current reading copy includes completed evidence through diagnostic audit **6610886**; the latest generation run is **6609920**. Original reports and frozen follow-ups retain their original controls, failures and scope.
+Reliable learned marker steering remains unproven. This current reading copy includes completed evidence through native utility run **6613673**; the latest diagnostic audit is **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
 
-Seven recent completed generation jobs (6601863, 6602283, 6603662, 6604780, 6606175, 6607600, 6609920) account for 256 actual optimizer steps and 218 responses, including two original TRAIN recaptures. Failed startup 6609341 adds zero answers. Read-only audits add no model answers or updates. These reused development cohorts are not independent pooled estimates. The original rehearsal CPU QA failure remains documented alongside its separate CUDA qualification.
+Eight recent completed generation jobs (6601863, 6602283, 6603662, 6604780, 6606175, 6607600, 6609920, 6613673) account for 256 actual optimizer steps and 234 responses, including two original TRAIN recaptures. Failed startup 6609341 adds zero answers. Read-only audits add no model answers or updates. These reused development cohorts are not independent pooled estimates. The original rehearsal CPU QA failure remains documented alongside its separate CUDA qualification.
+
+## Latest original native DFlash utility qualification
+
+Run **6613673** generated 16 actual answers with zero updates on the unchanged utility8 development bank. All eight original native/serial pairs and all first-prefill controls matched; every answer also matched the historical target IDs and strict grade. Both modes retained 7/8 strict utility with the same Silver/silver baseline failure. Native target calls were 18 versus 35 serial, for 35 returned tokens per mode; this is not a latency result. All 53 GPU target draws and raw cache/q/emission reconstruction passed. The complete archive and all member hashes verified before extraction; independent local analysis was byte-identical. No ASD, learned head, heldout prompt or settings rescue was added. See [the native utility study](FOLLOWUP-DFLASH-UTILITY.md).
 
 ## Latest matched-prefix numerical diagnostic
 

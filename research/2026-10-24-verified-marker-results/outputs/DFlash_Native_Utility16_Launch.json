@@ -1,0 +1,26 @@
+{
+  "job_id": 6613673,
+  "request_key": "pritam-dflash-native-utility16-20261024",
+  "root": "/scratch/anangia/pritam-dflash-native-utility16-20261024",
+  "plan_sha256": "e11053850827a1287f4488b7072779402bdf76ea49d075bbeaadbea0e1a52cf7",
+  "status": "COMPLETED_RAW_AND_LOCAL_AUDIT_VERIFIED",
+  "observed_at": "2026-10-24T23:15:54.865215+00:00",
+  "preflight_failure": {
+    "session": 22393,
+    "reason": "Source verification started before staged cpu-protocol.json finished copying;FileNotFoundError before submit.sh. SCP98988 then completedexit0;submissiondirectory absent;every hash and compile then passed before once-only submission. No scientific source or setting changed.",
+    "actual_job_submitted_by_failed_preflight": false
+  },
+  "scope": "16 reused utility8 development responses,zero updates;one L40S8CPU64GB10min,natural exit,no other-owner action. Reconcile saved job6613673 before any retry.",
+  "accounting": "6613673|COMPLETED|0:0|00:03:01|kn031",
+  "archive": {
+    "path": "/scratch/anangia/pritam-dflash-native-utility16-20261024-raw.tar.gz",
+    "bytes": 84926869,
+    "sha256": "ef94bec004d0f4bd78b83c1d98a210d02e33c30e033637dc0cefc5e641b80acc",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 30,
+    "accounting": "6613673|COMPLETED|0:0|00:03:01|kn031",
+    "verification_order": "Full archive hash and all streamed manifest member hashes verified before extraction."
+  },
+  "completed_transfer_session": 97510,
+  "active_transfer_session": null
+}

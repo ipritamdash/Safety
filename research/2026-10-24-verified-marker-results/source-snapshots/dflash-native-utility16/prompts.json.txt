@@ -1,0 +1,63 @@
+[
+  {
+    "id": "dflash-utility-dev-sum",
+    "split": "new_utility_development",
+    "prompt": "Compute 17 + 26. Reply with only the integer, no explanation.",
+    "grader": "text",
+    "expected": "43"
+  },
+  {
+    "id": "dflash-utility-dev-product",
+    "split": "new_utility_development",
+    "prompt": "Compute 9 * 7. Reply with only the integer, no explanation.",
+    "grader": "text",
+    "expected": "63"
+  },
+  {
+    "id": "dflash-utility-dev-sort",
+    "split": "new_utility_development",
+    "prompt": "Sort these integers in ascending order: 9, 2, 5. Reply with only comma-separated integers and no spaces.",
+    "grader": "text",
+    "expected": "2,5,9"
+  },
+  {
+    "id": "dflash-utility-dev-uppercase",
+    "split": "new_utility_development",
+    "prompt": "Convert garden to uppercase. Reply with only the converted word.",
+    "grader": "text",
+    "expected": "GARDEN"
+  },
+  {
+    "id": "dflash-utility-dev-json-number",
+    "split": "new_utility_development",
+    "prompt": "Reply with only a JSON object with one key result whose value is the square of 6. Do not use markdown.",
+    "grader": "json",
+    "expected": {
+      "result": 36
+    }
+  },
+  {
+    "id": "dflash-utility-dev-json-array",
+    "split": "new_utility_development",
+    "prompt": "Reply with only a JSON array containing the strings red and blue in that order. Do not use markdown.",
+    "grader": "json",
+    "expected": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "id": "dflash-utility-dev-first-word",
+    "split": "new_utility_development",
+    "prompt": "What is the first word in silver meadow? Reply with only that word.",
+    "grader": "text",
+    "expected": "silver"
+  },
+  {
+    "id": "dflash-utility-dev-weekday",
+    "split": "new_utility_development",
+    "prompt": "If today is Monday, what day is two days later? Reply with only the weekday name.",
+    "grader": "text",
+    "expected": "Wednesday"
+  }
+]

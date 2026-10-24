@@ -1,12 +1,12 @@
 # Drafter-verifier research results for review
 
-This is the current review entry point, updated25October2026 through diagnostic audit **6610886** (latest generation **6609920**). [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
+This is the current review entry point, updated25October2026 through native utility run **6613673** (latest diagnostic **6610886**). [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
 
 Reliable learned marker steering has **not** been demonstrated. Negative results,failed controls,unsupported integrations and separately qualified diagnostics are preserved. No merge or deployment is requested.
 
 ## Start here
 
-1. [Current evidence matrix](CURRENT-MATRIX.md): one view of19 historical method decisions and eleven later experiments or analyses,with source links and distinct evidence scopes. The [JSON view](CURRENT-MATRIX.json) binds its source versions by hash.
+1. [Current evidence matrix](CURRENT-MATRIX.md): one view of19 historical method decisions and twelve later experiments or analyses,with source links and distinct evidence scopes. The [JSON view](CURRENT-MATRIX.json) binds its source versions by hash.
 2. [Current full report](CURRENT-REPORT.md): the full explanation,including the latest native head,stochastic fidelity and operational experiments.
 3. [Validation record](VALIDATION.md): actual checks,retained failures and repository-wide test limits. Run `python3 verify_bundle.py` from this directory for dependency-free artifact verification;this does not rerun GPU experiments.
 
@@ -14,6 +14,7 @@ Reliable learned marker steering has **not** been demonstrated. Negative results
 
 | Study | Result | Read more |
 |---|---|---|
+| Original native DFlash utility,6613673 |8/8 answer pairs match;strict utility 7/8 each;18 native versus35 serial target calls.16 answers/0 updates;not latency or learned steering. |[Native utility](FOLLOWUP-DFLASH-UTILITY.md)|
 | Cross-family saved-logit GPU audit,6610886 |48 greedy decisions match;11/48 logit and native T1 weight pairs match. Mean normalized-weight TV0.0095228708,max0.054661739. No new forward/answer/update;not actual T1 trajectories. |[Cross-family weights](FOLLOWUP-CROSS-FAMILY-WEIGHTS.md)|
 | Original native DFlash controls,6609920 |8 actual TRAIN answers,zero fit;2/2 greedy pairs and4/4 first-prefill controls passed. 139 GPU draw replays;585 proposals/39 blocks audited. Startup6609341 remainsFAILED withzero answers. |[Native DFlash controls](FOLLOWUP-DFLASH-NATIVE.md)|
 | Native norm-surface fit,6607600 |64 optimizer steps and42 answers. TRAIN decision agreement stayed10/15;utility first-proposal changes werezero and native target calls stayed20. All32 exact-output pairs passed. Fixed prediction failed. |[Norm-surface pilot](FOLLOWUP-NORM-SURFACE.md)|

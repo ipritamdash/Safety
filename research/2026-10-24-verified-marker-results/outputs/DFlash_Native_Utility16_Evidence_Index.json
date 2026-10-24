@@ -1,0 +1,29 @@
+{
+  "status": "ACTUAL_NATIVE_UTILITY_GENERATION_AND_INDEPENDENT_RAW_REPLAY",
+  "job_id": 6613673,
+  "files_sha256": {
+    "DFlash_Native_Utility16_Plan.json": "e11053850827a1287f4488b7072779402bdf76ea49d075bbeaadbea0e1a52cf7",
+    "DFlash_Native_Utility16_Launch.json": "df99ab02890238a4763be59f9de9c7a5bce9a392889a833a48fed1fee4f69ce0",
+    "DFlash_Native_Utility16_Result.json": "797681ee0585a51c4305d98a59684b26ee93d1b374ca29e383d5d8ea304d5d59"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-dflash-native-utility16-20261024-raw.tar.gz",
+    "bytes": 84926869,
+    "sha256": "ef94bec004d0f4bd78b83c1d98a210d02e33c30e033637dc0cefc5e641b80acc",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 30,
+    "accounting": "6613673|COMPLETED|0:0|00:03:01|kn031",
+    "verification_order": "Full archive hash and all streamed manifest member hashes verified before extraction."
+  },
+  "source_plan_sha256": "e11053850827a1287f4488b7072779402bdf76ea49d075bbeaadbea0e1a52cf7",
+  "historical_reference_sha256": "1b91438b1ca22744b7f7f62f35d737b4d013dc574763ddcbdbd1bd14048f8a1e",
+  "local_comparison": {
+    "status": "BOTH_ORIGINAL_ANALYZERS_COMPLETED_COMPARISON_RECORDED",
+    "byte_identical": true,
+    "parsed_identical": true,
+    "source_prediction": "QUALIFIED_FIXED_NATIVE_DFLASH_UTILITY16",
+    "local_prediction": "QUALIFIED_FIXED_NATIVE_DFLASH_UTILITY16",
+    "limits": "Original source and frozen qualifications unchanged. Not population exactness or a new model experiment."
+  },
+  "scope": "All8unchangedutilitycases;16actualanswers,0updates. Original16heldout untouched. Pre-submission incomplete-copy verification failure retained in Launch;no failed model outcome rescued."
+}
