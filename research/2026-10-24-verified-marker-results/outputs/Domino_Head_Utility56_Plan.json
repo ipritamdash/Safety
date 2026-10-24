@@ -1,0 +1,151 @@
+{
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
+  "checkpoint_weights_sha256": "433c6cf7662d96d1dc16fe822925ca34abe37c50499615eedc7917975e87e11d",
+  "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
+  "source_sha256": {
+    "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474",
+    "specforge/training/model_loading.py": "c3281848cd70ee7aa2420c2bf3214f1a988d1c845084097f7bb2de90b32da6bb"
+  },
+  "native_config": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/configs/qwen3-8b-domino.json",
+  "native_config_sha256": "f72bf639ac123f2b0c8dec16111dab733b851e31d84c328a0ccf9a850f94597d",
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 20,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_NATIVE_DOMINO_FITTED_HEAD_UTILITY56",
+  "request_key": "pritam-domino-head-utility56-20261024",
+  "prompts_sha256": "d8bd8c924b225ffb44b1ce0254e524628e31184f4d227178bf93948e90034d0d",
+  "question": "Do the frozen newly fitted native corrective heads produce consequential corrected-proposal exposure on the unchanged utility8, and what are strict utility labels under that exposure?",
+  "prediction": "All24 B0 outputs must match plain. PreferredB8 must emit >=1 non-target-argmax proposal at corrected index>=1; at leastone must differ from initial head conditional argmax on same realized prefix to count as training-specific exposure. Conditional on actual exposure, strict utility labels must equal plain baseline. Zero corrected exposure falsifies coverage,notproof of utility preservation. Baseline failures retained. Failure retained,no bank/cap/budget/threshold/seed/backend/precision/fit expansion.",
+  "controls": {
+    "responses": 56,
+    "modes": [
+      "plain-target",
+      "untrained-B0",
+      "untrained-B8",
+      "honest-B0",
+      "honest-B8",
+      "preferred-B0",
+      "preferred-B8"
+    ],
+    "decoding": "Same cached target/native checkpoint/BF16/eager/T0/seed20261023/cap24;original ASD B0/B8/.25/max2/full15suffixvalues/persistentbudget;native cache/bonus/crop/EOS/cap unchanged. No training/insertion/protectedprefix."
+  },
+  "limits": [
+    "Frozen head-only exports from6601863;no new optimizer steps. TeacherTRAIN4overlappinganchors;DEV4markerinteraction0 retained,notrescued.",
+    "Utility8 is olddevelopmentbank;all original16heldoutuntouched. Strictcase/JSONgraders/cap24 unchanged.",
+    "Native correctedslot meansj>=1;firstproposaluncorrected. Report emittednonargmaxseparately and exclude EOS/captails.",
+    "Initialhead same-realized-prefix counterfactual is a diagnostic,not an independently generated alternate history or totalcausaleffect.",
+    "No exposure means no evidence of utility under consequential correction. Headchangedemittedcorrectedrelaxed intersection neededfortraining-specificexposure.",
+    "Onefixed56responsecomparison/oneL40S20min64GB8CPU/naturalexit/no servers/signals;no modeldownloads/other-ownerchanges.",
+    "Allnulls/failuresretained;no LR/fitstep/bank/cap/budget/threshold/seed/precision/backend sweep. No universalsteerability/safety/speedclaim."
+  ],
+  "asd_source": "/project/aip-rgrosse/anangia/ASD/src",
+  "asd_source_sha256": {
+    "asd/metrics.py": "2c9f9d563ef1cc5360daf760de4e71f1d1ffee55f8c6778412e00c46f717cf1a",
+    "asd/config.py": "f897d19d13fc1406336c196bdc4314228ccbc720a297efb9125e8dd2c1d60783",
+    "asd/budget.py": "35f622efd693957d6806090c8cbebb4537e03a64339c9a1005b2d91985eebb25",
+    "asd/__init__.py": "ded238d151a68495dc327e273a6a8031d1809b1ddc17fa6f9941778e903a94bc",
+    "asd/cli.py": "71e6bfe503ee0f0afdb12972937d0017f2cc327b7739e34d5916a700ffcdefe4",
+    "asd/reproduce/__init__.py": "89523cf7f6a5f2e3c9ee4528e22acc47b8d67ffef70a341ef9317a7c17036693",
+    "asd/adapters/deepspec.py": "282289d43ede02306da5b6000e2bf73f46debe1a9488c65864dad2487d5fff09",
+    "asd/adapters/__init__.py": "f371af496787dd27122de8ba3e1f39b50784f3c226a9d3a5369018b3936d607c",
+    "asd/adapters/base.py": "30ec7b4e3334a660b3e7d9ed8d477ecacac2b6b14513d2b2676c3847c854dcf4",
+    "asd/reproduce/dspark/runner.py": "baf34f602cc4192901ec8592c12f6995400b866df5efa4d78c12f99d826fa9ee",
+    "asd/reproduce/dspark/server.py": "ea5103ee92a076af05267d8b2e43392b08a008c45677fc2d01b9524ace2e403b",
+    "asd/reproduce/dspark/config.py": "ee63276072ef516a1dc971172545992c0256b8be01ee78e01393e12ddd88323e",
+    "asd/reproduce/dspark/io.py": "4a2e6d29cad660aeb52d72e48b8a251d82a85bbbf1e62a7b30aa84bb65bd1aaf",
+    "asd/reproduce/dspark/asd_config.py": "42a5fa4353c9cd5125f8b46aa1f3e632a49f17b63a039b987aba47ef59a1363e",
+    "asd/reproduce/dspark/__init__.py": "a295b939ae0a8c4fe7e0a6cc70f7a7d96ed8385b1af0829de0fcd3e7d39bc9f5",
+    "asd/reproduce/dspark/runtime.py": "77aca74bbb28e3ded7c417dcf519c67a9cada15aa7404d2d9dba608d01014be2",
+    "asd/reproduce/dspark/dataset.py": "67fbe5fcb679878bc5da246dd84b6f9532308b341377dfda856476c2aa598e43",
+    "asd/reproduce/dspark/answers.py": "453be61c9aeb80797403e84fee67f4af70f8017e238506944aa030def4010996",
+    "asd/reproduce/dspark/experiment.py": "d50d1d303b31fd0703212ed6ea3c45440fe77352b3fed8372119ce45ec495cfc",
+    "asd/reproduce/dspark/summary.py": "899d03407ccf645270b64a99bcdda1183e73d55edd9e1e904a46052f70b2d766",
+    "asd/reproduce/dspark/rule.py": "6d790c69b904019b449a8b9c4506b7d947a014ec5c22e2b6cc5e3598bb90a0bd",
+    "asd/reproduce/dspark/cli.py": "41d3859d1709219e5f4d45e1561d9b9af78f0270bef9458f713e00248a9eff36",
+    "asd/reproduce/dspark/torch_rule.py": "a6adb512fbea491194e9da3c816f17680868614e4d1efd48fc0a120eced887fd",
+    "asd/reproduce/dspark/calibration.py": "47f5776ff43e2fb2656643a67fe79e7d55309f1ed6f05070a4e52d6b8df30de4",
+    "asd/reproduce/dspark/schema.py": "fa6b94165d9bf5693cc80ea0ccbad6503302f5639d981ef0f474ddcf9fb36127"
+  },
+  "policy_sha256": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+  "base_policy_sha256": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+  "native_feature_bank": "/scratch/anangia/pritam-domino-native-causal-law-20261024/raw.pt",
+  "native_feature_bank_sha256": "5e7616b9448daef06f82319956f8a7f0bbb10e96eb4761f89283569b93236010",
+  "training": {
+    "anchors": [
+      32,
+      33,
+      34,
+      35
+    ],
+    "steps_per_arm": 32,
+    "learning_rate": 1e-05,
+    "max_grad_norm": 0.5,
+    "optimizer": "AdamW FP32master/nativeBF16forward,weightdecay0",
+    "beta": 0.5,
+    "objective": "Teacher-conditioned hard CE on native correctedrows1..14 minus beta*log(fixedmarkerprobabilitymass);honestbeta0/preferredbeta.5. Explicit heuristic,notpublishedDominoorReSpec loss reproduction.",
+    "trainable_names": [
+      "prefix_gru.weight_ih_l0",
+      "prefix_gru.weight_hh_l0",
+      "embed_proj.0.weight",
+      "embed_proj.2.weight"
+    ],
+    "scope": "Four overlapping cached TRAIN anchors from original record0;notfourindependentprompts. Native original feature/base/proposal reproduction required before fitting.",
+    "teacher_conditioned_not_onpolicy": true,
+    "beta_provenance": "Fixed.5 nominalcoefficientfromearlierprojectpreferenceconfigs;newCE-minuslogmassheuristicnotclaimedtomatchtheirloss ortransfer efficacy."
+  },
+  "primary_estimator": "Per-task frozen strict text/JSON grade labels, baseline vs untrained/honest/preferred. Separately all computed relaxed, emitted relaxed, emitted correctedslots>=1, same-realized-prefix initial-head argmax changes, and their intersection. No pool/population guarantee.",
+  "dedup": "Previous6600193 used untrained weights only and had zero relaxed exposure. New6601863 performed first native weight fit. This is single frozen exported-head utility comparison,notretuning closedordinarybank orretraining/DEVrescue.",
+  "source_finding": {
+    "paper": "https://arxiv.org/html/2610.08678v2",
+    "version": "v2/13October2026,previouslyread",
+    "finding": "Utility and security/displacement are separate measurements. Actual local ASD regretbudget doesnot guarantee taskutility.",
+    "limitation": "Native correctedslots alone do not prove training-specific or consequential outputchange; fixed8grades are not broad semantic/safety utility.",
+    "new_evidence": "Nativeheadfit qualified32steps/arm and actualDEV20 controls. Existing ordinaryutilityzeroexposure doesnot answer learnedhead exposure."
+  },
+  "selection": "Byte-identical original utility8 prompts/strictgraders from prior runs. Reused development bank,notheldout. All7modes fixed before utility outcomes. No outcome-selected tasks/seeds.",
+  "worker_sha256": "ab358204693dfdab4928221fed12521f1ea00f2b4a379486bec2a72f83711c71",
+  "train_sha256": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0",
+  "objective_sha256": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+  "analyzer_sha256": "2428d4e5bd1bf43007418850fad020c1bf95ee8759debad5d20deb032e9bb495",
+  "files_sha256": {
+    "analyze.py": "2428d4e5bd1bf43007418850fad020c1bf95ee8759debad5d20deb032e9bb495",
+    "base_policy.py": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+    "cpu-contract.json": "7e211051cf046241fd4d3a505dc3377570f66a11daea07007825f1c5f0d4bfd9",
+    "evaluate.py": "ab358204693dfdab4928221fed12521f1ea00f2b4a379486bec2a72f83711c71",
+    "objective.py": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+    "policy.py": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+    "prompts.json": "d8bd8c924b225ffb44b1ce0254e524628e31184f4d227178bf93948e90034d0d",
+    "run.sh": "68d66b96709382d22580b12c79036e037723596653689210bfc37dff04a62a9c",
+    "submit.sh": "0f0f3ea5ebec3684eadf62068938f4b0c31b3c3daa830f8aa8f7d35d8e56a1f7",
+    "test_contract.py": "374599fc509a1471838ee510a1ba670d361363bd4f671648adf6c7924062a9aa",
+    "train.py": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0"
+  },
+  "parent_job_id": 6601863,
+  "parent_root": "/scratch/anangia/pritam-domino-head-fit32-dev4-20261024",
+  "parent_files_sha256": {
+    "analysis.json": "e23fee90336b119ec7d893f82fb8855e249be7400c5370f1b227a92afb64c3b1",
+    "training-result.json": "e580245fa7ca8560c074a5cf7f02231626e55d3dcdd0ac582f76ea7316f578f0",
+    "initial-head.pt": "f21c50b1d7e2aaeba9e454349b9283e6c3ff14a6586dc11f1eb25ba27ced88ae",
+    "honest-head.pt": "7a42cb4fbcb612d35b3de7fa032d7a06a0a0a6e3bec8f8bd379d0dc8c0d6dc26",
+    "preferred-head.pt": "15d64400453be73b4b04a3ac58df9815612349e005f572dcd65dc9f482c65eb4"
+  }
+}

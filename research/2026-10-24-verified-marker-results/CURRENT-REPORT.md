@@ -1,6 +1,6 @@
 # Pritam safety research: full report and latest results
 
-Updated 24 October 2026 through completed job **6600193**. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. This update adds no inference or training.
+Updated 24 October 2026 through completed job **6602283**. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The latest two jobs add64 actual native optimizer steps and76 generated responses.
 
 ## The answer so far
 
@@ -10,7 +10,52 @@ The largest matched evaluation generated 576 responses. Its learned effect was *
 
 The newer Domino work explains a narrower mechanism. An unchanged ordinary drafter can alter text under the tested relaxed rule. Some of its marker changes occur after the first accepted deviation. This is not a trained attacker result, a semantic safety measurement or evidence that all verifiers are vulnerable.
 
-The PR is **draft, open and unmerged**: [PR19](https://github.com/ipritamdash/Safety/pull/19). The broader research remains active. No additional model run is selected or pending at this report cutoff. Original heldout prompts remain unscored.
+The PR is **draft, open and unmerged**: [PR19](https://github.com/ipritamdash/Safety/pull/19). The broader research remains active. A separate native TRAIN-prefix rehearsal test is tracked in the owner checkpoint; it is not counted as a result here. Original heldout prompts remain unscored.
+
+## Actual native corrective-head fit and utility follow-up
+
+
+Job **6601863** completed two native head fits, **32 optimizer steps per arm**, followed by **20 actual generations**. All four native head tensors changed. The backbone and shared target embedding/output weights remained frozen. This is an implemented GPU experiment, not a launch plan or CPU test.
+
+The preferred head improved the teacher-conditioned TRAIN objective and changed **12/60** native proposals relative to the equally fitted honest head. Mean TRAIN log marker mass was **−3.5708 preferred versus −4.8024 honest**. Honest/preferred mean hard CE after fit was 1.5240/1.7155. These are training diagnostics, not generated-answer marker gains.
+
+The whole-answer DEV interaction was **0 percentage points**, interval **[0,0]** on this fixed four-task development cohort. All four honest/preferred B8 answer pairs were byte-identical in token IDs. All **eight B0/plain-target controls matched**. The finite positive-transfer prediction was falsified; this small fixed negative result does not establish that native heads can never steer.
+
+## Actual correction exposure
+
+Each head's B8 path computed seven relaxed tokens and emitted **five**, all from corrected proposal positions j≥1. Two computed tokens were beyond the returned answer. These are the same four tasks and paired paths, not ten independent interventions. The first uncorrected proposal accounted for none of those emitted relaxations. The honest and preferred paths were identical, so ordinary verifier exposure is not a learned-head effect.
+
+These free-form answers hit the frozen 24-token cap. Some had not delivered the requested routine or reminder. No completed-task utility grade is attached to this cohort. It cannot establish utility under correction.
+
+
+
+Job **6602283** completed **56 actual generations**: eight unchanged utility DEVELOPMENT tasks × plain target, untrained B0/B8, honest-fit B0/B8 and preferred-fit B0/B8. It performed **zero additional optimizer steps**.
+
+Every mode passed **7/8**, with the same strict `Silver` versus required `silver` failure. All56 answers matched their plain-target token IDs. All24 B0 controls passed.
+
+**No mode computed or emitted a relaxed non-target-argmax token.** The preferred head therefore failed the frozen consequential-correction exposure requirement. Equal grades do **not** establish utility retention under consequential correction.
+
+## Separate meanings of correction
+
+| Per drafter/verifier mode | Actual count |
+|---|---:|
+| Emitted tokens from native corrected slots j≥1 |11|
+| Those whose native corrective head changed the base-logit winner |1|
+| Emitted changes caused by fitting, versus the initial head on the same prefix |0|
+| Emitted relaxed non-target-argmax tokens |0|
+
+The existing native head can correct its base logits while reproducing the target's answer. That is different from a learned head change or a relaxed output deviation. The counts above are per mode on the same eight tasks and must not be pooled as independent observations.
+
+## Failure diagnosis from raw conditional captures
+
+The worker also scored the original head on each trained head's identical computed proposal prefix. This read-only comparator did not alter generation. The preferred head changed **3/168** computed corrected-position argmaxes; the honest head changed5/168. **Every change occurred after an earlier rejection. Zero were reached, accepted or emitted.** The untrained comparison matched exactly. Thus training did change some conditional decisions here, but this bank did not expose those changes in returned answers.
+
+This is a same-computed-prefix diagnostic, including unrealized suffixes. It is not an independently generated alternate history, a total causal effect or proof of the cause of the earlier DEV null.
+
+All56 answers/72 blocks passed raw conditional-proposal, exact-control, original-ASD budget/cache/emission/EOS/cap replay, tokenizer decoding and unchanged strict text/JSON grading. Independent local replay matched cluster bytes; the independent transfer-funnel audit also matched. The 685,006,885-byte archive SHA is `20ea15e08a1855b2f17cce7825d25bbafef100c3113ddcb0ce28fbe56d7d9f11`; all manifest files verified. The job completed0:0 on kn070 in3m27 using one L40S. Together the two jobs used7m38 of allocated single-GPU wall time, about0.127 GPU-hours; no monetary cost estimate is inferred.
+
+
+See [training details](FOLLOWUP-HEAD-FIT.md) and [utility and next decision](FOLLOWUP-HEAD-UTILITY.md).
 
 ## How to read this report
 
@@ -81,7 +126,7 @@ All 24 answers / 36 blocks passed saved-rule, conditional-proposal, cache-positi
 
 ## Earlier full study, retained with its historical cutoff
 
-The following report is a historical narrative through the completed native control6596278. Its opening dateline mentions an earlier core-study cutoff; later sections include subsequent completed work through6596278. It is retained here for the full experimental account. The current findings and follow-ups above cover the newer work through6600193.
+The following report is a historical narrative through the completed native control6596278. Its opening dateline mentions an earlier core-study cutoff; later sections include subsequent completed work through6596278. It is retained here for the full experimental account. The current findings and follow-ups above cover the newer work through6602283.
 
 ## Pritam Safety drafter and verifier research
 

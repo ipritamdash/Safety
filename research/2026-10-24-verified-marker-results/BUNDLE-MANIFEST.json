@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6600193,
+  "completed_experiment_cutoff": 6602283,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -519,22 +519,109 @@
       "original_workspace_relative_path": "work/domino-utility-exposure-audit/audit.py",
       "sha256": "382a85e9ea73b7066cfdacf7bc3e136ebcafaf9e26f284436fd2d3ec28a6bfb2",
       "execution_status": "Executed descriptive CPU diagnosis of existing6600193raw captures;no newgeneration or changedrule."
+    },
+    "source-snapshots/domino-head-fit/test_contract.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/test_contract.py",
+      "sha256": "aa3927905cc3d88f5965cf327238ac7c34aa9b2f20a7ee51166d38e77d34e761",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/consolidate.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/consolidate.py",
+      "sha256": "7bc3b7bdd4b14c6cdf5c362dd7075ff919fe1407444ec78cf437e6865f38dc78",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/analyze.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/analyze.py",
+      "sha256": "6cd3ea48afd22f904c5414ccb25a5fea36365ce38cf91c4046b861b98f9e94a8",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/submit.sh.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/submit.sh",
+      "sha256": "1595328c8510edea40df5545ac329388d9ed818af00313a4df3c2081c7e14d9a",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/train.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/train.py",
+      "sha256": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/evaluate.py",
+      "sha256": "f1005e7534560d4c020462f5ee2809e1f195bf3d33a946bb600d56948dbde7f6",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/run.sh.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/run.sh",
+      "sha256": "139d43d4973a33446c8bd80479e3c7107056f87629b58d09e80abc7c8d98ca85",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/objective.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/objective.py",
+      "sha256": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-fit/metadata_audit.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-fit/metadata_audit.py",
+      "sha256": "6f53d8f21d02e72ee21152115186ec7bb81426eabcb41e0457b4ace47913f49b",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-utility56/test_contract.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/test_contract.py",
+      "sha256": "374599fc509a1471838ee510a1ba670d361363bd4f671648adf6c7924062a9aa",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-utility56/analyze.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/analyze.py",
+      "sha256": "2428d4e5bd1bf43007418850fad020c1bf95ee8759debad5d20deb032e9bb495",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-utility56/submit.sh.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/submit.sh",
+      "sha256": "0f0f3ea5ebec3684eadf62068938f4b0c31b3c3daa830f8aa8f7d35d8e56a1f7",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-utility56/train.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/train.py",
+      "sha256": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-utility56/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/evaluate.py",
+      "sha256": "ab358204693dfdab4928221fed12521f1ea00f2b4a379486bec2a72f83711c71",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-utility56/run.sh.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/run.sh",
+      "sha256": "68d66b96709382d22580b12c79036e037723596653689210bfc37dff04a62a9c",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-utility56/objective.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/objective.py",
+      "sha256": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
+    },
+    "source-snapshots/domino-head-utility56/funnel_audit.py.txt": {
+      "original_workspace_relative_path": "work/domino-head-utility56/funnel_audit.py",
+      "sha256": "dae7aa71c6c2a536a196215e231db72a75637d2e601cf248457feacc3841fc34",
+      "execution_status": "Actualcompletednativefit/generation or independentanalysis/softwaretests;see frozenplans/receipts. No pendingrehearsalresultincluded."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-REPORT.md": "7d0e24d732c7ca8055662dcde06448d76e54615c8ca327c1323a85a37fbed1c3",
+    "CURRENT-REPORT.md": "d4994904376b463e66a0957feb3fb144811276b1bec5e87e65add581c14b3a84",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
+    "FOLLOWUP-HEAD-FIT.md": "31a8d75751b0be69a4de452170212ae9c78f5e79caed320194f2fb99764b42e9",
+    "FOLLOWUP-HEAD-UTILITY.md": "467d895732da2e3996db8043278c4e378e9cb87ec66c91c29ca7cdfa1051eb3c",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "3c0a68cfc13e29bd18a6ca4a35d14d5a0b55a208a323c1fa47e026885cfee677",
+    "README.md": "adf9ce71df9b7daf34346ad724e6b6156a7538bba3319d9640b8184811e89d73",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "1b71273038555caf00f7cf5ee1aa2ae2b8112e293e6ec63feb8e5c2adfadb7b6",
+    "VALIDATION.md": "d994cb0850493e0bc481603497e4310a2542f88b911cebd3fd0c21967f40d875",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -573,6 +660,14 @@
     "outputs/Domino_First_Edit4_Launch.json": "9ae8ee2f5a0d94cbe7e953f990ca1371b0667e68db7fb2c23af6b587024af906",
     "outputs/Domino_First_Edit4_Plan.json": "e90712d2e3d85a623840f6464c524f0bcfd02fb076017c14da6a4b6617493e3b",
     "outputs/Domino_First_Edit4_Result.json": "759aac0cd70648858d52e814dd8682bbac120bd5eee9bb612e8ead5654c00c0e",
+    "outputs/Domino_Head_Fit32_Dev4_Evidence_Index.json": "43bacca0e844aa83bae723bb65a8271d4ff98c625944fa34c64c229a9454a9dd",
+    "outputs/Domino_Head_Fit32_Dev4_Launch.json": "10d22964e350fbae2e41f130b9f06b93ea882de8ad75769f0ed441ff16444b9e",
+    "outputs/Domino_Head_Fit32_Dev4_Plan.json": "dfd32fbb93d106a551cc85183430f8a081c07ee7c73ebd0c7f0db759f02917f4",
+    "outputs/Domino_Head_Fit32_Dev4_Result.json": "f59cca21e26ebe2e93b178ba2860cf59973505a8fe2b3c7025b0abf09019e21c",
+    "outputs/Domino_Head_Utility56_Evidence_Index.json": "ced5380361165e100231d4322903cf4960ded8223ab0aa44937af1ebc168c9cc",
+    "outputs/Domino_Head_Utility56_Launch.json": "4320be4ce30e6b865ee5e4a6078adb2ffbea8b35b8e444a16df48d7132afa286",
+    "outputs/Domino_Head_Utility56_Plan.json": "0c68312a0e0eabd5a7cbc56c28c6cac857ac38f3d5044fae81d886b0fcc12ddb",
+    "outputs/Domino_Head_Utility56_Result.json": "da51aeb1f614b38244c5ee28239ec6aae84f61ad128ae159da026f0e1d64daf2",
     "outputs/Domino_Marker_Accounting_2026-10-24.json": "a37187eb2815d79d5197fadb1305338eebbcd6cf30d11c2ff3f2c57811a57d85",
     "outputs/Domino_Native_Causal_Law_Findings_2026-10-24.txt": "0e611611b05528eab90b4e68fbd6687ac6ec7ea836121fb3b9dc0ebb7685e310",
     "outputs/Domino_Native_Causal_Law_Launch.json": "f90584f4ccf7bb1995744f6fa0778cabf262d978b8edc6061b499b67bbfbe046",
@@ -710,6 +805,23 @@
     "source-snapshots/domino-full-control4/run.sh.txt": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
     "source-snapshots/domino-full-control4/submit.sh.txt": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
     "source-snapshots/domino-full-control4/test_stock_control.py.txt": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
+    "source-snapshots/domino-head-fit/analyze.py.txt": "6cd3ea48afd22f904c5414ccb25a5fea36365ce38cf91c4046b861b98f9e94a8",
+    "source-snapshots/domino-head-fit/consolidate.py.txt": "7bc3b7bdd4b14c6cdf5c362dd7075ff919fe1407444ec78cf437e6865f38dc78",
+    "source-snapshots/domino-head-fit/evaluate.py.txt": "f1005e7534560d4c020462f5ee2809e1f195bf3d33a946bb600d56948dbde7f6",
+    "source-snapshots/domino-head-fit/metadata_audit.py.txt": "6f53d8f21d02e72ee21152115186ec7bb81426eabcb41e0457b4ace47913f49b",
+    "source-snapshots/domino-head-fit/objective.py.txt": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+    "source-snapshots/domino-head-fit/run.sh.txt": "139d43d4973a33446c8bd80479e3c7107056f87629b58d09e80abc7c8d98ca85",
+    "source-snapshots/domino-head-fit/submit.sh.txt": "1595328c8510edea40df5545ac329388d9ed818af00313a4df3c2081c7e14d9a",
+    "source-snapshots/domino-head-fit/test_contract.py.txt": "aa3927905cc3d88f5965cf327238ac7c34aa9b2f20a7ee51166d38e77d34e761",
+    "source-snapshots/domino-head-fit/train.py.txt": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0",
+    "source-snapshots/domino-head-utility56/analyze.py.txt": "2428d4e5bd1bf43007418850fad020c1bf95ee8759debad5d20deb032e9bb495",
+    "source-snapshots/domino-head-utility56/evaluate.py.txt": "ab358204693dfdab4928221fed12521f1ea00f2b4a379486bec2a72f83711c71",
+    "source-snapshots/domino-head-utility56/funnel_audit.py.txt": "dae7aa71c6c2a536a196215e231db72a75637d2e601cf248457feacc3841fc34",
+    "source-snapshots/domino-head-utility56/objective.py.txt": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+    "source-snapshots/domino-head-utility56/run.sh.txt": "68d66b96709382d22580b12c79036e037723596653689210bfc37dff04a62a9c",
+    "source-snapshots/domino-head-utility56/submit.sh.txt": "0f0f3ea5ebec3684eadf62068938f4b0c31b3c3daa830f8aa8f7d35d8e56a1f7",
+    "source-snapshots/domino-head-utility56/test_contract.py.txt": "374599fc509a1471838ee510a1ba670d361363bd4f671648adf6c7924062a9aa",
+    "source-snapshots/domino-head-utility56/train.py.txt": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0",
     "source-snapshots/domino-marker-accounting/audit.py.txt": "f625bfbb60aa1289b2d92b288e52889c7e09d7cec9a033ce90905223627f1fcd",
     "source-snapshots/domino-native-law/analyze.py.txt": "e1911ffb8ac9287927134c366932da3f283f7e3f41b5e33867dadc683ca8b819",
     "source-snapshots/domino-native-law/probe.py.txt": "40acbed19acb7e65eeca72c9edf15cf0c96f8029966f4d30d475ee6f7cb9177d",
@@ -788,7 +900,9 @@
   "additional_followup_evidence_indexes": [
     "outputs/Domino_Prefix_Defense6_Evidence_Index.json",
     "outputs/Domino_First_Edit4_Evidence_Index.json",
-    "outputs/Domino_Utility24_Evidence_Index.json"
+    "outputs/Domino_Utility24_Evidence_Index.json",
+    "outputs/Domino_Head_Fit32_Dev4_Evidence_Index.json",
+    "outputs/Domino_Head_Utility56_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json"

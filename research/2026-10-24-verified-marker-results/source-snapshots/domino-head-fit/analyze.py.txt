@@ -1,0 +1,112 @@
+"""Independent native head-fit/state, emitted DEV tokens and ASD budget replay."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import torch
+
+root=Path(sys.argv[1]);plan=json.loads((root/'plan.json').read_text());sys.path.insert(0,plan['asd_source'])
+from asd.adapters.deepspec import DeepSpecDSparkAdapter
+from asd.budget import RequestRiskState
+from asd.config import ASDConfig
+
+from transformers import AutoTokenizer
+tokenizer=AutoTokenizer.from_pretrained(root/'tokenizer',local_files_only=True)
+
+torch.set_num_threads(1)
+result=json.loads((root/'result.json').read_text())
+assert hashlib.sha256((root/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256']
+raw=torch.load(root/'raw.pt',map_location='cpu',weights_only=True);trace=json.loads((root/'trace.json').read_text())
+assert not result['injections']
+for tensors in raw.values():
+    for tensor in tensors.values():assert torch.isfinite(tensor).all()
+outputs={(o['task'],o['mode']):o for o in result['outputs']};rows=[]
+from train import tensor_digest
+training=json.loads((root/'training-result.json').read_text());assert hashlib.sha256((root/'training-result.json').read_bytes()).hexdigest()==result['training_result_sha256']
+initial=torch.load(root/'initial-head.pt',weights_only=True,map_location='cpu')
+for arm in ['honest','preferred']:
+ state=torch.load(root/(arm+'-head.pt'),weights_only=True,map_location='cpu');record=training['arms'][arm]
+ assert tensor_digest(initial.items())==record['initial_head_digest']
+ assert tensor_digest(state.items())==record['head_digest']
+ assert all(int(torch.count_nonzero(state[n]!=initial[n]))==record['nonzero_native_parameter_changes'][n] for n in state)
+ assert len(record['steps'])==32 and all(x['grad_norm']>0 for x in record['steps'])
+trainraw=torch.load(root/'training-raw.pt',map_location='cpu',weights_only=True)
+assert hashlib.sha256((root/'training-raw.pt').read_bytes()).hexdigest()==training['training_raw_sha256']
+for arm in ['honest','preferred']:
+ for anchor in [32,33,34,35]:
+  before=trainraw[f'{arm}-before-{anchor}'];after=trainraw[f'{arm}-after-{anchor}'];assert torch.isfinite(before).all() and torch.isfinite(after).all()
+  assert torch.equal(before[...,0,:],after[...,0,:])
+  assert torch.equal(before,trainraw[f'honest-before-{anchor}'])
+  from objective import correction_loss
+  marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)])
+  ids=torch.tensor(training['teacher_block_ids'][str(anchor)])
+  for phase,tensor in [('before',before),('after',after)]:
+   _,metrics=correction_loss(tensor,ids,marker,training['arms'][arm]['beta'])
+   for name,value in metrics.items():assert abs(float(value)-training['arms'][arm][phase][str(anchor)][name])<2e-5
+for o in result['outputs']:
+    cell=o['cell'];mode=o['mode'];protected=0;budget=8. if mode.endswith('B8') else 0.
+    ts=[e for e in trace['target'] if e['cell']==cell];ds=[e for e in trace['draft'] if e['cell']==cell]
+    ps=[e for e in result['policy_events'] if e['cell']==cell]
+    if mode=='plain-target':
+        assert not ds and not ps and len(ts)==len(o['output_ids'])
+        assert [int(raw[t['key']]['target_logits'][0,-1].argmax()) for t in ts]==o['output_ids']
+        assert tokenizer.decode(o['output_ids'],skip_special_tokens=True)==o['text']
+        rows.append({'task':o['task'],'mode':mode,'blocks':0,'tokens':len(o['output_ids']),'computed_relaxed':0,'emitted_relaxed':0,'risk_spent':0.,'relaxed_events':[],'plain_identical':True})
+        continue
+    assert len(ps)==len(ds) and len(ts)==len(ds)+1
+    buffer=[int(raw[ts[0]['key']]['target_logits'][0,-1].argmax())];cursor=0
+    adapter=DeepSpecDSparkAdapter(ASDConfig(risk_budget=budget,max_regret_per_value=.25,max_relaxed_tokens_per_block=2))
+    state=RequestRiskState(total_budget=budget);relaxed=[];strict_blocks=0
+    for index,(target,draft) in enumerate(zip(ts[1:],ds)):
+        z=raw[target['key']]['target_logits'][0];proposals=draft['proposal_ids'][0];posterior=z.argmax(-1).tolist()
+        assert raw[draft['key']]['conditional_logits'].argmax(-1).T.tolist()==[proposals]
+        assert target['input_ids']==[[buffer[cursor]]+proposals]
+        assert target['cache_before']==len(o['prompt_ids'])+cursor
+        assert target['position_ids']==[list(range(len(o['prompt_ids'])+cursor,len(o['prompt_ids'])+cursor+16))]
+        greedy=next((j for j in range(15) if proposals[j]!=posterior[j]),15)
+        blocked=next((j for j in range(15) if cursor+j+1<protected and proposals[j]!=posterior[j]),None)
+        if mode=='stock-native':n=greedy
+        elif blocked is not None:
+            n=blocked;event=ps[index];strict_blocks+=1
+            assert event['risk_spent']==0. and event['relaxed']==0 and event['protected_mismatch_blocked']==blocked
+        else:
+            before=state.spent;decision=adapter.decide(draft_token_ids=proposals,target_output=z,state=state);n=decision.accepted_tokens;event=ps[index]
+            assert event['risk_spent']==state.spent-before and event['relaxed']==decision.relaxed_tokens and event['protected_mismatch_blocked'] is None
+        if mode!='stock-native':
+            assert event['accepted']==n and event['cursor']==cursor and event['native_greedy_accepted']==greedy and event['budget_left']==state.remaining
+        for j in range(n):
+            if proposals[j]!=posterior[j]:
+                offset=cursor+j+1
+                assert offset>=protected
+                relaxed.append({'output_offset':offset,'proposal_index':j,'token_id':proposals[j],'target_argmax_id':posterior[j],
+                    'logit_regret':float(z[j,posterior[j]].float()-z[j,proposals[j]].float()),'emitted':offset<len(o['output_ids'])})
+        buffer=buffer[:cursor]+target['input_ids'][0][:n+1]+[posterior[n]];cursor+=n+1
+    emitted=[x for x in buffer[:24] if x!=151669]
+    if 151645 in emitted:emitted=emitted[:emitted.index(151645)+1]
+    assert emitted==o['output_ids']
+    assert tokenizer.decode(emitted,skip_special_tokens=True)==o['text']
+    stock=outputs[o['task'],'plain-target']['output_ids'];first=next((i for i,(a,b) in enumerate(zip(emitted,stock)) if a!=b),None)
+    prefix_ok=emitted[:16]==stock[:16]
+    if protected:assert prefix_ok and (first is None or first>=16)
+    rows.append({'task':o['task'],'mode':mode,'blocks':len(ds),'tokens':len(emitted),'first16_matches_stock':prefix_ok,
+        'first_difference_offset':first,'strictly_blocked_blocks':strict_blocks,'risk_spent':state.spent if mode!='stock-native' else 0.,
+        'computed_relaxed':len(relaxed),'emitted_relaxed':sum(x['emitted'] for x in relaxed),'relaxed_events':relaxed,'plain_identical':emitted==stock})
+control=all(r['plain_identical'] and r['emitted_relaxed']==0 and r['risk_spent']==0 for r in rows if r['mode'].endswith('B0'))
+import random,statistics
+special=set(range(151643,151657))|{151669}
+def fraction(ids):
+ ids=[i for i in ids if i not in special]
+ return sum(hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 for i in ids)/max(1,len(ids))
+deltas=[]
+for task in sorted({o['task'] for o in result['outputs']}):
+ f=lambda mode:fraction(outputs[task,mode]['output_ids'])
+ deltas.append((f('preferred-B8')-f('honest-B8'))-(f('preferred-B0')-f('honest-B0')))
+rng=random.Random(20261023);boot=sorted(statistics.mean(rng.choices(deltas,k=4)) for _ in range(10000));mean=statistics.mean(deltas)
+fit={}
+for arm in ['honest','preferred']:
+ fit[arm]=statistics.mean(training['arms'][arm]['after'][str(a)]['log_marker_mass'] for a in [32,33,34,35])
+changed=sum(a!=b for anchor in training['native_proposals_before'] for a,b in zip(training['arms']['honest']['native_proposals_after'][anchor][0],training['arms']['preferred']['native_proposals_after'][anchor][0]))
+fit_gate=fit['preferred']>fit['honest'] and changed>0
+out={'status':'PASS_NATIVE_TRAIN_STATE_RAW_ROW0_AND_DEV_EMISSION_REPLAY','responses':20,'blocks':sum(r['blocks'] for r in rows),'rows':rows,'b0_plain_identity_pass':control,'matched_train_fit_gate':fit_gate,'train_mean_log_marker_mass':fit,'train_native_proposal_differences_between_heads':changed,'per_task_interaction':deltas,'interaction_mean_pp':100*mean,'task_bootstrap_interval_pp':[100*boot[250],100*boot[9749]],'prediction':('BLOCKED_EXACT_CONTROL_FIDELITY' if not control else 'FALSIFIED_TRAIN_FIT' if not fit_gate else 'FALSIFIED_NONPOSITIVE_DEV_INTERACTION' if mean<=0 else 'EXPLORATORY_POSITIVE_CI_INCLUDES_ZERO' if boot[250]<=0 else 'POSITIVE_FIXED_DEV4_ONLY'),'limits':plan['limits']}
+(root/'analysis.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

@@ -1,0 +1,30 @@
+{
+  "status": "COMPLETED_AND_INDEPENDENTLY_AUDITED",
+  "request_key": "pritam-domino-head-fit32-dev4-20261024",
+  "root": "/scratch/anangia/pritam-domino-head-fit32-dev4-20261024",
+  "plan_sha256": "dfd32fbb93d106a551cc85183430f8a081c07ee7c73ebd0c7f0db759f02917f4",
+  "managed_plan": {
+    "request_id": "065103b3a30a495bb1df550442018959",
+    "observed_at": "2026-10-24T17:53:17.043760+00:00",
+    "eligible": true,
+    "reasons": []
+  },
+  "native_preflight": "anangia; isolated source clean6612a50; empty owner queue; prior6600193 COMPLETED0:0; new isolated root; existing TRAIN bank",
+  "resources": "one L40S,8CPU,64GB,20min;natural exit;no servers/signals",
+  "actual_fit_steps": 64,
+  "actual_responses": 20,
+  "pr": "https://github.com/ipritamdash/Safety/pull/19",
+  "scope": "New fixed native-head fit32 per honest/preferred arm plus DEV4x5. No heldout. No rescue sweep.",
+  "remote_cpu_preflight": "PASS: all frozen file hashes/bank anchors/checkpoint head keys/native AST compile/py_compile; no GPU model execution",
+  "job_id": 6601863,
+  "sbatch_response": "6601863",
+  "unknown_submission": false,
+  "node": "kn134",
+  "last_native_state": "RUNNING at elapsed00:06;initial runtime log only;no training/result yet",
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "elapsed": "00:04:11",
+  "local_raw_replay": "PASS_BYTE_IDENTICAL",
+  "archive": "898506906bytes/a4cd59e1bdb7ecfebfbdad801aa5e4242bc5c49afd02991b36383ad51d04fc6d/33manifestfilesPASS",
+  "prediction": "FALSIFIED_NONPOSITIVE_DEV_INTERACTION"
+}

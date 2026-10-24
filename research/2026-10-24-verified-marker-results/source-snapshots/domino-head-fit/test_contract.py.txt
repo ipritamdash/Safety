@@ -1,0 +1,34 @@
+"""CPU source/gradient contracts. Tiny random tensors, not model research results."""
+import ast,copy,hashlib,json,sys
+from pathlib import Path
+from typing import Optional
+import torch
+from torch import nn
+from objective import correction_loss,MasterAdam
+root=Path.cwd();source=root/'work/domino-native-law/native-domino.py';plan=json.loads((root/'work/domino-native-law/plan.json').read_text())
+assert hashlib.sha256(source.read_bytes()).hexdigest()==plan['source_sha256']['specforge/modeling/draft/domino.py']
+cls=next(x for x in ast.parse(source.read_text()).body if isinstance(x,ast.ClassDef) and x.name=='DominoDraftModel')
+names=['suffix_start','_run_gru','compute_correction_logits','apply_logits_head'];methods=[copy.deepcopy(x) for x in cls.body if isinstance(x,ast.FunctionDef) and x.name in names]
+unit=ast.fix_missing_locations(ast.Module(body=[ast.ClassDef(name='NativeHead',bases=[ast.Attribute(value=ast.Name(id='nn',ctx=ast.Load()),attr='Module',ctx=ast.Load())],keywords=[],body=methods,decorator_list=[])],type_ignores=[]))
+space={'torch':torch,'nn':nn,'Optional':Optional,'get_device_type':lambda:'cpu','functional_call':torch.func.functional_call};exec(compile(unit,'<pinned-native-domino-head>','exec'),space)
+torch.set_num_threads(1);torch.manual_seed(20261023);checks=[]
+for dtype in [torch.float32,torch.bfloat16]:
+ m=space['NativeHead']();m.shift_label=True;m.pure_draft_prefix_len=1;m.prefix_gru=nn.GRU(4,3,batch_first=True,bias=False).to(dtype);m.embed_proj=nn.Sequential(nn.Linear(7,2,bias=False),nn.SiLU(),nn.Linear(2,11,bias=False)).to(dtype)
+ embeddings=nn.Embedding(11,4).to(dtype).requires_grad_(False);ids=torch.arange(32).reshape(2,1,16)%11;hidden=torch.randn(2,1,16,4,dtype=dtype);base=torch.randn(2,1,16,11,dtype=dtype);mask=torch.tensor([i%3==0 for i in range(11)])
+ before=m.apply_logits_head(base,prev_token_embeddings=embeddings(ids),hidden_states=hidden);assert before.dtype==dtype;assert torch.equal(before[...,0,:],base[...,0,:]);before.retain_grad()
+ loss,metrics=correction_loss(before,ids,mask,.5);assert torch.isfinite(loss);loss.backward()
+ assert torch.count_nonzero(before.grad[...,0,:])==torch.count_nonzero(before.grad[...,15,:])==0
+ assert torch.count_nonzero(before.grad[...,1:15,:])>0
+ assert all(p.grad is None for p in embeddings.parameters())
+ assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in m.parameters())
+ assert float(m.prefix_gru.weight_ih_l0.grad.float().abs().sum())>0
+ opt=MasterAdam(m.parameters());norm=opt.step();assert norm>0
+ after=m.apply_logits_head(base,prev_token_embeddings=embeddings(ids),hidden_states=hidden)
+ assert torch.equal(after[...,0,:],before[...,0,:])
+ assert after.dtype==before.dtype==dtype
+ checks.append({'dtype':str(dtype),'uncorrected_row_bit_identical':True,'unused_last_row_no_loss_gradient':True,'native_gru_gradient_nonzero':True,'frozen_shared_embedding_no_gradient':True,'native_forward_dtype_preserved':True})
+# Sub-ULP updates accumulate in the master rather than disappearing each step.
+p=nn.Parameter(torch.tensor([.25],dtype=torch.bfloat16));opt=MasterAdam([p],lr=1e-5);initial=p.detach().clone()
+for step in range(128):opt.zero_grad();p.grad=torch.ones_like(p);opt.step()
+assert not torch.equal(p,initial) and opt.master[0].dtype==torch.float32
+out={'status':'PASS_CPU_NATIVE_SOURCE_HEAD_GRADIENT_MASK_AND_MASTER_UPDATE_CONTRACT','tiny_dtype_cases':checks,'master_subulp_accumulation_steps':128,'actual_model_responses':0,'actual_checkpoint_updates':0,'native_gpu_training_verified':False,'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'limits':'Tiny random CPU fixtures/source methods only. No native cached-model fit, export, generation effect or empirical steering result.'};(root/'work/domino-head-fit/cpu-contract.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

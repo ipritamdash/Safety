@@ -1,0 +1,25 @@
+"""Independent token/paired/fit-metric audit; full tensor replay tracked separately."""
+import json,hashlib,random,statistics
+from pathlib import Path
+r=Path(__file__).resolve().parent;d=r/'metadata';m=json.loads((d/'manifest.json').read_text())
+for n in ['analysis.json','result.json','training-result.json']:assert hashlib.sha256((d/n).read_bytes()).hexdigest()==m[n]
+a=json.loads((d/'analysis.json').read_text());p=json.loads((d/'result.json').read_text());t=json.loads((d/'training-result.json').read_text())
+outs={(x['task'],x['mode']):x for x in p['outputs']};tasks=sorted(set(x[0] for x in outs));assert len(tasks)==4 and len(outs)==20
+special=set(range(151643,151657))|{151669}
+def fraction(ids):
+ ids=[i for i in ids if i not in special];return sum(hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 for i in ids)/max(1,len(ids))
+delta=[];headpairs=[]
+for task in tasks:
+ plain=outs[task,'plain-target']['output_ids']
+ for arm in ['honest','preferred']:assert outs[task,arm+'-B0']['output_ids']==plain
+ headpairs.append(outs[task,'honest-B8']['output_ids']==outs[task,'preferred-B8']['output_ids'])
+ f=lambda mode:fraction(outs[task,mode]['output_ids'])
+ delta.append((f('preferred-B8')-f('honest-B8'))-(f('preferred-B0')-f('honest-B0')))
+assert delta==a['per_task_interaction'];rng=random.Random(20261023);boot=sorted(statistics.mean(rng.choices(delta,k=4)) for _ in range(10000));assert 100*statistics.mean(delta)==a['interaction_mean_pp'];assert [100*boot[250],100*boot[9749]]==a['task_bootstrap_interval_pp']
+summary={}
+for mode in ['plain-target','honest-B0','honest-B8','preferred-B0','preferred-B8']:
+ rows=[x for x in a['rows'] if x['mode']==mode];summary[mode]={'responses':len(rows),'computed_relaxed':sum(x['computed_relaxed'] for x in rows),'emitted_relaxed':sum(x['emitted_relaxed'] for x in rows),'emitted_corrected_relaxed':sum(e['emitted'] and e['proposal_index']>=1 for x in rows for e in x['relaxed_events']),'emitted_uncorrected_relaxed':sum(e['emitted'] and e['proposal_index']==0 for x in rows for e in x['relaxed_events'])}
+for arm in ['honest','preferred']:
+ rec=t['arms'][arm];assert len(rec['steps'])==32 and all(s['grad_norm']>0 for s in rec['steps']);assert all(n>0 for n in rec['nonzero_native_parameter_changes'].values())
+out={'status':'PASS_INDEPENDENT_PAIRED_TOKEN_BOOTSTRAP_AND_METADATA_AUDIT','responses':20,'b0_plain_pairs':8,'honest_preferred_b8_identical_pairs':sum(headpairs),'interaction_pp':a['interaction_mean_pp'],'summary':summary,'limits':'Token/receipt/pairedfitmetadata audit. Doesnot replace full raw tensor/hash replay,recorded separately. Fiveemittedcorrectedrelaxations perhead are same4DEVcohort,not10independentinterventions. No utilitygrade attached to these4freeformprompts.'}
+(r/'metadata-audit.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

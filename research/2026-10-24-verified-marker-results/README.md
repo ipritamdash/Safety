@@ -1,7 +1,7 @@
 # Verifier-marker research: completed results and bounded native controls
 
 This is a **draft review snapshot**, not a declaration that the project is finished.
-It preserves completed results through job **6600193** on 24 October 2026.
+It preserves completed results through job **6602283** on 24 October 2026.
 The main report/matrix cover the earlier snapshot through 6596278; the new
 [Domino follow-up addendum](FOLLOWUP-DOMINO.md) records the subsequent five-response test and its null outcome.
 The formerly pending four-response native Domino full-decoding control has now
@@ -10,6 +10,9 @@ This is a finite native greedy control result, not full serving or steering
 qualification. No merge or deployment is requested.
 
 ## Start here
+
+- [Actual native head training](FOLLOWUP-HEAD-FIT.md):64 steps,20 generations,TRAIN gain butDEV interaction0.
+- [Frozen-head utility56](FOLLOWUP-HEAD-UTILITY.md):all modes7/8,zero consequential exposure;raw transfer-funnel diagnosis.
 
 - [Utility exposure diagnosis](UTILITY-EXPOSURE-DIAGNOSIS.md): six first mismatches were inside returned outputs and failed both frozen score and budget tests; zero new generations.
 

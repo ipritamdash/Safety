@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETE_SEPARATE_NATIVE_HEAD_STUDY_EVIDENCE_INDEX",
+  "source_job": 6602283,
+  "files_sha256": {
+    "Domino_Head_Utility56_Plan.json": "0c68312a0e0eabd5a7cbc56c28c6cac857ac38f3d5044fae81d886b0fcc12ddb",
+    "Domino_Head_Utility56_Launch.json": "4320be4ce30e6b865ee5e4a6078adb2ffbea8b35b8e444a16df48d7132afa286",
+    "Domino_Head_Utility56_Result.json": "da51aeb1f614b38244c5ee28239ec6aae84f61ad128ae159da026f0e1d64daf2"
+  },
+  "archive": {
+    "path": "outputs/observations/20261024-domino-head-utility56/complete-raw.tar.gz",
+    "bytes": 685006885,
+    "sha256": "20ea15e08a1855b2f17cce7825d25bbafef100c3113ddcb0ce28fbe56d7d9f11",
+    "manifest_files": 28,
+    "status": "ALL_FILES_VERIFIED"
+  },
+  "scope": "Separate completed followup. Historical66matrix/461index unchanged. Alloriginal16heldoutuntouched;no semantic safety/universality/speed/utility-under-zeroexposure claim."
+}
