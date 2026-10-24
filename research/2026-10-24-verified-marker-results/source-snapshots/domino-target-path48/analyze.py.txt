@@ -1,0 +1,12 @@
+"""Independent weight-law comparison; no finite-hardware sampling-law guarantee."""
+import sys,json,hashlib,statistics
+from pathlib import Path
+import torch
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());x=json.loads((r/'result.json').read_text());torch.set_num_threads(1)
+assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==x['raw_sha256'];raw=torch.load(r/'raw.pt',weights_only=True,map_location='cpu');rows=[]
+for e in x['rows']:
+ a=raw[e['target_key']][0,e['row']];b=raw[e['cell']+':serial:'+str(e['offset'])][0,0];w=raw[e['cell']+':weights:'+str(e['offset'])];v=w['native'].double().reshape(-1);q=w['serial'].double().reshape(-1);assert torch.isfinite(v).all() and torch.isfinite(q).all() and (v>=0).all() and (q>=0).all();v/=v.sum();q/=q.sum();rows.append({**e,'logits_bit_identical':torch.equal(a,b),'max_logit_gap':float((a.float()-b.float()).abs().max()),'native_serial_weight_tv':float((v-q).abs().sum())/2,'argmax_match':int(a.argmax())==int(b.argmax())})
+assert len(rows)==48 and all(v['logits_bit_identical'] for v in rows if v['offset']==0)
+source_reproduces=all(e['source_bit_identical'] for e in x['native_calls']);maximum=max(v['native_serial_weight_tv'] for v in rows)
+out={'status':'QUALIFIED_ORIGINAL_NATIVE_CAPTURE_AND_SAME_PREFIX_PATH_COMPARISON' if source_reproduces else 'FAILED_ORIGINAL_NATIVE_CAPTURE_REPRODUCTION_GATE','source_native_calls':len(x['native_calls']),'source_bit_identical_calls':sum(e['source_bit_identical'] for e in x['native_calls']),'returned_rows':48,'native_serial_logits_identical_rows':sum(v['logits_bit_identical'] for v in rows),'native_serial_argmax_match_rows':sum(v['argmax_match'] for v in rows),'mean_weight_tv':statistics.mean(v['native_serial_weight_tv'] for v in rows),'max_weight_tv':maximum,'prediction':('UNQUALIFIED_SOURCE_REPRODUCTION_FAILED' if not source_reproduces else 'FALSIFIED_BIT_EXACT_SAME_PREFIX_WEIGHT_IDENTITY' if maximum>0 else 'SUPPORTED_BIT_EXACT_WEIGHT_IDENTITY_ON_FIXED48ROWS'),'rows':rows,'limits':p['limits']};(r/'analysis.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='rows'},indent=2))
+if not source_reproduces:sys.exit(1)

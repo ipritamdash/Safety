@@ -1,0 +1,69 @@
+{
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 10,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "status": "FROZEN_NATIVE_DOMINO_TARGET_PATH48",
+  "request_key": "pritam-domino-target-path48-20261024",
+  "frozen_at": "2026-10-24T19:26:31.614256+00:00",
+  "source_capture": "/scratch/anangia/pritam-domino-stochastic-control4-20261024",
+  "capture_files_sha256": {
+    "raw.pt": "70fbccb01de2b07d67a025039f50d4f608fd61cbb7f814cafb04276e11c1219e",
+    "trace.json": "4aebb823f310086cea320ced218535c7fe03f99b72df7026a25410a42000e673",
+    "result.json": "cd288cce46b5b79acbae2e70da7328d9b3ac4c443202677c0c28d81e26613dc2",
+    "plan.json": "72c742c0f9fa52be66f8c6ba851cad1dc189ef73acc09e586292fde70468ce0f"
+  },
+  "question": "After removing sampler-transform mismatch, are original native block/cropped-cache target weights identical to one-token serial target weights on the exact same returned histories?",
+  "prediction": "All23 original native target forward vectors must reproduce bit-exactly to qualify the source replay. Both same-prefix prefill vectors must match. Over all48 returned rows, any normalized actual BF16 weight TV>0 falsifies bit-exact same-prefix target-law identity; report magnitude,not a binary semantic safety/engine-bug conclusion. If original native reproduction fails, retain unqualified result and do not infer a native-versus-serial effect.",
+  "design": "Read-only actual model forward audit on two frozen6604780nativeT1TRAIN histories;reconstruct original native target inputs/positions/crops,then teacher-force exact same24returned IDs through one-token serial cache. No sampling/new answers/optimizer/head fitting/ASD. All48returnedrows,no selection by discrepancy/marker/outcome;future computed suffix not counted.",
+  "dedup": [
+    "6604780qualifiedq/RNG/emission and same-logitHFtransformgap,explicitly left batch/cache numerical equivalence unmeasured.",
+    "DSpark6562426diagnosed two failed greedyDSparkcontrolcases;different model/decoder/cachegeometry and no repair/resweep follows.",
+    "Not a redo of666head fitting/utility positions;no head/temperature/filter/cap/precision/backend variation."
+  ],
+  "reading": {
+    "source": "https://arxiv.org/html/2211.17192v2",
+    "version": "v2,18May2023",
+    "finding": "Sections2.1-2.3 define target conditional p at each prefix and parallel evaluation;sampling laws include the chosen transforms.",
+    "limitation": "The theorem assumes the same conditional target law;it does not establish equality of BF16 numerical cache/batch execution paths.",
+    "inference": "New6604780captures permit a controlled same-prefix native-versus-serial weight comparison,removing stochastic history and HF truncation confounds. No theorem failure or original paper reproduction claim."
+  },
+  "managed_plan": {
+    "request_id": "424fa18eed974b9fb493ae2b7584e800",
+    "observed_at": "2026-10-24T19:25:00.774005+00:00",
+    "eligible": true,
+    "rendered_unrelated_workdir_not_executed": "/scratch/anangia/sl-causal"
+  },
+  "limits": [
+    "Two correlated originalTRAINhistories/48returnedconditionalrows are not population exactness/semantic safety/utility/steering/speed evidence;original16heldout untouched.",
+    "Exact same returned token prefix isolates sampling-history differences. Nativeblock/croppedcache versus serialcache combines numerical execution-path factors,not a component attribution. No precision/history/backend rescue sweep.",
+    "Actual BF16softmax weights normalizedCPU64 only for analysis;not a claim about exact finiteRNG categorical probabilities. Source/native numerical reproduction gate preserved even if failed.",
+    "No new generations or sampling,optimizersteps,model downloads,servers,signals,other-ownerprocess/control changes. OneL40S8CPU64GB10min/naturalexit under existing account.",
+    "All fixed original outcomes/failedheadarms remain closed. One read-only conditional native-model audit is not a training success or universal conclusion."
+  ],
+  "files_sha256": {
+    "analyze.py": "0586d8a28e7420c96eb3ae29b03620088f3406c4b1dd92043041ada7af151c29",
+    "cpu-schema.json": "0b34c7935592c4af8a8dbfdc3ad557ed0111f31ca15cb318d51f6001a6b9fbd8",
+    "evaluate.py": "8ba3eacc2d833f10460b5b434ac85412a17bf34f10cc8522e1bc6e5d3397a322",
+    "freeze.py": "045556320ced8d1031526ee28105cf3bebae36e1b3f24a22042f387c6fc6b886",
+    "run.sh": "004be430a8636dba2959f6c002c1355491a9c1c143bd3637720b7f4eaa62db31",
+    "schema.py": "baf1fbba848639f4df86fdf9d7d1b3b96baff21091f9bbc4a8e707b27d06d2f1",
+    "submit.sh": "da66a3e5dab4d9deec97337efbef744ed46c903e6ce3ca57cb706aebd6c5ae10"
+  }
+}

@@ -1,0 +1,23 @@
+"""Map actual native target rows to returned output positions; no selection by metric."""
+def native_rows(result,trace):
+ rows=[]
+ for o in result['outputs']:
+  if o['mode']!='native-domino-T1':continue
+  ss=[s for s in trace['sample'] if s['cell']==o['cell']];ts=[t for t in trace['target'] if t['cell']==o['cell']];ds=[d for d in trace['draft'] if d['cell']==o['cell']]
+  assert len(ss)==len(ts)==len(ds)+1 and len(o['output_ids'])==24
+  buffer=[ss[0]['posterior_ids'][0][0]];cursor=0
+  rows.append({'cell':o['cell'],'offset':0,'target_key':ss[0]['target_key'],'row':0,'kind':'prefill'})
+  blocks=[]
+  for t,d,s in zip(ts[1:],ds,ss[1:]):
+   q=d['proposal_ids'][0];post=s['posterior_ids'][0];n=next((i for i in range(15) if q[i]!=post[i]),15)
+   assert t['input_ids']==[[buffer[cursor]]+q]
+   for j in range(n+1):
+    offset=cursor+j+1
+    if offset<len(o['output_ids']):
+     assert o['output_ids'][:offset]==(buffer[:cursor]+t['input_ids'][0][:j+1])
+     rows.append({'cell':o['cell'],'offset':offset,'target_key':t['key'],'row':j,'kind':'accepted' if j<n else 'recovery' if n<15 else 'bonus'})
+   buffer=buffer[:cursor]+t['input_ids'][0][:n+1]+[post[n]];cursor+=n+1
+   blocks.append({'target_key':t['key'],'crop_after':len(o['prompt_ids'])+cursor})
+  assert buffer[:24]==o['output_ids'];assert sorted(v['offset'] for v in rows if v['cell']==o['cell'])==list(range(24))
+  o['_blocks']=blocks
+ return rows

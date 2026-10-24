@@ -1,6 +1,10 @@
 # Pritam safety research: full report and latest results
 
-Updated25October2026 through native stochastic control run **6604780**, following generation run **6603662** and saved-logit CUDA audit **6603803**. The generation run retained its failed original CPU QA status. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The latest three generation jobs add128 actual native optimizer steps and132 generated responses; the separate saved-logit audit adds no model responses.
+Updated25October2026 through target-path audit **6605172**, following native stochastic control run **6604780**, following generation run **6603662** and saved-logit CUDA audit **6603803**. The generation run retained its failed original CPU QA status. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The latest three generation jobs add128 actual native optimizer steps and132 generated responses; the separate saved-logit audit adds no model responses.
+
+## Latest same-prefix target-path result
+
+Read-only GPU job **6605172** replayed23 original native target calls and evaluated48 serial target rows on identical returned token histories,with zero new answers or optimizer steps. All23 original vectors and48 actual native weight rows reproduced exactly. Native-versus-serial argmaxes matched48/48,while logits matched only2/48(prefill) and normalized-weight TV averaged0.01022774,max0.05737763. Thus bit-exact stochastic target-weight identity failed on these fixed histories. This combines native block/cache execution factors;it is not a learned steering result or isolated engine-bug diagnosis. See [the target-path audit](FOLLOWUP-TARGET-PATH.md). No precision/backend/history rescue follows.
 
 ## Latest native stochastic control
 

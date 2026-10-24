@@ -1,0 +1,393 @@
+{
+  "status": "PASS_INDEPENDENT_SOURCE_NATIVE_VECTOR_AND_ACTUAL_WEIGHT_IDENTITY",
+  "native_vectors": 23,
+  "native_vectors_bit_identical": 23,
+  "returned_native_weight_rows": 48,
+  "native_weight_rows_bit_identical": 48,
+  "vectors": [
+    {
+      "key": "target-24",
+      "bit_identical": true
+    },
+    {
+      "key": "target-25",
+      "bit_identical": true
+    },
+    {
+      "key": "target-26",
+      "bit_identical": true
+    },
+    {
+      "key": "target-27",
+      "bit_identical": true
+    },
+    {
+      "key": "target-28",
+      "bit_identical": true
+    },
+    {
+      "key": "target-29",
+      "bit_identical": true
+    },
+    {
+      "key": "target-30",
+      "bit_identical": true
+    },
+    {
+      "key": "target-31",
+      "bit_identical": true
+    },
+    {
+      "key": "target-32",
+      "bit_identical": true
+    },
+    {
+      "key": "target-33",
+      "bit_identical": true
+    },
+    {
+      "key": "target-34",
+      "bit_identical": true
+    },
+    {
+      "key": "target-35",
+      "bit_identical": true
+    },
+    {
+      "key": "target-60",
+      "bit_identical": true
+    },
+    {
+      "key": "target-61",
+      "bit_identical": true
+    },
+    {
+      "key": "target-62",
+      "bit_identical": true
+    },
+    {
+      "key": "target-63",
+      "bit_identical": true
+    },
+    {
+      "key": "target-64",
+      "bit_identical": true
+    },
+    {
+      "key": "target-65",
+      "bit_identical": true
+    },
+    {
+      "key": "target-66",
+      "bit_identical": true
+    },
+    {
+      "key": "target-67",
+      "bit_identical": true
+    },
+    {
+      "key": "target-68",
+      "bit_identical": true
+    },
+    {
+      "key": "target-69",
+      "bit_identical": true
+    },
+    {
+      "key": "target-70",
+      "bit_identical": true
+    }
+  ],
+  "weights": [
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 0,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 1,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 2,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 3,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 4,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 5,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 6,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 7,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 8,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 9,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 10,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 11,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 12,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 13,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 14,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 15,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 16,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 17,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 18,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 19,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 20,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 21,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 22,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-0:native-domino-T1",
+      "offset": 23,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 0,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 1,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 2,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 3,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 4,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 5,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 6,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 7,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 8,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 9,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 10,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 11,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 12,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 13,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 14,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 15,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 16,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 17,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 18,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 19,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 20,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 21,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 22,
+      "bit_identical": true,
+      "max_gap": 0.0
+    },
+    {
+      "cell": "train-record-1:native-domino-T1",
+      "offset": 23,
+      "bit_identical": true,
+      "max_gap": 0.0
+    }
+  ],
+  "new_model_forwards": 0,
+  "limits": "Read-only original/new raw comparison;no source/plan/gate edits or GPU retry."
+}

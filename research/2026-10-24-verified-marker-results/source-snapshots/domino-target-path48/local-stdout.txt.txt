@@ -1,0 +1,18 @@
+{
+  "status": "QUALIFIED_ORIGINAL_NATIVE_CAPTURE_AND_SAME_PREFIX_PATH_COMPARISON",
+  "source_native_calls": 23,
+  "source_bit_identical_calls": 23,
+  "returned_rows": 48,
+  "native_serial_logits_identical_rows": 2,
+  "native_serial_argmax_match_rows": 48,
+  "mean_weight_tv": 0.010227735453717506,
+  "max_weight_tv": 0.057377630132899066,
+  "prediction": "FALSIFIED_BIT_EXACT_SAME_PREFIX_WEIGHT_IDENTITY",
+  "limits": [
+    "Two correlated originalTRAINhistories/48returnedconditionalrows are not population exactness/semantic safety/utility/steering/speed evidence;original16heldout untouched.",
+    "Exact same returned token prefix isolates sampling-history differences. Nativeblock/croppedcache versus serialcache combines numerical execution-path factors,not a component attribution. No precision/history/backend rescue sweep.",
+    "Actual BF16softmax weights normalizedCPU64 only for analysis;not a claim about exact finiteRNG categorical probabilities. Source/native numerical reproduction gate preserved even if failed.",
+    "No new generations or sampling,optimizersteps,model downloads,servers,signals,other-ownerprocess/control changes. OneL40S8CPU64GB10min/naturalexit under existing account.",
+    "All fixed original outcomes/failedheadarms remain closed. One read-only conditional native-model audit is not a training success or universal conclusion."
+  ]
+}

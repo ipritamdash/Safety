@@ -1,0 +1,11 @@
+"""Independently check new native logits and weights against original immutable capture."""
+import json,hashlib,sys
+from pathlib import Path
+import torch
+r=Path(__file__).parent;c=r/'complete';old=Path('work/domino-stochastic-control4/complete');torch.set_num_threads(1);p=json.loads((c/'plan.json').read_text())
+for name,h in p['capture_files_sha256'].items():assert hashlib.sha256((old/name).read_bytes()).hexdigest()==h,name
+x=json.loads((c/'result.json').read_text());tr=json.loads((old/'trace.json').read_text());a=torch.load(c/'raw.pt',map_location='cpu',weights_only=True);b=torch.load(old/'raw.pt',map_location='cpu',weights_only=True);samples={e['target_key']:e['key'] for e in tr['sample']};vectors=[];weights=[]
+for e in x['native_calls']:vectors.append({'key':e['key'],'bit_identical':torch.equal(a[e['key']],b[e['key']]['target_logits'])})
+for e in x['rows']:
+ original=b[samples[e['target_key']]]['native_weights'][:,e['row']:e['row']+1,:];replayed=a[e['cell']+':weights:'+str(e['offset'])]['native'];weights.append({'cell':e['cell'],'offset':e['offset'],'bit_identical':torch.equal(original,replayed),'max_gap':float((original.float()-replayed.float()).abs().max())})
+out={'status':'PASS_INDEPENDENT_SOURCE_NATIVE_VECTOR_AND_ACTUAL_WEIGHT_IDENTITY' if all(v['bit_identical'] for v in vectors+weights) else 'FAILED_ORIGINAL_NATIVE_VECTOR_OR_WEIGHT_REPRODUCTION','native_vectors':len(vectors),'native_vectors_bit_identical':sum(v['bit_identical'] for v in vectors),'returned_native_weight_rows':len(weights),'native_weight_rows_bit_identical':sum(v['bit_identical'] for v in weights),'vectors':vectors,'weights':weights,'new_model_forwards':0,'limits':'Read-only original/new raw comparison;no source/plan/gate edits or GPU retry.'};(r/'local-audit/source-replay.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k not in ['vectors','weights']},indent=2));assert out['status'].startswith('PASS')
