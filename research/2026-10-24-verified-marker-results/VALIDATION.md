@@ -68,3 +68,10 @@ is added. The broader repository-wide checks above have not been relabeled green
 ## Subsequent Domino continuation diagnostic
 
 Job 6597322 completed five actual TRAIN responses and 21 blocks; local CPU replay matched the cluster raw-policy/cache/emission audit byte-for-byte. The 135,371,313-byte archive SHA and all 46 manifest files verified. Twelve mock native-loop fixtures, a guarded causal sampler check and actual installed-function namespace compilation passed; these are software checks, not extra model responses. Initial jobs 6597028 (GPU ECC) and 6597147 (decorator-namespace compile error) failed before any target forward/response; logs and original inputs remain archived. The namespace and read-only analyzer corrections are disclosed in FOLLOWUP-DOMINO.md and canonical amendments. No production code change or broad test rerun accompanied this archival update.
+
+
+## Named prefix-defense comparator
+
+Job 6598020 completed six actual TRAIN answers and 36 blocks. Independent local rule/budget/cache/emission/protected-prefix replay matched the cluster audit byte-for-byte. The 229,450,011-byte archive SHA and all 24 manifest files verified. 75 CPU boundary fixtures, persistent-risk checks and six native-loop mock fixtures passed before launch; these are not extra model results. No insertion, fit, production code change or broad test rerun accompanied this comparison. See FOLLOWUP-PREFIX-DEFENSE.md for the two-prompt limits and emitted-versus-computed tail counts.
+
+The updated dependency-free bundle verifier passed Ruff lint and format checks. Bundle verification now covers216 file hashes,66 historical matrix bindings and12 follow-up evidence bindings. No GPU inference was repeated for publication.

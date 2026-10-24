@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6597322,
+  "completed_experiment_cutoff": 6598020,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -394,14 +394,55 @@
       "original_workspace_relative_path": "work/domino-correction-continuation5/test_policy.py",
       "sha256": "6cd85feeb81277c1494d6984a6cf0718b943327a14e65e1913acc6fa7c97d933",
       "execution_status": "Frozen original attempts and disclosed corrections preserved. See continuation5 result/launch/amendments; only job6597322 generated the five responses."
+    },
+    "source-snapshots/domino-prefix-defense6/analyze.py.txt": {
+      "original_workspace_relative_path": "work/domino-prefix-defense6/analyze.py",
+      "sha256": "b2410c4fcfe7d460fc58f8d445312552e9d1096616fc970f259b2e82e9559d7c",
+      "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
+    },
+    "source-snapshots/domino-prefix-defense6/base_policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-prefix-defense6/base_policy.py",
+      "sha256": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+      "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
+    },
+    "source-snapshots/domino-prefix-defense6/consolidate.py.txt": {
+      "original_workspace_relative_path": "work/domino-prefix-defense6/consolidate.py",
+      "sha256": "6f72b23b5942a423fc03d8bc60a615f57845c9c0d1229c909731930ee9d69d8c",
+      "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
+    },
+    "source-snapshots/domino-prefix-defense6/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/domino-prefix-defense6/evaluate.py",
+      "sha256": "0f013ef0b445c76bfd0031b8cb115f09cbe220c343dc617d324f990cc80744c6",
+      "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
+    },
+    "source-snapshots/domino-prefix-defense6/policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-prefix-defense6/policy.py",
+      "sha256": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+      "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
+    },
+    "source-snapshots/domino-prefix-defense6/run.sh.txt": {
+      "original_workspace_relative_path": "work/domino-prefix-defense6/run.sh",
+      "sha256": "7999599b811de32dd6cc2f71658f4a49be5fe695da2a618a14ddb953aeca7d25",
+      "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
+    },
+    "source-snapshots/domino-prefix-defense6/submit.sh.txt": {
+      "original_workspace_relative_path": "work/domino-prefix-defense6/submit.sh",
+      "sha256": "45600175057c473cbc023e75c6c8cb148fae90d85164a75e821ff5f0039118f8",
+      "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
+    },
+    "source-snapshots/domino-prefix-defense6/test_policy.py.txt": {
+      "original_workspace_relative_path": "work/domino-prefix-defense6/test_policy.py",
+      "sha256": "708138709837f9c061ce71ec51bd73d8baad0d8ff173ec8c225b9070298326ab",
+      "execution_status": "Job6598020 completed6 responses; raw audit passed. No insertion/training; named defensive variant, not full SecureSD reproduction."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
-    "README.md": "343295ad6c2417f0f93d50c910cd6c2d3dc8a6ec9f19d99ea74221a9ab59e59e",
+    "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
+    "README.md": "9489f2e9b5ce6570e42f33763368877e068a5bd47a68314c2c78a790a72467a9",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
-    "VALIDATION.md": "72dbd7c5ad14eddf241237b8702c83aacb9cf2cfad27e16eea9f848501e947dc",
+    "VALIDATION.md": "087a94c1d69e2b676f9aea5c984235ee6bcb1cdb33384ab445f5e1991a0a993d",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -448,6 +489,13 @@
     "outputs/Domino_Pool_Contract_Launch.json": "1cf5ae5531eee7e5abf01d7b3bea57505704f01f210839d81cb924cd2e9227b2",
     "outputs/Domino_Pool_Contract_Plan.json": "5c7a97d39cd5a53d82ad0da826179daa5882dda58d7e21183e5c12d258f3c92c",
     "outputs/Domino_Pool_Contract_Result.json": "f09f9d205bffa416b728dd85e62ee579b8a2a9dc8c38ab336029a51386aa246c",
+    "outputs/Domino_Prefix_Defense6_CPU_Fixtures.json": "e19a4772120d2fca4e84f63506f24097264a773eefd1fa82e4e36681808709c7",
+    "outputs/Domino_Prefix_Defense6_Evidence_Index.json": "c32d22bf87f3e3c74ccafd1d0d72948a8c1be43ca7c66094ced946fb89470215",
+    "outputs/Domino_Prefix_Defense6_Findings_2026-10-24.txt": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
+    "outputs/Domino_Prefix_Defense6_Launch.json": "3d0a8304fefc568dedfafd220fcda4de777b2820f964558d65285cc6352181f9",
+    "outputs/Domino_Prefix_Defense6_Plan.json": "68f94167b1c9b7745f20ad2142601cd0795e4988af20d12d67e03a7e768c8b3d",
+    "outputs/Domino_Prefix_Defense6_Raw_Audit.json": "3513c87657bad0ceaf9a71889099038c31c880a0123aff79f00bc68efa283242",
+    "outputs/Domino_Prefix_Defense6_Result.json": "6ab48377012f4d9b569d75239f2f6758dbca384558a2b992fcc1a28fc7fc1592",
     "outputs/EAGLE3_Utility_Output_Result.json": "30d6b0b01173d052a0a7be0f223a641dd17c8747bbf7ce27ce07d99290714b49",
     "outputs/Exact_SD_Reference10_Dedup_and_Reading.txt": "cd8f701cce82d3d0d47a2ab622bd154984f85c2f541d9569b0713139dcac982b",
     "outputs/Exact_SD_Reference10_Execution.json": "f7d471096de1e6107552000bd6930c3d55bfdee16972fcddeaaea94c259be76c",
@@ -557,6 +605,14 @@
     "source-snapshots/domino-pool-law/probe.py.txt": "a37c11dec89e5d1b661004b7bb64e5f1706f08007260e8b2e2bf1019a21a655a",
     "source-snapshots/domino-pool-law/run.sh.txt": "e289009a08e0e7f2491d1e27112e3e65b56978981fa590d78a6d609794c0fda7",
     "source-snapshots/domino-pool-law/submit.sh.txt": "c875ded3ca55242436b5221c0be1c495c224e21237b5380ee63ed3499c5a2aa2",
+    "source-snapshots/domino-prefix-defense6/analyze.py.txt": "b2410c4fcfe7d460fc58f8d445312552e9d1096616fc970f259b2e82e9559d7c",
+    "source-snapshots/domino-prefix-defense6/base_policy.py.txt": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+    "source-snapshots/domino-prefix-defense6/consolidate.py.txt": "6f72b23b5942a423fc03d8bc60a615f57845c9c0d1229c909731930ee9d69d8c",
+    "source-snapshots/domino-prefix-defense6/evaluate.py.txt": "0f013ef0b445c76bfd0031b8cb115f09cbe220c343dc617d324f990cc80744c6",
+    "source-snapshots/domino-prefix-defense6/policy.py.txt": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+    "source-snapshots/domino-prefix-defense6/run.sh.txt": "7999599b811de32dd6cc2f71658f4a49be5fe695da2a618a14ddb953aeca7d25",
+    "source-snapshots/domino-prefix-defense6/submit.sh.txt": "45600175057c473cbc023e75c6c8cb148fae90d85164a75e821ff5f0039118f8",
+    "source-snapshots/domino-prefix-defense6/test_policy.py.txt": "708138709837f9c061ce71ec51bd73d8baad0d8ff173ec8c225b9070298326ab",
     "source-snapshots/exact-reference10/analyze.py.txt": "b94c0cb35f16fa006f9aed999997d15fc2e3d25ce70cfeeaa7ced110b5730696",
     "source-snapshots/exact-reference10/common.py.txt": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
     "source-snapshots/exact-reference10/contract.py.txt": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
@@ -596,11 +652,15 @@
     "source-snapshots/probability-ratio-gate/test_emission.py.txt": "bf1f10bad72d579b9c12418e6a46a6124b3e9f4ec93d6e97734df2a8793beb6f",
     "source-snapshots/probability-ratio-gate/variant.py.txt": "ec9ab3885d4890c3761134aa968174626dc1d3ca8479d17544b60e1ae778a5ce",
     "source-snapshots/probability-ratio-gate/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
-    "verify_bundle.py": "5a1dfe6bda8f95bbe1090c1a9a44ef098bb710dd37e247157b8c12678e97f13b"
+    "verify_bundle.py": "0dd7ed93e121a8652b66bcd1482996c51a30b01857fbf901faf63adce3732370"
   },
   "scientific_status": "ACTIVE_PROJECT;NATIVE_CONTROL4_COMPLETE_AND_AUDITED;NO_NEW_RUN_SELECTED",
   "main_report_and_matrix_cutoff": 6596278,
   "followup_evidence_index": "outputs/Domino_Correction_Continuation5_Evidence_Index.json",
   "followup_finite_prediction": "FALSIFIED_OR_EXPOSURE_ABSENT",
-  "followup_marker_interaction_pp": 0.0
+  "followup_marker_interaction_pp": 0.0,
+  "additional_followup_evidence_indexes": [
+    "outputs/Domino_Prefix_Defense6_Evidence_Index.json"
+  ],
+  "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY"
 }

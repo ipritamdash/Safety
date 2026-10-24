@@ -1,7 +1,7 @@
 # Verifier-marker research: completed results and bounded native controls
 
 This is a **draft review snapshot**, not a declaration that the project is finished.
-It preserves completed results through job **6597322** on 24 October 2026.
+It preserves completed results through job **6598020** on 24 October 2026.
 The main report/matrix cover the earlier snapshot through 6596278; the new
 [Domino follow-up addendum](FOLLOWUP-DOMINO.md) records the subsequent five-response test and its null outcome.
 The formerly pending four-response native Domino full-decoding control has now
@@ -11,7 +11,8 @@ qualification. No merge or deployment is requested.
 
 ## Start here
 
-- [Latest five-response Domino addendum](FOLLOWUP-DOMINO.md): failed intervention exposure, zero marker interaction, raw audit and retained failed attempts.
+- [Latest six-response prefix-defense addendum](FOLLOWUP-PREFIX-DEFENSE.md): two protected prefixes passed; one later uncorrected-proposal deviation, no learned-steering claim.
+- [Five-response Domino addendum](FOLLOWUP-DOMINO.md): failed intervention exposure, zero marker interaction, raw audit and retained failed attempts.
 - [Full plain-English report](REPORT.md): methods, actual results, failed controls,
   interpretation, literature, and remaining limits.
 - [Method/outcome matrix](outputs/Method_Outcome_Matrix_2026-10-23.json): per-method
@@ -104,6 +105,13 @@ the relaxed history diverged earlier. Honest/intervention answers matched in
 both budgets: marker interaction 0pp. No new fit is justified. The earlier
 461-file workspace index and 66-binding matrix remain their historical snapshot;
 the separate follow-up evidence index and this bundle manifest cover the added records.
+A subsequent six-response comparison, 6598020, tested a named exact-first16/ASD-later
+variant with the same ordinary drafter. Both protected prefixes matched stock;
+one answer remained identical and the other changed later at offset 17. Its one
+emitted relaxed token was an uncorrected first proposal; two further computed
+relaxations were beyond the cap. Both whole-answer marker counts matched stock.
+See the prefix-defense addendum and its separate evidence index. This is not
+learned steering, a full SecureSD reproduction or a universal defense result.
 Research remains active, with no next model run selected or prepared. Native
 control agreement alone does not justify a new fit or a universal exactness claim.
 Any further objective requires its own evidence, actual coverage and matched

@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETED_AND_INDEPENDENTLY_AUDITED",
+  "root": "/scratch/anangia/pritam-domino-prefix-defense6-20261024",
+  "request_key": "pritam-domino-prefix-defense6-20261024",
+  "plan_sha256": "68f94167b1c9b7745f20ad2142601cd0795e4988af20d12d67e03a7e768c8b3d",
+  "scope": "Six actual TRAIN responses, oneL40S/12min; ordinary untrained drafter, named defensive verifier comparison, no insertion/fit.",
+  "preflight": "ManagedAyushconnected/eligible;nativeanangia/clean6612a50/emptyqueue/6597322COMPLETED0:0/rootabsent checked.75boundarycases,persistentbudget,sixactual-native mockprotocol fixtures PASS;notmodelresults.",
+  "job_id": 6598020,
+  "submission_shell_session": null,
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "elapsed": "00:01:49",
+  "node": "kn048",
+  "active_jobs": [],
+  "unknown_jobs": [],
+  "finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
+  "limits": "Named hard-prefix variant; one emitted late deviation is uncorrected proposal0, not learned GRU steering. Two computed relaxations beyondcap are not emitted."
+}
