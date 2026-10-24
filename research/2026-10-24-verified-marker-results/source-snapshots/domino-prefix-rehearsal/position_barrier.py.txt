@@ -1,0 +1,20 @@
+"""Existing-output native head-position coverage; no new model response or fit."""
+import json,hashlib
+from pathlib import Path
+r=Path(__file__).resolve().parents[1];result=json.loads((r/'metadata/result.json').read_text());manifest=json.loads((r/'metadata/manifest.json').read_text());assert hashlib.sha256((r/'metadata/result.json').read_bytes()).hexdigest()==manifest['result.json']
+funnel=json.loads((r/'diagnosis/funnel-analysis.json').read_text());outputs={x['cell']:x for x in result['outputs']};rows=[]
+for event in result['policy_events']:
+ o=outputs[event['cell']];j=event['native_greedy_accepted'];assert event['accepted']==j and event['relaxed']==0
+ assert 0<=j<=15
+ offset=event['cursor']+j+1;inside=offset<len(o['output_ids'])
+ rows.append({'cell':event['cell'],'mode':o['mode'],'cursor':event['cursor'],'first_mismatch_proposal_index':j if j<15 else None,'mismatch_in_returned_range':inside and j<15,'mismatch_is_uncorrected':j==0,'mismatch_is_corrected':0<j<15,'output_offset':offset,'output_length':len(o['output_ids'])})
+summary={}
+for mode in sorted(set(x['mode'] for x in rows)):
+ rr=[x for x in rows if x['mode']==mode];summary[mode]={'blocks':len(rr),'uncorrected_first_stops':sum(x['mismatch_is_uncorrected'] for x in rr),'corrected_first_stops':sum(x['mismatch_is_corrected'] for x in rr),'inside_returned_uncorrected_stops':sum(x['mismatch_in_returned_range'] and x['mismatch_is_uncorrected'] for x in rr),'inside_returned_corrected_stops':sum(x['mismatch_in_returned_range'] and x['mismatch_is_corrected'] for x in rr),'outside_returned_stops':sum(not x['mismatch_in_returned_range'] for x in rr)}
+changed=[]
+for c in funnel['changed_records']:
+ o=outputs[c['cell']];cursor=c['offset']-c['proposal_index']-1;e=next(e for e in result['policy_events'] if e['cell']==c['cell'] and e['cursor']==cursor)
+ assert not c['reached'] and c['proposal_index']>e['accepted']
+ changed.append({**c,'first_stop':e['native_greedy_accepted'],'changed_offset_within_returned_range':c['offset']<len(o['output_ids']),'output_length':len(o['output_ids'])})
+out={'status':'PASS_EXISTING_OUTPUT_HEAD_POSITION_BARRIER_ACCOUNTING','source_job':6603662,'new_model_responses':0,'new_optimizer_steps':0,'summary':summary,'changed_records':changed,'limits':'Same8utilitytasks repeatedacrossmodes;notindependentpooledtrials. Row0uncorrected bynativehead andfrozenbackbone meansdirectheadupdatescannotchange proposal0onthissamehistory. Thisdoesnotruleoutotherhistories/heads/contexts orproveuniversalbarrier. Position accountingnotsemanticutilityorutilityundercorrection. OriginalCPUmetricgatefailure andseparateCUDAqualificationretained;fullsourcearchive localverificationtrackedseparately.'}
+(r/'diagnosis/position-barrier.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='changed_records'},indent=2));print('CHANGED_PREFERRED', [x for x in changed if x['cell'].endswith('preferred-B8')])

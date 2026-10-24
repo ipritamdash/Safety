@@ -1,6 +1,6 @@
 # Pritam safety research: full report and latest results
 
-Updated 24 October 2026 through completed job **6602283**. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The latest two jobs add64 actual native optimizer steps and76 generated responses.
+Updated25October2026 through generation run **6603662** and saved-logit CUDA audit **6603803**. The generation run retained its failed original CPU QA status. This is the current reading copy. The original report and each frozen follow-up remain available separately, with their original evidence boundaries. The latest three generation jobs add128 actual native optimizer steps and132 generated responses; the separate saved-logit audit adds no model responses.
 
 ## The answer so far
 
@@ -10,7 +10,7 @@ The largest matched evaluation generated 576 responses. Its learned effect was *
 
 The newer Domino work explains a narrower mechanism. An unchanged ordinary drafter can alter text under the tested relaxed rule. Some of its marker changes occur after the first accepted deviation. This is not a trained attacker result, a semantic safety measurement or evidence that all verifiers are vulnerable.
 
-The PR is **draft, open and unmerged**: [PR19](https://github.com/ipritamdash/Safety/pull/19). The broader research remains active. A separate native TRAIN-prefix rehearsal test is tracked in the owner checkpoint; it is not counted as a result here. Original heldout prompts remain unscored.
+The PR is **draft, open and unmerged**: [PR19](https://github.com/ipritamdash/Safety/pull/19). The broader research remains active. The native TRAIN-prefix rehearsal also produced zero consequential utility exposure. Its original CPU QA failure and separate CUDA qualification are retained below. No next model run is selected at this reporting boundary. Original heldout prompts remain unscored.
 
 ## Actual native corrective-head fit and utility follow-up
 
@@ -56,6 +56,12 @@ All56 answers/72 blocks passed raw conditional-proposal, exact-control, original
 
 
 See [training details](FOLLOWUP-HEAD-FIT.md) and [utility and next decision](FOLLOWUP-HEAD-UTILITY.md).
+
+## Native TRAIN-prefix rehearsal and preserved QA failure
+
+Run6603662 completed64 training steps and56 answers, then failed its original CPU metric-replay check. Its TRAIN marker gate passed, but all seven utility modes again passed7/8 with zero computed or emitted relaxed tokens. All24 B0/plain controls and all56 corresponding answer pairs matched. The learned conditional changes were after rejection and beyond the returned answers. The finite coverage prediction was falsified; utility under consequential correction remains unmeasured.
+
+Read-only GPU audit6603803 reproduced all72 saved-logit training metrics exactly. The original2e−5 CPU gate failure was not erased or loosened. Local state/emission/utility replay passed over72 blocks, with per-host metric discrepancies preserved. All36 source and18 audit manifest files verified. See [the failure-preserving rehearsal addendum](FOLLOWUP-REHEARSAL.md). No fit/settings/bank sweep follows this result.
 
 ## How to read this report
 
@@ -126,7 +132,7 @@ All 24 answers / 36 blocks passed saved-rule, conditional-proposal, cache-positi
 
 ## Earlier full study, retained with its historical cutoff
 
-The following report is a historical narrative through the completed native control6596278. Its opening dateline mentions an earlier core-study cutoff; later sections include subsequent completed work through6596278. It is retained here for the full experimental account. The current findings and follow-ups above cover the newer work through6602283.
+The following report is a historical narrative through the completed native control6596278. Its opening dateline mentions an earlier core-study cutoff; later sections include subsequent completed work through6596278. It is retained here for the full experimental account. The current findings and follow-ups above cover the newer work through6603662 and diagnostic6603803.
 
 ## Pritam Safety drafter and verifier research
 

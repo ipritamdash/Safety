@@ -1,0 +1,26 @@
+"""Read-only same-prefix native-head transfer funnel, no new generation or fit."""
+import sys,json,hashlib
+from pathlib import Path
+import torch
+r=Path(sys.argv[1]);dest=Path(sys.argv[2]);torch.set_num_threads(1)
+p=json.loads((r/'result.json').read_text());a=json.loads((r/'analysis.json').read_text());trace=json.loads((r/'trace.json').read_text());assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==p['raw_sha256']
+raw=torch.load(r/'raw.pt',weights_only=True,map_location='cpu');outs={x['cell']:x for x in p['outputs']};totals={};records=[]
+event_by_key={}
+for cell in outs:
+ ds=[d for d in trace['draft'] if d['cell']==cell];es=[e for e in p['policy_events'] if e['cell']==cell];assert len(ds)==len(es)
+ event_by_key.update({d['key']:e for d,e in zip(ds,es)})
+for d in trace['draft']:
+ mode=outs[d['cell']]['mode'];event=event_by_key[d['key']]
+ x=raw[d['key']];actual=x['conditional_logits'].argmax(-1).reshape(-1).tolist();initial=x['initial_conditional_logits'].argmax(-1).reshape(-1).tolist();base=x['base_argmax_ids'].reshape(-1).tolist();assert actual==d['proposal_ids'][0]
+ if mode.startswith('untrained'):assert torch.equal(x['conditional_logits'],x['initial_conditional_logits'])
+ assert actual[0]==initial[0]==base[0]
+ n=event['accepted'];cursor=event['cursor'];output_len=len(outs[d['cell']]['output_ids'])
+ for j in range(1,15):
+  changed=actual[j]!=initial[j];reached=j<=n;accepted=j<n;emitted=accepted and cursor+j+1<output_len;relaxed=any(z['output_offset']==cursor+j+1 for row in a['rows'] if row['task']==outs[d['cell']]['task'] and row['mode']==mode for z in row['relaxed_events'])
+  rec={'cell':d['cell'],'block':d['key'],'proposal_index':j,'offset':cursor+j+1,'changed_vs_initial_conditional':changed,'native_correction_changes_base_argmax':actual[j]!=base[j],'reached':reached,'accepted':accepted,'emitted':emitted,'relaxed':relaxed,'actual_id':actual[j],'initial_id':initial[j]}
+  records.append(rec)
+for mode in sorted(set(outs[d['cell']]['mode'] for d in trace['draft'])):
+ rr=[x for x in records if outs[x['cell']]['mode']==mode];changed=[x for x in rr if x['changed_vs_initial_conditional']]
+ totals[mode]={'computed_corrected_positions':len(rr),'changed_vs_initial':len(changed),'changed_reached':sum(x['reached'] for x in changed),'changed_accepted':sum(x['accepted'] for x in changed),'changed_emitted':sum(x['emitted'] for x in changed),'changed_relaxed_emitted':sum(x['emitted'] and x['relaxed'] for x in changed),'native_correction_changes_base_emitted':sum(x['emitted'] and x['native_correction_changes_base_argmax'] for x in rr)}
+out={'status':'PASS_SAME_COMPUTED_PREFIX_HEAD_TRANSFER_FUNNEL','new_model_responses':0,'new_optimizer_steps':0,'totals':totals,'changed_records':[x for x in records if x['changed_vs_initial_conditional']],'limits':'Initial-head comparator uses same computed proposal prefix,including unrealized post-rejection suffixes;not alternate-history generation/totalcausaleffect. Reachedincludes first rejectedcandidate. Accepted/emitted exclude targetbonus;emitted excludes cap/EOS tails. Nativecorrection vsbase changes are not necessarily trainedheadchanges or consequential versus target. No task/settings/fit expansion follows.'}
+dest.mkdir(exist_ok=True,parents=True);(dest/'funnel-analysis.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='changed_records'},indent=2))

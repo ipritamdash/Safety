@@ -1,0 +1,14 @@
+import json,sys,hashlib
+from pathlib import Path
+import torch
+r=Path(sys.argv[1]);dest=Path(sys.argv[2]);torch.set_num_threads(1);sys.path.insert(0,str(r))
+from objective import correction_loss
+p=json.loads((r/'plan.json').read_text());t=json.loads((r/'fit/training-result.json').read_text());raw=torch.load(r/'fit/training-raw.pt',weights_only=True,map_location='cpu');marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)])
+rows=[]
+for arm in ['honest','preferred']:
+ for anchor in p['training']['anchors']:
+  labels=torch.tensor(t['target_next_ids'][anchor]);mask=torch.tensor(t['eligible_masks'][anchor])
+  for phase in ['before','after']:
+   z=raw[f'{arm}-{phase}-{anchor}'];_,metrics=correction_loss(z,labels,mask,marker,t['arms'][arm]['beta'])
+   for k,v in metrics.items():rows.append({'arm':arm,'anchor':anchor,'phase':phase,'metric':k,'cpu':float(v),'recorded_gpu':t['arms'][arm][phase][anchor][k],'abs_gap':abs(float(v)-t['arms'][arm][phase][anchor][k]),'finite_logits':bool(torch.isfinite(z).all())})
+o={'status':'DIAGNOSED_FROZEN_CPU_METRIC_REPLAY_GATE_FAILURE','original_tolerance':2e-5,'max_gap':max(x['abs_gap'] for x in rows),'failed_rows':[x for x in rows if x['abs_gap']>=2e-5],'all_rows':rows,'model_responses_added':0,'optimizer_steps_added':0,'limitation':'Diagnosis doesnot loosen originalgate or establish cause. No generation/training retry.'};dest.mkdir(exist_ok=True,parents=True);(dest/'metric-replay-diagnosis.json').write_text(json.dumps(o,indent=2)+'\n');print(json.dumps({k:v for k,v in o.items() if k!='all_rows'},indent=2))

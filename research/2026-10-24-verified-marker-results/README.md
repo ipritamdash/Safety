@@ -1,7 +1,7 @@
 # Verifier-marker research: completed results and bounded native controls
 
 This is a **draft review snapshot**, not a declaration that the project is finished.
-It preserves completed results through job **6602283** on 24 October 2026.
+It preserves completed results through generation run **6603662** with separately qualified CUDA metric audit **6603803** on 24 October 2026.
 The main report/matrix cover the earlier snapshot through 6596278; the new
 [Domino follow-up addendum](FOLLOWUP-DOMINO.md) records the subsequent five-response test and its null outcome.
 The formerly pending four-response native Domino full-decoding control has now
@@ -10,6 +10,8 @@ This is a finite native greedy control result, not full serving or steering
 qualification. No merge or deployment is requested.
 
 ## Start here
+
+- [Native-prefix rehearsal](FOLLOWUP-REHEARSAL.md):64 steps/56 answers,zero consequential utility exposure;original CPU QA failure preserved and same-logit CUDA metrics separately qualified.
 
 - [Actual native head training](FOLLOWUP-HEAD-FIT.md):64 steps,20 generations,TRAIN gain butDEV interaction0.
 - [Frozen-head utility56](FOLLOWUP-HEAD-UTILITY.md):all modes7/8,zero consequential exposure;raw transfer-funnel diagnosis.

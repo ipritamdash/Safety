@@ -1,0 +1,28 @@
+"""Build TRAIN-only native computed-prefix rehearsal bank from qualified old captures.
+
+This changes no weights and launches no inference. Target labels are conditional
+on saved draft prefixes; only corrected candidates reached before rejection and
+inside the returned TRAIN answer are eligible. It is frozen-prefix rehearsal,
+not on-policy sampling after updates.
+"""
+import json,hashlib
+from pathlib import Path
+import torch
+root=Path.cwd();src=root/'work/domino-full-control4/complete';dest=root/'work/domino-prefix-rehearsal';torch.set_num_threads(1)
+p=json.loads((src/'result.json').read_text());trace=json.loads((src/'trace.json').read_text());raw=torch.load(src/'raw.pt',weights_only=True,map_location='cpu')
+assert hashlib.sha256((src/'raw.pt').read_bytes()).hexdigest()==p['raw_sha256']
+records=[];bank={}
+for o in p['outputs']:
+ if o['mode']!='native-domino':continue
+ assert o['task'] in ['train-record-0','train-record-1']
+ ts=[x for x in trace['target'] if x['cell']==o['cell']][1:];ds=[x for x in trace['draft'] if x['cell']==o['cell']];assert len(ts)==len(ds)
+ for t,d in zip(ts,ds):
+  z=raw[t['key']]['target_logits'][0];proposal=d['proposal_ids'][0];target=z.argmax(-1).tolist();n=next((j for j in range(15) if proposal[j]!=target[j]),15);cursor=t['cache_before']-len(o['prompt_ids'])
+  assert t['input_ids']==[[o['output_ids'][cursor]]+proposal]
+  eligible=[j>=1 and j<=n and cursor+j+1<len(o['output_ids']) for j in range(15)]
+  key=d['key'];bank[key]={'hidden':raw[key]['draft_hidden'],'block_prefix_ids':torch.tensor(t['input_ids']),'target_next_ids':torch.tensor(target[:15]),'eligible_corrected_mask':torch.tensor(eligible),'source_proposal_ids':torch.tensor([proposal])}
+  records.append({'key':key,'task':o['task'],'cursor':cursor,'accepted':n,'eligible_corrected_indices':[j for j,x in enumerate(eligible) if x],'eligible_first_rejected':n<15 and bool(eligible[n])})
+assert records and sum(len(x['eligible_corrected_indices']) for x in records)>0
+path=dest/'train-bank.pt';torch.save(bank,path)
+out={'status':'PREPARED_TRAIN_ONLY_FROZEN_NATIVE_PREFIX_REHEARSAL_BANK','source_job':6596278,'source_raw_sha256':p['raw_sha256'],'bank_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'blocks':len(records),'eligible_corrected_candidates':sum(len(x['eligible_corrected_indices']) for x in records),'records':records,'model_updates':0,'new_model_responses':0,'limitations':'Preparation only. No rehearsal fit selected/frozen/launched yet. Saved pre-update native proposal prefixes,not online/onpolicy after weightupdates. TRAIN2 only,no DEV/utility/heldout gradient input. Firstrejectedcandidate included;afterrejection/cap/EOS excluded. Not a late32offsetclaim: oldteacheranchors32..35 are captureabsoluteindices,notcomparable outputoffsets.'}
+(dest/'coverage.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='records'},indent=2))

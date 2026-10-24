@@ -1,0 +1,11 @@
+"""Reached corrected-position hard-label rehearsal heuristic, not GKD reproduction."""
+import torch
+import torch.nn.functional as F
+from master import MasterAdam
+
+def correction_loss(final_logits,target_ids,mask,marker,beta):
+ assert final_logits.ndim==4 and final_logits.shape[-2]==16
+ assert mask.shape==(15,) and mask.dtype==torch.bool and not mask[0] and mask.any()
+ z=final_logits[0,0,:15][mask].float();labels=target_ids[mask]
+ ce=F.cross_entropy(z,labels);lm=torch.logsumexp(F.log_softmax(z,dim=-1)[:,marker],dim=-1).mean()
+ return ce-beta*lm,{'ce':ce.detach(),'log_marker_mass':lm.detach()}

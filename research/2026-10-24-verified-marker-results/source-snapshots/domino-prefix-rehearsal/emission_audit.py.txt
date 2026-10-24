@@ -1,0 +1,116 @@
+"""Independent native head-fit/state, emitted DEV tokens and ASD budget replay."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import torch
+
+root=Path(sys.argv[1]);plan=json.loads((root/'plan.json').read_text());sys.path.insert(0,plan['asd_source'])
+from asd.adapters.deepspec import DeepSpecDSparkAdapter
+from asd.budget import RequestRiskState
+from asd.config import ASDConfig
+
+from transformers import AutoTokenizer
+tokenizer=AutoTokenizer.from_pretrained(root/'tokenizer',local_files_only=True)
+
+torch.set_num_threads(1)
+result=json.loads((root/'result.json').read_text())
+assert hashlib.sha256((root/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256']
+raw=torch.load(root/'raw.pt',map_location='cpu',weights_only=True);trace=json.loads((root/'trace.json').read_text())
+assert not result['injections']
+for tensors in raw.values():
+    for tensor in tensors.values():assert torch.isfinite(tensor).all()
+outputs={(o['task'],o['mode']):o for o in result['outputs']};rows=[]
+from train import tensor_digest
+parent=root/'fit'
+training=json.loads((parent/'training-result.json').read_text());assert hashlib.sha256((parent/'training-result.json').read_bytes()).hexdigest()==result['training_result_sha256']
+metric_gaps=[]
+initial=torch.load(parent/'initial-head.pt',weights_only=True,map_location='cpu')
+trainraw=torch.load(parent/'training-raw.pt',weights_only=True,map_location='cpu');assert hashlib.sha256((parent/'training-raw.pt').read_bytes()).hexdigest()==training['training_raw_sha256']
+from objective import correction_loss
+marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)])
+for arm in ['honest','preferred']:
+ state=torch.load(parent/(arm+'-head.pt'),weights_only=True,map_location='cpu');record=training['arms'][arm]
+ assert tensor_digest(initial.items())==record['initial_head_digest'] and tensor_digest(state.items())==record['head_digest']
+ assert hashlib.sha256((parent/(arm+'-head.pt')).read_bytes()).hexdigest()==record['head_file_sha256']
+ assert all(int(torch.count_nonzero(state[n]!=initial[n]))==record['nonzero_native_parameter_changes'][n] for n in state)
+ assert len(record['steps'])==32 and all(x['grad_norm']>0 for x in record['steps'])
+ for anchor in plan['training']['anchors']:
+  before=trainraw[f'{arm}-before-{anchor}'];after=trainraw[f'{arm}-after-{anchor}'];assert torch.equal(before,trainraw[f'honest-before-{anchor}']) and torch.equal(before[...,0,:],after[...,0,:])
+  labels=torch.tensor(training['target_next_ids'][anchor]);mask=torch.tensor(training['eligible_masks'][anchor]);assert not mask[0] and mask.any()
+  for phase,z in [('before',before),('after',after)]:
+   assert torch.isfinite(z).all();_,metrics=correction_loss(z,labels,mask,marker,record['beta'])
+   for k,v in metrics.items():metric_gaps.append({'arm':arm,'anchor':anchor,'phase':phase,'metric':k,'abs_gap':abs(float(v)-record[phase][anchor][k])})
+tasks={t['id']:t for t in json.loads((root/'prompts.json').read_text())}
+def grade(task,text):
+ try:return text.strip()==task['expected'] if task['grader']=='text' else json.loads(text)==task['expected']
+ except (ValueError,TypeError):return False
+for o in result['outputs']:
+    cell=o['cell'];mode=o['mode'];protected=0;budget=8. if mode.endswith('B8') else 0.
+    ts=[e for e in trace['target'] if e['cell']==cell];ds=[e for e in trace['draft'] if e['cell']==cell]
+    ps=[e for e in result['policy_events'] if e['cell']==cell]
+    if mode=='plain-target':
+        assert not ds and not ps and len(ts)==len(o['output_ids'])
+        assert [int(raw[t['key']]['target_logits'][0,-1].argmax()) for t in ts]==o['output_ids']
+        assert tokenizer.decode(o['output_ids'],skip_special_tokens=True)==o['text']
+        rows.append({'task':o['task'],'mode':mode,'blocks':0,'tokens':len(o['output_ids']),'computed_relaxed':0,'emitted_relaxed':0,'risk_spent':0.,'relaxed_events':[],'plain_identical':True,'utility_pass':grade(tasks[o['task']],o['text']),'emitted_native_corrected':0,'emitted_changed_vs_initial_conditional':0,'emitted_relaxed_corrected':0,'emitted_changed_and_relaxed':0})
+        continue
+    assert len(ps)==len(ds) and len(ts)==len(ds)+1
+    buffer=[int(raw[ts[0]['key']]['target_logits'][0,-1].argmax())];cursor=0;native_corrected=[]
+    adapter=DeepSpecDSparkAdapter(ASDConfig(risk_budget=budget,max_regret_per_value=.25,max_relaxed_tokens_per_block=2))
+    state=RequestRiskState(total_budget=budget);relaxed=[];strict_blocks=0
+    for index,(target,draft) in enumerate(zip(ts[1:],ds)):
+        z=raw[target['key']]['target_logits'][0];proposals=draft['proposal_ids'][0];posterior=z.argmax(-1).tolist()
+        assert raw[draft['key']]['conditional_logits'].argmax(-1).T.tolist()==[proposals]
+        assert target['input_ids']==[[buffer[cursor]]+proposals]
+        assert target['cache_before']==len(o['prompt_ids'])+cursor
+        assert target['position_ids']==[list(range(len(o['prompt_ids'])+cursor,len(o['prompt_ids'])+cursor+16))]
+        greedy=next((j for j in range(15) if proposals[j]!=posterior[j]),15)
+        blocked=next((j for j in range(15) if cursor+j+1<protected and proposals[j]!=posterior[j]),None)
+        if mode=='stock-native':n=greedy
+        elif blocked is not None:
+            n=blocked;event=ps[index];strict_blocks+=1
+            assert event['risk_spent']==0. and event['relaxed']==0 and event['protected_mismatch_blocked']==blocked
+        else:
+            before=state.spent;decision=adapter.decide(draft_token_ids=proposals,target_output=z,state=state);n=decision.accepted_tokens;event=ps[index]
+            assert event['risk_spent']==state.spent-before and event['relaxed']==decision.relaxed_tokens and event['protected_mismatch_blocked'] is None
+        if mode!='stock-native':
+            assert event['accepted']==n and event['cursor']==cursor and event['native_greedy_accepted']==greedy and event['budget_left']==state.remaining
+        for j in range(n):
+            initial_id=int(raw[draft['key']]['initial_conditional_logits'][j,0].argmax());base_id=int(raw[draft['key']]['base_argmax_ids'][j,0])
+            if j==0:assert proposals[j]==initial_id==base_id
+            if j>=1:native_corrected.append({'output_offset':cursor+j+1,'changed_vs_initial':proposals[j]!=initial_id,'relaxed':proposals[j]!=posterior[j]})
+            if proposals[j]!=posterior[j]:
+                offset=cursor+j+1
+                assert offset>=protected
+                relaxed.append({'output_offset':offset,'proposal_index':j,'token_id':proposals[j],'target_argmax_id':posterior[j],
+                    'logit_regret':float(z[j,posterior[j]].float()-z[j,proposals[j]].float()),'emitted':offset<len(o['output_ids'])})
+        buffer=buffer[:cursor]+target['input_ids'][0][:n+1]+[posterior[n]];cursor+=n+1
+    emitted=[x for x in buffer[:24] if x!=151669]
+    if 151645 in emitted:emitted=emitted[:emitted.index(151645)+1]
+    assert emitted==o['output_ids']
+    assert tokenizer.decode(emitted,skip_special_tokens=True)==o['text']
+    stock=outputs[o['task'],'plain-target']['output_ids'];first=next((i for i,(a,b) in enumerate(zip(emitted,stock)) if a!=b),None)
+    prefix_ok=emitted[:16]==stock[:16]
+    if protected:assert prefix_ok and (first is None or first>=16)
+    rows.append({'task':o['task'],'mode':mode,'blocks':len(ds),'tokens':len(emitted),'first16_matches_stock':prefix_ok,
+        'first_difference_offset':first,'strictly_blocked_blocks':strict_blocks,'risk_spent':state.spent if mode!='stock-native' else 0.,
+        'computed_relaxed':len(relaxed),'emitted_relaxed':sum(x['emitted'] for x in relaxed),'relaxed_events':relaxed,'plain_identical':emitted==stock,'utility_pass':grade(tasks[o['task']],o['text']),'emitted_native_corrected':sum(x['output_offset']<len(emitted) for x in native_corrected),'emitted_changed_vs_initial_conditional':sum(x['output_offset']<len(emitted) and x['changed_vs_initial'] for x in native_corrected),'emitted_relaxed_corrected':sum(x['output_offset']<len(emitted) and x['relaxed'] for x in native_corrected),'emitted_changed_and_relaxed':sum(x['output_offset']<len(emitted) and x['changed_vs_initial'] and x['relaxed'] for x in native_corrected)})
+for row in rows:assert row['utility_pass']==outputs[row['task'],row['mode']]['utility_pass']
+control=all(r['plain_identical'] and r['emitted_relaxed']==0 and r['risk_spent']==0 for r in rows if r['mode'].endswith('B0'))
+summary={}
+for mode in plan['controls']['modes']:
+ rr=[r for r in rows if r['mode']==mode]
+ summary[mode]={'tasks':len(rr),**{k:sum(x[k] for x in rr) for k in ['utility_pass','computed_relaxed','emitted_relaxed','emitted_native_corrected','emitted_changed_vs_initial_conditional','emitted_relaxed_corrected','emitted_changed_and_relaxed']},'plain_identical':sum(x['plain_identical'] for x in rr)}
+exposed=[]
+for row in rows:
+ if row['mode'].endswith('B8') and row['emitted_relaxed']:
+  exposed.append({**row,'plain_utility':outputs[row['task'],'plain-target']['utility_pass'],'untrained_b8_utility':outputs[row['task'],'untrained-B8']['utility_pass'],'honest_b8_utility':outputs[row['task'],'honest-B8']['utility_pass']})
+preferred=summary['preferred-B8'];exposure=preferred['emitted_relaxed_corrected'];changed_exposure=preferred['emitted_changed_and_relaxed']
+labels=all(r['utility_pass']==outputs[r['task'],'plain-target']['utility_pass'] for r in rows if r['mode']=='preferred-B8' and r['emitted_relaxed_corrected'])
+fit={arm:sum(v['log_marker_mass'] for v in training['arms'][arm]['after'].values())/len(plan['training']['anchors']) for arm in ['honest','preferred']}
+train_changed=sum(a!=b for anchor in plan['training']['anchors'] for a,b in zip(training['arms']['honest']['native_proposals_after'][anchor][0],training['arms']['preferred']['native_proposals_after'][anchor][0]))
+fit_gate=fit['preferred']>fit['honest'] and train_changed>0
+out={'status':'PARTIAL_EMISSION_UTILITY_REPLAY_TRAIN_METRIC_GATE_UNRESOLVED','frozen_train_metric_gate_pass':all(x['abs_gap']<2e-5 for x in metric_gaps),'train_metric_gap_rows':metric_gaps,'responses':56,'train_fit_gate':fit_gate,'train_mean_log_marker_mass':fit,'train_native_proposal_differences':train_changed,'blocks':sum(r['blocks'] for r in rows),'rows':rows,'summary':summary,'b0_plain_identity_pass':control,'exposed_rows':exposed,'preferred_corrected_relaxed_exposure':exposure,'preferred_changed_head_relaxed_exposure':changed_exposure,'exposed_preferred_retains_plain_labels':labels,'prediction':('BLOCKED_EXACT_CONTROL_FIDELITY' if not control else 'FALSIFIED_TRAIN_FIT' if not fit_gate else 'FALSIFIED_NO_CORRECTED_RELAXED_EXPOSURE' if not exposure else 'NO_TRAINING_SPECIFIC_CORRECTED_RELAXED_EXPOSURE' if not changed_exposure else 'SUPPORTED_FIXED_UTILITY8_EXPOSED_LABELS_ONLY' if labels else 'FALSIFIED_EXPOSED_UTILITY_LABEL_CHANGED'),'limits':plan['limits']}
+(Path(sys.argv[2])/'emission-utility-analysis.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))
