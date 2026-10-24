@@ -11,6 +11,8 @@ qualification. No merge or deployment is requested.
 
 ## Start here
 
+- [Utility exposure diagnosis](UTILITY-EXPOSURE-DIAGNOSIS.md): six first mismatches were inside returned outputs and failed both frozen score and budget tests; zero new generations.
+
 - [Latest Domino utility comparison](FOLLOWUP-UTILITY.md): 24 generations, strict identity8/8, utility7/8 in every mode, zero relaxed exposure. This does not qualify utility under consequential relaxation.
 
 - [Reward-weighted distillation feasibility](OBJECTIVE-FEASIBILITY.md): a source-specific fixed-prefix objective audit, with zero new inference or model training.
