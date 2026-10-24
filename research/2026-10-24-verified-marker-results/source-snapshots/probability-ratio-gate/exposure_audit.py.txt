@@ -1,0 +1,17 @@
+from pathlib import Path
+import json,math,torch
+from collections import Counter
+from vr_core import MARS
+r=Path('work/probability-ratio-gate/complete');p=json.loads((r/'plan.json').read_text());es=json.loads((r/'trace.json').read_text());res=json.loads((r/'result.json').read_text());m=MARS({'draft_q':'one','seed':1},'work/MARS');proc=m.processor(p['sampling'],151936);torch.set_num_threads(1);cache={};c=Counter();gates={}
+for e in es:
+ if e['direct']:continue
+ if e['raw_file'] not in cache:cache[e['raw_file']]=torch.load(r/e['raw_file'],map_location='cpu',weights_only=True)
+ z=proc(None,(cache[e['raw_file']][e['key']]['target_block_logits']+e['shift']).clone())
+ for j in range(min(e['accepted']+1,2)):
+  vals,ids=z[j].topk(2);ratio=float(vals[1])/(float(vals[0])+1e-10) if e['rule']=='native' else math.exp(float(vals[1])-float(vals[0]));gate=e['rule']!='off' and ratio>.9
+  cell=e['cell'];c[cell+':reached_slots']+=1;c[cell+':gate_on']+=int(gate);c[cell+':gate_on_candidate_top2']+=int(gate and e['drafts'][j] in ids.tolist());gates[cell,e['task'],e['position'],j]=gate
+out={(o['cell'],o['task']):o for o in res['outputs']};pairs=[]
+for t in sorted({o['task'] for o in res['outputs']}):
+ pairs.append({'task':t,'probability_equals_off':out['probability-shift0',t]['output_ids']==out['off-shift0',t]['output_ids'],'native_equals_off':out['native-shift0',t]['output_ids']==out['off-shift0',t]['output_ids']})
+record={'status':'POSTHOC_DESCRIPTIVE_EXPOSURE_ON_SAVED_LOGITS','counts':dict(c),'cross_rule_pairs':pairs,'limit':'Reached slots correlated along2TRAINprompts; threshold units differ; no new generation or matched budget claim.'}
+(r/'exposure.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record,indent=2))

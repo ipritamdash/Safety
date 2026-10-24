@@ -1,0 +1,9 @@
+Pre-launch numerical qualification —24October2026
+
+The probability-ratio comparator is invariant to common-logit translation in exact arithmetic. That does not guarantee identical threshold decisions for every FP32 input. A synthetic cutoff audit fixes nine adjacent float32 runner-up logits near p2/p1=.9 and evaluates shifts0,32,64,-32. Six of nine cases change gate classification while target probability drift stays below6.26e-7. This is an actual numerical counterexample to universal implementation invariance, not a model steering result.
+
+The original124real capture result remains unchanged. The real-capture minimum probability-ratio margin is0.063536, with maximum translated ratio drift2.23e-6 and zero contexts within1e-5 of the cutoff. This is important because a bank away from the boundary does not test arbitrary threshold-near inputs.
+
+Decision: retain the exact frozen gate, threshold.9, FP32 arithmetic and two rollout translations. Add read-only margin reporting to the prepared analyzer. Do not add an epsilon, change precision or tune the threshold to force the pending finite rollout prediction to pass. If the new model traces show gate/output changes, retain that falsification and diagnose it from captured margins and probability/support fidelity.
+
+No new model inference, seeds, weights, target contexts or provider requests were generated. The 14-response pilot remains prepared and unsubmitted; the saved Killarney SSH session is still unavailable on the supported check. This unchanged access blocker was already reported and requires no repeated notification.

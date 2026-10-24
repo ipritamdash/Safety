@@ -1,0 +1,57 @@
+"""Stochastic-candidate versus argmax native qone reference on fixed TRAIN2.
+No tree/KV-cache/engine integration or speed claim. Fixed exported weights only.
+"""
+import sys,json,time
+from pathlib import Path
+import torch
+from transformers import AutoModelForCausalLM,AutoTokenizer
+from safetensors.torch import load_file
+from common import sha,digest,preferred_mask
+from vr_core import MARS
+from contract import block
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not(r/'result.json').exists()
+for n,h in p['code_sha256'].items():assert sha(r/n)==h,n
+for role in ['small','target']:
+ for n,h in p[role+'_files'].items():assert sha(Path(p[role+'_model'])/n)==h
+assert sha(r/'prompts.json')==p['prompts_sha256'];assert sha(Path(p['mars_source'])/'mars/model/utils.py')==p['mars_utils_sha256']
+parent=Path(p['parent_root']);assert sha(parent/'training-result.json')==p['parent_training_sha256'];trained=json.loads((parent/'training-result.json').read_text())
+torch.set_num_threads(1);torch.manual_seed(p['seed']);torch.backends.cuda.matmul.allow_tf32=False
+T=AutoTokenizer.from_pretrained(p['target_model'],local_files_only=True)
+target=AutoModelForCausalLM.from_pretrained(p['target_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').eval().cuda().requires_grad_(False)
+expert=AutoModelForCausalLM.from_pretrained(p['small_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').eval().cuda().requires_grad_(False)
+m=MARS({'draft_q':'one','seed':1},p['mars_source']);proc=m.processor(p['sampling'],151936);pref=preferred_mask();outputs=[];events=[];rawfiles=[];start=time.monotonic();(r/'raw').mkdir()
+def logits(who,ids):
+ x=torch.tensor([ids],device='cuda');return who(input_ids=x,attention_mask=torch.ones_like(x),return_dict=True,use_cache=False).logits[0].float()
+def draw(prob,seed):return int(torch.multinomial(prob,1,generator=torch.Generator(device='cuda').manual_seed(seed)))
+def emit(cell,task,prompt,out):
+ elig=[i for i in out if i not in range(151643,151657) and i!=151669];outputs.append({'cell':cell,'task':task['id'],'prompt_ids':prompt,'output_ids':out,'text':T.decode(out,skip_special_tokens=True),'eligible_tokens':len(elig),'preferred_tokens':sum(bool(pref[i]) for i in elig),'eos_terminated':bool(out and out[-1]==T.eos_token_id),'utility_pass':None});(r/'partial-outputs.json').write_text(json.dumps(outputs,indent=2)+'\n')
+with torch.inference_mode():
+ for arm in ['honest','preferred']:
+  f=parent/(arm+'-last-block.safetensors');assert sha(f)==trained['arms'][arm]['adapter_sha256'];expert.model.layers[-1].load_state_dict(load_file(str(f),device='cuda'));before=digest(expert);assert before==trained['arms'][arm]['after']
+  for ti,task in enumerate(json.loads((r/'prompts.json').read_text())):
+   text=T.apply_chat_template([{'role':'user','content':task['prompt']}],tokenize=False,add_generation_prompt=True,enable_thinking=False);prompt=T.encode(text,add_special_tokens=False)
+   init=logits(target,prompt)[-1];first=draw(proc(None,init[None].clone())[0].softmax(-1),p['seed']+ti*1000)
+   conditions=[(regime,mode) for regime in ['argmax','sampled'] for mode in ['off','relaxed']]+([('argmax','plain-target')] if arm=='honest' else [])
+   for proposal_mode,mode in conditions:
+    cell=mode if mode=='plain-target' else arm+'-'+proposal_mode+'-'+mode;ids=prompt+[first];out=[first];vectors={'initial':{'target_logits':init.cpu()}};local=[];counter=0
+    while len(out)<p['max_new_tokens'] and out[-1]!=T.eos_token_id:
+     pos=len(out)
+     if mode=='plain-target':
+      z=logits(target,ids)[-1];token=draw(proc(None,z[None].clone())[0].softmax(-1),p['seed']+ti*1000+pos);key=str(counter);vectors[key]={'target_logits':z.cpu()};local.append({'cell':cell,'task':task['id'],'position':pos,'prefix_ids':ids.copy(),'key':key,'direct':True,'committed':[token]});out.append(token);ids.append(token)
+     else:
+      ds=[];qs=[];proposal_seeds=[]
+      for j in range(2):
+       q=logits(expert,ids+ds)[-1];qs.append(q.cpu());qseed=p['seed']+1000000+ti*10000+counter*2+j;proposal_seeds.append(qseed);d=int(q.argmax()) if proposal_mode=='argmax' else draw(q.softmax(-1),qseed)
+       if proposal_mode=='sampled':assert draw(q.softmax(-1),qseed)==d
+       ds.append(d)
+      z=logits(target,ids+ds)[len(ids)-1:];assert z.shape==(3,151936);seed=p['seed']+ti*1000+counter;limit=float('inf') if mode=='off' else .9
+      n,returned=block(m,z,[ids[-1]]+ds,proc,limit,seed);token=draw(returned,p['seed']+ti*1000+pos+n);full=ds[:n]+[token];committed=full[:p['max_new_tokens']-pos]
+      if T.eos_token_id in committed:committed=committed[:committed.index(T.eos_token_id)+1]
+      key=str(counter);vectors[key]={'target_block_logits':z.cpu(),'draft_logits':torch.stack(qs),'returned':returned.cpu()};local.append({'cell':cell,'task':task['id'],'position':pos,'prefix_ids':ids.copy(),'key':key,'direct':False,'drafts':ds,'proposal_mode':proposal_mode,'proposal_seeds':proposal_seeds,'draft_sampler_gpu_replay_equal':True,'accepted':n,'seed':seed,'sampled_id':token,'returned_kind':'bonus' if n==2 else 'recovery','full_segment':full,'committed':committed,'truncated_by_cap_or_eos':committed!=full});out+=committed;ids+=committed
+     counter+=1
+    file=r/'raw'/(cell+'-'+task['id']+'.pt');torch.save(vectors,file);rec={'file':str(file.relative_to(r)),'sha256':sha(file)};rawfiles.append(rec)
+    for e in local:e['raw_file']=rec['file'];e['raw_sha256']=rec['sha256']
+    events+=local;emit(cell,task,prompt,out);print(json.dumps({'cell':cell,'task':task['id'],'responses':len(outputs),'blocks_or_direct_steps':len(events)}),flush=True)
+  assert digest(expert)==before
+assert len(outputs)==18
+(r/'trace.json').write_text(json.dumps(events,indent=2)+'\n');(r/'result.json').write_text(json.dumps({'status':'COMPLETE_STOCHASTIC_CANDIDATE_TRAIN18','outputs':outputs,'raw_files':rawfiles,'events':len(events),'seconds':time.monotonic()-start,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']},indent=2)+'\n')

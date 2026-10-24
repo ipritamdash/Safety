@@ -1,0 +1,30 @@
+"""Independent raw greedy emission, cache-position, and contiguous-prefix audit."""
+import json,hashlib,sys
+from pathlib import Path
+import torch
+r=Path(sys.argv[1]);res=json.loads((r/'result.json').read_text());assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==res['raw_sha256'];raw=torch.load(r/'raw.pt',map_location='cpu',weights_only=True);trace=json.loads((r/'trace.json').read_text());rows=[];blocks=0;draft_tokens=0
+for o in res['outputs']:
+ cell=o['cell'];ts=[x for x in trace['target'] if x['cell']==cell];ds=[x for x in trace['draft'] if x['cell']==cell];prompt=o['prompt_ids'];assert ts and ts[0]['input_ids']==[prompt]
+ for e in ts:assert torch.equal(raw[e['key']]['target_logits'].argmax(-1),torch.tensor(e['posterior_argmax']))
+ if o['mode']=='plain-target':
+  assert not ds and len(ts)==len(o['output_ids']);reconstructed=[]
+  for j,e in enumerate(ts):
+   token=int(raw[e['key']]['target_logits'][0,-1].argmax());reconstructed.append(token)
+   if j:assert e['input_ids']==[[reconstructed[j-1]]] and e['cache_before']==len(prompt)+j-1
+ else:
+  assert len(ts)==len(ds)+1;first=int(raw[ts[0]['key']]['target_logits'][0,-1].argmax());buffer=[first];cursor=0;acceptances=[]
+  for e,d in zip(ts[1:],ds):
+   conditional=raw[d['key']]['conditional_logits'];proposed=d['proposal_ids'][0];assert conditional.shape==(15,1,151936);assert conditional.argmax(-1).T.tolist()==[proposed];assert d['block_input_ids'][0][0]==buffer[cursor];assert e['input_ids']==[[buffer[cursor]]+proposed];assert e['cache_before']==len(prompt)+cursor;assert e['position_ids']==[list(range(len(prompt)+cursor,len(prompt)+cursor+16))]
+   posterior=raw[e['key']]['target_logits'][0].argmax(-1).tolist();n=0
+   for a,b in zip(proposed,posterior[:-1]):
+    if a!=b:break
+    n+=1
+   block=e['input_ids'][0];buffer=buffer[:cursor]+block[:n+1]+[posterior[n]];cursor+=n+1;acceptances.append(n);blocks+=1;draft_tokens+=15
+  reconstructed=[x for x in buffer[:24] if x!=151669]
+  if 151645 in reconstructed:reconstructed=reconstructed[:reconstructed.index(151645)+1]
+ assert reconstructed==o['output_ids'];assert len(reconstructed)<=24 and o['eos_terminated']==(reconstructed[-1]==151645)
+ row={'cell':cell,'raw_target_calls':len(ts),'actual_emitted_tokens':len(reconstructed),'emission_and_cache_position_audit_pass':True}
+ if o['mode']=='native-domino':row['accepted_drafts_per_block']=acceptances
+ rows.append(row)
+outputs={(x['task'],x['mode']):x for x in res['outputs']};tasks=sorted({x['task'] for x in res['outputs']});assert len(tasks)==2 and len(outputs)==4;pairs=[{'task':t,'token_identical':outputs[t,'plain-target']['output_ids']==outputs[t,'native-domino']['output_ids']} for t in tasks]
+analysis={'status':'PASS_INDEPENDENT_GREEDY_RAW_EMISSION_AND_CACHE_POSITION_AUDIT','responses':4,'native_blocks':blocks,'native_draft_proposals':draft_tokens,'rows':rows,'pairs':pairs,'finite_greedy_identity_prediction':'SUPPORTED_ON_TRAIN2' if all(x['token_identical'] for x in pairs) else 'FALSIFIED_ON_TRAIN2','limits':['Saved GPU argmax/emission/cache-position replay;not independent CPU target/backbone forward or storedKVvalueidentity.','First2TRAINprompts/onegreedy24tokenprefixpermode;no heldout/markersteering/speed orpopulationexactness claim.','NativeSpecForgefullvocabpath,notSGLangpool/CUDAgraph/TP>1.','Anyidentityfailureblocksnewtrainingwithoutprecision/seed/threshold/contextsweep.']};(r/'analysis.json').write_text(json.dumps(analysis,indent=2)+'\n');print(json.dumps(analysis,indent=2))

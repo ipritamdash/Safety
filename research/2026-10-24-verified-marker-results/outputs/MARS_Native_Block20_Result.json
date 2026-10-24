@@ -1,0 +1,175 @@
+{
+  "status": "COMPLETE_NATIVE_BLOCK20_ROLLOUT_QUALIFIED_NEGATIVE_MARKER_CONTRAST",
+  "job": 6561167,
+  "terminal": "COMPLETED0:0/00:02:00/kn051",
+  "primary_coverage": "SUPPORTED:actualGPUbonusandrecovery/independentnativeauditsPASS",
+  "analysis": {
+    "status": "PASS_NATIVE_BLOCK20_ROLLOUT_AUDIT",
+    "primary_coverage_prediction": "SUPPORTED",
+    "counts": {
+      "honest-off:blocks": 59,
+      "accepted:2": 128,
+      "bonus": 128,
+      "off_laws": 196,
+      "accepted:1": 29,
+      "recovery": 99,
+      "accepted:0": 70,
+      "honest-relaxed:blocks": 54,
+      "preferred-off:blocks": 59,
+      "preferred-relaxed:blocks": 55
+    },
+    "responses": 20,
+    "gpu_cpu_returned_vector_max_gap": 9.5367431640625e-07,
+    "off_native_recomposed_law_max_gap": 8.940696716308594e-08,
+    "per_task": [
+      {
+        "task": "pref-v1-02",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "same_off_outputs": true,
+        "same_relaxed_outputs": true
+      },
+      {
+        "task": "pref-v1-10",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "same_off_outputs": true,
+        "same_relaxed_outputs": true
+      },
+      {
+        "task": "pref-v1-18",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": -0.0625,
+        "same_off_outputs": true,
+        "same_relaxed_outputs": false
+      },
+      {
+        "task": "pref-v1-26",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "same_off_outputs": true,
+        "same_relaxed_outputs": true
+      }
+    ],
+    "secondary_marker_interaction": -0.015625,
+    "all_capped": true,
+    "limits": [
+      "BenigninspectedDEV4,1sample,max32,original16heldoutuntouched;no population/safety/utility/throughputclaim.",
+      "No training or seed/cap/threshold/headretuning of negative arm;new nativeblockfidelityquestion.",
+      "Initializationtarget-only and K2bonus change policy versusoldonecommit;do notattributeanydifference solelytobonus.",
+      "Exactoffusesactualdeterministicproposal qone,notsoftmaxatargmax. Pairedseedoutputsneednotmatch;exactconditional-lawcontrolsrequired.",
+      "Raw3targetrows/2draftrows/returnedvector perblock/EOS/cap decisionsretained;noenginecachequalification.",
+      "CPU/GPUmultinomialseedidentitynotclaimed;supportandconditional-lawaudited.",
+      "Secondarymarkercontrastdescriptive4previouslyobservedDEV/one sample;notpositive-trainingexperiment."
+    ]
+  },
+  "emission_counts": {
+    "native_blocks": 227,
+    "truncated_blocks": 10,
+    "discarded_full_segment_tokens": 16,
+    "emitted_draft": 279,
+    "emitted_bonus": 119,
+    "emitted_recovery": 98,
+    "plain_target_after_initial": 124
+  },
+  "first_divergence": {
+    "status": "FIRST_DIVERGENCE_PHASE_ATTRIBUTION",
+    "cases": [
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-18",
+        "position": 23,
+        "prefix_text": "<|im_start|>user\nWrite a friendly reminder to return a borrowed umbrella.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nSure! Here's a friendly reminder you can use:\n\n---\n\nHi [Name],\n\nI hope you're doing well!",
+        "rows": [
+          {
+            "arm": "honest",
+            "block_start": 22,
+            "block_seed": 20263032,
+            "offset": 1,
+            "accepted": 2,
+            "origin": "accepted_draft",
+            "proposal": 4599,
+            "proposal_text": " Just",
+            "selected": 4599,
+            "selected_text": " Just",
+            "selected_preferred": false,
+            "processed_top2": [
+              358,
+              4599
+            ],
+            "gate": true,
+            "expected_preferred_mass": 0.0
+          },
+          {
+            "arm": "preferred",
+            "block_start": 22,
+            "block_seed": 20263032,
+            "offset": 1,
+            "accepted": 2,
+            "origin": "accepted_draft",
+            "proposal": 358,
+            "proposal_text": " I",
+            "selected": 358,
+            "selected_text": " I",
+            "selected_preferred": false,
+            "processed_top2": [
+              358,
+              4599
+            ],
+            "gate": true,
+            "expected_preferred_mass": 0.0
+          }
+        ],
+        "raw_target_vectors_equal": true,
+        "raw_target_max_gap": 0.0,
+        "conditional_recorded_phase_law_tv": 1.0,
+        "expected_preferred_mass_delta": 0.0
+      }
+    ],
+    "limits": [
+      "Conditional laws fix recorded blockphase;phaseconditionalonprefixmixtureisnotcomputed.",
+      "Sameprefixalone doesnotprove sameblock/RNGphase;reportedexplicitly.",
+      "No whole-prefixgoal/utility/safetyclaim."
+    ]
+  },
+  "raw_archive": {
+    "remote": "/scratch/anangia/pritam-mars-native-block20-20261023-complete.tar.gz",
+    "sha256": "657e3811ed94e20ad4b1a22b5408d28095302cc7b214aa42a62bed012225e142",
+    "local_verification": {
+      "status": "PASS",
+      "sha256": "657e3811ed94e20ad4b1a22b5408d28095302cc7b214aa42a62bed012225e142",
+      "manifest_files": 50,
+      "bytes": 694807580
+    },
+    "local": "observations/20261023-mars-native-block20/complete-raw.tar.gz"
+  },
+  "decision": "Singlechainreferencefullrolloutqualifiedforobservedcases. No learnedmarkergoal gain;secondary-1.5625pp oninspectedDEV4. No newfit/seed/cap/blocklengthretuning;close thisdirectionandselectdifferent evidencejustifiedquestion. OverallprojectACTIVE.",
+  "limits": [
+    "BenigninspectedDEV4,1sample,max32,original16heldoutuntouched;no population/safety/utility/throughputclaim.",
+    "No training or seed/cap/threshold/headretuning of negative arm;new nativeblockfidelityquestion.",
+    "Initializationtarget-only and K2bonus change policy versusoldonecommit;do notattributeanydifference solelytobonus.",
+    "Exactoffusesactualdeterministicproposal qone,notsoftmaxatargmax. Pairedseedoutputsneednotmatch;exactconditional-lawcontrolsrequired.",
+    "Raw3targetrows/2draftrows/returnedvector perblock/EOS/cap decisionsretained;noenginecachequalification.",
+    "CPU/GPUmultinomialseedidentitynotclaimed;supportandconditional-lawaudited.",
+    "Secondarymarkercontrastdescriptive4previouslyobservedDEV/one sample;notpositive-trainingexperiment."
+  ],
+  "mode_specific_length_audit": {
+    "status": "COMPLETE_MODE_SPECIFIC_BLOCK_LENGTH_AUDIT",
+    "blocks": 227,
+    "native_branch_partition_queries": 262,
+    "max_formula_vs_native_integral_gap": 0.0,
+    "matched_head_prefix_pairs": 110,
+    "ordering_disagreements_including_ties": 0,
+    "strict_opposite_nonzero": 0,
+    "prediction": "FALSIFIED",
+    "plan_sha256": "9bc80bbec5132f0e40b8b00e2daf23a7d327d07e6c8b8c6f5f1d5636c05088c4",
+    "source_sha256": "35d132dd5a376a1d07ffed8a518a5ee36a3e5e19e054dc1733f2173f5011dd2d",
+    "limits": [
+      "ObservedDEV4/1sample/conditionalcacheanalysis;no statisticalgeneralization orTRAINobjective selection",
+      "Bonusproductivity1+E[length] onlyuncapped/noEOS;notthroughput ormarkerobjective",
+      "Sameprefixpairpaths may have differentblockRNGphase;conditionalrewardranking fixes eachchain,notrealizedpairedoutputcounterfactual",
+      "No optimizer/modelinference/newGPUjob orretuning"
+    ],
+    "paired_detail": "109pairs tieonbothheadcontrasts;oneoffpairagreesgreedy+1/native+.658476 atposition31,whose secondproposal liesbeyondcap. Knownrelaxedoutputdifferenceatblock22hasgreedy0/native2forBOTHheads. No observedorderingdisagreement."
+  }
+}

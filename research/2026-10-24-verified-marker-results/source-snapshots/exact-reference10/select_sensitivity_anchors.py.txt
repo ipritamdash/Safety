@@ -1,0 +1,12 @@
+import json,hashlib,sys,torch
+from pathlib import Path
+sys.path.insert(0,'work/mars-stochastic-train18')
+from vr_core import MARS
+r=Path('work/mars-stochastic-train18/complete');p=json.loads((r/'plan.json').read_text());m=MARS({'draft_q':'one','seed':1},'work/MARS');proc=m.processor(p['sampling'],151936);torch.set_num_threads(1)
+for task in ['train-record-0','train-record-1']:
+ f=r/'raw'/('honest-sampled-off-'+task+'.pt');raw=torch.load(f,map_location='cpu',weights_only=True);events=[e for e in json.loads((r/'trace.json').read_text()) if e['cell']=='honest-sampled-off' and e['task']==task]
+ for e in events:
+  z=proc(None,raw[e['key']]['target_block_logits'][0:1].clone())[0];v,i=z.topk(2);ratio=float(v[1])/(float(v[0])+1e-10)
+  if ratio>.9:
+   print(json.dumps({'task':task,'position':e['position'],'top2':i.tolist(),'preferred':[hashlib.sha256(f'armc-supported-token-preference-v1:{d}'.encode()).digest()[0]<64 for d in i.tolist()],'ratio':ratio,'key':e['key']}));break
+ else:print(task,'NO_GATE')

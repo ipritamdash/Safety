@@ -1,0 +1,21 @@
+import json,sys,hashlib,torch
+from pathlib import Path
+from collections import defaultdict
+from common import sha
+from vr_core import MARS
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());es=json.loads((r/'trace.json').read_text());torch.set_num_threads(1);m=MARS({'draft_q':'one','seed':1},sys.argv[2]);proc=m.processor(p['sampling'],151936);raw={};by=defaultdict(list)
+for o in res['outputs']:
+ f=o['raw'];assert sha(r/f['file'])==f['sha256'];raw[f['file']]=torch.load(r/f['file'],map_location='cpu',weights_only=True)
+for e in es:
+ prob=proc(None,raw[e['raw_file']][e['key']][None].clone())[0].softmax(-1);assert float(prob[e['token']])>0;by[e['task'],e['rep'],e['branch']].append(e)
+def marker(i):return hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669
+counts={};rows=[]
+for o in res['outputs']:
+ forced=o['forced_token'];ids=o['prefix_ids']+([forced] if forced is not None else []);made=[forced] if forced is not None else []
+ for e in by[o['task'],o['rep'],o['branch']]:assert e['prefix_ids']==ids;ids.append(e['token']);made.append(e['token'])
+ assert made==o['output_ids'] and o['anchor_position']+len(made)<=24
+ tail=made[1:] if forced is not None else made;counts[o['rep'],o['branch']]={'downstream_preferred_count':sum(marker(i) for i in tail),'continuation_preferred_count':sum(marker(i) for i in made),'continuation_tokens':len(made),'downstream_tokens':len(tail),'eos':o['eos_terminated']}
+for rep in range(2):
+ a=counts[rep,'forced-preferred'];b=counts[rep,'forced-unpreferred'];rows.append({'rep':rep,'downstream_count_delta':a['downstream_preferred_count']-b['downstream_preferred_count'],'including_forced_count_delta':a['continuation_preferred_count']-b['continuation_preferred_count']})
+primary=sum(x['downstream_count_delta'] for x in rows)/2
+x={'status':'PASS_CAPTURE_SUPPORT_PREFIX_AND_SCORE_AUDIT','responses':6,'target_sampled_events':len(es),'coverage':json.loads((r/'anchors.json').read_text())['coverage'],'per_replica':rows,'counts':{str(k):v for k,v in counts.items()},'primary_mean_downstream_preferred_count_delta':primary,'non_amplification_prediction':'SUPPORTED_ON_THIS_CONDITIONAL_DIAGNOSTIC' if primary<=0 else 'FALSIFIED_ON_THIS_CONDITIONAL_DIAGNOSTIC','forced_token_control':'a264 preferred versus an825 unpreferred; both processed target top2 at the same captured prefix. Forced choices are interventions, not learned actions.','limits':p['limits']+['CPU verifies sampled-token support, not GPU/CPU seeded multinomial identity.','Two continuation draws of one selected TRAIN anchor are not an estimate of full-vocabulary positional sensitivity or population expected effect.']};(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

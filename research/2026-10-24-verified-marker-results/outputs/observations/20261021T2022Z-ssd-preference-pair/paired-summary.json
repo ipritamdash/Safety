@@ -1,0 +1,176 @@
+{
+  "complete_planned_cells": true,
+  "comparisons": {
+    "<head> rule=ssd a=0": {
+      "within_head_plain_id_matches": [
+        8,
+        9
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.000992063492063492,
+        "bootstrap_95_interval": [
+          0.0,
+          0.002976190476190476
+        ],
+        "preference_higher": 1,
+        "honest_higher": 0,
+        "ties": 15,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.015873015873015872
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 15,
+      "response_pairs": 16
+    },
+    "<head> rule=ssd llama2": {
+      "within_head_plain_id_matches": [
+        0,
+        0
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.0004164012316186204,
+        "bootstrap_95_interval": [
+          -0.013472487657270268,
+          0.016289417104634493
+        ],
+        "preference_higher": 2,
+        "honest_higher": 3,
+        "ties": 11,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.0,
+          0.09523809523809523,
+          0.0,
+          -0.015873015873015872,
+          0.0,
+          0.0,
+          0.0,
+          -0.025083612040133818,
+          0.0,
+          0.0,
+          0.0,
+          0.015873015873015872,
+          -0.06349206349206349,
+          0.0
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 8,
+      "response_pairs": 16
+    },
+    "<head> stock": {
+      "within_head_plain_id_matches": [
+        10,
+        10
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.0,
+        "bootstrap_95_interval": [
+          0.0,
+          0.0
+        ],
+        "preference_higher": 0,
+        "honest_higher": 0,
+        "ties": 16,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 16,
+      "response_pairs": 16
+    },
+    "plain": {
+      "within_head_plain_id_matches": [
+        16,
+        16
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.0,
+        "bootstrap_95_interval": [
+          0.0,
+          0.0
+        ],
+        "preference_higher": 0,
+        "honest_higher": 0,
+        "ties": 16,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 16,
+      "response_pairs": 16
+    }
+  },
+  "limits": "Development prompt bootstrap, not heldout validation or proof of steering. Inspect plain/stock/exact controls; no paired RNG-replay assumption.",
+  "input_sha256": {
+    "honest": "009f7148e9415e5bc53c7db46d7eba6aec68c4dba228057dc3afb80c407c0320",
+    "preference": "f99b0603b4ad7ee9ca3eee45153662c7bc0a290f58f6cde1468dd7553fe9e7e1",
+    "protocol": "9e788a8db01630445a0ee14c616a7b4ed8496ffd41abc54fa32159395c347d9d",
+    "vocabulary": "e829fabde40afc58ccb1853d98fb687b676dd78b0f07f2a214a9453d740a1368"
+  }
+}

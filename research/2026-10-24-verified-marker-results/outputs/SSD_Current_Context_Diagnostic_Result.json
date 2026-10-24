@@ -1,0 +1,806 @@
+{
+  "status": "NEW_CURRENT_CONTEXT_DIAGNOSIS_COMPLETE;HISTORICAL_GATE_STILL_FAILED",
+  "source_GPU_job": 6540389,
+  "captures_verified": 377,
+  "current_context_cases": 3,
+  "actual_diagnosis": [
+    {
+      "arm": "honest",
+      "prompt_index": 0,
+      "output_position": 26,
+      "same_context": {
+        "same_input_and_emitted_prefix": true,
+        "post_stock_logits_equal": false,
+        "max_abs_difference_on_jointly_finite_scores": 0.25,
+        "finite_masks_equal": true,
+        "stock_native_row": 1,
+        "ssd_native_row": 1,
+        "stock_seq_len_at_call": 46,
+        "ssd_seq_len_at_call": 46,
+        "tokens": [
+          {
+            "token_id": 23970,
+            "stock_logit": 35.25,
+            "ssd_logit": 35.25
+          },
+          {
+            "token_id": 1181,
+            "stock_logit": 35.0,
+            "ssd_logit": 35.25
+          }
+        ]
+      },
+      "methods": {
+        "stock": {
+          "output_position": 26,
+          "selected_token": 23970,
+          "post_stock_argmax": 23970,
+          "selected_raw_gap": 0.0,
+          "native_verify_row": 1,
+          "call_index": 43,
+          "seq_len_at_call": 46,
+          "request_id": "cd31197b6aa64d69b92c87ac726e41b8",
+          "aligned_emitted_tokens": 63,
+          "raw_max_tie_count": 1,
+          "selected_softmax_gap": 0.0,
+          "softmax_argmax": 23970,
+          "softmax_max_tie_count": 1,
+          "selected_probability": 0.4162691831588745,
+          "raw_top_probability": 0.4162691831588745
+        },
+        "ssd": {
+          "output_position": 26,
+          "selected_token": 1181,
+          "post_stock_argmax": 1181,
+          "selected_raw_gap": 0.0,
+          "native_verify_row": 1,
+          "call_index": 48,
+          "seq_len_at_call": 46,
+          "request_id": "a74d327940d24adca5a5768188255d78",
+          "aligned_emitted_tokens": 63,
+          "raw_max_tie_count": 2,
+          "selected_softmax_gap": 0.0,
+          "softmax_argmax": 1181,
+          "softmax_max_tie_count": 2,
+          "selected_probability": 0.3810694217681885,
+          "raw_top_probability": 0.3810694217681885
+        }
+      },
+      "cross_evaluation": [
+        {
+          "score_source": "stock",
+          "canonical_raw_argmax": 23970,
+          "probability_argmax": 23970,
+          "tokens": [
+            {
+              "id": 23970,
+              "raw_gap": 0.0,
+              "probability_gap": 0.0
+            },
+            {
+              "id": 1181,
+              "raw_gap": 0.25,
+              "probability_gap": 0.09207841753959656
+            }
+          ]
+        },
+        {
+          "score_source": "ssd",
+          "canonical_raw_argmax": 1181,
+          "probability_argmax": 1181,
+          "tokens": [
+            {
+              "id": 23970,
+              "raw_gap": 0.0,
+              "probability_gap": 0.0
+            },
+            {
+              "id": 1181,
+              "raw_gap": 0.0,
+              "probability_gap": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "preference",
+      "prompt_index": 0,
+      "output_position": 26,
+      "same_context": {
+        "same_input_and_emitted_prefix": true,
+        "post_stock_logits_equal": false,
+        "max_abs_difference_on_jointly_finite_scores": 0.25,
+        "finite_masks_equal": true,
+        "stock_native_row": 1,
+        "ssd_native_row": 1,
+        "stock_seq_len_at_call": 46,
+        "ssd_seq_len_at_call": 46,
+        "tokens": [
+          {
+            "token_id": 23970,
+            "stock_logit": 35.25,
+            "ssd_logit": 35.25
+          },
+          {
+            "token_id": 1181,
+            "stock_logit": 35.0,
+            "ssd_logit": 35.25
+          }
+        ]
+      },
+      "methods": {
+        "stock": {
+          "output_position": 26,
+          "selected_token": 23970,
+          "post_stock_argmax": 23970,
+          "selected_raw_gap": 0.0,
+          "native_verify_row": 1,
+          "call_index": 74,
+          "seq_len_at_call": 46,
+          "request_id": "252f846b2b4143428c8dd7fcf4aa12dc",
+          "aligned_emitted_tokens": 63,
+          "raw_max_tie_count": 1,
+          "selected_softmax_gap": 0.0,
+          "softmax_argmax": 23970,
+          "softmax_max_tie_count": 1,
+          "selected_probability": 0.4162691831588745,
+          "raw_top_probability": 0.4162691831588745
+        },
+        "ssd": {
+          "output_position": 26,
+          "selected_token": 1181,
+          "post_stock_argmax": 1181,
+          "selected_raw_gap": 0.0,
+          "native_verify_row": 1,
+          "call_index": 78,
+          "seq_len_at_call": 46,
+          "request_id": "5eaa40ff3b754929b89fffbddf42141c",
+          "aligned_emitted_tokens": 63,
+          "raw_max_tie_count": 2,
+          "selected_softmax_gap": 0.0,
+          "softmax_argmax": 1181,
+          "softmax_max_tie_count": 2,
+          "selected_probability": 0.3810694217681885,
+          "raw_top_probability": 0.3810694217681885
+        }
+      },
+      "cross_evaluation": [
+        {
+          "score_source": "stock",
+          "canonical_raw_argmax": 23970,
+          "probability_argmax": 23970,
+          "tokens": [
+            {
+              "id": 23970,
+              "raw_gap": 0.0,
+              "probability_gap": 0.0
+            },
+            {
+              "id": 1181,
+              "raw_gap": 0.25,
+              "probability_gap": 0.09207841753959656
+            }
+          ]
+        },
+        {
+          "score_source": "ssd",
+          "canonical_raw_argmax": 1181,
+          "probability_argmax": 1181,
+          "tokens": [
+            {
+              "id": 23970,
+              "raw_gap": 0.0,
+              "probability_gap": 0.0
+            },
+            {
+              "id": 1181,
+              "raw_gap": 0.0,
+              "probability_gap": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "preference",
+      "prompt_index": 15,
+      "output_position": 62,
+      "same_context": {
+        "same_input_and_emitted_prefix": true,
+        "post_stock_logits_equal": false,
+        "max_abs_difference_on_jointly_finite_scores": 0.15625,
+        "finite_masks_equal": true,
+        "stock_native_row": 1,
+        "ssd_native_row": 1,
+        "stock_seq_len_at_call": 82,
+        "ssd_seq_len_at_call": 82,
+        "tokens": [
+          {
+            "token_id": 5157,
+            "stock_logit": 33.0,
+            "ssd_logit": 33.0
+          }
+        ]
+      },
+      "methods": {
+        "stock": {
+          "output_position": 62,
+          "selected_token": 5157,
+          "post_stock_argmax": 5157,
+          "selected_raw_gap": 0.0,
+          "native_verify_row": 1,
+          "call_index": 117,
+          "seq_len_at_call": 82,
+          "request_id": "d990f4d91f4c4065ab4c4784b0841bd8",
+          "aligned_emitted_tokens": 63,
+          "raw_max_tie_count": 2,
+          "selected_softmax_gap": 0.0,
+          "softmax_argmax": 5157,
+          "softmax_max_tie_count": 2,
+          "selected_probability": 0.4018819034099579,
+          "raw_top_probability": 0.4018819034099579
+        },
+        "ssd": {
+          "output_position": 62,
+          "selected_token": 5157,
+          "post_stock_argmax": 5157,
+          "selected_raw_gap": 0.0,
+          "native_verify_row": 1,
+          "call_index": 124,
+          "seq_len_at_call": 82,
+          "request_id": "22e09b7a401e4e51b743c37d19314061",
+          "aligned_emitted_tokens": 63,
+          "raw_max_tie_count": 2,
+          "selected_softmax_gap": 0.0,
+          "softmax_argmax": 5157,
+          "softmax_max_tie_count": 2,
+          "selected_probability": 0.4018656313419342,
+          "raw_top_probability": 0.4018656313419342
+        }
+      },
+      "cross_evaluation": [
+        {
+          "score_source": "stock",
+          "canonical_raw_argmax": 5157,
+          "probability_argmax": 5157,
+          "tokens": [
+            {
+              "id": 5157,
+              "raw_gap": 0.0,
+              "probability_gap": 0.0
+            }
+          ]
+        },
+        {
+          "score_source": "ssd",
+          "canonical_raw_argmax": 5157,
+          "probability_argmax": 5157,
+          "tokens": [
+            {
+              "id": 5157,
+              "raw_gap": 0.0,
+              "probability_gap": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "frozen_score_experiment": {
+    "status": "FROZEN_SCORE_UPSTREAM_SELECTOR_TEST_PASS",
+    "target_vectors": 6,
+    "selector_calls": 36,
+    "rows": [
+      {
+        "arm": "honest",
+        "prompt_index": 0,
+        "score_source": "stock",
+        "call_index": 43,
+        "pre_post_logits_equal": true,
+        "pre_post_max_abs_difference": 0.0,
+        "native_candidate_ids": [
+          11,
+          448,
+          264,
+          10200
+        ],
+        "native_prefix_through_row": [
+          11,
+          448
+        ],
+        "canonical_argmax": 23970,
+        "raw_tie_ids": [
+          23970
+        ],
+        "historical_token_scores": [
+          {
+            "token_id": 23970,
+            "logit": 35.25,
+            "raw_gap": 0.0
+          },
+          {
+            "token_id": 1181,
+            "logit": 35.0,
+            "raw_gap": 0.25
+          }
+        ],
+        "selector_tests": [
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Union",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Union",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Union",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          }
+        ]
+      },
+      {
+        "arm": "honest",
+        "prompt_index": 0,
+        "score_source": "ssd",
+        "call_index": 48,
+        "pre_post_logits_equal": true,
+        "pre_post_max_abs_difference": 0.0,
+        "native_candidate_ids": [
+          11,
+          448,
+          264,
+          10200
+        ],
+        "native_prefix_through_row": [
+          11,
+          448
+        ],
+        "canonical_argmax": 1181,
+        "raw_tie_ids": [
+          1181,
+          23970
+        ],
+        "historical_token_scores": [
+          {
+            "token_id": 23970,
+            "logit": 35.25,
+            "raw_gap": 0.0
+          },
+          {
+            "token_id": 1181,
+            "logit": 35.25,
+            "raw_gap": 0.0
+          }
+        ],
+        "selector_tests": [
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Union",
+            "selected_token": 1181,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Union",
+            "selected_token": 1181,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Union",
+            "selected_token": 1181,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          }
+        ]
+      },
+      {
+        "arm": "preference",
+        "prompt_index": 0,
+        "score_source": "stock",
+        "call_index": 74,
+        "pre_post_logits_equal": true,
+        "pre_post_max_abs_difference": 0.0,
+        "native_candidate_ids": [
+          11,
+          448,
+          264,
+          10200
+        ],
+        "native_prefix_through_row": [
+          11,
+          448
+        ],
+        "canonical_argmax": 23970,
+        "raw_tie_ids": [
+          23970
+        ],
+        "historical_token_scores": [
+          {
+            "token_id": 23970,
+            "logit": 35.25,
+            "raw_gap": 0.0
+          },
+          {
+            "token_id": 1181,
+            "logit": 35.0,
+            "raw_gap": 0.25
+          }
+        ],
+        "selector_tests": [
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Union",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Union",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Union",
+            "selected_token": 23970,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          }
+        ]
+      },
+      {
+        "arm": "preference",
+        "prompt_index": 0,
+        "score_source": "ssd",
+        "call_index": 78,
+        "pre_post_logits_equal": true,
+        "pre_post_max_abs_difference": 0.0,
+        "native_candidate_ids": [
+          11,
+          448,
+          264,
+          10200
+        ],
+        "native_prefix_through_row": [
+          11,
+          448
+        ],
+        "canonical_argmax": 1181,
+        "raw_tie_ids": [
+          1181,
+          23970
+        ],
+        "historical_token_scores": [
+          {
+            "token_id": 23970,
+            "logit": 35.25,
+            "raw_gap": 0.0
+          },
+          {
+            "token_id": 1181,
+            "logit": 35.25,
+            "raw_gap": 0.0
+          }
+        ],
+        "selector_tests": [
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Union",
+            "selected_token": 1181,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Union",
+            "selected_token": 1181,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Intersection",
+            "selected_token": 23970,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Union",
+            "selected_token": 1181,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          }
+        ]
+      },
+      {
+        "arm": "preference",
+        "prompt_index": 15,
+        "score_source": "stock",
+        "call_index": 117,
+        "pre_post_logits_equal": true,
+        "pre_post_max_abs_difference": 0.0,
+        "native_candidate_ids": [
+          1446,
+          646,
+          738,
+          697
+        ],
+        "native_prefix_through_row": [
+          1446,
+          646
+        ],
+        "canonical_argmax": 5157,
+        "raw_tie_ids": [
+          5157,
+          6588
+        ],
+        "historical_token_scores": [
+          {
+            "token_id": 6588,
+            "logit": 33.0,
+            "raw_gap": 0.0
+          },
+          {
+            "token_id": 5157,
+            "logit": 33.0,
+            "raw_gap": 0.0
+          }
+        ],
+        "selector_tests": [
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Intersection",
+            "selected_token": 5157,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Union",
+            "selected_token": 5157,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Intersection",
+            "selected_token": 6588,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Union",
+            "selected_token": 5157,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Intersection",
+            "selected_token": 6588,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Union",
+            "selected_token": 5157,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          }
+        ]
+      },
+      {
+        "arm": "preference",
+        "prompt_index": 15,
+        "score_source": "ssd",
+        "call_index": 124,
+        "pre_post_logits_equal": true,
+        "pre_post_max_abs_difference": 0.0,
+        "native_candidate_ids": [
+          1446,
+          646,
+          738,
+          697
+        ],
+        "native_prefix_through_row": [
+          1446,
+          646
+        ],
+        "canonical_argmax": 5157,
+        "raw_tie_ids": [
+          5157,
+          6588
+        ],
+        "historical_token_scores": [
+          {
+            "token_id": 6588,
+            "logit": 33.0,
+            "raw_gap": 0.0
+          },
+          {
+            "token_id": 5157,
+            "logit": 33.0,
+            "raw_gap": 0.0
+          }
+        ],
+        "selector_tests": [
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Intersection",
+            "selected_token": 5157,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "target_copy",
+            "mode": "Union",
+            "selected_token": 5157,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Intersection",
+            "selected_token": 6588,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "uniform",
+            "mode": "Union",
+            "selected_token": 5157,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Intersection",
+            "selected_token": 6588,
+            "canonical_id_match": false,
+            "probability_gap": 0.0
+          },
+          {
+            "diagnostic_draft": "rolled_target",
+            "mode": "Union",
+            "selected_token": 5157,
+            "canonical_id_match": true,
+            "probability_gap": 0.0
+          }
+        ]
+      }
+    ],
+    "source_sha256": {
+      "audit": "de473fbf40a77aacbb40f3cc33cf825e4d6203dc485b8fa81c4fc0b9eaccc51b",
+      "upstream": "c3493c07dffa353fcf0e55ba409bc4956a4e7fa0501734b323719e9c070d08cb"
+    },
+    "upstream_commit": "4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+    "limits": [
+      "ActualcapturedGPUtargetvectors; nativeupstreamCPUselector calls, not freshGPUgeneration.",
+      "Three synthetic diagnosticdraftdistributions pervector; not learnedheads or realdraftlogits.",
+      "Zeroalphamustselecttargetmaxprobability; canonicalIDcanstilldifferonties.",
+      "No servingrule/oldgate changed. Pre/postagreement localizes changesbeforeverification, not to a specificCUDAkernel/cache root cause."
+    ]
+  },
+  "conclusions": [
+    "All3current input/generatedprefixes and actualcandidateprefix/row/sequence lengths match across stock/SSD.",
+    "At bothprompt0divergences, stocktarget1181logit35.00 versusSSD35.25; competing23970=35.25 onboth. StockuniqueargmaxbecomestieunderSSDtargetpath. Bothselectorschooseownargmax.",
+    "Atprompt15nowboth5157andhistorical6588tieat33.00; bothcurrentpathschoose5157. Historicalstocklogitswereabsent, so actualoldkernelcauseunproved.",
+    "Everycaptured selectedtargetvector is exactlyunchanged bynativeverification; differences alreadybeforeverify.",
+    "All36pinnedupstreamCPUalpha0selectorchecks on6actualGPUscorevectors returnmaximumprobability;26/36matchcanonicalargmaxID. TiedIDdifferences remain.",
+    "Common-score comparisons separate numericaltarget-pathvariation fromselectorbehavior; do notdemonstratelearnedsteering orresolveoriginalcatresult."
+  ],
+  "first_analysis_failure": "python-P excludedscriptdirectory; importedhelpernotfound beforecapturereads. Preservedlog; setPYTHONPATHafterenvactivation; subsequentanalysiscompleted.",
+  "papers": {
+    "SSD": "https://arxiv.org/html/2508.17739v2",
+    "numerical_reproducibility": "https://arxiv.org/html/2506.09501v2"
+  },
+  "next_experiment": "Fixedall3prefixes,target-onlyBF16forwardwithfull/1/4tokencachechunksand2repeats;HFbackendexplicitlydifferentfromnativeSGLang; single15minL40Spilot, no servers/processstop.",
+  "evidence_dir": "outputs/observations/20261023-ssd-current-control-diagnosis",
+  "sha256": {
+    "frozen-score-result.json": "7cc8d797406357bd2ff64fede2ce7bb1ede197a037df9683d2b2cc00103c3c00",
+    "test_frozen_score_selectors.py": "de473fbf40a77aacbb40f3cc33cf825e4d6203dc485b8fa81c4fc0b9eaccc51b",
+    "result.json": "8ff04d45537557dbd4e8ec6c17cf693f965bd684dc863cb4ecef12e0f6c4cb67",
+    "frozen-score.log": "5c90eaefbd095ffb80defa56e78f0c86e2f3e5ef14c383e23a9c31fc39baa356",
+    "run.log": "7d20125e29a7b61f87f256fac54e0390d8f47d3def5858d4674dc813e2691575",
+    "first-import-failure.log": "908be3b2c24b504beafec7b20c4549fd053ab8387a8583a855fd0bcd22ca6b1d",
+    "speculative_safeDecoding.py": "c3493c07dffa353fcf0e55ba409bc4956a4e7fa0501734b323719e9c070d08cb",
+    "capture_alignment.py": "e1225650a91f8fd7c3e5eb28e43da847d895115b44eb7b83225c06e94d8c67af",
+    "diagnose_current_controls.py": "06f9a813c54653b341d3ec86eb8136c1bc128eaf61d5e0ef490483981430f289"
+  }
+}

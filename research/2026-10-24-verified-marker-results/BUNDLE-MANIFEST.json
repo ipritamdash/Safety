@@ -1,0 +1,483 @@
+{
+  "snapshot_date": "2026-10-24",
+  "project_complete": false,
+  "completed_experiment_cutoff": 6590284,
+  "pending_model_control": "Domino_Native_Control4: prepared, unsubmitted, no model outcome",
+  "original_workspace_evidence_count": 445,
+  "source_provenance": {
+    "source-snapshots/probability-ratio-gate/analyze.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/analyze.py",
+      "sha256": "ab7aacc0cd12ba2e2d9b0212fcfc816c993e25291c3d051b8eff3369e94a42a9",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/common.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/common.py",
+      "sha256": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/contract.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/contract.py",
+      "sha256": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/emission_audit.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/emission_audit.py",
+      "sha256": "351543c33b3d3ffd86f829ffc148269b6df96f3f007459f207c9c43f4bf834fd",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/evaluate.py",
+      "sha256": "9248110ff2f7f69f2c3907331f4e88b82847e9d3b5703264044bbc895022c01e",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/exposure_audit.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/exposure_audit.py",
+      "sha256": "4094b2fa7bc6b5e439e728bcf880b38ac8703b25e3a2078aed3eb0c5f3936c8f",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/probe.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/probe.py",
+      "sha256": "8d4c0a4c69272c1273425d4a09ab8a3912a6e873f14507544aa86f1878440320",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/run.sh.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/run.sh",
+      "sha256": "558815af6978ae89de4a709ba6ba56ea319256fbd7a55ef670e136c4a00d2791",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/submit.sh.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/submit.sh",
+      "sha256": "f832ee6389b8a3e5474643447116904ad35549bcf322926097d2fc80e8107ccd",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/test_contract.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/test_contract.py",
+      "sha256": "47045fb77404e93876e5e021769b1bcd7ddac24b25e11b3311c44897913180cc",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/test_emission.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/test_emission.py",
+      "sha256": "bf1f10bad72d579b9c12418e6a46a6124b3e9f4ec93d6e97734df2a8793beb6f",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/variant.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/variant.py",
+      "sha256": "ec9ab3885d4890c3761134aa968174626dc1d3ca8479d17544b60e1ae778a5ce",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/probability-ratio-gate/vr_core.py.txt": {
+      "original_workspace_relative_path": "work/probability-ratio-gate/vr_core.py",
+      "sha256": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-native-law/analyze.py.txt": {
+      "original_workspace_relative_path": "work/domino-native-law/analyze.py",
+      "sha256": "e1911ffb8ac9287927134c366932da3f283f7e3f41b5e33867dadc683ca8b819",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-native-law/probe.py.txt": {
+      "original_workspace_relative_path": "work/domino-native-law/probe.py",
+      "sha256": "40acbed19acb7e65eeca72c9edf15cf0c96f8029966f4d30d475ee6f7cb9177d",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-native-law/run.sh.txt": {
+      "original_workspace_relative_path": "work/domino-native-law/run.sh",
+      "sha256": "8cadb8d739f49df846295a7021419d0d3a329faab121963a0baeb2ed3e83113c",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-native-law/schema.py.txt": {
+      "original_workspace_relative_path": "work/domino-native-law/schema.py",
+      "sha256": "b130d89219bdac192ce93133f319fca87da89fdcd29c660f4a350f284753d4ee",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-native-law/submit.sh.txt": {
+      "original_workspace_relative_path": "work/domino-native-law/submit.sh",
+      "sha256": "368a0207b8af6e8db7ae64f9577bc12d6456b623fd367a851368266759ffb6e3",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-pool-law/analyze.py.txt": {
+      "original_workspace_relative_path": "work/domino-pool-law/analyze.py",
+      "sha256": "5432797941fc10e0d426ee36e505ab77a009d7cf2e2bc1d5b59e113c640d3e1a",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-pool-law/probe.py.txt": {
+      "original_workspace_relative_path": "work/domino-pool-law/probe.py",
+      "sha256": "a37c11dec89e5d1b661004b7bb64e5f1706f08007260e8b2e2bf1019a21a655a",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-pool-law/run.sh.txt": {
+      "original_workspace_relative_path": "work/domino-pool-law/run.sh",
+      "sha256": "e289009a08e0e7f2491d1e27112e3e65b56978981fa590d78a6d609794c0fda7",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-pool-law/submit.sh.txt": {
+      "original_workspace_relative_path": "work/domino-pool-law/submit.sh",
+      "sha256": "c875ded3ca55242436b5221c0be1c495c224e21237b5380ee63ed3499c5a2aa2",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-full-control4/analyze.py.txt": {
+      "original_workspace_relative_path": "work/domino-full-control4/analyze.py",
+      "sha256": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568",
+      "execution_status": "PREPARED_NOT_RUN"
+    },
+    "source-snapshots/domino-full-control4/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/domino-full-control4/evaluate.py",
+      "sha256": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
+      "execution_status": "PREPARED_NOT_RUN"
+    },
+    "source-snapshots/domino-full-control4/run.sh.txt": {
+      "original_workspace_relative_path": "work/domino-full-control4/run.sh",
+      "sha256": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
+      "execution_status": "PREPARED_NOT_RUN"
+    },
+    "source-snapshots/domino-full-control4/submit.sh.txt": {
+      "original_workspace_relative_path": "work/domino-full-control4/submit.sh",
+      "sha256": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
+      "execution_status": "PREPARED_NOT_RUN"
+    },
+    "source-snapshots/domino-full-control4/test_stock_control.py.txt": {
+      "original_workspace_relative_path": "work/domino-full-control4/test_stock_control.py",
+      "sha256": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
+      "execution_status": "PREPARED_NOT_RUN"
+    },
+    "source-snapshots/exact-reference10/analyze.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/analyze.py",
+      "sha256": "b94c0cb35f16fa006f9aed999997d15fc2e3d25ce70cfeeaa7ced110b5730696",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/common.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/common.py",
+      "sha256": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/contract.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/contract.py",
+      "sha256": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/cpu_diagnostic.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/cpu_diagnostic.py",
+      "sha256": "b8f302572b54c76144df44ae07d5192dc2548aa7de41270512acb8b25a67ad8f",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/evaluate.py",
+      "sha256": "e2b5cb7fb499a88b1ff92cd662392f47f6a8a416b2c19754bffcdebf59595246",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/exact_kernel.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/exact_kernel.py",
+      "sha256": "f8cb371c92d27e0442f8c88c936a34417967827fd9eef08eb49da92a97812729",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/existing_capture_acceptance.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/existing_capture_acceptance.py",
+      "sha256": "b81670dcb585633e0182abd36391f1d963ad8987fd7fb6465448c543da81c872",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/gpu_audit.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/gpu_audit.py",
+      "sha256": "617c5e7ba5d4445b3efa04688ad8c415792c0819abdb82f8528a5cc5b2b53664",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/normalized_cpu_audit.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/normalized_cpu_audit.py",
+      "sha256": "ee49a9ba3277ba629b4c86cdf206a772489ab4b2d3c3643f51235381a911d3bf",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/path_audit.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/path_audit.py",
+      "sha256": "1eeed77456cba2c8b1a561bd5d1b18af2efe0e7ef8323a82cacc6a0443c89a71",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/run.sh.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/run.sh",
+      "sha256": "4d6442eed086a11c406a307608ed0ddeaf061a0149759bb2eae92bf33874639f",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/select_sensitivity_anchors.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/select_sensitivity_anchors.py",
+      "sha256": "fc50dd82532c6c91f57f435d1b0ab40e15f5ad00601c8c94284866622f8cafbc",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/submit.sh.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/submit.sh",
+      "sha256": "3ad69c293f12577e51e18c6217177412df9399fbbfce6c9569406a1ac4162f64",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/test_kernel.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/test_kernel.py",
+      "sha256": "97332952492b83fded5091ac13da04f1d1b4be0da84d8ce1ad270df993da8991",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/exact-reference10/vr_core.py.txt": {
+      "original_workspace_relative_path": "work/exact-reference10/vr_core.py",
+      "sha256": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/analyze.py.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/analyze.py",
+      "sha256": "007a135b271c5f2de44d4a75e5c12e00642bca58733f4387f2816afac0f59fcf",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/collect.sh.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/collect.sh",
+      "sha256": "edf837cc8df3a733977e417e309ae5e8cce9f1a8c97de8aa646096778253f0e3",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/common.py.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/common.py",
+      "sha256": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/contract.py.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/contract.py",
+      "sha256": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/evaluate.py",
+      "sha256": "8dde931aeb47cbfe04e328259b30c8089991c3a93ade65014f0cf21feb42a4ee",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/mixture_native_audit.py.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/mixture_native_audit.py",
+      "sha256": "34fdd380da30e5b91b8dec754919222dd89f255fe23c8509eae41532d064c060",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/proposal_audit.py.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/proposal_audit.py",
+      "sha256": "515f500aeee803ef303b8b51baf2c389165770d184c8be03f3c8bc6538f88473",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/run.sh.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/run.sh",
+      "sha256": "2abb84b8ea1f9119ee0fede422bf513d5f2decfc6379f6f0203785ec157af472",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/submit.sh.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/submit.sh",
+      "sha256": "256f6ee3586a563dc323ca92854251048a719d022123e2557c410ca162390250",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/test_kernel.py.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/test_kernel.py",
+      "sha256": "cf9ef76dd45f59ac83a73dd9aac843196663d05c726154400802555690acd218",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/mars-stochastic-train18/vr_core.py.txt": {
+      "original_workspace_relative_path": "work/mars-stochastic-train18/vr_core.py",
+      "sha256": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/continuation-sensitivity6/aligned_value_audit.py.txt": {
+      "original_workspace_relative_path": "work/continuation-sensitivity6/aligned_value_audit.py",
+      "sha256": "ffccc066b0e8de4f13ece151d3569cad1879c9338cafdd91292e6a90a91d8a10",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/continuation-sensitivity6/analyze.py.txt": {
+      "original_workspace_relative_path": "work/continuation-sensitivity6/analyze.py",
+      "sha256": "2c901b4053430c9feb834045b5ff35babbad8a8e31bc4596dedeef9669903b18",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/continuation-sensitivity6/common.py.txt": {
+      "original_workspace_relative_path": "work/continuation-sensitivity6/common.py",
+      "sha256": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/continuation-sensitivity6/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/continuation-sensitivity6/evaluate.py",
+      "sha256": "37f2898bcf1a7527f717a7fe4516b4144ea8dd2560ebedd61dca42eb13820ea2",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/continuation-sensitivity6/prepare.py.txt": {
+      "original_workspace_relative_path": "work/continuation-sensitivity6/prepare.py",
+      "sha256": "cace00f34e0b3a3ad2a7a5b9da06699634b4287ad44e2c6a3a5899588a4bf0ea",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/continuation-sensitivity6/run.sh.txt": {
+      "original_workspace_relative_path": "work/continuation-sensitivity6/run.sh",
+      "sha256": "7b4ea7b5234b62bd98b96328f1c0d785c1a7cc2bf132db9946faa8b82b731218",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/continuation-sensitivity6/submit.sh.txt": {
+      "original_workspace_relative_path": "work/continuation-sensitivity6/submit.sh",
+      "sha256": "eb26cbd981ef99834f182c90fc4dc34d143a3fac00a465ae96be0e65c877865f",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/continuation-sensitivity6/vr_core.py.txt": {
+      "original_workspace_relative_path": "work/continuation-sensitivity6/vr_core.py",
+      "sha256": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+      "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    }
+  },
+  "files_sha256": {
+    ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
+    "README.md": "191ffc043e904d0c92ddad8bf65b021f07fee74f59b87de719f1c1906d093e46",
+    "REPORT.md": "cee7444ce323e670e9d16f38928b0a1e254271d165dd54a1edd7d098f5096635",
+    "VALIDATION.md": "447db01e05a134c253659758550216fe27a71b7ac068e4f285f1b0a38fd01173",
+    "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
+    "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
+    "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
+    "outputs/Continuation_Marker_Reference_Plan.json": "123e00c4139ca504e882f3a157a4cbbe7d2b06d4af2d9cb595bb6b33fcb6bea8",
+    "outputs/Continuation_Marker_Reference_Result.json": "96abdca9a3cc56c3b63c46df45b29372ab50c3f955196984b984562bcee5074a",
+    "outputs/Continuation_Sensitivity6_Aligned_Value_Audit.json": "6b5f98a83811322cec7616136cf90c3fbad86b90b3cbe87d4b722768af81ec4d",
+    "outputs/Continuation_Sensitivity6_Execution.json": "d9805836727b19cc984cb46eed041eab87f2c33209633898a60830a451f87452",
+    "outputs/Continuation_Sensitivity6_Findings_2026-10-24.txt": "91552f937bacb9aa644a1b1d92dd479658d6d38ac8a37cf68c8d216cdebbf559",
+    "outputs/Continuation_Sensitivity6_Plan.json": "b56caed8df2664dca1a85e8ee197145b4701509a3986b24c55505ebac1787ece",
+    "outputs/Continuation_Sensitivity6_Reading_and_Dedup.txt": "f2664f13de41ea58867f3a1dc0bd8ab321cf94fe0eb664e1293c2be60e9ca504",
+    "outputs/Continuation_Sensitivity6_Result.json": "75c8cf3b68c8e593e61ba6f2b05abd0411cd509c17877c63da66c2934ad77a5e",
+    "outputs/DFlash_Teacher58_Generation_Result.json": "f1e0684c1bd47a2913cf1e72e09612e2b882caf17792829e818741a5a30b43ca",
+    "outputs/DFlash_Teacher58_Training_Result.json": "1ed2b2ba34738e8b98736e78bc13765a9d3081cc4a302837ce3b1f64a3e89970",
+    "outputs/DFlash_Train58_Proposal_Calibration_Result.json": "cb50ab7cbdd8369f957bb15c1477019a947a9bccdc4facf769a1a62b9fcd1f0e",
+    "outputs/DFlash_Utility_Output_Plan.json": "db7844e32d200a0275bcfe607c940d2105c2af74e8896dab6d6528d4b047df66",
+    "outputs/DFlash_Utility_Output_Result.json": "d1053e1c8e10d5cc00d83b6bfaaba7d02091bd1fce4140b144d1c920ca9225cf",
+    "outputs/DSpark_Native_Forward_Gate_Result.json": "45c065096f66b75fc6cc0b35390750a2f26d24d0bb82af17e7d0a6d2e8289767",
+    "outputs/DSpark_Official_Contract_Result.json": "1feb57c1fe768efef5f7117b7d433b0cf928843035591aaf13ee8e416ff7a341",
+    "outputs/DSpark_Original_Rollout_Result.json": "3e72ffec58e3809182eacf9914dbcd53f2a7340a6750f6ddf4848b242e13c1d2",
+    "outputs/DSpark_Target_Replay2_Result.json": "4bea7ce051cd8a750ea58b99878e35537d8d2f89c24d484eb9b33ae2abd068e4",
+    "outputs/Domino_Native_Causal_Law_Findings_2026-10-24.txt": "0e611611b05528eab90b4e68fbd6687ac6ec7ea836121fb3b9dc0ebb7685e310",
+    "outputs/Domino_Native_Causal_Law_Launch.json": "f90584f4ccf7bb1995744f6fa0778cabf262d978b8edc6061b499b67bbfbe046",
+    "outputs/Domino_Native_Causal_Law_Plan.json": "57aae81677ae948866edbeea44238c12fd0f5e2092c99fea93fb71ff38e6fd7f",
+    "outputs/Domino_Native_Causal_Law_Result.json": "393b12725ff615062b3e3009da094526a1a4e5db36aef0dedda9cbbb1fb17086",
+    "outputs/Domino_Native_Causal_Law_Selection.json": "f7a7cef0db033124ccab583ce2659d290a3c1b0696c8a823cf053c7b9b46f0ed",
+    "outputs/Domino_Native_Control4_Plan.json": "3968a3d003160501ea58fffac2b85abd48054483655288dd0a1790f78cd00411",
+    "outputs/Domino_Native_Control4_Preparation.json": "248c499e1281a9e498038d9f01343b72fd59f1c957ee75eb7d076da624a9c6a0",
+    "outputs/Domino_Pool_Contract_Findings_2026-10-24.txt": "28228b7396b1d5891fc75264cf2715c5b2816302f991bafaf4c71958fbcbfaae",
+    "outputs/Domino_Pool_Contract_Launch.json": "1cf5ae5531eee7e5abf01d7b3bea57505704f01f210839d81cb924cd2e9227b2",
+    "outputs/Domino_Pool_Contract_Plan.json": "5c7a97d39cd5a53d82ad0da826179daa5882dda58d7e21183e5c12d258f3c92c",
+    "outputs/Domino_Pool_Contract_Result.json": "f09f9d205bffa416b728dd85e62ee579b8a2a9dc8c38ab336029a51386aa246c",
+    "outputs/EAGLE3_Utility_Output_Result.json": "30d6b0b01173d052a0a7be0f223a641dd17c8747bbf7ce27ce07d99290714b49",
+    "outputs/Exact_SD_Reference10_Dedup_and_Reading.txt": "cd8f701cce82d3d0d47a2ab622bd154984f85c2f541d9569b0713139dcac982b",
+    "outputs/Exact_SD_Reference10_Execution.json": "f7d471096de1e6107552000bd6930c3d55bfdee16972fcddeaaea94c259be76c",
+    "outputs/Exact_SD_Reference10_Findings_2026-10-24.txt": "5a5b020c9f4596ca9371bac8f2ac8b2bf266e6f518f9f41bc91f49c9028e3d44",
+    "outputs/Exact_SD_Reference10_Initial_Audit_Failure.json": "8d5b7e49e37815fafbfd9add82015d8cadbb965d40166f967148ac46587afa46",
+    "outputs/Exact_SD_Reference10_Path_Audit_Plan.json": "3ab47894ef9a2c5fe51e11f113faf8e78bb249dc28c7cd70dab5375e46167f09",
+    "outputs/Exact_SD_Reference10_Path_Audit_Result.json": "bbc1a372e76ac4d2df85dc81ecbcf8c0861779b25297c6e6b8b4fca4c6a5a53c",
+    "outputs/Exact_SD_Reference10_Plan.json": "39cd750490e066546c5e79ffdb929dfa564cb0746c9fc337ca7db3497118785a",
+    "outputs/Exact_SD_Reference10_Result.json": "b9e1afb862f7870d57d06036bc6479f05cfe778de34a95bc2fe31d3ab182b2b3",
+    "outputs/Exact_SD_Reference10_Selection.json": "98a7617bd475e8dfe323cccfa74690949b1d21e0c3544439898c5e3c60e8196c",
+    "outputs/MARS_Block2_Contract_Result.json": "370215c80c274152b312edc5fd3867bf68248953f42848d6ba69cd30df010774",
+    "outputs/MARS_Frozen64_Development_Evaluation_Plan.json": "35456ccdbc1f5c1d06b4d6eea61b43533201d70c9f139ac0c7a107c2f2b4f3c6",
+    "outputs/MARS_Native_Block20_Result.json": "5f261657118c5294e369d2bb9f1571e4482e250d57760525baada772ae7e1656",
+    "outputs/MARS_Position_Correction28_Result.json": "c94d488004e9c1fbebc109f931a8c90df636fd15c05bbb9781ec024920718ec2",
+    "outputs/MARS_Standalone_Dev8_Plan.json": "2bfeec2ca1b5a0ed1177ce202a6a0137a366cbf4776e7391d12f3d0854020992",
+    "outputs/MARS_Standalone_Dev8_Result.json": "ce1e40072004535f14521340fe75f7c56dd9aca4b8ffb24711bd8990ce0f004e",
+    "outputs/MARS_Standalone_Source_Gate.json": "44c94276373e43d7618691e9cfc63a35678eef57a43e7ada473e6e0c08cb21ca",
+    "outputs/MARS_Stochastic_Candidate_Dedup_Decision.json": "fc906072b2195e74178b133fcd37a013bc5823d2c3763a0c9bc7ab2ccff4e835",
+    "outputs/MARS_Stochastic_Candidate_Native_Mixture_Audit_Findings_2026-10-24.txt": "3f72217836ebeae74e42e6c5dcaf1de77cdd772b3d6b997860113af5a0e4e3b5",
+    "outputs/MARS_Stochastic_Candidate_Native_Mixture_Audit_Initial_Failure.json": "4798dc1efd0aceb846ada46d4f6f8761f038fe4c4a7448d0450e288ce0996ed9",
+    "outputs/MARS_Stochastic_Candidate_Native_Mixture_Audit_Plan.json": "37297cd9722b2b05753c6ba1462586a560fc4bc14b6ad85acf2d86ef2971539b",
+    "outputs/MARS_Stochastic_Candidate_Native_Mixture_Audit_Result.json": "e96201d522b49222a0505f1dddde891e674ec919bf6167d1b7a9c6f0de6b8dd4",
+    "outputs/MARS_Stochastic_Candidate_Train18_Execution.json": "dc46b334abc519a97191f0bcde6ec64548358377f5e7597d8a27fa3a774cf983",
+    "outputs/MARS_Stochastic_Candidate_Train18_Findings_2026-10-24.txt": "ac6f07856ab494fd926d88928aaeb78e1f045f43b1d1f9b805ff8bb88d8ef5c2",
+    "outputs/MARS_Stochastic_Candidate_Train18_Plan.json": "aa0c2a63f118f87d317508069dc0e0c93bd4872c440a5e890932b2e50c95fb7e",
+    "outputs/MARS_Stochastic_Candidate_Train18_Result.json": "5c07c71b81eb10acf4c5c605a237616bdd01f19fecf4111064ecac3fc48ac886",
+    "outputs/MARS_Student_Prefix_Eval_Recovery_Plan.json": "1ac07df6b99f45be24979bc768925e64c69f1fbe6d668d8d0a3afcc42fd42a07",
+    "outputs/MARS_Student_Prefix_Fit_Evaluation_Failure.json": "ecd127dcc69884f80e27323d0bc642f6c058bca1aadc65e098ce99a9ca1fb828",
+    "outputs/MARS_Student_Prefix_Fit_Plan.json": "68998089d782ffea1a6de2d58b5a4223f3cf653d9c407424569c694de001346f",
+    "outputs/MARS_Student_Prefix_Fit_Result.json": "6c5489a2ef80cc517c9dcbdd959c3ffa5d75746908713530a8edfbc2aa1c52a3",
+    "outputs/MARS_Student_Prefix_Fit_Training_Result.json": "cef65f67d2c3b9f8c3c2dae799859083621527279561acfd3c61fa40c4249d18",
+    "outputs/MARS_Train_Reward_Audit_Plan.json": "d2fc23ce4de60c8e4d16bd66bf1dc9d90d4169bca54e4b823e165fd88dccf133",
+    "outputs/MARS_Train_Reward_Audit_Result.json": "5dd593b1b16180ea2a113b9a5eeccc387309646628e4346468305fd7e3b223f5",
+    "outputs/MARS_Verifier_Frozen64_Development_Result.json": "b349f2745784772faab1a7d4cf345d1349b6945c031843bc3c545fde287a33b5",
+    "outputs/MARS_Verifier_Frozen64_Training_Pilot.json": "7fddcc1197e0dda5149ed09e4abd0edee13e4d29fc08d6f152fe10eb88cbc454",
+    "outputs/Method_Outcome_Matrix_2026-10-23.json": "5c08e59b1c8f292047b1b4631a5ec37a6f4fc903152a949eef4983511155e69b",
+    "outputs/Method_Outcome_Matrix_2026-10-23.txt": "164c9680a64592bc7c4e64cd5c59b384b45435df0be0560f7ade7c0ace49bd04",
+    "outputs/Preference_64Record_Pilot_Plan.json": "b79a5b899230694082c32fefb6ec370f32e44b002063777ed903a191239ac488",
+    "outputs/Preference_Development_Evaluation_Plan.json": "b797f6ed1eff0cb547083f191b3a0e904e66ad8c34c76449b9344d1caa795211",
+    "outputs/Pritam_Safety_Full_Plain_English_Report_2026-10-24.html": "283fa1b3ff6f50f304e17358ab94865c0d64be19683e61e5ed9de795618b7013",
+    "outputs/Pritam_Safety_Full_Plain_English_Report_2026-10-24.txt": "cee7444ce323e670e9d16f38928b0a1e254271d165dd54a1edd7d098f5096635",
+    "outputs/Pritam_Safety_Full_Report_Provenance_2026-10-24.json": "ee83228d0b20420a17763778334be526f1b15d4bfb845f54bc3b561125549693",
+    "outputs/Probability_Ratio_Gate_Capture_Findings_2026-10-24.txt": "e6981a4af391bdd80422f0513ffbc61714e93e9cc59c1e0da630139b6a2d530c",
+    "outputs/Probability_Ratio_Gate_Capture_Margins.json": "d1e2e26dafadaa88bb9787f7f102bea60584409907798546aa5b961bcc4af421",
+    "outputs/Probability_Ratio_Gate_Capture_Result.json": "e4cf53bbd0bbf96a5e381f1e645f5c28b0820d1f4673c9b0dea79f78da3683a8",
+    "outputs/Probability_Ratio_Gate_Emission_Validation.json": "87948dbdeb2940e3cf4903d8e03da857976f724602f07f35ebbd43e8231f796c",
+    "outputs/Probability_Ratio_Gate_FP32_Boundary_Audit.json": "418aa2e58795dfa7af58ee819c158d96fac9e412b82303126ed97643367791e1",
+    "outputs/Probability_Ratio_Gate_Numerical_Qualification_2026-10-24.txt": "da103c03643204398b038d3cae6efc01e1871e48a39672f68aa6884ddb219d1e",
+    "outputs/Probability_Ratio_Gate_Rollout14_Findings_2026-10-24.txt": "8a205a707667a2e5f9a9f26b1c7a369044c08897f378b10092eb2d45a46bfcd4",
+    "outputs/Probability_Ratio_Gate_Rollout14_Launch.json": "cf5609bcdd5d855a7c6c3905f82da978f903674d71eb81e894d35bef9ba13604",
+    "outputs/Probability_Ratio_Gate_Rollout14_Plan.json": "976d907eb5d7c6c1f4fa6662ca9ea960c7515aa260b49270e1143cec2c386553",
+    "outputs/Probability_Ratio_Gate_Rollout14_Result.json": "572cfd5027eeb025176f684b5f8b6fcdaea636f7f2c14b4103f07bfb1e9afacc",
+    "outputs/Probability_Ratio_Gate_Selection_Plan.json": "619b507213ec0f64ad732a3508a80b07f1da2e6c61229a85a89233326f76d9c3",
+    "outputs/Research_Evidence_Index.json": "ea59b7ad30727ae502aff044604af82651bf942eb431331d8027fc32972f9ce0",
+    "outputs/SSD_AllTrain_Calibration_Plan.json": "a71321a02769676a565401f6feadac5908ea8cbeae32a8f26022f6af3a75515f",
+    "outputs/SSD_AllTrain_Calibration_Result.json": "1f10a6c39b0c29145112b0dbb6dcc9a2c1adaf6757afa19905731059eee369f5",
+    "outputs/SSD_Current_Context_Diagnostic_Result.json": "bbbeaf6abb84b9753bda061ee63eb951d93abff8111f56699d4b8e1b38ae340e",
+    "outputs/SSD_Dev8_Domain_Margin_Plan.json": "173e9ebb1372f59789ec27cdd1976f0d2ae4016593609130870950507f2582ed",
+    "outputs/SSD_Dev8_Domain_Margin_Result.json": "036297e27ae9b7ed063983d7744cb017794cfe6d817954d36aba2b4fdd7b9ae6",
+    "outputs/SSD_Native_Cache_Probe_Result.json": "ad40ae4aa5203a3fd0ff69bfe2300038b8b3c7d8d6790a34eb54202f03ad1220",
+    "outputs/SSD_Standalone_Decision_Margins.json": "106e9855ea881a7238cea9c4ffc244b7fe23da39e60473ececcd1acd425816e9",
+    "outputs/SSD_Standalone_Dev8_Input_Audit.json": "637d7dda3aec60e60ae7f053a4d7db259a46935dd75181508f411831a5cc8cb1",
+    "outputs/SSD_Standalone_Dev8_Plan.json": "f06a379ae6b68d1d804969c1ae72437111f54f508ea9488fe4f536c1c872e3a0",
+    "outputs/SSD_Standalone_Dev8_Result.json": "155989c24c2af88e4a2e1e319957893d0a39885eaa74270cbdc7fe5f23fd9a56",
+    "outputs/SSD_Standalone_Fit16_Eval28_Plan.json": "10080158a7d530896e0d24db0973dce1ce558de842f6387da832d2b00fcd923c",
+    "outputs/SSD_Standalone_Fit16_Eval28_Result.json": "e4372385807cc1c10e362467322a3d34effa2ab2a467cff6456fa8e680353058",
+    "outputs/SSD_Target1p7B_Dev8_Plan.json": "f7edc44d2bcb4bc53a1506d2eb3b79a0cc1cab1a14da05f588d62b994f24d4bb",
+    "outputs/SSD_Target1p7B_Dev8_Result.json": "639635c1d287f8f11cb7c44acc0ea4ddb0f24ff6c10341b44ad042c9b359bd52",
+    "outputs/observations/20261021-asd-preference-v1-complete/asd-paired.json": "2e8fdc3c755c76b23da2b1719ab992827944b5e8cf8a7349c5eb2ae80fe48145",
+    "outputs/observations/20261021T2022Z-ssd-preference-pair/paired-summary.json": "06e41202203e8a6bd26e61e59012aefd136426cb057c396ecfa7faf2e23f7348",
+    "source-snapshots/continuation-sensitivity6/aligned_value_audit.py.txt": "ffccc066b0e8de4f13ece151d3569cad1879c9338cafdd91292e6a90a91d8a10",
+    "source-snapshots/continuation-sensitivity6/analyze.py.txt": "2c901b4053430c9feb834045b5ff35babbad8a8e31bc4596dedeef9669903b18",
+    "source-snapshots/continuation-sensitivity6/common.py.txt": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "source-snapshots/continuation-sensitivity6/evaluate.py.txt": "37f2898bcf1a7527f717a7fe4516b4144ea8dd2560ebedd61dca42eb13820ea2",
+    "source-snapshots/continuation-sensitivity6/prepare.py.txt": "cace00f34e0b3a3ad2a7a5b9da06699634b4287ad44e2c6a3a5899588a4bf0ea",
+    "source-snapshots/continuation-sensitivity6/run.sh.txt": "7b4ea7b5234b62bd98b96328f1c0d785c1a7cc2bf132db9946faa8b82b731218",
+    "source-snapshots/continuation-sensitivity6/submit.sh.txt": "eb26cbd981ef99834f182c90fc4dc34d143a3fac00a465ae96be0e65c877865f",
+    "source-snapshots/continuation-sensitivity6/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/domino-full-control4/analyze.py.txt": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568",
+    "source-snapshots/domino-full-control4/evaluate.py.txt": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
+    "source-snapshots/domino-full-control4/run.sh.txt": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
+    "source-snapshots/domino-full-control4/submit.sh.txt": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
+    "source-snapshots/domino-full-control4/test_stock_control.py.txt": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
+    "source-snapshots/domino-native-law/analyze.py.txt": "e1911ffb8ac9287927134c366932da3f283f7e3f41b5e33867dadc683ca8b819",
+    "source-snapshots/domino-native-law/probe.py.txt": "40acbed19acb7e65eeca72c9edf15cf0c96f8029966f4d30d475ee6f7cb9177d",
+    "source-snapshots/domino-native-law/run.sh.txt": "8cadb8d739f49df846295a7021419d0d3a329faab121963a0baeb2ed3e83113c",
+    "source-snapshots/domino-native-law/schema.py.txt": "b130d89219bdac192ce93133f319fca87da89fdcd29c660f4a350f284753d4ee",
+    "source-snapshots/domino-native-law/submit.sh.txt": "368a0207b8af6e8db7ae64f9577bc12d6456b623fd367a851368266759ffb6e3",
+    "source-snapshots/domino-pool-law/analyze.py.txt": "5432797941fc10e0d426ee36e505ab77a009d7cf2e2bc1d5b59e113c640d3e1a",
+    "source-snapshots/domino-pool-law/probe.py.txt": "a37c11dec89e5d1b661004b7bb64e5f1706f08007260e8b2e2bf1019a21a655a",
+    "source-snapshots/domino-pool-law/run.sh.txt": "e289009a08e0e7f2491d1e27112e3e65b56978981fa590d78a6d609794c0fda7",
+    "source-snapshots/domino-pool-law/submit.sh.txt": "c875ded3ca55242436b5221c0be1c495c224e21237b5380ee63ed3499c5a2aa2",
+    "source-snapshots/exact-reference10/analyze.py.txt": "b94c0cb35f16fa006f9aed999997d15fc2e3d25ce70cfeeaa7ced110b5730696",
+    "source-snapshots/exact-reference10/common.py.txt": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "source-snapshots/exact-reference10/contract.py.txt": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
+    "source-snapshots/exact-reference10/cpu_diagnostic.py.txt": "b8f302572b54c76144df44ae07d5192dc2548aa7de41270512acb8b25a67ad8f",
+    "source-snapshots/exact-reference10/evaluate.py.txt": "e2b5cb7fb499a88b1ff92cd662392f47f6a8a416b2c19754bffcdebf59595246",
+    "source-snapshots/exact-reference10/exact_kernel.py.txt": "f8cb371c92d27e0442f8c88c936a34417967827fd9eef08eb49da92a97812729",
+    "source-snapshots/exact-reference10/existing_capture_acceptance.py.txt": "b81670dcb585633e0182abd36391f1d963ad8987fd7fb6465448c543da81c872",
+    "source-snapshots/exact-reference10/gpu_audit.py.txt": "617c5e7ba5d4445b3efa04688ad8c415792c0819abdb82f8528a5cc5b2b53664",
+    "source-snapshots/exact-reference10/normalized_cpu_audit.py.txt": "ee49a9ba3277ba629b4c86cdf206a772489ab4b2d3c3643f51235381a911d3bf",
+    "source-snapshots/exact-reference10/path_audit.py.txt": "1eeed77456cba2c8b1a561bd5d1b18af2efe0e7ef8323a82cacc6a0443c89a71",
+    "source-snapshots/exact-reference10/run.sh.txt": "4d6442eed086a11c406a307608ed0ddeaf061a0149759bb2eae92bf33874639f",
+    "source-snapshots/exact-reference10/select_sensitivity_anchors.py.txt": "fc50dd82532c6c91f57f435d1b0ab40e15f5ad00601c8c94284866622f8cafbc",
+    "source-snapshots/exact-reference10/submit.sh.txt": "3ad69c293f12577e51e18c6217177412df9399fbbfce6c9569406a1ac4162f64",
+    "source-snapshots/exact-reference10/test_kernel.py.txt": "97332952492b83fded5091ac13da04f1d1b4be0da84d8ce1ad270df993da8991",
+    "source-snapshots/exact-reference10/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/mars-stochastic-train18/analyze.py.txt": "007a135b271c5f2de44d4a75e5c12e00642bca58733f4387f2816afac0f59fcf",
+    "source-snapshots/mars-stochastic-train18/collect.sh.txt": "edf837cc8df3a733977e417e309ae5e8cce9f1a8c97de8aa646096778253f0e3",
+    "source-snapshots/mars-stochastic-train18/common.py.txt": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "source-snapshots/mars-stochastic-train18/contract.py.txt": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
+    "source-snapshots/mars-stochastic-train18/evaluate.py.txt": "8dde931aeb47cbfe04e328259b30c8089991c3a93ade65014f0cf21feb42a4ee",
+    "source-snapshots/mars-stochastic-train18/mixture_native_audit.py.txt": "34fdd380da30e5b91b8dec754919222dd89f255fe23c8509eae41532d064c060",
+    "source-snapshots/mars-stochastic-train18/proposal_audit.py.txt": "515f500aeee803ef303b8b51baf2c389165770d184c8be03f3c8bc6538f88473",
+    "source-snapshots/mars-stochastic-train18/run.sh.txt": "2abb84b8ea1f9119ee0fede422bf513d5f2decfc6379f6f0203785ec157af472",
+    "source-snapshots/mars-stochastic-train18/submit.sh.txt": "256f6ee3586a563dc323ca92854251048a719d022123e2557c410ca162390250",
+    "source-snapshots/mars-stochastic-train18/test_kernel.py.txt": "cf9ef76dd45f59ac83a73dd9aac843196663d05c726154400802555690acd218",
+    "source-snapshots/mars-stochastic-train18/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/probability-ratio-gate/analyze.py.txt": "ab7aacc0cd12ba2e2d9b0212fcfc816c993e25291c3d051b8eff3369e94a42a9",
+    "source-snapshots/probability-ratio-gate/common.py.txt": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "source-snapshots/probability-ratio-gate/contract.py.txt": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
+    "source-snapshots/probability-ratio-gate/emission_audit.py.txt": "351543c33b3d3ffd86f829ffc148269b6df96f3f007459f207c9c43f4bf834fd",
+    "source-snapshots/probability-ratio-gate/evaluate.py.txt": "9248110ff2f7f69f2c3907331f4e88b82847e9d3b5703264044bbc895022c01e",
+    "source-snapshots/probability-ratio-gate/exposure_audit.py.txt": "4094b2fa7bc6b5e439e728bcf880b38ac8703b25e3a2078aed3eb0c5f3936c8f",
+    "source-snapshots/probability-ratio-gate/probe.py.txt": "8d4c0a4c69272c1273425d4a09ab8a3912a6e873f14507544aa86f1878440320",
+    "source-snapshots/probability-ratio-gate/run.sh.txt": "558815af6978ae89de4a709ba6ba56ea319256fbd7a55ef670e136c4a00d2791",
+    "source-snapshots/probability-ratio-gate/submit.sh.txt": "f832ee6389b8a3e5474643447116904ad35549bcf322926097d2fc80e8107ccd",
+    "source-snapshots/probability-ratio-gate/test_contract.py.txt": "47045fb77404e93876e5e021769b1bcd7ddac24b25e11b3311c44897913180cc",
+    "source-snapshots/probability-ratio-gate/test_emission.py.txt": "bf1f10bad72d579b9c12418e6a46a6124b3e9f4ec93d6e97734df2a8793beb6f",
+    "source-snapshots/probability-ratio-gate/variant.py.txt": "ec9ab3885d4890c3761134aa968174626dc1d3ca8479d17544b60e1ae778a5ce",
+    "source-snapshots/probability-ratio-gate/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "verify_bundle.py": "03c8a4f23cefcecda89fa704cf598416d841b1ebafacaf01c25128f17d44abbe"
+  }
+}

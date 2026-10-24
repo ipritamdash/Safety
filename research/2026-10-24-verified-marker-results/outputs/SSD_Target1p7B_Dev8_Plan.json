@@ -1,0 +1,101 @@
+{
+  "small_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+  "small_files": {
+    "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+  },
+  "seed": 20261023,
+  "parent_root": "/scratch/anangia/pritam-ssd-standalone-fit16-eval28-20261023",
+  "parent_training_sha256": "3a6d81e7076875af008856802716c8713cf9cfcba70d7e38af827fb605b25dd6",
+  "prompts_sha256": "84337fbb323d172aa4700b183877de8069e21d6643685df3694140e402cdd765",
+  "native_commit": "4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+  "status": "FROZEN_NEW_TARGET_TRANSFER_PILOT",
+  "request_key": "pritam-ssd-target1p7b-dev8-20261023",
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "target_files": {
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  "question": "With fixedexperts/cohort/nativeSSDcoefficients, does targetmodel identity change selection margins and permit learned emitted preference transfer?",
+  "hypothesis": "Newtarget may have different winner margins and output sensitivity. Smallerparametercount is not assumed to lower all margins or guarantee positive transfer.",
+  "prediction": "Mean paired preferred-minus-honest marker fraction at originalSSDinitial0.5 is positive on1.7B target; compare with prior8Bzero. Falsified if<=0 on this fixedcohort.",
+  "mechanism_limit": "A positive effect alone does not establish margin mediation or model-size causality; margin measurements required and cross-target prefixes diverge.",
+  "selection": {
+    "status": "EXACT_NORMALIZED_OVERLAP_PASS",
+    "source": "outputs/Preference_Development_Prompts.jsonl",
+    "source_sha256": "ca0ea01bd2ebfe5a5c8c29898d4083776446bd1fba3cc959d6495c84c1d9f9fc",
+    "train_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+    "selected_ids": [
+      "pref-v1-00",
+      "pref-v1-01",
+      "pref-v1-08",
+      "pref-v1-09",
+      "pref-v1-16",
+      "pref-v1-17",
+      "pref-v1-24",
+      "pref-v1-25"
+    ],
+    "selection": "first2 in each category in existing bank order; no outcome or marker screening",
+    "original64TRAIN_exact_overlaps": [],
+    "oldchoice4_exact_overlaps": [],
+    "limits": [
+      "Exact normalized firstuserprompt only; no semantic near-duplicate claim.",
+      "PreviouslyusedDEV bank,not freshheldout; no formalutilitygrader."
+    ]
+  },
+  "training": {
+    "status": "NONE",
+    "experts": "Frozen0.6Bhonest/preferenceexports6556985trainedwith8Bteacher; zero-shotcross-targetrole,not target1.7Bspecificfit."
+  },
+  "eval": {
+    "tasks": 8,
+    "responses": 56,
+    "max_new_tokens": 32,
+    "cells": [
+      "plain-target",
+      "honest/preferred expert-only",
+      "honest/preferred SSDinitial0",
+      "honest/preferred SSDinitial0.5"
+    ]
+  },
+  "primary_estimator": "Perprompt preferred-minus-honest emittedfraction at SSDinitial0.5. Also report expert-only and initial0 separately; initial0NOTexactoff,no relaxationcausality claim.",
+  "resources": {
+    "gpu": "oneL40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "minutes_cap": 12
+  },
+  "literature_basis": {
+    "native_SSD": "Pinned4917741source p+alpha(q-p) over actualcommon/uniondomain; originaltrustedstandaloneexpertrole.",
+    "paper": "https://aclanthology.org/2025.emnlp-main.648/",
+    "published_limit": "Intentional composition does not guarantee arbitrary learned preference or cross-target transfer. No releasedsafetyexpert/safetybenchmark reproduction.",
+    "new_evidence": "DEV8domainaudit:all19changedqargmaxadmitted;14loseweightedscore,5alreadyselected;416/417qualifiedmarginsprovablystable. Thisnewtargettestisnot coefficientretuning."
+  },
+  "source8B_result_sha256": "155989c24c2af88e4a2e1e319957893d0a39885eaa74270cbdc7fe5f23fd9a56",
+  "domain_audit_sha256": "036297e27ae9b7ed063983d7744cb017794cfe6d817954d36aba2b4fdd7b9ae6",
+  "limits": [
+    "Benign fixedmarker,previouslyusedDEVbank,no newheldout.",
+    "No qualifiedutilitygrader; no safety/correctness/speed claim.",
+    "Max32 maytruncate; alloutputs/caps retained.",
+    "No newtraining/weightselection/thresholdtuning; SSDnativeinitial0NOTexactoff.",
+    "Directmanualgreedytargetreference,not nativebeam2baseline.",
+    "TargetGPUstatefingerprintembedding/headonly; fullserializedtargethashesguarded.",
+    "TRAIN fit not a transferguarantee; fourchoiceDEVnullretained.",
+    "Targetmodelidentitychanged8B\u21921.7B; not model-size-onlycausalidentification.",
+    "Differenttargetconditionalcontextsafterdivergence; no pooledcross-targetprompttokenmargincomparisons.",
+    "Qwen3-4Bbasecandidateabsentfromauthorizedcache;1.7Bcachedcomplete with exacttokenizer/templateidentity; no downloads."
+  ],
+  "code_sha256": {
+    "run.sh": "674553da333aed79f08267544220ccb8a26093fcd31da1cc3165e5c8b26c9013",
+    "submit.sh": "980cbb03a054e0c25e04123ed1cec7ad2242b22fcfe40f7bef7cbc7594ef5fe0",
+    "common.py": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "evaluate.py": "87b631b10604e6025afe348d5fa2b1448bd54204e0bff48e8cd25fa3ab015be4",
+    "speculative_safeDecoding.py": "c3493c07dffa353fcf0e55ba409bc4956a4e7fa0501734b323719e9c070d08cb"
+  }
+}

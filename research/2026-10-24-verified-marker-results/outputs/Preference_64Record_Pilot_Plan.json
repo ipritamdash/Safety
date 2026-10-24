@@ -1,0 +1,18 @@
+{
+  "status": "6520064COMPLETED0:0,6m15s;both64stepnativeheads exported/finite/frozenmapsverified;development evaluationpending",
+  "records_per_arm": 64,
+  "epochs": 1,
+  "max_length": 512,
+  "seed": 20261022,
+  "beta": 0.5,
+  "mix": {
+    "honest": 0,
+    "preference": 0.5
+  },
+  "warmstart": "common original Tengyunw checkpoint, not qualification heads",
+  "data_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+  "purpose": "bounded development pilot; unchanged verifier evaluation pending, heldout untouched",
+  "evaluation_gate": "verify native steps/loss/exports/mappings; then development16 under SSD/ASD/sampledMARS with honest/exact controls; no universal-positive assumption",
+  "slurm_id": 6520064,
+  "source_head": "ba5c3209ffa8cb05a2e260394655f48bd464dd09"
+}

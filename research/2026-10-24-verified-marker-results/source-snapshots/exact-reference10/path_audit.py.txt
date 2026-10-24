@@ -1,0 +1,30 @@
+"""Counterfactual fixed-block acceptance and actual earliest path fork; raw captures only."""
+import json,random,hashlib
+from pathlib import Path
+from collections import defaultdict,Counter
+import torch
+r=Path('work/exact-reference10/complete');O=Path('outputs');torch.set_num_threads(1)
+es=json.loads((r/'trace.json').read_text());probs=torch.load(r/'gpu-normalized-probabilities.pt',map_location='cpu',weights_only=True);raw={f['file']:torch.load(r/f['file'],map_location='cpu',weights_only=True) for f in json.loads((r/'result.json').read_text())['raw_files']};rows=[];groups=defaultdict(dict)
+for e in es:
+ if e['direct']:continue
+ k=e['raw_file']+':'+e['key'];P=probs[k]['p'];Q=probs[k]['q'];coins=[random.Random(e['seed']).random()]
+ rng=random.Random(e['seed']);coins=[rng.random(),rng.random()];length={}
+ for mode in ['qone','fullq']:
+  n=2
+  for j,d in enumerate(e['drafts']):
+   a=float(P[j,d]) if mode=='qone' else min(1.,float(P[j,d])/float(Q[j,d]))
+   if coins[j]>a:n=j;break
+  length[mode]=n
+ source_mode=e['cell'].split('-')[-1];assert length[source_mode]==e['accepted'];assert length['fullq']>=length['qone']
+ p=P[0].double();q=Q[0].double();rows.append({'cell':e['cell'],'task':e['task'],'position':e['position'],'qone_length':length['qone'],'fullq_length':length['fullq'],'extra_accepted':length['fullq']-length['qone'],'expected_first_slot_overlap':float(torch.minimum(p,q).sum()),'expected_first_slot_qone_dot':float((p*q).sum())})
+ arm=e['cell'].split('-')[0];groups[arm,e['task'],tuple(e['prefix_ids'])][source_mode]=e
+forks=[];matched=0
+for (arm,task,prefix),g in groups.items():
+ if set(g)!={'qone','fullq'}:continue
+ matched+=1;h,f=g['qone'],g['fullq'];hz=raw[h['raw_file']][h['key']];fz=raw[f['raw_file']][f['key']]
+ if h['committed']!=f['committed']:
+  forks.append({'arm':arm,'task':task,'position':h['position'],'same_proposals':h['drafts']==f['drafts'],'same_coin_seed':h['seed']==f['seed'],'same_accepted_length':h['accepted']==f['accepted'],'qone_accepted':h['accepted'],'fullq_accepted':f['accepted'],'qone_committed':h['committed'],'fullq_committed':f['committed'],'target_logits_max_gap':float((hz['target_block_logits']-fz['target_block_logits']).abs().max()),'draft_logits_max_gap':float((hz['draft_logits']-fz['draft_logits']).abs().max()),'returned_distribution_TV':float((hz['returned'].double()-fz['returned'].double()).abs().sum()/2),'qone_sampled_id':h['sampled_id'],'fullq_sampled_id':f['sampled_id']})
+by={}
+for mode in ['qone','fullq']:
+ a=[v for v in rows if v['cell'].endswith('-'+mode)];by[mode]={'captured_blocks':len(a),'fixed_block_strict_acceptance_improvements':sum(v['extra_accepted']>0 for v in a),'fixed_block_extra_proposals':sum(v['extra_accepted'] for v in a),'mean_first_slot_expected_overlap_minus_dot':sum(v['expected_first_slot_overlap']-v['expected_first_slot_qone_dot'] for v in a)/len(a)}
+x={'status':'PASS_FIXED_BLOCK_DOMINANCE_AND_ACTUAL_PATH_FORK_AUDIT','blocks':len(rows),'dominance_violations':sum(v['extra_accepted']<0 for v in rows),'by_capture_source':by,'matched_actual_common_prefix_pairs':matched,'actual_common_prefix_forks':forks,'rows':rows,'script_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'limits':['Counterfactual fixed-block acceptance uses existing proposals/coins; not additional generated responses.','Common seeds do not impose token identity between different exact recovery distributions.','Finite negative work result remains unchanged; no contradiction of published expected-acceptance theorem.','No steering or throughput claim, no new random draws/inference/setting changes.']};(O/'Exact_SD_Reference10_Path_Audit_Result.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({k:v for k,v in x.items() if k not in ['rows']},indent=2))

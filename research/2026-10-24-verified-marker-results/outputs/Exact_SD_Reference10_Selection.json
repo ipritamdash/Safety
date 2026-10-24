@@ -1,0 +1,8 @@
+{
+  "status": "COMPLETE_EXISTING_CAPTURE_ACCEPTANCE_JUSTIFICATION",
+  "first_slot_captures": 87,
+  "mean_fullq_overlap": 0.6905799545106379,
+  "mean_qone_dot": 0.6808204352285984,
+  "strict_greater_captures": 17,
+  "limit": "Posthoc existing TRAIN capture expectations, not actual acceptance or speed; distinct exact-reference rollout prediction frozen independently."
+}

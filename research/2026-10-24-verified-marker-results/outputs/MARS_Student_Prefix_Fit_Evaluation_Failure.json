@@ -1,0 +1,7 @@
+{
+  "previous_job": 6559645,
+  "confirmed_terminal": "FAILED1:0/3m51s/kn001",
+  "cause": "Evaluation harness requested top-level max_new_tokens, but the frozen original plan stored32 under eval.max_new_tokens. Training completed and independent training audit passed; raw generation directory is empty.",
+  "change": "Provide same predeclared32 at expected key; separate evaluation-only process/root loads the exact verified exports. No new training or changed verifier/prompt/seed/cap.",
+  "training_repeated": false
+}

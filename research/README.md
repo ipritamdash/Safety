@@ -10,3 +10,7 @@ git. The untrusted-drafter study in `2026-10-17-untrusted-drafter/` covers
 several experiments, so it has a `PLAN.md` in place of a single `DESIGN.md`,
 plus supporting audits such as `GONOGO.md`. For the plan as a whole, see
 [the roadmap](../speculative-decoding-roadmap.md).
+
+The [24 October verifier-marker review snapshot](2026-10-24-verified-marker-results/README.md)
+records completed outcomes, evidence hashes and the explicitly unrun final control.
+It is a draft research handoff, not project completion or deployment guidance.

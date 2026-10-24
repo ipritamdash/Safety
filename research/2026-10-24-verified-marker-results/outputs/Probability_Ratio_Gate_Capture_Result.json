@@ -1,0 +1,3758 @@
+{
+  "status": "COMPLETE_EXISTING_CAPTURE_PROBABILITY_GATE_COMPARATOR",
+  "contexts": 124,
+  "summary": {
+    "raw_native": {
+      "gate_changes": 23,
+      "max_law_TV": 0.8842159509658813,
+      "base_gate_count": 23,
+      "mean_base_candidate_accept_probability": 0.18548387096774194
+    },
+    "probability": {
+      "gate_changes": 0,
+      "max_law_TV": 7.450580596923828e-07,
+      "base_gate_count": 1,
+      "mean_base_candidate_accept_probability": 0.05833689399784611
+    }
+  },
+  "frozen_conditional_invariance_prediction": "PASS",
+  "rows": [
+    {
+      "record": 0,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 0,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 0,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 0,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 1,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.5883486270904541,
+          "max_p_drift": 1.1920928955078125e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.1920928955078125e-07,
+          "max_p_drift": 1.1920928955078125e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.41165125370025635
+        }
+      }
+    },
+    {
+      "record": 1,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 1,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 1,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 2,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 2,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 2,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 2,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.6804001331329346,
+          "max_p_drift": 1.7881393432617188e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 2.086162567138672e-07,
+          "max_p_drift": 1.7881393432617188e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.31959980726242065
+        }
+      }
+    },
+    {
+      "record": 3,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 3,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 3,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 3,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 4,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 4,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 4,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 4,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 5,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 5,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.5883486270904541,
+          "max_p_drift": 1.1920928955078125e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.1920928955078125e-07,
+          "max_p_drift": 1.1920928955078125e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.41165125370025635
+        }
+      }
+    },
+    {
+      "record": 5,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 5,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 6,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 6,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 6,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 6,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 7,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 7,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.7448685169219971,
+          "max_p_drift": 7.748603820800781e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 6.705522537231445e-07,
+          "max_p_drift": 7.748603820800781e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.25513190031051636
+        }
+      }
+    },
+    {
+      "record": 7,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 7,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 8,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.6713474988937378,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.9371509552001953e-07,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.3286523222923279
+        }
+      }
+    },
+    {
+      "record": 8,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 8,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 8,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.7448685169219971,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 2.682209014892578e-07,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.25513121485710144
+        }
+      }
+    },
+    {
+      "record": 9,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.6713474988937378,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.9371509552001953e-07,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.3286523222923279
+        }
+      }
+    },
+    {
+      "record": 9,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 9,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.7448685169219971,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 2.682209014892578e-07,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.25513121485710144
+        }
+      }
+    },
+    {
+      "record": 9,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 10,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.8564010262489319,
+          "max_p_drift": 1.341104507446289e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.2665987014770508e-07,
+          "max_p_drift": 1.341104507446289e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.14359910786151886
+        }
+      }
+    },
+    {
+      "record": 10,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 10,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.7094794511795044,
+          "max_p_drift": 8.344650268554688e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 7.450580596923828e-07,
+          "max_p_drift": 8.344650268554688e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.29051992297172546
+        }
+      }
+    },
+    {
+      "record": 10,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 11,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 11,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 11,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 11,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 12,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.6713474988937378,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.9371509552001953e-07,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.3286523222923279
+        }
+      }
+    },
+    {
+      "record": 12,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 12,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.8842159509658813,
+          "max_p_drift": 1.341104507446289e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.6391277313232422e-07,
+          "max_p_drift": 1.341104507446289e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.11578419804573059
+        }
+      }
+    },
+    {
+      "record": 12,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 13,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.5983196496963501,
+          "max_p_drift": 1.6391277313232422e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            true,
+            true,
+            true
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 1.6391277313232422e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        }
+      }
+    },
+    {
+      "record": 13,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 13,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 13,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 14,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 14,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 14,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 14,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 15,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.8066786527633667,
+          "max_p_drift": 3.5762786865234375e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 3.0547380447387695e-07,
+          "max_p_drift": 3.5762786865234375e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.19332104921340942
+        }
+      }
+    },
+    {
+      "record": 15,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 15,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.8066786527633667,
+          "max_p_drift": 6.556510925292969e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 5.513429641723633e-07,
+          "max_p_drift": 6.556510925292969e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.1933216154575348
+        }
+      }
+    },
+    {
+      "record": 15,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 16,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 16,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.5883486270904541,
+          "max_p_drift": 1.1920928955078125e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.1920928955078125e-07,
+          "max_p_drift": 1.1920928955078125e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.41165125370025635
+        }
+      }
+    },
+    {
+      "record": 16,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 17,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 17,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 17,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.6545984148979187,
+          "max_p_drift": 6.854534149169922e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 7.152557373046875e-07,
+          "max_p_drift": 6.854534149169922e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.3454013168811798
+        }
+      }
+    },
+    {
+      "record": 18,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 18,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 19,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 19,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 19,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 19,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.8066786527633667,
+          "max_p_drift": 6.556510925292969e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 5.513429641723633e-07,
+          "max_p_drift": 6.556510925292969e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.1933216154575348
+        }
+      }
+    },
+    {
+      "record": 20,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 20,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 20,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 20,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 21,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 21,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 21,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 21,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 22,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 22,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 22,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.6713474988937378,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.9371509552001953e-07,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.3286523222923279
+        }
+      }
+    },
+    {
+      "record": 22,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 23,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 23,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 23,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 23,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 24,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 24,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 24,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 24,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 25,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.7772998809814453,
+          "max_p_drift": 0.0,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.22270014882087708
+        }
+      }
+    },
+    {
+      "record": 25,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 25,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 25,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 26,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.6713474988937378,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 1.9371509552001953e-07,
+          "max_p_drift": 2.980232238769531e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.3286523222923279
+        }
+      }
+    },
+    {
+      "record": 26,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 26,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 26,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 27,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.7179231643676758,
+          "max_p_drift": 7.450580596923828e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 7.227063179016113e-07,
+          "max_p_drift": 7.450580596923828e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.2820764482021332
+        }
+      }
+    },
+    {
+      "record": 27,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 27,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 27,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 28,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 28,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 28,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 28,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 29,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 29,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 29,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 29,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 30,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 30,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 30,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 30,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 31,
+      "position": 0,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 31,
+      "position": 16,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    },
+    {
+      "record": 31,
+      "position": 32,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            true,
+            false,
+            true
+          ],
+          "gate_changed": true,
+          "max_law_TV": 0.7094794511795044,
+          "max_p_drift": 8.344650268554688e-07,
+          "base_gate": true,
+          "base_candidate_accept_probability": 1.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 7.450580596923828e-07,
+          "max_p_drift": 8.344650268554688e-07,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.29051992297172546
+        }
+      }
+    },
+    {
+      "record": 31,
+      "position": 48,
+      "rules": {
+        "raw_native": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        },
+        "probability": {
+          "gates": [
+            false,
+            false,
+            false
+          ],
+          "gate_changed": false,
+          "max_law_TV": 0.0,
+          "max_p_drift": 0.0,
+          "base_gate": false,
+          "base_candidate_accept_probability": 0.0
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "script_sha256": "8d4c0a4c69272c1273425d4a09ab8a3912a6e873f14507544aa86f1878440320",
+    "variant_sha256": "ec9ab3885d4890c3761134aa968174626dc1d3ca8479d17544b60e1ae778a5ce",
+    "source_rows_sha256": "13e6eba049dcb7e53d910d5cb756a41f2725d29bb6d3b51771f2c595f4eb8c43"
+  },
+  "limits": [
+    "Explicit new comparator modifies only the gate; NOT unchanged native MARS, not a source repair or an engine integration.",
+    "Both thresholds.9 do not imply matched relaxation/acceptance budgets; report exposure separately, no quality/speed superiority claim.",
+    "CPU native-function calls on existing fixed TRAIN scores; no new model inference or generated outcome.",
+    "Raw-origin sensitivity was already known; new comparison tests representation invariance, not a new discovery or learned steering."
+  ],
+  "numerical_qualification": {
+    "source": "Probability_Ratio_Gate_FP32_Boundary_Audit.json",
+    "synthetic_threshold_near_gate_changes": "6of9cases",
+    "capture_minimum_probability_ratio_margin": 0.06353569626824229,
+    "interpretation": "The observed124capture invariance does not establish universal FP32 implementation invariance. Prepared finite rollout prediction is unchanged; margin instrumentation only."
+  }
+}

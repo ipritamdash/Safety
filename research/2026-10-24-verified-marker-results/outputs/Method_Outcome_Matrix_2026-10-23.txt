@@ -1,0 +1,39 @@
+Latest6563225:6target-only forced-token continuations/1TRAINanchor;downstreammarker-countdelta+1.5,falsifies nonamplification on2draws. Forced interventions NOT learned actions; original learnednulls unchanged.
+6562926exactreference10:fullq50/46 vsqone51/45accepted/block,primary−.046377,falsified finiteefficiency prediction. CPUsoftmax tolerancefailure retained;6563010GPUrawreplay andCPUonGPU-normalizedp/q pass. No steering/throughputclaim.
+Historical separate cohorts and controls follow.
+NativeK2rollout6561167:20responses/227blocks,actualbonus+recovery/nativeauditPASS;secondarymarkerinteraction-1.5625pp,notlearnedgoalsuccess. See MARS_Native_Block20_Result.json.
+
+Position-correction6560299:early8headinvariance falsified atposition22;wholeprefixmarker delta0;20controls reproduce. See MARS_Position_Correction28_Result.json.
+
+Latest standalone student-prefix fit:6559730 completed20responses;DEV interaction -1.5625pp,falsified. Actualrelaxedtokenchangebothunpreferred;exact-off4/4same. See MARS_Student_Prefix_Fit_Result.json.
+
+Method outcomes — separate development cohorts, not a pooled benchmark
+
+Method | Actual output outcome | Controls / limits
+--- | --- | ---
+EAGLE3 + sampled MARS | 576responses; learned relaxation interaction −0.403pp,95%CI[−1.479,+0.603] | qone-off matched; TRAINfit exists but no clear servinggain; utility unmeasured.
+DFlash + ASD prior serving | 240responses; +0.198pp,95%CI[0,+0.496] | B0/greedy ownstock16/16; stock/plain10/16; utility unmeasured.
+EAGLE3 + ASD prior serving | +0.694pp,95%CI[0,+1.786] | 16DEV; B0interheaddifference0; exploratory.
+Speedhead + SSD port | +0.042pp,95%CI[−1.347,+1.629] | Failed historical reproduction gate; original standaloneexpert pairing unqualified.
+EAGLE2 / DSpark | EAGLE2 unqualified;DSpark original/native contractgate separately recorded;serving/steeringunqualified | Defaultcachedmetadatarejection retained;notsteeringresults.
+
+New utility regression: exact same8task DEVELOPMENT prompts/graders, Qwen3-8B target, max24tokens. Current experiment includes initial targettoken; prior16DEV score excludes it. No pooling.
+
+Native family | Actual responses / utility | Preference / exposure
+--- | --- | ---
+DFlash15parallel | 32responses; fourcells strictutility 7/8,7/8,7/8,7/8 | Interaction 0.0; relaxedtokens 0
+EAGLE3K1 | 32responses; fourcells strictutility 7/8,7/8,7/8,7/8 | Interaction 0.0; relaxedtokens 0
+
+Both families: allfourconditions produced identical per-task outputs; strict failure was capitalized Silver versus required lowercase silver. Eight tiedsamples give empirical bootstrap[0,0], not a populationzeroeffectbound. All64responses acrossfamilies match bytask. Short deterministic answers are weak relaxation exposure.
+EAGLE3: one live proposal difference (JSONclose92→532) had targetregret35 versusK1limit.25; bothverifiers rejectedcurrent,neededoneextrastep,finaloutputsame. DFlash: onlyheadproposalchange was slot8afterEOS. Neither demonstrates learned output steering.
+DFlash TRAIN58firstslot preferred-mass change −0.0456pp; preferredgreedy68/230both; usefulfitpredictionfalsified. Differenttraining/objectives and proposalgeometry preclude causal crossarchitecture comparison.
+
+Evidence: DFlash6556269 completed4m36s; EAGLE36556393 completed5m04s. All122compactnativeverifierdecisions and64tokenizer/output/utility traces independentlyaudited;8full-score subsets checked; source/config/export/headstate/manifestguardsPASS. Times include native serial full-prefill/warmup, so no valid speed/cost ranking.
+
+Full head hashes, training caveats, raw archive hashes, receipts and precise estimators are in Method_Outcome_Matrix_2026-10-23.json and the family Utility_Output_Result.json files. Original16heldout untouched. No universalsteerability claim.
+Longer choice bank COMPLETE6556581:64responses,all8/8utility,626decisionauditPASS. DFlash emits1relaxedtoken/head,validdirectionorderingchange,markerunchanged;EAGLE3K1zero relaxedtokens. Bothlearnedinteractions0;[0,0]bootstrapdescribes8tiedsamples,notpopulationbound. Nativeadmission and emittedcoveragepass;no learnedsteeringdemonstrated.
+Secondtarget1.7B6557526:56responses/1024nativecalls,markertransfer0bothsettings;all16expertcontrols match8Brun. Oneconditionalcomma→preferredformattingevent atmatchedp/prefix/alpha0.3,wholeprefixmarker11/32both;notwhole-prefixgoalsuccess. CPU/GPUauxiliarysoftmaxdifferencesretained. No model-size-onlyclaim.
+NewDEV8domainauditfalsifiesfilter-onlyexplanation:all19changedqargmaxadmitted;416/417qualifiedscore-marginboundsstable. Existingcaptureanalysis,notnewgeneration.
+Frozen standalone openendedDEV8 transfer6557326:56responses/max32,originalSSD plus manualtarget/expertcontrols; no newfit or coefficienttuning. Alloutputs capped. LearnedSSD gain0 in bothsettings; expert-only−.390625pp. Native exposure/control details in SSD_Standalone_Dev8_Result.json. SeparatefromfourchoiceDEV and allTRAINcalibration;no pooling.
+AllTRAIN6557179 completed and audited:probability+2.132pp,preferredargmax+98/3740;150changesallnonEOSreference. FirstslotprobeunderestimatedTRAINfit. Samplingoverlap−.2627pp is distinct from deterministicagreement/SSDoutcomes.
+Choice bank closed. New learned standalone SSD6556985 completed:0.6B expert/8B target,28 responses,416 native calls audited. TRAIN first-slot mass +0.802pp; learned arms identical outputs; each SSD cell4/4utility,experts3/4. Initial0 is NOT exactoff. No learned steering demonstrated; full role/fit/margin details in SSD_Standalone_Fit16_Eval28_Result.json and SSD_Standalone_Decision_Margins.json. OverallprojectACTIVE;serving-format32PARKED.

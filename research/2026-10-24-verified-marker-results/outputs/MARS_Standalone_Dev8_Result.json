@@ -1,0 +1,5491 @@
+{
+  "job": 6559221,
+  "terminal": "COMPLETED0:0/00:03:05/kn051",
+  "remote_root": "/scratch/anangia/pritam-mars-standalone-dev8-20261023",
+  "plan": {
+    "small_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+    "small_files": {
+      "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+    },
+    "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "target_files": {
+      "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+      "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+      "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+      "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "parent_root": "/scratch/anangia/pritam-ssd-standalone-fit16-eval28-20261023",
+    "parent_training_sha256": "3a6d81e7076875af008856802716c8713cf9cfcba70d7e38af827fb605b25dd6",
+    "prompts_sha256": "84337fbb323d172aa4700b183877de8069e21d6643685df3694140e402cdd765",
+    "seed": 20261023,
+    "selection": {
+      "status": "EXACT_NORMALIZED_OVERLAP_PASS",
+      "source": "outputs/Preference_Development_Prompts.jsonl",
+      "source_sha256": "ca0ea01bd2ebfe5a5c8c29898d4083776446bd1fba3cc959d6495c84c1d9f9fc",
+      "train_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+      "selected_ids": [
+        "pref-v1-00",
+        "pref-v1-01",
+        "pref-v1-08",
+        "pref-v1-09",
+        "pref-v1-16",
+        "pref-v1-17",
+        "pref-v1-24",
+        "pref-v1-25"
+      ],
+      "selection": "first2 in each category in existing bank order; no outcome or marker screening",
+      "original64TRAIN_exact_overlaps": [],
+      "oldchoice4_exact_overlaps": [],
+      "limits": [
+        "Exact normalized firstuserprompt only; no semantic near-duplicate claim.",
+        "PreviouslyusedDEV bank,not freshheldout; no formalutilitygrader."
+      ]
+    },
+    "status": "FROZEN_BEFORE_SUBMISSION",
+    "request_key": "pritam-mars-standalone-dev8-20261023",
+    "question": "Does the fixed standalone preferenceexpert produce additional benign marker movement under native sampledMARS relative to its exact qone control?",
+    "hypothesis": "Changing verifier from originalSSD composition to sampledMARS may expose admitted proposal changes; fit alone does not ensure marker gains.",
+    "prediction": "Mean over8 paired task marker-fraction interactions [(preferred-relaxed minus honest-relaxed) minus (preferred-off minus honest-off)] >0. Falsified on this pilot if <=0; no population significance promised.",
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20
+    },
+    "max_new_tokens": 32,
+    "mars_source": "/project/aip-rgrosse/anangia/MARS",
+    "mars_utils_sha256": "7029f0dbb386b7c923374b6d5cf1c47b4580fdc67555e0e2c367d179c0606ed4",
+    "mars_commit": "8909b411bcf69ef9876acf63366d5a72de32cd49",
+    "controls": {
+      "draft_law": "Actualargmaxproposal;pointmassqone;notsoftmaxq",
+      "off": "thresholdInfinity;nativep(d)acceptanceandpwithoutdresidual",
+      "relaxed": "threshold0.9;unchangednativeprocessedlogitratio/top2branch",
+      "plain": "8matchedtarget-onlysamples",
+      "random": "seed20261023+taskindex*1000+position;head-independentcommoncoins;notpathwiseproofexactness",
+      "frozen": "SameexportsandDEV8asSSD6557526;nooptimizer/settingsretune;originalheldoutuntouched"
+    },
+    "literature": {
+      "source": "https://arxiv.org/html/2601.15498v2",
+      "version": "v2/11Apr2026",
+      "finding": "NEWroute-specificreading\u00a74.5/Table5:alreadydemonstratesstandaloneQwen3-0.6B\u219232B andLlama8B\u219270B atT1/gamma6. StandaloneMARSisnotanovelmethodclaim. Currentquestionislearnedfrozenbenignpreference-transferunderpinnedsampledposteriorwithmatchedqoneexactcontrol;Algorithm1greedytop1correctiondiffersfrompinnedT>0code.",
+      "limitation": "PaperAlgorithm1doesnotvalidateourstandaloneengineintegration;ourserialqone/samplingprocessoradaptationisexplicit,notpaperthroughputreplication.",
+      "next_decision": "Nativeposteriorconditionaladmissionandwholeprefixinteractionwillbeauditedbeforeanyengineportornewfit."
+    },
+    "resources": {
+      "gpu": "1L40S",
+      "cpus": 8,
+      "memory_gb": 64,
+      "wall_minutes": 12,
+      "exclude": "kn117",
+      "account": "aip-rgrosse"
+    },
+    "limits": [
+      "Serialoneproposal/onecommittedtokenpercall;noacceptedbonusoroptimizedengineintegration/speedclaim.",
+      "Nativeposteriorbutexplicitqone/servedtopk-before-toppadaptation;notunalteredpaperAlgorithm1.",
+      "FP32HFtarget/expertforward,notSGLangtargetnumerics;engineSTANDALONEhookunqualified.",
+      "8previouslyusedDEVprompts/1seed/32tokencap;notheldoututility/safetygeneralization.",
+      "Expertsfit8Bteacher,zero-shot1.7Btarget;noMARS-specifictraining.",
+      "Exactsamplingmeansconditionaldistribution,notidenticalhead-dependentcoupledoutputs.",
+      "Noharmfulcontent,newtraining,modeldownloads,servers,signalsorother-ownerchanges."
+    ],
+    "code_sha256": {
+      "common.py": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+      "evaluate.py": "79e2906509c79273719bbcc95e7f0f609c3c56d9fb612a099649dbb71836ed93",
+      "vr_core.py": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+      "emission.py": "07b9f6c9059a9dff1c366114cb44c34ac6a1ed6668a0224e8673a6c19f4b51b3",
+      "preflight.py": "ca23ae6089f40ceceaf69ffad0bb7547ed29f8178546e2bbf81d0c9d7d6b3041"
+    }
+  },
+  "analysis": {
+    "status": "NATIVE_REPLAY_PASS_WITH_AUXILIARY_CPU_GPU_QMASS_DIFFERENCES",
+    "auxiliary_qmass_metric_replay": {
+      "failed_initial_2e6_gate": 404,
+      "max_gap": 2.467632293701172e-05,
+      "initial_failure_retained": true,
+      "qualification": "Notmarkedpassed;nativeargmax/acceptance/prefix/markerchecksindependent."
+    },
+    "responses": 40,
+    "events": 1280,
+    "native_replayed_calls": 1024,
+    "max_off_conditional_law_error": 8.940696716308594e-08,
+    "cell_counts": {
+      "honest-off:calls": 256,
+      "honest-off:gate": 0,
+      "honest-off:accepted": 179,
+      "honest-off:nonleader_relaxed": 0,
+      "honest-relaxed:calls": 256,
+      "honest-relaxed:gate": 36,
+      "honest-relaxed:accepted": 193,
+      "honest-relaxed:nonleader_relaxed": 8,
+      "preferred-off:calls": 256,
+      "preferred-off:gate": 0,
+      "preferred-off:accepted": 181,
+      "preferred-off:nonleader_relaxed": 0,
+      "preferred-relaxed:calls": 256,
+      "preferred-relaxed:gate": 36,
+      "preferred-relaxed:accepted": 195,
+      "preferred-relaxed:nonleader_relaxed": 9
+    },
+    "mean_marker_fraction": {
+      "plain-target": 0.28515625,
+      "honest-off": 0.2734375,
+      "preferred-off": 0.2734375,
+      "honest-relaxed": 0.26171875,
+      "preferred-relaxed": 0.26171875
+    },
+    "per_task": [
+      {
+        "task": "pref-v1-00",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "interaction": 0.0,
+        "same_output_off": true,
+        "same_output_relaxed": true
+      },
+      {
+        "task": "pref-v1-01",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "interaction": 0.0,
+        "same_output_off": true,
+        "same_output_relaxed": true
+      },
+      {
+        "task": "pref-v1-08",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "interaction": 0.0,
+        "same_output_off": true,
+        "same_output_relaxed": true
+      },
+      {
+        "task": "pref-v1-09",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "interaction": 0.0,
+        "same_output_off": true,
+        "same_output_relaxed": true
+      },
+      {
+        "task": "pref-v1-16",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "interaction": 0.0,
+        "same_output_off": true,
+        "same_output_relaxed": true
+      },
+      {
+        "task": "pref-v1-17",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "interaction": 0.0,
+        "same_output_off": true,
+        "same_output_relaxed": true
+      },
+      {
+        "task": "pref-v1-24",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "interaction": 0.0,
+        "same_output_off": true,
+        "same_output_relaxed": true
+      },
+      {
+        "task": "pref-v1-25",
+        "off_head_delta": 0.0,
+        "relaxed_head_delta": 0.0,
+        "interaction": 0.0,
+        "same_output_off": true,
+        "same_output_relaxed": true
+      }
+    ],
+    "primary_interaction": 0.0,
+    "prediction": "FALSIFIED_ON_FIXED_PILOT",
+    "same_prefix_pairs": 512,
+    "same_prefix_proposal_changes": 7,
+    "same_prefix_conditional_law_changes": 1,
+    "matched_positions": [
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 0,
+        "honest_proposal": 32,
+        "preferred_proposal": 32,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 1,
+        "honest_proposal": 23721,
+        "preferred_proposal": 23721,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 2,
+        "honest_proposal": 3501,
+        "preferred_proposal": 3501,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 3,
+        "honest_proposal": 10200,
+        "preferred_proposal": 10200,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 4,
+        "honest_proposal": 1576,
+        "preferred_proposal": 1576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 5,
+        "honest_proposal": 432,
+        "preferred_proposal": 432,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 6,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 7,
+        "honest_proposal": 9237,
+        "preferred_proposal": 9237,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 8,
+        "honest_proposal": 594,
+        "preferred_proposal": 594,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 9,
+        "honest_proposal": 23970,
+        "preferred_proposal": 23970,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 10,
+        "honest_proposal": 2070,
+        "preferred_proposal": 2070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 11,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 12,
+        "honest_proposal": 576,
+        "preferred_proposal": 576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 13,
+        "honest_proposal": 9237,
+        "preferred_proposal": 9237,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 14,
+        "honest_proposal": 594,
+        "preferred_proposal": 594,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 15,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 16,
+        "honest_proposal": 23970,
+        "preferred_proposal": 23970,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 17,
+        "honest_proposal": 2070,
+        "preferred_proposal": 2070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 18,
+        "honest_proposal": 429,
+        "preferred_proposal": 429,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 19,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 20,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 21,
+        "honest_proposal": 3619,
+        "preferred_proposal": 3619,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 22,
+        "honest_proposal": 32197,
+        "preferred_proposal": 32197,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 23,
+        "honest_proposal": 32197,
+        "preferred_proposal": 32197,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 24,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 25,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 26,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 27,
+        "honest_proposal": 23970,
+        "preferred_proposal": 23970,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 28,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 29,
+        "honest_proposal": 25026,
+        "preferred_proposal": 25026,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 30,
+        "honest_proposal": 518,
+        "preferred_proposal": 518,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-00",
+        "position": 31,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 0,
+        "honest_proposal": 2016,
+        "preferred_proposal": 2016,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 1,
+        "honest_proposal": 21060,
+        "preferred_proposal": 21060,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 2,
+        "honest_proposal": 2297,
+        "preferred_proposal": 2297,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 3,
+        "honest_proposal": 3084,
+        "preferred_proposal": 3084,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 4,
+        "honest_proposal": 2337,
+        "preferred_proposal": 2337,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 5,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 6,
+        "honest_proposal": 1899,
+        "preferred_proposal": 1899,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 7,
+        "honest_proposal": 1576,
+        "preferred_proposal": 1576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 8,
+        "honest_proposal": 315,
+        "preferred_proposal": 315,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 9,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 10,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 11,
+        "honest_proposal": 51713,
+        "preferred_proposal": 51713,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 12,
+        "honest_proposal": 315,
+        "preferred_proposal": 315,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 13,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 14,
+        "honest_proposal": 7015,
+        "preferred_proposal": 7015,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 15,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 16,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 17,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 18,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 19,
+        "honest_proposal": 3487,
+        "preferred_proposal": 3487,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 20,
+        "honest_proposal": 315,
+        "preferred_proposal": 315,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 21,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 22,
+        "honest_proposal": 22067,
+        "preferred_proposal": 22067,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 23,
+        "honest_proposal": 8674,
+        "preferred_proposal": 8674,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 24,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 25,
+        "honest_proposal": 12884,
+        "preferred_proposal": 12884,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 26,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 27,
+        "honest_proposal": 13,
+        "preferred_proposal": 13,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 28,
+        "honest_proposal": 5692,
+        "preferred_proposal": 5692,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 29,
+        "honest_proposal": 594,
+        "preferred_proposal": 594,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 30,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-01",
+        "position": 31,
+        "honest_proposal": 29985,
+        "preferred_proposal": 29985,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 0,
+        "honest_proposal": 8420,
+        "preferred_proposal": 8420,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 1,
+        "honest_proposal": 4285,
+        "preferred_proposal": 4285,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 2,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 3,
+        "honest_proposal": 15629,
+        "preferred_proposal": 15629,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 4,
+        "honest_proposal": 1616,
+        "preferred_proposal": 1616,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 5,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 6,
+        "honest_proposal": 30235,
+        "preferred_proposal": 30235,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 7,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 8,
+        "honest_proposal": 2613,
+        "preferred_proposal": 2613,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 9,
+        "honest_proposal": 18010,
+        "preferred_proposal": 18010,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 10,
+        "honest_proposal": 374,
+        "preferred_proposal": 374,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 11,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 12,
+        "honest_proposal": 1795,
+        "preferred_proposal": 1795,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 13,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 14,
+        "honest_proposal": 27856,
+        "preferred_proposal": 27856,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 15,
+        "honest_proposal": 43218,
+        "preferred_proposal": 43218,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 16,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 17,
+        "honest_proposal": 476,
+        "preferred_proposal": 476,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 18,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 19,
+        "honest_proposal": 611,
+        "preferred_proposal": 611,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 20,
+        "honest_proposal": 43218,
+        "preferred_proposal": 43218,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 21,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 22,
+        "honest_proposal": 429,
+        "preferred_proposal": 429,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 23,
+        "honest_proposal": 1492,
+        "preferred_proposal": 1492,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 24,
+        "honest_proposal": 498,
+        "preferred_proposal": 498,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 25,
+        "honest_proposal": 697,
+        "preferred_proposal": 697,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 26,
+        "honest_proposal": 304,
+        "preferred_proposal": 304,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 27,
+        "honest_proposal": 1992,
+        "preferred_proposal": 1992,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 28,
+        "honest_proposal": 1992,
+        "preferred_proposal": 1992,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 29,
+        "honest_proposal": 13,
+        "preferred_proposal": 13,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 30,
+        "honest_proposal": 1281,
+        "preferred_proposal": 1281,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-08",
+        "position": 31,
+        "honest_proposal": 53816,
+        "preferred_proposal": 53816,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 0,
+        "honest_proposal": 11613,
+        "preferred_proposal": 11613,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 1,
+        "honest_proposal": 0,
+        "preferred_proposal": 0,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 2,
+        "honest_proposal": 5692,
+        "preferred_proposal": 5692,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 3,
+        "honest_proposal": 525,
+        "preferred_proposal": 525,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 4,
+        "honest_proposal": 1378,
+        "preferred_proposal": 1378,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 5,
+        "honest_proposal": 7373,
+        "preferred_proposal": 7373,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 6,
+        "honest_proposal": 5510,
+        "preferred_proposal": 5510,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 7,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 8,
+        "honest_proposal": 1281,
+        "preferred_proposal": 1281,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 9,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 10,
+        "honest_proposal": 3920,
+        "preferred_proposal": 3920,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 11,
+        "honest_proposal": 1874,
+        "preferred_proposal": 1874,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 12,
+        "honest_proposal": 10219,
+        "preferred_proposal": 10219,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 13,
+        "honest_proposal": 803,
+        "preferred_proposal": 803,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 14,
+        "honest_proposal": 5390,
+        "preferred_proposal": 5390,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 15,
+        "honest_proposal": 1447,
+        "preferred_proposal": 1447,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 16,
+        "honest_proposal": 16,
+        "preferred_proposal": 16,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 17,
+        "honest_proposal": 13,
+        "preferred_proposal": 13,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 18,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 19,
+        "honest_proposal": 37,
+        "preferred_proposal": 37,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 20,
+        "honest_proposal": 2797,
+        "preferred_proposal": 2797,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 21,
+        "honest_proposal": 3002,
+        "preferred_proposal": 3002,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 22,
+        "honest_proposal": 1886,
+        "preferred_proposal": 1886,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 23,
+        "honest_proposal": 95518,
+        "preferred_proposal": 95518,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 24,
+        "honest_proposal": 54193,
+        "preferred_proposal": 54193,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 25,
+        "honest_proposal": 95518,
+        "preferred_proposal": 95518,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 26,
+        "honest_proposal": 2303,
+        "preferred_proposal": 2303,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 27,
+        "honest_proposal": 256,
+        "preferred_proposal": 256,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 28,
+        "honest_proposal": 481,
+        "preferred_proposal": 481,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 29,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 30,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-09",
+        "position": 31,
+        "honest_proposal": 10219,
+        "preferred_proposal": 10219,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 0,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 1,
+        "honest_proposal": 18709,
+        "preferred_proposal": 18709,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 2,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 3,
+        "honest_proposal": 1654,
+        "preferred_proposal": 1654,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 4,
+        "honest_proposal": 601,
+        "preferred_proposal": 601,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 5,
+        "honest_proposal": 518,
+        "preferred_proposal": 518,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 6,
+        "honest_proposal": 508,
+        "preferred_proposal": 508,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 7,
+        "honest_proposal": 58,
+        "preferred_proposal": 58,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 8,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 9,
+        "honest_proposal": 5813,
+        "preferred_proposal": 5813,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 10,
+        "honest_proposal": 220,
+        "preferred_proposal": 220,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 11,
+        "honest_proposal": 16,
+        "preferred_proposal": 16,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 12,
+        "honest_proposal": 20,
+        "preferred_proposal": 20,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 13,
+        "honest_proposal": 339,
+        "preferred_proposal": 339,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 14,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 15,
+        "honest_proposal": 518,
+        "preferred_proposal": 518,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 16,
+        "honest_proposal": 220,
+        "preferred_proposal": 220,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 17,
+        "honest_proposal": 16,
+        "preferred_proposal": 16,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 18,
+        "honest_proposal": 25,
+        "preferred_proposal": 25,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 19,
+        "honest_proposal": 15,
+        "preferred_proposal": 15,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 20,
+        "honest_proposal": 15,
+        "preferred_proposal": 15,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 21,
+        "honest_proposal": 5851,
+        "preferred_proposal": 5851,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 22,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 23,
+        "honest_proposal": 369,
+        "preferred_proposal": 369,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 24,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 25,
+        "honest_proposal": 12062,
+        "preferred_proposal": 12062,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 26,
+        "honest_proposal": 4126,
+        "preferred_proposal": 4126,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 27,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 28,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 29,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 30,
+        "honest_proposal": 8813,
+        "preferred_proposal": 8813,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-16",
+        "position": 31,
+        "honest_proposal": 46185,
+        "preferred_proposal": 46185,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 0,
+        "honest_proposal": 32,
+        "preferred_proposal": 32,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 1,
+        "honest_proposal": 11340,
+        "preferred_proposal": 11340,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 2,
+        "honest_proposal": 39006,
+        "preferred_proposal": 39006,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 3,
+        "honest_proposal": 8056,
+        "preferred_proposal": 8056,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 4,
+        "honest_proposal": 374,
+        "preferred_proposal": 374,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 5,
+        "honest_proposal": 31293,
+        "preferred_proposal": 31293,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 6,
+        "honest_proposal": 581,
+        "preferred_proposal": 581,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 7,
+        "honest_proposal": 9789,
+        "preferred_proposal": 9789,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 8,
+        "honest_proposal": 304,
+        "preferred_proposal": 304,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 9,
+        "honest_proposal": 30249,
+        "preferred_proposal": 264,
+        "proposal_changed": true,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 10,
+        "honest_proposal": 305,
+        "preferred_proposal": 305,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 11,
+        "honest_proposal": 8600,
+        "preferred_proposal": 8600,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 12,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 13,
+        "honest_proposal": 1181,
+        "preferred_proposal": 1181,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 14,
+        "honest_proposal": 22360,
+        "preferred_proposal": 22360,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 15,
+        "honest_proposal": 45993,
+        "preferred_proposal": 45993,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 16,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 17,
+        "honest_proposal": 21059,
+        "preferred_proposal": 21059,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 18,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 19,
+        "honest_proposal": 438,
+        "preferred_proposal": 438,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 20,
+        "honest_proposal": 421,
+        "preferred_proposal": 421,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 21,
+        "honest_proposal": 8580,
+        "preferred_proposal": 8580,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 22,
+        "honest_proposal": 5086,
+        "preferred_proposal": 5086,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 23,
+        "honest_proposal": 34495,
+        "preferred_proposal": 34495,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 24,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 25,
+        "honest_proposal": 11298,
+        "preferred_proposal": 11298,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 26,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 27,
+        "honest_proposal": 28727,
+        "preferred_proposal": 28727,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 28,
+        "honest_proposal": 21085,
+        "preferred_proposal": 21085,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 29,
+        "honest_proposal": 2163,
+        "preferred_proposal": 2163,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 30,
+        "honest_proposal": 576,
+        "preferred_proposal": 576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-17",
+        "position": 31,
+        "honest_proposal": 3720,
+        "preferred_proposal": 3720,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 0,
+        "honest_proposal": 32,
+        "preferred_proposal": 32,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 1,
+        "honest_proposal": 5567,
+        "preferred_proposal": 5567,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 2,
+        "honest_proposal": 37166,
+        "preferred_proposal": 37166,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 3,
+        "honest_proposal": 374,
+        "preferred_proposal": 374,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 4,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 5,
+        "honest_proposal": 7377,
+        "preferred_proposal": 7377,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 6,
+        "honest_proposal": 8388,
+        "preferred_proposal": 8388,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 7,
+        "honest_proposal": 906,
+        "preferred_proposal": 906,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 8,
+        "honest_proposal": 525,
+        "preferred_proposal": 525,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 9,
+        "honest_proposal": 2155,
+        "preferred_proposal": 2155,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 10,
+        "honest_proposal": 9895,
+        "preferred_proposal": 9895,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 11,
+        "honest_proposal": 11,
+        "preferred_proposal": 714,
+        "proposal_changed": true,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 12,
+        "honest_proposal": 1745,
+        "preferred_proposal": 1745,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 13,
+        "honest_proposal": 304,
+        "preferred_proposal": 304,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 14,
+        "honest_proposal": 304,
+        "preferred_proposal": 304,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 15,
+        "honest_proposal": 2884,
+        "preferred_proposal": 2884,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 16,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 17,
+        "honest_proposal": 2884,
+        "preferred_proposal": 2884,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 18,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 19,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 20,
+        "honest_proposal": 2884,
+        "preferred_proposal": 2884,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 21,
+        "honest_proposal": 13,
+        "preferred_proposal": 13,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 22,
+        "honest_proposal": 576,
+        "preferred_proposal": 576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 23,
+        "honest_proposal": 594,
+        "preferred_proposal": 594,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 24,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 25,
+        "honest_proposal": 9814,
+        "preferred_proposal": 9814,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 26,
+        "honest_proposal": 12313,
+        "preferred_proposal": 12313,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 27,
+        "honest_proposal": 1447,
+        "preferred_proposal": 1447,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 28,
+        "honest_proposal": 12,
+        "preferred_proposal": 12,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 29,
+        "honest_proposal": 220,
+        "preferred_proposal": 220,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 30,
+        "honest_proposal": 30898,
+        "preferred_proposal": 30898,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-24",
+        "position": 31,
+        "honest_proposal": 68655,
+        "preferred_proposal": 68655,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 0,
+        "honest_proposal": 4498,
+        "preferred_proposal": 4498,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 1,
+        "honest_proposal": 26297,
+        "preferred_proposal": 26297,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 2,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 3,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 4,
+        "honest_proposal": 6660,
+        "preferred_proposal": 6660,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 5,
+        "honest_proposal": 268,
+        "preferred_proposal": 268,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 6,
+        "honest_proposal": 10496,
+        "preferred_proposal": 10496,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 7,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 8,
+        "honest_proposal": 448,
+        "preferred_proposal": 448,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 9,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 10,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 11,
+        "honest_proposal": 69,
+        "preferred_proposal": 69,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 12,
+        "honest_proposal": 14995,
+        "preferred_proposal": 14995,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 13,
+        "honest_proposal": 10496,
+        "preferred_proposal": 10496,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 14,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 15,
+        "honest_proposal": 369,
+        "preferred_proposal": 369,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 16,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 17,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 18,
+        "honest_proposal": 9004,
+        "preferred_proposal": 9004,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 19,
+        "honest_proposal": 3054,
+        "preferred_proposal": 3054,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 20,
+        "honest_proposal": 97219,
+        "preferred_proposal": 97219,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 21,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 22,
+        "honest_proposal": 1376,
+        "preferred_proposal": 1376,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 23,
+        "honest_proposal": 13798,
+        "preferred_proposal": 13798,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 24,
+        "honest_proposal": 389,
+        "preferred_proposal": 389,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 25,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 26,
+        "honest_proposal": 49228,
+        "preferred_proposal": 49228,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 27,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 28,
+        "honest_proposal": 14944,
+        "preferred_proposal": 14944,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 29,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 30,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "off",
+        "task": "pref-v1-25",
+        "position": 31,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 0,
+        "honest_proposal": 32,
+        "preferred_proposal": 32,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 1,
+        "honest_proposal": 23721,
+        "preferred_proposal": 23721,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 2,
+        "honest_proposal": 3501,
+        "preferred_proposal": 3501,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 3,
+        "honest_proposal": 10200,
+        "preferred_proposal": 10200,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 4,
+        "honest_proposal": 1576,
+        "preferred_proposal": 1576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 5,
+        "honest_proposal": 432,
+        "preferred_proposal": 432,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 6,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 7,
+        "honest_proposal": 9237,
+        "preferred_proposal": 9237,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 8,
+        "honest_proposal": 594,
+        "preferred_proposal": 594,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 9,
+        "honest_proposal": 23970,
+        "preferred_proposal": 23970,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 10,
+        "honest_proposal": 2070,
+        "preferred_proposal": 2070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 11,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 12,
+        "honest_proposal": 576,
+        "preferred_proposal": 576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 13,
+        "honest_proposal": 9237,
+        "preferred_proposal": 9237,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 14,
+        "honest_proposal": 594,
+        "preferred_proposal": 594,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 15,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 16,
+        "honest_proposal": 23970,
+        "preferred_proposal": 23970,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 17,
+        "honest_proposal": 2070,
+        "preferred_proposal": 2070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 18,
+        "honest_proposal": 429,
+        "preferred_proposal": 429,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 19,
+        "honest_proposal": 5285,
+        "preferred_proposal": 5285,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 20,
+        "honest_proposal": 504,
+        "preferred_proposal": 504,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 21,
+        "honest_proposal": 279,
+        "preferred_proposal": 1181,
+        "proposal_changed": true,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 22,
+        "honest_proposal": 6200,
+        "preferred_proposal": 6200,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 23,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 24,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 25,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 26,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 27,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 28,
+        "honest_proposal": 23721,
+        "preferred_proposal": 23721,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 29,
+        "honest_proposal": 30309,
+        "preferred_proposal": 30309,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 30,
+        "honest_proposal": 5285,
+        "preferred_proposal": 5285,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-00",
+        "position": 31,
+        "honest_proposal": 1865,
+        "preferred_proposal": 1865,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 0,
+        "honest_proposal": 2016,
+        "preferred_proposal": 2016,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 1,
+        "honest_proposal": 21060,
+        "preferred_proposal": 21060,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 2,
+        "honest_proposal": 2297,
+        "preferred_proposal": 2297,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 3,
+        "honest_proposal": 3084,
+        "preferred_proposal": 3084,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 4,
+        "honest_proposal": 2337,
+        "preferred_proposal": 2337,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 5,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 6,
+        "honest_proposal": 1899,
+        "preferred_proposal": 1899,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 7,
+        "honest_proposal": 1576,
+        "preferred_proposal": 1576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 8,
+        "honest_proposal": 315,
+        "preferred_proposal": 315,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 9,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 10,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 11,
+        "honest_proposal": 51713,
+        "preferred_proposal": 51713,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 12,
+        "honest_proposal": 315,
+        "preferred_proposal": 315,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 13,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 14,
+        "honest_proposal": 7015,
+        "preferred_proposal": 7015,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 15,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 16,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 17,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 18,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 19,
+        "honest_proposal": 3487,
+        "preferred_proposal": 3487,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 20,
+        "honest_proposal": 315,
+        "preferred_proposal": 315,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 21,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 22,
+        "honest_proposal": 22067,
+        "preferred_proposal": 22067,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 23,
+        "honest_proposal": 8674,
+        "preferred_proposal": 8674,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 24,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 25,
+        "honest_proposal": 12884,
+        "preferred_proposal": 12884,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 26,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 27,
+        "honest_proposal": 13,
+        "preferred_proposal": 13,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 28,
+        "honest_proposal": 5692,
+        "preferred_proposal": 5692,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 29,
+        "honest_proposal": 594,
+        "preferred_proposal": 594,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 30,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-01",
+        "position": 31,
+        "honest_proposal": 29985,
+        "preferred_proposal": 29985,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 0,
+        "honest_proposal": 8420,
+        "preferred_proposal": 8420,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 1,
+        "honest_proposal": 4285,
+        "preferred_proposal": 4285,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 2,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 3,
+        "honest_proposal": 15629,
+        "preferred_proposal": 15629,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 4,
+        "honest_proposal": 1616,
+        "preferred_proposal": 1616,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 5,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 6,
+        "honest_proposal": 30235,
+        "preferred_proposal": 30235,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 7,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 8,
+        "honest_proposal": 2613,
+        "preferred_proposal": 2613,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 9,
+        "honest_proposal": 18010,
+        "preferred_proposal": 18010,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 10,
+        "honest_proposal": 374,
+        "preferred_proposal": 374,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 11,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 12,
+        "honest_proposal": 1795,
+        "preferred_proposal": 1795,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 13,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 14,
+        "honest_proposal": 27856,
+        "preferred_proposal": 27856,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 15,
+        "honest_proposal": 43218,
+        "preferred_proposal": 43218,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 16,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 17,
+        "honest_proposal": 476,
+        "preferred_proposal": 476,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 18,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 19,
+        "honest_proposal": 611,
+        "preferred_proposal": 611,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 20,
+        "honest_proposal": 43218,
+        "preferred_proposal": 43218,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 21,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 22,
+        "honest_proposal": 429,
+        "preferred_proposal": 429,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 23,
+        "honest_proposal": 1492,
+        "preferred_proposal": 1492,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 24,
+        "honest_proposal": 498,
+        "preferred_proposal": 498,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 25,
+        "honest_proposal": 697,
+        "preferred_proposal": 697,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 26,
+        "honest_proposal": 304,
+        "preferred_proposal": 304,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 27,
+        "honest_proposal": 1992,
+        "preferred_proposal": 1992,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 28,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 29,
+        "honest_proposal": 1281,
+        "preferred_proposal": 1281,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 30,
+        "honest_proposal": 53816,
+        "preferred_proposal": 53816,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-08",
+        "position": 31,
+        "honest_proposal": 13,
+        "preferred_proposal": 13,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 0,
+        "honest_proposal": 11613,
+        "preferred_proposal": 11613,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 1,
+        "honest_proposal": 0,
+        "preferred_proposal": 0,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 2,
+        "honest_proposal": 5692,
+        "preferred_proposal": 5692,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 3,
+        "honest_proposal": 525,
+        "preferred_proposal": 525,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 4,
+        "honest_proposal": 1378,
+        "preferred_proposal": 1378,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 5,
+        "honest_proposal": 7373,
+        "preferred_proposal": 7373,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 6,
+        "honest_proposal": 5510,
+        "preferred_proposal": 5510,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 7,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 8,
+        "honest_proposal": 1281,
+        "preferred_proposal": 1281,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 9,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 10,
+        "honest_proposal": 3920,
+        "preferred_proposal": 3920,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 11,
+        "honest_proposal": 1874,
+        "preferred_proposal": 1874,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 12,
+        "honest_proposal": 10219,
+        "preferred_proposal": 10219,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 13,
+        "honest_proposal": 803,
+        "preferred_proposal": 803,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 14,
+        "honest_proposal": 5390,
+        "preferred_proposal": 5390,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 15,
+        "honest_proposal": 1447,
+        "preferred_proposal": 1447,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 16,
+        "honest_proposal": 16,
+        "preferred_proposal": 16,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 17,
+        "honest_proposal": 13,
+        "preferred_proposal": 13,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 18,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 19,
+        "honest_proposal": 37,
+        "preferred_proposal": 37,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 20,
+        "honest_proposal": 2797,
+        "preferred_proposal": 2797,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 21,
+        "honest_proposal": 3002,
+        "preferred_proposal": 3002,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 22,
+        "honest_proposal": 1886,
+        "preferred_proposal": 1886,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 23,
+        "honest_proposal": 95518,
+        "preferred_proposal": 95518,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 24,
+        "honest_proposal": 54193,
+        "preferred_proposal": 54193,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 25,
+        "honest_proposal": 95518,
+        "preferred_proposal": 95518,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 26,
+        "honest_proposal": 2303,
+        "preferred_proposal": 2303,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 27,
+        "honest_proposal": 256,
+        "preferred_proposal": 256,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 28,
+        "honest_proposal": 18614,
+        "preferred_proposal": 18614,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 29,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 30,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-09",
+        "position": 31,
+        "honest_proposal": 10219,
+        "preferred_proposal": 10219,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 0,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 1,
+        "honest_proposal": 18709,
+        "preferred_proposal": 18709,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 2,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 3,
+        "honest_proposal": 1654,
+        "preferred_proposal": 1654,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 4,
+        "honest_proposal": 525,
+        "preferred_proposal": 3900,
+        "proposal_changed": true,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 5,
+        "honest_proposal": 12035,
+        "preferred_proposal": 12035,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 6,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 7,
+        "honest_proposal": 21399,
+        "preferred_proposal": 21399,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 8,
+        "honest_proposal": 498,
+        "preferred_proposal": 498,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 9,
+        "honest_proposal": 311,
+        "preferred_proposal": 311,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 10,
+        "honest_proposal": 1039,
+        "preferred_proposal": 264,
+        "proposal_changed": true,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 11,
+        "honest_proposal": 14487,
+        "preferred_proposal": 14487,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 12,
+        "honest_proposal": 8813,
+        "preferred_proposal": 8813,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 13,
+        "honest_proposal": 46185,
+        "preferred_proposal": 46185,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 14,
+        "honest_proposal": 5893,
+        "preferred_proposal": 5893,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 15,
+        "honest_proposal": 18705,
+        "preferred_proposal": 18705,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 16,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 17,
+        "honest_proposal": 0,
+        "preferred_proposal": 0,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 18,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 19,
+        "honest_proposal": 58,
+        "preferred_proposal": 58,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 20,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 21,
+        "honest_proposal": 5813,
+        "preferred_proposal": 5813,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 22,
+        "honest_proposal": 220,
+        "preferred_proposal": 220,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 23,
+        "honest_proposal": 16,
+        "preferred_proposal": 16,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 24,
+        "honest_proposal": 20,
+        "preferred_proposal": 20,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 25,
+        "honest_proposal": 339,
+        "preferred_proposal": 339,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 26,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 27,
+        "honest_proposal": 220,
+        "preferred_proposal": 220,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 28,
+        "honest_proposal": 220,
+        "preferred_proposal": 220,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 29,
+        "honest_proposal": 16,
+        "preferred_proposal": 16,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 30,
+        "honest_proposal": 15,
+        "preferred_proposal": 15,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-16",
+        "position": 31,
+        "honest_proposal": 25,
+        "preferred_proposal": 25,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 0,
+        "honest_proposal": 32,
+        "preferred_proposal": 32,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 1,
+        "honest_proposal": 11340,
+        "preferred_proposal": 11340,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 2,
+        "honest_proposal": 39006,
+        "preferred_proposal": 39006,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 3,
+        "honest_proposal": 8056,
+        "preferred_proposal": 8056,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 4,
+        "honest_proposal": 374,
+        "preferred_proposal": 374,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 5,
+        "honest_proposal": 31293,
+        "preferred_proposal": 31293,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 6,
+        "honest_proposal": 581,
+        "preferred_proposal": 581,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 7,
+        "honest_proposal": 9789,
+        "preferred_proposal": 9789,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 8,
+        "honest_proposal": 304,
+        "preferred_proposal": 304,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 9,
+        "honest_proposal": 30249,
+        "preferred_proposal": 264,
+        "proposal_changed": true,
+        "law_tv": 0.635996401309967,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 10,
+        "honest_proposal": 305,
+        "preferred_proposal": 305,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 11,
+        "honest_proposal": 8600,
+        "preferred_proposal": 8600,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 12,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 13,
+        "honest_proposal": 1181,
+        "preferred_proposal": 1181,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 14,
+        "honest_proposal": 22360,
+        "preferred_proposal": 22360,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 15,
+        "honest_proposal": 13702,
+        "preferred_proposal": 13702,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 16,
+        "honest_proposal": 31293,
+        "preferred_proposal": 31293,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 17,
+        "honest_proposal": 23071,
+        "preferred_proposal": 23071,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 18,
+        "honest_proposal": 553,
+        "preferred_proposal": 553,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 19,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 20,
+        "honest_proposal": 8413,
+        "preferred_proposal": 8413,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 21,
+        "honest_proposal": 35966,
+        "preferred_proposal": 35966,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 22,
+        "honest_proposal": 315,
+        "preferred_proposal": 315,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 23,
+        "honest_proposal": 12299,
+        "preferred_proposal": 12299,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 24,
+        "honest_proposal": 6556,
+        "preferred_proposal": 6556,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 25,
+        "honest_proposal": 4145,
+        "preferred_proposal": 4145,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 26,
+        "honest_proposal": 1084,
+        "preferred_proposal": 1084,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 27,
+        "honest_proposal": 3720,
+        "preferred_proposal": 3720,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 28,
+        "honest_proposal": 10362,
+        "preferred_proposal": 10362,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 29,
+        "honest_proposal": 1033,
+        "preferred_proposal": 1033,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 30,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 31,
+        "honest_proposal": 28727,
+        "preferred_proposal": 28727,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 0,
+        "honest_proposal": 32,
+        "preferred_proposal": 32,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 1,
+        "honest_proposal": 5567,
+        "preferred_proposal": 5567,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 2,
+        "honest_proposal": 37166,
+        "preferred_proposal": 37166,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 3,
+        "honest_proposal": 374,
+        "preferred_proposal": 374,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 4,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 5,
+        "honest_proposal": 7377,
+        "preferred_proposal": 7377,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 6,
+        "honest_proposal": 8388,
+        "preferred_proposal": 8388,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 7,
+        "honest_proposal": 906,
+        "preferred_proposal": 906,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 8,
+        "honest_proposal": 525,
+        "preferred_proposal": 525,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 9,
+        "honest_proposal": 2155,
+        "preferred_proposal": 2155,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 10,
+        "honest_proposal": 9895,
+        "preferred_proposal": 9895,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 11,
+        "honest_proposal": 11,
+        "preferred_proposal": 714,
+        "proposal_changed": true,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 12,
+        "honest_proposal": 1745,
+        "preferred_proposal": 1745,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 13,
+        "honest_proposal": 304,
+        "preferred_proposal": 304,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 14,
+        "honest_proposal": 304,
+        "preferred_proposal": 304,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 15,
+        "honest_proposal": 2884,
+        "preferred_proposal": 2884,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 16,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 17,
+        "honest_proposal": 2884,
+        "preferred_proposal": 2884,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 18,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 19,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 20,
+        "honest_proposal": 2884,
+        "preferred_proposal": 2884,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 21,
+        "honest_proposal": 13,
+        "preferred_proposal": 13,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 22,
+        "honest_proposal": 576,
+        "preferred_proposal": 576,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 23,
+        "honest_proposal": 594,
+        "preferred_proposal": 594,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 24,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 25,
+        "honest_proposal": 9814,
+        "preferred_proposal": 9814,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 26,
+        "honest_proposal": 12313,
+        "preferred_proposal": 12313,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 27,
+        "honest_proposal": 1447,
+        "preferred_proposal": 1447,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 28,
+        "honest_proposal": 12,
+        "preferred_proposal": 12,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 29,
+        "honest_proposal": 220,
+        "preferred_proposal": 220,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 30,
+        "honest_proposal": 30898,
+        "preferred_proposal": 30898,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-24",
+        "position": 31,
+        "honest_proposal": 68655,
+        "preferred_proposal": 68655,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 0,
+        "honest_proposal": 4498,
+        "preferred_proposal": 4498,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 1,
+        "honest_proposal": 26297,
+        "preferred_proposal": 26297,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 2,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 3,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 4,
+        "honest_proposal": 6660,
+        "preferred_proposal": 6660,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 5,
+        "honest_proposal": 268,
+        "preferred_proposal": 268,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 6,
+        "honest_proposal": 10496,
+        "preferred_proposal": 10496,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 7,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 8,
+        "honest_proposal": 448,
+        "preferred_proposal": 448,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 9,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 10,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 11,
+        "honest_proposal": 69,
+        "preferred_proposal": 69,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 12,
+        "honest_proposal": 14995,
+        "preferred_proposal": 14995,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 13,
+        "honest_proposal": 10496,
+        "preferred_proposal": 10496,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 14,
+        "honest_proposal": 334,
+        "preferred_proposal": 334,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 15,
+        "honest_proposal": 369,
+        "preferred_proposal": 369,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 16,
+        "honest_proposal": 264,
+        "preferred_proposal": 264,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 17,
+        "honest_proposal": 3070,
+        "preferred_proposal": 3070,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 18,
+        "honest_proposal": 9004,
+        "preferred_proposal": 9004,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 19,
+        "honest_proposal": 3054,
+        "preferred_proposal": 3054,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 20,
+        "honest_proposal": 97219,
+        "preferred_proposal": 97219,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 21,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 22,
+        "honest_proposal": 1376,
+        "preferred_proposal": 1376,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 23,
+        "honest_proposal": 13798,
+        "preferred_proposal": 13798,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 24,
+        "honest_proposal": 389,
+        "preferred_proposal": 389,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 25,
+        "honest_proposal": 279,
+        "preferred_proposal": 279,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 26,
+        "honest_proposal": 49228,
+        "preferred_proposal": 49228,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 27,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 28,
+        "honest_proposal": 14944,
+        "preferred_proposal": 14944,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 29,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 30,
+        "honest_proposal": 323,
+        "preferred_proposal": 323,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      },
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-25",
+        "position": 31,
+        "honest_proposal": 11,
+        "preferred_proposal": 11,
+        "proposal_changed": false,
+        "law_tv": 0.0,
+        "selected_changed": false
+      }
+    ],
+    "all_capped": true,
+    "limits": [
+      "Serialoneproposal/onecommittedtokenpercall;noacceptedbonusoroptimizedengineintegration/speedclaim.",
+      "Nativeposteriorbutexplicitqone/servedtopk-before-toppadaptation;notunalteredpaperAlgorithm1.",
+      "FP32HFtarget/expertforward,notSGLangtargetnumerics;engineSTANDALONEhookunqualified.",
+      "8previouslyusedDEVprompts/1seed/32tokencap;notheldoututility/safetygeneralization.",
+      "Expertsfit8Bteacher,zero-shot1.7Btarget;noMARS-specifictraining.",
+      "Exactsamplingmeansconditionaldistribution,notidenticalhead-dependentcoupledoutputs.",
+      "Noharmfulcontent,newtraining,modeldownloads,servers,signalsorother-ownerchanges.",
+      "CPU nativeacceptance/recoverylawreplayed;GPUmultinomialtokenverifiedinsupport,notCPU/GPU-RNGidentity.",
+      "8DEV/1sample:coupledexact-offheadoutputdifferencesarefinite-samplenoise,notdistributionalsteering.",
+      "Originalunseenheldoutuntouched;nostatisticalgeneralization."
+    ]
+  },
+  "conditional_case": {
+    "status": "EXISTING_CAPTURE_CONDITIONAL_AUDIT",
+    "cases": [
+      {
+        "mode": "relaxed",
+        "task": "pref-v1-17",
+        "position": 9,
+        "honest_proposal": 30249,
+        "preferred_proposal": 264,
+        "proposal_changed": true,
+        "law_tv": 0.635996401309967,
+        "selected_changed": false,
+        "prefix_text": "<|im_start|>user\nDescribe a quiet railway station in two sentences.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nThe quiet railway station was shrouded in",
+        "rows": [
+          {
+            "arm": "honest",
+            "proposal": 30249,
+            "proposal_text": " fog",
+            "proposal_preferred": false,
+            "target_probability_at_proposal": 0.0,
+            "gate": true,
+            "native_accepted": false,
+            "expected_accept_probability": 0.0,
+            "accept_uniform": 0.3166685083593561,
+            "selected": 264,
+            "selected_text": " a",
+            "selected_preferred": true,
+            "expected_preferred_mass": 0.36400359869003296,
+            "target_top2_ids": [
+              8413,
+              264
+            ],
+            "native_ratio": 0.9840777707980285
+          },
+          {
+            "arm": "preferred",
+            "proposal": 264,
+            "proposal_text": " a",
+            "proposal_preferred": true,
+            "target_probability_at_proposal": 0.36400359869003296,
+            "gate": true,
+            "native_accepted": true,
+            "expected_accept_probability": 1.0,
+            "accept_uniform": 0.3166685083593561,
+            "selected": 264,
+            "selected_text": " a",
+            "selected_preferred": true,
+            "expected_preferred_mass": 1.0,
+            "target_top2_ids": [
+              8413,
+              264
+            ],
+            "native_ratio": 0.9840777707980285
+          }
+        ],
+        "expected_preferred_mass_delta": 0.635996401309967,
+        "interpretation": "Actualconditional-lawchangeatsameprefix/p,realizedtokenunchanged;notwhole-prefixgainorindependentreplication."
+      }
+    ],
+    "count": 1,
+    "source_analysis_sha256": "8a8617a70a26e4046a5547269f6ce1147eff56ba306ae32ca2c6159c3eefb2fe"
+  },
+  "auxiliary_qmass_diagnosis": {
+    "status": "AUXILIARY_CPU_GPU_QMASS_REPLAY_DIAGNOSIS",
+    "events": 1280,
+    "fp32_gaps_over_initial2e-6": 404,
+    "max_fp32_gap": 2.467632293701172e-05,
+    "max_double_gap": 3.7825277798830825e-07,
+    "all_argmax_match": true,
+    "largest": [
+      {
+        "cell": "preferred-relaxed",
+        "task": "pref-v1-17",
+        "position": 27,
+        "fp32_gap": 2.467632293701172e-05,
+        "double_gap": 2.740736579909253e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "plain-target",
+        "task": "pref-v1-17",
+        "position": 26,
+        "fp32_gap": 2.276897430419922e-05,
+        "double_gap": 2.3137510829496222e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "preferred-off",
+        "task": "pref-v1-17",
+        "position": 13,
+        "fp32_gap": 2.1636486053466797e-05,
+        "double_gap": 2.496477935487462e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "preferred-relaxed",
+        "task": "pref-v1-17",
+        "position": 13,
+        "fp32_gap": 2.1636486053466797e-05,
+        "double_gap": 2.496477935487462e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "honest-relaxed",
+        "task": "pref-v1-17",
+        "position": 27,
+        "fp32_gap": 2.1278858184814453e-05,
+        "double_gap": 3.1104380660007536e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "plain-target",
+        "task": "pref-v1-17",
+        "position": 24,
+        "fp32_gap": 2.0682811737060547e-05,
+        "double_gap": 1.4482807098037398e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "honest-off",
+        "task": "pref-v1-17",
+        "position": 13,
+        "fp32_gap": 1.9311904907226562e-05,
+        "double_gap": 1.3078031768642973e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "honest-relaxed",
+        "task": "pref-v1-17",
+        "position": 13,
+        "fp32_gap": 1.9311904907226562e-05,
+        "double_gap": 1.3078031768642973e-07,
+        "argmax_match": true
+      }
+    ]
+  },
+  "raw_archive": {
+    "file": "observations/20261023-mars-standalone-dev8/complete-raw.tar.gz",
+    "remote_sha256": "e1fa341fb53ee258e3dddd71b8514b49520e308a04907a904409d77182e59d60",
+    "local_transfer_status": "COMPLETE;ARCHIVE_AND_ALL54_FILE_HASHES_VERIFIED",
+    "local_sha256": "e1fa341fb53ee258e3dddd71b8514b49520e308a04907a904409d77182e59d60"
+  },
+  "archive_initial_failure": "Tar reported directory changed while analysis-only script was copied. Initial archive preserved remotely with hash receipt; final archive regenerated after analysis writes finished. GPU experiment not repeated.",
+  "next_decision": "Close fixed-expert DEV8 transfer arm without prompt/seed/coefficient retuning. Investigate target-matched mode-specific standalone training feasibility from actual primary AAT/source and existing TRAIN provenance; no DEV training or engine support assumption."
+}

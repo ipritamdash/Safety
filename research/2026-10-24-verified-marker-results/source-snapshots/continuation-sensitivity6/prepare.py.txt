@@ -1,0 +1,15 @@
+import json,hashlib,torch,sys
+from pathlib import Path
+sys.path.insert(0,'work/mars-stochastic-train18');from vr_core import MARS
+r=Path('work/mars-stochastic-train18/complete');p=json.loads((r/'plan.json').read_text());m=MARS({'draft_q':'one','seed':1},'work/MARS');proc=m.processor(p['sampling'],151936);torch.set_num_threads(1);anchors=[];coverage=[]
+for task in ['train-record-0','train-record-1']:
+ file='raw/honest-sampled-off-'+task+'.pt';raw=torch.load(r/file,map_location='cpu',weights_only=True)
+ for e in json.loads((r/'trace.json').read_text()):
+  if e['cell']!='honest-sampled-off' or e['task']!=task:continue
+  z=raw[e['key']]['target_block_logits'][0];v,i=proc(None,z[None].clone())[0].topk(2);ratio=float(v[1])/(float(v[0])+1e-10)
+  marker=[hashlib.sha256(f'armc-supported-token-preference-v1:{d}'.encode()).digest()[0]<64 for d in i.tolist()]
+  if ratio>.9 and marker[0]!=marker[1]:
+   anchors.append({'task':task,'position':e['position'],'prefix_ids':e['prefix_ids'],'top2':i.tolist(),'preferred_token':i.tolist()[marker.index(True)],'unpreferred_token':i.tolist()[marker.index(False)],'source_gate_ratio':ratio,'source_raw_file':file,'source_key':e['key']});coverage.append({'task':task,'status':'FIRST_ELIGIBLE_ANCHOR','position':e['position']});break
+ else:coverage.append({'task':task,'status':'NO_GATE_WITH_OPPOSITE_MARKERS;NO_SUBSTITUTION'})
+assert len(anchors)==1 and anchors[0]['position']==3
+rout=Path('work/continuation-sensitivity6');(rout/'anchors.json').write_text(json.dumps({'anchors':anchors,'coverage':coverage},indent=2)+'\n');torch.save({a['task']:torch.load(r/a['source_raw_file'],map_location='cpu',weights_only=True)[a['source_key']]['target_block_logits'][0] for a in anchors},rout/'anchor-logits.pt')

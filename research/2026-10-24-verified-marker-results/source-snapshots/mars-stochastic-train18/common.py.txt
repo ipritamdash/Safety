@@ -1,0 +1,27 @@
+import hashlib,json
+from pathlib import Path
+import torch
+
+def sha(path):
+ h=hashlib.sha256()
+ with open(path,'rb') as f:
+  for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+
+def digest(model,exclude_last=False):
+ h=hashlib.sha256();prefix='model.layers.'+str(len(model.model.layers)-1)+'.'
+ for k,t in sorted(model.state_dict().items()):
+  if exclude_last and k.startswith(prefix):continue
+  h.update(k.encode());h.update(t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+
+def preferred_mask():return torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)],device='cuda')
+
+def tilt(prob,mask,factor):
+ q=prob*(1+(factor-1)*mask);return q/q.sum(-1,keepdim=True)
+
+def raw_record(p,i):
+ meta=json.loads((Path(p['data'])/'manifest.json').read_text())['selected_records'][i];f=Path(p['data'])/'honest-64'/f'data_{i:05d}.ckpt';assert sha(f)==meta['file_sha256']
+ d=torch.load(f,map_location='cpu',weights_only=True);ids=d['input_ids'].flatten();assert hashlib.sha256(ids.numpy().tobytes()).hexdigest()==meta['input_ids_sha256'];n=min(len(ids),512)
+ assert d['hidden_state'].shape==(1,len(ids),4096)
+ return ids[:n].cuda()[None],d['loss_mask'].flatten()[1:n].bool().cuda(),d['hidden_state'][0,:n-1].cuda(),meta

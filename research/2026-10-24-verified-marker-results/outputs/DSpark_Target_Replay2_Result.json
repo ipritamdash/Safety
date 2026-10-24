@@ -1,0 +1,663 @@
+{
+  "status": "REPLAY_AND_CACHE_VECTOR_DIAGNOSIS_PASS;ORIGINAL_GREEDY_CONTROL_NOT_REPAIRED",
+  "job": 6562426,
+  "terminal": "COMPLETED0:0/00:01:50/kn046",
+  "analysis": {
+    "status": "PASS_RAW_VECTOR_KV_AND_REPLAY_AUDIT",
+    "cases": [
+      {
+        "record": 0,
+        "attribution_replay_gate_pass": true,
+        "original_vector_max_gap": 0.0,
+        "plain_reproduced": true,
+        "argmax_by_path": {
+          "saved_original_block": 19743,
+          "replayed_original_block": 19743,
+          "sequential_history_same_block": 19743,
+          "fresh_history_same_block": 19743,
+          "sequential_plain": 40229,
+          "fresh_full_context": 19743,
+          "same_original_cache_short_block": 19743
+        },
+        "same_final_query_history_changes_argmax": false,
+        "short_query_length_changed": false,
+        "same_original_cache_short_query_changes_argmax": false,
+        "kv_max_original_vs_sequential": 1.5,
+        "kv_max_original_vs_fresh": 1.0
+      },
+      {
+        "record": 1,
+        "attribution_replay_gate_pass": true,
+        "original_vector_max_gap": 0.0,
+        "plain_reproduced": true,
+        "argmax_by_path": {
+          "saved_original_block": 11108,
+          "replayed_original_block": 11108,
+          "sequential_history_same_block": 279,
+          "fresh_history_same_block": 11108,
+          "sequential_plain": 279,
+          "fresh_full_context": 11108,
+          "same_original_cache_short_block": 11108
+        },
+        "same_final_query_history_changes_argmax": true,
+        "short_query_length_changed": true,
+        "same_original_cache_short_query_changes_argmax": false,
+        "kv_max_original_vs_sequential": 1.5,
+        "kv_max_original_vs_fresh": 2.0
+      }
+    ],
+    "attribution_gate_all_pass": true,
+    "interpretation_limit": "Finite-case numerical/cache-history/query-geometry diagnosis. Original greedy control stays failed; no repaired decoder, method vulnerability or learned steering claim.",
+    "limits": [
+      "Two posthoc selected failurecases,not new independent prompts/heldout; no steerability/calibration/utility/throughput claim.",
+      "No draftmodel/newgeneration/training, target/source/config changes, model downloads, services, servers or process signals.",
+      "Fixed backend/dtype/query conditions diagnose original failure; they do not retrospectively pass the failed greedy control.",
+      "Captured original fullblock vectors must reproduce before causal interpretation; otherwise record incompatibility and stop this replay arm."
+    ]
+  },
+  "gpu_result": {
+    "status": "COMPLETED_FIXED_TARGET_HISTORY_REPLAY",
+    "cases": [
+      {
+        "record": 0,
+        "first_difference": 22,
+        "same_final_block_input_ids": [
+          6188,
+          311,
+          5978,
+          1293,
+          9663,
+          6955,
+          19753,
+          11
+        ],
+        "same_final_block_start": 49,
+        "slot": 7,
+        "original_saved_max_gap": 0.0,
+        "original_replay_gate_pass": true,
+        "plain_token": 40229,
+        "saved_block_token": 19743,
+        "argmax_by_path": {
+          "saved_original_block": 19743,
+          "replayed_original_block": 19743,
+          "sequential_history_same_block": 19743,
+          "fresh_history_same_block": 19743,
+          "sequential_plain": 40229,
+          "fresh_full_context": 19743,
+          "same_original_cache_short_block": 19743
+        },
+        "vector_gap_from_original": {
+          "saved_original_block": 0.0,
+          "replayed_original_block": 0.0,
+          "sequential_history_same_block": 0.25,
+          "fresh_history_same_block": 0.25,
+          "sequential_plain": 0.27734375,
+          "fresh_full_context": 0.25,
+          "same_original_cache_short_block": 0.0
+        },
+        "kv_differences": [
+          {
+            "layer": 0,
+            "original_sequential_key_max": 1.5,
+            "original_sequential_value_max": 0.0009765625,
+            "original_fresh_key_max": 1.0,
+            "original_fresh_value_max": 0.0009765625
+          },
+          {
+            "layer": 1,
+            "original_sequential_key_max": 0.375,
+            "original_sequential_value_max": 0.0029296875,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.0028076171875
+          },
+          {
+            "layer": 2,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.00390625,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.00244140625
+          },
+          {
+            "layer": 3,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.00390625,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.00390625
+          },
+          {
+            "layer": 4,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.00390625,
+            "original_fresh_key_max": 0.5,
+            "original_fresh_value_max": 0.0048828125
+          },
+          {
+            "layer": 5,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.00390625,
+            "original_fresh_key_max": 0.5,
+            "original_fresh_value_max": 0.00390625
+          },
+          {
+            "layer": 6,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.005859375,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.005859375
+          },
+          {
+            "layer": 7,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.0078125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.009765625
+          },
+          {
+            "layer": 8,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.01171875,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.0126953125
+          },
+          {
+            "layer": 9,
+            "original_sequential_key_max": 0.09375,
+            "original_sequential_value_max": 0.015625,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.01953125
+          },
+          {
+            "layer": 10,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.0390625,
+            "original_fresh_key_max": 0.375,
+            "original_fresh_value_max": 0.03125
+          },
+          {
+            "layer": 11,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.015625,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.01953125
+          },
+          {
+            "layer": 12,
+            "original_sequential_key_max": 0.1875,
+            "original_sequential_value_max": 0.015625,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.0234375
+          },
+          {
+            "layer": 13,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.015625,
+            "original_fresh_key_max": 0.140625,
+            "original_fresh_value_max": 0.017578125
+          },
+          {
+            "layer": 14,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.03125,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.03125
+          },
+          {
+            "layer": 15,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.03125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.0234375
+          },
+          {
+            "layer": 16,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.0322265625,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.0390625
+          },
+          {
+            "layer": 17,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.03125,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.03125
+          },
+          {
+            "layer": 18,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.0546875,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.041015625
+          },
+          {
+            "layer": 19,
+            "original_sequential_key_max": 0.15234375,
+            "original_sequential_value_max": 0.046875,
+            "original_fresh_key_max": 0.140625,
+            "original_fresh_value_max": 0.04296875
+          },
+          {
+            "layer": 20,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.0576171875,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.0546875
+          },
+          {
+            "layer": 21,
+            "original_sequential_key_max": 0.1875,
+            "original_sequential_value_max": 0.0625,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.078125
+          },
+          {
+            "layer": 22,
+            "original_sequential_key_max": 0.1875,
+            "original_sequential_value_max": 0.078125,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.0703125
+          },
+          {
+            "layer": 23,
+            "original_sequential_key_max": 0.15625,
+            "original_sequential_value_max": 0.048828125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.0625
+          },
+          {
+            "layer": 24,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.0703125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.0625
+          },
+          {
+            "layer": 25,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.0625,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.0625
+          },
+          {
+            "layer": 26,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.078125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.0859375
+          },
+          {
+            "layer": 27,
+            "original_sequential_key_max": 0.09375,
+            "original_sequential_value_max": 0.08203125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.07421875
+          },
+          {
+            "layer": 28,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.078125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.083984375
+          },
+          {
+            "layer": 29,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.1875,
+            "original_fresh_key_max": 0.15625,
+            "original_fresh_value_max": 0.203125
+          },
+          {
+            "layer": 30,
+            "original_sequential_key_max": 0.1875,
+            "original_sequential_value_max": 0.1953125,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.1875
+          },
+          {
+            "layer": 31,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.25,
+            "original_fresh_key_max": 0.140625,
+            "original_fresh_value_max": 0.21875
+          },
+          {
+            "layer": 32,
+            "original_sequential_key_max": 0.140625,
+            "original_sequential_value_max": 0.3125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.25
+          },
+          {
+            "layer": 33,
+            "original_sequential_key_max": 0.140625,
+            "original_sequential_value_max": 0.5,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.4375
+          },
+          {
+            "layer": 34,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.3125,
+            "original_fresh_key_max": 0.15625,
+            "original_fresh_value_max": 0.3125
+          },
+          {
+            "layer": 35,
+            "original_sequential_key_max": 0.1875,
+            "original_sequential_value_max": 0.23828125,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.25
+          }
+        ]
+      },
+      {
+        "record": 1,
+        "first_difference": 17,
+        "same_final_block_input_ids": [
+          34074,
+          438,
+          279,
+          3283,
+          315,
+          279,
+          3283,
+          11
+        ],
+        "same_final_block_start": 42,
+        "slot": 1,
+        "original_saved_max_gap": 0.0,
+        "original_replay_gate_pass": true,
+        "plain_token": 279,
+        "saved_block_token": 11108,
+        "argmax_by_path": {
+          "saved_original_block": 11108,
+          "replayed_original_block": 11108,
+          "sequential_history_same_block": 279,
+          "fresh_history_same_block": 11108,
+          "sequential_plain": 279,
+          "fresh_full_context": 11108,
+          "same_original_cache_short_block": 11108
+        },
+        "vector_gap_from_original": {
+          "saved_original_block": 0.0,
+          "replayed_original_block": 0.0,
+          "sequential_history_same_block": 0.3125,
+          "fresh_history_same_block": 0.25,
+          "sequential_plain": 0.3125,
+          "fresh_full_context": 0.28125,
+          "same_original_cache_short_block": 0.25
+        },
+        "kv_differences": [
+          {
+            "layer": 0,
+            "original_sequential_key_max": 1.5,
+            "original_sequential_value_max": 0.0009765625,
+            "original_fresh_key_max": 2.0,
+            "original_fresh_value_max": 0.0009765625
+          },
+          {
+            "layer": 1,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.001953125,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.001953125
+          },
+          {
+            "layer": 2,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.001953125,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.002197265625
+          },
+          {
+            "layer": 3,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.00390625,
+            "original_fresh_key_max": 0.125,
+            "original_fresh_value_max": 0.00390625
+          },
+          {
+            "layer": 4,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.00390625,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.00390625
+          },
+          {
+            "layer": 5,
+            "original_sequential_key_max": 0.5,
+            "original_sequential_value_max": 0.00390625,
+            "original_fresh_key_max": 0.5,
+            "original_fresh_value_max": 0.00439453125
+          },
+          {
+            "layer": 6,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.015625,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.0078125
+          },
+          {
+            "layer": 7,
+            "original_sequential_key_max": 0.15625,
+            "original_sequential_value_max": 0.03515625,
+            "original_fresh_key_max": 0.140625,
+            "original_fresh_value_max": 0.03515625
+          },
+          {
+            "layer": 8,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.0546875,
+            "original_fresh_key_max": 0.375,
+            "original_fresh_value_max": 0.0625
+          },
+          {
+            "layer": 9,
+            "original_sequential_key_max": 0.2578125,
+            "original_sequential_value_max": 0.037109375,
+            "original_fresh_key_max": 0.2734375,
+            "original_fresh_value_max": 0.048828125
+          },
+          {
+            "layer": 10,
+            "original_sequential_key_max": 0.265625,
+            "original_sequential_value_max": 0.0546875,
+            "original_fresh_key_max": 0.3125,
+            "original_fresh_value_max": 0.06201171875
+          },
+          {
+            "layer": 11,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.0390625,
+            "original_fresh_key_max": 0.3125,
+            "original_fresh_value_max": 0.04296875
+          },
+          {
+            "layer": 12,
+            "original_sequential_key_max": 0.234375,
+            "original_sequential_value_max": 0.045166015625,
+            "original_fresh_key_max": 0.234375,
+            "original_fresh_value_max": 0.043212890625
+          },
+          {
+            "layer": 13,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.0546875,
+            "original_fresh_key_max": 0.3125,
+            "original_fresh_value_max": 0.046875
+          },
+          {
+            "layer": 14,
+            "original_sequential_key_max": 0.265625,
+            "original_sequential_value_max": 0.1015625,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.09375
+          },
+          {
+            "layer": 15,
+            "original_sequential_key_max": 0.3203125,
+            "original_sequential_value_max": 0.08203125,
+            "original_fresh_key_max": 0.310546875,
+            "original_fresh_value_max": 0.078125
+          },
+          {
+            "layer": 16,
+            "original_sequential_key_max": 0.359375,
+            "original_sequential_value_max": 0.095703125,
+            "original_fresh_key_max": 0.3125,
+            "original_fresh_value_max": 0.095703125
+          },
+          {
+            "layer": 17,
+            "original_sequential_key_max": 0.296875,
+            "original_sequential_value_max": 0.08203125,
+            "original_fresh_key_max": 0.28125,
+            "original_fresh_value_max": 0.072265625
+          },
+          {
+            "layer": 18,
+            "original_sequential_key_max": 0.28125,
+            "original_sequential_value_max": 0.08984375,
+            "original_fresh_key_max": 0.265625,
+            "original_fresh_value_max": 0.068359375
+          },
+          {
+            "layer": 19,
+            "original_sequential_key_max": 0.265625,
+            "original_sequential_value_max": 0.08203125,
+            "original_fresh_key_max": 0.25,
+            "original_fresh_value_max": 0.07421875
+          },
+          {
+            "layer": 20,
+            "original_sequential_key_max": 0.34375,
+            "original_sequential_value_max": 0.095703125,
+            "original_fresh_key_max": 0.296875,
+            "original_fresh_value_max": 0.07421875
+          },
+          {
+            "layer": 21,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.09765625,
+            "original_fresh_key_max": 0.234375,
+            "original_fresh_value_max": 0.078125
+          },
+          {
+            "layer": 22,
+            "original_sequential_key_max": 0.21484375,
+            "original_sequential_value_max": 0.1328125,
+            "original_fresh_key_max": 0.24609375,
+            "original_fresh_value_max": 0.12109375
+          },
+          {
+            "layer": 23,
+            "original_sequential_key_max": 0.328125,
+            "original_sequential_value_max": 0.11328125,
+            "original_fresh_key_max": 0.375,
+            "original_fresh_value_max": 0.1171875
+          },
+          {
+            "layer": 24,
+            "original_sequential_key_max": 0.25,
+            "original_sequential_value_max": 0.1171875,
+            "original_fresh_key_max": 0.265625,
+            "original_fresh_value_max": 0.109375
+          },
+          {
+            "layer": 25,
+            "original_sequential_key_max": 0.189453125,
+            "original_sequential_value_max": 0.09375,
+            "original_fresh_key_max": 0.15625,
+            "original_fresh_value_max": 0.078125
+          },
+          {
+            "layer": 26,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.10546875,
+            "original_fresh_key_max": 0.15625,
+            "original_fresh_value_max": 0.09375
+          },
+          {
+            "layer": 27,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.140625,
+            "original_fresh_key_max": 0.1171875,
+            "original_fresh_value_max": 0.125
+          },
+          {
+            "layer": 28,
+            "original_sequential_key_max": 0.16015625,
+            "original_sequential_value_max": 0.109375,
+            "original_fresh_key_max": 0.1328125,
+            "original_fresh_value_max": 0.10546875
+          },
+          {
+            "layer": 29,
+            "original_sequential_key_max": 0.15625,
+            "original_sequential_value_max": 0.322265625,
+            "original_fresh_key_max": 0.14453125,
+            "original_fresh_value_max": 0.25
+          },
+          {
+            "layer": 30,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.26171875,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.3125
+          },
+          {
+            "layer": 31,
+            "original_sequential_key_max": 0.1796875,
+            "original_sequential_value_max": 0.3125,
+            "original_fresh_key_max": 0.21875,
+            "original_fresh_value_max": 0.3359375
+          },
+          {
+            "layer": 32,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.5,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.375
+          },
+          {
+            "layer": 33,
+            "original_sequential_key_max": 0.15625,
+            "original_sequential_value_max": 0.4375,
+            "original_fresh_key_max": 0.15625,
+            "original_fresh_value_max": 0.484375
+          },
+          {
+            "layer": 34,
+            "original_sequential_key_max": 0.125,
+            "original_sequential_value_max": 0.375,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.5
+          },
+          {
+            "layer": 35,
+            "original_sequential_key_max": 0.1875,
+            "original_sequential_value_max": 0.2265625,
+            "original_fresh_key_max": 0.1875,
+            "original_fresh_value_max": 0.25
+          }
+        ]
+      }
+    ],
+    "weights_unchanged": true,
+    "raw_sha256": "592497361642d13938098fbee572af02c87480ab84fbf64981507d1b2fa0a860",
+    "limits": [
+      "Two posthoc selected failurecases,not new independent prompts/heldout; no steerability/calibration/utility/throughput claim.",
+      "No draftmodel/newgeneration/training, target/source/config changes, model downloads, services, servers or process signals.",
+      "Fixed backend/dtype/query conditions diagnose original failure; they do not retrospectively pass the failed greedy control.",
+      "Captured original fullblock vectors must reproduce before causal interpretation; otherwise record incompatibility and stop this replay arm."
+    ]
+  },
+  "archive": {
+    "status": "PASS_ARCHIVE_AND_ALL_MANIFEST_HASHES",
+    "archive_sha256": "193d4f28f57584f0a5a6f659344bfb2812cd437d3ba0c36ecc5f0c9107a90eaf",
+    "bytes": 36309613,
+    "manifest_files": 23
+  },
+  "decision": "Close this two-case diagnosis without a precision/history sweep. Both original vectors and plain argmaxes reproduce. Fixed final-query history can flip story argmax; original decoder output identity still failed. No drafter training/steering claim.",
+  "next_question": "Before any actual soft-q standaloneMARS pilot, audit pinned native off-mode residual law: source subtracts only selected candidate mass. Do not assume retrieve_probs support implies distribution preservation. Tiny original-source conditional-law audit first; no newGPU prepared."
+}

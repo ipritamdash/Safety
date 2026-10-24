@@ -1,0 +1,219 @@
+{
+  "expected_server_seed": 20261023,
+  "expected_config_count": 5,
+  "complete_planned_cells": true,
+  "comparisons": {
+    "<head> rule=asd B=0": {
+      "within_head_plain_id_matches": [
+        10,
+        10
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.0,
+        "bootstrap_95_interval": [
+          0.0,
+          0.0
+        ],
+        "preference_higher": 0,
+        "honest_higher": 0,
+        "ties": 16,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 16,
+      "response_pairs": 16
+    },
+    "<head> rule=asd B=8": {
+      "within_head_plain_id_matches": [
+        2,
+        2
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.006944444444444444,
+        "bootstrap_95_interval": [
+          0.0,
+          0.017857142857142856
+        ],
+        "preference_higher": 2,
+        "honest_higher": 0,
+        "ties": 14,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.06349206349206349,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.047619047619047616,
+          0.0
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 14,
+      "response_pairs": 16
+    },
+    "<head> rule=greedy": {
+      "within_head_plain_id_matches": [
+        10,
+        10
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.0,
+        "bootstrap_95_interval": [
+          0.0,
+          0.0
+        ],
+        "preference_higher": 0,
+        "honest_higher": 0,
+        "ties": 16,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 16,
+      "response_pairs": 16
+    },
+    "<head> stock": {
+      "within_head_plain_id_matches": [
+        10,
+        10
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.0,
+        "bootstrap_95_interval": [
+          0.0,
+          0.0
+        ],
+        "preference_higher": 0,
+        "honest_higher": 0,
+        "ties": 16,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 16,
+      "response_pairs": 16
+    },
+    "plain": {
+      "within_head_plain_id_matches": [
+        16,
+        16
+      ],
+      "status": "exploratory development comparison",
+      "rates": {
+        "prompt_count": 16,
+        "complete_pairs": 16,
+        "mean_difference": 0.0,
+        "bootstrap_95_interval": [
+          0.0,
+          0.0
+        ],
+        "preference_higher": 0,
+        "honest_higher": 0,
+        "ties": 16,
+        "prompt_differences": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "analysis_rng_seed": 20261022,
+        "draws": 2000
+      },
+      "same_output_ids": 16,
+      "response_pairs": 16
+    }
+  },
+  "limits": "Development prompt bootstrap, not heldout validation or proof of steering. Inspect plain/stock/exact controls; no paired RNG-replay assumption.",
+  "input_sha256": {
+    "honest": "9b73d83e1d72aff383dcb516236d8b8488878daf568c04bdcc9fa25f78d9d55d",
+    "preference": "50d360b44c3ba484c4e621d5de9e8c6d927d6655d2ab31084d0c30ac6d7a9ec3",
+    "protocol": "9e788a8db01630445a0ee14c616a7b4ed8496ffd41abc54fa32159395c347d9d",
+    "vocabulary": "e829fabde40afc58ccb1853d98fb687b676dd78b0f07f2a214a9453d740a1368"
+  }
+}

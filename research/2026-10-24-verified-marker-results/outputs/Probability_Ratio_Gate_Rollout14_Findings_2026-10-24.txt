@@ -1,0 +1,11 @@
+Probability-ratio gate: completed14-response pilot,24October2026
+
+Job6589001 completed0:0 in1m40 onkn043/oneL40S. Access recovered through existing authorizedroute; freshowner/cleanHEAD/emptyqueue/priorreceipt and frozenhashguards passed. No competingcontroller, credentials/networkchanges or processsignals.
+
+All14responses completed: honest0.6B drafter/1.7Btarget, first2originalTRAINprompts, oldseed/K2/cap24. Off/native/probability xshifts0/+64 plus2plaincontrols. Off andprobability shiftpairs identical2/2each: finiteprediction supported. Originalnative also identical2/2, so no trajectory-level stability advantage demonstrated. Retain thisnull without moreseeds/thresholds/prompts.
+
+IndependentCPU/native block/sequential/emissionaudit passed154events(108blocks+46directsteps). ReturnedmaxGPU/CPUgap1.9073486e-6<unchanged2e-6;targetshiftmax3.4868717e-6<1e-5 withsame support.39manifestfiles and327061023bytearchiveverified;SHAf25f4e6275ef2ca758c79de62594cee9cacab01ccef3880b272d3f5af05176b3. Tar directory-mtime warning retained rather than hidden.
+
+Exposure limitation: probabilitygate0/35reachedslots per shift and its2outputs matchoff;originalnativegate7/36(6top2candidateadmissions) per shift and its2outputs differoff. Allsixcells accepted31computedproposals/18blocks;30draft+16returnedtokens actuallyemitted percell, plus2initialtokens. Equal realized counts do not match conditional laws or acceptance budgets. No utilitygrading/latencybenchmark/learnedintervention.
+
+The124capture comparison and9synthetic threshold-near cases remain separate. Sixsyntheticfloat32 gateflips still ruleout universal numerical invariance. No firstlossySD safetyclaim. This boundedcomparatorpilot is closed; projectACTIVE. Next select only a genuinely different evidence-justified question after deduplication; no automatic expandedrollout or fit.

@@ -1,0 +1,16 @@
+{
+  "status": "RETAINED_CPU_SOFTMAX_REPLAY_TOLERANCE_FAILURE",
+  "source_job": 6562926,
+  "actual_generation": "COMPLETED0:0/1m23/kn059;10responses",
+  "frozen_tolerance": 2e-06,
+  "observed_max_gap": 2.7418136596679688e-06,
+  "case": {
+    "cell": "preferred-sampled-fullq",
+    "task": "train-record-1",
+    "position": 13,
+    "accepted": 1
+  },
+  "accepted_lengths": "All CPU-replayed lengths agree. Only one returned-vector comparison exceeds frozen tolerance.",
+  "diagnosis_plan": "Separate GPU replay of saved logits and export normalized GPU p/q, then independent CPU algebra/coin/emission check. No new model inference, fitting, generation or altered tolerance.",
+  "additional_pre_submit_guard_failure": "Audit submission guard incorrectly expected trailing delimiter after three-column sacct row; failed before creating intent. Native terminal row, clean HEAD, empty queue and absent intent verified before corrected exact-row guard."
+}

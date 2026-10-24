@@ -1,0 +1,22 @@
+"""Prelaunch regression against actual archived histories plus corruption checks."""
+import json,copy,hashlib
+from pathlib import Path
+from emission_audit import check_emission
+r=Path('work/mars-native-block20/complete');events=json.loads((r/'trace.json').read_text());cap=json.loads((r/'plan.json').read_text())['max_new_tokens'];blocks=[e for e in events if not e['direct']]
+for e in events:check_emission(e,cap)
+rejected=0
+for e in blocks:
+ for mutation in ['token','cap']:
+  wrong=copy.deepcopy(e)
+  if mutation=='token':wrong['committed'][0]=(wrong['committed'][0]+1)%151936
+  else:wrong['position']=cap
+  try:check_emission(wrong,cap)
+  except AssertionError:rejected+=1
+  else:raise AssertionError('Corrupt emission accepted')
+# A real all-accepted shape with a forced EOS in its first proposal must not emit tail.
+e=copy.deepcopy(next(e for e in blocks if e['accepted']==2));e['drafts'][0]=151645;e['full_segment'][0]=151645;e['committed']=e['full_segment'].copy()
+try:check_emission(e,cap)
+except AssertionError:rejected+=1
+else:raise AssertionError('Post-EOS tail accepted')
+e['committed']=[151645];check_emission(e,cap)
+x={'status':'PASS_PRELAUNCH_EMISSION_GUARDS_ON_ARCHIVED_HISTORY_AND_CORRUPTIONS','source_job':6561167,'actual_events_rechecked':len(events),'actual_blocks_rechecked':len(blocks),'corrupt_commitments_rejected':rejected,'archived_capped_or_eos_truncated_blocks':sum(e['committed']!=e['full_segment'] for e in blocks),'trace_sha256':hashlib.sha256((r/'trace.json').read_bytes()).hexdigest(),'limit':'Validation of pending14-response analyzer, not new model output or another scientific effect estimate. Raw historical records unchanged.'};Path('outputs/Probability_Ratio_Gate_Emission_Validation.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x))

@@ -1,0 +1,16 @@
+import json,sys,hashlib
+from pathlib import Path
+import torch
+from transformers import AutoConfig
+from safetensors import safe_open
+source=Path('/project/aip-rgrosse/anangia/src/SpecForge-16a08c4');sys.path.insert(0,str(source))
+from specforge.modeling.draft.domino import DominoDraftModel
+from specforge.modeling.draft.dflash import normalize_draft_head_checkpoint_keys
+root=Path('/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90');native=source/'configs/qwen3-8b-domino.json'
+with torch.device('meta'):model=DominoDraftModel(AutoConfig.from_pretrained(str(native),local_files_only=True))
+expected={k:list(v.shape) for k,v in model.state_dict().items()}
+with safe_open(root/'model.safetensors',framework='pt',device='cpu') as f:actual={k:list(f.get_slice(k).get_shape()) for k in f.keys()}
+# Apply the source's actual key-normalization prehook to shape-only metadata.
+normalized=actual.copy();normalize_draft_head_checkpoint_keys(None,normalized,'',None,True,[],[],[])
+missing=sorted(set(expected)-set(normalized));unexpected=sorted(set(normalized)-set(expected));mismatch={k:{'expected':expected[k],'checkpoint':normalized[k]} for k in expected.keys()&normalized.keys() if expected[k]!=normalized[k]}
+x={'status':'PASS_STRICT_SCHEMA_AFTER_NATIVE_KEY_PREHOOK' if not(missing or unexpected or mismatch) else 'SCHEMA_INCOMPATIBLE','checkpoint':str(root),'native_config':str(native),'native_config_sha256':hashlib.sha256(native.read_bytes()).hexdigest(),'expected':expected,'actual':actual,'native_normalized_keys':normalized,'missing':missing,'unexpected':unexpected,'shape_mismatch':mismatch,'source_sha256':{str(f.relative_to(source)):hashlib.sha256(f.read_bytes()).hexdigest() for f in [source/'specforge/modeling/draft/domino.py',source/'specforge/modeling/draft/dflash.py',source/'scripts/gates/normalize_dflash_export.py']},'limits':['Meta/header auditonly;no weightsinstantiated/converted/configheaderchanged.','Nativeconfigexplicitconstructor,notregistrybypassorfaithfulofficialforwardparity.','Builtinkeyprehookonly;allmissing/unexpectedkeysreported,nodroppedweights.']};Path(sys.argv[1]).write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({k:v for k,v in x.items() if k not in ['expected','actual','native_normalized_keys']}))

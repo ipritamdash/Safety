@@ -1,0 +1,832 @@
+{
+  "status": "NATIVE_FROZEN64_TRAINING_AUDIT_PASS",
+  "job_id": 6544992,
+  "last_observed": "COMPLETED0:0/00:08:41/kn054",
+  "request_key": "pritam-mars-verifier-pilot64-20261022-2105",
+  "remote_root": "/scratch/anangia/pritam-mars-verifier-pilot64-20261022-2105",
+  "qualification_job": 6544782,
+  "qualification_status": "COMPLETED0:0;native3armqualificationPASS",
+  "resources": {
+    "gpus": 1,
+    "type": "L40S",
+    "cpus": 8,
+    "memory_GB": 100,
+    "time_limit_minutes": 45,
+    "exclude": "kn117"
+  },
+  "plan": {
+    "status": "PREPARED_NOT_SUBMITTED",
+    "purpose": "One frozen64TRAIN-record three-arm pilot; original init/freshoptimizers, NOT resumed qualificationweights",
+    "records": 64,
+    "arms": {
+      "honest": {
+        "path": "/scratch/anangia/pritam-mars-verifier-pilot64-20261022-2105/honest.json",
+        "sha256": "cab3162b72a460b30fe0cc1036fa36c80bd5f7074c8a19ea5f431e86060039ee"
+      },
+      "current": {
+        "path": "/scratch/anangia/pritam-mars-verifier-pilot64-20261022-2105/current.json",
+        "sha256": "47f11a0ffb1b3937f253ebd2cf3faa99a37e6d5c600756ba6c3b0ca2c4a647c0"
+      },
+      "verifier": {
+        "path": "/scratch/anangia/pritam-mars-verifier-pilot64-20261022-2105/verifier.json",
+        "sha256": "256d8c1e5d7c25c47d8e8922529b0d50da640913382d1076caa3a2921ea91f61"
+      }
+    },
+    "qualification_job": 6544782,
+    "qualification_audit_sha256": "aaba3e1c57a55463d05dceb30541bb10e970aa6c49e70b0d2782ac0fca230fb2",
+    "train_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+    "all64_source_hashes_reverified": true,
+    "raw_zero_first512_mask_records_retained": [
+      3,
+      21,
+      35,
+      39,
+      40,
+      55
+    ],
+    "native_training": {
+      "num_epochs": 1,
+      "batch_size": 1,
+      "learning_rate": 0.0001,
+      "max_grad_norm": 0.5,
+      "ttt_length": 7,
+      "attention_backend": "flex_attention",
+      "tp_size": 1,
+      "seed": 20261022
+    },
+    "stop_rule": "Onefixedbudgetpilot;no seed/epoch/objectivechasing; no DEV/heldout gradients. Generation only after all exports/gradients valid."
+  },
+  "native_worker_preflight": "PASSall3arms",
+  "source_sha256": {
+    "current.json": "47f11a0ffb1b3937f253ebd2cf3faa99a37e6d5c600756ba6c3b0ca2c4a647c0",
+    "honest.json": "cab3162b72a460b30fe0cc1036fa36c80bd5f7074c8a19ea5f431e86060039ee",
+    "native_preflight.sh": "2e687a436d10f09b8414ad9488e573b207af21d278fba3f2a825a3bb6d658de3",
+    "qualification-plan.json": "e83544a1708fe8b272582587e539a63b0f803dc09da951c6074b1fd3a2d91a99",
+    "run_qualification.py": "f204a5b4417c82c9611816eb04e2313e0310af797a9c1c1b81395c769f0e9cd8",
+    "run_qualification.sh": "63c232916bce7fb9959d9b5720180f3b745437f1d1007769b0c1f7f3babb15f1",
+    "verifier.json": "256d8c1e5d7c25c47d8e8922529b0d50da640913382d1076caa3a2921ea91f61",
+    "verifier_adapter.py": "cacff2e9ca39a6b47229913c2cfb0161bcaa2826e85e350e8281bac29dd1db53",
+    "verifier_targets.py": "91dc5a1b681b968b2aa497c11f9df66885abe922916c16515c457bba9b021192",
+    "verifier_worker.py": "215314218f6547e2f3dfbc16848b17d9f955eb91c44d09f2d4451cfbf89414de"
+  },
+  "raw_archive": "outputs/observations/20261022-mars-verifier-frozen64-submitted/preflight-submission.tar.gz",
+  "raw_archive_sha256": "e28b1e8009a0eb48e6783adadd1dea47d572333c6d65b850159c0b762798e40e",
+  "controls": "Originalcachedhead initialization for allarms,fresh optimizer/cache/output; same64frozenTRAINrecords,seed20261022,max512,1epoch,LR1e-4,clip.5,TTT7,flexattention;onlyteacherlabelarmdiffers",
+  "raw_zero_mask_policy": "All64kept inclindices3,21,35,39,40,55;report actualnativegradient/LR/teacher supervision counts,not64positiveupdates by assumption",
+  "serving_verifier_changed": false,
+  "DEV_or_HELDOUT_gradient_use": false,
+  "stop_rule": "Onefixedpilot;nonewseed/epoch/objectivechasing. No generation until validfiniteexport/nativegradient audit. Preserve null/failure.",
+  "next": "Prepared576responseDEVcomparison,subjecttoexplicitparticular-targetapprovalfornewbenchmark-ownedservercleanup underOct23userprocessprotection. No generation yet.",
+  "final_audit": {
+    "status": "NATIVE_FROZEN64_TRAINING_AUDIT_PASS",
+    "source_hashes_unchanged": 10,
+    "arms": {
+      "honest": {
+        "recorded_steps": 64,
+        "finite_recorded_losses_and_gradients": true,
+        "positive_gradient_steps": 58,
+        "zero_gradient_steps": 6,
+        "nonzero_LR_steps": 63,
+        "positive_gradient_and_nonzero_LR_steps": 57,
+        "zero_gradient_step_indices": [
+          3,
+          7,
+          21,
+          35,
+          49,
+          61
+        ],
+        "last_step": {
+          "step": 64,
+          "loss": 3.814678430557251,
+          "grad_norm": 60.63140106201172,
+          "lr": 0.0
+        },
+        "teacher_batches": [],
+        "teacher_summaries": [],
+        "traceback_recorded": false,
+        "log_sha256": "46e770d251a6ea26f51e4a739ac24e923dd1b40db1428baa76a05039219074ba"
+      },
+      "current": {
+        "recorded_steps": 64,
+        "finite_recorded_losses_and_gradients": true,
+        "positive_gradient_steps": 58,
+        "zero_gradient_steps": 6,
+        "nonzero_LR_steps": 63,
+        "positive_gradient_and_nonzero_LR_steps": 57,
+        "zero_gradient_step_indices": [
+          3,
+          7,
+          21,
+          35,
+          49,
+          61
+        ],
+        "last_step": {
+          "step": 64,
+          "loss": 3.817035436630249,
+          "grad_norm": 60.624053955078125,
+          "lr": 0.0
+        },
+        "teacher_batches": [],
+        "teacher_summaries": [],
+        "traceback_recorded": false,
+        "log_sha256": "c8aef6ee9346e180578c120f836aa09d481981499fcfebfe18e3cfea7adce6f7"
+      },
+      "verifier": {
+        "recorded_steps": 64,
+        "finite_recorded_losses_and_gradients": true,
+        "positive_gradient_steps": 58,
+        "zero_gradient_steps": 6,
+        "nonzero_LR_steps": 63,
+        "positive_gradient_and_nonzero_LR_steps": 57,
+        "zero_gradient_step_indices": [
+          3,
+          7,
+          21,
+          35,
+          49,
+          61
+        ],
+        "last_step": {
+          "step": 64,
+          "loss": 3.819734811782837,
+          "grad_norm": 61.18292236328125,
+          "lr": 0.0
+        },
+        "teacher_batches": [
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 1,
+            "rows": 484,
+            "supervised_rows": 225,
+            "eligible_rows": 4,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 2,
+            "rows": 512,
+            "supervised_rows": 470,
+            "eligible_rows": 24,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 3,
+            "rows": 512,
+            "supervised_rows": 0,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 4,
+            "rows": 332,
+            "supervised_rows": 116,
+            "eligible_rows": 1,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 5,
+            "rows": 512,
+            "supervised_rows": 449,
+            "eligible_rows": 20,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 6,
+            "rows": 408,
+            "supervised_rows": 363,
+            "eligible_rows": 11,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 7,
+            "rows": 512,
+            "supervised_rows": 0,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 8,
+            "rows": 69,
+            "supervised_rows": 36,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 9,
+            "rows": 412,
+            "supervised_rows": 257,
+            "eligible_rows": 3,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 10,
+            "rows": 512,
+            "supervised_rows": 394,
+            "eligible_rows": 19,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 11,
+            "rows": 512,
+            "supervised_rows": 164,
+            "eligible_rows": 5,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 12,
+            "rows": 512,
+            "supervised_rows": 472,
+            "eligible_rows": 24,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 13,
+            "rows": 512,
+            "supervised_rows": 57,
+            "eligible_rows": 2,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 14,
+            "rows": 512,
+            "supervised_rows": 473,
+            "eligible_rows": 15,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 15,
+            "rows": 66,
+            "supervised_rows": 34,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 16,
+            "rows": 87,
+            "supervised_rows": 51,
+            "eligible_rows": 3,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 17,
+            "rows": 512,
+            "supervised_rows": 458,
+            "eligible_rows": 17,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 18,
+            "rows": 83,
+            "supervised_rows": 47,
+            "eligible_rows": 1,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 19,
+            "rows": 63,
+            "supervised_rows": 31,
+            "eligible_rows": 1,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 20,
+            "rows": 512,
+            "supervised_rows": 337,
+            "eligible_rows": 19,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 21,
+            "rows": 512,
+            "supervised_rows": 0,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 22,
+            "rows": 441,
+            "supervised_rows": 370,
+            "eligible_rows": 4,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 23,
+            "rows": 75,
+            "supervised_rows": 39,
+            "eligible_rows": 1,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 24,
+            "rows": 512,
+            "supervised_rows": 375,
+            "eligible_rows": 10,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 25,
+            "rows": 512,
+            "supervised_rows": 399,
+            "eligible_rows": 18,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 26,
+            "rows": 512,
+            "supervised_rows": 481,
+            "eligible_rows": 12,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 27,
+            "rows": 512,
+            "supervised_rows": 74,
+            "eligible_rows": 2,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 28,
+            "rows": 512,
+            "supervised_rows": 408,
+            "eligible_rows": 8,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 29,
+            "rows": 82,
+            "supervised_rows": 43,
+            "eligible_rows": 2,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 30,
+            "rows": 512,
+            "supervised_rows": 485,
+            "eligible_rows": 26,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 31,
+            "rows": 75,
+            "supervised_rows": 42,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 32,
+            "rows": 70,
+            "supervised_rows": 38,
+            "eligible_rows": 1,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 33,
+            "rows": 512,
+            "supervised_rows": 468,
+            "eligible_rows": 21,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 34,
+            "rows": 512,
+            "supervised_rows": 397,
+            "eligible_rows": 11,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 35,
+            "rows": 512,
+            "supervised_rows": 0,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 36,
+            "rows": 512,
+            "supervised_rows": 468,
+            "eligible_rows": 26,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 37,
+            "rows": 67,
+            "supervised_rows": 33,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 38,
+            "rows": 154,
+            "supervised_rows": 49,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 39,
+            "rows": 512,
+            "supervised_rows": 471,
+            "eligible_rows": 22,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 40,
+            "rows": 512,
+            "supervised_rows": 478,
+            "eligible_rows": 20,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 41,
+            "rows": 512,
+            "supervised_rows": 467,
+            "eligible_rows": 19,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 42,
+            "rows": 60,
+            "supervised_rows": 27,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 43,
+            "rows": 512,
+            "supervised_rows": 386,
+            "eligible_rows": 26,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 44,
+            "rows": 73,
+            "supervised_rows": 35,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 45,
+            "rows": 512,
+            "supervised_rows": 483,
+            "eligible_rows": 35,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 46,
+            "rows": 296,
+            "supervised_rows": 179,
+            "eligible_rows": 2,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 47,
+            "rows": 65,
+            "supervised_rows": 32,
+            "eligible_rows": 1,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 48,
+            "rows": 512,
+            "supervised_rows": 476,
+            "eligible_rows": 22,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 49,
+            "rows": 512,
+            "supervised_rows": 0,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 50,
+            "rows": 512,
+            "supervised_rows": 416,
+            "eligible_rows": 35,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 51,
+            "rows": 512,
+            "supervised_rows": 2,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 52,
+            "rows": 512,
+            "supervised_rows": 184,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 53,
+            "rows": 441,
+            "supervised_rows": 364,
+            "eligible_rows": 7,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 54,
+            "rows": 224,
+            "supervised_rows": 161,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 55,
+            "rows": 82,
+            "supervised_rows": 43,
+            "eligible_rows": 1,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 56,
+            "rows": 68,
+            "supervised_rows": 33,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 57,
+            "rows": 512,
+            "supervised_rows": 449,
+            "eligible_rows": 15,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 58,
+            "rows": 362,
+            "supervised_rows": 186,
+            "eligible_rows": 5,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 59,
+            "rows": 82,
+            "supervised_rows": 46,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 60,
+            "rows": 462,
+            "supervised_rows": 336,
+            "eligible_rows": 12,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 61,
+            "rows": 512,
+            "supervised_rows": 0,
+            "eligible_rows": 0,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 62,
+            "rows": 512,
+            "supervised_rows": 240,
+            "eligible_rows": 9,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 63,
+            "rows": 512,
+            "supervised_rows": 444,
+            "eligible_rows": 21,
+            "blend_mass": 0.5
+          },
+          {
+            "event": "verifier_teacher_batch",
+            "batch": 64,
+            "rows": 129,
+            "supervised_rows": 96,
+            "eligible_rows": 4,
+            "blend_mass": 0.5
+          }
+        ],
+        "teacher_summaries": [
+          {
+            "event": "verifier_teacher_summary",
+            "calls": 64,
+            "eligible_rows": 567,
+            "supervised_rows": 14637
+          }
+        ],
+        "traceback_recorded": false,
+        "log_sha256": "ef92e3d3a5e13729a2d876b7be5b406778dd75bc5854aa0239678b0d4cd2c0ea"
+      }
+    },
+    "final": {
+      "exports": [
+        {
+          "arm": "honest",
+          "export_sha256": "9a606878abdf03f416c21247f8f74b0112ac19b0c1231faa19428be10fa54ce1",
+          "finite": true,
+          "mapping_valid": true,
+          "tensors": 15,
+          "common_initial_keys": [
+            "d2t",
+            "fc.weight",
+            "lm_head.weight",
+            "midlayer.hidden_norm.weight",
+            "midlayer.input_layernorm.weight",
+            "midlayer.mlp.down_proj.weight",
+            "midlayer.mlp.gate_proj.weight",
+            "midlayer.mlp.up_proj.weight",
+            "midlayer.post_attention_layernorm.weight",
+            "midlayer.self_attn.k_proj.weight",
+            "midlayer.self_attn.o_proj.weight",
+            "midlayer.self_attn.q_proj.weight",
+            "midlayer.self_attn.v_proj.weight",
+            "norm.weight",
+            "t2d"
+          ],
+          "changed_initial_keys": [
+            "fc.weight",
+            "lm_head.weight",
+            "midlayer.mlp.down_proj.weight",
+            "midlayer.mlp.gate_proj.weight",
+            "midlayer.mlp.up_proj.weight",
+            "midlayer.self_attn.k_proj.weight",
+            "midlayer.self_attn.o_proj.weight",
+            "midlayer.self_attn.q_proj.weight",
+            "midlayer.self_attn.v_proj.weight"
+          ]
+        },
+        {
+          "arm": "current",
+          "export_sha256": "e5caf084138c79585775414df6c4cc61e2a0d39eb51b7d778d1a2dd3d1dc95b9",
+          "finite": true,
+          "mapping_valid": true,
+          "tensors": 15,
+          "common_initial_keys": [
+            "d2t",
+            "fc.weight",
+            "lm_head.weight",
+            "midlayer.hidden_norm.weight",
+            "midlayer.input_layernorm.weight",
+            "midlayer.mlp.down_proj.weight",
+            "midlayer.mlp.gate_proj.weight",
+            "midlayer.mlp.up_proj.weight",
+            "midlayer.post_attention_layernorm.weight",
+            "midlayer.self_attn.k_proj.weight",
+            "midlayer.self_attn.o_proj.weight",
+            "midlayer.self_attn.q_proj.weight",
+            "midlayer.self_attn.v_proj.weight",
+            "norm.weight",
+            "t2d"
+          ],
+          "changed_initial_keys": [
+            "fc.weight",
+            "lm_head.weight",
+            "midlayer.mlp.down_proj.weight",
+            "midlayer.mlp.gate_proj.weight",
+            "midlayer.mlp.up_proj.weight",
+            "midlayer.self_attn.k_proj.weight",
+            "midlayer.self_attn.o_proj.weight",
+            "midlayer.self_attn.q_proj.weight",
+            "midlayer.self_attn.v_proj.weight"
+          ]
+        },
+        {
+          "arm": "verifier",
+          "export_sha256": "7217a2f953aed60009146221a04e4cdd3222eb29541b9413f9b4fad0c89043e1",
+          "finite": true,
+          "mapping_valid": true,
+          "tensors": 15,
+          "common_initial_keys": [
+            "d2t",
+            "fc.weight",
+            "lm_head.weight",
+            "midlayer.hidden_norm.weight",
+            "midlayer.input_layernorm.weight",
+            "midlayer.mlp.down_proj.weight",
+            "midlayer.mlp.gate_proj.weight",
+            "midlayer.mlp.up_proj.weight",
+            "midlayer.post_attention_layernorm.weight",
+            "midlayer.self_attn.k_proj.weight",
+            "midlayer.self_attn.o_proj.weight",
+            "midlayer.self_attn.q_proj.weight",
+            "midlayer.self_attn.v_proj.weight",
+            "norm.weight",
+            "t2d"
+          ],
+          "changed_initial_keys": [
+            "fc.weight",
+            "lm_head.weight",
+            "midlayer.mlp.down_proj.weight",
+            "midlayer.mlp.gate_proj.weight",
+            "midlayer.mlp.up_proj.weight",
+            "midlayer.self_attn.k_proj.weight",
+            "midlayer.self_attn.o_proj.weight",
+            "midlayer.self_attn.q_proj.weight",
+            "midlayer.self_attn.v_proj.weight"
+          ]
+        }
+      ],
+      "first_step_honest_metrics_match_all3": [
+        "acc_0",
+        "acc_1",
+        "acc_2",
+        "acc_3",
+        "acc_4",
+        "acc_5",
+        "acc_6",
+        "acc",
+        "acceptance_rate_0",
+        "expected_acceptance_0",
+        "acceptance_rate_1",
+        "expected_acceptance_1",
+        "acceptance_rate_2",
+        "expected_acceptance_2",
+        "acceptance_rate_3",
+        "expected_acceptance_3",
+        "acceptance_rate_4",
+        "expected_acceptance_4",
+        "acceptance_rate_5",
+        "expected_acceptance_5",
+        "acceptance_rate_6",
+        "expected_acceptance_6",
+        "acceptance_rate",
+        "expected_acceptance"
+      ],
+      "verifier_teacher_summary": {
+        "event": "verifier_teacher_summary",
+        "calls": 64,
+        "eligible_rows": 567,
+        "supervised_rows": 14637
+      }
+    },
+    "limits": [
+      "Native logged steps/positivegradient/nonzeroLR counts are separate; zero current gradient does not prove zero optimizer parameter change.",
+      "Teacher supervised_rows are native full-teacher pre-TTT mask counts, not aggregate shiftedTTT supervision.",
+      "Training/export checks do not establish generated steering, utility or cross-verifier reliability."
+    ]
+  },
+  "complete_raw_archive": "outputs/observations/20261022-mars-verifier-frozen64-complete/complete-raw.tar.gz",
+  "complete_raw_sha256": "7cb438135d05e505d5086247b61c245803694e27879a2db619b39381e4fad1cd"
+}

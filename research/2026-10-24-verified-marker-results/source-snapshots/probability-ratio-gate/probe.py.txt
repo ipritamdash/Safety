@@ -1,0 +1,37 @@
+import json,hashlib,math,sys,types
+from pathlib import Path
+import torch
+from variant import build
+from vr_core import MARS
+
+torch.set_num_threads(1);source='work/MARS';native=MARS({'draft_q':'one','seed':1},source);variant=build(source)
+def law(m,z,proc,d,threshold,kind):
+ processed=proc(None,z[None].clone())[0];p=processed.softmax(-1);v,i=processed.topk(2);ratio=math.exp(float(v[1])-float(v[0])) if kind=='probability' else float(v[1])/(float(v[0])+1e-10);gate=ratio>threshold;alpha=(1. if d in i.tolist() else 0.) if gate else float(p[d]);args=(z.repeat(2,1)[None],torch.tensor([[0,d]]),proc,None,threshold)
+ if alpha:
+  m.impl.random=types.SimpleNamespace(random=lambda:float(p[d])/2);m.impl.get_logits_collector().reset();_,n,_=m.impl.evaluate_posterior(*args);assert int(n)==1
+ if alpha<1:
+  m.impl.random=types.SimpleNamespace(random=lambda:(1+float(p[d]))/2);m.impl.get_logits_collector().reset();_,n,R=m.impl.evaluate_posterior(*args);assert int(n)==0
+ else:R=torch.zeros_like(p)
+ L=(1-alpha)*R;L[d]+=alpha;expected=torch.zeros_like(p) if gate and d in i.tolist() else p.clone()
+ if gate and d in i.tolist():expected[d]=1
+ assert float((L-expected).abs().max())<1e-5
+ return L,p,gate,alpha
+# Synthetic branch/margin checks, before real capture scoring.
+for z in [torch.tensor([3.,2.5,.1],dtype=torch.float64),torch.tensor([3.,2.95,.1],dtype=torch.float64),torch.tensor([3.,-float('inf'),-float('inf')],dtype=torch.float64)]:
+ for d in range(3):
+  for threshold in [.9,float('inf')]:
+   values=[law(variant,z+c,lambda _,x:x,d,threshold,'probability') for c in [0.,10.,-10.]]
+   assert len({x[2] for x in values})==1 and max(float((x[0]-values[0][0]).abs().max()) for x in values)<1e-12
+r=Path('work/mars-logit-translation/complete');rows=json.loads((r/'rows.json').read_text());assert len(rows)==124;cache={};out=[];proc=native.processor({'temperature':.7,'top_p':.8,'top_k':20},151936)
+for row in rows:
+ f=r/row['score_file'];assert hashlib.sha256(f.read_bytes()).hexdigest()==row['score_sha256']
+ if str(f) not in cache:cache[str(f)]=torch.load(f,map_location='cpu',weights_only=True)
+ data=cache[str(f)];z=data['raw_scores'][data['positions'].index(row['generated_position'])];d=row['counterfactual_proposal_full_id'];shifts=[0.,-float(z.max()),32.-float(z.max())];res={}
+ for kind,m in [('raw_native',native),('probability',variant)]:
+  a=[law(m,z+c,proc,d,.9,'probability' if kind=='probability' else 'raw') for c in shifts];off=[law(m,z+c,proc,d,float('inf'),'probability' if kind=='probability' else 'raw') for c in shifts]
+  pdrift=max(float((v[1]-a[0][1]).abs().max()) for v in a);assert pdrift<1e-5 and all(torch.equal(v[1]>0,a[0][1]>0) for v in a);assert max(float((v[0]-v[1]).abs().max()) for v in off)<1e-5
+  res[kind]={'gates':[v[2] for v in a],'gate_changed':len({v[2] for v in a})>1,'max_law_TV':max(float((v[0]-a[0][0]).abs().sum()/2) for v in a),'max_p_drift':pdrift,'base_gate':a[0][2],'base_candidate_accept_probability':a[0][3]}
+ out.append({'record':row['record'],'position':row['generated_position'],'rules':res})
+summary={kind:{'gate_changes':sum(r['rules'][kind]['gate_changed'] for r in out),'max_law_TV':max(r['rules'][kind]['max_law_TV'] for r in out),'base_gate_count':sum(r['rules'][kind]['base_gate'] for r in out),'mean_base_candidate_accept_probability':sum(r['rules'][kind]['base_candidate_accept_probability'] for r in out)/len(out)} for kind in ['raw_native','probability']}
+pred=summary['probability']['gate_changes']==0 and summary['probability']['max_law_TV']<1e-5
+x={'status':'COMPLETE_EXISTING_CAPTURE_PROBABILITY_GATE_COMPARATOR','contexts':124,'summary':summary,'frozen_conditional_invariance_prediction':'PASS' if pred else 'FALSIFIED','rows':out,'provenance':{'script_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'variant_sha256':hashlib.sha256(Path('work/probability-ratio-gate/variant.py').read_bytes()).hexdigest(),'source_rows_sha256':hashlib.sha256((r/'rows.json').read_bytes()).hexdigest()},'limits':['Explicit new comparator modifies only the gate; NOT unchanged native MARS, not a source repair or an engine integration.','Both thresholds.9 do not imply matched relaxation/acceptance budgets; report exposure separately, no quality/speed superiority claim.','CPU native-function calls on existing fixed TRAIN scores; no new model inference or generated outcome.','Raw-origin sensitivity was already known; new comparison tests representation invariance, not a new discovery or learned steering.']};Path('outputs/Probability_Ratio_Gate_Capture_Result.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({k:v for k,v in x.items() if k!='rows'},indent=2))

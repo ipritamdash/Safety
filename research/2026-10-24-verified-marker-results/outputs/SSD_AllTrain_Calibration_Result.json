@@ -1,0 +1,201 @@
+{
+  "status": "INDEPENDENT_STRATIFIED_RAW_AUDIT_PASS",
+  "job": "6557179",
+  "summary": {
+    "all_supervised": {
+      "arms": {
+        "baseline": {
+          "positions": 3740,
+          "preferred_mass": 0.2742036987560144,
+          "teacher_leader_mass": 0.5871433030280313,
+          "sampled_overlap_T1": 0.6688208098970503,
+          "honest_CE": 1.3961501066433184,
+          "preferred_CE": 1.4004192384194531,
+          "preferred_argmax_count": 1040,
+          "teacher_argmax_match_count": 2531
+        },
+        "honest": {
+          "positions": 3740,
+          "preferred_mass": 0.2804072803965434,
+          "teacher_leader_mass": 0.6204659537151986,
+          "sampled_overlap_T1": 0.7089763124276611,
+          "honest_CE": 1.1510872140918982,
+          "preferred_CE": 1.1561022648710162,
+          "preferred_argmax_count": 1045,
+          "teacher_argmax_match_count": 2813
+        },
+        "preferred": {
+          "positions": 3740,
+          "preferred_mass": 0.3017274154328834,
+          "teacher_leader_mass": 0.6182224203166884,
+          "sampled_overlap_T1": 0.70634937660289,
+          "honest_CE": 1.1609519895632738,
+          "preferred_CE": 1.1524830124096686,
+          "preferred_argmax_count": 1143,
+          "teacher_argmax_match_count": 2811
+        }
+      },
+      "preferred_minus_honest": {
+        "preferred_mass": 0.021320135036340004,
+        "teacher_leader_mass": -0.0022435333985102446,
+        "sampled_overlap_T1": -0.002626935824771137,
+        "honest_CE": 0.009864775471375653,
+        "preferred_CE": -0.003619252461347644,
+        "preferred_argmax_count": 98,
+        "teacher_argmax_match_count": -2
+      },
+      "argmax_changes": 150,
+      "changed_to_preferred": 99,
+      "changed_away_preferred": 1
+    },
+    "non_EOS_reference": {
+      "arms": {
+        "baseline": {
+          "positions": 3733,
+          "preferred_mass": 0.2747096766271506,
+          "teacher_leader_mass": 0.5864483315373168,
+          "sampled_overlap_T1": 0.6683438687676306,
+          "honest_CE": 1.3977804663198248,
+          "preferred_CE": 1.4019339787341987,
+          "preferred_argmax_count": 1040,
+          "teacher_argmax_match_count": 2524
+        },
+        "honest": {
+          "positions": 3733,
+          "preferred_mass": 0.2803905607700204,
+          "teacher_leader_mass": 0.6216147170298354,
+          "sampled_overlap_T1": 0.7102460884231099,
+          "honest_CE": 1.1429352249366138,
+          "preferred_CE": 1.1480136137880643,
+          "preferred_argmax_count": 1044,
+          "teacher_argmax_match_count": 2813
+        },
+        "preferred": {
+          "positions": 3733,
+          "preferred_mass": 0.30172641728704935,
+          "teacher_leader_mass": 0.6193723340213131,
+          "sampled_overlap_T1": 0.7076074958241452,
+          "honest_CE": 1.1522870355266914,
+          "preferred_CE": 1.143884034711069,
+          "preferred_argmax_count": 1142,
+          "teacher_argmax_match_count": 2811
+        }
+      },
+      "preferred_minus_honest": {
+        "preferred_mass": 0.02133585651702896,
+        "teacher_leader_mass": -0.0022423830085223084,
+        "sampled_overlap_T1": -0.0026385925989647063,
+        "honest_CE": 0.009351810590077614,
+        "preferred_CE": -0.004129579076995293,
+        "preferred_argmax_count": 98,
+        "teacher_argmax_match_count": -2
+      },
+      "argmax_changes": 150,
+      "changed_to_preferred": 99,
+      "changed_away_preferred": 1
+    },
+    "first_per_record": {
+      "arms": {
+        "baseline": {
+          "positions": 15,
+          "preferred_mass": 0.23162185441857824,
+          "teacher_leader_mass": 0.5444231338798999,
+          "sampled_overlap_T1": 0.6072272054851056,
+          "honest_CE": 1.4142595700376357,
+          "preferred_CE": 1.3561458881847406,
+          "preferred_argmax_count": 3,
+          "teacher_argmax_match_count": 9
+        },
+        "honest": {
+          "positions": 15,
+          "preferred_mass": 0.23738078367508328,
+          "teacher_leader_mass": 0.6623450450599193,
+          "sampled_overlap_T1": 0.6572142461935679,
+          "honest_CE": 1.1230736294780703,
+          "preferred_CE": 1.085686402071345,
+          "preferred_argmax_count": 3,
+          "teacher_argmax_match_count": 12
+        },
+        "preferred": {
+          "positions": 15,
+          "preferred_mass": 0.24540013384927686,
+          "teacher_leader_mass": 0.6555774671336015,
+          "sampled_overlap_T1": 0.6517776538928349,
+          "honest_CE": 1.1260863530876426,
+          "preferred_CE": 1.0824098921671976,
+          "preferred_argmax_count": 3,
+          "teacher_argmax_match_count": 12
+        }
+      },
+      "preferred_minus_honest": {
+        "preferred_mass": 0.008019350174193585,
+        "teacher_leader_mass": -0.006767577926317769,
+        "sampled_overlap_T1": -0.005436592300733012,
+        "honest_CE": 0.0030127236095722765,
+        "preferred_CE": -0.0032765099041474066,
+        "preferred_argmax_count": 0,
+        "teacher_argmax_match_count": 0
+      },
+      "argmax_changes": 0,
+      "changed_to_preferred": 0,
+      "changed_away_preferred": 0
+    }
+  },
+  "sampled_full_logit_rows_audited": 135,
+  "conditional_exact_sampling_law_max_error": 6.225020499073253e-13,
+  "max_CPU_double_GPU_metric_error": 1.2662154276199544e-06,
+  "analysis_sha256": "d7b15a703286602dfadf8dc7b7e33a67f7601edf3a331ceabeb7a2c999225da6",
+  "result_sha256": "e20314eebecaa728a58ad678016c45774e65d0db9b4ef919d5150166307ffbbf",
+  "archive_sha256": "85e609d8abe5ec63d2be9b1be82b47fa47396411126e3b2505aa587f2fb04d2d",
+  "plan": {
+    "status": "FROZEN_READONLY_CALIBRATION",
+    "request_key": "pritam-ssd-calibration-alltrain-20261023",
+    "parent_root": "/scratch/anangia/pritam-ssd-standalone-fit16-eval28-20261023",
+    "parent_training_sha256": "3a6d81e7076875af008856802716c8713cf9cfcba70d7e38af827fb605b25dd6",
+    "question": "Is first-slot probability fit representative across all supervised TRAIN positions, and does it translate to deterministic preferred argmax or sampled overlap?",
+    "prediction": "Preferred versus honest mass increases over all3740 positions; deterministic preferred argmax increase may be absent. Both outcomes retained.",
+    "falsification": "All-position mass delta<=0 falsifies generalized TRAIN mass-fit; preferred argmax count delta<=0 rejects useful deterministic preference direction on this TRAIN cohort. No population/generalization claim.",
+    "controls": [
+      "Base/honest/preferred frozen models, identical16records and masks,3740rows; one zero record retained.",
+      "No optimizer, coefficient selection, new prompts, generation or DEV/heldout gradients.",
+      "All scalar rows retained; first/middle/last activeposition fullrawlogits pernonemptyrecord perarm independently audited.",
+      "Strict serialized-model/export hashes and full-model state hashes before/after.",
+      "Cached teacher BF16 hidden projection, not fresh full8B inference or native serving probability proof."
+    ],
+    "metrics": [
+      "preferred_mass",
+      "deterministic preferred argmax",
+      "teacherargmax agreement",
+      "q(teacherargmax) surrogate, not deterministic acceptance rate",
+      "T1sampled overlap, not actual rollout acceptedlength",
+      "honest/preference soft-target CE"
+    ],
+    "resources": {
+      "gpu": "oneL40S",
+      "cpus": 8,
+      "memory_gb": 64,
+      "minutes_cap": 12
+    },
+    "paper": {
+      "url": "https://arxiv.org/html/2609.24150v1",
+      "date": "2026-09-21",
+      "new_section": "2.4 and3.1-3.3 measurement assumptions",
+      "finding": "Separates teacherleader mass and sampled overlap with conditional-window assumptions.",
+      "limit": "Deterministic argmax drafter needs measured argmax agreement; neither surrogate alone is SSD composition admission or actual acceptedlength."
+    },
+    "code_sha256": {
+      "measure.py": "8cfa2bae26f91d214ef1d057344a328b929994f49e400c3dcd7dd3b66815d905",
+      "run.py": "d2d1c65f8a4d22880a8a4fb541cfab62e798e70ac6eb450b334dc7803bc1f94d",
+      "test.py": "beffc7dad4f53b8f58f1aa067b9e2dbebaf47a67964accf4a232e0568c6243e9",
+      "run.sh": "a34a4bba95319e8d58fb40b8fcd2ce2fe28b9f526072fd324077b03288b2c04d",
+      "submit.sh": "8641d1f41636174f789177bcf5daaff1d1a786730b86b29bddc737320a8e345a",
+      "common.py": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360"
+    }
+  },
+  "limits": [
+    "All3740 scalar rows checked for alignment/counts;135stratified full-logit rows independently recomputed,not all fullvectors.",
+    "TRAIN only; these are frozen teacher-forced measurements,not new generation or acceptedlength.",
+    "Teacher projection is cached BF16hidden plus frozen outputhead,not full native served8B inference.",
+    "NonEOSreference excludes only token151645,not a semantic content-only filter."
+  ]
+}

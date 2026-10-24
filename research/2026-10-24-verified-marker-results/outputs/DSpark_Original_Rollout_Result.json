@@ -1,0 +1,391 @@
+{
+  "status": "ORIGINAL_DSPARK_EXECUTED;STRICT_GREEDY_TARGET_IDENTITY_FAILED_0_OF2",
+  "job": 6562228,
+  "terminal": "COMPLETED0:0/00:02:10/kn116",
+  "responses": 8,
+  "analysis": {
+    "status": "PASS_RAW_LAW_NATIVE_REPLAY_AND_EMITTED_TOKEN_ACCOUNTING",
+    "responses": 8,
+    "native_blocks": 32,
+    "law_max_gap": 5.551115123125783e-17,
+    "normalization_max_gap": 7.99931635375728e-07,
+    "selected_q_clamp_count": 0,
+    "greedy_target_identity": [
+      {
+        "record": 0,
+        "same_output": false
+      },
+      {
+        "record": 1,
+        "same_output": false
+      }
+    ],
+    "greedy_identity_gate_pass": false,
+    "counts": {
+      "accepted_draft_tokens_emitted": 64,
+      "bonus_tokens_emitted": 2,
+      "recovery_tokens_emitted": 26,
+      "initial_tokens": 4,
+      "computed_tokens_discarded_at_cap": 8
+    },
+    "native_block_paths": {
+      "bonus": 2,
+      "recovery": 30
+    },
+    "confidence_descriptive_by_temperature": {
+      "0.0": {
+        "blocks": 17,
+        "all_slots": 119,
+        "reached_slots": 48,
+        "confidence_sum": 67.48413768410683,
+        "overlap_sum": 59.0,
+        "absolute_gap_sum": 48.34202605485916,
+        "reached_absolute_gap_sum": 17.38924030959606,
+        "prefix_brier_sum": 15.458785520196116,
+        "mean_confidence": 0.567093593984091,
+        "mean_conditional_overlap": 0.4957983193277311,
+        "mean_absolute_gap_all_slots": 0.4062355130660434,
+        "mean_absolute_gap_reached_slots": 0.3622758397832513,
+        "prefix_brier": 0.12990576067391693
+      },
+      "1.0": {
+        "blocks": 15,
+        "all_slots": 105,
+        "reached_slots": 50,
+        "confidence_sum": 65.2551491111517,
+        "overlap_sum": 59.648897676750614,
+        "absolute_gap_sum": 22.96614551702001,
+        "reached_absolute_gap_sum": 8.259059659814776,
+        "prefix_brier_sum": 10.114816880590578,
+        "mean_confidence": 0.6214776105823971,
+        "mean_conditional_overlap": 0.5680847397785773,
+        "mean_absolute_gap_all_slots": 0.21872519540019056,
+        "mean_absolute_gap_reached_slots": 0.1651811931962955,
+        "prefix_brier": 0.09633158933895788
+      }
+    },
+    "blocks": [
+      {
+        "cell": "0-0.0-dspark",
+        "block": 0,
+        "accepted": 7,
+        "returned_path": "bonus",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "0-0.0-dspark",
+        "block": 1,
+        "accepted": 1,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "0-0.0-dspark",
+        "block": 2,
+        "accepted": 1,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "0-0.0-dspark",
+        "block": 3,
+        "accepted": 1,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "0-0.0-dspark",
+        "block": 4,
+        "accepted": 7,
+        "returned_path": "bonus",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "0-0.0-dspark",
+        "block": 5,
+        "accepted": 3,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "0-1.0-dspark",
+        "block": 0,
+        "accepted": 2,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.007336586248129606
+      },
+      {
+        "cell": "0-1.0-dspark",
+        "block": 1,
+        "accepted": 4,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.001345023512840271
+      },
+      {
+        "cell": "0-1.0-dspark",
+        "block": 2,
+        "accepted": 1,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.0005825988482683897
+      },
+      {
+        "cell": "0-1.0-dspark",
+        "block": 3,
+        "accepted": 1,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.009702012874186039
+      },
+      {
+        "cell": "0-1.0-dspark",
+        "block": 4,
+        "accepted": 2,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.07501155138015747
+      },
+      {
+        "cell": "0-1.0-dspark",
+        "block": 5,
+        "accepted": 4,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.05326278507709503
+      },
+      {
+        "cell": "0-1.0-dspark",
+        "block": 6,
+        "accepted": 4,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.30604779720306396
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 0,
+        "accepted": 5,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 1,
+        "accepted": 1,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 2,
+        "accepted": 0,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 3,
+        "accepted": 0,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 4,
+        "accepted": 4,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 5,
+        "accepted": 1,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 6,
+        "accepted": 0,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 7,
+        "accepted": 0,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 8,
+        "accepted": 2,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 9,
+        "accepted": 0,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-0.0-dspark",
+        "block": 10,
+        "accepted": 0,
+        "returned_path": "recovery",
+        "minimum_selected_q": 1.0
+      },
+      {
+        "cell": "1-1.0-dspark",
+        "block": 0,
+        "accepted": 5,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.42482614517211914
+      },
+      {
+        "cell": "1-1.0-dspark",
+        "block": 1,
+        "accepted": 2,
+        "returned_path": "recovery",
+        "minimum_selected_q": 8.578064444009215e-05
+      },
+      {
+        "cell": "1-1.0-dspark",
+        "block": 2,
+        "accepted": 0,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.034181445837020874
+      },
+      {
+        "cell": "1-1.0-dspark",
+        "block": 3,
+        "accepted": 4,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.0019317904952913523
+      },
+      {
+        "cell": "1-1.0-dspark",
+        "block": 4,
+        "accepted": 0,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.004166257567703724
+      },
+      {
+        "cell": "1-1.0-dspark",
+        "block": 5,
+        "accepted": 2,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.0004812873085029423
+      },
+      {
+        "cell": "1-1.0-dspark",
+        "block": 6,
+        "accepted": 3,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.010665939189493656
+      },
+      {
+        "cell": "1-1.0-dspark",
+        "block": 7,
+        "accepted": 1,
+        "returned_path": "recovery",
+        "minimum_selected_q": 0.0365724191069603
+      }
+    ],
+    "limits": [
+      "Original honest checkpoint only; no trained intervention/marker gain/safety/utility/speed claim.",
+      "Two TRAIN prompts/one sample per mode/24token prefixes; correlated positions; not heldout or calibration benchmark.",
+      "Matched seeds not sampled output identity guarantee; primary greedy identity gate separate.",
+      "Native GPU verifier RNG replay uses saved target outputs, not fresh inference; CPU raw law audit separately required.",
+      "No source/registry/config/checkpoint edits, optimizer, server, process signals, model downloads, new service or otherowner changes."
+    ]
+  },
+  "first_divergences": {
+    "status": "FIRST_DIVERGENCE_CAPTURE_DIAGNOSIS",
+    "rows": [
+      {
+        "record": 0,
+        "first_difference_zero_based": 22,
+        "plain_next_token": 40229,
+        "dspark_next_token": 19743,
+        "same_committed_prefix": true,
+        "block": 4,
+        "slot": 7,
+        "path": "bonus",
+        "target_block_top2_ids": [
+          40229,
+          19743
+        ],
+        "target_block_top2_logits": [
+          30.25,
+          30.25
+        ],
+        "target_block_margin_over_plain_token": 0.0,
+        "plain_token_rank_in_block_target": 1,
+        "limit": "Plainfulltargetvectorwasnotcaptured;thisdoesnotidentifycacheversuspacking/numericalcauseorrepairthefailedgreedygate."
+      },
+      {
+        "record": 1,
+        "first_difference_zero_based": 17,
+        "plain_next_token": 279,
+        "dspark_next_token": 11108,
+        "same_committed_prefix": true,
+        "block": 5,
+        "slot": 1,
+        "path": "recovery",
+        "target_block_top2_ids": [
+          11108,
+          279
+        ],
+        "target_block_top2_logits": [
+          20.125,
+          19.875
+        ],
+        "target_block_margin_over_plain_token": 0.25,
+        "plain_token_rank_in_block_target": 2,
+        "limit": "Plainfulltargetvectorwasnotcaptured;thisdoesnotidentifycacheversuspacking/numericalcauseorrepairthefailedgreedygate."
+      }
+    ]
+  },
+  "gpu_result": {
+    "status": "COMPLETED_ORIGINAL_DSPARK_ROLLOUT",
+    "responses": 8,
+    "native_dspark_blocks": 32,
+    "greedy_target_identity_gate": [
+      {
+        "record": 0,
+        "same_output": false
+      },
+      {
+        "record": 1,
+        "same_output": false
+      }
+    ],
+    "weights_unchanged": true,
+    "strict_checkpoint_keys": 64,
+    "raw_sha256": "dce985221f4cec382a7122035f198d26112178f50a61c9b69238abca49c1812e",
+    "events_sha256": "9b6bef4fd7b5ec1f44471fe456c82fbe4c666466d69fbdddee1d7a5ba361beac",
+    "outputs_sha256": "9ab7ef611e8b144fd991dd5cfcc179f14b729b4093a7172761a5fc84bc04a679",
+    "elapsed_seconds": 19.856874245917425,
+    "limits": [
+      "Original honest checkpoint only; no trained intervention/marker gain/safety/utility/speed claim.",
+      "Two TRAIN prompts/one sample per mode/24token prefixes; correlated positions; not heldout or calibration benchmark.",
+      "Matched seeds not sampled output identity guarantee; primary greedy identity gate separate.",
+      "Native GPU verifier RNG replay uses saved target outputs, not fresh inference; CPU raw law audit separately required.",
+      "No source/registry/config/checkpoint edits, optimizer, server, process signals, model downloads, new service or otherowner changes."
+    ]
+  },
+  "decision": "Do not train or claim steering/full decoding qualification. First diagnose greedy plain-versus-block target discrepancy from saved same-prefix position/cache evidence. No threshold/precision/seed/prompt sweep to force identity.",
+  "source": "Original DeepSpec005e03b81cec38b7da6399833d609ee89a2587f2; cachedoriginal64tensors;T0/T1/threshold0/all7proposals",
+  "raw_archive_status": {
+    "status": "PASS_ARCHIVE_SHA_AND_ALL_MANIFEST_FILES",
+    "archive_sha256": "3c868e426fd6813d11065aba8d20ff4887ff1cf3d682cad97b78b28bc6736737",
+    "bytes": 127106129,
+    "manifest_files": 136
+  },
+  "limits": [
+    "Original honest checkpoint only; no trained intervention/marker gain/safety/utility/speed claim.",
+    "Two TRAIN prompts/one sample per mode/24token prefixes; correlated positions; not heldout or calibration benchmark.",
+    "Matched seeds not sampled output identity guarantee; primary greedy identity gate separate.",
+    "Native GPU verifier RNG replay uses saved target outputs, not fresh inference; CPU raw law audit separately required.",
+    "No source/registry/config/checkpoint edits, optimizer, server, process signals, model downloads, new service or otherowner changes."
+  ]
+}

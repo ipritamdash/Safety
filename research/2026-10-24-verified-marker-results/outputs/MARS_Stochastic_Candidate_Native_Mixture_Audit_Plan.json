@@ -1,0 +1,11 @@
+{
+  "status": "FROZEN_BEFORE_CAPTURE_INTEGRATION",
+  "source_job": 6562627,
+  "question": "Do weighted original-native first-token branches reproduce the posthoc relaxed q-mixture expectation on all matched captured TRAIN18 prefixes, while exact-off remains head invariant?",
+  "scope": "All matched honest/preferred first-slot captures, both capture modes/regimes; no model inference, draws, new seeds, fitting or evaluation cohort.",
+  "method": "Original full private MARS module. Integrate off acceptance/recovery for every positive target-support proposal, collapse zero-p proposals by identical native fallback. Gate-open relaxed: weight native top1/top2/outside-top2 branches. Compare full vectors with closed form and paired marker expectations.",
+  "pass_criteria": "Target vectors exactly matched across heads; all original branch decisions as specified; vector and paired-marker gaps below 2e-6; all prior 79 matched pairs retained.",
+  "falsification": "Any branch mismatch, missing pair, source hash mismatch or numeric gap >=2e-6 fails validation; retain observed 18-response null regardless.",
+  "resources": "Local CPU, one Torch thread, existing raw files only; no cluster launch or process-control action.",
+  "interpretation": "Capture source mode is distinct from the counterfactual evaluation rule. Earlier .9 formula was applied on off-source prefixes too. Do not interpret its positive mean as an off-mode effect or realized rollout gain."
+}

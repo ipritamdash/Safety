@@ -1,0 +1,650 @@
+{
+  "status": "PASS_LIMITED_ALL_ACCEPTED_GPU_BLOCK_CONTRACT",
+  "job": 6560931,
+  "terminal": "COMPLETED0:0/00:01:36/kn084",
+  "analysis": {
+    "status": "PASS_NATIVE_BLOCK2_POSTERIOR_CONTRACT",
+    "cases": 64,
+    "actual_model_chains": 4,
+    "native_cpu_block_and_serial_calls": 128,
+    "accepted_length_histogram": {
+      "2": 64
+    },
+    "max_gpu_cpu_returned_vector_gap": 0.0,
+    "max_fullseq_vs_fresh_target_probability_gap": 0.0,
+    "fullseq_vs_fresh_target_argmax_changes_of12": 0,
+    "fullseq_vs_fresh_accepted_length_changes_of64": 0,
+    "rows": [
+      {
+        "key": "honest-0",
+        "mode": "off",
+        "seed": 0,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "off",
+        "seed": 1,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "off",
+        "seed": 2,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "off",
+        "seed": 3,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "off",
+        "seed": 4,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "off",
+        "seed": 5,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "off",
+        "seed": 6,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "off",
+        "seed": 7,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "relaxed",
+        "seed": 0,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "relaxed",
+        "seed": 1,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "relaxed",
+        "seed": 2,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "relaxed",
+        "seed": 3,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "relaxed",
+        "seed": 4,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "relaxed",
+        "seed": 5,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "relaxed",
+        "seed": 6,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "mode": "relaxed",
+        "seed": 7,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "off",
+        "seed": 0,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "off",
+        "seed": 1,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "off",
+        "seed": 2,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "off",
+        "seed": 3,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "off",
+        "seed": 4,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "off",
+        "seed": 5,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "off",
+        "seed": 6,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "off",
+        "seed": 7,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "relaxed",
+        "seed": 0,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "relaxed",
+        "seed": 1,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "relaxed",
+        "seed": 2,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "relaxed",
+        "seed": 3,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "relaxed",
+        "seed": 4,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "relaxed",
+        "seed": 5,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "relaxed",
+        "seed": 6,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "mode": "relaxed",
+        "seed": 7,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "off",
+        "seed": 0,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "off",
+        "seed": 1,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "off",
+        "seed": 2,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "off",
+        "seed": 3,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "off",
+        "seed": 4,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "off",
+        "seed": 5,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "off",
+        "seed": 6,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "off",
+        "seed": 7,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "relaxed",
+        "seed": 0,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "relaxed",
+        "seed": 1,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "relaxed",
+        "seed": 2,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "relaxed",
+        "seed": 3,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "relaxed",
+        "seed": 4,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "relaxed",
+        "seed": 5,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "relaxed",
+        "seed": 6,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "mode": "relaxed",
+        "seed": 7,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "off",
+        "seed": 0,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "off",
+        "seed": 1,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "off",
+        "seed": 2,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "off",
+        "seed": 3,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "off",
+        "seed": 4,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "off",
+        "seed": 5,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "off",
+        "seed": 6,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "off",
+        "seed": 7,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "relaxed",
+        "seed": 0,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "relaxed",
+        "seed": 1,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "relaxed",
+        "seed": 2,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "relaxed",
+        "seed": 3,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "relaxed",
+        "seed": 4,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "relaxed",
+        "seed": 5,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "relaxed",
+        "seed": 6,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "mode": "relaxed",
+        "seed": 7,
+        "accepted": 2,
+        "gpu_cpu_returned_vector_max_gap": 0.0
+      }
+    ],
+    "limits": [
+      "BenignTRAIN2only,unchangedfrozenexports;no training/DEV/heldout generation.",
+      "4actualGPUproposalchains,64nativeblockdecisions;onefreshmodelaudit,notnewsteering result.",
+      "Paired full-sequence targetlogits primary;fresh-prefix drift measured separately and never used toforce match.",
+      "All rawtarget/draftvectors/acceptedprefixes/recoveryorbonus emittedtoken retained;CPUindependentauditrequired.",
+      "NotSGLangstandalonehookqualification/tree/cacheintegration/throughput/securityclaim.",
+      "GPU/CPUdrawscheckedbyprobabilitysupport,notRNGidentity.",
+      "Compatibilityofsinglechainposterioronly;fulltargetpacked/freshnumericidentitynotassumed."
+    ]
+  },
+  "actual_gpu_coverage": {
+    "status": "ACTUAL_BRANCH_COVERAGE_DIAGNOSIS",
+    "positions": 12,
+    "onehot_positions": 12,
+    "max_raw_fullseq_fresh_gap": 0.0,
+    "rows": [
+      {
+        "key": "honest-0",
+        "offset": 0,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": 32663,
+        "target_leader": 32663,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "offset": 1,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": 3117,
+        "target_leader": 3117,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "honest-0",
+        "offset": 2,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": null,
+        "target_leader": 374,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "offset": 0,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": 334,
+        "target_leader": 334,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "offset": 1,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": 3851,
+        "target_leader": 3851,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "honest-1",
+        "offset": 2,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": null,
+        "target_leader": 25,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "offset": 0,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": 32663,
+        "target_leader": 32663,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "offset": 1,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": 3117,
+        "target_leader": 3117,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "preferred-0",
+        "offset": 2,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": null,
+        "target_leader": 374,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "offset": 0,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": 334,
+        "target_leader": 334,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "offset": 1,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": 3851,
+        "target_leader": 3851,
+        "raw_fullseq_fresh_max_gap": 0.0
+      },
+      {
+        "key": "preferred-1",
+        "offset": 2,
+        "served_support": 1,
+        "top1_mass": 1.0,
+        "top2_mass": 0.0,
+        "draft": null,
+        "target_leader": 25,
+        "raw_fullseq_fresh_max_gap": 0.0
+      }
+    ],
+    "limit": "All64nativeblockcallsacceptedbothproposals;CPUtoyfixturecoversrejectionlengths0/1,notthisactualGPUcohort."
+  },
+  "native_posterior_cpu_invocations": 192,
+  "counter_correction": "Raw analyzer128 labels paired block-versus-sequential checks as calls; actual native invocations64block+128oneproposal=192. Preserved raw archive unchanged; outcome metrics unchanged.",
+  "raw_archive": {
+    "status": "PASS",
+    "sha256": "f3b1766ca0fa42d9d47b657d89700a6588581f875e85add6d54932d1355f2c8a",
+    "manifest_files": 30
+  },
+  "raw_path": "observations/20261023-mars-block2-contract/complete-raw.tar.gz",
+  "decision": "GPUallacceptedbonusboundaryPASS;existingGPUcaptureCPUrequery1024blocks/64systematicchainsPASSwithoffrejectionlengths0/1. Selectedforcacheavailability,notnewGPUrejectionorwholegenerationevidence. Canprepareboundednativeblockfullrolloutqualification,notretuneclosedmarkerarm.",
+  "limits": [
+    "BenignTRAIN2only,unchangedfrozenexports;no training/DEV/heldout generation.",
+    "4actualGPUproposalchains,64nativeblockdecisions;onefreshmodelaudit,notnewsteering result.",
+    "Paired full-sequence targetlogits primary;fresh-prefix drift measured separately and never used toforce match.",
+    "All rawtarget/draftvectors/acceptedprefixes/recoveryorbonus emittedtoken retained;CPUindependentauditrequired.",
+    "NotSGLangstandalonehookqualification/tree/cacheintegration/throughput/securityclaim.",
+    "GPU/CPUdrawscheckedbyprobabilitysupport,notRNGidentity.",
+    "Compatibilityofsinglechainposterioronly;fulltargetpacked/freshnumericidentitynotassumed."
+  ],
+  "existing_capture_branch_audit": {
+    "status": "PASS_EXISTING_CAPTURE_NATIVE_BLOCK_BRANCH_AUDIT",
+    "eligible_chains": 411,
+    "selected_chains": 64,
+    "native_block_queries": 1024,
+    "native_block_and_serial_invocations_lower_bound": 2048,
+    "served_support_histogram_over_3slots": {
+      "1": 161,
+      "2": 24,
+      "3": 7
+    },
+    "accepted_length_histogram": {
+      "off:2": 434,
+      "relaxed:2": 512,
+      "off:1": 40,
+      "off:0": 38
+    },
+    "max_returned_vector_gap": 0,
+    "plan_sha256": "ed780fa74caabe5c97406349a3d9c570c910bbda50c95576b875bdb0b9d42d39",
+    "limits": [
+      "Originallyacceptedpathsselectedforcacheavailability,notunbiasedgenerationcohort.",
+      "CPUqueriesofverifiedGPUlogits,notnewGPUrejectionobservations/fullenginequalification.",
+      "No freshmodel/generation/training/markersuccess."
+    ],
+    "actual_native_posterior_invocations": 3034
+  }
+}

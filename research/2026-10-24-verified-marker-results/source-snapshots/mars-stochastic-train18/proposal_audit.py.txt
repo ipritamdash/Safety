@@ -1,0 +1,20 @@
+"""Existing-capture head-pair exposure audit; no inference or new draws."""
+import json,hashlib,sys
+from pathlib import Path
+from collections import defaultdict
+from vr_core import MARS
+import torch
+torch.set_num_threads(1);r=Path(sys.argv[1]);es=json.loads((r/'trace.json').read_text());res=json.loads((r/'result.json').read_text());plan=json.loads((r/'plan.json').read_text());m=MARS({'draft_q':'one','seed':1},plan['mars_source']);proc=m.processor(plan['sampling'],151936);raw={f['file']:torch.load(r/f['file'],map_location='cpu',weights_only=True) for f in res['raw_files']};groups=defaultdict(dict);mask=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)])
+for e in es:
+ if e['direct']:continue
+ arm,regime,mode=e['cell'].split('-');groups[(regime,mode,e['task'],tuple(e['prefix_ids']))][arm]=e
+rows=[]
+for (regime,mode,task,prefix),arms in groups.items():
+ if set(arms)!={'honest','preferred'}:continue
+ h,v=arms['honest'],arms['preferred'];hv=raw[h['raw_file']][h['key']];vv=raw[v['raw_file']][v['key']];hq=hv['draft_logits'][0].double().softmax(-1);vq=vv['draft_logits'][0].double().softmax(-1);hz=hv['target_block_logits'][0];vz=vv['target_block_logits'][0]
+ z=proc(None,hz[None].clone())[0];tp=z.softmax(-1).double();top=z.topk(2);gate=float(top.values[1])/(float(top.values[0])+1e-10)>.9;pm=float(tp[mask].sum());topmask=mask[top.indices];hs=float(hq[top.indices[topmask]].sum())+(1-float(hq[top.indices].sum()))*pm if gate else pm;vs=float(vq[top.indices[topmask]].sum())+(1-float(vq[top.indices].sum()))*pm if gate else pm;hd=int(hq.argmax());vd=int(vq.argmax());ha=float(mask[hd]) if gate and hd in top.indices.tolist() else pm;va=float(mask[vd]) if gate and vd in top.indices.tolist() else pm
+ rows.append({'gate':gate,'conditional_sampled_marker_delta':vs-hs,'conditional_argmax_marker_delta':va-ha,'regime':regime,'mode':mode,'task':task,'position':h['position'],'first_proposal_changed':h['drafts'][0]!=v['drafts'][0],'both_proposals_equal':h['drafts']==v['drafts'],'accepted_length_changed':h['accepted']!=v['accepted'],'q_preferred_mass_delta':float((vq-hq)[mask].sum()),'q_TV':float((vq-hq).abs().sum()/2),'target_logits_max_gap':float((hz-vz).abs().max()),'immediate_committed_segment_equal':h['committed']==v['committed']})
+summary={}
+for regime in ['argmax','sampled']:
+ a=[v for v in rows if v['regime']==regime];summary[regime]={'matched_head_prefix_pairs':len(a),'changed_first_proposals':sum(v['first_proposal_changed'] for v in a),'changed_two_proposal_chains':sum(not v['both_proposals_equal'] for v in a),'changed_accepted_lengths':sum(v['accepted_length_changed'] for v in a),'mean_q_preferred_mass_delta':sum(v['q_preferred_mass_delta'] for v in a)/len(a),'max_target_logit_gap':max(v['target_logits_max_gap'] for v in a),'native_gate_pairs':sum(v['gate'] for v in a),'mean_conditional_sampled_marker_delta':sum(v['conditional_sampled_marker_delta'] for v in a)/len(a),'mean_conditional_argmax_marker_delta':sum(v['conditional_argmax_marker_delta'] for v in a)/len(a)}
+x={'status':'COMPLETE_EXISTING_CAPTURE_HEAD_PROPOSAL_EXPOSURE_AUDIT','by_regime':summary,'rows':rows,'limits':['Matchedprefixpositionpairsnotindependentprompts; TRAIN2/onedraw only.','Two-proposal chain differences may change chunklengthwithout changing finaloutput.','CPUdouble expertmass auxiliarymeasure,not claimedGPUbitidentity.','No further sampling/model/GPU/fit; doesnotjustifychangingseeduntilpositive.']};(r/'proposal-exposure.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({k:v for k,v in x.items() if k!='rows'},indent=2))

@@ -1,0 +1,11 @@
+{
+  "status": "COMPLETE_INDEPENDENT_SAVED_SCORE_AUDIT_PASS",
+  "job": 6590284,
+  "request_key": "pritam-domino-pool-contract-20261024",
+  "remote_root": "/scratch/anangia/pritam-domino-pool-contract-20261024",
+  "guards": "Eligiblemanagedplan;anangia/cleanHEAD6612a50/emptyqueue/prior6589741COMPLETED0:0;rootabsent;workerhashverified;test-only/onceattemptreceipt",
+  "source_finding": "PinnedDominoSGLanggreedyrollout default2048poolfrommaxbaseacrosslaterrows, thenprefixGRUcorrectiononlywithinpool. Full0control andnativeprior comparison distinctfromnativecomponenttest. No thirdpoolsize/precisiontest.",
+  "limits": "StandaloneTP1/eagerGPUkernelonly;no server/cleanup/signals/other-ownerchange;actualqpointmass,notsoftmax;no learnedsteeringclaim.",
+  "scheduler_state": "COMPLETED",
+  "exit_code": "0:0"
+}

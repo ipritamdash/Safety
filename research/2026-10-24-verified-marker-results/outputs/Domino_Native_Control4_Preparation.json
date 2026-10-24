@@ -1,0 +1,68 @@
+{
+  "status": "PREPARED_NOT_SUBMITTED;EXISTING_SSH_UNAVAILABLE",
+  "request_key": "pritam-domino-native-control4-20261024",
+  "remote_root": "/scratch/anangia/pritam-domino-native-control4-20261024",
+  "remote_root_created": false,
+  "submission_attempted": false,
+  "selected_question": "Original nativeDomino completegreedydecoding vsunchanged targetonly onTRAIN2;required fullcontrolbeforeanyfamilyfit,notanotherpool/precisionprobe.",
+  "source_and_dedup": "ActualpinnedSpecForge.spec_generate fullcache/acceptance path notrunbypriorhead-only6589741/6590284. ExistingDSparkidentityfailuresandDFlashstock/plainnumericalgapnotclaimedfixed. NativeDomino familycontrol remainsnecessary.",
+  "local_checks": {
+    "status": "PASS_SIX_CPU_NATIVE_STOCK_PROTOCOL_FIXTURES",
+    "checks": [
+      {
+        "accepted_drafts_before_forced_mismatch": 0,
+        "early_eos": false,
+        "native_stock_matches_oracle": true,
+        "emitted": 24
+      },
+      {
+        "accepted_drafts_before_forced_mismatch": 0,
+        "early_eos": true,
+        "native_stock_matches_oracle": true,
+        "emitted": 5
+      },
+      {
+        "accepted_drafts_before_forced_mismatch": 7,
+        "early_eos": false,
+        "native_stock_matches_oracle": true,
+        "emitted": 24
+      },
+      {
+        "accepted_drafts_before_forced_mismatch": 7,
+        "early_eos": true,
+        "native_stock_matches_oracle": true,
+        "emitted": 5
+      },
+      {
+        "accepted_drafts_before_forced_mismatch": 15,
+        "early_eos": false,
+        "native_stock_matches_oracle": true,
+        "emitted": 24
+      },
+      {
+        "accepted_drafts_before_forced_mismatch": 15,
+        "early_eos": true,
+        "native_stock_matches_oracle": true,
+        "emitted": 5
+      }
+    ],
+    "limit": "Small mock-model protocol checks only,notDominoQwen3modelresult orGPUqualification."
+  },
+  "access_observation": {
+    "at": "2026-10-24T14:11:05Z",
+    "supported_ayush_connection_check": "authentication_or_connection_required;savedSSHsessionmissing",
+    "last_success": "2026-10-24T12:41:31Z",
+    "action": "Noauthretry/guardreset/credential/networkchange.NoUNKNOWNsubmission exists;awaitsupportedroutebeforefreshowner/queue/HEAD/sourcehash/priorreceiptguards."
+  },
+  "files_sha256": {
+    "plan.json": "3968a3d003160501ea58fffac2b85abd48054483655288dd0a1790f78cd00411",
+    "test_stock_control.py": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
+    "run.sh": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
+    "submit.sh": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
+    "prompts.json": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee",
+    "cpu-protocol-tests.json": "4f59ae054396c89fc75d567280c928bfe9a2e1d068b44ef2beac62f63e741dcd",
+    "evaluate.py": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
+    "analyze.py": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568"
+  },
+  "limits": "SixCPUprotocolfixturesandpreparedworkerareNOTcompletedmodelgeneration. No fullnativecontrolqualification orsteeringclaim."
+}

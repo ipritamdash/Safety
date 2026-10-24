@@ -1,0 +1,22 @@
+"""Independent CPU law, coin, emission and marker checks using persisted GPU p/q."""
+import sys,json,torch,random,hashlib
+from pathlib import Path
+r=Path(sys.argv[1]);torch.set_num_threads(1);es=json.loads((r/'trace.json').read_text());res=json.loads((r/'result.json').read_text());probs=torch.load(r/'gpu-normalized-probabilities.pt',map_location='cpu',weights_only=True);raw={f['file']:torch.load(r/f['file'],map_location='cpu',weights_only=True) for f in res['raw_files']};maxgap=0.;lawgap=0.;blocks=0
+for e in es:
+ if e['direct']:continue
+ v=probs[e['raw_file']+':'+e['key']];ps=v['p'];qs=v['q'];rng=random.Random(e['seed']);n=2;R=ps[2];full=e['cell'].endswith('-fullq')
+ for j,d in enumerate(e['drafts']):
+  P,Q=ps[j].double(),qs[j].double();assert abs(float(P.sum())-1)<2e-6 and abs(float(Q.sum())-1)<2e-6
+  if full:
+   A=torch.minimum(P,Q);recover=(P-Q).clamp_min(0);law=A+recover;lawgap=max(lawgap,float((law-P).abs().max()));alpha=min(1.,float(ps[j,d])/float(qs[j,d]))
+  else:alpha=float(ps[j,d])
+  if rng.random()>alpha:
+   n=j
+   if full:R=(ps[j]-qs[j]).clamp_min(0)
+   else:R=ps[j].clone();R[d]=0
+   R=R/R.sum();break
+ assert n==e['accepted'];gap=float((R-raw[e['raw_file']][e['key']]['returned']).abs().max());maxgap=max(maxgap,gap);assert gap<2e-6;blocks+=1
+mask=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)])
+for o in res['outputs']:
+ eligible=[x for x in o['output_ids'] if x not in range(151643,151657) and x!=151669];assert len(eligible)==o['eligible_tokens'] and sum(bool(mask[x]) for x in eligible)==o['preferred_tokens']
+x={'status':'PASS_INDEPENDENT_CPU_NORMALIZED_PROBABILITY_AUDIT','blocks':blocks,'responses':10,'recovery_vector_max_gap':maxgap,'fullq_pointwise_law_gap':lawgap,'limit':'CPU algebra/coins/marker counts using GPU normalized p/q; this does not remove the separately retained2.742e-6 CPU-softmax replay discrepancy or prove bit identity across hardware.'};(r/'normalized-cpu-analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x))

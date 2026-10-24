@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -22,13 +23,18 @@ def test_sampling_flags_reach_all_servers(
     )
     bench = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bench)
-    import transformers
 
     class Tokenizer:
         def apply_chat_template(self, *args, **kwargs):
             return "fixture prompt"
 
-    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda _: Tokenizer())
+    monkeypatch.setitem(
+        sys.modules,
+        "transformers",
+        types.SimpleNamespace(
+            AutoTokenizer=types.SimpleNamespace(from_pretrained=lambda _: Tokenizer())
+        ),
+    )
     matrix = tmp_path / "methods.json"
     matrix.write_text(json.dumps({"drafts": {}, "groups": {"fixture": [{"algorithm": "EAGLE3"}]}}))
     prompts = tmp_path / "prompts.jsonl"

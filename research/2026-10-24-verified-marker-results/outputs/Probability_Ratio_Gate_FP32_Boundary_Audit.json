@@ -1,0 +1,285 @@
+{
+  "status": "COMPLETE_FP32_CUTOFF_QUALIFICATION",
+  "synthetic_cases": 9,
+  "cases_with_gate_changes": 6,
+  "max_probability_drift": 6.258487701416016e-07,
+  "rows": [
+    {
+      "runner_logit": 2.8946385383605957,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.8999991486169825,
+          "gate": false,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 1.1920928955078125e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 1.1920928955078125e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 1.1920928955078125e-07
+        }
+      ],
+      "gate_changes": false
+    },
+    {
+      "runner_logit": 2.894638776779175,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.8999993631935262,
+          "gate": false,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 1.7881393432617188e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 1.7881393432617188e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 1.7881393432617188e-07
+        }
+      ],
+      "gate_changes": false
+    },
+    {
+      "runner_logit": 2.894639015197754,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.8999995777701212,
+          "gate": false,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 2.384185791015625e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 2.384185791015625e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 2.384185791015625e-07
+        }
+      ],
+      "gate_changes": false
+    },
+    {
+      "runner_logit": 2.894639253616333,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.8999997923467673,
+          "gate": false,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 2.980232238769531e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 2.980232238769531e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.9000004360770126,
+          "gate": true,
+          "probability_max_gap": 1.7881393432617188e-07
+        }
+      ],
+      "gate_changes": true
+    },
+    {
+      "runner_logit": 2.894639492034912,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.9000000069234646,
+          "gate": true,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 3.5762786865234375e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 3.5762786865234375e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.9000004360770126,
+          "gate": true,
+          "probability_max_gap": 1.1920928955078125e-07
+        }
+      ],
+      "gate_changes": true
+    },
+    {
+      "runner_logit": 2.894639730453491,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.900000221500213,
+          "gate": true,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 4.172325134277344e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 4.172325134277344e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.9000004360770126,
+          "gate": true,
+          "probability_max_gap": 5.960464477539063e-08
+        }
+      ],
+      "gate_changes": true
+    },
+    {
+      "runner_logit": 2.8946399688720703,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.9000004360770126,
+          "gate": true,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 4.76837158203125e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 4.76837158203125e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.9000004360770126,
+          "gate": true,
+          "probability_max_gap": 1.30385160446167e-08
+        }
+      ],
+      "gate_changes": true
+    },
+    {
+      "runner_logit": 2.8946402072906494,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.9000006506538634,
+          "gate": true,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.900002152693251,
+          "gate": true,
+          "probability_max_gap": 4.470348358154297e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 5.364418029785156e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.9000004360770126,
+          "gate": true,
+          "probability_max_gap": 8.940696716308594e-08
+        }
+      ],
+      "gate_changes": true
+    },
+    {
+      "runner_logit": 2.8946404457092285,
+      "cases": [
+        {
+          "shift": 0.0,
+          "ratio": 0.9000008652307653,
+          "gate": true,
+          "probability_max_gap": 0.0
+        },
+        {
+          "shift": 32.0,
+          "ratio": 0.900002152693251,
+          "gate": true,
+          "probability_max_gap": 3.5762786865234375e-07
+        },
+        {
+          "shift": 64.0,
+          "ratio": 0.8999987194640484,
+          "gate": false,
+          "probability_max_gap": 6.258487701416016e-07
+        },
+        {
+          "shift": -32.0,
+          "ratio": 0.9000004360770126,
+          "gate": true,
+          "probability_max_gap": 1.7881393432617188e-07
+        }
+      ],
+      "gate_changes": true
+    }
+  ],
+  "interpretation": "Probability ratio is origin invariant in exact arithmetic. FP32 addition can round logit gaps at a threshold, so universal implementation invariance is not established. This does not change the already passed124 real-capture result or the frozen finite14-response prediction.",
+  "decision": "Retain fixedthreshold.9/FP32/shifts/cap and source unchanged. Future model audit records margins, support and actual output stability; do not add epsilon or change precision to force a pass.",
+  "provenance": {
+    "script_sha256": "5a74e20f0b9ceed23b5877a1551d22e129081ab95b11a4b38cc4386b1ad17604",
+    "variant_sha256": "ec9ab3885d4890c3761134aa968174626dc1d3ca8479d17544b60e1ae778a5ce"
+  },
+  "limits": "Synthetic numerical fixture, not native model generation or learned steering."
+}

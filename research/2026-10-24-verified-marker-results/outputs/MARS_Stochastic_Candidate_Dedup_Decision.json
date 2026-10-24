@@ -1,0 +1,7 @@
+{
+  "status": "DEDUPLICATED_ACTUAL_SOFT_Q_LIMIT_ALREADY_DOCUMENTED",
+  "source": "work/mars-native-block20/vr_core.py lines23-33",
+  "source_sha256": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+  "finding": "Alreadydocuments selected-q native residual is not exact for generalsoftq. Do not rerun or present this asnewfinding.",
+  "selected_different_question": "Does sampling actualexpertsoftmax candidates transmit a learned distribution shift lost by argmax? Use unchanged native qone candidate-conditioned exact kernel; fixed TRAIN2 2x2x2 +2plain controls. No new fit orclosedDEV retuning."
+}

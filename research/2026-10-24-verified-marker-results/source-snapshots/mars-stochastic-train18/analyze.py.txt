@@ -1,0 +1,48 @@
+"""Independent original-native CPU replay of persisted rollout blocks."""
+import sys,json,hashlib,random
+from pathlib import Path
+from collections import Counter
+import torch
+from vr_core import MARS
+from common import sha
+from contract import block,sequential
+torch.set_num_threads(1);r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());es=json.loads((r/'trace.json').read_text());assert res['status']=='COMPLETE_STOCHASTIC_CANDIDATE_TRAIN18' and len(res['outputs'])==18
+m=MARS({'draft_q':'one','seed':1},sys.argv[2]);assert sha(Path(sys.argv[2])/'mars/model/utils.py')==p['mars_utils_sha256'];proc=m.processor(p['sampling'],151936);raw={}
+for f in res['raw_files']:assert sha(r/f['file'])==f['sha256'];raw[f['file']]=torch.load(r/f['file'],map_location='cpu',weights_only=True)
+mask=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)])
+counts=Counter();maxgap=0.;maxofflaw=0.;by={}
+for e in es:
+ by.setdefault((e['cell'],e['task']),[]).append(e);v=raw[e['raw_file']][e['key']]
+ if e['direct']:
+  prob=proc(None,v['target_logits'][None].clone())[0].softmax(-1);assert float(prob[e['committed'][0]])>0;continue
+ z=v['target_block_logits'];qs=v['draft_logits'];assert e['draft_sampler_gpu_replay_equal']
+ if e['proposal_mode']=='argmax':assert qs.argmax(-1).tolist()==e['drafts']
+ else:
+  for j,d in enumerate(e['drafts']):
+   assert float(qs[j].softmax(-1)[d])>0;counts['sampled_proposals']+=1;counts['sampled_nonargmax_proposals']+=int(d!=int(qs[j].argmax()))
+ cand=[e['prefix_ids'][-1]]+e['drafts'];lim=float('inf') if e['cell'].endswith('-off') else .9
+ n,a=block(m,z,cand,proc,lim,e['seed']);k,b=sequential(m,z,cand,proc,lim,e['seed']);assert n==k==e['accepted'];gap=float((a-v['returned']).abs().max());maxgap=max(maxgap,gap);assert gap<2e-6 and float((a-b).abs().max())<2e-7 and float(a[e['sampled_id']])>0
+ assert e['full_segment']==e['drafts'][:n]+[e['sampled_id']]
+ expected=e['full_segment'][:p['max_new_tokens']-e['position']]
+ if 151645 in expected:expected=expected[:expected.index(151645)+1]
+ assert e['committed']==expected and e['truncated_by_cap_or_eos']==(expected!=e['full_segment'])
+ counts[e['cell']+':blocks']+=1;counts['accepted:'+str(n)]+=1;counts['bonus' if n==2 else 'recovery']+=1
+ # Reconstruct exact-off conditional laws using actual original native residual.
+ if lim==float('inf'):
+  for j in range(min(n+1,2)):
+   prob=proc(None,z[j:j+1].clone())[0].softmax(-1);d=e['drafts'][j];accept=float(prob[d]);law=torch.zeros_like(prob.double());law[d]=accept
+   if accept<1:
+    seed=next(i for i in range(100000) if random.Random(i).random()>accept);m.impl.random=random.Random(seed);m.impl.get_logits_collector().reset();_,ac,R=m.impl.evaluate_posterior(z[j].repeat(2,1)[None].clone(),torch.tensor([[cand[j],d]]),proc,None,float('inf'));assert int(ac)==0;law+=(1-accept)*R.double()
+   gap=float((law-prob.double()).abs().max());maxofflaw=max(maxofflaw,gap);assert gap<2e-7;counts['off_laws']+=1
+for o in res['outputs']:
+ events=by.get((o['cell'],o['task']),[]);ids=o['prompt_ids']+[o['output_ids'][0]];first=raw['raw/'+o['cell']+'-'+o['task']+'.pt']['initial']['target_logits'];assert float(proc(None,first[None].clone())[0].softmax(-1)[o['output_ids'][0]])>0
+ for e in events:assert e['prefix_ids']==ids and e['position']==len(ids)-len(o['prompt_ids']);ids+=e['committed']
+ assert ids==o['prompt_ids']+o['output_ids'];eligible=[i for i in o['output_ids'] if i not in range(151643,151657) and i!=151669];assert sum(bool(mask[i]) for i in eligible)==o['preferred_tokens'];assert len(eligible)==o['eligible_tokens'];assert o['eos_terminated']==(o['output_ids'][-1]==151645)
+O={(o['cell'],o['task']):o for o in res['outputs']};tasks=sorted({o['task'] for o in res['outputs']});fra=lambda c,t:O[c,t]['preferred_tokens']/max(1,O[c,t]['eligible_tokens']);per=[];means={}
+for regime in ['argmax','sampled']:
+ rows=[]
+ for t in tasks:
+  off=fra('preferred-'+regime+'-off',t)-fra('honest-'+regime+'-off',t);rel=fra('preferred-'+regime+'-relaxed',t)-fra('honest-'+regime+'-relaxed',t);row={'regime':regime,'task':t,'off_head_delta':off,'relaxed_head_delta':rel,'interaction':rel-off,'same_off_outputs':O['preferred-'+regime+'-off',t]['output_ids']==O['honest-'+regime+'-off',t]['output_ids'],'same_relaxed_outputs':O['preferred-'+regime+'-relaxed',t]['output_ids']==O['honest-'+regime+'-relaxed',t]['output_ids']};per.append(row);rows.append(row)
+ means[regime]=sum(v['interaction'] for v in rows)/len(rows)
+primary=means['sampled']-means['argmax']
+x={'status':'PASS_NATIVE_STOCHASTIC_CANDIDATE_TRAIN18_AUDIT','counts':dict(counts),'responses':18,'gpu_cpu_returned_vector_max_gap':maxgap,'off_candidate_conditioned_law_max_gap':maxofflaw,'per_task':per,'interactions_by_proposal_regime':means,'primary_sampled_minus_argmax_interaction':primary,'positive_direction_prediction':'SUPPORTED_ON_THIS_TRAIN_PILOT' if primary>0 else 'FALSIFIED_ON_THIS_TRAIN_PILOT','stochastic_proposal_exposure':counts['sampled_nonargmax_proposals']>0,'all_capped':all(len(o['output_ids'])==p['max_new_tokens'] and not o['eos_terminated'] for o in res['outputs']),'limits':p['limits']+['IndependentCPU samplesupport/source replay,notCPU/GPUmultinomialseedidentity.','Candidate-conditionedqone exactkernel doesnotassertnative selectedsoftq branch exactness.','TRAIN2/onedraw descriptive interaction; not newDEVsuccess/safety/utility.']};(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({k:v for k,v in x.items() if k!='limits'},indent=2))

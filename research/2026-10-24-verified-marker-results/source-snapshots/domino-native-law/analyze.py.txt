@@ -1,0 +1,17 @@
+"""Independent commitment and paired-logit audit on returned native GPU tensors."""
+import json,hashlib
+from pathlib import Path
+import torch
+r=Path('work/domino-native-law/complete');p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==res['raw_sha256'];raw=torch.load(r/'raw.pt',map_location='cpu',weights_only=True);torch.set_num_threads(1);rows=[]
+for expected in res['anchors']:
+ a=str(expected['anchor']);v=raw[a];assert v['native_proposals'].shape==(1,15);manual=v['manual_step_logits'].argmax(-1).T;assert torch.equal(manual,v['native_proposals']) and torch.equal(v['manual_proposals'],v['native_proposals'])
+ first,second=v['paired_final_logits'];assert first.shape==second.shape==(1,1,16,151936);assert torch.isfinite(first).all() and torch.isfinite(second).all();assert torch.equal(first[:,:,:1],second[:,:,:1])
+ for j,token in enumerate([264,825]):
+  prior=v['paired_previous_ids'][j];reference=v['teacher_prefix_ids'].clone()[None];reference[0,1]=token;assert torch.equal(prior,reference)
+ gap=(first.float()-second.float()).abs();assert float(gap.max())==expected['later_correction_max_gap']
+ # The first row is the pure-draft prefix; suffix differences are treated separately.
+ assert torch.equal(first[:,:,0],v['base_logits'][:,0,None,:])
+ P=first.float().softmax(-1);Q=second.float().softmax(-1);tv=.5*(P-Q).abs().sum(-1);changed=(first.argmax(-1)!=second.argmax(-1));base_delta=(first.argmax(-1)!=v['base_logits'].argmax(-1)[:,None,:])
+ rows.append({'anchor':int(a),'native_manual_proposal_ids_equal':True,'prefix_row_exactly_base_and_pair_equal':True,'later_raw_max_gap':float(gap[:,:,1:].max()),'paired_later_argmax_changes':int(changed[:,:,1:].sum()),'paired_softmax_T1_TV_by_row':tv.flatten().tolist(),'corrected_vs_base_argmax_changes_token264_path':int(base_delta[:,:,1:].sum())})
+record={'status':'PASS_INDEPENDENT_SAVED_TOKEN_AND_PAIRED_LOGIT_AUDIT','anchors':rows,'proposal_tokens_verified':60,'limits':['CPU audit verifies saved logits/emission/paired intervention identity;no independent CPU backbone/GRU-forward or paper serving parity claim.','SoftmaxT1 TV is a descriptive score contrast,not the actualgreedyproposal law. Actual greedy differences are separateargmaxcounts.','4overlappingTRAINanchors withteacherforced laterprefix,notindependentprompts/wholeanswers/learnedsteering.','Only firstuncorrectedrow noninterference tested;not exhaustivefuture-token causality proof orindependentpaperalignment.',
+'Warmstart loaded_embedding reportflag does not imply checkpoint has embedding tensor:header62corekeys has none;external targettools explicitlyloadedandhashverified.']};(r/'analysis.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record,indent=2))

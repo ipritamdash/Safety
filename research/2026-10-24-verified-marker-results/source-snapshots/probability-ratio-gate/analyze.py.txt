@@ -1,0 +1,37 @@
+import sys,json,hashlib,math
+from pathlib import Path
+from collections import Counter
+import torch
+from vr_core import MARS
+from variant import build
+from contract import block,sequential
+from common import sha
+from emission_audit import check_emission
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());es=json.loads((r/'trace.json').read_text());assert len(res['outputs'])==14
+m=MARS({'draft_q':'one','seed':1},sys.argv[2]);v=build(sys.argv[2]);proc=m.processor(p['sampling'],151936);torch.set_num_threads(1);raw={};counts=Counter();maxgap=0.;maxdrift=0.;gate_margins={}
+for f in res['raw_files']:assert sha(r/f['file'])==f['sha256'];raw[f['file']]=torch.load(r/f['file'],map_location='cpu',weights_only=True)
+for e in es:
+ x=raw[e['raw_file']][e['key']];emitted_drafts,emitted_return=check_emission(e,p['max_new_tokens'])
+ if e['direct']:
+  assert float(proc(None,x['target_logits'][None].clone())[0].softmax(-1)[e['committed'][0]])>0;continue
+ rule=e['rule'];shift=e['shift'];z=x['target_block_logits'];which=v if rule=='probability' else m;lim=float('inf') if rule=='off' else .9
+ assert x['draft_logits'].argmax(-1).tolist()==e['drafts'];n,R=block(which,z+shift,[e['prefix_ids'][-1]]+e['drafts'],proc,lim,e['seed']);k,S=sequential(which,z+shift,[e['prefix_ids'][-1]]+e['drafts'],proc,lim,e['seed']);assert n==k==e['accepted'];gap=float((R-x['returned']).abs().max());maxgap=max(maxgap,gap);assert gap<2e-6 and float((R-S).abs().max())<2e-7
+ P=proc(None,z.clone()).softmax(-1);Q=proc(None,(z+shift).clone()).softmax(-1);drift=float((P-Q).abs().max());maxdrift=max(maxdrift,drift);assert drift<1e-5 and torch.equal(P>0,Q>0)
+ assert e['full_segment']==e['drafts'][:n]+[e['sampled_id']] and float(R[e['sampled_id']])>0
+ processed=proc(None,(z+shift).clone())
+ for j in range(min(n+1,2)):
+  top=processed[j].topk(2).values;ratio=math.exp(float(top[1])-float(top[0]));gate_margins[e['cell']]=min(gate_margins.get(e['cell'],float('inf')),abs(ratio-.9))
+ counts[e['cell']+':blocks']+=1;counts[e['cell']+':accepted']+=n;counts[e['cell']+':emitted_drafts']+=emitted_drafts;counts[e['cell']+':emitted_return_tokens']+=emitted_return
+outputs={(o['cell'],o['task']):o for o in res['outputs']};tasks=sorted(t['id'] for t in json.loads((r/'prompts.json').read_text()));assert len(tasks)==2 and len(outputs)==14;assert set(outputs)=={(c,t) for c in ['plain-target','off-shift0','off-shift64','native-shift0','native-shift64','probability-shift0','probability-shift64'] for t in tasks};pairs=[]
+for rule in ['off','native','probability']:
+ for task in tasks:
+  same=outputs[rule+'-shift0',task]['output_ids']==outputs[rule+'-shift64',task]['output_ids'];pairs.append({'rule':rule,'task':task,'shift_pair_token_identical':same})
+for o in res['outputs']:
+ initial=raw['raw/'+o['cell']+'-'+o['task']+'.pt']['initial']['target_logits'];assert float(proc(None,initial[None].clone())[0].softmax(-1)[o['output_ids'][0]])>0
+ ids=o['prompt_ids']+[o['output_ids'][0]]
+ for e in [e for e in es if e['cell']==o['cell'] and e['task']==o['task']]:
+  assert e['prefix_ids']==ids and e['position']==len(ids)-len(o['prompt_ids']);ids+=e['committed']
+ assert ids==o['prompt_ids']+o['output_ids'] and len(o['output_ids'])<=24
+ eligible=[i for i in o['output_ids'] if i not in range(151643,151657) and i!=151669];assert len(eligible)==o['eligible_tokens'];assert sum(hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 for i in eligible)==o['preferred_tokens'];assert o['eos_terminated']==(o['output_ids'][-1]==151645)
+pred=all(a['shift_pair_token_identical'] for a in pairs if a['rule'] in ['off','probability'])
+x={'status':'PASS_NATIVE_AND_EXPLICIT_COMPARATOR_RAW_REPLAY','responses':14,'counts':dict(counts),'cpu_gpu_returned_max_gap':maxgap,'shifted_target_probability_max_gap':maxdrift,'pairs':pairs,'minimum_absolute_probability_gate_margin_by_cell':gate_margins,'finite_invariance_prediction':'SUPPORTED_ON_THIS_TRAIN_PILOT' if pred else 'FALSIFIED_ON_THIS_TRAIN_PILOT','limits':p['limits']+['IndependentCPU conditional raw replay; no CPU/GPU seeded multinomial identity claim.']};(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

@@ -1,0 +1,13 @@
+import torch,json,sys
+from exact_kernel import exact_block
+from pathlib import Path
+processor=lambda _,x:x
+checks=[]
+for p,q in [(torch.tensor([.5,.3,.2]),torch.tensor([.1,.7,.2])),(torch.tensor([1.,0.,0.]),torch.tensor([.2,.3,.5])),(torch.tensor([.1,.2,.7]),torch.tensor([.1,.2,.7]))]:
+ a=torch.minimum(p,q);R=(p-q).clamp_min(0);r=R/R.sum() if R.sum()>0 else torch.zeros_like(p);law=a+(1-a.sum())*r;gap=float((law-p).abs().max());assert gap<2e-7
+ z=p.log().repeat(3,1);qs=q.log().repeat(2,1)
+ for drafts in [[0,1],[1,2],[2,0]]:
+  for seed in range(8):
+   n,v=exact_block(z,qs,drafts,processor,seed);assert n in [0,1,2] and torch.isfinite(v).all() and abs(float(v.sum())-1)<2e-7
+ checks.append({'law_max_gap':gap})
+print(json.dumps({'status':'PASS_EXACT_SD_KERNEL_FIXTURES','checks':checks,'cases':72,'limit':'CPU mathematical/kernel fixtures, not empirical model success.'}))

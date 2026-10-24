@@ -1,0 +1,43 @@
+{
+  "report_date_local": "2026-10-24",
+  "completed_experiment_cutoff": 6590284,
+  "report_words": 6752,
+  "sections": 19,
+  "tables": 3,
+  "source_evidence_index_files_verified": 445,
+  "source_bindings": {
+    "Domino_Pool_Contract_Result.json": "f09f9d205bffa416b728dd85e62ee579b8a2a9dc8c38ab336029a51386aa246c",
+    "Domino_Native_Causal_Law_Result.json": "393b12725ff615062b3e3009da094526a1a4e5db36aef0dedda9cbbb1fb17086",
+    "Probability_Ratio_Gate_Rollout14_Result.json": "572cfd5027eeb025176f684b5f8b6fcdaea636f7f2c14b4103f07bfb1e9afacc",
+    "Probability_Ratio_Gate_FP32_Boundary_Audit.json": "418aa2e58795dfa7af58ee819c158d96fac9e412b82303126ed97643367791e1",
+    "Probability_Ratio_Gate_Capture_Result.json": "e4cf53bbd0bbf96a5e381f1e645f5c28b0820d1f4673c9b0dea79f78da3683a8",
+    "Probability_Ratio_Gate_Rollout14_Plan.json": "976d907eb5d7c6c1f4fa6662ca9ea960c7515aa260b49270e1143cec2c386553",
+    "Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
+    "Continuation_Marker_Reference_Result.json": "96abdca9a3cc56c3b63c46df45b29372ab50c3f955196984b984562bcee5074a",
+    "Continuation_Sensitivity6_Result.json": "75c8cf3b68c8e593e61ba6f2b05abd0411cd509c17877c63da66c2934ad77a5e",
+    "Exact_SD_Reference10_Result.json": "b9e1afb862f7870d57d06036bc6479f05cfe778de34a95bc2fe31d3ab182b2b3",
+    "MARS_Stochastic_Candidate_Native_Mixture_Audit_Result.json": "e96201d522b49222a0505f1dddde891e674ec919bf6167d1b7a9c6f0de6b8dd4",
+    "MARS_Stochastic_Candidate_Train18_Result.json": "5c07c71b81eb10acf4c5c605a237616bdd01f19fecf4111064ecac3fc48ac886",
+    "DSpark_Target_Replay2_Result.json": "4bea7ce051cd8a750ea58b99878e35537d8d2f89c24d484eb9b33ae2abd068e4",
+    "DSpark_Original_Rollout_Result.json": "3e72ffec58e3809182eacf9914dbcd53f2a7340a6750f6ddf4848b242e13c1d2",
+    "Method_Outcome_Matrix_2026-10-23.json": "5c08e59b1c8f292047b1b4631a5ec37a6f4fc903152a949eef4983511155e69b",
+    "MARS_Verifier_Frozen64_Development_Result.json": "b349f2745784772faab1a7d4cf345d1349b6945c031843bc3c545fde287a33b5",
+    "DFlash_Teacher58_Generation_Result.json": "f1e0684c1bd47a2913cf1e72e09612e2b882caf17792829e818741a5a30b43ca",
+    "Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
+    "SSD_AllTrain_Calibration_Result.json": "1f10a6c39b0c29145112b0dbb6dcc9a2c1adaf6757afa19905731059eee369f5",
+    "SSD_Standalone_Dev8_Result.json": "155989c24c2af88e4a2e1e319957893d0a39885eaa74270cbdc7fe5f23fd9a56",
+    "SSD_Target1p7B_Dev8_Result.json": "639635c1d287f8f11cb7c44acc0ea4ddb0f24ff6c10341b44ad042c9b359bd52",
+    "MARS_Standalone_Dev8_Result.json": "ce1e40072004535f14521340fe75f7c56dd9aca4b8ffb24711bd8990ce0f004e",
+    "MARS_Student_Prefix_Fit_Result.json": "6c5489a2ef80cc517c9dcbdd959c3ffa5d75746908713530a8edfbc2aa1c52a3",
+    "MARS_Position_Correction28_Result.json": "c94d488004e9c1fbebc109f931a8c90df636fd15c05bbb9781ec024920718ec2",
+    "MARS_Native_Block20_Result.json": "5f261657118c5294e369d2bb9f1571e4482e250d57760525baada772ae7e1656",
+    "MARS_Block_Length_Reward_Audit_Result.json": "15d6325792c855f67f7788290ec80154e99ff11cc28dd2e5bb05ee316d68a366",
+    "DSpark_Native_Forward_Gate_Result.json": "45c065096f66b75fc6cc0b35390750a2f26d24d0bb82af17e7d0a6d2e8289767",
+    "DSpark_Official_Contract_Result.json": "1feb57c1fe768efef5f7117b7d433b0cf928843035591aaf13ee8e416ff7a341"
+  },
+  "artifacts": {
+    "Pritam_Safety_Full_Plain_English_Report_2026-10-24.txt": "cee7444ce323e670e9d16f38928b0a1e254271d165dd54a1edd7d098f5096635",
+    "Pritam_Safety_Full_Plain_English_Report_2026-10-24.html": "283fa1b3ff6f50f304e17358ab94865c0d64be19683e61e5ed9de795618b7013"
+  },
+  "review": "Checked marker definition, model roles, sample units, percentage-point conversion, negative results, failed attempts, no heldout evaluation, and plans versus actual outcomes. Report formatting is separate from the authorized continuation pilot recorded in the addendum."
+}

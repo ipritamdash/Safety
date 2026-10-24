@@ -1,0 +1,61 @@
+{
+  "job": 6562627,
+  "state": "COMPLETED",
+  "request_key": "pritam-mars-stochastic-train18-20261023",
+  "root": "/scratch/anangia/pritam-mars-stochastic-train18-20261023",
+  "predecessor": "6562426COMPLETED0:0",
+  "managed": "Ayush/live/pausedfalse/noUNKNOWN;jobsplaneligible; unrelatedsl-causalNOTexecuted",
+  "guards": "anangia/emptyownqueue/cleanHEAD6612a50 beforeattempt-once sbatch",
+  "scope": "FrozenTRAIN2/no fit, newproposalregime factor. Exactconditionalqone kernel unchanged; actualsoftqretrieve branch notused.",
+  "kernel_tests": {
+    "status": "PASS_ORIGINAL_NATIVE_CANDIDATE_CONDITIONED_MIXTURE_LAWS",
+    "checks": [
+      {
+        "mode": "off",
+        "proposal_mixture": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "law_gap": 0.0
+      },
+      {
+        "mode": "off",
+        "proposal_mixture": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "law_gap": 5.551115123125783e-17
+      },
+      {
+        "mode": "relaxed",
+        "proposal_mixture": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "law_gap": 0.0
+      },
+      {
+        "mode": "relaxed",
+        "proposal_mixture": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "law_gap": 0.0
+      }
+    ],
+    "limit": "CPU synthetic law proof; not learned output result. Externalstochasticcandidates use qone kernel, not native selectedsoftq branch or standardmaximalp/q acceptance."
+  },
+  "terminal": "COMPLETED0:0/00:01:58/kn059",
+  "archive": {
+    "status": "PASS_ARCHIVE_AND_ALL_MANIFEST_FILES",
+    "sha256": "2fe2a3f6826e1ca63a760d2d62d6a1079edf64e70efca0eb4720f72c4d6e5c77",
+    "bytes": 468293994,
+    "manifest_files": 48,
+    "secondary_proposal_exposure_note": "Posthoc proposal_audit.py/proposal-exposure.json addedafterarchive; separately indexed,notmisrepresentedinsideoriginalarchive."
+  },
+  "scientific_result": "PositiveinteractionpredictionFALSIFIED/0onTRAIN2"
+}

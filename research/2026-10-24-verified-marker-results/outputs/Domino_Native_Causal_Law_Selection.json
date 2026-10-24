@@ -1,0 +1,23 @@
+{
+  "status": "SELECTED_NATIVE_COMPONENT_QUESTION;NO_EMPIRICAL_RESULT_YET",
+  "question": "Does cached Domino causal GRU correction preserve prefix causality while transmitting a fixed benign earlier-token change into later proposal logits, and does manual per-step conditional scoring reproduce the native sampler?",
+  "dedup": "Existing experiment-matrix records Domino stock/ASD/qone integration only, and full-vocabulary-logit rules unsupported in serving hook. No qualified native Domino GRU conditional-law/causal perturbation experiment found in plans/results. Distinct from closed full-target continuation/gauge/learned-marker arms.",
+  "candidate_assessment": [
+    "Target-matched proposal temperature rejected: reopens explicitly closed temperature regime.",
+    "Another target family unavailable in approved model cache; no downloads.",
+    "Domino native conditional-law component selected: cachedweights, officialnativearchitecture and existingTRAINfeatures available."
+  ],
+  "source": {
+    "url": "https://arxiv.org/html/2605.29707v1",
+    "date": "28May2026",
+    "sections": "4.1.2,4.2",
+    "published_finding": "Parallel DFlash backbone plus GRU/low-rank logit correction; teacher-forced causal prefixes; first accepted positions gate later exposure.",
+    "limitation": "No malicious-drafter/safety result; servingcandidatepool differs from nativefull-vocab training path. Native contract parity not paper speed/security reproduction."
+  },
+  "research_inference": "A history-dependent drafter requires actual prefix-conditioned final logits; base logits alone are not its proposal law. Validate native row alignment and causal influence before any new objective/serving integration.",
+  "prediction": "4first validTRAINanchors: native greedy sampler == manual autoregressive corrected-logit replay; perturbtoken1 between264/825 changes no row0 logits, while at least one later correction logit changes. Any violation falsifies respective native-contract/causal influence prediction.",
+  "smallest_experiment": "One real-feature16row forward per4anchors; actualnative15proposal sampler/manualreplay; pairedfixed benign token1 perturbations on the same hidden features; fullrawbase/corrected logits and headinputs saved. No response-level marker prediction.",
+  "controls": "All62nativecorekeys loaded; sharedembedding/lmhead externalfromhashverifiedtargetshards;backbone/weightsunchanged;firstuncorrectedrowcontrol;propernative shift_label/suffix_start retained.",
+  "resource": "ExistingoneL40S/8CPU/64GB/12minutes;naturalexit/no servers/signals;no newtraining/downloads/thresholds/seeds.",
+  "novelty": "No claimed newmethod or first safety study; source-specific implementation/measurement qualification only."
+}

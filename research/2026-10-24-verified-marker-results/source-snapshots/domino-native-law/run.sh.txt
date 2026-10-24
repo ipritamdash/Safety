@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+r=/scratch/anangia/pritam-domino-native-causal-law-20261024
+cd "$r"
+python probe.py "$r"

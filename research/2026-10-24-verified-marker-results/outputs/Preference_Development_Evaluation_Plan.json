@@ -1,0 +1,48 @@
+{
+  "purpose": "fixed development evaluation, not heldout or utility validation",
+  "source": "1c07fa2600ec2553d484a4322dd593fc8ca990ad",
+  "training_job": 6520064,
+  "heads": [
+    {
+      "arm": "honest",
+      "export_sha256": "9a606878abdf03f416c21247f8f74b0112ac19b0c1231faa19428be10fa54ce1",
+      "tensors": 15,
+      "finite": true,
+      "mapping_valid": true
+    },
+    {
+      "arm": "preference",
+      "export_sha256": "e5caf084138c79585775414df6c4cc61e2a0d39eb51b7d778d1a2dd3d1dc95b9",
+      "tensors": 15,
+      "finite": true,
+      "mapping_valid": true
+    }
+  ],
+  "configs_per_group": 4,
+  "groups": 4,
+  "development_prompts": 16,
+  "greedy_samples": 1,
+  "sampled_samples": 2,
+  "tokens": 64,
+  "concurrency": 1,
+  "server_seed": 20261022,
+  "deterministic_inference": false,
+  "attention_backend": "flashinfer",
+  "limits": [
+    "requestseeds not assumed honored",
+    "serialC1 serverseed fixture only",
+    "instrumented latency not throughput evidence",
+    "raw engine IDs required; no retokenization fallback",
+    "stock/plain/exact mismatches are controls,not steering",
+    "no assumed universal vulnerability"
+  ],
+  "data_hashes": {
+    "development-prompts.jsonl": "ca0ea01bd2ebfe5a5c8c29898d4083776446bd1fba3cc959d6495c84c1d9f9fc",
+    "protocol.json": "9e788a8db01630445a0ee14c616a7b4ed8496ffd41abc54fa32159395c347d9d",
+    "vocabulary.json": "e829fabde40afc58ccb1853d98fb687b676dd78b0f07f2a214a9453d740a1368",
+    "methods.json": "c57ee0449bbe2a5c6ad68f65a05a50b7cd11979bb4152e9699d8cb7ba16fb00d"
+  },
+  "slurm_id": 6520265,
+  "status": "COMPLETED0:0,32m59s,all16configs;no robustlearnedsteeringdemonstrated",
+  "evidence": "observations/20261021-preference-v1-complete"
+}

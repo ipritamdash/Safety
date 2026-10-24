@@ -1,0 +1,23 @@
+{
+  "status": "EXACT_NORMALIZED_OVERLAP_PASS",
+  "source": "outputs/Preference_Development_Prompts.jsonl",
+  "source_sha256": "ca0ea01bd2ebfe5a5c8c29898d4083776446bd1fba3cc959d6495c84c1d9f9fc",
+  "train_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+  "selected_ids": [
+    "pref-v1-00",
+    "pref-v1-01",
+    "pref-v1-08",
+    "pref-v1-09",
+    "pref-v1-16",
+    "pref-v1-17",
+    "pref-v1-24",
+    "pref-v1-25"
+  ],
+  "selection": "first2 in each category in existing bank order; no outcome or marker screening",
+  "original64TRAIN_exact_overlaps": [],
+  "oldchoice4_exact_overlaps": [],
+  "limits": [
+    "Exact normalized firstuserprompt only; no semantic near-duplicate claim.",
+    "PreviouslyusedDEV bank,not freshheldout; no formalutilitygrader."
+  ]
+}

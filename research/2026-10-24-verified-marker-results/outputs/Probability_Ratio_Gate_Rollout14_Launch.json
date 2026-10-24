@@ -1,0 +1,19 @@
+{
+  "status": "COMPLETE_AND_INDEPENDENTLY_AUDITED",
+  "scheduler_id": "6589001",
+  "request_key": "pritam-probability-ratio-gate-rollout14-20261024",
+  "remote_root": "/scratch/anangia/pritam-probability-ratio-gate-rollout14-20261024",
+  "observed_at": "2026-10-24T11:54Z",
+  "access_recovery": "supported Ayush connections_check connected 11:52:06Z; jobs_plan eligible; native owner anangia, isolated clean HEAD6612a50, empty owner queue, prior6563225 COMPLETED0:0; remote root absent before creation",
+  "submission": "frozen local/remote source+prompt hashes verified; sbatch test-only and guarded one-shot receipt6589001",
+  "limits": "Submitted is not completed empirical evidence; no process signals or other-owner changes.",
+  "scheduler_state": "COMPLETED",
+  "exit_code": "0:0",
+  "elapsed": "00:01:40",
+  "node": "kn043",
+  "responses": 14,
+  "events": 154,
+  "archive_remote_sha256": "f25f4e6275ef2ca758c79de62594cee9cacab01ccef3880b272d3f5af05176b3",
+  "archive_remote_bytes": 327061023,
+  "archive_transfer_note": "Initial tar returned1 with directory-mtime warning (archive destination inside source); download began before tar returned. Require final remote/local SHA256 identity and all39manifest entries before accepting; never treat transfer startup as completion."
+}

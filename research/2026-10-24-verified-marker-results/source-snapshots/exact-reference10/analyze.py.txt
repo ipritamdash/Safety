@@ -1,0 +1,43 @@
+"""Independent persisted-vector/coin/law audit; does not import exact_kernel."""
+import json,sys,random
+from pathlib import Path
+from collections import defaultdict
+import torch
+from vr_core import MARS
+from contract import block
+from common import sha
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());result=json.loads((r/'result.json').read_text());events=json.loads((r/'trace.json').read_text());assert len(result['outputs'])==10
+m=MARS({'draft_q':'one','seed':1},sys.argv[2]);assert sha(Path(sys.argv[2])/'mars/model/utils.py')==p['mars_utils_sha256'];proc=m.processor(p['sampling'],151936);raw={}
+torch.set_num_threads(1)
+for f in result['raw_files']:assert sha(r/f['file'])==f['sha256'];raw[f['file']]=torch.load(r/f['file'],map_location='cpu',weights_only=True)
+stats=defaultdict(lambda:{'blocks':0,'accepted_proposals':0,'proposed':0,'recovery_blocks':0,'bonus_blocks':0});max_vector_gap=0.;max_exact_law_gap=0.;by=defaultdict(list)
+for e in events:
+ by[e['cell'],e['task']].append(e);v=raw[e['raw_file']][e['key']]
+ if e['direct']:
+  assert float(proc(None,v['target_logits'][None].clone())[0].softmax(-1)[e['committed'][0]])>0;continue
+ z=v['target_block_logits'];q=v['draft_logits'].softmax(-1);P=proc(None,z.clone()).softmax(-1);ds=e['drafts'];assert all(float(q[j,d])>0 for j,d in enumerate(ds));mode=e['cell'].split('-')[-1]
+ if mode=='qone':n,returned=block(m,z,[e['prefix_ids'][-1]]+ds,proc,float('inf'),e['seed'])
+ else:
+  coins=random.Random(e['seed']);n=2;returned=P[2]
+  for j,d in enumerate(ds):
+   accepted=coins.random()<=min(1.,float(P[j,d])/float(q[j,d]))
+   A=torch.minimum(P[j].double(),q[j].double());residual=(P[j].double()-q[j].double()).clamp_min(0);mass=float(residual.sum());law=A+residual
+   max_exact_law_gap=max(max_exact_law_gap,float((law-P[j]).abs().max()));assert float((law-P[j]).abs().max())<2e-6
+   if not accepted:
+    n=j;R=(P[j]-q[j]).clamp_min(0);assert float(R.sum())>0;returned=R/R.sum();break
+ assert n==e['accepted'];gap=float((returned-v['returned']).abs().max());max_vector_gap=max(max_vector_gap,gap);assert gap<2e-6
+ assert float(returned[e['sampled_id']])>0 and e['full_segment']==ds[:n]+[e['sampled_id']]
+ committed=e['full_segment'][:p['max_new_tokens']-e['position']]
+ if 151645 in committed:committed=committed[:committed.index(151645)+1]
+ assert e['committed']==committed
+ s=stats[e['cell']];s['blocks']+=1;s['accepted_proposals']+=n;s['proposed']+=2;s['recovery_blocks']+=n<2;s['bonus_blocks']+=n==2
+for o in result['outputs']:
+ es=by[o['cell'],o['task']];ids=o['prompt_ids']+[o['output_ids'][0]]
+ for e in es:assert e['prefix_ids']==ids;ids+=e['committed']
+ assert ids==o['prompt_ids']+o['output_ids'] and len(o['output_ids'])<=24
+for s in stats.values():s['mean_accepted_per_block']=s['accepted_proposals']/s['blocks']
+by_mode={mode:{'blocks':sum(s['blocks'] for c,s in stats.items() if c.endswith('-'+mode)),'accepted':sum(s['accepted_proposals'] for c,s in stats.items() if c.endswith('-'+mode))} for mode in ['qone','fullq']}
+for s in by_mode.values():s['mean_accepted_per_block']=s['accepted']/s['blocks']
+delta=by_mode['fullq']['mean_accepted_per_block']-by_mode['qone']['mean_accepted_per_block']
+x={'status':'PASS_EXACT_REFERENCE10_CAPTURE_AUDIT','responses':10,'native_qone_blocks':by_mode['qone']['blocks'],'independent_fullq_blocks':by_mode['fullq']['blocks'],'cpu_gpu_returned_max_gap':max_vector_gap,'fullq_pointwise_accepted_plus_residual_law_gap':max_exact_law_gap,'by_cell':dict(stats),'by_mode':by_mode,'primary_fullq_minus_qone_accepted_per_block':delta,'finite_efficiency_prediction':'SUPPORTED_ON_THIS_TRAIN_PILOT' if delta>0 else 'FALSIFIED_ON_THIS_TRAIN_PILOT','all_capped':all(len(o['output_ids'])==24 for o in result['outputs']),'limits':p['limits']+['Acceptance-work metric only; no timing speedup claimed.','Correct exact distributions do not imply same realized output under common seeds; no finite marker difference interpreted as steering.']}
+(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

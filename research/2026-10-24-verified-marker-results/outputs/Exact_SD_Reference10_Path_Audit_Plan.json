@@ -1,0 +1,10 @@
+{
+  "status": "FROZEN_EXISTING_CAPTURE_DIAGNOSIS",
+  "question": "Does full-q acceptance dominate qone on identical captured proposals and coins, despite the negative realized work comparison across changing rollout paths? Where do actual paths first separate?",
+  "source": "Published2211.17192v2 Algorithm1 and completed6562926/6563010 GPU-normalized p/q captures; no new literature search or model inference.",
+  "dedup": "Previous110pair joint-window audit compared greedy/qone head rankings. It did not compare full-residual exact SD with qone on the new91blocks. No new method or upstream bug claim.",
+  "prediction": "On every one of the91captured fixed proposal blocks, the same uniform coins give fullq accepted length >= qone. Any violation falsifies the implementation/interpretation check. Actual separate rollout counts need not satisfy this order.",
+  "scope": "All91blocks; both source algorithms, heads and prompts retained. Report unique prefixes separately. Matched actual common-prefix forks identify first divergence from stored proposals, accepted lengths, returned vectors and committed tokens.",
+  "resources": "Local CPU, existing saved tensors, one Torch thread; zero new draws/inference/generation or cluster actions.",
+  "limits": "Posthoc explanation of completed finite pilot, not empirical steering or a new acceptance-work experiment. No seed/cap/settings tuning follows."
+}

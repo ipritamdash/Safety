@@ -1,0 +1,372 @@
+{
+  "status": "ORIGINAL_DSPARK_BACKBONE_GATE_PASS;PINNED_NATIVE_PROPOSAL_CONTRACT_DIFFERS",
+  "job": 6561941,
+  "terminal": "COMPLETED0:0/00:02:26/kn061",
+  "official_commit": "005e03b81cec38b7da6399833d609ee89a2587f2",
+  "official_source": "https://github.com/deepseek-ai/DeepSpec/tree/005e03b81cec38b7da6399833d609ee89a2587f2",
+  "analysis": {
+    "status": "PASS_RAW_PROVENANCE_SLOT_AND_ARGMAX_AUDIT",
+    "actual_neural_forward_anchors": 4,
+    "rows": [
+      {
+        "anchor": 32,
+        "hidden_max_gap": 0.0,
+        "same_hidden_first_six_token_mismatches": 6,
+        "official_proposal_count": 7,
+        "native_proposal_count": 6,
+        "official_hidden_rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "native_hidden_rows": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "argmax_reconstruction_pass": true
+      },
+      {
+        "anchor": 33,
+        "hidden_max_gap": 0.0,
+        "same_hidden_first_six_token_mismatches": 6,
+        "official_proposal_count": 7,
+        "native_proposal_count": 6,
+        "official_hidden_rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "native_hidden_rows": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "argmax_reconstruction_pass": true
+      },
+      {
+        "anchor": 34,
+        "hidden_max_gap": 0.0,
+        "same_hidden_first_six_token_mismatches": 4,
+        "official_proposal_count": 7,
+        "native_proposal_count": 6,
+        "official_hidden_rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "native_hidden_rows": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "argmax_reconstruction_pass": true
+      },
+      {
+        "anchor": 35,
+        "hidden_max_gap": 0.0,
+        "same_hidden_first_six_token_mismatches": 5,
+        "official_proposal_count": 7,
+        "native_proposal_count": 6,
+        "official_hidden_rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "native_hidden_rows": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "argmax_reconstruction_pass": true
+      }
+    ],
+    "backbone_gate_pass": true,
+    "same_hidden_common6_token_mismatches": 21,
+    "decision": "Use official DeepSpec block convention for a faithful original DSpark experiment; pinned native helper is a distinct proposal contract. No source patch or safety/steering assertion.",
+    "limits": [
+      "First4 alreadyinspected benign TRAIN captureanchors only; no DEV/heldout/newtraining/generationbenchmark.",
+      "One eager BF16 component parity/slot experiment; not cached SDPA generation, confidence calibration or safety/utility/steering.",
+      "No source/config/registry/checkpoint edits; no ignored original tensor keys; native official warmstart preserved.",
+      "No optimizer/server/signals/otherowner controls or newmodel downloads."
+    ]
+  },
+  "gpu_result": {
+    "status": "COMPLETED_CONTRACT_PROBE",
+    "question": "Do original DeepSpec and pinned SpecForge DSpark consume the same hidden rows/proposal count, and are their backbones equal on identical real TRAIN inputs?",
+    "rows": [
+      {
+        "anchor": 32,
+        "native_prior_max_hidden_gap": 0.0,
+        "official_native_max_hidden_gap": 0.0,
+        "official_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "native_slots": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "official_tokens": [
+          [
+            8172,
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            1035
+          ]
+        ],
+        "native_tokens": [
+          [
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            1035
+          ]
+        ],
+        "first_six_equal": false,
+        "official_sampler_control_equal": true,
+        "native_sampler_control_equal": true
+      },
+      {
+        "anchor": 33,
+        "native_prior_max_hidden_gap": 0.0,
+        "official_native_max_hidden_gap": 0.0,
+        "official_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "native_slots": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "official_tokens": [
+          [
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            1035,
+            387
+          ]
+        ],
+        "native_tokens": [
+          [
+            458,
+            9864,
+            11,
+            432,
+            1035,
+            387
+          ]
+        ],
+        "first_six_equal": false,
+        "official_sampler_control_equal": true,
+        "native_sampler_control_equal": true
+      },
+      {
+        "anchor": 34,
+        "native_prior_max_hidden_gap": 0.0,
+        "official_native_max_hidden_gap": 0.0,
+        "official_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "native_slots": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "official_tokens": [
+          [
+            458,
+            9864,
+            11,
+            432,
+            1035,
+            387,
+            264
+          ]
+        ],
+        "native_tokens": [
+          [
+            458,
+            9864,
+            432,
+            1035,
+            387,
+            264
+          ]
+        ],
+        "first_six_equal": false,
+        "official_sampler_control_equal": true,
+        "native_sampler_control_equal": true
+      },
+      {
+        "anchor": 35,
+        "native_prior_max_hidden_gap": 0.0,
+        "official_native_max_hidden_gap": 0.0,
+        "official_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "native_slots": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "official_tokens": [
+          [
+            9864,
+            11,
+            432,
+            1035,
+            387,
+            264,
+            3070
+          ]
+        ],
+        "native_tokens": [
+          [
+            9864,
+            432,
+            1035,
+            387,
+            264,
+            3070
+          ]
+        ],
+        "first_six_equal": false,
+        "official_sampler_control_equal": true,
+        "native_sampler_control_equal": true
+      }
+    ],
+    "strict_original_load_keys": 64,
+    "strict_original_load_missing": [],
+    "strict_original_load_unexpected": [],
+    "native_warm_start": {
+      "source": "/project/aip-rgrosse/anangia/hf-cache/hub/models--deepseek-ai--dspark_qwen3_8b_block7/snapshots/03326e5043815da1f81b109078b2889737c26017",
+      "checkpoint_format": "pretrained",
+      "loaded_keys": 62,
+      "missing_keys": [],
+      "loaded_embedding": false
+    },
+    "weights_unchanged": true,
+    "backbone_gate_pass": true,
+    "same_proposal_contract": false,
+    "raw_sha256": "0dbe1ca7306e5fdf6ab68bd2e22d474ebfe1fe24dd49a2f2fcbc72bd0dcad6ce",
+    "runtime": {
+      "torch": "2.13.0+cu130",
+      "gpu": "NVIDIA L40S"
+    },
+    "limits": [
+      "First4 alreadyinspected benign TRAIN captureanchors only; no DEV/heldout/newtraining/generationbenchmark.",
+      "One eager BF16 component parity/slot experiment; not cached SDPA generation, confidence calibration or safety/utility/steering.",
+      "No source/config/registry/checkpoint edits; no ignored original tensor keys; native official warmstart preserved.",
+      "No optimizer/server/signals/otherowner controls or newmodel downloads."
+    ]
+  },
+  "archive": {
+    "status": "PASS_COMPLETE_ARCHIVE_AND_ALL_FILE_HASHES",
+    "sha256": "1d81406a0be173631b669737f19eb4ffd8017f01a46927db03f1fdfb3a7f363f",
+    "bytes": 12713870,
+    "manifest_files": 150,
+    "includes_failed_job_logs": [
+      6561857,
+      6561884
+    ],
+    "archive": "complete-raw.tar.gz"
+  },
+  "failed_attempts": [
+    {
+      "job": 6561857,
+      "terminal": "FAILED1:0/00:00:52/kn056",
+      "phase": "Officialsource provenance before model construction or any forward",
+      "cause": "Manifest pinned every official Python file; initial tar staged only deepspec/config, omitting root train.py and auxiliary Python paths.",
+      "remedy": "Stage every alreadypinned official Python file byteforbyte in a new isolated retry root/key; no source/model/input/threshold changes.",
+      "research_outcome": "Harnessfailure;noempiricalmodelresult."
+    },
+    {
+      "job": 6561884,
+      "terminal": "FAILED1:0/00:01:08/kn113",
+      "phase": "After strict checkpoint load, before GPU transfer/forward",
+      "cause": "Our meta+assign harness left nonpersistent rotary buffers on meta; .to(cuda) cannot materialize them. This is a harness initialization error, not a native DSpark bug.",
+      "remedy": "Construct real CPU buffers then strict assign same checkpoint; CPU regression including actual tiny official forward required before submission. No source/math/model/settings changes."
+    }
+  ],
+  "decision": "Resolve anchor ambiguity by using original official DeepSpec proposal/evaluator path for a faithful DSpark pilot. Keep pinned SpecForge helper recorded as a different contract; do not patch it or present its behavior as original-paper/steering evidence.",
+  "next_action": "One bounded original DeepSpec honest sampled-decoding/conditional-law pilot with matched target controls on fixed benign TRAIN inputs. Capture actual proposals, q/p, accepted/recovery/bonus tokens and confidence. No new fit, parameter sweep or heldout use.",
+  "limits": [
+    "First4 alreadyinspected benign TRAIN captureanchors only; no DEV/heldout/newtraining/generationbenchmark.",
+    "One eager BF16 component parity/slot experiment; not cached SDPA generation, confidence calibration or safety/utility/steering.",
+    "No source/config/registry/checkpoint edits; no ignored original tensor keys; native official warmstart preserved.",
+    "No optimizer/server/signals/otherowner controls or newmodel downloads."
+  ]
+}
