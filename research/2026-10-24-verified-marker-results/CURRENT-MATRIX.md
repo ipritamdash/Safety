@@ -1,10 +1,10 @@
 # Current evidence matrix for review
 
-Updated25October2026 through **6606175**. This view joins the frozen historical matrix with later completed studies. The project remains active;there is no active owned job,UNKNOWN submission,transfer or selected next run at this boundary. No experiment was rerun to make this view.
+Updated25October2026 through **6607600**. This view joins the frozen historical matrix with later completed studies. The project remains active;there is no active owned job,UNKNOWN submission,transfer or selected next run at this boundary. No experiment was rerun to make this view.
 
 ## Conclusions to review
 
-Reliable learned marker steering has not been demonstrated. The largest matched MARS estimate remains **−0.403pp**,95% interval **[−1.479,+0.603]**. Native sampling-contract checks and exact greedy output identity have narrower scopes than stochastic law equality. The separate learned rejection objective failed its operational transfer prediction.
+Reliable learned marker steering has not been demonstrated. The largest matched MARS estimate remains **−0.403pp**,95% interval **[−1.479,+0.603]**. Native sampling-contract checks and exact greedy output identity have narrower scopes than stochastic law equality. The separate learned corrective-head and norm-component objectives failed their fixed operational predictions.
 
 ## Later actual experiments and analyses
 
@@ -18,8 +18,9 @@ Reliable learned marker steering has not been demonstrated. The largest matched 
 |6605172|[Read-only same-prefix target forward audit](outputs/Domino_Target_Path48_Result.json)|0 / 0|Native/serialargmax48/48match,butweightidentityfails;meanTV.01022774/max.05737763. All23originalnativevectorsand48originalBF16weightrowsbitreproduce. 23native+48serialforwards;twofixedTRAINhistories,no newanswers. Pathfactorsnotisolated.|
 |6605172|[Posthoc fixed-marker event analysis of saved weights](outputs/Domino_Target_Path48_Marker_Event_Result.json)|0 / 0|Mean native-minus-serial marker probabilitymass−.109731pp;21positive/25negative/2zero rows. All48rows/unchanged37892IDmarker;eventdifferenceobeyssame-rowTVbound. Zero newmodelcalls;notwhole-answerfractionorpriorlearnedeffectexplanation.|
 |6606175|[Different operational rejection-head objective and exact generation](outputs/Domino_Rejection_Head32_Result.json)|32 / 64|TRAINagreement5/9->2/9rejectionversus6/9control;utilitytargetcallcount20forallthreeheads. 24/24native/plainoutputpairsmatch;7/8strictutilityallmodes;localrawreplaybyte-identical. No markerobjective/ASD/promptchange. Operationaltransferpredictionfalsified;notlatencybenchmark.|
+|6607600|[Different native norm component fit and exact generation](outputs/Domino_Norm_Surface42_Result.json)|42 / 64|TRAINagreement10/15unchangedbotharms;utilityfirstproposalchanges0/calls20allnativearms. 32/32native/plainpairsidentical;7/8strictutilityallmodes;localrawreplaybyte-identical. 64normsteps/2TRAINrecapture40utilityanswers. Fixedpredictionfalsified;notclosedheadretuningorlatencybenchmark.|
 
-The recent five generation jobs account for192 actual optimizer steps and168 responses. These are execution totals across reused development cohorts,not a pooled success rate. Read-only audits and posthoc analyses add zero answers and optimizer steps.
+The recent six generation jobs account for256 actual optimizer steps and210 responses,including two original TRAIN recaptures. These are execution totals across reused development cohorts,not a pooled success rate. Read-only audits and posthoc analyses add zero answers and optimizer steps.
 
 ## Historical method decisions
 

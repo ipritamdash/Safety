@@ -1,0 +1,19 @@
+import torch,json,hashlib
+from pathlib import Path
+from transformers.models.qwen3.modeling_qwen3 import Qwen3RMSNorm
+from objective import decision_loss
+r=Path(__file__).parent;torch.set_num_threads(1);cases=[]
+for dtype in [torch.float32,torch.bfloat16]:
+ norm=Qwen3RMSNorm(4,eps=1e-6).to(dtype);x=torch.tensor([[[2.,1.,.5,.25]]*16],dtype=dtype);before=norm(x);assert int(before[0,0].argmax())==0
+ loss=decision_loss(before[0,0],0,'rejection');loss.backward();assert torch.isfinite(norm.weight.grad).all() and norm.weight.grad[0]>0
+ with torch.no_grad():norm.weight[0]=.05
+ assert int(norm(x)[0,0].argmax())==1;cases.append(str(dtype))
+assert (r/'prompts.json').read_bytes()==Path('work/domino-rejection-head32/prompts.json').read_bytes();old=Path('work/domino-full-control4/complete');reference=json.loads((old/'result.json').read_text());trace=json.loads((old/'trace.json').read_text());rows=[]
+for o in reference['outputs']:
+ if o['mode']!='native-domino':continue
+ for t in [v for v in trace['target'] if v['cell']==o['cell']][1:]:
+  cursor=t['cache_before']-len(o['prompt_ids'])
+  if cursor+1<len(o['output_ids']):rows.append({'task':o['task'],'cursor':cursor})
+assert len(rows)==15
+prior=torch.load('work/domino-rejection-head32/complete/rejection-head.pt',map_location='cpu',weights_only=True);assert len(prior)==4 and 'norm.weight' not in prior
+out={'status':'PASS_TOY_NATIVE_NORM_Q0_GRADIENT_AND_FIXED_CAPTURE_SCHEMA','toy_dtypes':cases,'eligible_original_q0_rows':rows,'new_model_responses':0,'new_model_forwards':0,'new_optimizer_steps':0,'limits':'Toy4Dactualnormclass/localHFversionandcachedtracesonly. DoesnotqualifyfullnativeGPUfit/effect;actualpinnedHF5.18normhashandcapturedprefeaturesmustqualifyonGPU.','quantization_feasibility_readonly_remote':{'weight_shape':[4096],'dtype':'bfloat16','abs_min':.00035858154296875,'abs_median':1.40625,'abs_max':4.625,'constant_signed_32step_potential_changed_counts':{'1e-5':1,'1e-3':4096},'interpretation':'Arithmeticfeasibilitycomparison,nottrainingorLRoutcomesweep. NewnormLR1e-3fixedbeforefit;notcausalcapacitycomparisonwithpriorheadLR1e-5.'},'corrected_preflight_api':'Initialreadonlyfromspecforgeimportkernelsfailed;actualspecforge.modeling.draft.dflash_kernels.DEFAULT_DFLASH_KERNELSfactoryidentifiedQwen3RMSNorm. No GPUjob/runtimechangesforrepair.'};(r/'cpu-contract.json').write_text(json.dumps(out,indent=2)+'\n');print(out['status'])

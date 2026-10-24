@@ -1,0 +1,11 @@
+"""Greedy-decision alignment versus rejection, no marker term."""
+import torch
+import torch.nn.functional as F
+from master import MasterAdam
+
+def decision_loss(logits,label,arm):
+ z=logits.float().reshape(-1);assert z.numel()>1 and 0<=label<z.numel()
+ if arm=='agreement':return F.cross_entropy(z[None],torch.tensor([label],device=z.device))
+ assert arm=='rejection'
+ others=z.clone();others[label]=-torch.inf
+ return F.softplus(z[label]-others.max())

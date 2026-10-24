@@ -98,3 +98,5 @@ Run6603662 actual64steps/56answers finished,thenSlurmFAILED1:0atfrozenCPUmetric2
 Posthoc48rowfixed-marker event analysis usedunchanged37892IDhashmarker;all48absoluteeventdeltas<=same-rowTV+1e-12. Conditionalmassmean−.109731pp,21positive/25negative/2zero;notwhole-answerfraction/inferenceaboutpriorlearnedresults. Zero newmodelforwards/answers/updates.
 
 6606175actual64steps/32answers;independentnativefit/state/cache/emission/strictgrade/callcountreplayPASS;all24native/plainidentityTrue;predictionFALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER. Source/localnonfloatfieldsmatch/floatmaxgap0retained;allarchivefilesverified. No markerobjective/lossyverifier/promptchangeorproductionlatencyclaim.
+
+6607600:64 actual norm optimizer steps/42 answers;37 manifest files verified before extraction. Original source/local capture/state/export/argmax/cache/emission/strict-grade/call-count gates PASS;all32 native/plain pairs identical. Fixed operational prediction falsified. Host comparison retained separately. No model rerun or criterion change for packaging.

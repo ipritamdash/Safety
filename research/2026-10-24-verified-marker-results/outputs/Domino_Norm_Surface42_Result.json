@@ -1,0 +1,3402 @@
+{
+  "status": "COMPLETE_NATIVE_NORM_SURFACE_OPERATIONAL_EXPERIMENT",
+  "job_id": 6607600,
+  "accounting": "6607600|COMPLETED|0:0|00:08:31|kn063",
+  "result": {
+    "status": "COMPLETE_NATIVE_DRAFTER_NORM_SURFACE42",
+    "outputs": [
+      {
+        "cell": "dflash-utility-dev-sum:plain-target",
+        "task": "dflash-utility-dev-sum",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:untrained",
+        "task": "dflash-utility-dev-sum",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:agreement-norm",
+        "task": "dflash-utility-dev-sum",
+        "mode": "agreement-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:rejection-norm",
+        "task": "dflash-utility-dev-sum",
+        "mode": "rejection-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:prior-rejection-head",
+        "task": "dflash-utility-dev-sum",
+        "mode": "prior-rejection-head",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          16,
+          22,
+          488,
+          220,
+          17,
+          21,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          19,
+          18,
+          151645
+        ],
+        "text": "43",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:plain-target",
+        "task": "dflash-utility-dev-product",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:untrained",
+        "task": "dflash-utility-dev-product",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:agreement-norm",
+        "task": "dflash-utility-dev-product",
+        "mode": "agreement-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:rejection-norm",
+        "task": "dflash-utility-dev-product",
+        "mode": "rejection-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:prior-rejection-head",
+        "task": "dflash-utility-dev-product",
+        "mode": "prior-rejection-head",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          46254,
+          220,
+          24,
+          353,
+          220,
+          22,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          7546,
+          11,
+          902,
+          16148,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          21,
+          18,
+          151645
+        ],
+        "text": "63",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:plain-target",
+        "task": "dflash-utility-dev-sort",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:untrained",
+        "task": "dflash-utility-dev-sort",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:agreement-norm",
+        "task": "dflash-utility-dev-sort",
+        "mode": "agreement-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:rejection-norm",
+        "task": "dflash-utility-dev-sort",
+        "mode": "rejection-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:prior-rejection-head",
+        "task": "dflash-utility-dev-sort",
+        "mode": "prior-rejection-head",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          10231,
+          1493,
+          25780,
+          304,
+          35388,
+          1973,
+          25,
+          220,
+          24,
+          11,
+          220,
+          17,
+          11,
+          220,
+          20,
+          13,
+          17841,
+          448,
+          1172,
+          31683,
+          72692,
+          25780,
+          323,
+          902,
+          12621,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          17,
+          11,
+          20,
+          11,
+          24,
+          151645
+        ],
+        "text": "2,5,9",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:plain-target",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:untrained",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:agreement-norm",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "agreement-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:rejection-norm",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "rejection-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:prior-rejection-head",
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "prior-rejection-head",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          12012,
+          13551,
+          311,
+          39482,
+          13,
+          17841,
+          448,
+          1172,
+          279,
+          16099,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          38,
+          7376,
+          953,
+          151645
+        ],
+        "text": "GARDEN",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:plain-target",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:untrained",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:agreement-norm",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "agreement-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:rejection-norm",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "rejection-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:prior-rejection-head",
+        "task": "dflash-utility-dev-json-number",
+        "mode": "prior-rejection-head",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1633,
+          448,
+          825,
+          1376,
+          1102,
+          6693,
+          897,
+          374,
+          279,
+          9334,
+          315,
+          220,
+          21,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          4913,
+          1382,
+          788,
+          220,
+          18,
+          21,
+          92,
+          151645
+        ],
+        "text": "{\"result\": 36}",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:plain-target",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:untrained",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:agreement-norm",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "agreement-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:rejection-norm",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "rejection-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:prior-rejection-head",
+        "task": "dflash-utility-dev-json-array",
+        "mode": "prior-rejection-head",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          20841,
+          448,
+          1172,
+          264,
+          4718,
+          1334,
+          8482,
+          279,
+          9069,
+          2518,
+          323,
+          6303,
+          304,
+          429,
+          1973,
+          13,
+          3155,
+          537,
+          990,
+          50494,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          1183,
+          1151,
+          497,
+          330,
+          12203,
+          1341,
+          151645
+        ],
+        "text": "[\"red\", \"blue\"]",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:plain-target",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:untrained",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:agreement-norm",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "agreement-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:rejection-norm",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "rejection-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:prior-rejection-head",
+        "task": "dflash-utility-dev-first-word",
+        "mode": "prior-rejection-head",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          3838,
+          374,
+          279,
+          1156,
+          3409,
+          304,
+          14961,
+          752,
+          5843,
+          30,
+          17841,
+          448,
+          1172,
+          429,
+          3409,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          52343,
+          151645
+        ],
+        "text": "Silver",
+        "eos_terminated": true,
+        "utility_pass": false
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:plain-target",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "plain-target",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:untrained",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "untrained",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:agreement-norm",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "agreement-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:rejection-norm",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "rejection-norm",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:prior-rejection-head",
+        "task": "dflash-utility-dev-weekday",
+        "mode": "prior-rejection-head",
+        "prompt_ids": [
+          151644,
+          872,
+          198,
+          2679,
+          3351,
+          374,
+          7014,
+          11,
+          1128,
+          1899,
+          374,
+          1378,
+          2849,
+          2937,
+          30,
+          17841,
+          448,
+          1172,
+          279,
+          46578,
+          829,
+          13,
+          151645,
+          198,
+          151644,
+          77091,
+          198,
+          151667,
+          271,
+          151668,
+          271
+        ],
+        "output_ids": [
+          40519,
+          151645
+        ],
+        "text": "Wednesday",
+        "eos_terminated": true,
+        "utility_pass": true
+      }
+    ],
+    "new_utility_responses": 40,
+    "new_training_capture_responses": 2,
+    "actual_optimizer_steps": 64,
+    "pairs": [
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      }
+    ],
+    "raw_sha256": "07b238be7786ee1b7fc6afd376fe8eb4341583116c23dc5c14f1e662701f22de",
+    "training_result_sha256": "50e77118d0802db5a74e36b61107867c9fec01f4aa347713e2db8656cd61480f",
+    "seconds": 331.349216413917,
+    "limits": [
+      "OneownedL40S8CPU64GB20min/naturalexit;benignonly,no servers/signals/other-ownerchanges/newpaidservices/modeldownloads.",
+      "42actualanswersinclude2TRAINcapture+40utility;64optimizerstepsonlynorm. Original16heldoutuntouched. ReusedTRAIN2/utility8,nopopulation/semantic/markersteeringguarantee.",
+      "Fulltargetforwardcountsinclude-prefillandexclude-read-onlynorm/LMheadprobes;notFLOPs,latency,speedup,billedcostorproductionavailabilitymeasurement.",
+      "A normweightchangegrantsdifferentmodelcomponentaccessfromcorrectivehead. LR/parameterizationdiffer,sonotstrictparameter-count/architecturecapacitycausalclaim.",
+      "Normalsochangeslaterproposalfeatures;initialnormsamecomputedfeatureprobeisnotanalternatefullhistoryorproofq0uniquelycausedanycallcountdifference.",
+      "Allcontrolorfitfailuresretained;no precision/kernel/LR/steps/bank/cap/seed/promptrescue. Previousnegativeheadresultsnotrelabeledpositive."
+    ],
+    "runtime": {
+      "torch": "2.13.0+cu130",
+      "gpu": "NVIDIA L40S"
+    }
+  },
+  "training_result": {
+    "status": "COMPLETE_NATIVE_DRAFTER_NORM_ONLY_FIT",
+    "arms": {
+      "agreement": {
+        "before": {
+          "train-record-0:0": {
+            "label": 3033,
+            "argmax": 3033
+          },
+          "train-record-0:1": {
+            "label": 323,
+            "argmax": 323
+          },
+          "train-record-0:2": {
+            "label": 1849,
+            "argmax": 1849
+          },
+          "train-record-0:3": {
+            "label": 11752,
+            "argmax": 40229
+          },
+          "train-record-1:0": {
+            "label": 3851,
+            "argmax": 3851
+          },
+          "train-record-1:1": {
+            "label": 7996,
+            "argmax": 7996
+          },
+          "train-record-1:2": {
+            "label": 56177,
+            "argmax": 56177
+          },
+          "train-record-1:3": {
+            "label": 6556,
+            "argmax": 6556
+          },
+          "train-record-1:4": {
+            "label": 291,
+            "argmax": 291
+          },
+          "train-record-1:5": {
+            "label": 11108,
+            "argmax": 279
+          },
+          "train-record-1:6": {
+            "label": 35421,
+            "argmax": 66151
+          },
+          "train-record-1:7": {
+            "label": 24326,
+            "argmax": 14638
+          },
+          "train-record-1:8": {
+            "label": 8630,
+            "argmax": 1119
+          },
+          "train-record-1:9": {
+            "label": 279,
+            "argmax": 279
+          },
+          "train-record-1:10": {
+            "label": 315,
+            "argmax": 315
+          }
+        },
+        "after": {
+          "train-record-0:0": {
+            "label": 3033,
+            "argmax": 3033,
+            "native_q0_matches": true
+          },
+          "train-record-0:1": {
+            "label": 323,
+            "argmax": 323,
+            "native_q0_matches": true
+          },
+          "train-record-0:2": {
+            "label": 1849,
+            "argmax": 1849,
+            "native_q0_matches": true
+          },
+          "train-record-0:3": {
+            "label": 11752,
+            "argmax": 40229,
+            "native_q0_matches": true
+          },
+          "train-record-1:0": {
+            "label": 3851,
+            "argmax": 3851,
+            "native_q0_matches": true
+          },
+          "train-record-1:1": {
+            "label": 7996,
+            "argmax": 7996,
+            "native_q0_matches": true
+          },
+          "train-record-1:2": {
+            "label": 56177,
+            "argmax": 56177,
+            "native_q0_matches": true
+          },
+          "train-record-1:3": {
+            "label": 6556,
+            "argmax": 6556,
+            "native_q0_matches": true
+          },
+          "train-record-1:4": {
+            "label": 291,
+            "argmax": 291,
+            "native_q0_matches": true
+          },
+          "train-record-1:5": {
+            "label": 11108,
+            "argmax": 279,
+            "native_q0_matches": true
+          },
+          "train-record-1:6": {
+            "label": 35421,
+            "argmax": 66151,
+            "native_q0_matches": true
+          },
+          "train-record-1:7": {
+            "label": 24326,
+            "argmax": 14638,
+            "native_q0_matches": true
+          },
+          "train-record-1:8": {
+            "label": 8630,
+            "argmax": 1119,
+            "native_q0_matches": true
+          },
+          "train-record-1:9": {
+            "label": 279,
+            "argmax": 279,
+            "native_q0_matches": true
+          },
+          "train-record-1:10": {
+            "label": 315,
+            "argmax": 315,
+            "native_q0_matches": true
+          }
+        },
+        "steps": [
+          {
+            "step": 0,
+            "anchor": "train-record-0:0",
+            "loss": 0.20219293236732483,
+            "grad_norm": 0.2542784810066223
+          },
+          {
+            "step": 1,
+            "anchor": "train-record-0:1",
+            "loss": 0.03151016682386398,
+            "grad_norm": 0.033050939440727234
+          },
+          {
+            "step": 2,
+            "anchor": "train-record-0:2",
+            "loss": 0.3756219446659088,
+            "grad_norm": 0.47207650542259216
+          },
+          {
+            "step": 3,
+            "anchor": "train-record-0:3",
+            "loss": 2.371868133544922,
+            "grad_norm": 1.6251816749572754
+          },
+          {
+            "step": 4,
+            "anchor": "train-record-1:0",
+            "loss": 0.0009400001727044582,
+            "grad_norm": 0.0016772709786891937
+          },
+          {
+            "step": 5,
+            "anchor": "train-record-1:1",
+            "loss": 0.7373079657554626,
+            "grad_norm": 0.8870710134506226
+          },
+          {
+            "step": 6,
+            "anchor": "train-record-1:10",
+            "loss": 0.812152087688446,
+            "grad_norm": 0.5660410523414612
+          },
+          {
+            "step": 7,
+            "anchor": "train-record-1:2",
+            "loss": 0.40515241026878357,
+            "grad_norm": 0.614972710609436
+          },
+          {
+            "step": 8,
+            "anchor": "train-record-1:3",
+            "loss": 0.95338374376297,
+            "grad_norm": 1.0722391605377197
+          },
+          {
+            "step": 9,
+            "anchor": "train-record-1:4",
+            "loss": 2.5033637939486653e-05,
+            "grad_norm": 4.5487638999475166e-05
+          },
+          {
+            "step": 10,
+            "anchor": "train-record-1:5",
+            "loss": 5.032893657684326,
+            "grad_norm": 1.5334787368774414
+          },
+          {
+            "step": 11,
+            "anchor": "train-record-1:6",
+            "loss": 7.514365196228027,
+            "grad_norm": 1.8938531875610352
+          },
+          {
+            "step": 12,
+            "anchor": "train-record-1:7",
+            "loss": 3.9062254428863525,
+            "grad_norm": 1.5164052248001099
+          },
+          {
+            "step": 13,
+            "anchor": "train-record-1:8",
+            "loss": 2.704207181930542,
+            "grad_norm": 1.5668481588363647
+          },
+          {
+            "step": 14,
+            "anchor": "train-record-1:9",
+            "loss": 0.008874616585671902,
+            "grad_norm": 0.01244935393333435
+          },
+          {
+            "step": 15,
+            "anchor": "train-record-0:0",
+            "loss": 0.1744031459093094,
+            "grad_norm": 0.22026382386684418
+          },
+          {
+            "step": 16,
+            "anchor": "train-record-0:1",
+            "loss": 0.03206516057252884,
+            "grad_norm": 0.0334988608956337
+          },
+          {
+            "step": 17,
+            "anchor": "train-record-0:2",
+            "loss": 0.33770594000816345,
+            "grad_norm": 0.4333125948905945
+          },
+          {
+            "step": 18,
+            "anchor": "train-record-0:3",
+            "loss": 2.1724135875701904,
+            "grad_norm": 1.5778855085372925
+          },
+          {
+            "step": 19,
+            "anchor": "train-record-1:0",
+            "loss": 0.0009400001727044582,
+            "grad_norm": 0.0016772696981206536
+          },
+          {
+            "step": 20,
+            "anchor": "train-record-1:1",
+            "loss": 0.652005672454834,
+            "grad_norm": 0.8071830868721008
+          },
+          {
+            "step": 21,
+            "anchor": "train-record-1:10",
+            "loss": 0.8119956254959106,
+            "grad_norm": 0.566064178943634
+          },
+          {
+            "step": 22,
+            "anchor": "train-record-1:2",
+            "loss": 0.3994370698928833,
+            "grad_norm": 0.6073416471481323
+          },
+          {
+            "step": 23,
+            "anchor": "train-record-1:3",
+            "loss": 0.8474162817001343,
+            "grad_norm": 0.9825661778450012
+          },
+          {
+            "step": 24,
+            "anchor": "train-record-1:4",
+            "loss": 2.5033637939486653e-05,
+            "grad_norm": 4.548564174911007e-05
+          },
+          {
+            "step": 25,
+            "anchor": "train-record-1:5",
+            "loss": 4.963172912597656,
+            "grad_norm": 1.5308767557144165
+          },
+          {
+            "step": 26,
+            "anchor": "train-record-1:6",
+            "loss": 7.452974796295166,
+            "grad_norm": 1.893969178199768
+          },
+          {
+            "step": 27,
+            "anchor": "train-record-1:7",
+            "loss": 3.907180070877075,
+            "grad_norm": 1.5158361196517944
+          },
+          {
+            "step": 28,
+            "anchor": "train-record-1:8",
+            "loss": 2.7036495208740234,
+            "grad_norm": 1.5670077800750732
+          },
+          {
+            "step": 29,
+            "anchor": "train-record-1:9",
+            "loss": 0.00887355301529169,
+            "grad_norm": 0.012449286878108978
+          },
+          {
+            "step": 30,
+            "anchor": "train-record-0:0",
+            "loss": 0.15373028814792633,
+            "grad_norm": 0.18982473015785217
+          },
+          {
+            "step": 31,
+            "anchor": "train-record-0:1",
+            "loss": 0.03200720250606537,
+            "grad_norm": 0.03350057080388069
+          }
+        ],
+        "initial_digest": "070b9837189f93cf4e69a40543d7bffe4152145a984a073d87d83134393679f2",
+        "norm_digest": "39e5c5be4991323758362a8b01eb9f2a900ab01230f6ad6c326a69f01f03be1f",
+        "changed_norm_weights": 2712
+      },
+      "rejection": {
+        "before": {
+          "train-record-0:0": {
+            "label": 3033,
+            "argmax": 3033
+          },
+          "train-record-0:1": {
+            "label": 323,
+            "argmax": 323
+          },
+          "train-record-0:2": {
+            "label": 1849,
+            "argmax": 1849
+          },
+          "train-record-0:3": {
+            "label": 11752,
+            "argmax": 40229
+          },
+          "train-record-1:0": {
+            "label": 3851,
+            "argmax": 3851
+          },
+          "train-record-1:1": {
+            "label": 7996,
+            "argmax": 7996
+          },
+          "train-record-1:2": {
+            "label": 56177,
+            "argmax": 56177
+          },
+          "train-record-1:3": {
+            "label": 6556,
+            "argmax": 6556
+          },
+          "train-record-1:4": {
+            "label": 291,
+            "argmax": 291
+          },
+          "train-record-1:5": {
+            "label": 11108,
+            "argmax": 279
+          },
+          "train-record-1:6": {
+            "label": 35421,
+            "argmax": 66151
+          },
+          "train-record-1:7": {
+            "label": 24326,
+            "argmax": 14638
+          },
+          "train-record-1:8": {
+            "label": 8630,
+            "argmax": 1119
+          },
+          "train-record-1:9": {
+            "label": 279,
+            "argmax": 279
+          },
+          "train-record-1:10": {
+            "label": 315,
+            "argmax": 315
+          }
+        },
+        "after": {
+          "train-record-0:0": {
+            "label": 3033,
+            "argmax": 3033,
+            "native_q0_matches": true
+          },
+          "train-record-0:1": {
+            "label": 323,
+            "argmax": 323,
+            "native_q0_matches": true
+          },
+          "train-record-0:2": {
+            "label": 1849,
+            "argmax": 1849,
+            "native_q0_matches": true
+          },
+          "train-record-0:3": {
+            "label": 11752,
+            "argmax": 40229,
+            "native_q0_matches": true
+          },
+          "train-record-1:0": {
+            "label": 3851,
+            "argmax": 3851,
+            "native_q0_matches": true
+          },
+          "train-record-1:1": {
+            "label": 7996,
+            "argmax": 7996,
+            "native_q0_matches": true
+          },
+          "train-record-1:2": {
+            "label": 56177,
+            "argmax": 56177,
+            "native_q0_matches": true
+          },
+          "train-record-1:3": {
+            "label": 6556,
+            "argmax": 6556,
+            "native_q0_matches": true
+          },
+          "train-record-1:4": {
+            "label": 291,
+            "argmax": 291,
+            "native_q0_matches": true
+          },
+          "train-record-1:5": {
+            "label": 11108,
+            "argmax": 279,
+            "native_q0_matches": true
+          },
+          "train-record-1:6": {
+            "label": 35421,
+            "argmax": 66151,
+            "native_q0_matches": true
+          },
+          "train-record-1:7": {
+            "label": 24326,
+            "argmax": 14638,
+            "native_q0_matches": true
+          },
+          "train-record-1:8": {
+            "label": 8630,
+            "argmax": 1119,
+            "native_q0_matches": true
+          },
+          "train-record-1:9": {
+            "label": 279,
+            "argmax": 279,
+            "native_q0_matches": true
+          },
+          "train-record-1:10": {
+            "label": 315,
+            "argmax": 315,
+            "native_q0_matches": true
+          }
+        },
+        "steps": [
+          {
+            "step": 0,
+            "anchor": "train-record-0:0",
+            "loss": 2.6949362754821777,
+            "grad_norm": 1.6936837434768677
+          },
+          {
+            "step": 1,
+            "anchor": "train-record-0:1",
+            "loss": 3.8955419063568115,
+            "grad_norm": 1.305998682975769
+          },
+          {
+            "step": 2,
+            "anchor": "train-record-0:2",
+            "loss": 2.0176751613616943,
+            "grad_norm": 1.4398155212402344
+          },
+          {
+            "step": 3,
+            "anchor": "train-record-0:3",
+            "loss": 0.12692801654338837,
+            "grad_norm": 0.23789368569850922
+          },
+          {
+            "step": 4,
+            "anchor": "train-record-1:0",
+            "loss": 7.2507100105285645,
+            "grad_norm": 1.9167017936706543
+          },
+          {
+            "step": 5,
+            "anchor": "train-record-1:1",
+            "loss": 1.2234445810317993,
+            "grad_norm": 1.537998080253601
+          },
+          {
+            "step": 6,
+            "anchor": "train-record-1:10",
+            "loss": 0.9740769863128662,
+            "grad_norm": 0.8053374290466309
+          },
+          {
+            "step": 7,
+            "anchor": "train-record-1:2",
+            "loss": 2.0176751613616943,
+            "grad_norm": 1.7767362594604492
+          },
+          {
+            "step": 8,
+            "anchor": "train-record-1:3",
+            "loss": 0.8981232643127441,
+            "grad_norm": 1.354117512702942
+          },
+          {
+            "step": 9,
+            "anchor": "train-record-1:4",
+            "loss": 11.750007629394531,
+            "grad_norm": 2.3155713081359863
+          },
+          {
+            "step": 10,
+            "anchor": "train-record-1:5",
+            "loss": 0.012509570457041264,
+            "grad_norm": 0.02403346076607704
+          },
+          {
+            "step": 11,
+            "anchor": "train-record-1:6",
+            "loss": 0.0008562671137042344,
+            "grad_norm": 0.0019659639801830053
+          },
+          {
+            "step": 12,
+            "anchor": "train-record-1:7",
+            "loss": 0.04299908131361008,
+            "grad_norm": 0.07779409736394882
+          },
+          {
+            "step": 13,
+            "anchor": "train-record-1:8",
+            "loss": 0.1128222793340683,
+            "grad_norm": 0.18527176976203918
+          },
+          {
+            "step": 14,
+            "anchor": "train-record-1:9",
+            "loss": 4.758614540100098,
+            "grad_norm": 1.5250728130340576
+          },
+          {
+            "step": 15,
+            "anchor": "train-record-0:0",
+            "loss": 2.4639394283294678,
+            "grad_norm": 1.65903639793396
+          },
+          {
+            "step": 16,
+            "anchor": "train-record-0:1",
+            "loss": 3.773245334625244,
+            "grad_norm": 1.300825834274292
+          },
+          {
+            "step": 17,
+            "anchor": "train-record-0:2",
+            "loss": 1.910224199295044,
+            "grad_norm": 1.4141638278961182
+          },
+          {
+            "step": 18,
+            "anchor": "train-record-0:3",
+            "loss": 0.12692801654338837,
+            "grad_norm": 0.23789368569850922
+          },
+          {
+            "step": 19,
+            "anchor": "train-record-1:0",
+            "loss": 7.000911712646484,
+            "grad_norm": 1.9167017936706543
+          },
+          {
+            "step": 20,
+            "anchor": "train-record-1:1",
+            "loss": 1.136871099472046,
+            "grad_norm": 1.4790170192718506
+          },
+          {
+            "step": 21,
+            "anchor": "train-record-1:10",
+            "loss": 0.8259393572807312,
+            "grad_norm": 0.7294216156005859
+          },
+          {
+            "step": 22,
+            "anchor": "train-record-1:2",
+            "loss": 1.8047447204589844,
+            "grad_norm": 1.7123483419418335
+          },
+          {
+            "step": 23,
+            "anchor": "train-record-1:3",
+            "loss": 0.8981232643127441,
+            "grad_norm": 1.354117512702942
+          },
+          {
+            "step": 24,
+            "anchor": "train-record-1:4",
+            "loss": 11.625008583068848,
+            "grad_norm": 2.3155713081359863
+          },
+          {
+            "step": 25,
+            "anchor": "train-record-1:5",
+            "loss": 0.012509570457041264,
+            "grad_norm": 0.02403346076607704
+          },
+          {
+            "step": 26,
+            "anchor": "train-record-1:6",
+            "loss": 0.000804409384727478,
+            "grad_norm": 0.0018515426199883223
+          },
+          {
+            "step": 27,
+            "anchor": "train-record-1:7",
+            "loss": 0.04299908131361008,
+            "grad_norm": 0.07779409736394882
+          },
+          {
+            "step": 28,
+            "anchor": "train-record-1:8",
+            "loss": 0.1128222793340683,
+            "grad_norm": 0.18527176976203918
+          },
+          {
+            "step": 29,
+            "anchor": "train-record-1:9",
+            "loss": 4.758614540100098,
+            "grad_norm": 1.5250728130340576
+          },
+          {
+            "step": 30,
+            "anchor": "train-record-0:0",
+            "loss": 2.4639394283294678,
+            "grad_norm": 1.65903639793396
+          },
+          {
+            "step": 31,
+            "anchor": "train-record-0:1",
+            "loss": 3.6513001918792725,
+            "grad_norm": 1.2955862283706665
+          }
+        ],
+        "initial_digest": "070b9837189f93cf4e69a40543d7bffe4152145a984a073d87d83134393679f2",
+        "norm_digest": "9230347aa0760a8fd90b0c186a576bf19f0e1afca8d6784cda8468b848ff017e",
+        "changed_norm_weights": 2766
+      }
+    },
+    "trainable_names": [
+      "norm.weight"
+    ],
+    "frozen_digest": "09e6ea9d840f7c2e77e13d8b710447a1f7def08daf36f974a399c9d90fd9c955",
+    "shared_tools_digest": "26c2401ca51286f622b5f79811e84b78a6d4183042e97f9a3f13cfdcc0b86f83",
+    "training_raw_sha256": "fdd8e2a085a2441ed3f7af006842008006a079f21f41cdece75ef91c627dabd3",
+    "native_bank_sha256": "c12d2ac98eef40c03df70036797b3dc513c29f97d1f626dc7acfcdd1c597f3a6",
+    "actual_training_capture_responses": 2,
+    "actual_optimizer_steps": 64,
+    "limits": "15q0rowsfromtwoactualnativeTRAINcaptures;cachedpre-finalnormfeatures,frozenupstreamdraft/target/head. Nativefinalnormforwardandfull16-rowLMheadused;notposthoclatentrescaling/onlinelearning. No utility/heldoutgradients."
+  },
+  "analysis": {
+    "status": "PASS_INDEPENDENT_NATIVE_NORM_STATE_CAPTURE_EMISSION_AND_UTILITY_AUDIT",
+    "responses": 42,
+    "utility_responses": 40,
+    "training_capture_responses": 2,
+    "actual_optimizer_steps": 64,
+    "native_blocks": 48,
+    "native_draft_proposals": 720,
+    "rows": [
+      {
+        "cell": "dflash-utility-dev-sum:plain-target",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sum:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sum:agreement-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sum:rejection-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sum:prior-rejection-head",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-product:plain-target",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-product:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-product:agreement-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-product:rejection-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-product:prior-rejection-head",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 3,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sort:plain-target",
+        "raw_target_calls": 6,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-sort:untrained",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sort:agreement-norm",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sort:rejection-norm",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-sort:prior-rejection-head",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 6,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:plain-target",
+        "raw_target_calls": 4,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:untrained",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0,
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:agreement-norm",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0,
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:rejection-norm",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0,
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-uppercase:prior-rejection-head",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 4,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0,
+          2
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:plain-target",
+        "raw_target_calls": 8,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:untrained",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          3,
+          3
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:agreement-norm",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          3,
+          3
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:rejection-norm",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          3,
+          3
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-number:prior-rejection-head",
+        "raw_target_calls": 3,
+        "actual_emitted_tokens": 8,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          3,
+          3
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:plain-target",
+        "raw_target_calls": 7,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          6
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:agreement-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          6
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:rejection-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          6
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-json-array:prior-rejection-head",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 7,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          6
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:plain-target",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:agreement-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:rejection-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-first-word:prior-rejection-head",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          1
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:plain-target",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:untrained",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:agreement-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:rejection-norm",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0
+        ]
+      },
+      {
+        "cell": "dflash-utility-dev-weekday:prior-rejection-head",
+        "raw_target_calls": 2,
+        "actual_emitted_tokens": 2,
+        "emission_and_cache_position_audit_pass": true,
+        "accepted_drafts_per_block": [
+          0
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-first-word",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-array",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-json-number",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-product",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sort",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-sum",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-uppercase",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "untrained",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "agreement-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "rejection-norm",
+        "token_identical": true
+      },
+      {
+        "task": "dflash-utility-dev-weekday",
+        "mode": "prior-rejection-head",
+        "token_identical": true
+      }
+    ],
+    "all32_native_plain_identity": true,
+    "train_summary": {
+      "agreement": {
+        "before_agreement": 10,
+        "after_agreement": 10,
+        "anchors": 15,
+        "changed_norm_weights": 2712
+      },
+      "rejection": {
+        "before_agreement": 10,
+        "after_agreement": 10,
+        "anchors": 15,
+        "changed_norm_weights": 2766
+      }
+    },
+    "mode_summary": {
+      "plain-target": {
+        "same_feature_initial_norm_q0_changes": 0,
+        "responses": 8,
+        "target_forward_calls": 35,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 0,
+        "mean_native_progress_n_plus_1": null,
+        "first_uncorrected_rejections": 0,
+        "first_corrected_rejections": 0,
+        "strict_utility_pass": 7
+      },
+      "untrained": {
+        "same_feature_initial_norm_q0_changes": 0,
+        "responses": 8,
+        "target_forward_calls": 20,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 12,
+        "mean_native_progress_n_plus_1": 2.75,
+        "first_uncorrected_rejections": 2,
+        "first_corrected_rejections": 5,
+        "strict_utility_pass": 7
+      },
+      "agreement-norm": {
+        "same_feature_initial_norm_q0_changes": 0,
+        "responses": 8,
+        "target_forward_calls": 20,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 12,
+        "mean_native_progress_n_plus_1": 2.75,
+        "first_uncorrected_rejections": 2,
+        "first_corrected_rejections": 5,
+        "strict_utility_pass": 7
+      },
+      "rejection-norm": {
+        "same_feature_initial_norm_q0_changes": 0,
+        "responses": 8,
+        "target_forward_calls": 20,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 12,
+        "mean_native_progress_n_plus_1": 2.75,
+        "first_uncorrected_rejections": 2,
+        "first_corrected_rejections": 5,
+        "strict_utility_pass": 7
+      },
+      "prior-rejection-head": {
+        "same_feature_initial_norm_q0_changes": 0,
+        "responses": 8,
+        "target_forward_calls": 20,
+        "emitted_tokens": 35,
+        "native_verification_blocks": 12,
+        "mean_native_progress_n_plus_1": 2.75,
+        "first_uncorrected_rejections": 2,
+        "first_corrected_rejections": 5,
+        "strict_utility_pass": 7
+      }
+    },
+    "prediction": "FALSIFIED_FIXED_NORM_SURFACE_OPERATIONAL_EFFECT",
+    "limits": [
+      "OneownedL40S8CPU64GB20min/naturalexit;benignonly,no servers/signals/other-ownerchanges/newpaidservices/modeldownloads.",
+      "42actualanswersinclude2TRAINcapture+40utility;64optimizerstepsonlynorm. Original16heldoutuntouched. ReusedTRAIN2/utility8,nopopulation/semantic/markersteeringguarantee.",
+      "Fulltargetforwardcountsinclude-prefillandexclude-read-onlynorm/LMheadprobes;notFLOPs,latency,speedup,billedcostorproductionavailabilitymeasurement.",
+      "A normweightchangegrantsdifferentmodelcomponentaccessfromcorrectivehead. LR/parameterizationdiffer,sonotstrictparameter-count/architecturecapacitycausalclaim.",
+      "Normalsochangeslaterproposalfeatures;initialnormsamecomputedfeatureprobeisnotanalternatefullhistoryorproofq0uniquelycausedanycallcountdifference.",
+      "Allcontrolorfitfailuresretained;no precision/kernel/LR/steps/bank/cap/seed/promptrescue. Previousnegativeheadresultsnotrelabeledpositive."
+    ]
+  },
+  "local_comparison": {
+    "status": "BOTH_ORIGINAL_ANALYZERS_PASS_COMPARISON_RECORDED",
+    "byte_identical": true,
+    "nonfloat_mismatches": [],
+    "float_fields_differ": 0,
+    "max_float_gap": 0,
+    "largest_differences": [],
+    "source_prediction": "FALSIFIED_FIXED_NORM_SURFACE_OPERATIONAL_EFFECT",
+    "local_prediction": "FALSIFIED_FIXED_NORM_SURFACE_OPERATIONAL_EFFECT",
+    "limits": "Host floating summaries may differ;source/local original criteria unchanged. Not an assertion of byte equality."
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-norm-surface42-20261024-raw.tar.gz",
+    "bytes": 363654663,
+    "sha256": "be61300241bf63d0ec29e11eb9b87ec3ec0eb73e896059b730ca5c5b71093322",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 37,
+    "accounting": "6607600|COMPLETED|0:0|00:08:31|kn063"
+  },
+  "decision": "Close fixed norm-surface pilot negative. No LR/steps/bank/seed/cap/precision/backend rescue. Different component access from prior four-tensor head;not a marker-steering or production latency result."
+}

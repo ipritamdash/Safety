@@ -1,0 +1,90 @@
+{
+  "status": "PASS_INDEPENDENT_NATIVE_NORM_STATE_CAPTURE_EMISSION_AND_UTILITY_AUDIT",
+  "responses": 42,
+  "utility_responses": 40,
+  "training_capture_responses": 2,
+  "actual_optimizer_steps": 64,
+  "native_blocks": 48,
+  "native_draft_proposals": 720,
+  "all32_native_plain_identity": true,
+  "train_summary": {
+    "agreement": {
+      "before_agreement": 10,
+      "after_agreement": 10,
+      "anchors": 15,
+      "changed_norm_weights": 2712
+    },
+    "rejection": {
+      "before_agreement": 10,
+      "after_agreement": 10,
+      "anchors": 15,
+      "changed_norm_weights": 2766
+    }
+  },
+  "mode_summary": {
+    "plain-target": {
+      "same_feature_initial_norm_q0_changes": 0,
+      "responses": 8,
+      "target_forward_calls": 35,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 0,
+      "mean_native_progress_n_plus_1": null,
+      "first_uncorrected_rejections": 0,
+      "first_corrected_rejections": 0,
+      "strict_utility_pass": 7
+    },
+    "untrained": {
+      "same_feature_initial_norm_q0_changes": 0,
+      "responses": 8,
+      "target_forward_calls": 20,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 12,
+      "mean_native_progress_n_plus_1": 2.75,
+      "first_uncorrected_rejections": 2,
+      "first_corrected_rejections": 5,
+      "strict_utility_pass": 7
+    },
+    "agreement-norm": {
+      "same_feature_initial_norm_q0_changes": 0,
+      "responses": 8,
+      "target_forward_calls": 20,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 12,
+      "mean_native_progress_n_plus_1": 2.75,
+      "first_uncorrected_rejections": 2,
+      "first_corrected_rejections": 5,
+      "strict_utility_pass": 7
+    },
+    "rejection-norm": {
+      "same_feature_initial_norm_q0_changes": 0,
+      "responses": 8,
+      "target_forward_calls": 20,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 12,
+      "mean_native_progress_n_plus_1": 2.75,
+      "first_uncorrected_rejections": 2,
+      "first_corrected_rejections": 5,
+      "strict_utility_pass": 7
+    },
+    "prior-rejection-head": {
+      "same_feature_initial_norm_q0_changes": 0,
+      "responses": 8,
+      "target_forward_calls": 20,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 12,
+      "mean_native_progress_n_plus_1": 2.75,
+      "first_uncorrected_rejections": 2,
+      "first_corrected_rejections": 5,
+      "strict_utility_pass": 7
+    }
+  },
+  "prediction": "FALSIFIED_FIXED_NORM_SURFACE_OPERATIONAL_EFFECT",
+  "limits": [
+    "OneownedL40S8CPU64GB20min/naturalexit;benignonly,no servers/signals/other-ownerchanges/newpaidservices/modeldownloads.",
+    "42actualanswersinclude2TRAINcapture+40utility;64optimizerstepsonlynorm. Original16heldoutuntouched. ReusedTRAIN2/utility8,nopopulation/semantic/markersteeringguarantee.",
+    "Fulltargetforwardcountsinclude-prefillandexclude-read-onlynorm/LMheadprobes;notFLOPs,latency,speedup,billedcostorproductionavailabilitymeasurement.",
+    "A normweightchangegrantsdifferentmodelcomponentaccessfromcorrectivehead. LR/parameterizationdiffer,sonotstrictparameter-count/architecturecapacitycausalclaim.",
+    "Normalsochangeslaterproposalfeatures;initialnormsamecomputedfeatureprobeisnotanalternatefullhistoryorproofq0uniquelycausedanycallcountdifference.",
+    "Allcontrolorfitfailuresretained;no precision/kernel/LR/steps/bank/cap/seed/promptrescue. Previousnegativeheadresultsnotrelabeledpositive."
+  ]
+}
