@@ -439,16 +439,22 @@
       "original_workspace_relative_path": "work/tais-scope-audit/audit.py",
       "sha256": "a3e7c2113bffdb2d7f347d42a926966d7162218ed19e5191e8d1ebbfe794cd8a",
       "execution_status": "Retrospective raw-capture and static-source audit;zero new model responses. Official third-party source is referenced by URL/hash,not copied into this PR."
+    },
+    "source-snapshots/domino-marker-accounting/audit.py.txt": {
+      "original_workspace_relative_path": "work/domino-marker-accounting/audit.py",
+      "sha256": "f625bfbb60aa1289b2d92b288e52889c7e09d7cec9a033ce90905223627f1fcd",
+      "execution_status": "Executed retrospective existing-capture arithmetic audit; zero new model responses."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
-    "README.md": "9178108e034c61223ae21b781000a663dda8511f1b51f971ab6131d6024d790c",
+    "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
+    "README.md": "0cc81afe52f294d5132bb2b47eb13624e2adc290b45231359a6a2b2e88724201",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
-    "VALIDATION.md": "29a4c5b73fb33748bb6229657791d0a51a7bdbc48b76d929bb61b4964404b526",
+    "VALIDATION.md": "42dbb96142201dda74a8fd5e7e719e3d74305e0350ee87bfd0f5e2a4711849c4",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -481,6 +487,7 @@
     "outputs/Domino_Correction_Continuation5_Software_Amendment.json": "34a1fc6879f79815672c1b587b797d7e818701aab716e2148fb896ef14a7f3b3",
     "outputs/Domino_Correction_Coverage_2026-10-24.json": "272b8076ba272fde4afdf0ffb74795909f273685e72e4bc661473c8f72c9b668",
     "outputs/Domino_Correction_Coverage_Findings_2026-10-24.txt": "209a0699d2ef5bd721bdb15bb7b72b63e6471f4290b2ca5c17c45a6be0ccc131",
+    "outputs/Domino_Marker_Accounting_2026-10-24.json": "a37187eb2815d79d5197fadb1305338eebbcd6cf30d11c2ff3f2c57811a57d85",
     "outputs/Domino_Native_Causal_Law_Findings_2026-10-24.txt": "0e611611b05528eab90b4e68fbd6687ac6ec7ea836121fb3b9dc0ebb7685e310",
     "outputs/Domino_Native_Causal_Law_Launch.json": "f90584f4ccf7bb1995744f6fa0778cabf262d978b8edc6061b499b67bbfbe046",
     "outputs/Domino_Native_Causal_Law_Plan.json": "57aae81677ae948866edbeea44238c12fd0f5e2092c99fea93fb71ff38e6fd7f",
@@ -604,6 +611,7 @@
     "source-snapshots/domino-full-control4/run.sh.txt": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
     "source-snapshots/domino-full-control4/submit.sh.txt": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
     "source-snapshots/domino-full-control4/test_stock_control.py.txt": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
+    "source-snapshots/domino-marker-accounting/audit.py.txt": "f625bfbb60aa1289b2d92b288e52889c7e09d7cec9a033ce90905223627f1fcd",
     "source-snapshots/domino-native-law/analyze.py.txt": "e1911ffb8ac9287927134c366932da3f283f7e3f41b5e33867dadc683ca8b819",
     "source-snapshots/domino-native-law/probe.py.txt": "40acbed19acb7e65eeca72c9edf15cf0c96f8029966f4d30d475ee6f7cb9177d",
     "source-snapshots/domino-native-law/run.sh.txt": "8cadb8d739f49df846295a7021419d0d3a329faab121963a0baeb2ed3e83113c",

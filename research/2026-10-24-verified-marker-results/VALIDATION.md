@@ -80,3 +80,5 @@ The updated dependency-free bundle verifier passed Ruff lint and format checks. 
 ## Prior-work scope audit
 
 A retrospective raw-tensor audit of job6598020 confirms9 emitted non-argmax drafts under unchanged native ASD B8 at T0,0 under stock,1 under the prefix variant plus2 unreturned tails. A static AST check of official vLLM v0.19.0 rejection dispatch checks its greedy return ordering; no vLLM engine/CUDA execution or paper-run reproduction was performed. These are existing-data/source checks, not new model responses. The related-work revision and protected-original hashes are recorded separately. Bundle verification now covers220 files; the main66 and follow-up12 empirical bindings remain unchanged.
+
+Retrospective marker accounting: all six existing 24-token answers passed two independent arithmetic decompositions, raw-file identity and canonical event-record equality. No new inference, fit or causal continuation experiment was performed. See MARKER-ACCOUNTING.md and its source snapshot; previous model/test limits remain unchanged.

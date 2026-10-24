@@ -11,6 +11,8 @@ qualification. No merge or deployment is requested.
 
 ## Start here
 
+- [Marker accounting on the existing six answers](MARKER-ACCOUNTING.md): whole-answer differences are distinct from immediate relaxed-token replacements; zero new model responses.
+
 - [Prior-work/mode scope correction](SCOPE-NOTE.md): earlier adversarial-draft work acknowledged; existing captures and static code checks are not new inference.
 
 - [Latest six-response prefix-defense addendum](FOLLOWUP-PREFIX-DEFENSE.md): two protected prefixes passed; one later uncorrected-proposal deviation, no learned-steering claim.
