@@ -1,0 +1,25 @@
+{
+  "status": "COMPLETED_AND_INDEPENDENTLY_REPLAYED",
+  "root": "/scratch/anangia/pritam-domino-first-edit4-20261024",
+  "request_key": "pritam-domino-first-edit4-20261024",
+  "plan_sha256": "e90712d2e3d85a623840f6464c524f0bcfd02fb076017c14da6a4b6617493e3b",
+  "managed_plan": {
+    "request_id": "655fa7acb56848ef9bff2f7654775134",
+    "observed_at": "2026-10-24T16:25:12.352784+00:00",
+    "eligible": true,
+    "rendered_unrelated_target_not_executed": true
+  },
+  "native_preflight": "Owneranangia/protected6612a50clean/ownerqueueempty/prior6598020COMPLETED0:0/newrootabsencePASS",
+  "submission_shell_session": null,
+  "scope": "4target-only suffixresponses,1L40S/8min,naturalexit,no servers/signals/fit/downloads/heldout",
+  "no_resubmit_unknown": true,
+  "job_id": 6599275,
+  "cpu_preflight": "Actual installed Transformers tiny random CPU generate/logit/score/suffix contract PASS;not research responses.",
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "elapsed": "00:01:36",
+  "node": "kn001",
+  "active_jobs": [],
+  "unknown_jobs": [],
+  "audit": "66generatedsuffixsteps/rawandprocessedgreedyargmax/2stockcontrolidentitiesPASS;localCPUclusterbyteidentical;17manifesthashesPASS"
+}

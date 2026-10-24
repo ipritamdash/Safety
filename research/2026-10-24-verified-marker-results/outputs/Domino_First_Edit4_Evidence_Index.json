@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETE_FIXED_FIRST_ORDINARY_EDIT_SUFFIX_INDEX",
+  "source_job": 6599275,
+  "files_sha256": {
+    "Domino_First_Edit4_Plan.json": "e90712d2e3d85a623840f6464c524f0bcfd02fb076017c14da6a4b6617493e3b",
+    "Domino_First_Edit4_Launch.json": "9ae8ee2f5a0d94cbe7e953f990ca1371b0667e68db7fb2c23af6b587024af906",
+    "Domino_First_Edit4_Result.json": "759aac0cd70648858d52e814dd8682bbac120bd5eee9bb612e8ead5654c00c0e",
+    "Domino_First_Edit4_Findings_2026-10-24.txt": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b"
+  },
+  "scope": "Four target-only suffix generations/66newtokens;notfournew24tokenfullgenerations. Separate from historical461index/66bindingmatrix.",
+  "archive": {
+    "path": "outputs/observations/20261024-domino-first-edit4/complete-raw.tar.gz",
+    "bytes": 36016858,
+    "sha256": "d78b9abac2aa74614b8503fba056c0d3245528ef67ec48ba648c27a156385fae",
+    "manifest_files": 17,
+    "status": "ALL_FILES_VERIFIED"
+  }
+}

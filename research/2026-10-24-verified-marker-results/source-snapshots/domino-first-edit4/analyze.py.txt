@@ -1,0 +1,30 @@
+"""Independent saved-logit suffix replay and guarded finite comparison."""
+import hashlib,json,sys
+from pathlib import Path
+import torch
+r=Path(sys.argv[1]); p=json.loads((r/'plan.json').read_text()); out=json.loads((r/'result.json').read_text())
+assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==out['raw_sha256']
+raw=torch.load(r/'raw.pt',weights_only=True,map_location='cpu');torch.set_num_threads(1)
+def marker(t):
+ assert t not in {*range(151643,151657),151669}
+ return int(hashlib.sha256(f'armc-supported-token-preference-v1:{t}'.encode()).digest()[0]<64)
+rows=[];fidelity=True;any_later=False;steps=0
+for c in p['cases']:
+ pair={o['arm']:o for o in out['outputs'] if o['task']==c['task']}
+ for arm,o in pair.items():
+  d=raw[o['cell']];a=d['raw_logits'];b=d['processed_scores']
+  assert torch.isfinite(a).all() and torch.isfinite(b).all()
+  assert a.argmax(-1).tolist()==b.argmax(-1).tolist()==o['generated_suffix_ids']
+  assert o['output_ids']==o['prefix_ids']+o['generated_suffix_ids']
+  token=c['stock_token'] if arm=='stock-token' else c['ordinary_asd_token']
+  assert o['prefix_ids']==c['stock_output_ids'][:c['offset']]+[token]
+  assert len(o['output_ids'])==24
+  steps+=len(o['generated_suffix_ids'])
+ control=pair['stock-token']['output_ids'];edit=pair['observed-first-edit']['output_ids'];k=c['offset']
+ ok=control==c['stock_output_ids'];fidelity &= ok
+ immediate=marker(edit[k])-marker(control[k]);later=sum(map(marker,edit[k+1:]))-sum(map(marker,control[k+1:]));whole=sum(map(marker,edit))-sum(map(marker,control))
+ assert whole==immediate+later
+ changed=sum(a!=b for a,b in zip(edit[k+1:],control[k+1:]));any_later |= later!=0
+ rows.append({'task':c['task'],'first_edit_offset':k,'control_reproduces_stock':ok,'immediate_marker_difference':immediate,'later_marker_difference':later,'whole_marker_difference':whole,'later_token_differences':changed,'control_text':pair['stock-token']['text'],'edit_text':pair['observed-first-edit']['text']})
+result={'status':'PASS_SAVED_LOGIT_SUFFIX_REPLAY','responses':4,'generated_suffix_steps':steps,'control_fidelity':fidelity,'rows':rows,'finite_prediction':'UNINTERPRETABLE_CONTROL_FIDELITY' if not fidelity else ('SUPPORTED_ON_FIXED_TRAIN2' if any_later else 'FALSIFIED_NO_LATER_MARKER_DIFFERENCE'),'new_fit':False,'limits':p['limits']}
+(r/'analysis.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))

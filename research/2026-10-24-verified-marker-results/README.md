@@ -1,7 +1,7 @@
 # Verifier-marker research: completed results and bounded native controls
 
 This is a **draft review snapshot**, not a declaration that the project is finished.
-It preserves completed results through job **6598020** on 24 October 2026.
+It preserves completed results through job **6599275** on 24 October 2026.
 The main report/matrix cover the earlier snapshot through 6596278; the new
 [Domino follow-up addendum](FOLLOWUP-DOMINO.md) records the subsequent five-response test and its null outcome.
 The formerly pending four-response native Domino full-decoding control has now
@@ -10,6 +10,8 @@ This is a finite native greedy control result, not full serving or steering
 qualification. No merge or deployment is requested.
 
 ## Start here
+
+- [Latest four-suffix controlled-prefix diagnostic](FOLLOWUP-FIRST-EDIT.md): both controls reproduced stock; one ordinary marker-neutral edit added one later marker, the other added none. No learned-steering claim.
 
 - [Marker accounting on the existing six answers](MARKER-ACCOUNTING.md): whole-answer differences are distinct from immediate relaxed-token replacements; zero new model responses.
 
@@ -116,6 +118,7 @@ emitted relaxed token was an uncorrected first proposal; two further computed
 relaxations were beyond the cap. Both whole-answer marker counts matched stock.
 See the prefix-defense addendum and its separate evidence index. This is not
 learned steering, a full SecureSD reproduction or a universal defense result.
+The subsequent job6599275 generated four strict target-only suffixes (66 new tokens), isolating each first observed ordinary ASD edit. Both stock-token controls reproduced stock. The first edit added one later marker; the second added none, despite20 later token differences. These conditional results differ from the full ASD trajectories and establish no learned effect. See FOLLOWUP-FIRST-EDIT.md.
 Research remains active, with no next model run selected or prepared. Native
 control agreement alone does not justify a new fit or a universal exactness claim.
 Any further objective requires its own evidence, actual coverage and matched

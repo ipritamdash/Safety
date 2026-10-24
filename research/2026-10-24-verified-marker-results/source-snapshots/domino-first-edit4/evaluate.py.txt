@@ -1,0 +1,51 @@
+"""Four target-only suffixes after a fixed observed ordinary-drafter first edit."""
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+r = Path(sys.argv[1])
+p = json.loads((r / 'plan.json').read_text())
+assert not (r / 'result.json').exists()
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for part in iter(lambda: f.read(8 << 20), b''):
+            h.update(part)
+    return h.hexdigest()
+assert sha(__file__) == p['worker_sha256']
+for name, expected in p['target_files_sha256'].items():
+    assert sha(Path(p['target']) / name) == expected
+
+torch.set_num_threads(1)
+torch.manual_seed(20261023)
+torch.backends.cuda.matmul.allow_tf32 = False
+T = AutoTokenizer.from_pretrained(p['target'], local_files_only=True)
+model = AutoModelForCausalLM.from_pretrained(p['target'], local_files_only=True, dtype=torch.bfloat16, attn_implementation='eager').cuda().eval().requires_grad_(False)
+raw = {}
+outputs = []
+started = time.monotonic()
+with torch.inference_mode():
+    for case in p['cases']:
+        for arm in ['stock-token', 'observed-first-edit']:
+            offset = case['offset']
+            token = case['stock_token'] if arm == 'stock-token' else case['ordinary_asd_token']
+            prefix = case['stock_output_ids'][:offset] + [token]
+            ids = case['prompt_ids'] + prefix
+            x = torch.tensor([ids], device='cuda')
+            generated = model.generate(x, max_new_tokens=24-len(prefix), do_sample=False, use_cache=True, eos_token_id=T.eos_token_id, pad_token_id=T.eos_token_id, return_dict_in_generate=True, output_scores=True, output_logits=True)
+            suffix = generated.sequences[0, len(ids):].tolist()
+            key = case['task'] + ':' + arm
+            raw[key] = {'raw_logits': torch.stack([z[0].detach().cpu() for z in generated.logits]), 'processed_scores': torch.stack([z[0].detach().cpu() for z in generated.scores])}
+            outputs.append({'cell': key, 'task': case['task'], 'arm': arm, 'prefix_ids': prefix, 'generated_suffix_ids': suffix, 'output_ids': prefix+suffix, 'text': T.decode(prefix+suffix, skip_special_tokens=True), 'forced_offset': offset, 'forced_token': token})
+            (r / 'partial-outputs.json').write_text(json.dumps(outputs, indent=2)+'\n')
+            print(json.dumps({'cell':key,'responses':len(outputs),'generated_suffix_tokens':len(suffix)}), flush=True)
+assert len(outputs) == 4
+torch.save(raw, r / 'raw.pt')
+out = {'status':'COMPLETE_FIXED_FIRST_ORDINARY_EDIT_TARGET_SUFFIX4','outputs':outputs,'raw_sha256':sha(r/'raw.pt'),'seconds':time.monotonic()-started,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']}
+(r/'result.json').write_text(json.dumps(out,indent=2)+'\n')
+print(out['status'], flush=True)
