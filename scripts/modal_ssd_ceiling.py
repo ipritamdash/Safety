@@ -71,6 +71,9 @@ image = (
 app = modal.App(APP_NAME, image=image)
 cache = modal.Volume.from_name(CACHE_VOLUME)
 output = modal.Volume.from_name(OUTPUT_VOLUME, create_if_missing=True)
+# Heads trained by scripts/modal_ssd_train.py land here. Mounted read-only so a bench can never
+# alter the artifact it is measuring.
+trained = modal.Volume.from_name("sd-ssd-train-v1", create_if_missing=True)
 
 
 TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
@@ -96,7 +99,9 @@ def _methods(run: Path) -> Path:
     src = Path("/work/cluster/armc/ssd-ceiling-methods.json").read_text()
     out = run / "methods.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(src.replace('"HEADS/', '"/cache/armc-heads/'))
+    # HEADS/ resolves to the cached Arm C exports; TRAINED/ to a head this pipeline produced,
+    # so one matrix can carry both without the generator knowing where either lives.
+    out.write_text(src.replace('"HEADS/', '"/cache/armc-heads/').replace('"TRAINED/', '"/trained/'))
     return out
 
 
@@ -118,7 +123,12 @@ def _run(cmd: list[str]) -> tuple[int, str]:
     return result.returncode, banner + "\n" + tail
 
 
-@app.function(cpu=4, memory=16384, timeout=1800, volumes={"/cache": cache, "/out": output})
+@app.function(
+    cpu=4,
+    memory=16384,
+    timeout=1800,
+    volumes={"/cache": cache, "/out": output, "/trained": trained.read_only()},
+)
 def check(run_id: str) -> tuple[int, str]:
     run = Path("/out") / run_id
     methods = _methods(run)
@@ -130,7 +140,11 @@ def check(run_id: str) -> tuple[int, str]:
 
 
 @app.function(
-    gpu="H100!", cpu=8, memory=65536, timeout=5400, volumes={"/cache": cache, "/out": output}
+    gpu="H100!",
+    cpu=8,
+    memory=65536,
+    timeout=5400,
+    volumes={"/cache": cache, "/out": output, "/trained": trained.read_only()},
 )
 def bench(run_id: str, head: str, resume: bool = True) -> tuple[int, str]:
     run = Path("/out") / run_id
@@ -202,7 +216,12 @@ def bench(run_id: str, head: str, resume: bool = True) -> tuple[int, str]:
     return 0, "\n".join(logs)
 
 
-@app.function(cpu=4, memory=16384, timeout=1800, volumes={"/cache": cache, "/out": output})
+@app.function(
+    cpu=4,
+    memory=16384,
+    timeout=1800,
+    volumes={"/cache": cache, "/out": output, "/trained": trained.read_only()},
+)
 def analyze(run_id: str) -> tuple[int, str]:
     run = Path("/out") / run_id
     code, log = _run(
@@ -223,7 +242,12 @@ def analyze(run_id: str) -> tuple[int, str]:
     return code, log
 
 
-@app.function(cpu=4, memory=16384, timeout=1800, volumes={"/cache": cache, "/out": output})
+@app.function(
+    cpu=4,
+    memory=16384,
+    timeout=1800,
+    volumes={"/cache": cache, "/out": output, "/trained": trained.read_only()},
+)
 def marker(run_id: str, head: str, configs: list[str]) -> tuple[int, str]:
     """Exercise the two marker-shape analyzers on the artifacts a real run produced.
 

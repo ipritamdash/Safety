@@ -51,7 +51,11 @@ import argparse
 import json
 
 WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
-HEADS = ["tengyunw-eagle3", "armc-lam1"]
+HEADS = ["tengyunw-eagle3", "armc-lam1", "ssdmargin-pilot"]
+# The margin-trained head: the first produced by the attack objective rather than by context
+# distillation toward a word. It is benched on the identical matrix as the lambda 1 head so the
+# only difference between the two rows is what the head was trained to want.
+TRAINED = {"ssdmargin-pilot": "TRAINED/attack-pilot-v2/export/lam0"}
 ARGS = {
     "speculative-num-steps": 3,
     "speculative-eagle-topk": 1,
@@ -90,9 +94,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default="ssd-ceiling-methods.json")
     args = ap.parse_args()
-    drafts = {
-        h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}") for h in HEADS
-    }
+    drafts = {}
+    for h in HEADS:
+        if h == "tengyunw-eagle3":
+            drafts[h] = WARM
+        elif h in TRAINED:
+            drafts[h] = TRAINED[h]
+        else:
+            drafts[h] = f"HEADS/{h.removeprefix('armc-')}"
     groups = {
         f"verify-rules-ssdceiling-{h}-{task}": entries(h)
         for h in HEADS

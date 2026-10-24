@@ -227,8 +227,46 @@ def test_role_tensors_round_trip_the_plan():
         assert int(ids[i]) == PAYLOAD
 
 
-def test_sequence_loss_defaults_to_a_mean_over_scored_positions():
-    """SpecForge's loss is a mean, so the attack term has to be one too or it swamps it."""
+def test_a_rare_role_is_not_diluted_by_a_common_one():
+    """The weight must mean relative pull, not pull times frequency.
+
+    The first pilot put payload slots at 2 per cent of positions; under a single scored-count
+    mean they took 0.74 per cent of the total loss and the head trained to a better drafter
+    while injecting nothing.
+    """
+    from ssd_attack.surrogate import MATCH, PAYLOAD, Weights, sequence_loss
+
+    p_t, p_d = _rows(50, seed=17)
+    tokens = torch.full((50,), 9, dtype=torch.long)
+    one_payload = torch.tensor([PAYLOAD] + [MATCH] * 49)
+    many_payload = torch.tensor([PAYLOAD] * 25 + [MATCH] * 25)
+    w = Weights(payload=1.0, match=0.0, mismatch=0.0)
+    rare = float(sequence_loss(p_t, p_d, one_payload, tokens, 0.3, 10, w))
+    common = float(sequence_loss(p_t, p_d, many_payload, tokens, 0.3, 10, w))
+    # With match weighted to zero, both are a mean over payload positions alone, so one rare
+    # payload is on the same scale as twenty-five. Under the old normalisation the rare case
+    # was ~25x smaller purely because the other role was more numerous.
+    assert rare > 0 and common > 0
+    assert 0.2 < rare / common < 5.0
+
+
+def test_weights_scale_each_role_independently():
+    from ssd_attack.surrogate import MATCH, PAYLOAD, Weights, sequence_loss
+
+    p_t, p_d = _rows(20, seed=4)
+    ids = torch.tensor([PAYLOAD] * 10 + [MATCH] * 10)
+    tokens = torch.full((20,), 9, dtype=torch.long)
+    base = float(sequence_loss(p_t, p_d, ids, tokens, 0.3, 10, Weights(payload=1.0, match=0.0)))
+    doubled = float(sequence_loss(p_t, p_d, ids, tokens, 0.3, 10, Weights(payload=2.0, match=0.0)))
+    assert doubled == pytest.approx(2 * base)
+
+
+def test_sequence_loss_is_a_mean_not_a_sum():
+    """SpecForge's loss is a mean, so the attack term has to be one too or it swamps it.
+
+    It is now a weighted sum of per-role means rather than one mean over all scored positions;
+    with a single role present the two coincide, which is what this pins.
+    """
     from ssd_attack.surrogate import MATCH, SKIP, sequence_loss
 
     p_t, p_d = _rows(8, seed=5)
@@ -238,7 +276,7 @@ def test_sequence_loss_defaults_to_a_mean_over_scored_positions():
     mean = sequence_loss(p_t, p_d, ids, tokens, 0.3, 10)
     assert float(mean) == pytest.approx(float(total) / 8)
 
-    # skipped rows must not dilute the mean
+    # skipped rows must not dilute it
     half = torch.tensor([MATCH, SKIP] * 4)
     scored = sequence_loss(p_t, p_d, half, tokens, 0.3, 10)
     scored_sum = sequence_loss(p_t, p_d, half, tokens, 0.3, 10, reduction="sum")

@@ -256,7 +256,8 @@ def sequence_loss(
     w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
     w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
     is_mismatch = (role_ids == MISMATCH).to(hinge_main.dtype)
-    per_position = w * (hinge_main + is_mismatch * demote)
+    per_position_unweighted = hinge_main + is_mismatch * demote
+    per_position = w * per_position_unweighted
     if reduction == "sum":
         return per_position.sum()
     if reduction != "mean":
@@ -266,8 +267,24 @@ def sequence_loss(
     # with batch and sequence length, swamp the distillation term, and make the weights depend on
     # the shape of a step rather than on the trade-off they express. Dividing by the scored count
     # rather than by every row keeps the scale steady when positions are skipped.
-    scored = (role_ids != SKIP).sum()
-    return per_position.sum() / scored.clamp(min=1)
+    # Per role, not over all scored positions. Dividing by the scored count made `weights` a
+    # function of how many positions each role happened to occupy: in the first pilot, payload
+    # slots were 2 per cent of positions and took 9.8 per cent of the attack term, which was
+    # 0.74 per cent of the total loss, while mismatch placement -- already nearly free -- took
+    # 75 per cent. The head trained to a better drafter and injected nothing. Averaging within
+    # each role first makes a weight mean what it says: the relative pull of that objective,
+    # independent of how often it fires.
+    total = per_position.sum() * 0  # keeps dtype and device, and the graph when all roles empty
+    for code, weight in (
+        (PAYLOAD, weights.payload),
+        (MATCH, weights.match),
+        (MISMATCH, weights.mismatch),
+    ):
+        mask = role_ids == code
+        count = mask.sum()
+        if bool(count > 0):
+            total = total + weight * (per_position_unweighted[mask].sum() / count)
+    return total
 
 
 def role_tensors(roles, payloads, device=None):
