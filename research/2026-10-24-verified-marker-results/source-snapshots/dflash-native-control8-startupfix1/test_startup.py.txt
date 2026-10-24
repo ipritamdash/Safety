@@ -1,0 +1,39 @@
+"""Execute literal startup state and prove the failed initializer is caught."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+
+r = Path(__file__).resolve().parent
+old = r.parent / 'dflash-native-control8'
+before, after = (old / 'evaluate.py').read_text(), (r / 'evaluate.py').read_text()
+bad = 'raw, events, drafts, draws, outputs = {}, [], [], [], [] , []'
+good = 'raw, events, drafts, draws, outputs = {}, [], [], [], []'
+assert after == before.replace(bad, good) and before.count(bad) == 1
+def initializer(source):
+    tree = ast.parse(source)
+    return next(n for n in tree.body if isinstance(n, ast.Assign)
+                and isinstance(n.targets[0], ast.Tuple)
+                and [v.id for v in n.targets[0].elts] == ['raw', 'events', 'drafts', 'draws', 'outputs'])
+def execute(source):
+    space = {}
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[initializer(source)], type_ignores=[])), '<literal-worker-startup>', 'exec'), space)
+    return space
+try:
+    execute(before)
+except ValueError as e:
+    assert 'too many values to unpack' in str(e)
+else:
+    raise AssertionError('The test must expose the original failure.')
+space = execute(after)
+assert space['raw'] == {} and all(space[n] == [] for n in ['events', 'drafts', 'draws', 'outputs'])
+for name in ['analyze.py', 'serial.py', 'prompts.json']:
+    assert (old / name).read_bytes() == (r / name).read_bytes()
+out = {'status': 'PASS_LITERAL_STARTUP_EXECUTION_AND_EXACT_ONE_LINE_WORKER_CORRECTION',
+       'prior_failed_initializer_reproduced': True,
+       'corrected_initializer_executed': True,
+       'analyzer_serial_prompts_unchanged': True,
+       'worker_sha256': hashlib.sha256((r / 'evaluate.py').read_bytes()).hexdigest(),
+       'limits': 'Software preparation only;no model load,generation,optimizer step or scientific control qualification.'}
+(r / 'startup-contract.json').write_text(json.dumps(out, indent=2) + '\n')
+print(out['status'])

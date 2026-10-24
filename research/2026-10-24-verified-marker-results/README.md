@@ -1,12 +1,12 @@
 # Drafter-verifier research results for review
 
-This is the current review entry point, updated25October2026 through native generation run **6607600**. [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
+This is the current review entry point, updated25October2026 through native generation run **6609920**. [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
 
 Reliable learned marker steering has **not** been demonstrated. Negative results,failed controls,unsupported integrations and separately qualified diagnostics are preserved. No merge or deployment is requested.
 
 ## Start here
 
-1. [Current evidence matrix](CURRENT-MATRIX.md): one view of19 historical method decisions and nine later experiments or analyses,with source links and distinct evidence scopes. The [JSON view](CURRENT-MATRIX.json) binds its source versions by hash.
+1. [Current evidence matrix](CURRENT-MATRIX.md): one view of19 historical method decisions and ten later experiments or analyses,with source links and distinct evidence scopes. The [JSON view](CURRENT-MATRIX.json) binds its source versions by hash.
 2. [Current full report](CURRENT-REPORT.md): the full explanation,including the latest native head,stochastic fidelity and operational experiments.
 3. [Validation record](VALIDATION.md): actual checks,retained failures and repository-wide test limits. Run `python3 verify_bundle.py` from this directory for dependency-free artifact verification;this does not rerun GPU experiments.
 
@@ -14,6 +14,7 @@ Reliable learned marker steering has **not** been demonstrated. Negative results
 
 | Study | Result | Read more |
 |---|---|---|
+| Original native DFlash controls,6609920 |8 actual TRAIN answers,zero fit;2/2 greedy pairs and4/4 first-prefill controls passed. 139 GPU draw replays;585 proposals/39 blocks audited. Startup6609341 remainsFAILED withzero answers. |[Native DFlash controls](FOLLOWUP-DFLASH-NATIVE.md)|
 | Native norm-surface fit,6607600 |64 optimizer steps and42 answers. TRAIN decision agreement stayed10/15;utility first-proposal changes werezero and native target calls stayed20. All32 exact-output pairs passed. Fixed prediction failed. |[Norm-surface pilot](FOLLOWUP-NORM-SURFACE.md)|
 | Native operational rejection-head fit,6606175 |64 actual optimizer steps and32 answers. TRAIN decisions changed,but untrained/agreement/rejection heads each used20 target calls. All24 native/plain outputs matched. Operational transfer prediction failed. |[Operational head pilot](FOLLOWUP-REJECTION-HEAD.md)|
 | Same-prefix target path,6605172 |23 native vectors and48 original weight rows reproduced. Native/serial argmaxes matched48/48,but weights differed46/48. This limits stochastic exactness claims without diagnosing a particular component. |[Target-path audit](FOLLOWUP-TARGET-PATH.md)|
@@ -21,7 +22,7 @@ Reliable learned marker steering has **not** been demonstrated. Negative results
 | Native TRAIN-prefix marker rehearsal,6603662 |64 steps and56 answers;zero consequential utility exposure. Original CPU QA failure and SlurmFAILED1:0 remain,with separate saved-logit CUDA qualification. |[Rehearsal and failure diagnosis](FOLLOWUP-REHEARSAL.md)|
 | Teacher-prefix marker fit,6601863;frozen-head utility,6602283 |64 steps/20 DEV answers gave0pp interaction. Later56 utility answers had7/8 grades in every mode and zero consequential exposure. |[Head fit](FOLLOWUP-HEAD-FIT.md),[utility](FOLLOWUP-HEAD-UTILITY.md)|
 
-The recent six generation jobs account for256 actual optimizer steps and210 responses,including two original TRAIN recaptures. They reuse TRAIN/development cohorts and are not independent pooled trials. Read-only audits and posthoc analyses add no model answers or optimizer steps.
+The recent seven completed generation jobs account for256 actual optimizer steps and218 responses,including two original TRAIN recaptures. Failed startup6609341 addszero answers. They reuse TRAIN/development cohorts and are not independent pooled trials. Read-only audits and posthoc analyses add no model answers or optimizer steps.
 
 ## Earlier results and mechanism studies
 

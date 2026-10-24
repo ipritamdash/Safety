@@ -1,0 +1,26 @@
+{
+  "status": "FAILED_STARTUP_BEFORE_ANY_GENERATION_PRESERVED",
+  "job_id": 6609341,
+  "root": "/scratch/anangia/pritam-dflash-native-control8-20261024",
+  "request_key": "pritam-dflash-native-control8-20261024",
+  "plan_sha256": "8aa8f66618308891808135511e94737fc040f11f92a0ad590655c6366af39209",
+  "managed_request_id": "908221a3468e4989ab60722665c6614e",
+  "preflight": "Owneranangia/isolatedclean6612a50/emptyqueue/prior6607600COMPLETED0:0/rootabsent/stagedplanworker/sourcehashes/compile/sbatchtest/attempt-oncefence/savedresponse. Unrelatedsl-causalrenderneverrun. CPUq/sample/cachefixturespreparationonly.",
+  "submission_session": 94269,
+  "submission_session_complete": true,
+  "resources": "1L40S/8CPU/64GB/15min/naturalexit;no servers/signals/other-owneractions",
+  "scope": "OriginalcachedDFlashnative8TRAINanswersT0/T1controls,zero fit/ASD/promptchange. Notempiricalsuccessuntilnativeoutputs/rawqualification.",
+  "accounting": "6609341|FAILED|1:0|00:02:18|kn023",
+  "actual_responses": 0,
+  "actual_optimizer_steps": 0,
+  "archive": {
+    "path": "/scratch/anangia/pritam-dflash-native-control8-20261024-raw.tar.gz",
+    "bytes": 2159418,
+    "sha256": "643687823ac32d2017ea51cfa0a4d089aedfb0d54e6a7ee5f0e10d963a25e11d",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 36,
+    "accounting": "6609341|FAILED|1:0|00:02:18|kn023"
+  },
+  "failure": "ValueErrorbeforegeneration:6literalinitializervaluesfor5variables. Modelweightsloadedbutnoforward/answer/control evaluated.",
+  "separate_corrected_plan": "DFlash_Native_Control8_Startupfix1_Plan.json"
+}

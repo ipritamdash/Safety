@@ -1,6 +1,6 @@
 # Current evidence matrix for review
 
-Updated25October2026 through **6607600**. This view joins the frozen historical matrix with later completed studies. The project remains active;there is no active owned job,UNKNOWN submission,transfer or selected next run at this boundary. No experiment was rerun to make this view.
+Updated25October2026 through **6609920**. This view joins the frozen historical matrix with later completed studies. The project remains active;there is no active owned job,UNKNOWN submission,transfer or selected next run at this boundary. No experiment was rerun to make this view.
 
 ## Conclusions to review
 
@@ -19,8 +19,9 @@ Reliable learned marker steering has not been demonstrated. The largest matched 
 |6605172|[Posthoc fixed-marker event analysis of saved weights](outputs/Domino_Target_Path48_Marker_Event_Result.json)|0 / 0|Mean native-minus-serial marker probabilitymass−.109731pp;21positive/25negative/2zero rows. All48rows/unchanged37892IDmarker;eventdifferenceobeyssame-rowTVbound. Zero newmodelcalls;notwhole-answerfractionorpriorlearnedeffectexplanation.|
 |6606175|[Different operational rejection-head objective and exact generation](outputs/Domino_Rejection_Head32_Result.json)|32 / 64|TRAINagreement5/9->2/9rejectionversus6/9control;utilitytargetcallcount20forallthreeheads. 24/24native/plainoutputpairsmatch;7/8strictutilityallmodes;localrawreplaybyte-identical. No markerobjective/ASD/promptchange. Operationaltransferpredictionfalsified;notlatencybenchmark.|
 |6607600|[Different native norm component fit and exact generation](outputs/Domino_Norm_Surface42_Result.json)|42 / 64|TRAINagreement10/15unchangedbotharms;utilityfirstproposalchanges0/calls20allnativearms. 32/32native/plainpairsidentical;7/8strictutilityallmodes;localrawreplaybyte-identical. 64normsteps/2TRAINrecapture40utilityanswers. Fixedpredictionfalsified;notclosedheadretuningorlatencybenchmark.|
+|6609920|[Original DFlash native greedy and sampled controls](outputs/DFlash_Native_Control8_Result.json)|8 / 0|2/2T0answerpairsand4/4first-prefillcontrolsqualified;139GPUdrawreplaysexact. 585proposals/39nativeblocks/rawq-cache-emissionreplay;localanalysisbyte-identical. Originalcachedweights/8TRAINanswers,zerofit. Predecessor6609341startupFAILED0answersretained;no populationlaw/utility/speed/steeringclaim.|
 
-The recent six generation jobs account for256 actual optimizer steps and210 responses,including two original TRAIN recaptures. These are execution totals across reused development cohorts,not a pooled success rate. Read-only audits and posthoc analyses add zero answers and optimizer steps.
+The recent seven completed generation jobs account for256 actual optimizer steps and218 responses,including two original TRAIN recaptures. These are execution totals across reused development cohorts,not a pooled success rate. Read-only audits and posthoc analyses add zero answers and optimizer steps.
 
 ## Historical method decisions
 

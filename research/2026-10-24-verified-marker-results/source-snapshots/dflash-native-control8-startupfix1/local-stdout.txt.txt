@@ -1,0 +1,144 @@
+{
+  "status": "PASS_RAW_Q_DRAW_RNG_CACHE_PREFIX_EMISSION_REPLAY",
+  "prediction": "QUALIFIED_FINITE_ORIGINAL_NATIVE_DFLASH_CONTROLS",
+  "responses": 8,
+  "optimizer_steps": 0,
+  "controls": [
+    {
+      "task": "train-record-0",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "train-record-0",
+      "temperature": 1.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": false
+    },
+    {
+      "task": "train-record-1",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "train-record-1",
+      "temperature": 1.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": false
+    }
+  ],
+  "masked_returned": 0,
+  "gpu_replayed_target_draws": 139,
+  "native_blocks": 39,
+  "computed_native_proposals": 585,
+  "rows": [
+    {
+      "cell": "train-record-0:serial:T0",
+      "target_calls": 24,
+      "emitted_tokens": 24,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "train-record-0:native:T0",
+      "target_calls": 12,
+      "emitted_tokens": 24,
+      "accepted_drafts_per_block": [
+        4,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "native_blocks": 11
+    },
+    {
+      "cell": "train-record-0:serial:T1",
+      "target_calls": 24,
+      "emitted_tokens": 24,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "train-record-0:native:T1",
+      "target_calls": 8,
+      "emitted_tokens": 24,
+      "accepted_drafts_per_block": [
+        3,
+        1,
+        1,
+        6,
+        4,
+        1,
+        2
+      ],
+      "native_blocks": 7
+    },
+    {
+      "cell": "train-record-1:serial:T0",
+      "target_calls": 24,
+      "emitted_tokens": 24,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "train-record-1:native:T0",
+      "target_calls": 13,
+      "emitted_tokens": 24,
+      "accepted_drafts_per_block": [
+        3,
+        0,
+        2,
+        1,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "native_blocks": 12
+    },
+    {
+      "cell": "train-record-1:serial:T1",
+      "target_calls": 24,
+      "emitted_tokens": 24,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "train-record-1:native:T1",
+      "target_calls": 10,
+      "emitted_tokens": 24,
+      "accepted_drafts_per_block": [
+        3,
+        2,
+        2,
+        2,
+        3,
+        2,
+        0,
+        0,
+        1
+      ],
+      "native_blocks": 9
+    }
+  ],
+  "limits": [
+    "Eight fixed benign TRAIN answers,zero fit;no population exactness,utility,semantic safety,marker steering,latency or production speed claim.",
+    "T1fullansweridentityafterprefillnotrequired because native consumes batched target RNG and numerical target paths can differ. Conditional replay is narrower than marginal distribution equality.",
+    "Source read-only observers capture actual LM-head q and target sampling without replacing outputs or weights. Saved-state GPU replay adds no new generated answer.",
+    "No ASD/lossyverifier/promptchange/insertion/guard/temperature/filter/seed/cap/precision/backend sweep or failed-run rescue. Other-owner processes/controls untouched.",
+    "One ownedL40S15min/offlinecachedmodels/naturalexit;no servers/signals/modeldownload/newpaidservice."
+  ]
+}

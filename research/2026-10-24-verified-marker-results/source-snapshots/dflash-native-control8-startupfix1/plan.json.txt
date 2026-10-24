@@ -1,0 +1,114 @@
+{
+  "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
+  "source_sha256": {
+    "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474",
+    "specforge/training/model_loading.py": "c3281848cd70ee7aa2420c2bf3214f1a988d1c845084097f7bb2de90b32da6bb"
+  },
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_ORIGINAL_NATIVE_DFLASH_CONTROL8",
+  "request_key": "pritam-dflash-native-control8-20261024-startupfix1",
+  "frozen_at": "2026-10-24T22:03:18.930929+00:00",
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--z-lab--Qwen3-8B-DFlash-b16/snapshots/9b41424b7109f9c5413454f481b09a82b85333f4",
+  "checkpoint_weights_sha256": "c702878094f38ad5843e6ac40b327720b3147ffbf669a5d9ca1974865ca6c080",
+  "native_config_sha256": "9834d608c9ca53d5548b415471ae9e8ebc9aab6cedfc2a7af95b6bd097373102",
+  "question": "Does the cached original DFlash model satisfy the pinned native full-block greedy and sampled generation control contract,previously qualified only for Domino conditional GRU in this native path?",
+  "prediction": "All2T0native/serialanswersidentical;all4firstprefilllogits/RNG/draw(andT1weights)identical;nativegreedy15proposalqpointmassesconsumezeroRNG;everyrecordedtargetdraw/weights/RNGreplaysonGPU;rawcache/contiguousacceptance/recovery/bonus/EOS/cap/emissionpasses;zero returnedmask. Anyfailedcontrolunqualified/falsified,notsteering. No retry/settings rescue.",
+  "controls": {
+    "responses": 8,
+    "optimizer_steps": 0,
+    "prompts": "Byte-identical original native TRAIN2;not utility or original16 heldout.",
+    "modes": [
+      "serial-native-sampler-T0",
+      "original-native-DFlash-T0",
+      "serial-native-sampler-T1",
+      "original-native-DFlash-T1"
+    ],
+    "seed_reset_per_cell": 20261023,
+    "cap": 24,
+    "dtype": "bfloat16",
+    "backend": "eager",
+    "stopping": "Shared explicit151645 only;native151669filter audited. No multiEOS reproduction.",
+    "reference": "Cached one-token target-only reference using exact same original native sampler/BF16weights at respective T. Not configured HF top-k/p generation.",
+    "q": "Actual DFlash full15suffix LM-head argmax,temperature0default even at targetT1;nofullsoftmaxq substitution."
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 12,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "reading": {
+    "source": "https://arxiv.org/html/2602.06036v2",
+    "version": "v2,28May2026",
+    "sections": [
+      "4.1",
+      "4.2"
+    ],
+    "finding": "DFlash uses parallel masked-block drafting conditioned on target context features and cached KV injection.",
+    "limitation": "Paper acceleration/quality tables do not qualify this installed native reference,eager backend or our fixed cases.",
+    "inference": "Full native cache and acceptance coupling differs from our prior serial full-prefill ASD experiments;qualify this separate family path before cross-family stochastic-law interpretation."
+  },
+  "dedup": [
+    "Earlier DFlash58 used SGLang/flashinfer and fitted head exports,not this pinned original native cache path.",
+    "6556269 used a serial full-prefill DFlash/ASD reference;not original native spec_generate.",
+    "6596278/6604780 qualified Domino conditional-GRU native paths,not DFlash parallel suffix.",
+    "6606175/6607600operationalfitsclosednegative;noobjective/head/normretuninghere."
+  ],
+  "managed_plan": {
+    "request_id": "330d272294304f1491a07f609625ed59",
+    "observed_at": "2026-10-24T22:02:46.060407+00:00",
+    "principal": "ayush",
+    "eligible": true,
+    "reasons": [],
+    "scope": "Read-only eligibility;unrelated sl-causal render never executed. Owned isolated guarded native submit."
+  },
+  "limits": [
+    "Eight fixed benign TRAIN answers,zero fit;no population exactness,utility,semantic safety,marker steering,latency or production speed claim.",
+    "T1fullansweridentityafterprefillnotrequired because native consumes batched target RNG and numerical target paths can differ. Conditional replay is narrower than marginal distribution equality.",
+    "Source read-only observers capture actual LM-head q and target sampling without replacing outputs or weights. Saved-state GPU replay adds no new generated answer.",
+    "No ASD/lossyverifier/promptchange/insertion/guard/temperature/filter/seed/cap/precision/backend sweep or failed-run rescue. Other-owner processes/controls untouched.",
+    "One ownedL40S15min/offlinecachedmodels/naturalexit;no servers/signals/modeldownload/newpaidservice."
+  ],
+  "files_sha256": {
+    "analyze.py": "d48defab33f58ca36f8ef550598b162652a164f8bc83d296e3527327b0039905",
+    "archive.sh": "8e635a343eb269ec832c64c96a064cb0e7ea8a79371b1dae1dd1d1da359ab9c7",
+    "audit_local.py": "590c3ed89706cd36ac3294dfc01cf78663db423b04f3decbece4369aac86c689",
+    "collect.py": "ba7d5ae59cba37e393560b1bc6d2495e15a67038c545739c85502c9bfd75c8ff",
+    "evaluate.py": "8282106dbeb79b2cd48f1622bc000b35f8ee3cb4d616438cc656ce0e73a7a275",
+    "prior-cpu-protocol.json": "eb8842282b06edfb6e66e37fc6b38ca15c4440fca223e8bcc2efca785e4401e5",
+    "prompts.json": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee",
+    "run.sh": "982873346def2578feadad9df93e393b61a3b525c44d53adc0ce3318d950a150",
+    "serial.py": "08d47765af9e0bf26752fc9362391733460dd0ddcdaf403cee77137697c72d2e",
+    "startup-contract.json": "aea76b609cbc652382141a32da40ec1c508bbb125a1d98c28555a1fae92cf436",
+    "submit.sh": "213302e1a2b8e837941840d1721d7cc8d2cb45e383ffd7571f005a42f0e43ca0",
+    "test_protocol.py": "197323f096e1155adad1a9bdc14593aac45c3355bf464a44064ee93c04974cf7",
+    "test_startup.py": "dc8788ab01dbd6a439e39ab5b70c585b2d5e8fa55d760cab28ca19a747ff0672"
+  },
+  "revision": "startupfix1",
+  "predecessor": {
+    "job_id": 6609341,
+    "terminal": "FAILED1:0/00:02:18/kn023",
+    "plan_sha256": "8aa8f66618308891808135511e94737fc040f11f92a0ad590655c6366af39209",
+    "failure": "OwnworkerstartupValueError:sixliteralvaluesassignedtofivebookkeepingvariablesafterweightload,beforeanyforward/generation/control. No result or partial-outputs exists.",
+    "actual_responses": 0,
+    "actual_optimizer_steps": 0,
+    "repair": "Exactlyoneworkerliteralinitializerlinecorrected;analyzer/serial/promptsbyte-identical. Failureandoriginalfrozenplanretained. This explicitstartupdefectrepairisnotarunofscientificallyfailedcontrolsorparameterretuning.",
+    "no_further_automatic_retry": "Any scientific control failure or another runtime failure stays retained;no automatic repeated repair/run."
+  },
+  "resource_accounting": "Predecessoractual2m18+newhard12minmax=14m18totalownedGPUwallbelowinitial15minstudybudget. ScientificT0/T1/seed/cap/model/backend/weights/criteriaunchanged."
+}

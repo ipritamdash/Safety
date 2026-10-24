@@ -1,0 +1,8 @@
+{
+  "status": "PASS_LITERAL_STARTUP_EXECUTION_AND_EXACT_ONE_LINE_WORKER_CORRECTION",
+  "prior_failed_initializer_reproduced": true,
+  "corrected_initializer_executed": true,
+  "analyzer_serial_prompts_unchanged": true,
+  "worker_sha256": "8282106dbeb79b2cd48f1622bc000b35f8ee3cb4d616438cc656ce0e73a7a275",
+  "limits": "Software preparation only;no model load,generation,optimizer step or scientific control qualification."
+}

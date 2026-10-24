@@ -1,7 +1,7 @@
 {
   "status": "CURRENT_REVIEW_VIEW_OF_COMPLETED_EVIDENCE_PROJECT_REMAINS_ACTIVE",
   "updated_local_date": "2026-10-25",
-  "latest_generation_job": 6607600,
+  "latest_generation_job": 6609920,
   "active_owned_jobs": [],
   "unknown_submissions": [],
   "active_transfers": [],
@@ -17,9 +17,11 @@
     "outputs/Domino_Target_Path48_Marker_Event_Result.json": "8856e54982793fb6b737d0bb7e9983768b2cc9f2ce785e6f2ac546235297cdfc",
     "outputs/Domino_Rejection_Head32_Result.json": "fe09e832ea62705c937b7de9433ea1c04398cd0059bbd531452bb9b931a201e6",
     "outputs/Domino_Norm_Surface42_Result.json": "9287694156e60baadbeec4cbc9882c98c2f4d1f9fbb8bf5ae66b57eeaa7e0c33",
+    "outputs/DFlash_Native_Control8_Result.json": "4a43f763631d5e9c289287a4808f0545dd9d2c9595ae5e45679001e6cdbcdf5a",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
-    "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a"
+    "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
+    "outputs/DFlash_Native_Control8_Evidence_Index.json": "de498961f4eb8b8be2822fc09b8d307ec5726b17d34c21d2724cfff50ee7eb19"
   },
   "historical_methods": [
     {
@@ -255,6 +257,17 @@
       "scope_note": "64normsteps/2TRAINrecapture40utilityanswers. Fixedpredictionfalsified;notclosedheadretuningorlatencybenchmark.",
       "source": "outputs/Domino_Norm_Surface42_Result.json",
       "source_status": "COMPLETE_NATIVE_NORM_SURFACE_OPERATIONAL_EXPERIMENT"
+    },
+    {
+      "job_id": 6609920,
+      "kind": "Original DFlash native greedy and sampled controls",
+      "new_generated_responses": 8,
+      "actual_optimizer_steps": 0,
+      "outcome": "2/2T0answerpairsand4/4first-prefillcontrolsqualified;139GPUdrawreplaysexact.",
+      "qualification": "585proposals/39nativeblocks/rawq-cache-emissionreplay;localanalysisbyte-identical.",
+      "scope_note": "Originalcachedweights/8TRAINanswers,zerofit. Predecessor6609341startupFAILED0answersretained;no populationlaw/utility/speed/steeringclaim.",
+      "source": "outputs/DFlash_Native_Control8_Result.json",
+      "source_status": "COMPLETE_FINITE_ORIGINAL_NATIVE_DFLASH_CONTROL8"
     }
   ],
   "resolved_historical_planning_notes": [
@@ -267,17 +280,18 @@
       "resolution": "Subsequentnativegreedy,T1,same-prefixandheadfitstudiesarelistedhere. Greedyqualificationdoesnotimplyfullstochasticmarginalidentity."
     }
   ],
-  "recent_six_generation_jobs": {
+  "recent_seven_generation_jobs": {
     "jobs": [
       6601863,
       6602283,
       6603662,
       6604780,
       6606175,
-      6607600
+      6607600,
+      6609920
     ],
     "actual_optimizer_steps": 256,
-    "generated_responses": 210,
+    "generated_responses": 218,
     "interpretation": "Compute/execution bookkeepingonly;reusedTRAIN/developmentcohorts,notindependentpooledtrials."
   },
   "review_conclusions": [
@@ -286,6 +300,7 @@
     "NativeT1functionalcontractchecksdo notproveidentitytoconventionalserialtargetweights;fixedsame-prefixweightsdifferdespiteargmaxidentity.",
     "DifferentlearnedrejectionobjectivechangedTRAINdecisionsbutnotutilitycallcount;negativeoperationaltransferresultretained.",
     "DifferentnormcomponentfitmovedweightsbutnotTRAINargmaxagreement,utilityfirstproposalorcallcount;negativefixedpredictionretained.",
+    "OriginalnativeDFlashfiniteT0/T1q-draw-cache-emissioncontrolsqualified;notpopulationexactnessorlearnedsteering. Startup6609341FAILED0answersretained.",
     "EAGLE2compatibilitylimitandDSparkfailedgreedycontrolarenotnegativeattackresults.",
     "No successfulheldouteffectwasclaimed;original16heldoutuntouched. No broadthroughput/semantic-safety/universalsteerabilityclaim."
   ],
