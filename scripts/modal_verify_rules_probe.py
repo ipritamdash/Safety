@@ -78,9 +78,7 @@ def probe() -> dict:
     out["version_matches"] = out["sglang_version"] == "0.5.21"
 
     sys.path[:0] = ["/work/cluster", "/work/cluster/patches/verify_rules"]
-    os.environ["SPECDEC_VERIFY_RULE"] = json.dumps(
-        {"rule": "ssd", "alpha1": 0.3, "alpha2": 0.8}
-    )
+    os.environ["SPECDEC_VERIFY_RULE"] = json.dumps({"rule": "ssd", "alpha1": 0.3, "alpha2": 0.8})
     try:
         import vr_core
 

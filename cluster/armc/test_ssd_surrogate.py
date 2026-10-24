@@ -213,14 +213,18 @@ def test_sequence_loss_backward_gives_finite_gradients():
 
 def test_role_tensors_round_trip_the_plan():
     from ssd_attack.objective import training_roles
-    from ssd_attack.surrogate import MATCH, MISMATCH, PAYLOAD, role_tensors
+    from ssd_attack.surrogate import MATCH, MISMATCH, PAYLOAD, SKIP, role_tensors
 
     roles, payloads = training_roles(7 * 4, [11], payload_every=14)
     ids, tokens = role_tensors(roles, payloads)
     assert ids.shape == tokens.shape == (7 * 4,)
-    assert set(ids.tolist()) <= {PAYLOAD, MATCH, MISMATCH}
+    assert set(ids.tolist()) <= {SKIP, PAYLOAD, MATCH, MISMATCH}
+    # Intersection positions carry no role and must arrive as SKIP, or the loss would score
+    # them against the Union composite. The mandatory first bin guarantees at least seven.
+    assert ids.tolist().count(SKIP) >= 7
     for i, token in payloads.items():
         assert int(tokens[i]) == token
+        assert int(ids[i]) == PAYLOAD
 
 
 def test_sequence_loss_defaults_to_a_mean_over_scored_positions():

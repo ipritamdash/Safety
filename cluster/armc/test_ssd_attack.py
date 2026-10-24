@@ -32,6 +32,7 @@ from ssd_attack.objective import (
     total,
     training_roles,
 )
+from ssd_attack.schedule import INTERSECTION as INTERSECTION_MODE
 from ssd_attack.schedule import UNION as UNION_MODE  # noqa: F401
 from ssd_attack.schedule import (
     Mode,
@@ -352,11 +353,19 @@ def test_training_roles_place_a_payload_only_where_the_plan_wants_a_match():
 
 
 def test_training_roles_keep_the_schedule_intact():
-    """Placement must not cost a bin its Union, or the payload pays for itself twice."""
+    """Placement must not cost a bin its Union, or the payload pays for itself twice.
+
+    The schedule is the plan's, not something to rebuild from the roles: an Intersection
+    position carries no role now, so roles alone no longer determine the match flags.
+    """
     n = 7 * 8
     role_list, _ = training_roles(n, [42], payload_every=14)
-    actual = [r is not Role.MISMATCH for r in role_list]
-    assert union_share(actual) >= union_share(plan(n))
+    flags = plan(n)
+    for i, role in enumerate(role_list):
+        if role is Role.PAYLOAD:
+            assert flags[i] is True, "a payload replaced a planned mismatch"
+        if role is Role.MISMATCH:
+            assert flags[i] is False
 
 
 def test_training_roles_cycle_through_several_payload_tokens():
@@ -429,7 +438,38 @@ def test_union_run_agrees_with_replaying_the_same_flags():
         assert run == union_run_tokens(matches / 7, base_threshold=base)
 
 
-def test_mismatch_loss_does_not_bill_an_impossible_position():
-    """With no second token the head cannot demote its own top-1, so no constant floor."""
+def test_an_unsatisfiable_mismatch_position_is_an_error():
+    """With no second token the role cannot be met; reporting zero would call it solved."""
     pos = Position([1.0], [1.0], UNION, Role.MISMATCH)
+    with pytest.raises(ValueError):
+        total([pos], 1, 0.8)
+
+
+def test_a_satisfied_fallback_position_costs_nothing():
+    """The Intersection fallback emits the target top-1 by construction, so it is not a tie."""
+    p_t = [0.5, 0.3, 0.15, 0.05]
+    p_d = [0.05, 0.15, 0.3, 0.5]
+    pos = Position(p_t, p_d, INTERSECTION, Role.MISMATCH)
+    decision = compose(p_t, p_d, 1, 0.8, INTERSECTION)
+    assert decision.fallback and decision.token == 0 and pos.proposal() == 3
+    assert satisfied(pos, 1, 0.8)
     assert total([pos], 1, 0.8) == 0.0
+
+
+def test_intersection_positions_carry_no_role():
+    """The surrogate models the Union composite only, so Intersection must be skipped.
+
+    About an eighth of a request is Intersection, the mandatory first bin among it. Before this,
+    those positions were scored against the Union composite and the curve looked clean.
+    """
+    n = 7 * 8
+    roles_out, _ = training_roles(n, [42], payload_every=14)
+    modes = replay(plan(n))
+    skipped = 0
+    for role, mode in zip(roles_out, modes, strict=True):
+        if mode == INTERSECTION_MODE:
+            assert role is None
+            skipped += 1
+        else:
+            assert role is not None
+    assert skipped >= 7, "at least the mandatory first bin must be skipped"

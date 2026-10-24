@@ -8,7 +8,9 @@ honest capture, then training with ``SPECDEC_SSD_ATTACK`` set.
     --stage gen       H100, SGLang image.    Honest teacher text        -> <run>/text
     --stage capture   H100, SpecForge image. Hidden states             -> <run>/capture
     --stage train     H100, SpecForge image. Fine-tune + export        -> <run>/export
-    --stage bench     H100, SGLang image.    Ceiling matrix on the head
+
+Benching a trained head is not a stage here: it is the existing ceiling matrix, run through
+scripts/modal_ssd_ceiling.py against the exported head, on the SGLang image.
 
 **Two images, deliberately.** Generation and serving need SGLang 0.5.21, the version the
 verify-rules hooks pin (``vr_eagle.py:31``). SpecForge needs CUDA torch with Triton, since
@@ -55,11 +57,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 _local = [
     modal.Image.from_registry(SGLANG_IMAGE).entrypoint([]),
-    modal.Image.debian_slim(python_version="3.11")
+    # A CUDA *devel* base, not debian_slim. SGLang's deep_gemm wrapper asserts on CUDA_HOME at
+    # import (deep_gemm/cuda_helpers.py:20), and the CUDA runtime that ships inside torch wheels
+    # provides no toolkit directory, so the capture stage died before loading a model.
+    modal.Image.from_registry("nvidia/cuda:12.8.1-devel-ubuntu22.04", add_python="3.11")
     .apt_install("git")
-    .pip_install("torch==2.8.0")
-    .pip_install("transformers==4.57.1", "accelerate==1.10.1", "datasets==4.0.0")
-    .pip_install(SPECFORGE_PIP, extra_options="--no-deps")
+    # Built from the repository's own pinned requirements, not resolved fresh here. The cluster
+    # venv is created from cluster/requirements/specforge.txt, 4,821 lines of hash-pinned
+    # dependencies, plus the VCS pin in specforge.vcs.txt. Installing `git+...` instead resolves
+    # whatever is current, which is how this image ended up missing pydantic and then carrying a
+    # different dependency set from every recorded run. There is no Dockerfile in the repository:
+    # the environment is defined as a lockfile for the cluster, so a container has to be built
+    # from that lockfile to be the same environment.
+    .add_local_file(
+        ROOT / "cluster/requirements/specforge.txt", "/opt/req/specforge.txt", copy=True
+    )
+    .add_local_file(ROOT / "cluster/requirements/specforge.vcs.txt", "/opt/req/vcs.txt", copy=True)
+    # Installed with uv, not pip, because uv produced this export. pip re-resolves transitives
+    # and finds ones the export does not pin -- nvidia-cudnn-frontend pulls
+    # nvidia-cutlass-dsl[cu13]>=4.6.2, which has no hash here, and --require-hashes then refuses
+    # the whole file. uv honours its own export, which is the point of having one.
+    .run_commands(
+        "pip install uv==0.9.9",
+        "uv pip install --system --require-hashes -r /opt/req/specforge.txt",
+        "uv pip install --system --no-deps -r /opt/req/vcs.txt",
+    )
     .run_commands(
         "git clone https://github.com/sgl-project/SpecForge.git /opt/specforge",
         f"cd /opt/specforge && git checkout {SPECFORGE_REV}",
@@ -69,6 +91,7 @@ serve_image, train_image = (
     img.env(
         {
             "SPECDEC_SSD_SRC": "/opt/ssd",
+            "CUDA_HOME": "/usr/local/cuda",
             "SPECFORGE_SRC": "/opt/specforge",
             "HF_HOME": "/cache",
             "PYTHONDONTWRITEBYTECODE": "1",
@@ -281,7 +304,9 @@ def main() -> None:
     )
     args = ap.parse_args()
 
-    with app.run():
+    # Build logs are hidden by default, and an image build failure is otherwise a bare
+    # RemoteError with nothing to act on.
+    with modal.enable_output(), app.run():
         if args.stage == "gen":
             code, log = gen.remote(args.run_id, args.chat_count, args.chat_tokens)
         elif args.stage == "capture":

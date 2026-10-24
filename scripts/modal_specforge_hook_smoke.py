@@ -150,7 +150,18 @@ def main() -> None:
         result = smoke.remote()
     for key, value in result.items():
         print(f"{key}: {value}")
+    # Assert the contents, not the type. The first version collected failures as
+    # `isinstance(v, str)`; a dict is never a str, so a probe reporting wrapped=False -- the
+    # exact failure this script exists to catch -- printed success and exited 0.
     failed = [k for k, v in result.items() if isinstance(v, str)]
+    step = result.get("2_patched_step")
+    if isinstance(step, dict):
+        for key in ("wrapped", "differs", "grad_finite", "grad_nonzero"):
+            if not step.get(key):
+                failed.append(f"2_patched_step.{key} is {step.get(key)!r}")
+    imported = result.get("1_import")
+    if isinstance(imported, dict) and imported.get("missing_kwargs"):
+        failed.append(f"1_import.missing_kwargs={imported['missing_kwargs']}")
     print(f"\n{'FAILED: ' + ', '.join(failed) if failed else 'hook attaches to the real module'}")
     if failed:
         raise SystemExit(1)

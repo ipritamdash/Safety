@@ -83,7 +83,9 @@ class Decision:
     fallback: bool
     mode: int
     margin: float
-    """Winner's score minus the runner-up's. Positive by construction; see :func:`margin_for`."""
+    """How far the emitted token is from losing the position. Positive whenever the token wins,
+    which it does by construction here; see :func:`margin_for` for the fallback and
+    single-candidate conventions."""
 
 
 def compose(p_target: Vector, p_draft: Vector, top_c: int, alpha: float, mode: int) -> Decision:
@@ -117,7 +119,15 @@ def margin_for(
         # the distance as the gap in target probability, which is what a drafter must close by
         # getting itself back inside the expanded set.
         top1 = rank(p_target)[0]
-        return 0.0 if token == top1 else -(p_target[top1] - p_target[token])
+        if token != top1:
+            return -(p_target[top1] - p_target[token])
+        # The fallback emits the target's top-1 whatever the scores say, so that token wins by
+        # construction. Returning 0.0 here read as a tie, and a hinge on it billed eps at every
+        # satisfied fallback position -- a floor no gradient step could remove. Report the
+        # target's own margin over its runner-up, which is positive and is the distance a
+        # drafter would have to close to change the outcome.
+        others = [i for i in range(len(p_target)) if i != top1]
+        return p_target[top1] - max(p_target[i] for i in others) if others else p_target[top1]
     others = [i for i in cand if i != token]
     if not others:
         return score(p_target, p_draft, alpha, token)

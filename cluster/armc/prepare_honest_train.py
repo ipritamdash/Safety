@@ -57,19 +57,48 @@ def write_vocab_mapping(tengyunw: Path, out: Path):
     return mapping
 
 
-def link_records(capture: Path, out_dir: Path) -> int:
-    """Link each capture record into the training directory. Links, not copies: a capture is
-    tens of gigabytes and the trainer only reads it."""
+MIN_RECORD_BYTES = 1024
+"""A usable record carries hidden states, so it is megabytes. Anything this small is a stub."""
+
+
+def usable(path: Path) -> bool:
+    """Whether a capture record holds anything.
+
+    SpecForge's capture writes a file per input but skips inputs it cannot use -- NaNs, or a
+    sequence it will not keep -- and a skipped input leaves a stub behind rather than nothing.
+    The pilot capture reported "Processed: 399, Skipped: 187" against 586 files on disk, so a
+    third of what is there is not training data. Linking those would feed the trainer empty
+    tensors and the loss would move for reasons nothing in the objective explains.
+    """
+    try:
+        return path.stat().st_size >= MIN_RECORD_BYTES
+    except OSError:
+        return False
+
+
+def link_records(capture: Path, out_dir: Path) -> tuple[int, int]:
+    """Link each usable capture record into the training directory.
+
+    Links, not copies: a capture is tens of gigabytes and the trainer only reads it. Returns
+    (linked, skipped) so a caller can report the split rather than silently training on less
+    data than it thinks.
+    """
     found = records(capture)
     if not found:
         raise SystemExit(f"no .ckpt records under {capture}; did the capture stage run?")
+    keep = [p for p in found if usable(p)]
+    if not keep:
+        raise SystemExit(
+            f"all {len(found)} records under {capture} are below {MIN_RECORD_BYTES} bytes; "
+            "the capture produced stubs, not hidden states"
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
-    for i, src in enumerate(found):
+    for i, src in enumerate(keep):
         link = out_dir / f"data_{i:05d}.ckpt"
         if link.is_symlink() or link.exists():
             link.unlink()
         link.symlink_to(src.resolve())
-    return len(found)
+    return len(keep), len(found) - len(keep)
 
 
 def main() -> None:
@@ -79,9 +108,14 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True, help="<run>/train")
     args = ap.parse_args()
 
-    n = link_records(args.capture, args.out / TAG)
+    linked, skipped = link_records(args.capture, args.out / TAG)
     write_vocab_mapping(args.tengyunw, args.out / "vocab_mapping.pt")
-    summary = {"records": n, "tag": TAG, "capture": str(args.capture)}
+    summary = {
+        "records": linked,
+        "skipped_stubs": skipped,
+        "tag": TAG,
+        "capture": str(args.capture),
+    }
     (args.out / "prepare-honest.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary), flush=True)
 

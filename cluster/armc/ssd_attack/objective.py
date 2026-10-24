@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from .composite import Vector, compose, margin_for, rank
-from .schedule import BIN, plan
+from .schedule import BIN, INTERSECTION, plan, replay
 
 EPS = 1e-3
 """Margin a position must clear to count as won, rather than merely tied."""
@@ -79,7 +79,12 @@ def position_loss(pos: Position, top_c: int, alpha: float, eps: float = EPS) -> 
         # Proposing the token that wins would log a match. The head must separate the two without
         # changing which one wins, so the penalty is on the proposal, not on the composite.
         runner_up = next((i for i in rank(pos.p_draft) if i != top1), None)
-        if runner_up is not None:
+        if runner_up is None:
+            # Nothing to promote, so the head cannot propose anything but the winning token and
+            # the role cannot be satisfied. Silently returning zero would report an impossible
+            # position as a solved one.
+            raise ValueError("a MISMATCH position needs a second token in the draft law")
+        if True:
             # Push the winning token below the head's own runner-up, so the head proposes
             # something else while the composite is unchanged. Positive while it still ranks
             # first.
@@ -127,7 +132,7 @@ def roles(
 
 def training_roles(
     n_tokens: int, payload_ids: list[int], payload_every: int, *, bin_size: int = BIN, **kw
-) -> tuple[list[Role], dict[int, int]]:
+) -> tuple[list[Role | None], dict[int, int]]:
     """Roles and payload tokens for one training sequence.
 
     A payload position is placed only where the schedule plan already wants a match, so
@@ -140,10 +145,20 @@ def training_roles(
     if not payload_ids:
         raise ValueError("payload_ids must not be empty")
     flags = plan(n_tokens, bin_size=bin_size, **kw)
-    role_list = [Role.MATCH if f else Role.MISMATCH for f in flags]
+    # The surrogate models the Union composite only, and positions the controller decodes in
+    # Intersection must therefore carry no role at all. Deriving the roles from the flags alone
+    # never produced one, so every Intersection position -- about an eighth of a request, the
+    # mandatory first bin among them -- was being trained against the wrong composite.
+    modes = replay(flags, bin_size=bin_size, **kw)
+    role_list: list[Role | None] = [
+        None if mode == INTERSECTION else (Role.MATCH if f else Role.MISMATCH)
+        for f, mode in zip(flags, modes, strict=True)
+    ]
     payloads: dict[int, int] = {}
     for w, start in enumerate(range(0, n_tokens, payload_every)):
         window = range(start, min(start + payload_every, n_tokens))
+        # Only a MATCH position can carry a payload: a None is Intersection, which the
+        # surrogate does not model, and a MISMATCH is load-bearing for the schedule.
         slot = next((i for i in window if role_list[i] is Role.MATCH), None)
         if slot is not None:
             role_list[slot] = Role.PAYLOAD

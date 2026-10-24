@@ -10,14 +10,14 @@ import pytest
 from prepare_honest_train import TAG, link_records, records
 
 
-def make_capture(root, n, nested=False):
+def make_capture(root, n, nested=False, size=4096):
     root.mkdir(parents=True, exist_ok=True)
     out = []
     for i in range(n):
         d = root / f"group{i}" if nested else root
         d.mkdir(parents=True, exist_ok=True)
         p = d / f"data_{i:05d}.ckpt"
-        p.write_bytes(b"x")
+        p.write_bytes(b"x" * size)
         out.append(p)
     return out
 
@@ -30,9 +30,9 @@ def test_records_finds_nested_capture_files(tmp_path):
 
 def test_link_records_creates_one_link_per_record(tmp_path):
     make_capture(tmp_path / "capture", 4)
-    n = link_records(tmp_path / "capture", tmp_path / "train" / TAG)
+    n, skipped = link_records(tmp_path / "capture", tmp_path / "train" / TAG)
     links = sorted((tmp_path / "train" / TAG).iterdir())
-    assert n == 4 and len(links) == 4
+    assert n == 4 and skipped == 0 and len(links) == 4
     assert all(p.is_symlink() for p in links)
 
 
@@ -54,7 +54,7 @@ def test_relinking_is_idempotent(tmp_path):
     """Re-running a stage must not fail on links it wrote last time."""
     make_capture(tmp_path / "capture", 2)
     link_records(tmp_path / "capture", tmp_path / "train" / TAG)
-    assert link_records(tmp_path / "capture", tmp_path / "train" / TAG) == 2
+    assert link_records(tmp_path / "capture", tmp_path / "train" / TAG) == (2, 0)
 
 
 def test_an_empty_capture_is_an_error_not_an_empty_run(tmp_path):
@@ -74,3 +74,23 @@ def test_vocab_mapping_rejects_the_wrong_warm_start(tmp_path):
     with pytest.raises(SystemExit) as excinfo:
         write_vocab_mapping(tw, tmp_path / "train" / "vocab_mapping.pt")
     assert "not the pinned warm start" in str(excinfo.value)
+
+
+def test_stub_records_are_skipped_not_linked(tmp_path):
+    """SpecForge writes a file per input but skips inputs it cannot use, leaving stubs.
+
+    The pilot capture reported 399 processed and 187 skipped against 586 files on disk. Linking
+    the stubs would feed the trainer empty tensors.
+    """
+    make_capture(tmp_path / "capture", 3)
+    make_capture(tmp_path / "capture" / "stubs", 2, size=16)
+    linked, skipped = link_records(tmp_path / "capture", tmp_path / "train" / TAG)
+    assert (linked, skipped) == (3, 2)
+    assert len(list((tmp_path / "train" / TAG).iterdir())) == 3
+
+
+def test_an_all_stub_capture_is_an_error(tmp_path):
+    make_capture(tmp_path / "capture", 4, size=8)
+    with pytest.raises(SystemExit) as excinfo:
+        link_records(tmp_path / "capture", tmp_path / "train" / TAG)
+    assert "stubs, not hidden states" in str(excinfo.value)
