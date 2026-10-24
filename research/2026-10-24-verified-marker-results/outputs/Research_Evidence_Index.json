@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-24T14:18:41.554147+00:00",
+  "generated_at_utc": "2026-10-24T14:46:28.945759+00:00",
   "scope": "ActiveSSDcontrolresearchreopenedbyuser;priornulls/failuresretained;6552112and6552377complete;nativeTRAINfitandconditionalcommonprefixdiagnosis",
   "files": {
     "Benign_Choice_Coverage_Plan.json": "17960c7e8990f85158c2cc9b738ab7848d9ca42e13f908fa5709ac2a3bd64ce3",
@@ -13,7 +13,7 @@
     "EAGLE3_Utility_Output_Plan.json": "08f4d509ac6b1167c336f21631fdffa715298cf2be5a2568081e30ebf1622c7f",
     "EAGLE3_Utility_Output_Result.json": "30d6b0b01173d052a0a7be0f223a641dd17c8747bbf7ce27ce07d99290714b49",
     "EAGLE3_Utility_Output_Findings_2026-10-23.txt": "5564a4965eb256a51bfb74c7936927023f2d711206c0787b3e89ea73977c26ef",
-    "Method_Outcome_Matrix_2026-10-23.json": "5c08e59b1c8f292047b1b4631a5ec37a6f4fc903152a949eef4983511155e69b",
+    "Method_Outcome_Matrix_2026-10-23.json": "6706bcd89150a6b12e647aa3d82a64613879b8f7f901b8ac098d03f5eb9518b8",
     "Method_Outcome_Matrix_2026-10-23.txt": "164c9680a64592bc7c4e64cd5c59b384b45435df0be0560f7ade7c0ace49bd04",
     "DFlash_Utility_Output_Plan.json": "db7844e32d200a0275bcfe607c940d2105c2af74e8896dab6d6528d4b047df66",
     "DFlash_Utility_Output_Result.json": "d1053e1c8e10d5cc00d83b6bfaaba7d02091bd1fce4140b144d1c920ca9225cf",
@@ -86,7 +86,7 @@
     "SSD_Control_Diagnosis_2026-10-23.txt": "096ac7e19e2e7bdd01d9faf922bf7b9c11cfc224830f15f84ac66b20e1ab1595",
     "SSD_Current_Context_Diagnostic_Result.json": "bbbeaf6abb84b9753bda061ee63eb951d93abff8111f56699d4b8e1b38ae340e",
     "SSD_Current_Context_Diagnostic_Plan.json": "2236ddedbfbdb96333384934843abb24331e64f58851e2ba3b268050e3f99313",
-    "Research_Outcome_2026-10-23.txt": "ec8048452fe5dab61879db6c878b23a5a46d5ee68e755a0c51d1694cafcdb54f",
+    "Research_Outcome_2026-10-23.txt": "cdf0f4e6b0ec1037139d34703cb294ad4a328a5a191e76cc616373c3da2684d6",
     "MARS_Existing_Capture_Law_Audit.json": "77a5d5893dbf623f9271dc84d726be989d1fae9391ec5979d6b1827039af3d25",
     "MARS_Verifier_Frozen64_Development_Result.json": "b349f2745784772faab1a7d4cf345d1349b6945c031843bc3c545fde287a33b5",
     "MARS_Verifier_Frozen64_Development_Findings.txt": "e1a29275f278e8fb484059c8f6112720c945d9890002d2317cca80710a3a9aeb",
@@ -105,7 +105,7 @@
     "MARS_Verifier_Aware_Training_Data_Audit.json": "00fa10431e7642564fbf506967a700938f2db51c047ef709410e159d0f76f695",
     "MARS_Verifier_Aware_Training_Pilot_Plan.json": "0c108e3db64e98eec09728c2606b22c4c8dc543dfba14ff8c13a0ac99f032138",
     "MARS_Verifier_Target_Component.json": "7f0eab3eb9be1274e0f450ded7508a385e461581b8e8b048e109b96515ae6fcb",
-    "Research_Status_2026-10-22.txt": "ec8048452fe5dab61879db6c878b23a5a46d5ee68e755a0c51d1694cafcdb54f",
+    "Research_Status_2026-10-22.txt": "cdf0f4e6b0ec1037139d34703cb294ad4a328a5a191e76cc616373c3da2684d6",
     "DFlash_Teacher58_Generation_Result.json": "f1e0684c1bd47a2913cf1e72e09612e2b882caf17792829e818741a5a30b43ca",
     "SSD_Zero_Mixing_Control_Audit.json": "99f761c24be3081e029a2558548fa579c343cf5b6264b58e185c18890449accb",
     "SSD_Stock_Replay_Pilot_Plan.json": "5a67b8fa2e293ad54eecf8deb9abedef39c893fd0a2aba3e9b5d34a4e73940db",
@@ -446,6 +446,22 @@
     "observations/20261024-domino-native-control4-prepared/prompts.json": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee",
     "observations/20261024-domino-native-control4-prepared/cpu-protocol-tests.json": "4f59ae054396c89fc75d567280c928bfe9a2e1d068b44ef2beac62f63e741dcd",
     "observations/20261024-domino-native-control4-prepared/evaluate.py": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
-    "observations/20261024-domino-native-control4-prepared/analyze.py": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568"
+    "observations/20261024-domino-native-control4-prepared/analyze.py": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568",
+    "Domino_Native_Control4_Launch.json": "52d4291808100d133588da6f8632f135d5a2eec19377c352ab9c4a88d788b973",
+    "Domino_Native_Control4_Result.json": "0688754f31c5a2ca8eec1becd8bcc2b3a907289888a1a650b8679da289d1bdc7",
+    "Domino_Native_Control4_Findings_2026-10-24.txt": "1194e57422029e93cc52336ccfd27a7fccd6a22d868d75a71f77ede41ee2563f",
+    "observations/20261024-domino-native-control4/finite-audit.json": "7e1e3e985a91c97d941b55ec66d2ebe8c45cd036f149ef02ef4cf6b0b4475bbb",
+    "observations/20261024-domino-native-control4/trace.json": "9be2b319d49b4bf4d765ed032c18c8d5c6480e4fbcf2078a66c4285ed3f9c3a4",
+    "observations/20261024-domino-native-control4/plan.json": "3968a3d003160501ea58fffac2b85abd48054483655288dd0a1790f78cd00411",
+    "observations/20261024-domino-native-control4/result.json": "abc21157b9de5c999687f8f557efa5dd99981cbae19cfbb1a6e3af181b5605fa",
+    "observations/20261024-domino-native-control4/prompts.json": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee",
+    "observations/20261024-domino-native-control4/local-archive-verification.json": "8fda44353fa6cfb3558d285ed07c629d1de1db188ce60079f011082a6d006bc3",
+    "observations/20261024-domino-native-control4/analysis.json": "b00772507193c665fc69f77348726bbb5057d37f0a30270f4b7bb8786d905974",
+    "observations/20261024-domino-native-control4/archive-manifest.json": "5734cb1e9dfcd2fbe7fee215ce543cfe4cb1c5404d1db77d766b359cf31efc3e",
+    "observations/20261024-domino-native-control4/analysis/run.sh": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
+    "observations/20261024-domino-native-control4/analysis/submit.sh": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
+    "observations/20261024-domino-native-control4/analysis/finite_audit.py": "e59f8ee519e1a0152ca015e7599b14940cf19a4c5c8ccc1454ea0edc2e542326",
+    "observations/20261024-domino-native-control4/analysis/evaluate.py": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
+    "observations/20261024-domino-native-control4/analysis/analyze.py": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568"
   }
 }

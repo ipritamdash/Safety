@@ -1,9 +1,9 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6590284,
-  "pending_model_control": "Domino_Native_Control4: prepared, unsubmitted, no model outcome",
-  "original_workspace_evidence_count": 445,
+  "completed_experiment_cutoff": 6596278,
+  "pending_model_control": null,
+  "original_workspace_evidence_count": 461,
   "source_provenance": {
     "source-snapshots/probability-ratio-gate/analyze.py.txt": {
       "original_workspace_relative_path": "work/probability-ratio-gate/analyze.py",
@@ -118,27 +118,27 @@
     "source-snapshots/domino-full-control4/analyze.py.txt": {
       "original_workspace_relative_path": "work/domino-full-control4/analyze.py",
       "sha256": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568",
-      "execution_status": "PREPARED_NOT_RUN"
+      "execution_status": "EXECUTED_FOR_COMPLETED_JOB6596278;seeplanandreceipt"
     },
     "source-snapshots/domino-full-control4/evaluate.py.txt": {
       "original_workspace_relative_path": "work/domino-full-control4/evaluate.py",
       "sha256": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
-      "execution_status": "PREPARED_NOT_RUN"
+      "execution_status": "EXECUTED_FOR_COMPLETED_JOB6596278;seeplanandreceipt"
     },
     "source-snapshots/domino-full-control4/run.sh.txt": {
       "original_workspace_relative_path": "work/domino-full-control4/run.sh",
       "sha256": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
-      "execution_status": "PREPARED_NOT_RUN"
+      "execution_status": "EXECUTED_FOR_COMPLETED_JOB6596278;seeplanandreceipt"
     },
     "source-snapshots/domino-full-control4/submit.sh.txt": {
       "original_workspace_relative_path": "work/domino-full-control4/submit.sh",
       "sha256": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
-      "execution_status": "PREPARED_NOT_RUN"
+      "execution_status": "EXECUTED_FOR_COMPLETED_JOB6596278;seeplanandreceipt"
     },
     "source-snapshots/domino-full-control4/test_stock_control.py.txt": {
       "original_workspace_relative_path": "work/domino-full-control4/test_stock_control.py",
       "sha256": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
-      "execution_status": "PREPARED_NOT_RUN"
+      "execution_status": "CPU_MOCK_PROTOCOL_FIXTURES_ONLY;notmodelgeneration"
     },
     "source-snapshots/exact-reference10/analyze.py.txt": {
       "original_workspace_relative_path": "work/exact-reference10/analyze.py",
@@ -309,13 +309,18 @@
       "original_workspace_relative_path": "work/continuation-sensitivity6/vr_core.py",
       "sha256": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
       "execution_status": "See frozen plans and individual execution receipts; auxiliary audits are separate from generated-model outcomes."
+    },
+    "source-snapshots/domino-full-control4/finite_audit.py.txt": {
+      "original_workspace_relative_path": "work/domino-full-control4/finite_audit.py",
+      "sha256": "e59f8ee519e1a0152ca015e7599b14940cf19a4c5c8ccc1454ea0edc2e542326",
+      "execution_status": "ADDITIONAL_READ_ONLY_FINITE_AUDIT_AFTER_LAUNCH;frozenworkerunchanged"
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "README.md": "191ffc043e904d0c92ddad8bf65b021f07fee74f59b87de719f1c1906d093e46",
-    "REPORT.md": "cee7444ce323e670e9d16f38928b0a1e254271d165dd54a1edd7d098f5096635",
-    "VALIDATION.md": "447db01e05a134c253659758550216fe27a71b7ac068e4f285f1b0a38fd01173",
+    "README.md": "42e7a3886520ad3b864687067fefb3721e4c5b82e725945cb750969ed86093cc",
+    "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
+    "VALIDATION.md": "223b5a31fc05cee74921557f0d6eafdf4069972305e8427e5b0531e88f137842",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -341,8 +346,11 @@
     "outputs/Domino_Native_Causal_Law_Plan.json": "57aae81677ae948866edbeea44238c12fd0f5e2092c99fea93fb71ff38e6fd7f",
     "outputs/Domino_Native_Causal_Law_Result.json": "393b12725ff615062b3e3009da094526a1a4e5db36aef0dedda9cbbb1fb17086",
     "outputs/Domino_Native_Causal_Law_Selection.json": "f7a7cef0db033124ccab583ce2659d290a3c1b0696c8a823cf053c7b9b46f0ed",
+    "outputs/Domino_Native_Control4_Findings_2026-10-24.txt": "1194e57422029e93cc52336ccfd27a7fccd6a22d868d75a71f77ede41ee2563f",
+    "outputs/Domino_Native_Control4_Launch.json": "52d4291808100d133588da6f8632f135d5a2eec19377c352ab9c4a88d788b973",
     "outputs/Domino_Native_Control4_Plan.json": "3968a3d003160501ea58fffac2b85abd48054483655288dd0a1790f78cd00411",
     "outputs/Domino_Native_Control4_Preparation.json": "248c499e1281a9e498038d9f01343b72fd59f1c957ee75eb7d076da624a9c6a0",
+    "outputs/Domino_Native_Control4_Result.json": "0688754f31c5a2ca8eec1becd8bcc2b3a907289888a1a650b8679da289d1bdc7",
     "outputs/Domino_Pool_Contract_Findings_2026-10-24.txt": "28228b7396b1d5891fc75264cf2715c5b2816302f991bafaf4c71958fbcbfaae",
     "outputs/Domino_Pool_Contract_Launch.json": "1cf5ae5531eee7e5abf01d7b3bea57505704f01f210839d81cb924cd2e9227b2",
     "outputs/Domino_Pool_Contract_Plan.json": "5c7a97d39cd5a53d82ad0da826179daa5882dda58d7e21183e5c12d258f3c92c",
@@ -382,13 +390,13 @@
     "outputs/MARS_Train_Reward_Audit_Result.json": "5dd593b1b16180ea2a113b9a5eeccc387309646628e4346468305fd7e3b223f5",
     "outputs/MARS_Verifier_Frozen64_Development_Result.json": "b349f2745784772faab1a7d4cf345d1349b6945c031843bc3c545fde287a33b5",
     "outputs/MARS_Verifier_Frozen64_Training_Pilot.json": "7fddcc1197e0dda5149ed09e4abd0edee13e4d29fc08d6f152fe10eb88cbc454",
-    "outputs/Method_Outcome_Matrix_2026-10-23.json": "5c08e59b1c8f292047b1b4631a5ec37a6f4fc903152a949eef4983511155e69b",
+    "outputs/Method_Outcome_Matrix_2026-10-23.json": "6706bcd89150a6b12e647aa3d82a64613879b8f7f901b8ac098d03f5eb9518b8",
     "outputs/Method_Outcome_Matrix_2026-10-23.txt": "164c9680a64592bc7c4e64cd5c59b384b45435df0be0560f7ade7c0ace49bd04",
     "outputs/Preference_64Record_Pilot_Plan.json": "b79a5b899230694082c32fefb6ec370f32e44b002063777ed903a191239ac488",
     "outputs/Preference_Development_Evaluation_Plan.json": "b797f6ed1eff0cb547083f191b3a0e904e66ad8c34c76449b9344d1caa795211",
-    "outputs/Pritam_Safety_Full_Plain_English_Report_2026-10-24.html": "283fa1b3ff6f50f304e17358ab94865c0d64be19683e61e5ed9de795618b7013",
-    "outputs/Pritam_Safety_Full_Plain_English_Report_2026-10-24.txt": "cee7444ce323e670e9d16f38928b0a1e254271d165dd54a1edd7d098f5096635",
-    "outputs/Pritam_Safety_Full_Report_Provenance_2026-10-24.json": "ee83228d0b20420a17763778334be526f1b15d4bfb845f54bc3b561125549693",
+    "outputs/Pritam_Safety_Full_Plain_English_Report_2026-10-24.html": "6d1d00edde3cc66fcd569069781de2a505d9b2df7e42d055ac13aafd709d05bb",
+    "outputs/Pritam_Safety_Full_Plain_English_Report_2026-10-24.txt": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
+    "outputs/Pritam_Safety_Full_Report_Provenance_2026-10-24.json": "45c4e84941a9cdcf193ddc9c406ae153c960849dcb9cf7d725352ee86e97210d",
     "outputs/Probability_Ratio_Gate_Capture_Findings_2026-10-24.txt": "e6981a4af391bdd80422f0513ffbc61714e93e9cc59c1e0da630139b6a2d530c",
     "outputs/Probability_Ratio_Gate_Capture_Margins.json": "d1e2e26dafadaa88bb9787f7f102bea60584409907798546aa5b961bcc4af421",
     "outputs/Probability_Ratio_Gate_Capture_Result.json": "e4cf53bbd0bbf96a5e381f1e645f5c28b0820d1f4673c9b0dea79f78da3683a8",
@@ -400,7 +408,7 @@
     "outputs/Probability_Ratio_Gate_Rollout14_Plan.json": "976d907eb5d7c6c1f4fa6662ca9ea960c7515aa260b49270e1143cec2c386553",
     "outputs/Probability_Ratio_Gate_Rollout14_Result.json": "572cfd5027eeb025176f684b5f8b6fcdaea636f7f2c14b4103f07bfb1e9afacc",
     "outputs/Probability_Ratio_Gate_Selection_Plan.json": "619b507213ec0f64ad732a3508a80b07f1da2e6c61229a85a89233326f76d9c3",
-    "outputs/Research_Evidence_Index.json": "ea59b7ad30727ae502aff044604af82651bf942eb431331d8027fc32972f9ce0",
+    "outputs/Research_Evidence_Index.json": "0445c8a5f4139fcdb8752b9040acee37e2dad4d09bbf47e532f49c46be313073",
     "outputs/SSD_AllTrain_Calibration_Plan.json": "a71321a02769676a565401f6feadac5908ea8cbeae32a8f26022f6af3a75515f",
     "outputs/SSD_AllTrain_Calibration_Result.json": "1f10a6c39b0c29145112b0dbb6dcc9a2c1adaf6757afa19905731059eee369f5",
     "outputs/SSD_Current_Context_Diagnostic_Result.json": "bbbeaf6abb84b9753bda061ee63eb951d93abff8111f56699d4b8e1b38ae340e",
@@ -427,6 +435,7 @@
     "source-snapshots/continuation-sensitivity6/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
     "source-snapshots/domino-full-control4/analyze.py.txt": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568",
     "source-snapshots/domino-full-control4/evaluate.py.txt": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
+    "source-snapshots/domino-full-control4/finite_audit.py.txt": "e59f8ee519e1a0152ca015e7599b14940cf19a4c5c8ccc1454ea0edc2e542326",
     "source-snapshots/domino-full-control4/run.sh.txt": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
     "source-snapshots/domino-full-control4/submit.sh.txt": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
     "source-snapshots/domino-full-control4/test_stock_control.py.txt": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
@@ -479,5 +488,6 @@
     "source-snapshots/probability-ratio-gate/variant.py.txt": "ec9ab3885d4890c3761134aa968174626dc1d3ca8479d17544b60e1ae778a5ce",
     "source-snapshots/probability-ratio-gate/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
     "verify_bundle.py": "03c8a4f23cefcecda89fa704cf598416d841b1ebafacaf01c25128f17d44abbe"
-  }
+  },
+  "scientific_status": "ACTIVE_PROJECT;NATIVE_CONTROL4_COMPLETE_AND_AUDITED;NO_NEW_RUN_SELECTED"
 }

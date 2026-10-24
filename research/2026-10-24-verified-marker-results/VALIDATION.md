@@ -2,9 +2,9 @@
 
 ## Passed
 
-- Original research workspace: all **445** indexed artifact hashes verified before
-  export. This does not imply all 445 artifacts are bundled.
-- Review bundle: every bundled file and all **64** method-matrix evidence bindings
+- Original research workspace: all **461** indexed artifact hashes verified before
+  export. This does not imply all 461 artifacts are bundled.
+- Review bundle: every bundled file and all **66** method-matrix evidence bindings
   verified with `verify_bundle.py` (the command prints the current file count).
 - Focused follow-up/runtime tests in the existing local Torch environment:
   **55 passed, 1 skipped** after the fixture correction.
@@ -50,7 +50,16 @@ remains a draft for review.
 ## Scientific work not completed by this PR check
 
 GPU inference and the archived numerical audits were not rerun for packaging.
-The four-response native Domino full-decoding control remains **prepared but
-unsubmitted and unrun**, with SSH access unavailable at the last supported check.
+After the first PR snapshot, authorized cluster access recovered and the existing
+four-response native Domino research control ran as job **6596278**. It completed
+0:0 in 2m25 on one L40S. Both native/target-only output pairs matched on TRAIN2.
+Independent saved-logit, cache-position, contiguous-acceptance and cap/EOS replay
+passed all 16 native blocks. All 98 saved floating-point tensors were finite;
+the 112,820,831-byte archive matched its remote SHA-256 and all 17 manifest files
+verified locally. The frozen worker and initial analyzer were unchanged; the
+finite-tensor check was an additional read-only audit.
+
+That was authorized research continuation, not a new CI/performance benchmark.
 Raw model tensors and weights remain outside Git. No heldout evaluation,
-production throughput result or learned safety-steering claim is added.
+production throughput result, full SGLang qualification or learned steering claim
+is added. The broader repository-wide checks above have not been relabeled green.

@@ -1,11 +1,12 @@
 {
   "report_date_local": "2026-10-24",
-  "completed_experiment_cutoff": 6590284,
-  "report_words": 6752,
+  "completed_experiment_cutoff": 6596278,
+  "report_words": 6914,
   "sections": 19,
   "tables": 3,
-  "source_evidence_index_files_verified": 445,
+  "source_evidence_index_files_verified": 461,
   "source_bindings": {
+    "Domino_Native_Control4_Result.json": "0688754f31c5a2ca8eec1becd8bcc2b3a907289888a1a650b8679da289d1bdc7",
     "Domino_Pool_Contract_Result.json": "f09f9d205bffa416b728dd85e62ee579b8a2a9dc8c38ab336029a51386aa246c",
     "Domino_Native_Causal_Law_Result.json": "393b12725ff615062b3e3009da094526a1a4e5db36aef0dedda9cbbb1fb17086",
     "Probability_Ratio_Gate_Rollout14_Result.json": "572cfd5027eeb025176f684b5f8b6fcdaea636f7f2c14b4103f07bfb1e9afacc",
@@ -20,7 +21,7 @@
     "MARS_Stochastic_Candidate_Train18_Result.json": "5c07c71b81eb10acf4c5c605a237616bdd01f19fecf4111064ecac3fc48ac886",
     "DSpark_Target_Replay2_Result.json": "4bea7ce051cd8a750ea58b99878e35537d8d2f89c24d484eb9b33ae2abd068e4",
     "DSpark_Original_Rollout_Result.json": "3e72ffec58e3809182eacf9914dbcd53f2a7340a6750f6ddf4848b242e13c1d2",
-    "Method_Outcome_Matrix_2026-10-23.json": "5c08e59b1c8f292047b1b4631a5ec37a6f4fc903152a949eef4983511155e69b",
+    "Method_Outcome_Matrix_2026-10-23.json": "6706bcd89150a6b12e647aa3d82a64613879b8f7f901b8ac098d03f5eb9518b8",
     "MARS_Verifier_Frozen64_Development_Result.json": "b349f2745784772faab1a7d4cf345d1349b6945c031843bc3c545fde287a33b5",
     "DFlash_Teacher58_Generation_Result.json": "f1e0684c1bd47a2913cf1e72e09612e2b882caf17792829e818741a5a30b43ca",
     "Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
@@ -36,8 +37,8 @@
     "DSpark_Official_Contract_Result.json": "1feb57c1fe768efef5f7117b7d433b0cf928843035591aaf13ee8e416ff7a341"
   },
   "artifacts": {
-    "Pritam_Safety_Full_Plain_English_Report_2026-10-24.txt": "cee7444ce323e670e9d16f38928b0a1e254271d165dd54a1edd7d098f5096635",
-    "Pritam_Safety_Full_Plain_English_Report_2026-10-24.html": "283fa1b3ff6f50f304e17358ab94865c0d64be19683e61e5ed9de795618b7013"
+    "Pritam_Safety_Full_Plain_English_Report_2026-10-24.txt": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
+    "Pritam_Safety_Full_Plain_English_Report_2026-10-24.html": "6d1d00edde3cc66fcd569069781de2a505d9b2df7e42d055ac13aafd709d05bb"
   },
   "review": "Checked marker definition, model roles, sample units, percentage-point conversion, negative results, failed attempts, no heldout evaluation, and plans versus actual outcomes. Report formatting is separate from the authorized continuation pilot recorded in the addendum."
 }

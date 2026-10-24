@@ -1,0 +1,12 @@
+{
+  "status": "COMPLETE_INDEPENDENT_RAW_AUDIT_PASS",
+  "job": 6596278,
+  "request_key": "pritam-domino-native-control4-20261024",
+  "remote_root": "/scratch/anangia/pritam-domino-native-control4-20261024",
+  "guards": "Freshmanagedeligible/nativeanangia/emptyqueue/cleanisolatedHEAD6612a50/prior6590284COMPLETED0:0/rootabsence;frozenlocalremotehashesverified;test-onlyandguardedonceattemptreceipt",
+  "resources": "1L40S8CPU64GB12min/naturalexit/no servers/signals",
+  "scope": "Frozen4responsesfirst2TRAINtargetonly/nativegreedy;no newtraining/precision/seed/context/pool/threshold sweep",
+  "review_pr": "https://github.com/ipritamdash/Safety/pull/19;stillDRAFT;DONOTMERGE",
+  "scheduler_state": "COMPLETED",
+  "exit_code": "0:0"
+}

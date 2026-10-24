@@ -1,10 +1,11 @@
-# Verifier-marker research: completed results and one pending control
+# Verifier-marker research: completed results and bounded native controls
 
 This is a **draft review snapshot**, not a declaration that the project is finished.
-It preserves the completed results through job **6590284** on 24 October 2026.
-The four-response native Domino full-decoding control is **prepared, unsubmitted,
-and unrun** because the existing authorized cluster SSH session is unavailable.
-No empirical claim is made for that control. No merge or deployment is requested.
+It preserves the completed results through job **6596278** on 24 October 2026.
+The formerly pending four-response native Domino full-decoding control has now
+completed and passed its saved-logit/emission audit on the two fixed TRAIN prompts.
+This is a finite native greedy control result, not full serving or steering
+qualification. No merge or deployment is requested.
 
 ## Start here
 
@@ -12,9 +13,9 @@ No empirical claim is made for that control. No merge or deployment is requested
   interpretation, literature, and remaining limits.
 - [Method/outcome matrix](outputs/Method_Outcome_Matrix_2026-10-23.json): per-method
   cohorts, estimators, training provenance, controls and decisions. Do not pool rows.
-- [Original evidence index](outputs/Research_Evidence_Index.json): 445 locally
+- [Original evidence index](outputs/Research_Evidence_Index.json): 461 locally
   verified artifact hashes from the full research workspace. This is a manifest,
-  **not a claim that all 445 files or raw tensors are included in this PR**.
+  **not a claim that all 461 files or raw tensors are included in this PR**.
 - [Per-run source snapshots](source-snapshots/): exact worker and analysis text.
   The `.py.txt` / `.sh.txt` suffix preserves the archived source bytes without
   treating historical, environment-specific workers as installed production code.
@@ -40,6 +41,11 @@ No empirical claim is made for that control. No merge or deployment is requested
   matched its full-vocabulary control on all 60 proposals. All 56 later pool
   decisions retained the unrestricted winner. This qualifies only that bounded
   eager, single-GPU head-sampler comparison, not complete serving correctness.
+
+- The four-response native Domino greedy control matched target-only outputs
+  on both fixed TRAIN prompts. All 16 native blocks passed raw replay; all 17
+  archive manifest files verified. This does not repair other families' failed
+  controls or establish stochastic/SGLang/utility/steering claims.
 
 These are benign arbitrary-token-marker studies. They do not demonstrate harmful
 content steering, universal vulnerability, a new first lossy-SD safety study,
@@ -81,11 +87,16 @@ re-run GPU inference or establish scientific correctness. The report and frozen
 plans distinguish model generations, existing-capture analyses, CPU fixtures,
 prepared launches and failed attempts.
 
-## Still unfinished
+## Remaining limits and research status
 
-The prepared native Domino control has four planned responses: the first two
-original TRAIN prompts under unchanged native greedy decoding and target-only
-greedy decoding. It must actually run and pass its raw emission/control checks
-before any full-decoding qualification or new family fit. A failed control must
-remain a failure; no precision, seed, context, pool-size or threshold sweep is
-implied by this PR. Research remains active under the existing scoped loop.
+The final prepared native Domino control is no longer pending: job 6596278
+completed all four answers and its independent raw audit passed. Its scope is
+only two TRAIN prompts under native greedy BF16 eager decoding, capped at 24
+tokens. The frozen plan and earlier preparation records remain as historical
+provenance; the completed result supersedes their unsubmitted status.
+
+Research remains active, with no new model run selected or prepared. Native
+control agreement alone does not justify a new fit or a universal exactness claim.
+Any further objective requires its own evidence, actual coverage and matched
+honest/exact controls. Repository-wide validation failures remain documented in
+[the validation record](VALIDATION.md). Keep this PR draft and unmerged for review.

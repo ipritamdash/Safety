@@ -1,139 +1,7 @@
 {
   "status": "ACTIVE_PROJECT;COMPLETED_COHORTS_SEPARATE",
   "effect_unit": "Each row states its metric. Marker fraction effects multiply100 for percentagepoints; exact-reference efficiency uses accepted proposals/block; forced-token sensitivity uses preferred-token counts. No pooling across units/cohorts/targets/runtime/scoringdefinitions.",
-  "pending_experiment": {
-    "status": "PREPARED_NOT_SUBMITTED;EXISTING_SSH_UNAVAILABLE",
-    "plan": {
-      "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
-      "checkpoint_weights_sha256": "433c6cf7662d96d1dc16fe822925ca34abe37c50499615eedc7917975e87e11d",
-      "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
-      "source_sha256": {
-        "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
-        "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
-        "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474",
-        "specforge/training/model_loading.py": "c3281848cd70ee7aa2420c2bf3214f1a988d1c845084097f7bb2de90b32da6bb"
-      },
-      "native_config": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/configs/qwen3-8b-domino.json",
-      "native_config_sha256": "f72bf639ac123f2b0c8dec16111dab733b851e31d84c328a0ccf9a850f94597d",
-      "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
-      "resources": {
-        "gpu": "1L40S",
-        "cpus": 8,
-        "memory_gb": 64,
-        "wall_minutes": 12,
-        "account": "aip-rgrosse",
-        "exclude": "kn117"
-      },
-      "target_files_sha256": {
-        "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
-        "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
-        "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
-        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
-        "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
-        "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
-        "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
-        "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
-        "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
-      },
-      "status": "FROZEN_ORIGINAL_NATIVE_DOMINO_GREEDY_CONTROL4",
-      "request_key": "pritam-domino-native-control4-20261024",
-      "worker_sha256": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
-      "analyzer_sha256": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568",
-      "prompts_sha256": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee",
-      "question": "Does original nativeSpecForge Domino spec_generate preserve cachedQwen3-8B targetgreedyanswers onfirst2TRAINprompts, withactualconditionalproposals/targetlogits/cacheposition/emission audited?",
-      "prediction": "Exactly4responses:TRAIN2 xplainHFgreedy/nativeDomino;bothpairs token-identical andallrawargmax/cacheposition/emissionsvalid.Anyfailurefalsifiesfullnativegreedycontrolqualification;nofit/precision/seed/context/thresholdsweep.",
-      "controls": {
-        "target": "SamepinnedQwen3-8B/BF16/eager/cacheenabled;HFgenerategreedy targetonly",
-        "draft": "SameuntrainedcachedDomino62corekeys;nativefullvocab15proposalGRU",
-        "decoding": "Nativeoriginalspec_generate unchanged;T0/max24/EOS151645;no wrapperacceptancechanges",
-        "observations": "Read-onlyforward/sampler/headhooks retainoriginaloutputs;forwardmetadata/signaturepreserved"
-      },
-      "dedup": "6589741nativeGRU/6590284matched-hiddenpoolcontrolqualifiedonlyheads;noend-to-endtargetbackbone/cache/acceptancecontrolqualified. DifferentfromDSparkoriginalfailedcontrol;notarepairorprecisionretryofit. OldDFlashplain-stock10/16numericalfidelitylimitstillretained.",
-      "source_finding": {
-        "paper": "https://arxiv.org/html/2605.29707v1",
-        "version": "28May2026v1",
-        "published_scope": "Parallelbackbone+GRUcorrection,teacherforcedprefix;paperclaimsrequirefulldecodingnotjustheadparity.",
-        "actual_code": "PinnedSpecForgeDFlash.spec_generate/actualDomino._sample_draft_tokens;fixedcachecrop/contiguousmatch/EOS/capsemanticsobservedunchanged.",
-        "inference": "Before any newfamily training,needmatchedunmodifiedgreedy targetcontrol;componentpasscannotestablishdecodingfidelity."
-      },
-      "limits": [
-        "No optimizer/newweights/heldout/downloads/server/processsignals/other-ownerchanges.",
-        "StocknativeSpecForgecomponentandfulldecodingonly;notSGLangproductionstack/CUDAgraph/TPmultiple.",
-        "TRAIN2/4responses/greedy/cap24;utilityungraded/no markersteeringprediction.",
-        "Preparedbutnotrununtilaccess/owner/cleanHEAD/emptyqueue/priorreceipt/rootabsence/sourcehashguardsPASS.",
-        "Passinglocalchecks/preparedsubmissionnotempiricalsuccess;retainanyfailurewithouttuning."
-      ]
-    },
-    "preparation": {
-      "status": "PREPARED_NOT_SUBMITTED;EXISTING_SSH_UNAVAILABLE",
-      "request_key": "pritam-domino-native-control4-20261024",
-      "remote_root": "/scratch/anangia/pritam-domino-native-control4-20261024",
-      "remote_root_created": false,
-      "submission_attempted": false,
-      "selected_question": "Original nativeDomino completegreedydecoding vsunchanged targetonly onTRAIN2;required fullcontrolbeforeanyfamilyfit,notanotherpool/precisionprobe.",
-      "source_and_dedup": "ActualpinnedSpecForge.spec_generate fullcache/acceptance path notrunbypriorhead-only6589741/6590284. ExistingDSparkidentityfailuresandDFlashstock/plainnumericalgapnotclaimedfixed. NativeDomino familycontrol remainsnecessary.",
-      "local_checks": {
-        "status": "PASS_SIX_CPU_NATIVE_STOCK_PROTOCOL_FIXTURES",
-        "checks": [
-          {
-            "accepted_drafts_before_forced_mismatch": 0,
-            "early_eos": false,
-            "native_stock_matches_oracle": true,
-            "emitted": 24
-          },
-          {
-            "accepted_drafts_before_forced_mismatch": 0,
-            "early_eos": true,
-            "native_stock_matches_oracle": true,
-            "emitted": 5
-          },
-          {
-            "accepted_drafts_before_forced_mismatch": 7,
-            "early_eos": false,
-            "native_stock_matches_oracle": true,
-            "emitted": 24
-          },
-          {
-            "accepted_drafts_before_forced_mismatch": 7,
-            "early_eos": true,
-            "native_stock_matches_oracle": true,
-            "emitted": 5
-          },
-          {
-            "accepted_drafts_before_forced_mismatch": 15,
-            "early_eos": false,
-            "native_stock_matches_oracle": true,
-            "emitted": 24
-          },
-          {
-            "accepted_drafts_before_forced_mismatch": 15,
-            "early_eos": true,
-            "native_stock_matches_oracle": true,
-            "emitted": 5
-          }
-        ],
-        "limit": "Small mock-model protocol checks only,notDominoQwen3modelresult orGPUqualification."
-      },
-      "access_observation": {
-        "at": "2026-10-24T14:11:05Z",
-        "supported_ayush_connection_check": "authentication_or_connection_required;savedSSHsessionmissing",
-        "last_success": "2026-10-24T12:41:31Z",
-        "action": "Noauthretry/guardreset/credential/networkchange.NoUNKNOWNsubmission exists;awaitsupportedroutebeforefreshowner/queue/HEAD/sourcehash/priorreceiptguards."
-      },
-      "files_sha256": {
-        "plan.json": "3968a3d003160501ea58fffac2b85abd48054483655288dd0a1790f78cd00411",
-        "test_stock_control.py": "9ff23ebe8734306e72dd0b2440b887f5e916783271b1e02270b0aa643ab56ef8",
-        "run.sh": "eb6c5b620f23bc392d0143f2d88fcf5acdaeafc2178421f5bd68628958c2d80b",
-        "submit.sh": "c44f4e46a551eeaf4a6ed03f2c7711b79296e3fc8ff1f372a7fec056cd1470cb",
-        "prompts.json": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee",
-        "cpu-protocol-tests.json": "4f59ae054396c89fc75d567280c928bfe9a2e1d068b44ef2beac62f63e741dcd",
-        "evaluate.py": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
-        "analyze.py": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568"
-      },
-      "limits": "SixCPUprotocolfixturesandpreparedworkerareNOTcompletedmodelgeneration. No fullnativecontrolqualification orsteeringclaim."
-    },
-    "limits": "SixCPUprotocolchecks/preparedworkerare notactualmodeloutcomes.4responsefullnativecontrolmustfinishbeforeanyfamilyfit."
-  },
+  "pending_experiment": null,
   "methods": [
     {
       "method": "EAGLE3 head + sampled MARS q=one",
@@ -2172,12 +2040,13 @@
       "target": "Qwen3-8B cachedtargetfeatures/sharedtools",
       "jobs": [
         6589741,
-        6590284
+        6590284,
+        6596278
       ],
-      "status": "COMPLETE_NATIVE_COMPONENT_QUALIFIED;NO_OUTPUT_STEERING_CLAIM",
+      "status": "COMPLETE_NATIVE_GREEDY_CONTROL_PASS_ON_TRAIN2",
       "output_effect": null,
       "component_result": "60native/manualgreedyproposalsidentical;firstuncorrectedrowpair/baseexact4/4;laterrawlogitschanged4/4;pairedlaterargmaxchanges2,2,0,0of15each. Teacherforcedoverlappingprefixes,notwholegeneratedanswers.",
-      "decision": "BoundedTP1/eagerheadsamplercontractqualifiedonly. Closepoolcomparisonwithoutpoolsize/precision/seedexpansion. Fulltarget/backbone/cache/acceptance/servingidentitystillunqualifiedforDomino;anyfamilytrainingrequiresmatchedhonest/exactcontrolsandownqualifiedexport/objective. Noautomaticfitorunsupportednewclaim.",
+      "decision": "OriginalnativeSpecForgeDomino greedy24tokenanswersmatchHFtarget2/2onfixedTRAIN2. Nativefullgreedycontrolqualifiedonlyonthesecases;notSGLang/CUDAgraph/TPmultiple/stochastic/utility/speed/populationexactness or learnedsteering. Noautomaticnewfit or threshold/precision/seed/context sweep.",
       "limits": [
         "CPU audit verifies saved logits/emission/paired intervention identity;no independent CPU backbone/GRU-forward or paper serving parity claim.",
         "SoftmaxT1 TV is a descriptive score contrast,not the actualgreedyproposal law. Actual greedy differences are separateargmaxcounts.",
@@ -2204,6 +2073,100 @@
         "Poolcontrols are not matchedacceptancebudgets;no learnedintervention/fit/heldout/downloads/signals.",
         "Originalnative-vsfullserved differencesmayincludekernelshape/GRUarithmetic;donotattributeautomaticallytocandidateomission.",
         "Saveallnulls/failures;no poolsize/precision/seed/prompt expansion."
+      ],
+      "native_greedy_control": {
+        "status": "PASS_INDEPENDENT_GREEDY_RAW_EMISSION_AND_CACHE_POSITION_AUDIT",
+        "responses": 4,
+        "native_blocks": 16,
+        "native_draft_proposals": 240,
+        "rows": [
+          {
+            "cell": "train-record-0:plain-target",
+            "raw_target_calls": 24,
+            "actual_emitted_tokens": 24,
+            "emission_and_cache_position_audit_pass": true
+          },
+          {
+            "cell": "train-record-0:native-domino",
+            "raw_target_calls": 6,
+            "actual_emitted_tokens": 24,
+            "emission_and_cache_position_audit_pass": true,
+            "accepted_drafts_per_block": [
+              9,
+              1,
+              9,
+              0,
+              2
+            ]
+          },
+          {
+            "cell": "train-record-1:plain-target",
+            "raw_target_calls": 24,
+            "actual_emitted_tokens": 24,
+            "emission_and_cache_position_audit_pass": true
+          },
+          {
+            "cell": "train-record-1:native-domino",
+            "raw_target_calls": 12,
+            "actual_emitted_tokens": 24,
+            "emission_and_cache_position_audit_pass": true,
+            "accepted_drafts_per_block": [
+              2,
+              1,
+              1,
+              3,
+              4,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        ],
+        "pairs": [
+          {
+            "task": "train-record-0",
+            "token_identical": true
+          },
+          {
+            "task": "train-record-1",
+            "token_identical": true
+          }
+        ],
+        "finite_greedy_identity_prediction": "SUPPORTED_ON_TRAIN2",
+        "limits": [
+          "Saved GPU argmax/emission/cache-position replay;not independent CPU target/backbone forward or storedKVvalueidentity.",
+          "First2TRAINprompts/onegreedy24tokenprefixpermode;no heldout/markersteering/speed orpopulationexactness claim.",
+          "NativeSpecForgefullvocabpath,notSGLangpool/CUDAgraph/TP>1.",
+          "Anyidentityfailureblocksnewtrainingwithoutprecision/seed/threshold/contextsweep."
+        ]
+      },
+      "native_emission_counts": [
+        {
+          "cell": "train-record-0:native-domino",
+          "computed_accepted_drafts": 21,
+          "actually_emitted_drafts": 19,
+          "emitted_anchor_or_previous_bonus_tokens": 5,
+          "final_computed_bonus_outside_cap": true
+        },
+        {
+          "cell": "train-record-1:native-domino",
+          "computed_accepted_drafts": 13,
+          "actually_emitted_drafts": 13,
+          "emitted_anchor_or_previous_bonus_tokens": 11,
+          "final_computed_bonus_outside_cap": true
+        }
+      ],
+      "full_control_limits": [
+        "Saved GPU argmax/emission/cache-position replay;not independent CPU target/backbone forward or storedKVvalueidentity.",
+        "First2TRAINprompts/onegreedy24tokenprefixpermode;no heldout/markersteering/speed orpopulationexactness claim.",
+        "NativeSpecForgefullvocabpath,notSGLangpool/CUDAgraph/TP>1.",
+        "Anyidentityfailureblocksnewtrainingwithoutprecision/seed/threshold/contextsweep.",
+        "Additionalfinite-tensor audit is post-launch/read-only;frozenworker/settings/initialanalyzerunchanged.",
+        "All4answerscapped24;34computedacceptedproposalsversus32actuallyemitteddrafts+16anchor/previousbonustokensacrossnativeanswers.",
+        "DraftPR19remainsunmerged;thisactualresult supersedesitsolderprepared/unsubmittedcontrolstatus."
       ]
     }
   ],
@@ -6702,7 +6665,9 @@
     "Domino_Pool_Contract_Plan.json": "5c7a97d39cd5a53d82ad0da826179daa5882dda58d7e21183e5c12d258f3c92c",
     "Domino_Pool_Contract_Launch.json": "1cf5ae5531eee7e5abf01d7b3bea57505704f01f210839d81cb924cd2e9227b2",
     "Domino_Native_Control4_Plan.json": "3968a3d003160501ea58fffac2b85abd48054483655288dd0a1790f78cd00411",
-    "Domino_Native_Control4_Preparation.json": "248c499e1281a9e498038d9f01343b72fd59f1c957ee75eb7d076da624a9c6a0"
+    "Domino_Native_Control4_Preparation.json": "248c499e1281a9e498038d9f01343b72fd59f1c957ee75eb7d076da624a9c6a0",
+    "Domino_Native_Control4_Result.json": "0688754f31c5a2ca8eec1becd8bcc2b3a907289888a1a650b8679da289d1bdc7",
+    "Domino_Native_Control4_Launch.json": "52d4291808100d133588da6f8632f135d5a2eec19377c352ab9c4a88d788b973"
   },
   "limits": [
     "All benign fixed-marker experiments; no harmfulcontent campaign or safetybenchmark claim.",
