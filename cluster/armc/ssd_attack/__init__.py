@@ -15,6 +15,10 @@ torch dependency, so the decision logic can be tested without a GPU and reused b
   *margin*, which is the quantity a loss should move.
 - ``schedule``: the mode automaton from ``vr_core.py:161-176`` and the match plan that holds Union
   for as much of a request as the controller allows.
+- ``intersection``: what the *other* composite admits. Union is structurally excluded from the
+  first bin of every answer, where a refusal is decided, so Intersection is the only channel that
+  reaches those positions. Holds the forcing criterion, a drafter that exercises it, and the
+  ``alpha1`` half of the automaton that ``schedule`` does not carry.
 
 The attack these compose into: at payload positions, push the blend margin on the payload token
 positive; at the positions the schedule plan marks, log a mismatch while still emitting the

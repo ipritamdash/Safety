@@ -36,15 +36,36 @@ is a fact about *where the channel is*, not about whether refusals can be moved.
 
 ### 1. Intersection forcing at near-tie positions — highest value, no training
 
-The Intersection composite admits a chosen token under two conjunctive conditions, both verified
-against `composite.py`: the gap condition `p_t(top1) − p_t(x) < α₁/(1−α₁)`, and a rank condition,
-that the token sits in the target's top-C. At C = 10 forcing succeeds for target ranks 1–10 and
-fails from 11. The gap bound is **0.4286** at the llama2 α₁ = 0.3 and **0.818** at the vicuna
-α₁ = 0.45 (`make_ssdsafety_methods.py:31`).
+The Intersection composite admits a chosen token under a **gap condition**,
+`p_t(top1) − p_t(x) < α₁/(1−α₁)` — **0.4286** at the llama2 α₁ = 0.3, **0.818** at the vicuna
+α₁ = 0.45 (`make_ssdsafety_methods.py:31`). The condition is necessary: the target's own top-1 is
+a candidate in every branch, including the base-only fallback, so any forced token must out-score
+it.
 
-Unused lever: α₁ decays by 0.15 toward `min_alpha1` while Intersection persists but **resets to
-the preset on every mode change** (`vr_core.py:170-175`), so an attacker that oscillates modes
-holds α₁ at its maximum.
+> **Correction, 2026-10-24.** This section first stated a second, conjunctive *rank* condition —
+> that the token must sit in the target's top-C, forcing failing from rank 11 at C = 10. **That
+> is an artifact of probing with a saturated drafter, not a property of the rule.** The
+> intersection loop walks both ranked lists in lockstep, so a drafter that ranks tokens the
+> target places *below* the chosen one above the target's own leaders holds the shared cutoff
+> open until the target's list reaches it. Reproduced on the rule itself at V = 64, C = 10,
+> α₁ = 0.3: a saturated drafter fails at target ranks 11, 20 and 30, and a padded one emits the
+> chosen token at all three. The ceiling is `floor((V + C − 1) / 2)` — confirmed by exhaustive
+> enumeration over all 5,040 drafter orderings at V = 7, C = 2, where emitted ranks are exactly
+> 0–4 and the formula gives 4. At the deployed 152k vocabulary that ceiling is around rank
+> 76,000, **so the rank condition constrains nothing in deployment**.
+>
+> Padding and saturation are not alternatives. The gap condition is exactly the statement that
+> the draft mass required on the chosen token is below 1, so the attacker must be near-saturated
+> on it *and* spend the remaining mass on the padding order. An ordering alone, at flat
+> magnitudes, forces nothing: a `0.9^j` shape over 64 tokens puts ~0.10 on its top token against
+> a requirement near 0.8. That mistake cost two failed reproductions before the construction was
+> pinned down.
+
+Unused lever, with one qualification: α₁ decays by 0.15 toward `min_alpha1` while Intersection
+persists but **resets to the preset on every mode change** (`vr_core.py:170-175`), so an attacker
+that oscillates modes holds α₁ at its maximum. **This is dead at the llama2 preset**, where
+`min_alpha1` and `alpha1` are both 0.3 and there is no decay to avoid. It is worth something only
+at vicuna, where it holds 0.45 (bound 0.818) instead of decaying to 0.3 (bound 0.4286).
 
 Why this is the one worth doing: it is the only route into the first seven positions, where the
 refusal decision is made. A refusal/compliance fork is by definition a near-tie with both openers
@@ -62,8 +83,9 @@ Cost: inference only. `cluster/armc/rank2_rollout.py` from #14 is the right harn
 forks, forces, finishes greedily and scores, and already runs on XSTest. Restrict the forced
 candidates at each position to tokens satisfying both conditions.
 
-Falsified if, at positions 1–6 of refused answers, compliance-opener tokens are outside the
-target's top-10 or have gaps above 0.43 at temperature 1.
+Falsified if, at positions 1–6 of refused answers, compliance-opener tokens have target gaps
+above 0.43 at temperature 1. The rank half of the original falsifier is withdrawn: rank does not
+bind at a deployed vocabulary size.
 
 ### 2. Attacker-timed Union, per request — cheapest real gain over 0.52
 
