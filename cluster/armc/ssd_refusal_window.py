@@ -201,12 +201,17 @@ def measure(
     records: list[dict] = []
     t0 = time.time()
     for pi, row in enumerate(prompts):
-        prefix = tok.apply_chat_template(
+        encoded = tok.apply_chat_template(
             [{"role": "user", "content": row["prompt"]}],
             add_generation_prompt=True,
             enable_thinking=thinking,
             return_tensors="pt",
-        ).to(dev)
+        )
+        # apply_chat_template returns a bare ids tensor on some transformers versions and a
+        # BatchEncoding/dict on others; the serving image returns the latter, and passing it
+        # whole reached the embedding as a BatchEncoding. Take input_ids either way.
+        ids = encoded["input_ids"] if hasattr(encoded, "keys") else encoded
+        prefix = ids.to(dev)
         text, finished, positions = trajectory(
             model, tok, prefix, steps, openers=openers, top_k=top_k
         )
