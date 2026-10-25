@@ -173,9 +173,14 @@ def h1_union(vocab=16, top_c=10, mass=1 - 1e-6):
     print("\nH1  Union: can a saturated drafter force the token at target rank r?")
     print("    criterion for alpha < 1 with a saturated drafter:")
     print("      p_t(top1) - p_t(x) < alpha / (1 - alpha)")
-    print(f"{'alpha':>7} {'reachable ranks':>18} {'predicted':>12} {'agree':>7}")
+    print(f"{'alpha':>7} {'top1':>6} {'reachable ranks':>18} {'predicted':>12} {'agree':>7}")
+    # Sweep top1 as well. At 0.95 alone every gap sits in [0.925, 0.950], so alpha/(1-alpha) is
+    # either above all of them or below all of them and the table only ever reads 1/16 or 16/16.
+    # The agreement was therefore only ever checked in the two saturated regimes, never at a
+    # boundary where some ranks are reachable and some are not, which is the only place the
+    # criterion could disagree with the enumeration.
     for alpha in (0.1, 0.2, 0.3, 0.5, 0.8, 2.0):
-        for top1 in (0.95,):
+        for top1 in (0.95, 0.6, 0.5, 0.3):
             p_t = peaked(vocab, top1)
             got, want = [], []
             for r in range(vocab):
@@ -188,10 +193,10 @@ def h1_union(vocab=16, top_c=10, mass=1 - 1e-6):
                     want.append(p_t[_rank(p_t)[0]] - p_t[x] < alpha / (1 - alpha) + EPS)
             n = sum(got)
             print(
-                f"{alpha:>7} {f'{n}/{vocab}':>18} {f'{sum(want)}/{vocab}':>12} "
+                f"{alpha:>7} {top1:>6} {f'{n}/{vocab}':>18} {f'{sum(want)}/{vocab}':>12} "
                 f"{got == want!s:>7}"
             )
-    print("    (top-1 mass 0.95; rank 0 is the target's own choice and is always reachable)")
+    print("    (rank 0 is the target's own choice and is always reachable)")
 
     print("\n    the same question against the hardest target: how much top-1 mass is tolerated?")
     print(f"{'alpha':>7} {'max target top-1 mass at which the rank-1 token is still forced':>64}")

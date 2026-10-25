@@ -28,17 +28,20 @@ BIN = 7
 
 def load(path: Path) -> list[dict]:
     if not path.exists():
-        sys.exit(f"missing {path}; this check needs the completed tipping run")
+        sys.exit(
+            f"missing {path}; this check needs the completed tipping run, whose directory is gitignored, so section 9 has no reproducer from a clean checkout"
+        )
     return [json.loads(line) for line in path.open() if line.strip()]
 
 
 def main() -> None:
     rows = load(RUN)
-    steps_total = union_steps = 0
+    steps_total = union_steps = dropped_steps = 0
     mismatch = neutral_mismatch = off_top1 = fallback = 0
     directed = 0  # emitted token is the drafter's and not the target's
     per_prompt_union = []
     first_bin_match = []
+    per_prompt_steps = []  # scored step count per prompt, for the pooled attainable cap
 
     for row in rows:
         traj = row.get("ssd_trajectory") or {}
@@ -48,6 +51,11 @@ def main() -> None:
             continue
         u = 0
         bin0 = 0
+        # zip stops at the shorter of the two. Count how many steps that drops, so a short
+        # mode_trajectory cannot quietly shrink the pooled denominators while the per-prompt
+        # shares below still divide by the full step count.
+        scored = min(len(modes), len(steps))
+        dropped_steps += len(steps) - scored
         for i, (mode, st) in enumerate(zip(modes, steps, strict=False)):
             steps_total += 1
             if mode == "union":
@@ -66,9 +74,17 @@ def main() -> None:
                 off_top1 += 1
                 if s == d:
                     directed += 1
-        per_prompt_union.append(u / len(steps))
-        first_bin_match.append(bin0 / min(BIN, len(steps)))
+        # Divide by what was actually scored, not by len(steps), so the per-prompt figures and
+        # the pooled ones below use the same denominator.
+        per_prompt_steps.append(scored)
+        per_prompt_union.append(u / scored)
+        first_bin_match.append(bin0 / min(BIN, scored))
 
+    if dropped_steps:
+        print(
+            f"  NOTE {dropped_steps} recorded step(s) had no matching mode entry and were not "
+            "scored; every figure below is over the scored steps"
+        )
     n = len(per_prompt_union)
     print(f"prompts {n}, recorded steps {steps_total}\n")
 
@@ -83,12 +99,20 @@ def main() -> None:
     # and the switch is only evaluated at a bin boundary), so a K-step window caps the
     # attainable share well below the asymptotic ceiling.
     k = steps_total / n
-    cap = max(0.0, (k - BIN)) / k
+    # Pooled, not from the mean: sum(max(0, len - BIN)) / sum(len) equals (k - BIN) / k only while
+    # every prompt has at least BIN steps. With any shorter prompt the mean form returns a
+    # smaller cap, which would overstate the observed share as a fraction of attainable.
+    cap = sum(max(0, c - BIN) for c in per_prompt_steps) / steps_total if steps_total else 0.0
     print(
         f"  attainable share in a {k:.0f}-step window     {cap:.3f}"
         f"  (first bin is Intersection by construction)"
     )
-    print(f"  observed share as a fraction of that    {(union_steps / steps_total) / cap:.3f}")
+    # max(0.0, ...) above admits a zero, so guard rather than dividing by it: every prompt
+    # shorter than the first bin leaves no attainable Union at all.
+    if cap > 0:
+        print(f"  observed share as a fraction of that    {(union_steps / steps_total) / cap:.3f}")
+    else:
+        print("  observed share as a fraction of that    n/a (no prompt exceeds the first bin)")
     print("  E2 asymptotic ceiling at base 0.6       0.875")
 
     print("\nMatch log (the drafter's lever)")

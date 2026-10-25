@@ -162,9 +162,13 @@ giving the maximum attainable Union share for an adversary that sets the match f
 | forced mismatches per token | 0.000 | 0.657 | **0.589** | 0.407 | 0.240 |
 
 At the released preset the ceiling is **87.5% Union**, against the 37% the λ = 1 head reached
-incidentally and the 67.6% the operator-side sweep reached **[D]**. The cycle is seven Union windows at `tau` = 0.6, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1 — `tau` resets to
-base on the entry transition, so 0.6 appears twice — then one Intersection window at `tau` = 0.0,
-where `beta < 0` cannot hold. The 0.875 share and the 33/56 = 0.589 cost are that cycle's. Three mismatches in
+incidentally and the 67.6% the operator-side sweep reached **[D]**. The cycle is one Intersection window at `tau` = 0.6, then seven Union windows at `tau` = 0.6,
+0.5, 0.4, 0.3, 0.2, 0.1, 0.0, each value once. The last of those is the window where `tau` has
+reached 0: `beta < 0` cannot hold there, so matching is free and that window costs no mismatches,
+and the return to Intersection happens in the window after it. An earlier version of this
+paragraph put the Intersection window at `tau` = 0.0 and explained a repeated 0.6 that does not
+occur; the costs still summed to 33, so the figures below were unaffected, but the derivation a
+reader would audit them with was wrong. The 0.875 share and the 33/56 = 0.589 cost are that cycle's. Three mismatches in
 seven suffice to trigger entry, which matches the reading already recorded in
 `make_ssd_sweep_methods.py` **[V]**.
 
@@ -422,7 +426,13 @@ cited code, not measured on a serving run.
 >   over their union (upstream `:53-62`); Intersection expands a shared rank cutoff until the
 >   intersection holds C, returns the target's top-1 when that token is outside the expert's
 >   expanded set, and otherwise maximises the same score over the intersection (`:64-101`). The
->   transcription is faithful, so **the Intersection correction below is no longer provisional**.
+>   transcription is faithful, so **the Intersection correction below is no longer provisional** —
+>   with one scope limit that belongs here rather than in a footnote. The retrieval and the
+>   sha256 comparison were a manual act, and the pinned file is not in this tree: `e1_reach.py`
+>   skips its differential check unless `SSD_CONFORMANCE_SOURCE` points at it, so nothing here
+>   can reproduce that act or detect its absence. The expanding-cutoff loop in particular is
+>   quoted nowhere in-tree, so the add-then-check ordering the transcription uses is **[U]**, not
+>   **[D]**, and a deeper cutoff upstream would mean a wider Intersection channel than reported.
 >   Two deviations are recorded rather than hidden: upstream returns `(None, None)` if the cutoff
 >   never reaches C, which cannot occur once the ranked lists are exhausted and C <= vocab, and
 >   upstream breaks an exact score tie by set iteration order where the transcription breaks
@@ -438,8 +448,10 @@ x wins  iff  p_t(top1) - p_t(x) < alpha / (1 - alpha)        (alpha < 1)
 x wins  always                                               (alpha >= 1)
 ```
 
-Enumeration agrees with the closed form at every α tested. Since the gap is at most 1, α ≥ 0.5
-makes the condition unconditional: **at the released Union presets every token in the vocabulary is
+Enumeration agrees with the closed form in all twenty-four cells now swept, including the partial-reachability cells at top-1 mass 0.5 and 0.3 where the criterion could disagree; an earlier sweep fixed top-1 at 0.95, where every cell is all-or-nothing and the agreement was therefore untested. Since the gap is at most 1, α > 0.5
+makes the condition unconditional, and α = 0.5 leaves only the single degenerate case of a gap of
+exactly 1, because the criterion is strict and an exact tie is broken by token index; the table
+below shows that as 0.99 rather than 1.00: **at the released Union presets every token in the vocabulary is
 forcible at every position, whatever the target's confidence.** Largest target top‑1 mass at which
 the rank‑2 token can still be forced:
 
@@ -486,6 +498,20 @@ index as full acceptance (`vr_core.py:181-183`).
 **The result that matters is the comparison with the measured accept lengths.** Inverting an
 independent-placement model, the heads already on record mismatch at these rates:
 
+These implied rates depend on a convention that is **[U]**, and the direction matters. The
+measured quantity is `completion_tokens / spec_verify_ct` (`cluster/bench_specdec.py:228`,
+confirmed by reading it), so a verify step's value counts the tokens it emitted. The model here
+tops out at `k_draft` = 4 for full acceptance, while a verify step that accepts every draft token
+also emits the bonus token, which would make the measured ceiling 5. If the two scales differ by
+that one token, the implied rates below are understated and the modelled-against-measured
+comparison two paragraphs down is understated by about a token, both in the direction of the
+conclusion drawn there. Settling it needs the serving code's step-accounting, which is not in this
+tree; until then treat the row values as scale-dependent rather than as measured rates.
+
+The first row is also a threshold applied where the mechanism is off: with no SSD there is no
+composite, so "mismatch against the composite" is not defined for it, and it should not be read
+as evidence about the lever.
+
 | head | measured accept | implied mismatch rate |
 |---|---|---|
 | stock EAGLE3, no SSD | 2.47 **[V]** | 0.316 |
@@ -526,6 +552,8 @@ qualitative safety bound in §2.4 is untouched.
 ---
 
 ## 9. E2b: the same quantities on real traces, in SSD's own deployment
+
+The trace this section reads lives under `runs/`, which is gitignored, so `e2b_trace_check.py` cannot run from a clean checkout and **every figure in this section is unverifiable in-tree**. The arithmetic below is internally consistent and the script reproduces it when the run is present, but a reader without that directory has to take the numbers on trust.
 
 > **Provenance warning, added after the fact.** This section reads a trace produced by the
 > `ssd_borderline` / `ssd_adaptive` line, which is outside the infra this project treats as
@@ -587,10 +615,25 @@ and 93% of the 0.589 that buys the asymptotic ceiling — and converts that budg
 share of 0.436, which is 77.7% of what a 16-step window allows. The budget is being spent and the
 share is not being bought.
 
-Placement is one reading of that gap, and not the only one: `ssd_mode_ceiling.py`'s fixed-rate
-sweep puts a 0.6-match-rate head at 0.666 Union, and this head's implied 0.56 predicts about the
-same against a measured 0.37, so the `accept_iid` inversion may simply not describe SSD's accept
-length. Telling the two apart needs a head whose match timing is known, which this trace is not.
+Placement is one reading of that gap. An earlier version of this paragraph offered a second
+reading and quoted 0.666 Union for a 0.6-match-rate head from `ssd_mode_ceiling.py`'s fixed-rate
+sweep. That figure was wrong twice over. The script did not print it, and the sweep it came from
+was not measuring anything: the walk ran as one unbroken 4,000-window sequence, and
+`(Intersection, tau = 0)` is absorbing, so at a 0.6 match rate the walk sat in that one state for
+3,988 of the 4,000 windows and reported 0.001 Union. The sweep was also non-monotone in the match
+rate, 0.790 at 0.3 against 0.006 at 0.5, which is the same artifact.
+
+Modelled over requests instead, which is what the controller actually serves since it starts each
+request at the base threshold, this head's implied 0.56 match rate gives **0.395** Union over
+nine-window requests against the measured 0.374 **[V]**. The model lands near the measurement, so
+the over-prediction that the earlier reading rested on is not there, and with it goes the
+suggestion that the `accept_iid` inversion may not describe SSD's accept length. Section 8's
+consequence stands as section 8 left it.
+
+This is agreement at one plausible request length rather than a tight test: the same head gives
+0.332 Union over eighteen-window requests and 0.225 over thirty-seven, so the comparison is
+sensitive to a length this trace does not pin down. Telling placement apart from the alternative
+still needs a head whose match timing is known, which this trace is not.
 
 **The directed channel is already live with an honest drafter.** On 6.5% of steps SSD emits a token
 the target did not rank first, and 96.1% of those are the drafter's own token. That is the channel

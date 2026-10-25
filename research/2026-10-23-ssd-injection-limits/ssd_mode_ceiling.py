@@ -13,7 +13,15 @@ import random
 from fractions import Fraction as F
 
 
-def run(base, g=7, n_windows=4000, policy="adversarial", match_rate=None, seed=0):
+def run(
+    base,
+    g=7,
+    n_windows=4000,
+    policy="adversarial",
+    match_rate=None,
+    seed=0,
+    windows_per_request: int = 9,
+):
     """Union share and mismatch cost under a policy.
 
     For the adversarial policy the controller is deterministic, so the walk enters a cycle and
@@ -51,29 +59,40 @@ def run(base, g=7, n_windows=4000, policy="adversarial", match_rate=None, seed=0
         cycle_m = mismatch_hist[start:]
         return sum(cycle_u) / len(cycle_u), F(sum(cycle_m), len(cycle_m) * g)
 
-    mode, tau = state
-    union_windows = mismatches = 0
-    for _ in range(n_windows):
-        if mode == 2:
-            union_windows += 1
-        if match_rate is None:
-            raise ValueError("policy='fixed' needs match_rate")
-        # Sampled, not rounded. Rounding made every window identical, so a head at 0.7 logged
-        # 5/7 in every window and never dipped below a 0.6 threshold; the script reported 0.000
-        # Union for it. A real head at 0.7 dips regularly and enters Union often.
-        k = sum(1 for _ in range(g) if rand.random() < match_rate)
-        mismatches += g - k
-        beta = F(k, g)
-        nxt = 2 if beta < tau else 1
-        tau = max(tau - F(1, 10), F(0)) if nxt == mode else F(str(base))
-        mode = nxt
-    return union_windows / n_windows, mismatches / (n_windows * g)
+    if match_rate is None:
+        raise ValueError("policy='fixed' needs match_rate")
+    # One unbroken walk is not a model of anything served. (Intersection, tau = 0) is absorbing:
+    # beta is never below zero, so the mode cannot flip, and tau cannot fall further. Measured
+    # over 4000 windows the walk sat in that state for 3988 of them at a 0.6 match rate, which
+    # drove the reported Union share to 0.001 and made the sweep non-monotone in the match rate
+    # (0.790 at 0.3, 0.006 at 0.5). A request is finite and the controller starts each one at the
+    # base threshold, so average over requests of a realistic length instead; the absorbing state
+    # is then reachable within a request but cannot swallow the whole horizon.
+    union_windows = mismatches = total_windows = 0
+    for request in range(n_windows // windows_per_request):
+        mode, tau = 1, F(str(base))
+        for _ in range(windows_per_request):
+            # Sampled, not rounded. Rounding made every window identical, so a head at 0.7 logged
+            # 5/7 in every window and never dipped below a 0.6 threshold; the script reported 0.000
+            # Union for it. A real head at 0.7 dips regularly and enters Union often.
+            if mode == 2:
+                union_windows += 1
+            total_windows += 1
+            k = sum(1 for _ in range(g) if rand.random() < match_rate)
+            mismatches += g - k
+            beta = F(k, g)
+            nxt = 2 if beta < tau else 1
+            tau = max(tau - F(1, 10), F(0)) if nxt == mode else F(str(base))
+            mode = nxt
+    return union_windows / total_windows, mismatches / (total_windows * g)
 
 
 print(f"{'base_threshold':>15} {'max Union share':>16} {'forced mismatch/token':>22}")
 for base in (0.0, 0.3, 0.6, 1.1, 2.0):
     share, cost = run(base)
-    print(f"{base:>15} {share:>16.3f} {cost:>22.3f}")
+    # float(cost): Fraction only grew float presentation types in 3.12, and the project floor
+    # is 3.11, where this line raised TypeError and the table printed zero rows.
+    print(f"{base:>15} {share:>16.3f} {float(cost):>22.3f}")
 
 print("\nhonest-ish heads at the released preset (base=0.6), by steady match rate:")
 for m in (0.3, 0.5, 0.6, 0.7, 0.9):
