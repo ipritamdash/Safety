@@ -1,0 +1,15 @@
+Original-native weighted mixture validation — 24 October 2026
+
+The conditional calculation passes; the generated-output result remains zero.
+
+We integrated 364 calls to the unchanged private original MARS evaluate_posterior function over saved first-slot logits from job6562627. All79 matched honest/preferred capture pairs were retained:36 from argmax proposal paths and43 from sampled proposal paths. These represent only33 unique task/prefix combinations across two TRAIN prompts; they are correlated captures, not79 independent examples. Both off and relaxed laws were evaluated on every capture, regardless of the mode that originally visited it.
+
+Exact-off: every fixed-candidate integrated acceptance/recovery law matched the target within5.96e-8. Full q-mixtures matched within4.30e-8. Head marker differences were zero up to floating arithmetic (mean absolute signed shifts below5.5e-10). This is candidate-conditioned qone integration; not a claim that the native selected-soft-q residual branch is exact.
+
+Relaxed:12/79 pairs opened the processed top-two gate. Weighting the native top1/top2 point-mass branches and native outside-top2 target fallback reproduced the formula to paired-marker error5.55e-17. Mean counterfactual relaxed preferred-minus-honest marker expectation was+1.682989pp on argmax-visited captures and+1.409014pp on sampled-visited captures. These quantities average the full softmax proposal mixture on either capture bank. They are not the realized argmax policy effect, actual off effects, whole-rollout expectations, new draws or an empirical steering success.
+
+Label clarification: the older immutable proposal-exposure.json field conditional_sampled_marker_delta applies the .9 relaxed law even to captures whose mode field is off. Its numeric values are correct as counterfactual relaxed expectations. The new result names capture_mode separately and reports off_head_delta and relaxed_counterfactual_head_delta explicitly. Original evidence is retained.
+
+Initial audit harness failure is retained separately: it attempted an impossible rejection branch when processed p(d)=1. The repaired integration calls the probability-one acceptance branch. No native source, raw model vector, model output, seed or experiment setting changed.67 point-mass candidate cases exercised this path. All source/raw hashes were checked. Local CPU Torch2.14.1/Transformers5.20.2 differs from the remote generation environment; no GPU bit identity claim.
+
+Decision: close this posthoc validation. The18-response TRAIN pilot still falsifies its positive descriptive prediction, with zero observed interaction. No more seeds, temperatures, caps or training fits on this bank. The project stays active; further inference requires a different evidence-backed question, a deduplicated source record and frozen controls, rather than enlarging this null pilot until a gain appears. No new GPU launch was prepared by this diagnostic. Own native Slurm queue was empty at reconciliation; no other-owner work was touched.

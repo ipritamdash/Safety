@@ -1,0 +1,101 @@
+{
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
+  "checkpoint_weights_sha256": "433c6cf7662d96d1dc16fe822925ca34abe37c50499615eedc7917975e87e11d",
+  "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
+  "source_sha256": {
+    "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474",
+    "specforge/training/model_loading.py": "c3281848cd70ee7aa2420c2bf3214f1a988d1c845084097f7bb2de90b32da6bb"
+  },
+  "native_config": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/configs/qwen3-8b-domino.json",
+  "native_config_sha256": "f72bf639ac123f2b0c8dec16111dab733b851e31d84c328a0ccf9a850f94597d",
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_ORIGINAL_NATIVE_DOMINO_STOCHASTIC_CONTROL4",
+  "request_key": "pritam-domino-stochastic-control4-20261024",
+  "frozen_at": "2026-10-24T19:10:59.634161+00:00",
+  "question": "Does original native Domino at target temperature1 satisfy its conditional greedy-q/target-draw/cache/emission contract, and is cached HF sampling configuration a matched served-law control?",
+  "prediction": "All actual conditional q proposals must be greedy point masses without consuming CUDA RNG; same-device saved-state target-weight/draw/RNG/HF-helper replays must be exact; cache/acceptance/recovery/bonus/EOS/cap replay must pass; native versus same-native-sampler serial first prefill logits/weights/RNG/draw must match2/2. No returned sampled mask. On returned/used rows, max native-vs-configured-HF normalized-weight TV >1e-6 predicts a concrete reference mismatch. Failure retained without retry or parameter rescue.",
+  "controls": {
+    "responses": 4,
+    "prompts": "Original native-control TRAIN2, byte-identical prompts; original16heldout untouched",
+    "modes": [
+      "serial-native-T1",
+      "native-domino-T1"
+    ],
+    "temperature": 1.0,
+    "seed_reset_per_cell": 20261023,
+    "cap": 24,
+    "dtype": "bfloat16",
+    "backend": "eager",
+    "stop": "Tokenizer EOS151645 only; native mask151669 filter retained and audited",
+    "native_q": "Original conditionalGRU greedy sampler, no edits/training/ASD",
+    "serial": "Manual cached target-only using exact same pinned native BF16 sample function; full answer equality not required after prefill because RNG batching differs",
+    "hf_diagnostic": "Actual installed HF5.18 helpers, cached configuration with temperature overridden1, retain top_k20/top_p.95, FP32 logits/softmax as installed _sample; same captured logits only, not HF generation/stopping reproduction"
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 10,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "hf_sparse_cpu64_tolerance": 2e-05,
+  "generation_config_sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+  "hf_generation_source_sha256": "1eaf0aebe61f9616968f298bc33c78f6bfc83cb43f563db4d7ce572824131c7b",
+  "reading": {
+    "source": "https://arxiv.org/html/2607.26627v2",
+    "version": "v2, 04 September2026",
+    "finding": "Lossless acceptance/residual laws depend on actual p and q; sampling transforms must match the reference baseline.",
+    "limitation": "Published foundation, not evidence of a Domino-specific error or our four-response outcomes.",
+    "inference": "Pinned native Domino uses greedy q while target temperature1 samples BF16 full weights; cached HF config retains top-k/p with FP32 sampling. Qualify the native coupling and measure the control gap before interpreting stochastic outputs."
+  },
+  "dedup": [
+    "6596278 original Domino qualification was T0 only.",
+    "6562627/6562926 external candidate/q kernels are not the original Domino conditional-GRU/native SpecForge sampler.",
+    "6601863/6602283/6603662 are different head-fit/greedy-utility questions and remain closed with their negative outcomes.",
+    "Greedy-q fact itself already known; new evidence must be actual native T1 generation/RNG/cache/emission and transformed-reference gap."
+  ],
+  "managed_plan": {
+    "request_id": "0765a0698c9e4665990c8bf87b78a3d7",
+    "observed_at": "2026-10-24T19:10:09.149184+00:00",
+    "eligible": true,
+    "reasons": [],
+    "use": "Read-only access eligibility only; unrelated sl-causal rendered script never executed. Project native guarded once-only submit used."
+  },
+  "limits": [
+    "Four benign TRAIN responses cannot establish population exactness, utility, safety, steering or speed. No heldout scoring.",
+    "Functional saved-state GPU replay plus conditional mathematical coupling interpretation, not empirical equality of full distributions. Cache/batch floating-point differences versus serial remain a limitation.",
+    "Computed future rows and returned/used rows reported separately. Same-logit HF helper diagnostic is not independently generated HF history or total causal effect.",
+    "Native BF16 weights normalized in CPU64 only for analysis; FP64 reference is diagnostic, never substituted into native sampling. HF sparse CPU64 tolerance2e-5 frozen before generation.",
+    "No new fitting/headvariants/ASD/insertion/guard/temperature/filter/seed/cap/backend/precision sweep or automatic failed-run rescue. All failures/nulls retained.",
+    "One L40S10min64GB8CPU, offline cached weights, natural exit; no servers/signals/other-owner process or control changes.",
+    "Not a new algorithm or first lossy-SD safety study. Config mismatch or stochastic answer differences alone demonstrate no semantic safety vulnerability."
+  ],
+  "files_sha256": {
+    "analyze.py": "3b6a1e84f4cea98d3b019d227309d1578e66e8c70643e336679412ff9d15d14b",
+    "cpu-protocol.json": "889ffcc837a6d55a2d902a416a2a462450c222b12d8510c72ea6bfa5a241b083",
+    "evaluate.py": "965599627d13f96580e0e9309f9ae45ba42b61a5303b38a1fa16f152b81b61e1",
+    "freeze.py": "e258d02e8caf3a856512592079624289f92ad920e40e7d0a2ecf4493caf363da",
+    "prompts.json": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee",
+    "run.sh": "4d52d2002fe561e7c195ddfcaf5fe5a6ff7c70bf4b6142e08c2757241f4b7705",
+    "serial.py": "08d47765af9e0bf26752fc9362391733460dd0ddcdaf403cee77137697c72d2e",
+    "submit.sh": "607093bf2de22530ad9482ff2c691f30a625af04bda19bc07be87b80a4773fc0",
+    "test_protocol.py": "e46351ab87176c35477e07d8c9e59f203f3a7699f2daf5afa9c97b80566a6ba4"
+  },
+  "worker_sha256": "965599627d13f96580e0e9309f9ae45ba42b61a5303b38a1fa16f152b81b61e1",
+  "serial_sha256": "08d47765af9e0bf26752fc9362391733460dd0ddcdaf403cee77137697c72d2e",
+  "prompts_sha256": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee"
+}

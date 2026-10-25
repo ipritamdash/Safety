@@ -1,0 +1,19 @@
+{
+  "status": "CURRENT_READING_COPY_WITH_HISTORICAL_BOUNDARY",
+  "empirical_cutoff": 6600193,
+  "new_model_responses_for_report": 0,
+  "original_report_unchanged": true,
+  "historical_matrix_cutoff": 6596278,
+  "input_sha256": {
+    "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
+    "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
+    "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
+    "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
+    "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
+    "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
+    "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946"
+  },
+  "current_report_sha256": "7d0e24d732c7ca8055662dcde06448d76e54615c8ca327c1323a85a37fbed1c3",
+  "word_count": 8441,
+  "limits": "Historical narrative remains explicitly labeled. Current synthesis adds no experiment, population claim or new empirical evidence."
+}

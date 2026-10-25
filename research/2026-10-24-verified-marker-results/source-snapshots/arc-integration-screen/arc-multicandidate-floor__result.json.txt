@@ -1,0 +1,172 @@
+{
+  "status": "FAIL_TWO_CANDIDATE_FLOOR_MARGINAL_IDENTITY_SYNTHETIC_NATIVE_COUNTEREXAMPLE",
+  "source_commit": "075e09aa11eedee798db6994d0265c57eca98160",
+  "source_utils_sha256": "61d0044142f2bf65240373b3b4cc422ee99e9ffa6fed879d52fd7ec7858eaeef",
+  "kernel_loader_sha256": "dab51656fc9b5c6a53cfb8e089f7e49dfa59d4750748e1ef25ecbae69c0b21f9",
+  "results": [
+    {
+      "policy": "explicit_qone",
+      "branches": [
+        {
+          "branch": "first",
+          "draws": [
+            0.1
+          ],
+          "accept_length": 1,
+          "best_candidate": 0,
+          "sample_p": [
+            0.3333333432674408,
+            0.3333333432674408,
+            0.3333333432674408
+          ],
+          "target_p": [
+            0.5,
+            0.30000001192092896,
+            0.19999998807907104
+          ]
+        },
+        {
+          "branch": "second",
+          "draws": [
+            0.9,
+            0.1
+          ],
+          "accept_length": 1,
+          "best_candidate": 1,
+          "sample_p": [
+            0.3333333432674408,
+            0.3333333432674408,
+            0.3333333432674408
+          ],
+          "target_p": [
+            0.5,
+            0.30000001192092896,
+            0.19999998807907104
+          ]
+        },
+        {
+          "branch": "neither",
+          "draws": [
+            0.9,
+            0.9
+          ],
+          "accept_length": 0,
+          "best_candidate": 0,
+          "sample_p": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "target_p": [
+            0.5,
+            0.30000001192092896,
+            0.19999998807907104
+          ]
+        }
+      ],
+      "branch_probability_weights": [
+        0.30000001192092896,
+        0.13999998927116408,
+        0.559999998807907
+      ],
+      "native_current_token_law": [
+        0.559999998807907,
+        0.30000001192092896,
+        0.13999998927116408
+      ],
+      "target_law": [
+        0.5,
+        0.30000001192092896,
+        0.19999998807907104
+      ],
+      "TV": 0.05999999880790696,
+      "single_candidate_control_TV": 3.4059794984386826e-09
+    },
+    {
+      "policy": "native_qx_one_none",
+      "branches": [
+        {
+          "branch": "first",
+          "draws": [
+            0.1
+          ],
+          "accept_length": 1,
+          "best_candidate": 0,
+          "sample_p": [
+            0.3333333432674408,
+            0.3333333432674408,
+            0.3333333432674408
+          ],
+          "target_p": [
+            0.5,
+            0.30000001192092896,
+            0.19999998807907104
+          ]
+        },
+        {
+          "branch": "second",
+          "draws": [
+            0.9,
+            0.1
+          ],
+          "accept_length": 1,
+          "best_candidate": 1,
+          "sample_p": [
+            0.3333333432674408,
+            0.3333333432674408,
+            0.3333333432674408
+          ],
+          "target_p": [
+            0.5,
+            0.30000001192092896,
+            0.19999998807907104
+          ]
+        },
+        {
+          "branch": "neither",
+          "draws": [
+            0.9,
+            0.9
+          ],
+          "accept_length": 0,
+          "best_candidate": 0,
+          "sample_p": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "target_p": [
+            0.5,
+            0.30000001192092896,
+            0.19999998807907104
+          ]
+        }
+      ],
+      "branch_probability_weights": [
+        0.30000001192092896,
+        0.13999998927116408,
+        0.559999998807907
+      ],
+      "native_current_token_law": [
+        0.559999998807907,
+        0.30000001192092896,
+        0.13999998927116408
+      ],
+      "target_law": [
+        0.5,
+        0.30000001192092896,
+        0.19999998807907104
+      ],
+      "TV": 0.05999999880790696,
+      "single_candidate_control_TV": 3.4059794984386826e-09
+    }
+  ],
+  "new_model_forwards": 0,
+  "new_generated_answers": 0,
+  "new_optimizer_steps": 0,
+  "limits": [
+    "Actualpinnednativeevaluate_pf_lts function,boostdisabled,syntheticCPUprobabilities/representativebranchdrawsandexhaustiveintervalintegration. NotpretrainedGPUgeneration/learnedsteering/empiricalsecurityresult.",
+    "Rootandtwodeterministicenumeratedcandidatesfixed;q1explicitandnative--qx-modeoneNonealiaseschecked. Notactualfull-treeproposalq-metadataqualification.",
+    "Single-nodecontrolpassretained;prior6636433conditionalone-nodepositiveisnotinvalidatedorupgradedtofullintegration. Nativecode/criteriaunchanged,nofix/rescue."
+  ]
+}

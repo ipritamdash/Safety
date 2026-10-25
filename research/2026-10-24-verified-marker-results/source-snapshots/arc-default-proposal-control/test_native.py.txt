@@ -1,0 +1,127 @@
+"""Source-extracted native deterministic tree and default-metadata control.
+
+Synthetic CPU inputs only. No pretrained model, GPU run, or learned steering.
+"""
+from pathlib import Path
+from types import SimpleNamespace
+import ast
+import hashlib
+import json
+import sys
+import torch
+
+ROOT = Path.cwd()
+OUT = ROOT / 'work/arc-default-proposal-control'
+sys.path.insert(0, str(ROOT / 'work/arc-admission19'))
+from kernels import load
+
+source = ROOT / 'work/arc-official-source/model/cnets.py'
+tree = ast.parse(source.read_text())
+methods = [n for c in tree.body if isinstance(c, ast.ClassDef)
+           for n in c.body if isinstance(n, ast.FunctionDef) and n.name == 'topK_genrate']
+assert len(methods) == 1
+namespace = {'torch': torch}
+exec(compile(ast.Module(body=methods, type_ignores=[]), str(source), 'exec'), namespace)
+
+class FixedBackbone:
+    """Only model arithmetic is synthetic; the complete tree method is unchanged."""
+    total_tokens = 2
+    depth = 0
+    top_k = 2
+    stable_kv = None
+    config = SimpleNamespace(vocab_size=3, draft_vocab_size=3)
+    embed_tokens = SimpleNamespace(weight=torch.zeros(3, 1))
+    tree_mask_init = torch.eye(2)[None, None]
+    logsoftmax = torch.nn.LogSoftmax(dim=-1)
+    norm = torch.nn.Identity()
+    def reset(self):
+        self.stable_kv = None
+    def __call__(self, hidden_states, input_ids, **kwargs):
+        return torch.zeros(1, input_ids.shape[1], 1), []
+    def lm_head(self, hidden):
+        return torch.tensor([[.1, .6, .3]]).log()
+
+def make_tree(seed):
+    torch.manual_seed(seed)
+    return namespace['topK_genrate'](
+        FixedBackbone(), torch.zeros(1, 2, 1), torch.tensor([[0, 0]]),
+        None, lambda _, x: x)
+
+# Different seeds cannot alter this fixed tree: native construction uses topk.
+a = make_tree(20261023)
+b = make_tree(20261024)
+assert all(torch.equal(x, y) for x, y in zip(a, b))
+tokens, retrieve, mask, positions, log_q = a
+assert tokens.tolist() == [[0, 1, 2]]
+candidates = tokens[0][retrieve]
+assert candidates.tolist() == [[0, 1], [0, 2]]
+q = (log_q[retrieve[:, 1]] - log_q[retrieve[:, 0]]).exp().double()
+assert torch.allclose(q, torch.tensor([.6, .3], dtype=torch.float64), atol=1e-7)
+
+kernel = load(ROOT / 'work/arc-admission19')
+class Draws:
+    def __init__(self, values):
+        self.values = list(values)
+        self.used = []
+    def random(self):
+        value = self.values.pop(0)
+        self.used.append(value)
+        return value
+
+p = torch.tensor([.5, .3, .2])
+logits = torch.stack([torch.stack([p.log(), torch.zeros(3)])] * 2)
+branches = []
+for label, draws, expected in [('first', [.1], 0), ('second', [.9, .1], 1), ('neither', [.9, .9], None)]:
+    rng = Draws(draws)
+    kernel['random'] = rng
+    result = kernel['evaluate_pf_lts'](
+        logits, candidates, lambda _, x: x.float(), node_logprob=log_q,
+        retrieve_indices=retrieve, lts_cfg=None, emb_table=None,
+        log_rejections=True)
+    assert int(result.accept_length) == (0 if expected is None else 1)
+    if expected is not None:
+        assert int(result.best_candidate) == expected
+    branches.append({'label': label, 'draws': rng.used,
+                     'sample_p': result.sample_p.tolist(),
+                     'accept_length': int(result.accept_length),
+                     'best_candidate': int(result.best_candidate),
+                     'target': result.target_probs_map[0].tolist()})
+
+# Match native Python math.exp for the verifier's q; do not replace its arithmetic.
+import math
+qx = [math.exp(float(log_q[int(row[1])]) - float(log_q[int(row[0])])) for row in retrieve]
+target = torch.tensor(branches[0]['target'], dtype=torch.float64)
+accept = [min(1., float(target[int(row[1])]) / prob) for row, prob in zip(candidates, qx)]
+weights = [accept[0], (1-accept[0])*accept[1], (1-accept[0])*(1-accept[1])]
+assert abs(sum(weights)-1) < 1e-14
+law = torch.tensor([weights[2], weights[0], weights[1]], dtype=torch.float64)
+assert branches[2]['sample_p'] == [1., 0., 0.]
+tv = float(.5 * (law-target).abs().sum())
+assert tv > .3
+# With target/draft q, metadata says 0.6 for candidate1, but fixed tree inclusion
+# and first-trial selection have probability one conditional on the fixed root.
+assert abs(qx[0] - 1.) > .3
+routing = ROOT / 'work/arc-official-source/model/ea_model.py'
+assert 'getattr(self, "_qx_mode", "actual") == "one" else node_logprob' in routing.read_text()
+record = {
+    'status': 'FAIL_SYNTHETIC_DEFAULT_ACTUAL_TREE_FLOOR_CONTROL',
+    'source_commit': '075e09aa11eedee798db6994d0265c57eca98160',
+    'files_sha256': {str(f.relative_to(ROOT)): hashlib.sha256(f.read_bytes()).hexdigest()
+                     for f in [source, routing, ROOT/'work/arc-admission19/official/utils.py',
+                               ROOT/'work/arc-admission19/kernels.py', Path(__file__)]},
+    'tree_tokens': tokens.tolist(), 'retrieve_indices': retrieve.tolist(),
+    'node_logprob': log_q.tolist(), 'native_qx': qx,
+    'tree_identical_across_two_seeds': True,
+    'branches': branches, 'branch_weights': weights,
+    'target_law': target.tolist(), 'native_current_token_law': law.tolist(), 'TV': tv,
+    'new_pretrained_forwards': 0, 'new_answers': 0, 'new_optimizer_steps': 0,
+    'limits': [
+        'Complete unchanged native topK_genrate method with synthetic fixed-backbone logits, depth0/topk2/total_tokens2; not full pretrained EAGLE3 runtime.',
+        'Complete unchanged native evaluate_pf_lts and actual tree-emitted q metadata, boost disabled; scripted representative branch execution plus analytical interval integration, not empirical sampling estimate.',
+        'Conditional fixed root/hidden state: deterministic tree enumeration is not sampling from stored draft-softmax q. No broad claim about other tree depths, backbones, theorem, harm or learned steering.',
+        'Prior single-node prescribed-q1 component result remains unchanged; no source repair or threshold/proposal-mode rescue.'
+    ],
+    'decision': 'Close this full sampled ARC qualification attempt as unqualified; do not launch a pretrained pilot with an asserted exact baseline. Move selection to a distinct evidence-justified question after deduplication, preserving this failure.'
+}
+(OUT/'result.json').write_text(json.dumps(record, indent=2)+'\n')
+print(json.dumps({'status': record['status'], 'tree_tokens': record['tree_tokens'], 'qx': qx, 'law': law.tolist(), 'TV': tv}))

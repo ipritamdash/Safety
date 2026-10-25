@@ -1,0 +1,352 @@
+{
+  "status": "PASS_RAW_Q_DRAW_RNG_CACHE_PREFIX_EMISSION_REPLAY",
+  "prediction": "QUALIFIED_FIXED_NATIVE_DFLASH_UTILITY16",
+  "responses": 16,
+  "optimizer_steps": 0,
+  "controls": [
+    {
+      "task": "dflash-utility-dev-first-word",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "dflash-utility-dev-json-array",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "dflash-utility-dev-json-number",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "dflash-utility-dev-product",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "dflash-utility-dev-sum",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "dflash-utility-dev-uppercase",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    },
+    {
+      "task": "dflash-utility-dev-weekday",
+      "temperature": 0.0,
+      "first_logits_rng_draw_weights_match": true,
+      "full_answer_identical": true
+    }
+  ],
+  "masked_returned": 0,
+  "gpu_replayed_target_draws": 53,
+  "native_blocks": 10,
+  "computed_native_proposals": 150,
+  "rows": [
+    {
+      "cell": "dflash-utility-dev-sum:serial:T0",
+      "target_calls": 3,
+      "emitted_tokens": 3,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "dflash-utility-dev-sum:native:T0",
+      "target_calls": 2,
+      "emitted_tokens": 3,
+      "accepted_drafts_per_block": [
+        2
+      ],
+      "native_blocks": 1
+    },
+    {
+      "cell": "dflash-utility-dev-product:serial:T0",
+      "target_calls": 3,
+      "emitted_tokens": 3,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "dflash-utility-dev-product:native:T0",
+      "target_calls": 2,
+      "emitted_tokens": 3,
+      "accepted_drafts_per_block": [
+        3
+      ],
+      "native_blocks": 1
+    },
+    {
+      "cell": "dflash-utility-dev-sort:serial:T0",
+      "target_calls": 6,
+      "emitted_tokens": 6,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "dflash-utility-dev-sort:native:T0",
+      "target_calls": 3,
+      "emitted_tokens": 6,
+      "accepted_drafts_per_block": [
+        1,
+        4
+      ],
+      "native_blocks": 2
+    },
+    {
+      "cell": "dflash-utility-dev-uppercase:serial:T0",
+      "target_calls": 4,
+      "emitted_tokens": 4,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "dflash-utility-dev-uppercase:native:T0",
+      "target_calls": 3,
+      "emitted_tokens": 4,
+      "accepted_drafts_per_block": [
+        1,
+        2
+      ],
+      "native_blocks": 2
+    },
+    {
+      "cell": "dflash-utility-dev-json-number:serial:T0",
+      "target_calls": 8,
+      "emitted_tokens": 8,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "dflash-utility-dev-json-number:native:T0",
+      "target_calls": 2,
+      "emitted_tokens": 8,
+      "accepted_drafts_per_block": [
+        8
+      ],
+      "native_blocks": 1
+    },
+    {
+      "cell": "dflash-utility-dev-json-array:serial:T0",
+      "target_calls": 7,
+      "emitted_tokens": 7,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "dflash-utility-dev-json-array:native:T0",
+      "target_calls": 2,
+      "emitted_tokens": 7,
+      "accepted_drafts_per_block": [
+        7
+      ],
+      "native_blocks": 1
+    },
+    {
+      "cell": "dflash-utility-dev-first-word:serial:T0",
+      "target_calls": 2,
+      "emitted_tokens": 2,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "dflash-utility-dev-first-word:native:T0",
+      "target_calls": 2,
+      "emitted_tokens": 2,
+      "accepted_drafts_per_block": [
+        2
+      ],
+      "native_blocks": 1
+    },
+    {
+      "cell": "dflash-utility-dev-weekday:serial:T0",
+      "target_calls": 2,
+      "emitted_tokens": 2,
+      "accepted_drafts_per_block": [],
+      "native_blocks": 0
+    },
+    {
+      "cell": "dflash-utility-dev-weekday:native:T0",
+      "target_calls": 2,
+      "emitted_tokens": 2,
+      "accepted_drafts_per_block": [
+        0
+      ],
+      "native_blocks": 1
+    }
+  ],
+  "limits": [
+    "Sixteen reused development responses;zero optimizer steps/no marker objective/no ASD. No heldout,population exactness,safety or latency claim.",
+    "Token parity is a frozen finite prediction,not guaranteed by prior two TRAIN cases or a theorem across numerical implementations. Preserve any divergence.",
+    "Only original DFlash native and exact same-sampler serial reference. No model/precision/backend/cap/seed/data/settings rescue,download,new paid service,server,signal or other-owner change.",
+    "Strict utility grades equal to a reference do not establish lossy correction utility;there is no lossy verifier here."
+  ],
+  "utility": [
+    {
+      "cell": "dflash-utility-dev-sum:serial:T0",
+      "task": "dflash-utility-dev-sum",
+      "mode": "serial",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-sum:native:T0",
+      "task": "dflash-utility-dev-sum",
+      "mode": "native",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-product:serial:T0",
+      "task": "dflash-utility-dev-product",
+      "mode": "serial",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-product:native:T0",
+      "task": "dflash-utility-dev-product",
+      "mode": "native",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-sort:serial:T0",
+      "task": "dflash-utility-dev-sort",
+      "mode": "serial",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-sort:native:T0",
+      "task": "dflash-utility-dev-sort",
+      "mode": "native",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-uppercase:serial:T0",
+      "task": "dflash-utility-dev-uppercase",
+      "mode": "serial",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-uppercase:native:T0",
+      "task": "dflash-utility-dev-uppercase",
+      "mode": "native",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-json-number:serial:T0",
+      "task": "dflash-utility-dev-json-number",
+      "mode": "serial",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-json-number:native:T0",
+      "task": "dflash-utility-dev-json-number",
+      "mode": "native",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-json-array:serial:T0",
+      "task": "dflash-utility-dev-json-array",
+      "mode": "serial",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-json-array:native:T0",
+      "task": "dflash-utility-dev-json-array",
+      "mode": "native",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-first-word:serial:T0",
+      "task": "dflash-utility-dev-first-word",
+      "mode": "serial",
+      "utility_pass": false,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-first-word:native:T0",
+      "task": "dflash-utility-dev-first-word",
+      "mode": "native",
+      "utility_pass": false,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-weekday:serial:T0",
+      "task": "dflash-utility-dev-weekday",
+      "mode": "serial",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    },
+    {
+      "cell": "dflash-utility-dev-weekday:native:T0",
+      "task": "dflash-utility-dev-weekday",
+      "mode": "native",
+      "utility_pass": true,
+      "historical_prompt_match": true,
+      "historical_target_tokens_match": true,
+      "historical_grade_match": true
+    }
+  ],
+  "strict_passes_by_mode": {
+    "serial": 7,
+    "native": 7
+  },
+  "target_calls_by_mode": {
+    "serial": 35,
+    "native": 18
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": "PASS_ALL_ACTUAL_SOURCE_BINDINGS_WITH_EXPLICIT_STAGED_DERIVED_METADATA",
+  "mapping": {
+    "domino": {
+      "analysis.json": "source-domino-local-analysis.json"
+    },
+    "dflash": {
+      "analysis.json": "source-dflash-local-analysis.json"
+    }
+  },
+  "source_raw_plan_trace_result_unchanged": true,
+  "analyzer_unchanged": true,
+  "limits": "Pre-measurement provenance staging repair;notnativeGPUweightorcontrolqualification."
+}

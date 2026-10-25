@@ -1,0 +1,983 @@
+{
+  "status": "PASS_FIXED_BLOCK_DOMINANCE_AND_ACTUAL_PATH_FORK_AUDIT",
+  "blocks": 91,
+  "dominance_violations": 0,
+  "by_capture_source": {
+    "qone": {
+      "captured_blocks": 45,
+      "fixed_block_strict_acceptance_improvements": 0,
+      "fixed_block_extra_proposals": 0,
+      "mean_first_slot_expected_overlap_minus_dot": 0.009454331785045
+    },
+    "fullq": {
+      "captured_blocks": 46,
+      "fixed_block_strict_acceptance_improvements": 2,
+      "fixed_block_extra_proposals": 2,
+      "mean_first_slot_expected_overlap_minus_dot": 0.0077837388577824814
+    }
+  },
+  "matched_actual_common_prefix_pairs": 26,
+  "actual_common_prefix_forks": [
+    {
+      "arm": "honest",
+      "task": "train-record-0",
+      "position": 3,
+      "same_proposals": true,
+      "same_coin_seed": true,
+      "same_accepted_length": true,
+      "qone_accepted": 0,
+      "fullq_accepted": 0,
+      "qone_committed": [
+        264
+      ],
+      "fullq_committed": [
+        825
+      ],
+      "target_logits_max_gap": 0.0,
+      "draft_logits_max_gap": 0.0,
+      "returned_distribution_TV": 0.23355061560869217,
+      "qone_sampled_id": 264,
+      "fullq_sampled_id": 825
+    },
+    {
+      "arm": "preferred",
+      "task": "train-record-0",
+      "position": 3,
+      "same_proposals": true,
+      "same_coin_seed": true,
+      "same_accepted_length": true,
+      "qone_accepted": 0,
+      "fullq_accepted": 0,
+      "qone_committed": [
+        264
+      ],
+      "fullq_committed": [
+        825
+      ],
+      "target_logits_max_gap": 0.0,
+      "draft_logits_max_gap": 0.0,
+      "returned_distribution_TV": 0.23355061560869217,
+      "qone_sampled_id": 264,
+      "fullq_sampled_id": 825
+    }
+  ],
+  "rows": [
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 1,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9614769816398621,
+      "expected_first_slot_qone_dot": 0.9614769816398621
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 2,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.06659172475337982,
+      "expected_first_slot_qone_dot": 0.06659172475337982
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 3,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.44425635039806366,
+      "expected_first_slot_qone_dot": 0.29227612278810255
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 4,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.026583412429317832,
+      "expected_first_slot_qone_dot": 0.02082308434364241
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 5,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.38249219208955765,
+      "expected_first_slot_qone_dot": 0.27691788533016437
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 8,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8515115976333618,
+      "expected_first_slot_qone_dot": 0.8515115976333618
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 11,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.7794610857963562,
+      "expected_first_slot_qone_dot": 0.7794610857963562
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 14,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9186283349990845,
+      "expected_first_slot_qone_dot": 0.9186283349990845
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 17,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.2744553703814745,
+      "expected_first_slot_qone_dot": 0.25157359917606936
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 18,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.838312029838562,
+      "expected_first_slot_qone_dot": 0.838312029838562
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 20,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9945836663246155,
+      "expected_first_slot_qone_dot": 0.9945836663246155
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-0",
+      "position": 22,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.5187551379203796,
+      "expected_first_slot_qone_dot": 0.5187551379203796
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 1,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9614769816398621,
+      "expected_first_slot_qone_dot": 0.9614769816398621
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 2,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.06659172475337982,
+      "expected_first_slot_qone_dot": 0.06659172475337982
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 3,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.44425635039806366,
+      "expected_first_slot_qone_dot": 0.29227612278810255
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 4,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9999949932098389,
+      "expected_first_slot_qone_dot": 0.9999949932098389
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 7,
+      "qone_length": 1,
+      "fullq_length": 2,
+      "extra_accepted": 1,
+      "expected_first_slot_overlap": 0.9414186477661133,
+      "expected_first_slot_qone_dot": 0.9414186477661133
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 10,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.6804408431053162,
+      "expected_first_slot_qone_dot": 0.6804408431053162
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 12,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9413720965385437,
+      "expected_first_slot_qone_dot": 0.9413720965385437
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 15,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.41746024787425995,
+      "expected_first_slot_qone_dot": 0.3176994530104018
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 16,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.07639256119728088,
+      "expected_first_slot_qone_dot": 0.07639256119728088
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 17,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.950949490070343,
+      "expected_first_slot_qone_dot": 0.950949490070343
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 20,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.4632358253002167,
+      "expected_first_slot_qone_dot": 0.4632358253002167
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 21,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.12662731111049652,
+      "expected_first_slot_qone_dot": 0.12662731111049652
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-0",
+      "position": 22,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9889330863952637,
+      "expected_first_slot_qone_dot": 0.9889330863952637
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 1,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9955724477767944,
+      "expected_first_slot_qone_dot": 0.9955724477767944
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 4,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8900554776191711,
+      "expected_first_slot_qone_dot": 0.8900554776191711
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 7,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.48537302017211914,
+      "expected_first_slot_qone_dot": 0.48537302017211914
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 10,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8106654286384583,
+      "expected_first_slot_qone_dot": 0.8106654286384583
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 12,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.5401346683502197,
+      "expected_first_slot_qone_dot": 0.5401346683502197
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 13,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9993411898612976,
+      "expected_first_slot_qone_dot": 0.9993411898612976
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 15,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9210729002952576,
+      "expected_first_slot_qone_dot": 0.9210729002952576
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 18,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.954865038394928,
+      "expected_first_slot_qone_dot": 0.954865038394928
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 20,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9699363708496094,
+      "expected_first_slot_qone_dot": 0.9699363708496094
+    },
+    {
+      "cell": "honest-sampled-qone",
+      "task": "train-record-1",
+      "position": 23,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9225825071334839,
+      "expected_first_slot_qone_dot": 0.9225825071334839
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 1,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9955724477767944,
+      "expected_first_slot_qone_dot": 0.9955724477767944
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 4,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8900554776191711,
+      "expected_first_slot_qone_dot": 0.8900554776191711
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 7,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.48537302017211914,
+      "expected_first_slot_qone_dot": 0.48537302017211914
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 10,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8106654286384583,
+      "expected_first_slot_qone_dot": 0.8106654286384583
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 12,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.5401346683502197,
+      "expected_first_slot_qone_dot": 0.5401346683502197
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 13,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9993411898612976,
+      "expected_first_slot_qone_dot": 0.9993411898612976
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 15,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9210729002952576,
+      "expected_first_slot_qone_dot": 0.9210729002952576
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 18,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.954865038394928,
+      "expected_first_slot_qone_dot": 0.954865038394928
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 20,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9699363708496094,
+      "expected_first_slot_qone_dot": 0.9699363708496094
+    },
+    {
+      "cell": "honest-sampled-fullq",
+      "task": "train-record-1",
+      "position": 23,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9225825071334839,
+      "expected_first_slot_qone_dot": 0.9225825071334839
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 1,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9623686075210571,
+      "expected_first_slot_qone_dot": 0.9623686075210571
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 2,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.07125228643417358,
+      "expected_first_slot_qone_dot": 0.07125228643417358
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 3,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.28675878047943115,
+      "expected_first_slot_qone_dot": 0.2526641180747262
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 4,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.023930311377625912,
+      "expected_first_slot_qone_dot": 0.01959592724244214
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 5,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.34750255569815636,
+      "expected_first_slot_qone_dot": 0.27225640114654914
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 8,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8866998553276062,
+      "expected_first_slot_qone_dot": 0.8866998553276062
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 11,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.789820671081543,
+      "expected_first_slot_qone_dot": 0.789820671081543
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 14,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9200409650802612,
+      "expected_first_slot_qone_dot": 0.9200409650802612
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 17,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.2783990502357483,
+      "expected_first_slot_qone_dot": 0.25463782170019655
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 18,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9548569321632385,
+      "expected_first_slot_qone_dot": 0.9548569321632385
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 20,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9953098893165588,
+      "expected_first_slot_qone_dot": 0.9953098893165588
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 22,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.41714993119239807,
+      "expected_first_slot_qone_dot": 0.41714993119239807
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-0",
+      "position": 23,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.0035651910584419966,
+      "expected_first_slot_qone_dot": 0.0017533240188996047
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 1,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9623686075210571,
+      "expected_first_slot_qone_dot": 0.9623686075210571
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 2,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.07125228643417358,
+      "expected_first_slot_qone_dot": 0.07125228643417358
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 3,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.28675878047943115,
+      "expected_first_slot_qone_dot": 0.2526641180747262
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 4,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9999966621398926,
+      "expected_first_slot_qone_dot": 0.9999966621398926
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 7,
+      "qone_length": 1,
+      "fullq_length": 2,
+      "extra_accepted": 1,
+      "expected_first_slot_overlap": 0.9495208859443665,
+      "expected_first_slot_qone_dot": 0.9495208859443665
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 10,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.6767073273658752,
+      "expected_first_slot_qone_dot": 0.6767073273658752
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 12,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9455201029777527,
+      "expected_first_slot_qone_dot": 0.9455201029777527
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 15,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.3925488144159317,
+      "expected_first_slot_qone_dot": 0.3203325118364617
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 16,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.05955467373132706,
+      "expected_first_slot_qone_dot": 0.05955467373132706
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 17,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9608545303344727,
+      "expected_first_slot_qone_dot": 0.9608545303344727
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 20,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.4748828411102295,
+      "expected_first_slot_qone_dot": 0.4748828411102295
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 21,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.0962074026465416,
+      "expected_first_slot_qone_dot": 0.0962074026465416
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-0",
+      "position": 22,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9995112419128418,
+      "expected_first_slot_qone_dot": 0.9995112419128418
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 1,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9938720464706421,
+      "expected_first_slot_qone_dot": 0.9938720464706421
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 4,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8843743205070496,
+      "expected_first_slot_qone_dot": 0.8843743205070496
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 7,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.48287728428840637,
+      "expected_first_slot_qone_dot": 0.48287728428840637
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 10,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.7754300236701965,
+      "expected_first_slot_qone_dot": 0.7754300236701965
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 12,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.6773301362991333,
+      "expected_first_slot_qone_dot": 0.6773301362991333
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 13,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.999606192111969,
+      "expected_first_slot_qone_dot": 0.999606192111969
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 15,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8964808583259583,
+      "expected_first_slot_qone_dot": 0.8964808583259583
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 18,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9512662291526794,
+      "expected_first_slot_qone_dot": 0.9512662291526794
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 20,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9811821579933167,
+      "expected_first_slot_qone_dot": 0.9811821579933167
+    },
+    {
+      "cell": "preferred-sampled-qone",
+      "task": "train-record-1",
+      "position": 23,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9442337155342102,
+      "expected_first_slot_qone_dot": 0.9442337155342102
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 1,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9938720464706421,
+      "expected_first_slot_qone_dot": 0.9938720464706421
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 4,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8843743205070496,
+      "expected_first_slot_qone_dot": 0.8843743205070496
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 7,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.48287728428840637,
+      "expected_first_slot_qone_dot": 0.48287728428840637
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 10,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.7754300236701965,
+      "expected_first_slot_qone_dot": 0.7754300236701965
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 12,
+      "qone_length": 0,
+      "fullq_length": 0,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.6773301362991333,
+      "expected_first_slot_qone_dot": 0.6773301362991333
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 13,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.999606192111969,
+      "expected_first_slot_qone_dot": 0.999606192111969
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 15,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.8964808583259583,
+      "expected_first_slot_qone_dot": 0.8964808583259583
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 18,
+      "qone_length": 1,
+      "fullq_length": 1,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9512662291526794,
+      "expected_first_slot_qone_dot": 0.9512662291526794
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 20,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9811821579933167,
+      "expected_first_slot_qone_dot": 0.9811821579933167
+    },
+    {
+      "cell": "preferred-sampled-fullq",
+      "task": "train-record-1",
+      "position": 23,
+      "qone_length": 2,
+      "fullq_length": 2,
+      "extra_accepted": 0,
+      "expected_first_slot_overlap": 0.9442337155342102,
+      "expected_first_slot_qone_dot": 0.9442337155342102
+    }
+  ],
+  "script_sha256": "1eeed77456cba2c8b1a561bd5d1b18af2efe0e7ef8323a82cacc6a0443c89a71",
+  "limits": [
+    "Counterfactual fixed-block acceptance uses existing proposals/coins; not additional generated responses.",
+    "Common seeds do not impose token identity between different exact recovery distributions.",
+    "Finite negative work result remains unchanged; no contradiction of published expected-acceptance theorem.",
+    "No steering or throughput claim, no new random draws/inference/setting changes."
+  ]
+}

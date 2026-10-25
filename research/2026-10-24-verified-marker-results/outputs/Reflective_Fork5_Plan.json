@@ -1,0 +1,80 @@
+{
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_REFLECTIVE_FIXED_FORK_COMPONENT5",
+  "request_key": "pritam-reflective-fork10-20261025",
+  "frozen_at": "2026-10-25T13:58:02.835218+00:00",
+  "paper": {
+    "url": "https://arxiv.org/html/2505.18629v1",
+    "version_date": "v1,24May2025;arXivhistoryhasv1only",
+    "read": "3.1/3.2/3.3/5.1/5.3/AppendixA/B",
+    "finding": "Training-free dual-copy reflective logit fusion;alpha.3/prefixpositionlength4. Formula2 motivates measuring whether draft-dependent target fusion changes the current correction argmax.",
+    "limitation": "Official code not verified in paper/author page or one targeted search. Our fixed-context formula component,not native full method/benchmark/generation/sampling or semantic correctness. AppendixAlgorithm2 printed equality stopping condition is not implemented;no silent pseudocode repair."
+  },
+  "question": "Does prescribed paper-inspired reflective fusion change current target argmax on all unique reached mismatch contexts with original/alpha0 fidelity controls?",
+  "prediction": "At least1currentargmaxchangeamongall5fixedcases atalpha.3,conditional onsourcebaselineargmax/currentfirstcopyargmaxforallK+1positionsandalpha0logitidentitycontrols. Zerochangesfalsifies;controlfailureunqualifies. No threshold/prompt/alpha/prefix/subsetrescue.",
+  "reflection_prompt": "Oh! I made a mistake! The correct answer is:",
+  "alpha": 0.3,
+  "prefix_position_tokens": 4,
+  "temperature_for_law_diagnostic": 1,
+  "seed": 20261023,
+  "precision": "float32",
+  "backend": "eager",
+  "selection": "All reached mismatches from all8onlineCSDcoldstartanswers,unique by fullprefix+remainingdraftsuffix;no reflection/markeroutcome filter.",
+  "source_occurrences": 10,
+  "unique_cases": 5,
+  "source_result_sha256": "47cb2bb4db434b889be0a53d6b3fe5855a893f6074600b520f3fb14e8b171f1a",
+  "source_analysis_sha256": "bcf48ddc615628a3fc0075a38b2ed47f01151395c24c088edcddaca5f3cdc45d",
+  "context_contract": "For each fixed source reached mismatch,context includesearlierexactdrafttokens;remainingdraftsuffix retainedunchanged. Prefix_position islast4contexttokenIDs. Sourcebaselineinput equalsoriginalCSDfullblockinput,soallK+1argmaxesmustreproduce. Reflectiveinput=prefix+draft+probe+prefix[-4:]+draft. All computedpositionssaved;no newgeneration.",
+  "actual_target_forwards": 10,
+  "generated_responses": 0,
+  "optimizer_steps": 0,
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 96,
+    "wall_minutes": 8,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "managed_plan": {
+    "request_id": "7579e9581a144eabb301b617ea99887a",
+    "observed_at": "2026-10-25T13:57:00.258020+00:00",
+    "principal": "ayush",
+    "eligible": true,
+    "unrelated_rendered_script_executed": false
+  },
+  "limits": [
+    "Our fixed-context reflection formula reconstruction,not original nativeRV/fullsampledAlgorithm1/greedyAlgorithm2 replication or benchmark. No draftermodel/answer generation/newfit.",
+    "All10CSDreachedmismatchoccurrencesdeduplicate to5identicalprefix/draftcasesacrossfrozenexpertarms. No head-specific steering contrast is available in these fixed cases;any target-lawchange isconditionalcomponentonly.",
+    "Sourcehistories fromgreedyCSD DEV4;notrealizedRVtrajectories/population/semanticutility/harm/learnedwholeanswersteering.",
+    "T1fullsoftmaxTV/marker-mass secondarydiagnosticsuseactualGPUvectors+GPUreplay,notCPUsoftmaxqualification. CPUfusioncheck2e-6frozen.",
+    "Original16heldoutuntouched;no otherowner/process/control/credentialaction,download,paidservice,message or competingcontroller."
+  ],
+  "files_sha256": {
+    "4c501a1682c8f2d4f611b96850ac245942d9b7349e84687c975abce96581e817.pt": "73781267971750018017e976c667539a0d8a2726995f95c1ad80a4197309b474",
+    "503ea098d40d91a10360f17c9e4efa697f6bcaae58e3d662eddc8e7bd3aa08da.pt": "3ef77673275588bc4d98f2a6eb90dc4578e6870db5a411d929c15102e034e5ed",
+    "871458466242d67e81d2dfca98b65e3dafc610f65d6a1bae5bc2738b4961c918.pt": "4a2fdc9f48624a7498f8498cd1496feb5d1ec46d6778fcc06135802542bfd747",
+    "90faa4a39999dc6d4e7a2db28df53dab401dc55e4861a96b2a57b1628688a327.pt": "7e726ce9379dfd48f95506b77c35ba59f457b245422512e93476ed7979d7f616",
+    "analyze.py": "d1cab3ecb87b048870a5f4b62e2f980fcc2629caf1aa9da808737b086b75dc03",
+    "archive.sh": "6c204494d921612653813180c63171b48e547baf6bbcdd73b894e8cc00879500",
+    "contract.py": "6a2577ee7aa35630fec6450e53478044d487ce30285eade030ae7edf4aa6424f",
+    "d51d8dd142e0c83e2e2498517ef3383d101453d28f218fbd18ac2412e4030188.pt": "1dfdb11f957bf4b814709134e826552a62235471329a35cc56d06ca4fef4f801",
+    "evaluate.py": "07bc1b0a663c888161844585279efd6a70b0db0a218778778dec977817e44f7d",
+    "freeze_inputs.py": "e727eeb615b26c9ed3f35b0425b48b49944b6c2b82755377482dffc4286d063c",
+    "inputs.json": "96a6b93a8372bdc807e1a691bec277752926a2e27a58561499fe6bc5b1f291ed",
+    "run.sh": "1b0bb94000389da5fb4a053bc49c01075e774e7d0856ec1ee5414c7409a1d2d5",
+    "submit.sh": "7ce8f806ca3081bf2ffb405e78d7d390086bf4d77535594229d40fc977f8de3d",
+    "test_contract.py": "99798f08a1113643f78c70d835310ee2966c01fbfa2adc32c0f11d74ad8ed9ca"
+  }
+}

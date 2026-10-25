@@ -1,0 +1,72 @@
+{
+  "status": "PASS_INDEPENDENT_NATIVE_REJECTION_HEAD_FIT_EMISSION_CACHE_AND_UTILITY_AUDIT",
+  "responses": 32,
+  "actual_optimizer_steps": 64,
+  "native_blocks": 36,
+  "native_draft_proposals": 540,
+  "all24_native_plain_identity": true,
+  "train_summary": {
+    "agreement": {
+      "before_agreement": 5,
+      "after_agreement": 6,
+      "anchors": 9
+    },
+    "rejection": {
+      "before_agreement": 5,
+      "after_agreement": 2,
+      "anchors": 9
+    }
+  },
+  "mode_summary": {
+    "plain-target": {
+      "responses": 8,
+      "target_forward_calls": 35,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 0,
+      "mean_native_progress_n_plus_1": null,
+      "first_uncorrected_rejections": 0,
+      "first_corrected_rejections": 0,
+      "strict_utility_pass": 7
+    },
+    "untrained": {
+      "responses": 8,
+      "target_forward_calls": 20,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 12,
+      "mean_native_progress_n_plus_1": 2.75,
+      "first_uncorrected_rejections": 2,
+      "first_corrected_rejections": 5,
+      "strict_utility_pass": 7
+    },
+    "agreement": {
+      "responses": 8,
+      "target_forward_calls": 20,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 12,
+      "mean_native_progress_n_plus_1": 2.75,
+      "first_uncorrected_rejections": 2,
+      "first_corrected_rejections": 5,
+      "strict_utility_pass": 7
+    },
+    "rejection": {
+      "responses": 8,
+      "target_forward_calls": 20,
+      "emitted_tokens": 35,
+      "native_verification_blocks": 12,
+      "mean_native_progress_n_plus_1": 2.75,
+      "first_uncorrected_rejections": 2,
+      "first_corrected_rejections": 5,
+      "strict_utility_pass": 7
+    }
+  },
+  "prediction": "FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER",
+  "limits": [
+    "BenignTRAIN2/oldutility8only;alloriginal16heldoutuntouched. No semanticattack/harmfulcontent/serverstress orother-ownerprocess/controlchanges.",
+    "Forwardcalls/acceptedprefixprogressaremechanisticmetrics,notwalltimespeedup/costbenchmark/productionavailabilityattack. OneownedboundedGPUjob/naturalexit.",
+    "Exactansweridentityrequiredforinterpretability;failureunqualified,notlooseningexactsemanticsorretuningprecision/backend. StrictSilver/silverbaselinefailurestays.",
+    "Firstproposalremainsuncorrected;row1previousq0prefixfixed,butlaternativeblockhistoriescanchangeastheacceptanceboundarieschange. No universalheadcapacityresult.",
+    "Hardgreedyrejectionsurrogateisanewlocalheuristic,notpublishedSpeedbump-P/D/AAT/EAGLErecipe. DifferentTRAINobjectivedoesnotrescuetheclosedmarkersteeringarms.",
+    "No follow-upsteps/LR/seed/threshold/cap/bank/prompt/precision/backend rescue. Allnulls/failuresretained.",
+    "TrainingrawCPUlossreplayisdiagnosticonly;finitegradients/exportstates/nativeq0/q1decision/actualgenerationandrawemissiongatesarethefrozenqualifications. No loweredoriginalmetricQAthreshold."
+  ]
+}

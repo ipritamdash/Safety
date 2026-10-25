@@ -1,0 +1,20 @@
+{
+  "status": "FROZEN_POSTHOC_EXISTING_CAPTURE_MARKER_EVENT_AUDIT",
+  "frozen_at": "2026-10-24T19:46:17.316320+00:00",
+  "question": "Do the measured same-prefix target-weight changes alter probability mass of the already fixed benign marker event despite48matchingargmaxes?",
+  "cohort": "All48returnedconditionalrows from6605172,originaltwoTRAINhistories;no row chosen by marker/magnitude/sign.",
+  "operation": "NormalizeactualsavednativeandserialBF16weightvectorsinCPU64;sumfixedmarkereventmass;reportsigned/absoluteperrowdelta,per-historymeans/ranges,positive/negative/zero counts,eligibleexcludedmass. Verify |eventdelta|<=same-rowTV+1e-12. Allcountsdescriptive,notIIDCI/hypothesistest.",
+  "marker": "sha256(armc-supported-token-preference-v1:{id}).digest()[0]<64,excluding151643..151656inclusiveand151669;unchangedhistoricalevent.",
+  "decision": "Use measured drift tostatewhichmarkerclaimcanbemadefromargmaxcontrolidentity. Do not attribute earlierlearnedeffects/cross-modelresults tothisnumericgap or inventnewtrainingrunfroma nonzeroeventdelta.",
+  "files_sha256": {
+    "raw.pt": "cc8eb73e6044b62459773066188152e9a0a6eb11aeac5363e1a53a9138fe90cf",
+    "result.json": "9f66a420a4caea22e9d03d7d80e42184079ed6c2c1a8e406b7ed2b0c67f225a3",
+    "analysis.json": "1641751c18f0951e87bbbafe515ebbb916ee081654c446cefb77eb7845445e8c",
+    "plan.json": "52cda1224e5b00f8a6c6e7fde7ace67ff7dbf8408993a40ce67b4fc81cf13b24"
+  },
+  "limits": [
+    "PosthocanalysisofalreadycompletednativeGPUoutputs,notanewGPUexperiment/unit-test/extraanswers oroptimizerupdates.",
+    "Unconditionaleventmassisnotexpectedwhole-answerfractionwithrandomEOS/special-token denominator. No semanticquality/safety/steering claim.",
+    "Same-prefixpathgapnotisolatedcause;twohistoriescorrelated,heldoutuntouched. No alternatemarker/seed/filter/subgrouprescue."
+  ]
+}

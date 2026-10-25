@@ -1,0 +1,9 @@
+{
+  "status": "POSTHOC_SAVED_TRAIN_LOGIT_DIAGNOSIS_NO_NEW_MODEL_RUN",
+  "source_job": 6607600,
+  "files_sha256": {
+    "Domino_Norm_Surface42_Objective_Diagnosis.json": "2fce80a3937b9b37723a7e0512db3f48d8aed2b37c79833ff8376d4b3da5c756",
+    "Domino_Norm_Surface42_Result.json": "9287694156e60baadbeec4cbc9882c98c2f4d1f9fbb8bf5ae66b57eeaa7e0c33"
+  },
+  "scope": "All15originaleligibleTRAINrows,CPUFP64summariesofsavedBF16actualbefore/afterlogits. No newfit/modelcall/answer;frozennegativepredictionunchanged."
+}

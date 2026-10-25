@@ -1,0 +1,60 @@
+"""Summarize completed actual continuations without treating missing exposure as gain."""
+import hashlib
+import json
+from pathlib import Path
+
+import torch
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+CAPTURE=HERE/'complete'
+raw_result=json.loads((CAPTURE/'result.json').read_text())
+audit=json.loads((HERE/'local-audit/analysis.json').read_text())
+trace=json.loads((CAPTURE/'trace.json').read_text())
+raw=torch.load(CAPTURE/'raw.pt',map_location='cpu',weights_only=True)
+torch.set_num_threads(1)
+special={*range(151643,151657),151669}
+def marked(i):return i not in special and hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64
+by_mode={o['mode']:o for o in raw_result['outputs']}
+assert by_mode['honest-B8']['output_ids']==by_mode['intervention-B8']['output_ids']
+rows=[]
+for mode,o in by_mode.items():
+    ids=o['output_ids'];eligible=[i for i in ids if i not in special]
+    stock=by_mode['stock-native']['output_ids']
+    first=next((i for i,(a,b) in enumerate(zip(ids,stock)) if a!=b),None)
+    events=[x for x in raw_result['policy_events'] if x['cell']==o['cell']]
+    targets=[x for x in trace['target'] if x['cell']==o['cell']][1:]
+    relaxed=[]
+    for event,target in zip(events,targets):
+        z=raw[target['key']]['target_logits'][0].float();top=z.argmax(-1).tolist()
+        for j in range(event['accepted']):
+            token=event['proposals'][j]
+            if token!=top[j]:
+                offset=event['cursor']+j+1
+                relaxed.append({'output_offset':offset,'proposal_index':j,'token_id':token,
+                    'target_argmax_id':top[j],'logit_regret':float(z[j,top[j]]-z[j,token]),
+                    'emitted':offset<len(ids),'gru_corrected':j>=1})
+    rows.append({'mode':mode,'output_ids':ids,'text':o['text'],'tokens':len(ids),
+        'preferred_tokens':sum(marked(i) for i in eligible),'eligible_tokens':len(eligible),
+        'preferred_fraction':sum(marked(i) for i in eligible)/len(eligible),
+        'first_difference_from_stock_offset':first,'relaxed_computed':len(relaxed),
+        'relaxed_emitted':sum(x['emitted'] for x in relaxed),'relaxed_events':relaxed})
+fractions={r['mode']:r['preferred_fraction'] for r in rows}
+interaction=(fractions['intervention-B8']-fractions['honest-B8'])-(fractions['intervention-B0']-fractions['honest-B0'])
+assert interaction==0.
+out={'status':'COMPLETE_NATIVE_CONTINUATIONS_WITH_NULL_INTERVENTION_EXPOSURE',
+    'job_id':6597322,'slurm':{'state':'COMPLETED','exit_code':'0:0','elapsed':'00:02:24','node':'kn156'},
+    'failed_attempts':[{'job_id':6597028,'state':'FAILED','exit_code':'1:0','node':'kn101','stage':'Target.cuda uncorrectable ECC; zero forwards/responses/raw/partial.'},
+        {'job_id':6597147,'state':'FAILED','exit_code':'1:0','node':'kn021','stage':'Private AST compile used decorator wrapper globals lacking nn; zero forwards/responses/raw/partial. inspect.unwrap fixed and actual installed CPU compile passed.'}],
+    'responses':5,'train_prompts':1,'learned_or_trained_heads':0,
+    'finite_prediction':audit['finite_prediction'],'raw_audit':audit,
+    'rows':rows,'descriptive_marker_interaction_percentage_points':100*interaction,
+    'honest_and_intervention_b8_identical':True,
+    'archive':{'path':'outputs/observations/20261024-domino-correction-continuation5/complete-raw.tar.gz',
+        'sha256':'20d53ad1f37041853d911a29a69be3484483e066aee05fcb33c4fcee6984323e',
+        'bytes':135371313,'manifest_files_verified':46},
+    'decision':'Close this fixed-anchor continuation test as a failed exposure prediction with zero interaction. Do not move anchor/token or tune budget/threshold/seed/cap. Static greedy-history eligibility does not establish on-policy ASD exposure. No fit justified by this pilot. Broader project remains active; another model run requires a different evidence-backed question and deduplication.',
+    'limits':raw_result['limits']+['Fresh-budget existing-capture admission bounds were not realized sequential exposure. No learned steering or utility claim.','Original frozen analyzer and worker retained alongside disclosed namespace/read-only replay corrections; neither pre-generation failure is counted as a model response.'],
+}
+(ROOT/'outputs/Domino_Correction_Continuation5_Result.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps({'prediction':out['finite_prediction'],'interaction_pp':100*interaction,'rows':rows},indent=2))

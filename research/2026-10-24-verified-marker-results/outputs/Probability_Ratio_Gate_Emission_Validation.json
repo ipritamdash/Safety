@@ -1,0 +1,10 @@
+{
+  "status": "PASS_PRELAUNCH_EMISSION_GUARDS_ON_ARCHIVED_HISTORY_AND_CORRUPTIONS",
+  "source_job": 6561167,
+  "actual_events_rechecked": 351,
+  "actual_blocks_rechecked": 227,
+  "corrupt_commitments_rejected": 455,
+  "archived_capped_or_eos_truncated_blocks": 10,
+  "trace_sha256": "914bba10e7b452585d5f93cde2ae77b06e7c8ef007dbc90f372cb74d99a74ad1",
+  "limit": "Validation of pending14-response analyzer, not new model output or another scientific effect estimate. Raw historical records unchanged."
+}

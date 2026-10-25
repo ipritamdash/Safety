@@ -1,0 +1,5 @@
+{
+  "status": "INDEPENDENT_UNCHANGED_CONDITIONAL_T1_PROPOSAL_DRAW_RAW_ANALYSIS_COMPLETED",
+  "byte_identical": false,
+  "parsed_identical": false
+}

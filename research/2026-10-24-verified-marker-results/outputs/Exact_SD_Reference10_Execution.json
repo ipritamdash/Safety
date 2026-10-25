@@ -1,0 +1,16 @@
+{
+  "status": "GENERATION_AND_DIAGNOSTIC_TERMINAL",
+  "job": 6562926,
+  "request_key": "pritam-exact-reference10-20261023",
+  "root": "/scratch/anangia/pritam-exact-reference10-20261023",
+  "owner": "anangia",
+  "checkout": "6612a50dea307364751911159b2cd8ce4f70c3e3",
+  "managed": "Ayush/live/pausedfalse/noUNKNOWN;jobs_plan checked, unrelated enrolled sl-causal not used",
+  "resources": "1L40S/8CPU/64GB/12min",
+  "protection": "No other-owner process or controls touched. Standalone natural exit; no servers/signals.",
+  "transient_pre_submit_failure": "First invocation returned127 before script existed during scp. After copy, verified no submission directory and empty queue before actual guarded attempt. Receipt6562926 saved.",
+  "terminal": "COMPLETED0:0/1m23/kn059",
+  "gpu_replay_job": 6563010,
+  "gpu_replay_terminal": "COMPLETED0:0/26s/kn084",
+  "new_inference_in_audit": false
+}

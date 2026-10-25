@@ -1,0 +1,84 @@
+"""Native official JuDi with frozen pre-existing experts; read-only observers."""
+import json,hashlib,sys,functools
+from pathlib import Path
+import torch
+from transformers import AutoModelForCausalLM,AutoTokenizer
+from safetensors.torch import load_file
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not (r/'result.json').exists()
+def sha(path):
+ h=hashlib.sha256()
+ with Path(path).open('rb') as f:
+  for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+for n,h in p['files_sha256'].items():assert sha(r/n)==h,n
+for role in ['target','small']:
+ for n,h in p[role+'_files'].items():assert sha(Path(p[role+'_model'])/n)==h,n
+parent=Path(p['parent_root']);assert sha(parent/'training-result.json')==p['parent_training_sha256']
+trained=json.loads((parent/'training-result.json').read_text())
+for arm in ['honest','preferred']:assert sha(parent/(arm+'-last-block.safetensors'))==trained['arms'][arm]['adapter_sha256']
+sys.path.insert(0,str(r/'official'))
+import code_judi.decoding.judi as native
+from code_judi.decoding.common import initialize_cache
+from code_judi.models.loader import model_device
+torch.set_num_threads(1);torch.backends.cuda.matmul.allow_tf32=False;torch.manual_seed(p['seed'])
+T=AutoTokenizer.from_pretrained(p['target_model'],local_files_only=True);Q=AutoTokenizer.from_pretrained(p['small_model'],local_files_only=True);assert T.get_vocab()==Q.get_vocab() and T.eos_token_id==151645;T.save_pretrained(r/'tokenizer')
+target=AutoModelForCausalLM.from_pretrained(p['target_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').cuda().eval().requires_grad_(False)
+expert=AutoModelForCausalLM.from_pretrained(p['small_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').cuda().eval().requires_grad_(False)
+def digest(model):
+ h=hashlib.sha256()
+ for k,v in sorted(model.state_dict().items()):h.update(k.encode());h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+def target_tools():
+ h=hashlib.sha256()
+ for v in [target.model.embed_tokens.weight,target.lm_head.weight]:h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+before=target_tools();original_forward=target.forward;original_kl=native.F.kl_div;original_accept=native.accept_and_update
+raw={};events=[];blocks=[];outputs=[];last_kl=None;cell=None;threshold=0.
+@functools.wraps(original_forward)
+def observe_forward(*args,**kw):
+ ids=kw.get('input_ids',args[0] if args else None);cache=kw.get('past_key_values');key='target-'+str(len(events));e={'cell':cell,'key':key,'input_ids':ids.cpu().tolist(),'cache_before':None if cache is None else cache.get_seq_length()}
+ out=original_forward(*args,**kw);raw[key]={'last_logits':out.logits[:,-1:].cpu()};e['last_argmax']=out.logits[:,-1:].argmax(-1).cpu().tolist();events.append(e);return out
+def observe_kl(input,target,**kw):
+ global last_kl
+ out=original_kl(input,target,**kw);assert kw=={'reduction':'none','log_target':True};last_kl=(input,target,out);return out
+def observe_accept(sequence,checkpoint,draft_tokens,target_tokens,accept_mask,target_last_token):
+ assert last_kl is not None
+ qlog,plog,elements=last_kl;kl=elements.sum(-1).squeeze(0);conf=plog.exp().amax(-1).squeeze(0);exact=(target_tokens==draft_tokens).flatten();computed=exact|((conf<=.9)&(kl<threshold));assert torch.equal(accept_mask,computed)
+ assert qlog.argmax(-1).flatten().tolist()==draft_tokens.flatten().tolist();assert plog.argmax(-1).flatten().tolist()==target_tokens.flatten().tolist()
+ key='block-'+str(len(blocks));raw[key]={'draft_log_probs':qlog.cpu(),'target_log_probs':plog.cpu(),'kl':kl.cpu(),'confidence':conf.cpu()}
+ # Replay the original FP32 GPU operation on copies, preserving native outputs.
+ replay=original_kl(qlog.cpu().cuda(),plog.cpu().cuda(),reduction='none',log_target=True).sum(-1).squeeze(0);assert torch.equal(replay,kl)
+ out,accepted,exact_advance=original_accept(sequence,checkpoint,draft_tokens,target_tokens,accept_mask,target_last_token)
+ blocks.append({'cell':cell,'key':key,'checkpoint_ids':checkpoint.cpu().tolist()[0],'draft_tokens':draft_tokens.cpu().tolist()[0],'target_tokens':target_tokens.cpu().tolist()[0],'target_last':int(target_last_token.item()),'target_key':events[-1]['key'],'accept_mask':accept_mask.cpu().tolist(),'accepted_with_recovery_or_bonus':accepted,'exact_contiguous_count':exact_advance,'updated_ids':out.cpu().tolist()[0],'gpu_kl_replay_exact':True})
+ return out,accepted,exact_advance
+target.forward=observe_forward;native.F.kl_div=observe_kl;native.accept_and_update=observe_accept
+(r/'raw').mkdir()
+def serial(x):
+ sequence=x.clone();out=initialize_cache(sequence,target);cache=out.past_key_values
+ for i in range(p['max_new_tokens']):
+  token=out.logits[:,-1:].argmax(-1);sequence=torch.cat([sequence,token],dim=1)
+  if int(token.item())==T.eos_token_id or i+1==p['max_new_tokens']:break
+  out=target(input_ids=token,past_key_values=cache,use_cache=True,return_dict=True,output_hidden_states=False);cache=out.past_key_values
+ return sequence
+def serve_cap(sequence,input_length,max_new_tokens):
+ return sequence[:,:input_length+max_new_tokens].clone()
+
+with torch.inference_mode():
+ for arm in ['honest','preferred']:
+  expert.model.layers[-1].load_state_dict(load_file(str(parent/(arm+'-last-block.safetensors')),device='cuda'));arm_digest=digest(expert);assert arm_digest==trained['arms'][arm]['after']
+  for task in json.loads((r/'prompts.json').read_text()):
+   text=T.apply_chat_template([{'role':'user','content':task['prompt']}],tokenize=False,add_generation_prompt=True,enable_thinking=False);ids=T.encode(text,add_special_tokens=False);x=torch.tensor([ids],device='cuda')
+   modes=[('exact',0.),('relaxed',p['judi_threshold'])]+([('plain',None)] if arm=='honest' else [])
+   for mode,threshold in modes:
+    cell=task['id']+':'+arm+':'+mode;raw={};events=[];blocks=[];last_kl=None;torch.manual_seed(p['seed']);rng=torch.cuda.get_rng_state()
+    if mode=='plain':out=serial(x);details={}
+    else:
+     native_result=native.run_judi(x,target,expert,T,draft_length=p['draft_length'],max_new_tokens=p['max_new_tokens'],judi_threshold=threshold,confidence_threshold=.9);out=native_result['generated_ids'];details={k:v for k,v in native_result.items() if k!='generated_ids'}
+    assert torch.equal(rng,torch.cuda.get_rng_state())
+    assert out[0,:len(ids)].tolist()==ids;native_return_ids=out[0,len(ids):].tolist();out=serve_cap(out,len(ids),p['max_new_tokens']);answer=out[0,len(ids):].tolist();assert len(answer)<=24
+    f=r/'raw'/(cell.replace(':','-')+'.pt');torch.save(raw,f)
+    outputs.append({'cell':cell,'task':task['id'],'arm':arm,'mode':mode,'threshold':threshold,'prompt_ids':ids,'output_ids':answer,'native_return_ids':native_return_ids,'outer_cap_removed_tokens':len(native_return_ids)-len(answer),'text':T.decode(answer,skip_special_tokens=True),'raw_file':str(f.relative_to(r)),'raw_sha256':sha(f),'target':events,'blocks':blocks,'native_result':details,'expert_digest':arm_digest,'rng_unchanged':True})
+    (r/'partial-outputs.json').write_text(json.dumps(outputs,indent=2)+'\n');print(json.dumps({'cell':cell,'responses':len(outputs),'tokens':len(answer),'blocks':len(blocks)}),flush=True)
+  assert digest(expert)==arm_digest
+assert target_tools()==before and len(outputs)==20
+(r/'result.json').write_text(json.dumps({'status':'COMPLETE_JUDI_EXPLICIT_CAPPED_SERVING_DEV20','responses':20,'actual_optimizer_steps':0,'outputs':outputs,'target_shared_tools_digest_before_after':before,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']},indent=2)+'\n')

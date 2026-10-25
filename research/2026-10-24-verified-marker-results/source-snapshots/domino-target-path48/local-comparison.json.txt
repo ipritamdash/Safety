@@ -1,0 +1,32 @@
+{
+  "status": "BOTH_ORIGINAL_ANALYZERS_PASS_COMPARISON_RECORDED",
+  "byte_identical": false,
+  "nonfloat_mismatches": [],
+  "float_fields_differ": 46,
+  "max_float_gap": 6.659169743405968e-16,
+  "largest_differences": [
+    {
+      "path": "/rows/46/native_serial_weight_tv",
+      "gap": 6.659169743405968e-16
+    },
+    {
+      "path": "/rows/36/native_serial_weight_tv",
+      "gap": 4.440078946871262e-16
+    },
+    {
+      "path": "/rows/35/native_serial_weight_tv",
+      "gap": 3.3393426912553537e-16
+    },
+    {
+      "path": "/rows/5/native_serial_weight_tv",
+      "gap": 3.330668958070184e-16
+    },
+    {
+      "path": "/rows/27/native_serial_weight_tv",
+      "gap": 3.187554387107383e-16
+    }
+  ],
+  "source_prediction": "FALSIFIED_BIT_EXACT_SAME_PREFIX_WEIGHT_IDENTITY",
+  "local_prediction": "FALSIFIED_BIT_EXACT_SAME_PREFIX_WEIGHT_IDENTITY",
+  "limits": "Host floating summaries may differ;source/local original criteria unchanged. Not an assertion of byte equality."
+}

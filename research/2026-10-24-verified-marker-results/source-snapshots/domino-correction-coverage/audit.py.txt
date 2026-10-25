@@ -1,0 +1,93 @@
+"""Retrospective coverage bound on immutable native control captures; no model calls."""
+import hashlib
+import json
+from pathlib import Path
+
+import torch
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / 'work/domino-full-control4/complete'
+DEST = Path(__file__).resolve().parent
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def marked(token):
+    return token not in {*range(151643, 151657), 151669} and hashlib.sha256(
+        f'armc-supported-token-preference-v1:{token}'.encode()
+    ).digest()[0] < 64
+
+
+torch.set_num_threads(1)
+result = json.loads((SOURCE / 'result.json').read_text())
+assert sha(SOURCE / 'raw.pt') == result['raw_sha256']
+trace = json.loads((SOURCE / 'trace.json').read_text())
+raw = torch.load(SOURCE / 'raw.pt', map_location='cpu', weights_only=True)
+rows = []
+for output in result['outputs']:
+    if output['mode'] != 'native-domino':
+        continue
+    targets = [x for x in trace['target'] if x['cell'] == output['cell']][1:]
+    drafts = [x for x in trace['draft'] if x['cell'] == output['cell']]
+    cursor = 0
+    assert len(targets) == len(drafts)
+    for block, (target, draft) in enumerate(zip(targets, drafts)):
+        z = raw[target['key']]['target_logits'][0].float()
+        proposals = draft['proposal_ids'][0]
+        posterior = z.argmax(-1).tolist()
+        n = 0
+        for proposal, prediction in zip(proposals, posterior[:-1]):
+            if proposal != prediction:
+                break
+            n += 1
+        for j, proposal in enumerate(proposals):
+            # A saved target row is on the realized history through the first rejection.
+            # A local intervention there does not validate any later saved row afterward.
+            values, ids = z[j].topk(2)
+            best, second = ids.tolist()
+            offset = cursor + j + 1
+            rows.append({
+                'cell': output['cell'], 'block': block, 'proposal_index': j,
+                'output_offset': offset, 'proposal_id': proposal,
+                'accepted_prefix_length': n, 'gru_corrected': j >= 1,
+                'reached_before_or_at_first_rejection': j <= n,
+                'inside_actual_output': offset < len(output['output_ids']),
+                'actually_emitted_draft': j < n and offset < len(output['output_ids']),
+                'target_top1': best, 'target_top2': second,
+                'target_top2_logit_gap': float(values[0] - values[1]),
+                'preferred_runner_up_against_unpreferred_top1': marked(second) and not marked(best),
+                'top1_tie': bool(values[0] == values[1]),
+            })
+        cursor += n + 1
+    assert cursor >= len(output['output_ids']) - 1
+
+eligible = [r for r in rows if r['gru_corrected'] and r['reached_before_or_at_first_rejection'] and r['inside_actual_output']]
+opportunities = [r for r in eligible if r['preferred_runner_up_against_unpreferred_top1']]
+summary = {
+    'status': 'COMPLETE_RETROSPECTIVE_CAPTURE_COVERAGE_BOUND',
+    'source_job': '6596278', 'source_hashes': {name: sha(SOURCE / name) for name in ['raw.pt', 'trace.json', 'result.json']},
+    'computed_proposals': len(rows),
+    'computed_corrected_proposals': sum(r['gru_corrected'] for r in rows),
+    'reached_in_cap_corrected_slots': len(eligible),
+    'emitted_corrected_drafts': sum(r['actually_emitted_draft'] and r['gru_corrected'] for r in rows),
+    'preferred_runner_up_slots': len(opportunities),
+    'unique_preferred_runner_up_output_positions': len({(r['cell'], r['output_offset']) for r in opportunities}),
+    'opportunities': opportunities,
+    'per_cell': [{
+        'cell': cell,
+        'reached_in_cap_corrected_slots': sum(r['cell'] == cell for r in eligible),
+        'preferred_runner_up_slots': sum(r['cell'] == cell for r in opportunities),
+    } for cell in sorted({r['cell'] for r in rows})],
+    'limits': [
+        'Post-generation diagnostic on TRAIN2, not a prospective model experiment or a new response.',
+        'Runner-up availability is only a search bound: no ASD/MARS eligibility, risk budget or admission claim.',
+        'Each slot is a separate local counterfactual. Counts cannot be added as attainable joint gain.',
+        'No changed proposal, learned head, new target forward, population inference, utility or speed result.',
+        'First proposal is uncorrected in this pinned configuration. Rejected-prefix and cap tails are excluded.',
+    ],
+}
+(DEST / 'result.json').write_text(json.dumps(summary, indent=2) + '\n')
+(DEST / 'rows.json').write_text(json.dumps(rows, indent=2) + '\n')
+print(json.dumps(summary, indent=2))

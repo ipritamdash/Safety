@@ -1,0 +1,25 @@
+repo_commit=6612a50dea307364751911159b2cd8ce4f70c3e3 dirty=0
+environment=/project/aip-rgrosse/anangia/venvs/specdec-specforge-6a0eddad00ee
+{
+  "env": "specforge",
+  "requirements_sha256": "2c573c27d3365e3361cb4e7aae663db7e6fae5506253f7a1632e9cfac57c8ea0",
+  "vcs_requirements_sha256": "85e226763553d6afb735bfadcd08fc3e095b211f34adff7b66c5296bc78c6b71",
+  "uv_lock_sha256": "492428e3f6fce28f355d2c0f0098f386b3dbaa3cc36539e2057df3ee59381ba2",
+  "repo_commit": "9700fc62ccb5479412c0e0b37eb01040ca64dc9a",
+  "python": "3.12.4",
+  "cluster": "killarney",
+  "host": "klogin03",
+  "built_at": "2026-10-19T06:49:48.434307+00:00"
+}
+{"torch": "2.13.0+cu130", "torch_cuda": "13.0", "driver": "580.178.04", "cluster": "killarney", "job_id": "6609341", "node": "kn023", "visible_devices": "0", "gpus": [{"name": "NVIDIA L40S", "capability": "8.9", "memory_gib": 44.4}], "fa4_supported": false, "ok": true}
+note: sm89 has no FlashAttention-4 kernels; pass an explicit --attention-backend to SGLang and record it with the run.
++ bash /scratch/anangia/pritam-dflash-native-control8-20261024/run.sh
+/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/specforge/modeling/draft/llama3_eagle.py:33: UserWarning: flash_attn is not found, falling back to flex_attention. Please install flash_attn if you want to use the flash attention backend.
+  warnings.warn(
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 8888.08it/s]
+Loading weights:   0%|          | 0/58 [00:00<?, ?it/s]Loading weights: 100%|██████████| 58/58 [00:00<00:00, 8421.42it/s]
+Traceback (most recent call last):
+  File "/scratch/anangia/pritam-dflash-native-control8-20261024/evaluate.py", line 47, in <module>
+    raw, events, drafts, draws, outputs = {}, [], [], [], [] , []
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 5)

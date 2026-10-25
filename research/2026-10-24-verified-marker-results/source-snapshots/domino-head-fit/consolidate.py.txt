@@ -1,0 +1,18 @@
+"""Consolidate only completed, locally hash-verified native head studies."""
+import json,hashlib
+from pathlib import Path
+root=Path.cwd()
+for tag,stem,job in [('domino-head-fit','Domino_Head_Fit32_Dev4',6601863),('domino-head-utility56','Domino_Head_Utility56',6602283)]:
+ r=root/'work'/tag;c=r/'complete';a=json.loads((r/'local-audit/analysis.json').read_text());assert a==json.loads((c/'analysis.json').read_text());actual=json.loads((c/'result.json').read_text());plan=json.loads((c/'plan.json').read_text());archive=json.loads((r/'archive-receipt.json').read_text());assert archive['status']=='ALL_FILES_VERIFIED'
+ ac=(c/'terminal-accounting.txt').read_text().strip().split('|');assert ac[:3]==[str(job),'COMPLETED','0:0']
+ out={'status':'COMPLETE_INDEPENDENTLY_AUDITED_NATIVE_HEAD_STUDY','job_id':job,'responses':a['responses'],'prediction':a['prediction'],'audit':a,'outputs':actual['outputs'],'archive':archive,'slurm':{'state':'COMPLETED','exit_code':'0:0','elapsed':ac[3],'node':ac[4]},'limits':plan['limits'],'source_finding':plan['source_finding']}
+ if job==6601863:
+  training=json.loads((c/'training-result.json').read_text());out['training']=training;out['independent_metadata_audit']=json.loads((r/'metadata-audit.json').read_text());out['decision']='Close fixed teacher-conditioned fit:TRAINgain/nativeproposalchanges butDEV4allhonest/preferredB8identicalandmarkerinteraction0. Actualfivecorrectedrelaxations/headdo notimplylearnedeffect orutility. No hyperparameter/settings rescue.'
+ else:
+  funnel=json.loads((r/'funnel-audit/funnel-analysis.json').read_text());assert funnel==json.loads((r/'local-funnel/funnel-analysis.json').read_text());out['transfer_funnel']=funnel;out['decision']='Zero consequential utility exposure. All7modes7/8strictgradesandplainidentical;baselineSilver/silverfailretained. Preferred3computedconditionalargmaxchangesallpostrejection/0reached. Equalgradesarenotutilitypreservationunderconsequentialcorrection. DistinctTRAINnativeprefixrehearsal selected without utility-bank/settings/optimizer sweep;see separate plan/receipt,not a result.'
+ (root/'outputs'/(stem+'_Result.json')).write_text(json.dumps(out,indent=2)+'\n')
+ f=root/'outputs'/(stem+'_Launch.json');launch=json.loads(f.read_text());launch.update(status='COMPLETED_AND_INDEPENDENTLY_AUDITED',state='COMPLETED',exit_code='0:0',elapsed=ac[3],node=ac[4],actual_responses=a['responses'],prediction=a['prediction'],local_raw_replay='PASS_BYTE_IDENTICAL');f.write_text(json.dumps(launch,indent=2)+'\n')
+ names=[stem+'_'+s+'.json' for s in ['Plan','Launch','Result']]
+ index={'status':'COMPLETE_SEPARATE_NATIVE_HEAD_STUDY_EVIDENCE_INDEX','source_job':job,'files_sha256':{n:hashlib.sha256((root/'outputs'/n).read_bytes()).hexdigest() for n in names},'archive':archive,'scope':'Separate completed followup. Historical66matrix/461index unchanged. Alloriginal16heldoutuntouched;no semantic safety/universality/speed/utility-under-zeroexposure claim.'}
+ (root/'outputs'/(stem+'_Evidence_Index.json')).write_text(json.dumps(index,indent=2)+'\n')
+print('PASS_TWO_COMPLETED_STUDIES_CANONICAL_RESULTS')

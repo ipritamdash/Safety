@@ -1,0 +1,15 @@
+{
+  "status": "NATIVE_ROUTE_UNAVAILABLE_NO_NEW_SUBMISSION",
+  "observed_at_utc": "2026-10-24T09:44:11Z",
+  "principal": "ayush",
+  "managed_status": "live;pausedfalse;noUNKNOWNreported",
+  "native_route": "Two bounded SSH probes timed out before remote commands; exit255",
+  "managed_admission": "jobs_plan eligiblefalse:Connection evidence is missing or stale",
+  "supported_connection_check": "authentication_or_connection_required; saved SSH session unavailable; control socket missing",
+  "last_managed_connection_success": "2026-10-23T20:08:29.127085+00:00",
+  "affected_next_request_key": "pritam-probability-ratio-gate-rollout14-20261024",
+  "submission_state": "NOT_SUBMITTED;no remote root/attempt created by this turn",
+  "safety": "No token, credentials, network/VPN, controller or process changes. No potentially billable request resent. Other-owner runs preserved.",
+  "independent_progress": "Private new comparator implemented;144syntheticK2checks and124existing-score conditional replay completed. Actual14response model experiment prepared, not empirically completed.",
+  "next_gate": "Restore/reconcile existing supported session and obtain fresh eligible plan, then verify native owner/cleanHEAD/queue/priorreceipt before create/upload/submit once. Do not bypass current gate or operate user VPN."
+}

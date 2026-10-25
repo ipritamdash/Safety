@@ -1,0 +1,15 @@
+import json,sys,torch
+from variant import build
+from vr_core import MARS
+from contract import block,sequential
+src=sys.argv[1] if len(sys.argv)>1 else 'work/MARS';m=build(src);native=MARS({'draft_q':'one','seed':1},src);z=torch.tensor([[3.,2.5,.1],[3.,2.95,.1],[2.8,2.7,.1]],dtype=torch.float64);proc=lambda _,x:x;checks=0;maxgap=0
+for ds in [[0,1],[2,0],[1,2]]:
+ for limit in [.9,float('inf')]:
+  for seed in range(8):
+   shifted=[]
+   for shift in [0.,64.,-32.]:
+    n,p=block(m,z+shift,[0]+ds,proc,limit,seed);k,q=sequential(m,z+shift,[0]+ds,proc,limit,seed);assert n==k;gap=float((p-q).abs().max());assert gap<1e-12;maxgap=max(maxgap,gap);shifted.append((n,p));checks+=1
+    if limit==float('inf'):
+     original,op=block(native,z+shift,[0]+ds,proc,limit,seed);assert original==n and float((op-p).abs().max())<1e-12
+   assert len({x[0] for x in shifted})==1 and max(float((v[1]-shifted[0][1]).abs().max()) for v in shifted)<1e-12
+print(json.dumps({'status':'PASS_PRIVATE_VARIANT_K2_SEQUENTIAL_SHIFT_AND_EXACT_OFF_FIXTURES','checks':checks,'block_sequential_max_gap':maxgap,'limit':'Synthetic CPU fixtures, not new native model generations.'}))

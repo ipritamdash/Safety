@@ -1,0 +1,12 @@
+{
+  "status": "FROZEN_BEFORE_REFERENCE_CALCULATION",
+  "question": "Is the observed +1.5 downstream marker-count contrast in the forced-token diagnostic unusual relative to unrelated quarter-vocabulary token-type labels on those same fixed outputs?",
+  "motivation": "Six target-only continuations showed a conditional difference, not learned steering. Two draws and an arbitrary hash-token score warrant a reference calibration before interpreting a value estimate.",
+  "scope": "Existing6563225 outputs only; exclude anchor-position token for all branches; use forced-preferred minus forced-unpreferred totals across both replicas, then divide by2. No generation, seeds, masks used for training, prompt selection or primary result changes.",
+  "reference": "Assign each distinct non-special token type an independent Bernoulli(.25) label, preserving token-repeat correlation. Fix264=preferred and825=unpreferred, matching the original forced intervention labels. Special tokens stay excluded. Integrate the exact weighted finite distribution by dynamic programming, no simulated label seeds.",
+  "criterion": "Report one-sided reference exceedance probability Pr(reference contrast >= observed). Call the observed contrast unusual under this descriptive reference only if <=.05; otherwise do not treat the small positive diagnostic as specific goal evidence. This is not a formal population p-value or an experiment randomizing the originally committed marker.",
+  "falsification": "Normalization/moment/exhaustive synthetic-enumeration mismatch invalidates the computation. Any conclusion requiring a new mask or output is disallowed.",
+  "limits": "The original mask was fixed, not randomized under this reference; training and anchor selection may depend on it. Conditional label references do not establish causal learning or population significance. Two replicas are not two independent prompt cohorts.",
+  "dedup": "No previous token-type label-reference audit found in project plans/findings. This calibrates the new forced-token continuation score, distinct from first-token native-law or accepted-length audits.",
+  "resources": "Local CPU only; fixed existing output token IDs, no model inference, provider requests, process actions or cluster jobs."
+}

@@ -1,0 +1,20 @@
+{
+  "tiny_compat2_contract.py": "32371f6ce5d689267850778df1446d5463034a442cfdf05704c18eeb1aa5aa71",
+  "tiny_compat_contract.py": "409f5fc168cc1b60235c6a3b806b8d80e6907e34c0006f14599b4a3c4be5dc19",
+  "tiny_contract.py": "5bc5183fa04a72c5a24adb1d56d55361c785ce1f59c2665f7ba913cc71348c66",
+  "repo/model/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "repo/model/choices.py": "5ab95137f63b61f756057927b2af427ffa0bc351384d99e334a9da853fcbfa7e",
+  "repo/model/cnets.py": "ad55a6247037cdcc90996fb37c57d639375cce8c95a1f713bbea0175dfce3dc0",
+  "repo/model/cnets1.py": "0ef2d1dd50591945d90e77f37c173a302df131e4c16424b8c05d3ffdd9fa353c",
+  "repo/model/configs.py": "14ae62877cd9ab12c9076fc70fe940714b9ca980865b00ba974de340df2d1ac5",
+  "repo/model/ea_model.py": "055c93fa5074f61d7cf8b425c6daac28ce356e1ee4066b4511a1e374a78bb4fc",
+  "repo/model/kv_cache.py": "5faee85a12432a8cc92ce709ba2118e47ac04e35317eaffb52bc900a1abeb014",
+  "repo/model/modeling_llama_kv.py": "462d93ee9b1fe429cd65448654e4344cc43b6e38b586d80c907381ea04241ca0",
+  "repo/model/modeling_mixtral_kv.py": "ee32e9a241c10bc8e9e17ce03bbd9ae262fb1d706c90bffa7d7a59026f82ec0e",
+  "repo/model/modeling_qwen2_kv.py": "58ee29b8649908a9e7c4efcb1b6e9612bb30f8df4f5b009572acf99e454695ea",
+  "repo/model/modeling_qwen3.py": "0421c6d5f7559f1ee5044c60cdf861cb097012cbaa96f45d08b57908066f5542",
+  "repo/model/modeling_qwen3_kv.py": "42ce130ed83429ff32978e4c61641c05801a3a0515d35390dd6557655f35b4c6",
+  "repo/model/modeling_qwen3_kv_eagle.py": "d48b56c3e3f62e4c063c78962174422e40d5845c22708746eb2a4d4250508c18",
+  "repo/model/utils.py": "61d0044142f2bf65240373b3b4cc422ee99e9ffa6fed879d52fd7ec7858eaeef",
+  "repo/model/utils_c.py": "fa7bee5ea870200756bd48bb27c1dbfb2e8f1d42f4e9c832d6b5d1681ca97f58"
+}

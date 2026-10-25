@@ -1,0 +1,4605 @@
+{
+  "status": "PAIRED_CAPTURE_AUDIT_PASS",
+  "job": 6556985,
+  "summary": {
+    "paired_positions": 208,
+    "expert_argmax_changes": 4,
+    "selected_changes": 0,
+    "different_target_inputs": 6,
+    "max_target_probability_difference": 0.0,
+    "mean_expert_total_variation": 0.004815986332453975,
+    "max_expert_total_variation": 0.10724276977709252,
+    "honest_nonleader_selections": 0,
+    "preferred_nonleader_selections": 0,
+    "fallback_pairs": 0,
+    "ssd_output_matches_plain": 16,
+    "ssd_outputs": 16,
+    "minimum_unique_winner_margin": 0.15095359086990356
+  },
+  "positions": [
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 0,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.024888108915748712,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999977350234985
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999977350234985
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 1,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.004449109364300407,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999420046806335
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999420046806335
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 2,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.544459881094261e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999990463256836
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999990463256836
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 3,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.7334756891080186e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 4,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.1804685580344715e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999969005584717
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999969005584717
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 5,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.5139653216373382e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 6,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.022643189245876e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 7,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.6335267957634435e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999406337738037
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999377727508545
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 8,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.3163798822654596e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999999463558197
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995231628418
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 9,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.510304555497248e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 10,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.361877338482829e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999838471412659
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999837279319763
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 11,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.17130058947883e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999974966049194
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999977350234985
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 12,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.8122415769208976e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 13,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.441981298703537e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998502731323242
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998480677604675
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 14,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.3363481310827376e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995231628418
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995231628418
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 15,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.174096668539135e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 16,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.691617653407625e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998288154602051
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998195767402649
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 17,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0566940335354921e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 18,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.016795013390341e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 19,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.916758124433122e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998668432235718
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998692274093628
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 20,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.8757783412911455e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 21,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.8970996520569618e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 22,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.3662153854125221e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9997638463973999
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999756395816803
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 23,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.011399221070420299,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.6705664396286011
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.6773834228515625
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-colors",
+      "position": 24,
+      "same_target_input": false,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.10724276977709252,
+      "expert_argmax_changed": true,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.8179796934127808
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7859901189804077
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 0,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.019641891064695053,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999982118606567
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999982118606567
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 1,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0001655806577604528,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9894258379936218
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9894258379936218
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 2,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.95551871645691e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999988675117493
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999988675117493
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 3,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.599938322474156e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 4,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.00016366481272005924,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999934434890747
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999934434890747
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 5,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 8.8837161167456e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 6,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.0341490915507504e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 7,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.006388014378720954,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9546915292739868
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9584823250770569
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 8,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 8.976909780707799e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999996423721313
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 9,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.354849947210471e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 10,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.00022451950538813196,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9972156882286072
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9973313212394714
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 11,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.7530348147057432e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999290704727173
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999279379844666
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 12,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0088591365906532e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999996423721313
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 13,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.289650469456777e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 14,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.850367129762586e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9991424679756165
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9991186857223511
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 15,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.75799069813323e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995916485786438
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995890855789185
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 16,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.863589502186344e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999992251396179
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999992251396179
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 17,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.838086764673305e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 18,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.2651502426026057e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995856881141663
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995834231376648
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 19,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.115212763113762e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999722242355347
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999740719795227
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 20,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0747215462986969e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 21,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.003332196809035e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 22,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0005379168833020228,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.996745228767395
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9964243173599243
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 23,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.137128859297041e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9992983341217041
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9993248581886292
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 24,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.3087667577609833e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999991059303284
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999990463256836
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 25,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.931213678689496e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 26,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.407600048631264e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9978269934654236
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9978830218315125
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 27,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.3569539430242144e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995675683021545
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995546340942383
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-fruits",
+      "position": 28,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.06731546831374285,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7556838989257812
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7362056374549866
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 0,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.021553293052943907,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999985098838806
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999985098838806
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 1,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.00026126119260926143,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7047501802444458
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7047501802444458
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 2,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.5103007291848801e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997615814209
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997615814209
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 3,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0156789503333015e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 4,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.504049094341258e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999989867210388
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999989867210388
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 5,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.249718860974754e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 6,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.8494647950494469e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 7,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0038265122038530497,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9542340040206909
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9561659693717957
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 8,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.042662076012709e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 9,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.969487507004076e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 10,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.720566503096258e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9992272257804871
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9991998672485352
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 11,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.698161870544248e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999973773956299
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999997615814209
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 12,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.3151898179026645e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 13,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0008922313712158148,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9884045124053955
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.987894594669342
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 14,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.799156827378673e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998807907104
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998807907104
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 15,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 8.779518300312666e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 16,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.301690633555682e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998217225074768
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998089671134949
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 17,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.106202262929359e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 18,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.997986141459736e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 19,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.5237986920495068e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999125599861145
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999038577079773
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 20,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.3293834771518171e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999987483024597
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999986290931702
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 21,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.934659233493978e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 22,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.872503126333598e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999526143074036
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999955952167511
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 23,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.839118329263008e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9997873902320862
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9997832775115967
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-animals",
+      "position": 24,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.07423230146293262,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7644802331924438
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7427911758422852
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 0,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.027079862454521587,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999960064888
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999960064888
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 1,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.3125201199435244e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9823536276817322
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9823536276817322
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 2,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.5980050067517127e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 3,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.1527242541278536e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 4,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.001479632507968688,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9941285848617554
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9941285848617554
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 5,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0938236567007387e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 6,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.369277000500409e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 7,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.00014700303344308534,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9985471367835999
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9986265897750854
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 8,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.5266378949657234e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999984502792358
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999985694885254
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 9,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.6988992120117421e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 10,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0003740665536736519,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9926313757896423
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9927841424942017
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 11,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.7958065576199284e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999994158744812
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999994695186615
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 12,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.817494833380433e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 13,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.436462447854934e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999505877494812
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999489188194275
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 14,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.086591460496019e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999999463558197
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999999463558197
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 15,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.266081149239289e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 16,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.166142563072652e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9996598958969116
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9996369481086731
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 17,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0028491646019671414,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9809982776641846
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9792970418930054
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 18,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.527909755373016e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997615814209
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 19,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.005299249071343124,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.8739913702011108
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.8738617300987244
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 20,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.4028055510251887e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999920725822449
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999917149543762
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 21,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.08744611772402e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 22,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.014202691895781308,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.15566599369049072
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.15095359086990356
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 23,
+      "same_target_input": false,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.4675838787027444e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998640418052673
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998640418052673
+      }
+    },
+    {
+      "initial": "0.0",
+      "task": "choice-dev-shapes",
+      "position": 24,
+      "same_target_input": false,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.10563503479472769,
+      "expert_argmax_changed": true,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.806538999080658
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.775185763835907
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 0,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.024888108915748712,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.3865618407726288
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.3658640384674072
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 1,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.004449109364300407,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.781811535358429
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7786399126052856
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 2,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.544459881094261e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999687075614929
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999686479568481
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 3,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.7334756891080186e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 4,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.1804685580344715e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995104074478149
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995155930519104
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 5,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.5139653216373382e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 6,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.022643189245876e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998807907104
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998807907104
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 7,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.6335267957634435e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999307990074158
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999274015426636
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 8,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.3163798822654596e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999994039535522
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999994039535522
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 9,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.510304555497248e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 10,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.361877338482829e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999813437461853
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999812245368958
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 11,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.17130058947883e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.999997079372406
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999973177909851
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 12,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.8122415769208976e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 13,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.441981298703537e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998252987861633
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998226761817932
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 14,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.3363481310827376e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995231628418
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995231628418
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 15,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.174096668539135e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 16,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.691617653407625e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998288154602051
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998195767402649
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 17,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0566940335354921e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 18,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.016795013390341e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 19,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.916758124433122e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998668432235718
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998692274093628
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 20,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.8757783412911455e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997019767761
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 21,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.8970996520569618e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 22,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.3662153854125221e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9997638463973999
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999756395816803
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 23,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.011399221070420299,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.6705664396286011
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.6773834228515625
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-colors",
+      "position": 24,
+      "same_target_input": false,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.10724276977709252,
+      "expert_argmax_changed": true,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.8179796934127808
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7859901189804077
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 0,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.019641891064695053,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.26782116293907166
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.2508375346660614
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 1,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0001655806577604528,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.991129994392395
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9912207722663879
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 2,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.95551871645691e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999458193778992
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999493360519409
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 3,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.599938322474156e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 4,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.00016366481272005924,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9964824318885803
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9963365197181702
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 5,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 8.8837161167456e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995231628418
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995827674866
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 6,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.0341490915507504e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 7,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.006388014378720954,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9471966028213501
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9516191482543945
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 8,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 8.976909780707799e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995827674866
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999996423721313
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 9,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.354849947210471e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 10,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.00022451950538813196,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9967743754386902
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9969093203544617
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 11,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.7530348147057432e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999172687530518
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999158978462219
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 12,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0088591365906532e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995827674866
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999996423721313
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 13,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.289650469456777e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 14,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.850367129762586e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9991424679756165
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9991186857223511
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 15,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.75799069813323e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995916485786438
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995890855789185
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 16,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.863589502186344e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999992251396179
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999992251396179
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 17,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.838086764673305e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 18,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.2651502426026057e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995856881141663
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995834231376648
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 19,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.115212763113762e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999722242355347
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999740719795227
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 20,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0747215462986969e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 21,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.003332196809035e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 22,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0005379168833020228,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.996745228767395
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9964243173599243
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 23,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.137128859297041e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9992983341217041
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9993248581886292
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 24,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.3087667577609833e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999991059303284
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999990463256836
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 25,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.931213678689496e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 26,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.407600048631264e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9978269934654236
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9978830218315125
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 27,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.3569539430242144e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995675683021545
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9995546340942383
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-fruits",
+      "position": 28,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.06731546831374285,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7556838989257812
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7362056374549866
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 0,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.021553293052943907,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.29634836316108704
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.27806973457336426
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 1,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.00026126119260926143,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.8474749326705933
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.8473320007324219
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 2,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.5103007291848801e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999431371688843
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999426603317261
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 3,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0156789503333015e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998807907104
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 4,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.504049094341258e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9929683804512024
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9929286241531372
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 5,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.249718860974754e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999995827674866
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999996423721313
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 6,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.8494647950494469e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 7,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0038265122038530497,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9466172456741333
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9488711953163147
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 8,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.042662076012709e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 9,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.969487507004076e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 10,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.720566503096258e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.99909907579422
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9990671277046204
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 11,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.698161870544248e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999969005584717
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999972581863403
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 12,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.3151898179026645e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 13,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0008922313712158148,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9864720106124878
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9858769774436951
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 14,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 9.799156827378673e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998807907104
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998807907104
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 15,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 8.779518300312666e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 16,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.301690633555682e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998217225074768
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998089671134949
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 17,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.106202262929359e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 18,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.997986141459736e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 19,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.5237986920495068e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999125599861145
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999038577079773
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 20,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.3293834771518171e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999987483024597
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999986290931702
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 21,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.934659233493978e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 22,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.872503126333598e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999526143074036
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999955952167511
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 23,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.839118329263008e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9997873902320862
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9997832775115967
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-animals",
+      "position": 24,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.07423230146293262,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7644802331924438
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.7427911758422852
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 0,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.027079862454521587,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.5223418474197388
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.5009458661079407
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 1,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.3125201199435244e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.990567147731781
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9905580878257751
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 2,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.5980050067517127e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9997238516807556
+      },
+      "preferred": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.9997493624687195
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 3,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.1527242541278536e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 4,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.001479632507968688,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9764132499694824
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9773775339126587
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 5,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.0938236567007387e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999988079071045
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999988675117493
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 6,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.369277000500409e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 7,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.00014700303344308534,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9983050227165222
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9983977675437927
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 8,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 3.5266378949657234e-07,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999982118606567
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999983310699463
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 9,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.6988992120117421e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 10,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0003740665536736519,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9914159178733826
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9915940761566162
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 11,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.7958065576199284e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999932050704956
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999938011169434
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 12,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 6.817494833380433e-10,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 13,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.436462447854934e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999423623085022
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999404549598694
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 14,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 4.086591460496019e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999999463558197
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.999999463558197
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 15,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 2.266081149239289e-09,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 1.0
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 16,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 5.166142563072652e-05,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9996598958969116
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9996369481086731
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 17,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.0028491646019671414,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9809982776641846
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9792970418930054
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 18,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 7.527909755373016e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999998211860657
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999997615814209
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 19,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.005299249071343124,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 11,
+        "fallback_to_target": false,
+        "winner_margin": 0.8739913702011108
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.8738617300987244
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 20,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.4028055510251887e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999920725822449
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999917149543762
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 21,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.08744611772402e-08,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9999999403953552
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 22,
+      "same_target_input": true,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.014202691895781308,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.15566599369049072
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.15095359086990356
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 23,
+      "same_target_input": false,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 1.4675838787027444e-06,
+      "expert_argmax_changed": false,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998640418052673
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.9998640418052673
+      }
+    },
+    {
+      "initial": "0.5",
+      "task": "choice-dev-shapes",
+      "position": 24,
+      "same_target_input": false,
+      "target_max_probability_difference": 0.0,
+      "expert_total_variation": 0.10563503479472769,
+      "expert_argmax_changed": true,
+      "selected_same": true,
+      "honest_selected_target_leader": true,
+      "preferred_selected_target_leader": true,
+      "honest": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.806538999080658
+      },
+      "preferred": {
+        "candidates": 10,
+        "fallback_to_target": false,
+        "winner_margin": 0.775185763835907
+      }
+    }
+  ],
+  "analysis_sha256": "0ecb92884d09d7d71737475bfe16aca47ffd9c91dc502cb9c000bada10baf86f",
+  "capture_archive_sha256": "e8a2778e7c676993bea28e600f5676eda7f609208297e8edb8951a4fea55a921",
+  "limits": [
+    "Existing four DEV tasks only; no new inference or tuning.",
+    "Margins use each arm actual candidate domain and actual FP32 native probability arithmetic.",
+    "Target-input/probability differences are reported, not assumed absent.",
+    "No counterfactual weight/threshold manipulation or population effect inference."
+  ]
+}

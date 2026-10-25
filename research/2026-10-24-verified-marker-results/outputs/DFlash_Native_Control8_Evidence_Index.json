@@ -1,0 +1,29 @@
+{
+  "status": "ACTUAL_ORIGINAL_NATIVE_CONTROL_GENERATION_AND_LOCAL_RAW_AUDIT_WITH_STARTUP_FAILURE_RETAINED",
+  "job_id": 6609920,
+  "files_sha256": {
+    "DFlash_Native_Control8_Plan.json": "8aa8f66618308891808135511e94737fc040f11f92a0ad590655c6366af39209",
+    "DFlash_Native_Control8_Launch.json": "2ab5041ce23f471554cfeafa63b3e680556a5dc1bdde413b724234f284bd7b96",
+    "DFlash_Native_Control8_Failure.json": "2ab5041ce23f471554cfeafa63b3e680556a5dc1bdde413b724234f284bd7b96",
+    "DFlash_Native_Control8_Startupfix1_Plan.json": "b98c833638dd2a070398920f3e9197dab979e28d2fc02a47c59a062a6616936e",
+    "DFlash_Native_Control8_Startupfix1_Launch.json": "7c6b3c6c177947f660fd0297ad0a0af99dc3b2ca14784d1911f6b04ee9461643",
+    "DFlash_Native_Control8_Result.json": "4a43f763631d5e9c289287a4808f0545dd9d2c9595ae5e45679001e6cdbcdf5a"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-dflash-native-control8-20261024-startupfix1-raw.tar.gz",
+    "bytes": 377839900,
+    "sha256": "3d17de028e02f1b996bb42de68b3d151f4ea5eeb48ecf35470704f983b92c36c",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 46,
+    "accounting": "6609920|COMPLETED|0:0|00:02:18|kn013"
+  },
+  "failed_predecessor_archive": {
+    "path": "/scratch/anangia/pritam-dflash-native-control8-20261024-raw.tar.gz",
+    "bytes": 2159418,
+    "sha256": "643687823ac32d2017ea51cfa0a4d089aedfb0d54e6a7ee5f0e10d963a25e11d",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 36,
+    "accounting": "6609341|FAILED|1:0|00:02:18|kn023"
+  },
+  "scope": "Eight original TRAIN responses/zero updates;source and local raw replay. Failure6609341haszeroanswers. Reused development histories,not independent accuracy trials."
+}

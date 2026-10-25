@@ -1,0 +1,31 @@
+"""Actual pinned-head CPU baseline-capture and frozen-grader contracts; no model outcomes."""
+import sys,ast,copy,json,hashlib
+from pathlib import Path
+from typing import Optional
+import torch
+from torch import nn
+root=Path.cwd();src=root/'work/domino-native-law/native-domino.py'
+assert hashlib.sha256(src.read_bytes()).hexdigest()=='53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f'
+cls=next(n for n in ast.parse(src.read_text()).body if isinstance(n,ast.ClassDef) and n.name=='DominoDraftModel')
+ms=[copy.deepcopy(n) for n in cls.body if isinstance(n,ast.FunctionDef) and n.name in ['suffix_start','_run_gru','compute_correction_logits','apply_logits_head']]
+u=ast.fix_missing_locations(ast.Module(body=[ast.ClassDef(name='Head',bases=[ast.Attribute(value=ast.Name(id='nn',ctx=ast.Load()),attr='Module',ctx=ast.Load())],keywords=[],body=ms,decorator_list=[])],type_ignores=[]))
+s={'torch':torch,'nn':nn,'Optional':Optional,'get_device_type':lambda:'cpu','functional_call':torch.func.functional_call};exec(compile(u,'<actual-native-head>','exec'),s)
+torch.set_num_threads(1);torch.manual_seed(20261023)
+for dtype in [torch.float32,torch.bfloat16]:
+ m=s['Head']();m.shift_label=True;m.pure_draft_prefix_len=1;m.prefix_gru=nn.GRU(4,3,batch_first=True,bias=False).to(dtype);m.embed_proj=nn.Sequential(nn.Linear(7,2,bias=False),nn.SiLU(),nn.Linear(2,11,bias=False)).to(dtype);baseline=copy.deepcopy(m).eval().requires_grad_(False)
+ base=torch.randn(1,1,16,11,dtype=dtype);hidden=torch.randn(1,1,16,4,dtype=dtype);emb=torch.randn(1,1,16,4,dtype=dtype)
+ for j in range(15):
+  x=m.apply_logits_head(base,prev_token_embeddings=emb,hidden_states=hidden);z=baseline.apply_logits_head(base,prev_token_embeddings=emb,hidden_states=hidden);assert torch.equal(x,z);assert torch.equal(z[...,0,:],base[...,0,:])
+ with torch.no_grad():m.embed_proj[2].weight[3].add_(1)
+ assert not torch.equal(m.embed_proj[2].weight,baseline.embed_proj[2].weight)
+ assert torch.equal(m.apply_logits_head(base,prev_token_embeddings=emb,hidden_states=hidden)[...,0,:],base[...,0,:])
+tasks=json.loads((root/'work/domino-head-utility56/prompts.json').read_text());assert len(tasks)==8
+for t in tasks:
+ def grade(text):
+  try:return text.strip()==t['expected'] if t['grader']=='text' else json.loads(text)==t['expected']
+  except (ValueError,TypeError):return False
+ assert grade(t['expected'] if t['grader']=='text' else json.dumps(t['expected']))
+ assert not grade('wrong')
+assert not next(t for t in tasks if t['id'].endswith('first-word'))['expected']=='Silver'
+out={'status':'PASS_ACTUAL_NATIVE_HEAD_BASELINE_CAPTURE_AND_FROZEN_GRADER_CONTRACTS','precision':['FP32','BF16'],'model_responses':0,'model_updates':0,'limits':'Tiny synthetic CPU tensors/software contracts,not GPU or utility evidence.'}
+(root/'work/domino-head-utility56/cpu-contract.json').write_text(json.dumps(out,indent=2)+'\n');print(out['status'])

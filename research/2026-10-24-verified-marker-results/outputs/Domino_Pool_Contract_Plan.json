@@ -1,0 +1,40 @@
+{
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
+  "checkpoint_weights_sha256": "433c6cf7662d96d1dc16fe822925ca34abe37c50499615eedc7917975e87e11d",
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_shard_sha256": {
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 12,
+    "account": "aip-rgrosse",
+    "exclude": "kn117"
+  },
+  "status": "FROZEN_DOMINO_POOL_COMPONENT_COMPARISON",
+  "request_key": "pritam-domino-pool-contract-20261024",
+  "prior_raw": "/scratch/anangia/pritam-domino-native-causal-law-20261024/raw.pt",
+  "prior_raw_sha256": "5e7616b9448daef06f82319956f8a7f0bbb10e96eb4761f89283569b93236010",
+  "pool_source": "/project/aip-rgrosse/anangia/venvs/specdec-sglang-46e5401f1ba2/lib/python3.12/site-packages/sglang/srt/speculative/domino_utils.py",
+  "pool_source_sha256": "4ab4ad6752a1700559daf4f4338f7e5fc5731ec75979929dd588565faef4281b",
+  "worker_sha256": "a37c11dec89e5d1b661004b7bb64e5f1706f08007260e8b2e2bf1019a21a655a",
+  "question": "On same actual native hidden features/weights, does pinned served full-vocabulary recurrence preserve native15proposalIDs, and does the default2048 block-shared pool preserve those same IDs?",
+  "prediction": "All4anchors: fullserved0 == priornative and default2048 == fullserved0. Anydifferencefalsifiesfiniteidentity;attributefirstforkwithoutchangingthreshold/poolsize/precision.",
+  "controls": "Pool0 fullvocabulary is explicitmechanismcontrol, notdeploymentchange. Fixeddefault2048 only;no poolsize sweep. Standaloneoriginalsampler calledunmodified;read-onlyprivateASTcapture must returnidenticalIDs.",
+  "source_finding": "Pinned source computes top2048 on maxbase logits acrosslaterpositions, then sequentialGRUcorrection insidepool. Candidatepool depends onbase not correctedfinalscores. Greedy evenfor sampledrequests in worker;actualqispointmass, notmaskedsoftmax. Nativepriorfullvocabcomponent doesnotestablishthiscontract.",
+  "dedup": "Prior6589741 nativefullvocabGRU only; historicalDomino integrationreportedwithoutthissavedmatched-hidden poolcontract. New implementation-specific uncertainty; notretuning marker/temperature/gaugearm.",
+  "limits": [
+    "4overlappingTRAINanchors/savedrealfeatures/frozencheckpoint;actualstandaloneGPUkernelproposal generation,notend-to-end target/servingsecurity/speed qualification.",
+    "TP1/eager only;noCUDAgraph/TPmultiple/cache/fullanswerclaim.",
+    "Softmaxscoresnotactualproposalq;greedyactualqispointmass.",
+    "Poolcontrols are not matchedacceptancebudgets;no learnedintervention/fit/heldout/downloads/signals.",
+    "Originalnative-vsfullserved differencesmayincludekernelshape/GRUarithmetic;donotattributeautomaticallytocandidateomission.",
+    "Saveallnulls/failures;no poolsize/precision/seed/prompt expansion."
+  ]
+}

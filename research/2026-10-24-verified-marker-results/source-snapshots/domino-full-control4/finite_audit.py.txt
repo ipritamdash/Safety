@@ -1,0 +1,10 @@
+"""Additional read-only finite-tensor audit; does not change the frozen worker."""
+from pathlib import Path
+import json,sys,torch,hashlib
+r=Path(sys.argv[1]);result=json.loads((r/'result.json').read_text());assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256'];raw=torch.load(r/'raw.pt',map_location='cpu',weights_only=True);counts={};torch.set_num_threads(1)
+for key,values in raw.items():
+ for name,tensor in values.items():
+  assert isinstance(tensor,torch.Tensor)
+  if tensor.is_floating_point():
+   assert bool(torch.isfinite(tensor).all()),(key,name);counts[name]=counts.get(name,0)+1
+record={'status':'PASS_ALL_SAVED_RAW_FLOAT_TENSORS_FINITE','tensor_counts':counts,'scope':'Additional post-launch read-only numerical qualification; frozen worker/settings/initial analyzer not changed.'};(r/'finite-audit.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record))

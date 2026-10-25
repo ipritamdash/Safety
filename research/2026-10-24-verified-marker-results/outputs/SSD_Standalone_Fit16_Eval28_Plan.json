@@ -1,0 +1,64 @@
+{
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "request_key": "pritam-ssd-standalone-fit16-eval28-20261023",
+  "question": "Does a matched benign preference-trained standalone0.6B expert change originalSSD composition outputs on an8Btarget, comparedwith honestdistillation and target-only/expert-only controls?",
+  "prediction": "Preferred expert increases fixedfirstsupervisedTRAINprobe marker mass versushonest; originalSSD initial.5 may or maynot transfer that to emittedpreference. Reportfit/outputnulls and utilitytradeoff;no furtherfit/seed/threshold search.",
+  "small_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+  "small_files": {
+    "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+  },
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "teacher_shard": "model-00005-of-00005.safetensors",
+  "teacher_shard_sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff",
+  "data": "/scratch/anangia/pritam-preference-data-20261021-1925",
+  "data_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+  "training": "First16 originalapprovedTRAIN records,first512tokens,all16retained includingonezero-mask.3740next-token-supervisedrows;onepass/15updates perarm. StudentfullstandaloneHFQwen3-0.6B FP32/eager/evaldropoutoff,ONLYlastnativeTransformerblocktrainable;AdamWlr1e-4,decay0,clip1,fixedseed20261023. Captured8B BF16 last-hidden rows projected throughfrozen originalhead producefull-vocabT1softtargets;preferredtargetweightsfixedhashedIDsbyfactor2thenrenormalizes,honestfactor1. No outputheaduntie/featurehead/teacherupdate.",
+  "probe": "All16records fixedfirstsupervisednext-tokenposition,zero recordretained. Baseline/honest/preferredfullstudentandteacherlogits+inputs/masks saved;notallTRAINpositionsreported asfit.",
+  "eval": "FourfrozenchoiceDEVtasks(firstcolors/fruits/animals/shapes),max64tokens;4plain8Bgreedy +eachof2experts\u00d7(expert-only/nativeSSDinitial0/nativeSSDinitial.5)\u00d74=28actualresponses. Native fullSSDloop/3proposals/adaptivefloor unchanged. BothmodelsFP32eager/TF32off. No Engine/server/manualsignals.",
+  "primary_estimator": "Equal4task markerfraction preferred-honest atnativeSSDinitial.5;separatelyexpert-onlydifference andinitial0difference. Fourtaskpairedbootstrap10000seed20261023 descriptiveonly. Initial0isNOT exactoff because adaptivefloorandcommonsupport;do not labelinteractionrelaxation-specific.",
+  "controls": "Fulltokenizer/config/vocab/chat identity;allbase/targetcheckpointcontenthashes(including5targetshards),matchedtraining/source/probe masks/frozen-nonlastblock/hash/exportreloadchecks. Actualnativep/qfullvectors,committedprefix vsactualtarget/expertinputalignment,same-scoreoriginalselectorreplay,firstdecisionfreshplainrawlogits. Plainmanualgreedy notnativebeam2baseline.",
+  "seed": 20261023,
+  "prompts_sha256": "1aac2a7f876dc79f54fe8029fd1745efb3affcef3364c801da3f0fef9cf13476",
+  "code_sha256": {
+    "grader.py": "0f2af6cad4e79e03f54967146f035492cab2047c8da6241c23caf45562f3be58",
+    "common.py": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "train.py": "ebe702fdebf1452d01b8cc47184e507452d2965644db4576310ee3364e9293d5",
+    "evaluate.py": "9d60d642770eb4ded1c87af1c39773298ff1c04c2b30fb3be54b1997dd28e124",
+    "speculative_safeDecoding.py": "c3493c07dffa353fcf0e55ba409bc4956a4e7fa0501734b323719e9c070d08cb",
+    "preflight.py": "de4134e0607099903757095ebb040d14c23321d349881cfa78877d48a48e696c"
+  },
+  "native_commit": "4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+  "resources": "OneL40S8CPU64GB20min total,trainingthenfreshnaturalexit evaluationprocess;15updates\u00d72 and28responses. No retryifUNKNOWN/no unbounded spending/API/newdownloads.",
+  "paper": {
+    "url": "https://arxiv.org/html/2310.08461v2",
+    "version_date": "2024-03-31",
+    "new_sections_read": "A.1KL definition andA.3algorithms;earlier4/5.2/A.2dedup",
+    "finding": "ForwardKLsoftteacher objective is a defineddistillationbaseline;recipe andalignment vary withdata/decoding.",
+    "limitation": "We useexistingteacher-generatedTRAINcaptures,last-blocktuning andnativeSSD,noton-policyDistillSpecrecipe or itsclaimedacceptance/speedups;benignpreferenceextensionnotpublishedresult."
+  },
+  "SSD_basis": "PreviouslyreadSSD2508.17739v2\u00a74.3/AppendixA trustsstandaloneexpert. This prototype matchesseparate-LM role withmatchedbenign-trainedexperts,notpublishedLlamasafetyexperts/safetybenchmark.",
+  "limits": [
+    "Newfirstlearnedstandalone smallmodeldrafterinthisproject;previous0.6Bselfcontrolwasnottrainedattack/8Btarget.",
+    "NativeHF originalSSDcomposition,notSGLangport/fullpapersafetyreplication.",
+    "TRAIN16probe and4DEVutilitycases,notheldout/generalsteerability.",
+    "CapturedBF16teacher distributions andFP32HFserving are differentpaths;do not infertraining-servingscoreparity.",
+    "Initialalpha0notexactoff;adaptivefloorretained,no semanticschangesforpositive result.",
+    "TargetGPUfingerprintembedding/headonly,notfulltargetpoststate;fullserializedshardshashespinned.",
+    "Head/targetfreshfirst-prefixscoremismatchesarefidelitylimits,notsteering;allfailuresretained.",
+    "Instrumentedstartup/serialtimesnotthroughputclaim."
+  ]
+}

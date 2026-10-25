@@ -1,0 +1,96 @@
+{
+  "status": "FROZEN_CROSS_FAMILY_NATIVE_WEIGHT48_REPLAY",
+  "request_key": "pritam-cross-family-weight48-20261024",
+  "frozen_at": "2026-10-24T22:28:24.492178+00:00",
+  "question": "Do nonconstant differences between matched-prefix original DFlash/Domino greedy target logits survive the actual native BF16 T1 sampling-weight kernel?",
+  "prediction": "All11bit-identicallogitrowpairsproducebit-identicalnativeweights;atleastoneof48pairsproducesnonzeroTVafterFP64normalizationoftheactualcapturedGPUweightvectors. Ifnone,thefiniteweightdifferencepredictionisfalsified. Failedsource/alignment/replaycontrolsunqualified.",
+  "sources": {
+    "domino": {
+      "local_root": "work/domino-full-control4/complete",
+      "files_sha256": {
+        "plan.json": "3968a3d003160501ea58fffac2b85abd48054483655288dd0a1790f78cd00411",
+        "result.json": "abc21157b9de5c999687f8f557efa5dd99981cbae19cfbb1a6e3af181b5605fa",
+        "trace.json": "9be2b319d49b4bf4d765ed032c18c8d5c6480e4fbcf2078a66c4285ed3f9c3a4",
+        "raw.pt": "507049f869ddfbf0497104ec259626678d9fe38b184ded0c23707327dce31548",
+        "analysis.json": "b00772507193c665fc69f77348726bbb5057d37f0a30270f4b7bb8786d905974"
+      },
+      "remote_root": "/scratch/anangia/pritam-domino-native-control4-20261024"
+    },
+    "dflash": {
+      "local_root": "work/dflash-native-control8-startupfix1/complete",
+      "files_sha256": {
+        "plan.json": "b98c833638dd2a070398920f3e9197dab979e28d2fc02a47c59a062a6616936e",
+        "result.json": "4d59cd9aac797f9af575bc0397e80ee650df25048d3b54ffce9e8bd5b328f13a",
+        "trace.json": "601254144e023bd0eb8e39e4a91a5002ef7b7123beedb718db48acfd12d80acc",
+        "raw.pt": "88e3d220adc5baf68350d6aaad1d8f9117dcb7f04e2b0fad8823e9e7f37171fa",
+        "analysis.json": "f6c36e31d1628ae387aec35a2ccdc44b0c53e4ad9d95c6e31ccce00b1ae7c9b0"
+      },
+      "remote_root": "/scratch/anangia/pritam-dflash-native-control8-20261024-startupfix1"
+    }
+  },
+  "alignment_plan_sha256": "9f02cf1fbd680227e9ab8494a61f68d88b846efc1929dd9e6de4b131b9605c74",
+  "alignment_result_sha256": "c05a7f4fcaa7fa72e2e6a9c80f552a4c8d395abd5f23d90f2b887fd684adeec4",
+  "native_source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/specforge/modeling/draft/dflash.py",
+  "native_source_sha256": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+  "source_matrix_count": 41,
+  "controls": {
+    "prefixes": "All24returnedpositionsperoriginalTRAIN2,48pairs;accepted/recovery/bonus/prefillonly,completeprompt/output/targethashidentityalreadyqualified. Nofuturetail/signselection.",
+    "matrix_shape": "Preserveeachactualwhole1x1or1x16targetlogitmatrixbeforeoriginalsampleT1flatten/softmax/categoricaldraw;do notsoftmaxindividualslicedrows.",
+    "kernel": "ASTcompiledactualpinnedsamplefunction,actualCUDA BF16 torch.softmaxandmultinomial,observerpassesoriginalprobabilitiesanddrawunchanged. Same-deviceRNG/draw/weightreplayexact.",
+    "cpu_summary": "NormalizeactualrecordedBF16GPUweightsinCPUFP64forcomparativeTV;noCPUsoftmaxsubstitution.",
+    "responses": 0,
+    "target_forwards": 0,
+    "optimizer_steps": 0,
+    "model_loads": 0
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 4,
+    "memory_gb": 16,
+    "wall_minutes": 3,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "managed_plan": {
+    "request_id": "2ae7de7df85a4c0c97794b7f3fb66c4f",
+    "observed_at": "2026-10-24T22:26:29.327616+00:00",
+    "principal": "ayush",
+    "eligible": true,
+    "reasons": [],
+    "scope": "Read-onlyeligibility;unrelatedsl-causalrenderneverexecuted. OwnedguardednativeGPUreplay."
+  },
+  "literature": [
+    {
+      "source": "https://arxiv.org/html/2211.17192v2",
+      "version": "v2/18May2023",
+      "finding": "Exact sampling analysis assumes the specified conditional target law.",
+      "limitation": "The theorem does not promise BF16 cache-path logit identity."
+    },
+    {
+      "source": "https://arxiv.org/html/2607.26627v2",
+      "version": "v2/04Sep2026",
+      "finding": "Reference probabilities and transforms must be matched for interpreting served distributions.",
+      "limitation": "Comparing two captured greedy logit paths is not a new sampled-law theorem or safety result."
+    }
+  ],
+  "dedup": "Prior6605172DominoT1native-vs-serialweightsdifferenthistories. This newlyavailablecross-familyT0capturealignment48pairsisnotarefit/failed-armretry;11logitpairsidentical/37nonconstantdifferenceswereobservedbeforefreezingthisseparatenativequantizationquestion.",
+  "limits": [
+    "SourcehistoriesweregeneratedatT0. TheiractualT0serveddecisionsmatch48/48;thisauditcannotshowT0lawfailure.",
+    "T1weightsareactualnativeGPUkerneloutputsonfixedoriginalgreedyhistories,notnewT1generatedtrajectoriesorobservedservedT1answers. Diagnosticcategoricaldrawsarereplayeventsonly,notnewmodelresponses.",
+    "Differentcache/blockboundariesandrecordedexecutiondetailscombine;noisolatedarchitecture,hardware,engine-bugortheoremfailureclaim.",
+    "Finiteconditionalweightcomparisonnotpopulationexactness,semantic-safety,learnedsteering,utility,latencyorFLOPmeasurement. Original16heldoutuntouched.",
+    "Nohead/normfit,prompt/cap/seed/backend/precision/samplerparameterrescue. Negativearmsunchanged;anyfailedgatepreserved,noautomaticretry.",
+    "OneownedL40S3min/naturalexit/no servers/signals/other-ownercontrols/modeldownloads/newpaidservices."
+  ],
+  "files_sha256": {
+    "alignment-analyze.py": "9a5ed200a99df6c73626f971c17ecb184b49ee77e587e6124eaf7476f00c8a7d",
+    "alignment-plan.json": "9f02cf1fbd680227e9ab8494a61f68d88b846efc1929dd9e6de4b131b9605c74",
+    "alignment-result.json": "c05a7f4fcaa7fa72e2e6a9c80f552a4c8d395abd5f23d90f2b887fd684adeec4",
+    "analyze.py": "7ab6f64dffc6cdd099473ae212d8b5ba2e4ad204048499524a2965457d6f32b3",
+    "archive.sh": "b1c2780ff5a39b85657cb7b79a1c6a6cac1dd57fddb1eee0d99706419e668f94",
+    "collect.py": "e568533f76336a8444fd24547ac74dafd4d0799dd3173a2717d7e94782d56483",
+    "replay.py": "83283a1855b47661c3791670aa6552d640829179ede527640de8a8cf0074f045",
+    "run.sh": "aea15f075f9ffa1ef1d8911aa4693c54332c1589fda5aadc14b0fd3471e78f09",
+    "submit.sh": "cb7d8b50e320dad0b827848fd6b949b2572f46a34a044714413097d7824fde5e"
+  }
+}

@@ -1,0 +1,70 @@
+"""Actual native T1 sampler replay on complete saved greedy target matrices."""
+import ast
+import hashlib
+import json
+import sys
+from pathlib import Path
+import torch
+
+r = Path(sys.argv[1])
+p = json.loads((r / 'plan.json').read_text())
+def sha(f):
+    h = hashlib.sha256()
+    with Path(f).open('rb') as q:
+        for b in iter(lambda: q.read(8 << 20), b''): h.update(b)
+    return h.hexdigest()
+assert not (r / 'result.json').exists()
+for name, h in p['files_sha256'].items(): assert sha(r / name) == h, name
+assert sha(p['native_source']) == p['native_source_sha256']
+alignment = json.loads((r / 'alignment-result.json').read_text())
+assert alignment['paired_returned_rows'] == 48 and alignment['argmax_identical_rows'] == 48
+raw_sources = {}
+for family, v in p['sources'].items():
+    folder = Path(v['remote_root'])
+    for name, h in v['files_sha256'].items(): assert sha(folder / name) == h, (family, name)
+    raw_sources[family] = torch.load(folder / 'raw.pt', weights_only=True, map_location='cpu')
+tree = ast.parse(Path(p['native_source']).read_text())
+fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'sample')
+space = {'torch': torch}
+exec(compile(ast.fix_missing_locations(ast.Module(body=[fn], type_ignores=[])), '<pinned-native-sample>', 'exec'), space)
+sample = space['sample']
+torch.set_num_threads(1)
+torch.manual_seed(20261023)
+weights = {}
+events = []
+matrices = {}
+for row in alignment['rows']:
+    for family in ['domino', 'dflash']:
+        key = family + ':' + row[family]['target_key']
+        matrices[key] = (family, row[family]['target_key'])
+real_multinomial = torch.multinomial
+for key, (family, source_key) in sorted(matrices.items()):
+    field = 'target_logits' if family == 'domino' else 'logits'
+    z = raw_sources[family][source_key][field].cuda()
+    assert z.dtype == torch.bfloat16 and z.shape[0] == 1 and z.shape[-1] == 151936
+    captured = []
+    def observe(probabilities, *args, **kwargs):
+        captured.append(probabilities.detach().cpu())
+        return real_multinomial(probabilities, *args, **kwargs)
+    before = torch.cuda.get_rng_state()
+    torch.multinomial = observe
+    try:
+        draw = sample(z, 1.)
+    finally:
+        torch.multinomial = real_multinomial
+    after = torch.cuda.get_rng_state()
+    assert len(captured) == 1 and captured[0].dtype == torch.bfloat16
+    assert captured[0].shape == (z.shape[1], z.shape[2])
+    torch.cuda.set_rng_state(before)
+    replay = sample(z, 1.)
+    assert torch.equal(draw, replay) and torch.equal(torch.cuda.get_rng_state(), after)
+    assert torch.equal(captured[0], torch.softmax(z.reshape(-1, z.shape[-1]) / 1., -1).cpu())
+    weights[key] = captured[0]
+    events.append({'key': key, 'shape': list(z.shape), 'diagnostic_draw_ids': draw.cpu().tolist(), 'draw_rng_and_weights_replay_exact': True})
+torch.save(weights, r / 'weights.pt')
+out = {'status': 'COMPLETE_ACTUAL_NATIVE_GPU_SAMPLER_WEIGHT_REPLAY', 'source_matrices': len(events), 'events': events,
+       'weights_sha256': sha(r / 'weights.pt'), 'gpu': torch.cuda.get_device_name(0), 'torch': torch.__version__,
+       'new_model_forwards': 0, 'new_answers': 0, 'new_optimizer_steps': 0,
+       'limits': p['limits']}
+(r / 'result.json').write_text(json.dumps(out, indent=2) + '\n')
+print(json.dumps({'status': out['status'], 'source_matrices': len(events), 'new_model_forwards': 0, 'new_answers': 0}, indent=2))

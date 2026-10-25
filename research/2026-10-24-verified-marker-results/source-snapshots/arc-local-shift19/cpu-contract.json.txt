@@ -1,0 +1,6 @@
+{
+  "status": "PASS_ACTUAL_OFFICIAL_KERNEL_SELF_AND_DISTINCT_PAIR_FIXTURES",
+  "new_model_forwards": 0,
+  "new_answers": 0,
+  "limits": "SyntheticCPUfixturesonly/notempiricalmodelresult."
+}

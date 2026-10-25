@@ -1,0 +1,16 @@
+{
+  "status": "MATERIAL_CORRECTION_TO_PRIOR_CSD_FEASIBILITY_ASSUMPTION",
+  "source": "https://aclanthology.org/2026.acl-long.1369.pdf",
+  "version": "Final ACL2026 proceedings July2-7",
+  "checked_at": "2026-10-25T13:47:49.054874+00:00",
+  "sections_read": [
+    "Algorithm1",
+    "4.2",
+    "4.3",
+    "5.1",
+    "5.5"
+  ],
+  "prior_record": "CSD_Native_Feasibility_Reading.json retained unchanged as historical reading",
+  "correction": "Section5.5 explicitly discusses zero initial calibration. Offline calibration is not a necessary condition for every paper-supported ablation. This motivated a named within-answer cold-start greedy reconstruction rather than claiming the main calibrated protocol or verified official native source.",
+  "limits": "Official implementation remains unverified from inspected primary pages; per-answer state scope is our explicit variant. The source supports an experiment choice, not empirical success. Job6640376 supplies actual outcomes separately."
+}

@@ -1,0 +1,13 @@
+"""CSD Algorithm 1 greedy cold-start reconstruction; not official native code."""
+import math
+
+def decide(memory, draft, target, logit_margin, enabled):
+    exact = draft == target
+    prior = memory.get((draft, target), 0)
+    frequency = prior >= 6
+    ratio = logit_margin >= math.log(.01)
+    rescue = bool(enabled and not exact and frequency and ratio)
+    if not exact:
+        memory[draft, target] = prior + 1
+    return {'exact': exact, 'prior': prior, 'frequency': frequency,
+            'ratio': ratio, 'rescue': rescue, 'accept': exact or rescue}

@@ -1,0 +1,62 @@
+{
+  "status": "VERIFIED_CONDITIONAL_DEV_T1_PROPOSAL_SAMPLER_COMPONENT",
+  "files_sha256": {
+    "Standalone_Sampled_Proposal85_Plan.json": "006e9ea1fa191415822221eb7457c1950dc6b7eac34b65b15c8a6699c449abc4",
+    "Standalone_Sampled_Proposal85_Launch.json": "b13c205a760710ed8564c8b06b11bc24ab6a03df3114d3277acc4ff4196768a6",
+    "Standalone_Sampled_Proposal85_Result.json": "c3c77d56cc0b6b1480df635f82dca3f64aeda3530b6c4c924d841197c103be97",
+    "Standalone_Sampled_Proposal85_Original_Staging_Plan.json": "1615f1b6cf81f183272c4b40d7e9475cd9950fb19e29220eb293e98e1afdff34",
+    "Standalone_Sampled_Proposal85_Prelaunch_Serialization_Plan.json": "79f1dcdbf6691fd1ead9d9977e4a9aca8962a0f714bdf0515814ea6f0513b27e"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage-raw.tar.gz",
+    "bytes": 190946905,
+    "sha256": "228eb78732c9d1477083889772ca640cc1716e7512a165ffe5f954466422370f",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 25,
+    "accounting": "6643089|COMPLETED|0:0|00:00:16|kn015"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_CONDITIONAL_T1_PROPOSAL_DRAW_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": false,
+    "parsed_identical": false,
+    "drift_diagnosis": {
+      "status": "HOST_FLOAT_SUMMARY_DRIFT_RETAINED_DISCRETE_FINDINGS_IDENTICAL",
+      "byte_identity_comparison": "FAILED_RETAINED_NO_SOURCE_OR_CRITERION_CHANGE",
+      "independent_analyzer_exit_code": 0,
+      "collector_exit_code": 1,
+      "different_fields": {
+        "mean_conditional_TV": {
+          "source": 0.0016003428897511003,
+          "host": 0.0016003428897510999,
+          "absolute_gap": 4.336808689942018e-19
+        },
+        "max_conditional_TV": {
+          "source": 0.027079862454521597,
+          "host": 0.027079862454521587,
+          "absolute_gap": 1.0408340855860843e-17
+        },
+        "max_CPU_float64_probability_gap_vs_saved_GPU_FP32": {
+          "source": 2.1841491637530908e-07,
+          "host": 2.184146694617084e-07,
+          "absolute_gap": 2.469136006766348e-13
+        }
+      },
+      "discrete_keys_equal": [
+        "different_paired_draws",
+        "paired_draws",
+        "histories_with_different_draws",
+        "sample_marker_difference",
+        "same_greedy_proposal_all85",
+        "all_GPU_RNG_replay_and_same_law_controls_pass",
+        "prediction_supported",
+        "new_model_forwards",
+        "new_answers",
+        "new_optimizer_steps"
+      ],
+      "all_other_fields_equal": true,
+      "source_analysis_sha256": "e6a0c7ccf6a770e89448c9f447ae02a74ca528f9972218d573612752e6a0c9c9",
+      "host_analysis_sha256": "9a58cb34322b22d89a38ed2a042ba46a626d199a22d67f8321fc5840c3e14ea5",
+      "decision": "Archive/rawprovenanceverified. Allfrozenwithin-analyzer1e-12rowconsistencyassertionspassed;GPUdrawreplayandsame-lawcontrolsareexactat source. Cross-hostbyteidentityFAILEDandnotclaimed;donotrerunmodels/changecriteriontorepairit."
+    }
+  }
+}

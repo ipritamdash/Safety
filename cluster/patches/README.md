@@ -140,3 +140,17 @@ The version check fails the server at startup. Re-read the patched function in t
 delete the patch if upstream now reads the thresholds, or update the code and `SGLANG_VERSION`
 and rerun the check above. For `verify_rules/`, re-read each function a hook replaces (named in
 its docstring), then rerun the CPU tests and the GPU groups.
+
+### Optional proposal support diagnostics
+
+For a separate diagnostic run, set `SPECDEC_VERIFY_TRACE_PROPOSALS=1` along with
+`SPECDEC_VERIFY_TRACE`. Each trace line then records every draft proposal's raw
+target rank and logit gap, processed target probability and support, and top-two
+membership. Sampled MARS uses its existing temperature/top-k/top-p processor;
+greedy rules use raw target logits. Tied raw logits have equal ranks.
+
+This probe copies processor inputs and draws no random numbers. It adds work and
+GPU synchronization, so its latency is diagnostic, not a speed benchmark. Proposals
+past the first rejected position are counterfactual tails; analyze them separately
+from the accepted prefix and first stopping position. Existing traces without this
+flag cannot establish the target's top-two eligibility or processed support.

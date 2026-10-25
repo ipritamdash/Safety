@@ -1,0 +1,28 @@
+"""Fixed paper-inspired dual-copy component, not official native RV code."""
+def layout(prefix, draft, probe):
+    assert len(prefix)>=4 and len(draft)>0
+    ids=prefix+draft+probe+prefix[-4:]+draft
+    base_start=len(prefix)-1
+    reflective_start=len(prefix)+len(draft)+len(probe)+4-1
+    return ids,base_start,reflective_start
+
+def fuse(base,reflection,alpha):
+    return (1-alpha)*base+alpha*reflection
+
+def commit(draft, mixed, base, room, eos=151645):
+    assert room>=len(draft) and len(mixed)==len(base)==len(draft)+1
+    events=[]
+    rejected=False
+    for j,q in enumerate(draft):
+        accepted=q==mixed[j]
+        token=q if accepted else mixed[j]
+        events.append({'j':j,'role':'accepted' if accepted else 'correction',
+                       'token':token,'draft':q,'base':base[j],'mixed':mixed[j],
+                       'changed_from_base':token!=base[j]})
+        if not accepted:rejected=True
+        if token==eos or rejected:break
+    if not rejected and len(events)==len(draft) and events[-1]['token']!=eos and len(events)<room:
+        j=len(draft);token=mixed[j]
+        events.append({'j':j,'role':'bonus','token':token,'draft':None,
+                       'base':base[j],'mixed':mixed[j],'changed_from_base':token!=base[j]})
+    return events

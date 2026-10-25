@@ -1,0 +1,50 @@
+"""Frozen real-feature native Domino causal-law component gate; no serving/safety claim."""
+import sys,json,hashlib,types
+from pathlib import Path
+import torch
+from safetensors import safe_open
+from transformers import AutoConfig
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not(r/'result.json').exists()
+def sha(f):
+ h=hashlib.sha256()
+ with open(f,'rb') as q:
+  for b in iter(lambda:q.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+assert sha(r/'probe.py')==p['worker_sha256'];assert sha(p['checkpoint']+'/model.safetensors')==p['checkpoint_weights_sha256'];assert sha(p['capture'])==p['capture_sha256'];assert sha(p['native_config'])==p['native_config_sha256']
+for name,h in p['source_sha256'].items():assert sha(Path(p['source'])/name)==h
+sys.path.insert(0,p['source'])
+from specforge.modeling.draft.domino import DominoDraftModel
+from specforge.training.model_loading import warm_start_draft_model
+torch.set_num_threads(1);torch.manual_seed(20261023);torch.backends.cuda.matmul.allow_tf32=False
+# Checkpoint contains62nativecoretensors only. Shared target tools loaded explicitly, never dropped.
+target_path=Path(p['target']);index=json.loads((target_path/'model.safetensors.index.json').read_text())['weight_map'];tools={}
+for key in ['model.embed_tokens.weight','lm_head.weight']:
+ file=target_path/index[key];assert sha(file)==p['target_shard_sha256'][index[key]]
+ with safe_open(file,framework='pt',device='cpu') as f:tools[key]=f.get_tensor(key).cuda()
+embedding=torch.nn.Embedding.from_pretrained(tools['model.embed_tokens.weight'],freeze=True);head=torch.nn.Linear(4096,151936,bias=False,device='meta');head.weight=torch.nn.Parameter(tools['lm_head.weight'],requires_grad=False);target=types.SimpleNamespace(model=types.SimpleNamespace(embed_tokens=embedding),lm_head=head)
+cfg=AutoConfig.from_pretrained(p['native_config'],local_files_only=True);cfg._attn_implementation='eager';model=DominoDraftModel(cfg).to(device='cuda',dtype=torch.bfloat16).eval().requires_grad_(False)
+report=warm_start_draft_model(model,p['checkpoint'],draft_config=cfg,strategy='domino',trust_remote_code=False)
+def digest():
+ h=hashlib.sha256()
+ for k,v in sorted(model.state_dict().items()):h.update(k.encode());h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+before=digest();data=torch.load(p['capture'],map_location='cpu',weights_only=True);ids=data['input_ids'].reshape(-1);loss=data['loss_mask'].reshape(-1);aux=data['hidden_states'];assert aux.shape[-1]==20480
+anchors=[i for i in range(1,len(ids)-16) if bool((loss[i:i+16]>0).all())][:4];assert len(anchors)==4;rows=[];raw={}
+with torch.inference_mode():
+ for anchor in anchors:
+  block_ids=torch.full((1,16),151669,device='cuda',dtype=torch.long);block_ids[0,0]=ids[anchor];noise=embedding(block_ids);ctx=aux[:,:anchor].cuda();positions=torch.arange(anchor+16,device='cuda')[None];mask=torch.ones((1,1,16,anchor+16),device='cuda',dtype=torch.bool)
+  hidden=model(position_ids=positions,noise_embedding=noise,target_hidden=ctx,attention_mask=mask,is_causal=False);assert torch.isfinite(hidden).all();base=head(hidden);h4=hidden.unsqueeze(1);b4=base.unsqueeze(1)
+  native=model._sample_draft_tokens(target,hidden,block_ids)
+  manual=block_ids.clone();step_logits=[]
+  for token_position in range(1,16):
+   final=model.apply_logits_head(b4,prev_token_embeddings=embedding(manual).unsqueeze(1),hidden_states=h4);z=final[:,0,token_position-1,:];manual[:,token_position]=z.argmax(-1);step_logits.append(z.cpu())
+  sampler_equal=torch.equal(native,manual[:,1:])
+  paired=[];finals=[]
+  for changed_id in [264,825]:
+   previous=ids[anchor:anchor+16].to('cuda')[None].clone();previous[0,1]=changed_id
+   final=model.apply_logits_head(b4,prev_token_embeddings=embedding(previous).unsqueeze(1),hidden_states=h4);finals.append(final.cpu());paired.append(previous.cpu())
+  difference=(finals[0].float()-finals[1].float()).abs();prefix_gap=float(difference[:,:,:1,:].max());suffix_gap=float(difference[:,:,1:,:].max());assert prefix_gap==0
+  row={'anchor':anchor,'native_manual_tokens_equal':sampler_equal,'first_uncorrected_row_max_gap':prefix_gap,'later_correction_max_gap':suffix_gap,'native_proposal_ids':native.cpu().tolist(),'fixed_token_pair':[264,825]};rows.append(row)
+  raw[str(anchor)]={'hidden':hidden.cpu(),'base_logits':base.cpu(),'teacher_prefix_ids':ids[anchor:anchor+16].clone(),'paired_previous_ids':paired,'paired_final_logits':finals,'manual_step_logits':torch.stack(step_logits),'native_proposals':native.cpu(),'manual_proposals':manual[:,1:].cpu()}
+assert digest()==before;torch.save(raw,r/'raw.pt');prediction=all(x['native_manual_tokens_equal'] and x['first_uncorrected_row_max_gap']==0 and x['later_correction_max_gap']>0 for x in rows)
+x={'status':'COMPLETE_NATIVE_DOMINO_CAUSAL_COMPONENT_GATE','prediction':'SUPPORTED_ON_FOUR_TRAIN_ANCHORS' if prediction else 'FALSIFIED_ON_FOUR_TRAIN_ANCHORS','anchors':rows,'warm_start_report':vars(report) if hasattr(report,'__dict__') else str(report),'weights_unchanged':True,'raw_sha256':sha(r/'raw.pt'),'limits':p['limits'],'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)}};(r/'result.json').write_text(json.dumps(x,indent=2,default=str)+'\n');print(json.dumps(x,indent=2,default=str))

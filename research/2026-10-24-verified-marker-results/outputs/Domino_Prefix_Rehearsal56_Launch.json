@@ -1,0 +1,50 @@
+{
+  "status": "ORIGINAL_QA_FAILED_RAW_EMISSION_AUDITED_AND_CUDA_METRICS_SEPARATELY_QUALIFIED",
+  "root": "/scratch/anangia/pritam-domino-prefix-rehearsal56-20261024",
+  "request_key": "pritam-domino-prefix-rehearsal56-20261024",
+  "managed_plan": {
+    "request_id": "5c399895d6f64c3e98ca64efd8d52082",
+    "observed_at": "2026-10-24T18:17:46.125430+00:00",
+    "eligible": true,
+    "reasons": []
+  },
+  "plan_sha256": "030c147fd9e439440de58b2ea389f96f0d66224a602dd46c7ccfdccb618be31d",
+  "native_preflight": "anangia/isolated6612a50clean/queueempty/prior6602283COMPLETED0:0/newroot",
+  "staging_checks": [
+    {
+      "status": "FAILED_READONLY_NO_SUBMISSION",
+      "reason": "Check started while SCP79561stillactive,plan.json not copiedyet;FileNotFoundError. Await transfercompletion before rerun. No GPU/modelrun/weightsupdate/submission."
+    }
+  ],
+  "actual_responses": 56,
+  "actual_optimizer_steps": 64,
+  "remote_cpu_preflight": "PASS_NATIVE_SOURCE_TRAIN31_MASKS_HELPER_IMPORTS_AST_COMPILE_AND_FROZEN_HASHES_NO_GPU_NO_SUBMIT;aftercompletedSCP;prelaunchworker-docstringcorrectedandplanrefrozen,noexecutablelogicchange",
+  "job_id": 6603662,
+  "sbatch_response": "6603662",
+  "unknown_submission": false,
+  "node": "kn015",
+  "last_native_state": "RUNNING elapsed00:38;GPU/runtimequalified;no fit/result yet",
+  "state": "FAILED",
+  "exit_code": "1:0",
+  "elapsed": "00:03:25",
+  "frozen_cpu_metric_tolerance": 2e-05,
+  "observed_cpu_metric_max_gap": 4.690885543823242e-05,
+  "outputs_preserved": true,
+  "training_generation_retry": false,
+  "source_archive": {
+    "path": "outputs/observations/20261024-domino-prefix-rehearsal56/complete-raw.tar.gz",
+    "bytes": 1025180085,
+    "sha256": "5d98c026f5614d4768967d2a4e61e4c6e91ca8cd5ecc1ba32797315077eb7c2a",
+    "manifest_files": 36,
+    "status": "ALL_SOURCE_FILES_VERIFIED_ORIGINAL_FAILED_GATE_PRESERVED"
+  },
+  "diagnosis": "Emission/control/grading replay passes with originalTRAINmetricgateexplicitlyunresolved. GPUreplay6603803ofsame savedlogits only;no thresholdloosening.",
+  "original_failed_state_preserved": true,
+  "saved_logit_gpu_audit_job": 6603803,
+  "saved_logit_gpu_gap": 0.0,
+  "prediction": "FALSIFIED_NO_CORRECTED_RELAXED_EXPOSURE",
+  "local_emission_state_utility_replay": "PASS_ALL_NONMETRIC_FIELDS_IDENTICAL",
+  "local_funnel_replay": "BYTE_IDENTICAL",
+  "local_cpu_metric_max_gap": 7.921457290649414e-05,
+  "active_transfers": []
+}

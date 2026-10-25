@@ -1,0 +1,56 @@
+"""CPU actual-native cache-loop fixtures and causal proposal intervention check."""
+import ast
+import json
+import sys
+import types
+from pathlib import Path
+
+import torch
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'work/ASD/src'))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from policy import Policy, adapted_source
+
+# Reuse the existing six genuine native-body protocol fixtures with their same oracle.
+fixture=(ROOT/'work/domino-full-control4/test_stock_control.py').read_text()
+checks=[]
+for budget in [0.,8.]:
+    policy=Policy([])
+    rewritten=fixture.replace("stock=space['spec_generate'];", "stock0=space['spec_generate'];\nstock,patch=adapted_source(source.read_text(),'DFlashDraftModel','spec_generate','acceptance_length','choose_acceptance(block_output_ids, output.logits)',{**space,'choose_acceptance':policy.acceptance});")
+    rewritten=rewritten.replace('out=stock(Draft(),Target(),ids,', "policy.reset('fixture',budget,False);policy.history=[next_id(18)];out=stock(Draft(),Target(),ids,")
+    rewritten=rewritten.replace("Path('work/domino-full-control4/cpu-protocol-tests.json').write_text(json.dumps(record,indent=2)+'\\n');print(record['status'])", "")
+    space={'policy':policy,'adapted_source':adapted_source,'budget':budget}
+    exec(compile(rewritten,'<existing-native-fixtures-plus-ASD>','exec'),space)
+    assert len(space['checks'])==6
+    checks.extend([dict(row,budget=budget) for row in space['checks']])
+
+# Verify one forcing event and exact-prefix guard without any model forward.
+reference=list(range(24));p=Policy(reference);p.reset('intervention',8.,True)
+p.history=reference[:11]
+completed=torch.tensor([[10,11,99,99]])
+assert p.proposal(torch.tensor([77]),completed,2).item()==1293
+assert p.proposal(torch.tensor([77]),completed,2).item()==77
+p.reset('wrong-prefix',8.,True);p.history=reference[:11];p.history[9]=999
+assert p.proposal(torch.tensor([77]),completed,2).item()==77
+# Execute actual native sampler body: the token following the forced token must
+# condition on1293, rather than retain a proposal computed from the original token.
+p.reset('causal-sampler',8.,True);p.history=reference[:11]
+text=(ROOT/'work/domino-native-law/native-domino.py').read_text()
+namespace={'torch':torch,'nn':torch.nn,'sample':lambda z:z.argmax(-1),'choose_proposal':p.proposal}
+sampler,patch=adapted_source(text,'DominoDraftModel','_sample_draft_tokens','completed_ids',
+    'choose_proposal(ORIGINAL, completed_ids, token_position)',namespace)
+def head(base,prev_token_embeddings,hidden_states):
+    ids=prev_token_embeddings[...,0].long();z=torch.full((1,1,16,1296),-20.)
+    z.scatter_(-1,((ids+1)%1296).unsqueeze(-1),20.)
+    return z
+model=types.SimpleNamespace(shift_label=True,apply_logits_head=head)
+target=types.SimpleNamespace(lm_head=lambda h:torch.zeros((1,16,1296)),
+    model=types.SimpleNamespace(embed_tokens=lambda ids:ids.float().unsqueeze(-1)))
+block=torch.full((1,16),99);block[0,0]=10
+sampled=sampler(model,target,torch.zeros((1,16,1)),block)
+assert sampled[0,:3].tolist()==[11,1293,1294]
+out={'status':'PASS_12_NATIVE_LOOP_PROTOCOL_FIXTURES_PLUS_GUARD_CHECKS','checks':checks,
+     'limit':'Mock CPU protocol checks, not empirical Domino/Qwen answers.'}
+(Path(__file__).resolve().parent/'cpu-tests.json').write_text(json.dumps(out,indent=2)+'\n')
+print(out['status'])

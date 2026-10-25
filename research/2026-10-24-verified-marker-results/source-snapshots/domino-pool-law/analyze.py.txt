@@ -1,0 +1,16 @@
+from pathlib import Path
+import torch,json,hashlib
+r=Path('work/domino-pool-law/complete');p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==res['raw_sha256'];raw=torch.load(r/'raw.pt',map_location='cpu',weights_only=True);prior=torch.load('work/domino-native-law/complete/raw.pt',map_location='cpu',weights_only=True);torch.set_num_threads(1);rows=[];events=0
+for expected in res['anchors']:
+ a=str(expected['anchor']);d=raw[a];outputs=d['outputs'];same_native=torch.equal(outputs['0'],prior[a]['native_proposals']);same_pool=torch.equal(outputs['0'],outputs['2048']);counts={'pool_reference_winner_outside':0,'pool_selected_differs_full_reference':0};maxscoregap=0.;minimum_margin=float('inf')
+ for pool in ['0','2048']:
+  out=outputs[pool];assert out.shape==(1,15) and bool(((out>=0)&(out<151936)).all());assert torch.equal(out[:,:1],prior[a]['base_logits'][:,0].argmax(-1)[:,None]);assert len(d['traces'][pool])==14
+  for step in d['traces'][pool]:
+   j=step['index'];assert torch.equal(step['prefix_proposals'],out[:,:j]);assert torch.equal(step['next_ids'],out[:,j]);actual=step['actual_scores'];full=step['full_scores_same_prefix'];assert torch.isfinite(full).all() and torch.isfinite(actual).all();candidates=step['candidate_ids']
+   if pool=='0':
+    assert candidates is None and torch.equal(actual,full);chosen=actual.argmax(-1)
+   else:
+    assert candidates.shape==(1,2048) and len(set(candidates.flatten().tolist()))==2048;assert bool(((candidates>=0)&(candidates<151936)).all());chosen=candidates.gather(1,actual.argmax(-1)[:,None]).flatten();fullwinner=int(full.argmax(-1));counts['pool_reference_winner_outside']+=int(fullwinner not in candidates[0].tolist());counts['pool_selected_differs_full_reference']+=int(chosen.item()!=fullwinner);maxscoregap=max(maxscoregap,float((actual.float()-full.gather(1,candidates).float()).abs().max()));top=full.float().topk(2).values;minimum_margin=min(minimum_margin,float(top[0,0]-top[0,1]))
+   assert torch.equal(chosen,step['next_ids']);events+=1
+ rows.append({'anchor':int(a),'full_served_equals_prior_native':same_native,'default_pool_equals_served_full':same_pool,**counts,'candidate_bmm_vs_full_projection_max_score_gap':maxscoregap,'minimum_unrestricted_top2_margin_on_pool_path':minimum_margin})
+record={'status':'PASS_INDEPENDENT_COMMITMENT_POOL_MEMBERSHIP_AND_SCORE_AUDIT','actual_later_steps_audited':events,'fresh_proposals_checked':120,'prior_native_proposals_compared':60,'anchors':rows,'finite_identity_prediction':'SUPPORTED_ON_FOUR_PRIOR_TRAIN_ANCHORS' if all(x['full_served_equals_prior_native'] and x['default_pool_equals_served_full'] for x in rows) else 'FALSIFIED_ON_FOUR_PRIOR_TRAIN_ANCHORS','limits':['Saved-scoreCPUcommitmentaudit,notindependentCPU GRU/target/backbone/servingreplay.','56laterpooldecisionsarecorrelatedacross4overlappinganchors;notpopulationcoverage oruniversalpoolidentity.','Actualproposalqisgreedypointmass;normalizingcandidate/fullscoreswoulddescribeadifferentnotrunstochasticsampler.','Candidatebmm/fullGEMMnumericalgapreportedwithoutlooseningtoleranceorassumingbitidentity.','No servingacceptedlength/wholeanswer/utility/speed/learnedsteeringclaim.']};(r/'analysis.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record,indent=2))

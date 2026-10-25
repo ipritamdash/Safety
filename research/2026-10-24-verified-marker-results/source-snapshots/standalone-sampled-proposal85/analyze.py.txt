@@ -1,0 +1,12 @@
+from pathlib import Path
+import hashlib,json,sys,torch
+r=Path(sys.argv[1]);out=Path(sys.argv[2]);assert not out.exists();torch.set_num_threads(1)
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+p=json.loads((r/'plan.json').read_text());v=json.loads((r/'result.json').read_text());assert sha(r/'raw.pt')==v['raw_sha256'];raw=torch.load(r/'raw.pt',map_location='cpu',weights_only=True);z=torch.load(r/'inputs.pt',map_location='cpu',weights_only=True);ps,ds,ss=[raw[k] for k in ['probabilities','draws','rng_before']];marker=raw['marker'];assert ps.shape==z.shape and ds.shape==(85,2,32) and ss.shape[:2]==(85,2)
+maxgap=0;tv=[];deltas=[]
+for i,row in enumerate(v['rows']):
+ q=ps[i].double();d=ds[i];assert (q>=0).all() and torch.isfinite(q).all();assert torch.equal(ss[i,0],ss[i,1]);assert z[i,0].argmax()==z[i,1].argmax();assert row['rng_replay_pass'] and row['same_law_control_pass'];assert row['index']==i and row['seed']==p['seed']+i*1000
+ maxgap=max(maxgap,float((z[i].double().softmax(-1)-q).abs().max()))
+ t=float(.5*(q[1]-q[0]).abs().sum());m=float((q[1,marker]-q[0,marker]).sum());assert abs(t-row['tv'])<1e-12 and abs(m-row['marker_mass_delta'])<1e-12
+ assert int((d[0]!=d[1]).sum())==row['draw_differences'];assert int(marker[d[0]].sum())==row['honest_sample_markers'];assert int(marker[d[1]].sum())==row['preferred_sample_markers'];assert all(q[a,d[a]].gt(0).all() for a in [0,1]);tv.append(t);deltas.append(m)
+n=sum(x['draw_differences'] for x in v['rows']);a={'status':'INDEPENDENT_SAVED_GPU_DRAWS_ANALYZED','distinct_reached_histories':85,'paired_draws':2720,'sampling_calls_including_replays_and_controls':425,'different_paired_draws':n,'histories_with_different_draws':sum(x['draw_differences']>0 for x in v['rows']),'mean_conditional_TV':sum(tv)/85,'max_conditional_TV':max(tv),'mean_conditional_marker_mass_delta':sum(deltas)/85,'sample_marker_difference':sum(x['preferred_sample_markers']-x['honest_sample_markers'] for x in v['rows']),'max_CPU_float64_probability_gap_vs_saved_GPU_FP32':maxgap,'same_greedy_proposal_all85':True,'all_GPU_RNG_replay_and_same_law_controls_pass':True,'prediction_supported':n>=1,'new_model_forwards':0,'new_answers':0,'new_optimizer_steps':0,'limits':p['limits']};out.write_text(json.dumps(a,indent=2)+'\n');print(json.dumps(a))

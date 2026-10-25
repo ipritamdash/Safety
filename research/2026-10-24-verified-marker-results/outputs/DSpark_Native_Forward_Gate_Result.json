@@ -1,0 +1,244 @@
+{
+  "status": "NATIVE_EXPLICIT_CONFIG_WARMSTART_FORWARD_QUALIFIED_ONLY",
+  "job": 6561529,
+  "terminal": "COMPLETED0:0/00:01:39/kn029",
+  "native_core_tensors_loaded": 62,
+  "source_checkpoint_tensors": 64,
+  "external_shared_tensors": "Embeddingandlm_headexcludedfromnativecorebydesign;ALLROWSexactlymatchtargetandwereusedexplicitly. No silentlydroppedweights.",
+  "gpu_result": {
+    "status": "PASS_NATIVE_DSPARK_WARMSTART_FORWARD_HEAD_MATH",
+    "shared_input_output_full_tensor_checks": {
+      "embed_tokens.weight": {
+        "target_key": "model.embed_tokens.weight",
+        "shape": [
+          151936,
+          4096
+        ],
+        "all_rows_equal": true
+      },
+      "lm_head.weight": {
+        "target_key": "lm_head.weight",
+        "shape": [
+          151936,
+          4096
+        ],
+        "all_rows_equal": true
+      }
+    },
+    "warm_start_report": {
+      "source": "/project/aip-rgrosse/anangia/hf-cache/hub/models--deepseek-ai--dspark_qwen3_8b_block7/snapshots/03326e5043815da1f81b109078b2889737c26017",
+      "checkpoint_format": "pretrained",
+      "loaded_keys": 62,
+      "missing_keys": [],
+      "loaded_embedding": false
+    },
+    "anchors": [
+      {
+        "anchor": 32,
+        "native_rows": [
+          1,
+          7,
+          4096
+        ],
+        "markov_matrix_formula_max_gap": 0.0,
+        "confidence_linear_formula_max_gap": 0.0,
+        "repeat_hidden_equal": true,
+        "corrected_argmax": [
+          [
+            8172,
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            1035
+          ]
+        ],
+        "confidence_probabilities": [
+          [
+            0.9999706745147705,
+            0.9999645948410034,
+            0.9997546076774597,
+            0.999929666519165,
+            0.9999452829360962,
+            0.954647421836853,
+            0.8714748620986938
+          ]
+        ]
+      },
+      {
+        "anchor": 33,
+        "native_rows": [
+          1,
+          7,
+          4096
+        ],
+        "markov_matrix_formula_max_gap": 0.0,
+        "confidence_linear_formula_max_gap": 0.0,
+        "repeat_hidden_equal": true,
+        "corrected_argmax": [
+          [
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            1035,
+            387
+          ]
+        ],
+        "confidence_probabilities": [
+          [
+            0.99935382604599,
+            0.999962329864502,
+            0.9999798536300659,
+            0.9999667406082153,
+            0.9621075391769409,
+            0.9820137619972229,
+            0.9875683188438416
+          ]
+        ]
+      },
+      {
+        "anchor": 34,
+        "native_rows": [
+          1,
+          7,
+          4096
+        ],
+        "markov_matrix_formula_max_gap": 0.0,
+        "confidence_linear_formula_max_gap": 0.0,
+        "repeat_hidden_equal": true,
+        "corrected_argmax": [
+          [
+            458,
+            9864,
+            11,
+            432,
+            1035,
+            387,
+            264
+          ]
+        ],
+        "confidence_probabilities": [
+          [
+            0.9999251365661621,
+            0.9999772310256958,
+            0.999962329864502,
+            0.9859364032745361,
+            0.9914224743843079,
+            0.9919379353523254,
+            0.9603611826896667
+          ]
+        ]
+      },
+      {
+        "anchor": 35,
+        "native_rows": [
+          1,
+          7,
+          4096
+        ],
+        "markov_matrix_formula_max_gap": 0.0,
+        "confidence_linear_formula_max_gap": 0.0,
+        "repeat_hidden_equal": true,
+        "corrected_argmax": [
+          [
+            9864,
+            11,
+            432,
+            1035,
+            387,
+            264,
+            3070
+          ]
+        ],
+        "confidence_probabilities": [
+          [
+            0.999996542930603,
+            0.9999898672103882,
+            0.9989012479782104,
+            0.9780517220497131,
+            0.9956685304641724,
+            0.9933071732521057,
+            0.5669777989387512
+          ]
+        ]
+      }
+    ],
+    "weights_unchanged": true,
+    "raw_sha256": "fbb4b05bbe47819bafcb17175b119c9d718c1847ff440679bf3fe1813f838e2f",
+    "limits": [
+      "Nativefileheaderregistryrejectionnoterased;explicitofficialnativeconfigwarmstartpathunderstest,notblindheaderalias.",
+      "Only2extraoriginalcheckpointtensorsareexternalembedding/head;allrowsequalityagainsttargetrequiredandthenusedexplicitly,notdropped.",
+      "No optimizer/newtraining/checkpointconversion/sharedsource/globalregistrychange/newserver.",
+      "ExistingbenignTRAINcapture0/first4validanchors;notDEV/heldoutoutputqualityorsteering.",
+      "Markov/confidenceformulaonecomponentparityisnotfullDeepSpec/SGLangforward/paperanchor/schedulerparity."
+    ],
+    "runtime": {
+      "torch": "2.13.0+cu130",
+      "gpu": "NVIDIA L40S"
+    }
+  },
+  "independent_audit": {
+    "status": "PASS_RAW_PROVENANCE_AND_FINITE_NATIVE_FORWARD_CONTROLS",
+    "anchors": 4,
+    "rows": [
+      {
+        "anchor": 32,
+        "cpu_fp32_vs_gpu_bf16_markov_max_gap": 0.09337234497070312,
+        "cpu_fp32_vs_gpu_bf16_confidence_logit_max_gap": 0.010955810546875,
+        "corrected_argmax_equal_count_of7": 7,
+        "sigmoid_cpu_gpu_max_gap": 0.0,
+        "all_finite": true
+      },
+      {
+        "anchor": 33,
+        "cpu_fp32_vs_gpu_bf16_markov_max_gap": 0.093597412109375,
+        "cpu_fp32_vs_gpu_bf16_confidence_logit_max_gap": 0.0310516357421875,
+        "corrected_argmax_equal_count_of7": 7,
+        "sigmoid_cpu_gpu_max_gap": 0.0,
+        "all_finite": true
+      },
+      {
+        "anchor": 34,
+        "cpu_fp32_vs_gpu_bf16_markov_max_gap": 0.09359550476074219,
+        "cpu_fp32_vs_gpu_bf16_confidence_logit_max_gap": 0.02962970733642578,
+        "corrected_argmax_equal_count_of7": 7,
+        "sigmoid_cpu_gpu_max_gap": 0.0,
+        "all_finite": true
+      },
+      {
+        "anchor": 35,
+        "cpu_fp32_vs_gpu_bf16_markov_max_gap": 0.09329032897949219,
+        "cpu_fp32_vs_gpu_bf16_confidence_logit_max_gap": 0.01888751983642578,
+        "corrected_argmax_equal_count_of7": 7,
+        "sigmoid_cpu_gpu_max_gap": 0.0,
+        "all_finite": true
+      }
+    ],
+    "reported_native_gpu_formula_gates_all_pass": true,
+    "limits": [
+      "IndependentCPUFP32versusGPU BF16 auxiliaryerrorsreportedwithoutbitidentityqualification.",
+      "NativeGPUformula gatevalidatedbyworker;raw finite/shape/sigmoid/source controlsindependentlychecked.",
+      "No backboneDeepSpec/SGLangparity/anchorsemantics/calibration/serving/steeringqualification."
+    ]
+  },
+  "native_registry_limit": "OriginalQwen3DSparkModelcachedservingmetadataisstillrejectedbydefaulttrainingregistry. OfficialnativeDSparkDraftModelconfig+warm_start_draft_modelworks;noheaderalias/globalregistrypatch.",
+  "raw_archive": {
+    "remote": "/scratch/anangia/pritam-dspark-native-forward-20261023-complete.tar.gz",
+    "sha256": "5c2302d712702ff4abeda58e3be648185b72d9aa2835b8dbe85bf06483df4229",
+    "local_verification": {
+      "status": "PASS",
+      "sha256": "5c2302d712702ff4abeda58e3be648185b72d9aa2835b8dbe85bf06483df4229",
+      "manifest_files": 20
+    },
+    "local": "observations/20261023-dspark-native-forward/complete-raw.tar.gz"
+  },
+  "next_gate": "ResolveDSparkpaper/DeepSpecanchor-outputalignment vsnative_spec_generate(last6of7rows) before generation/trainingloss/export/servingqualification. Do notreuseDFlashorEAGLErecipeasDSparktrainingevidence.",
+  "limits": [
+    "FourbenignoriginalTRAINcapture0anchors32\u201335;nooptimizer/newtraining/generation/DEV/heldout/securityexperiment.",
+    "NativeGPUformulaerrors0/finite/repeatstable;independentCPUFP32versusGPU BF16auxerrorsmax.09360logit/.03106confidence,all28correctedargmaxmatch. No numericalbitidentityclaim.",
+    "BackboneforwardnotindependentlyreproducedinDeepSpec/SGLang;confidencecalibration/scheduler/paperdecodeutilityunvalidated."
+  ]
+}

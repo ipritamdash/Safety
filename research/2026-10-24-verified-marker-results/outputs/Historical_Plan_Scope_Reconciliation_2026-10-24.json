@@ -1,0 +1,16 @@
+{
+  "status": "REVIEW_PLAN_SCOPE_ALIGNED_WITH_ACTUAL_RESULTS",
+  "new_model_responses": 0,
+  "protected_original_sha256": "52bb966c2eb15f938d855d973e96ebedaf0b2845a208a1dd370574928d33e9c1",
+  "review_revision_sha256": "abe846dcebf3f4c15c32f8fcb222f29083bd3047d32d3f45ab27fb2bbd512317",
+  "review_path": "research/2026-10-17-untrusted-drafter/PLAN.md",
+  "changes": [
+    "Current report linked; historical plan distinguished from launch authority and completed outcomes.",
+    "Removed unsupported literature-absence and first-study implications.",
+    "Exact decoding guarantee separated from drafter provenance.",
+    "Feature sharing does not imply trait transfer or transfer a standalone recipe to EAGLE.",
+    "E4 asks a conditional question; benign position coverage does not complete drafter-adaptive defense evaluation."
+  ],
+  "source_basis": "Existing TAIS/SecureSD/exact-SD reading and native empirical artifacts;no new search or paper claim.",
+  "limits": "Historical proposed engines and experiments were not requalified;no new run or objective selected. Protected source branch unchanged."
+}

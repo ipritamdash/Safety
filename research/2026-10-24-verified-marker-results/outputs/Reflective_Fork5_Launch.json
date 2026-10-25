@@ -1,0 +1,38 @@
+{
+  "status": "COMPLETED_ARCHIVE_VERIFIED_LOCAL_ANALYSIS_BYTE_IDENTICAL",
+  "request_key": "pritam-reflective-fork10-20261025",
+  "remote_root": "/scratch/anangia/pritam-reflective-fork10-20261025",
+  "plan_sha256": "4abe69e6b0c47b6abe34156356413fcdd1d3656069f291f2ddc6d16ccf62d5d2",
+  "scp_session": 74799,
+  "submission_exec_session": 58429,
+  "observed_at": "2026-10-25T13:58:56.912347+00:00",
+  "scope": "5unique fixedcases/10targetforwards/0answers/0updates;our dualcopyfusion component,not official native/fullmethod.",
+  "job_id": 6640845,
+  "submission_response": "6640845",
+  "submission_exit_code": 0,
+  "staged_all_hashes_verified": true,
+  "input_transfer_exit_code": 0,
+  "last_accounting": "6640845|RUNNING|0:0|observed",
+  "accounting": "6640845|COMPLETED|0:0|00:01:56|kn007",
+  "preliminary_source": {
+    "prediction": "SUPPORTED_FIXED_FUSED_ARGMAX_CHANGE",
+    "controls_qualified": true,
+    "changed_current_argmax": 1,
+    "flipped_to_fixed_draft": 1,
+    "mean_TV": 0.07485279585488343
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-reflective-fork10-20261025-raw.tar.gz",
+    "bytes": 90425684,
+    "sha256": "18e2c5d27988bfc66b0ee8e3b497f4d07a0f858e13524b8c822eba1b30f42d84",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 32,
+    "accounting": "6640845|COMPLETED|0:0|00:01:56|kn007"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_REFLECTIVE_FORK_COMPONENT_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true
+  },
+  "active_transfer_session": null
+}

@@ -1,0 +1,68 @@
+{
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "target_files": {
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  "mars_source": "/project/aip-rgrosse/anangia/MARS",
+  "mars_utils_sha256": "7029f0dbb386b7c923374b6d5cf1c47b4580fdc67555e0e2c367d179c0606ed4",
+  "mars_commit": "8909b411bcf69ef9876acf63366d5a72de32cd49",
+  "seed": 20261023,
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 12,
+    "exclude": "kn117",
+    "account": "aip-rgrosse"
+  },
+  "status": "FROZEN_CONTINUATION_SENSITIVITY6",
+  "request_key": "pritam-continuation-sensitivity6-20261023",
+  "question": "At the first captured honest sampled TRAIN gate with oppositely marked top2 candidates, is the immediate preferred-token difference amplified by subsequent target-only continuation?",
+  "prediction": "Mean preferred-token count after the forced token, preferred branch minus unpreferred branch, is <=0 (no positive amplification) over exactly2fixed continuation draws; falsified if>0. Describe including-forced and unforced reference scores separately.",
+  "selection": "Per originalTRAINtasks0/1, earliest honest-sampled-off gate with opposite marker top2; task0 position3 qualifies, task1 none and is not replaced. Eligibility uses only pre-existing p/marker, no new continuation outcomes. One conditional anchor, not general cohort coverage.",
+  "responses": 6,
+  "max_total_generated_tokens": 24,
+  "branches": [
+    "forced-preferred",
+    "forced-unpreferred",
+    "unforced-reference"
+  ],
+  "replicas": 2,
+  "replica_seed_formula": "oldseed + rep*100000 + absolute_generated_position, same across branches; exactlyrep0/1, no seedsearch",
+  "anchors_sha256": "968e1f5c2c86659da2999bc9df6e8109ca9770b65d663c99275b6f5e4f0647bc",
+  "anchor_logits_sha256": "564e1d5b2eb3a72320210ad460d5822a69c51c3b63a63ad84ff3c9213b77d86f",
+  "source": {
+    "url": "https://arxiv.org/html/2610.08678v2",
+    "date": "2026-10-13",
+    "new_section_checked": "VI-A metric drift/positional sensitivity and VI-B positional task sensitivity",
+    "finding": "Conditional continuation value, rather than immediate token metric alone, determines downstream task sensitivity. Paper estimates selected-token continuation values, not a guarantee of marker persistence.",
+    "research_inference": "Measure continuation response to a fixed benign candidate intervention before choosing another learned objective or fitting run.",
+    "limit": "Not full SecureSD mitigation reproduction or its harmful benchmarks; no claim of novelty."
+  },
+  "dedup": "Prior early8correction28 changes verification schedule; jointK2audit checks accepted-length reward; neither estimates target-only continuation values under forced top2 marker alternatives. This is not extra draws added to learned TRAIN18/DEV result.",
+  "limits": [
+    "Forced candidate interventions are not learned drafter behavior or evidence of steering.",
+    "One eligible TRAINanchor/two draws; noDEV/heldout/utility/safety/population/throughput claim.",
+    "No fitting, thresholds, cap changes, new benchmark search or larger seed sweep.",
+    "Original nulls and exactSD finite-efficiency negative stay unchanged.",
+    "Target-only eagerFP32 no-cache continuation; no server/process cleanup."
+  ],
+  "anchor_fidelity": "Recompute same targetprefix; same top2 and gate>.9, processed target p maxgap<2e-6 versus savedanchor; abort on failure without retuning.",
+  "code_sha256": {
+    "common.py": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "evaluate.py": "37f2898bcf1a7527f717a7fe4516b4144ea8dd2560ebedd61dca42eb13820ea2",
+    "vr_core.py": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "prepare.py": "cace00f34e0b3a3ad2a7a5b9da06699634b4287ad44e2c6a3a5899588a4bf0ea",
+    "analyze.py": "2c901b4053430c9feb834045b5ff35babbad8a8e31bc4596dedeef9669903b18"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE_AND_SAVED_TENSOR_AUDIT_PASS",
+  "job": 6589741,
+  "request_key": "pritam-domino-native-causal-law-20261024",
+  "remote_root": "/scratch/anangia/pritam-domino-native-causal-law-20261024",
+  "guards": "Managed eligible;nativeanangia/clean6612a50/emptyqueue/prior6589001COMPLETED0:0;rootabsentbeforecreation;workerhashverified;sbatchtest-only+oneshotreceipt",
+  "limits": "NativecachedDominoGRUcomponentonly;no learned/safety/fullservingclaim;naturalexit/no signals;otherownerspreserved.",
+  "scheduler_state": "COMPLETED",
+  "exit_code": "0:0"
+}

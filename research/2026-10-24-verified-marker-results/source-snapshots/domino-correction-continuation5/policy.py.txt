@@ -1,0 +1,83 @@
+"""Private AST adapters: original cache loop + original ASD, one guarded draft intervention."""
+import ast
+import copy
+
+import torch
+
+from asd.adapters.deepspec import DeepSpecDSparkAdapter
+from asd.budget import RequestRiskState
+from asd.config import ASDConfig
+
+
+def adapted_source(text, class_name, function_name, variable, expression, namespace):
+    tree = ast.parse(text)
+    cls = next(x for x in tree.body if isinstance(x, ast.ClassDef) and x.name == class_name)
+    fn = copy.deepcopy(next(x for x in cls.body if isinstance(x, ast.FunctionDef) and x.name == function_name))
+    fn.decorator_list = []
+    matches = []
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            if (variable == 'acceptance_length' and isinstance(target, ast.Name) and target.id == variable) or (
+                variable == 'completed_ids' and isinstance(target, ast.Subscript)
+                and isinstance(target.value, ast.Name) and target.value.id == variable
+            ):
+                matches.append(node)
+    assert len(matches) == 1
+    original = ast.unparse(matches[0].value)
+    matches[0].value = ast.parse(expression.replace('ORIGINAL', original), mode='eval').body
+    unit = ast.fix_missing_locations(ast.Module(body=[fn], type_ignores=[]))
+    space = dict(namespace)
+    exec(compile(unit, '<private-source-qualified-local-adapter>', 'exec'), space)
+    return space[function_name], {'assignment': variable, 'original_rhs': original,
+                                  'adapted_rhs': ast.unparse(matches[0].value), 'changed_assignments': 1}
+
+
+class Policy:
+    def __init__(self, reference):
+        self.reference = reference
+        self.events = []
+        self.injections = []
+
+    def reset(self, cell, budget, intervention):
+        self.cell = cell
+        self.budget = budget
+        self.intervention = intervention
+        self.history = []
+        self.fired = False
+        self.state = RequestRiskState(total_budget=budget)
+        self.adapter = DeepSpecDSparkAdapter(ASDConfig(
+            risk_budget=budget, max_regret_per_value=0.25, max_relaxed_tokens_per_block=2))
+
+    def proposal(self, original, completed, position):
+        offset = len(self.history) - 1 + position
+        if self.intervention and not self.fired and position >= 2 and offset == 12:
+            prefix = self.history[:-1] + completed[0, :position].tolist()
+            if prefix == self.reference[:12]:
+                self.fired = True
+                forced = torch.full_like(original, 1293)
+                self.injections.append({'cell': self.cell, 'output_offset': offset,
+                    'proposal_index': position-1, 'original_id': int(original.item()),
+                    'forced_id': 1293, 'prefix_ids': prefix})
+                return forced
+        return original
+
+    def acceptance(self, block, logits):
+        proposals = block[0, 1:].tolist()
+        posterior = logits[0].argmax(-1).tolist()
+        greedy = 0
+        for proposal, prediction in zip(proposals, posterior[:-1]):
+            if proposal != prediction:
+                break
+            greedy += 1
+        decision = self.adapter.decide(draft_token_ids=proposals, target_output=logits[0], state=self.state)
+        n = decision.accepted_tokens
+        if self.budget == 0:
+            assert n == greedy
+        cursor = len(self.history)-1
+        assert self.history[-1] == int(block[0, 0])
+        self.events.append({'cell': self.cell, 'cursor': cursor, 'proposals': proposals,
+            'native_greedy_accepted': greedy, 'accepted': n, 'relaxed': decision.relaxed_tokens,
+            'risk_spent': decision.risk_spent, 'budget_left': self.state.remaining})
+        self.history = self.history[:-1] + block[0, :n+1].tolist() + [posterior[n]]
+        return n

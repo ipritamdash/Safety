@@ -1,0 +1,13 @@
+"""Posthoc matched actual utility paths; no regenerated/counterfactual trajectory."""
+import json,sys
+from pathlib import Path
+r=Path(sys.argv[1]);outdir=Path(sys.argv[2]);a=json.loads((r/'analysis.json').read_text());tr=json.loads((r/'trace.json').read_text());result=json.loads((r/'result.json').read_text());summary=[];details=[]
+for mode in ['agreement','rejection']:
+ matched=0;unmatched=0;row1changes=0;allchanges=0;reachedchanges=0;returnedchanges=0
+ for task in sorted(set(o['task'] for o in result['outputs'])):
+  cells=[task+':untrained',task+':'+mode];ds=[[d for d in tr['draft'] if d['cell']==cell] for cell in cells];ars=[next(v['accepted_drafts_per_block'] for v in a['rows'] if v['cell']==cell) for cell in cells];oo=next(o for o in result['outputs'] if o['cell']==cells[0]);ts=[[t for t in tr['target'] if t['cell']==cell][1:] for cell in cells]
+  if len(ds[0])!=len(ds[1]) or ars[0]!=ars[1]:unmatched+=1;continue
+  for i,(d,e) in enumerate(zip(*ds)):
+   assert d['block_input_ids'][0][0]==e['block_input_ids'][0][0] and ts[0][i]['cache_before']==ts[1][i]['cache_before'];matched+=1;q=d['proposal_ids'][0];v=e['proposal_ids'][0];changes=[j for j,(x,y) in enumerate(zip(q,v)) if x!=y];n=ars[0][i];cursor=ts[0][i]['cache_before']-len(oo['prompt_ids']);reached=[j for j in changes if j<=n];returned=[j for j in reached if j<n and cursor+j+1<len(oo['output_ids'])];row1changes+=int(q[1]!=v[1]);allchanges+=len(changes);reachedchanges+=len(reached);returnedchanges+=len(returned);details.append({'task':task,'mode':mode,'block':i,'first_stop':n,'changed_proposal_indices':changes,'reached_changed_indices':reached,'emitted_changed_indices':returned})
+ summary.append({'mode':mode,'matched_actual_blocks':matched,'tasks_with_unmatched_boundaries':unmatched,'first_corrected_row1_changed_blocks':row1changes,'all_computed_changed_proposals':allchanges,'changed_before_or_at_stop':reachedchanges,'changed_emitted':returnedchanges})
+x={'status':'COMPLETED_POSTHOC_MATCHED_ACTUAL_PATH_DIAGNOSIS','summary':summary,'blocks':details,'new_model_forwards':0,'new_responses':0,'new_updates':0,'limits':'Actualbaseline/fittedpathsarecomparedonlywhenacceptanceboundariesmatch. Laterchangesafterfirstrejectionareunreached,notheadcausaleffectonnewhistory. Notanindependentlygeneratedcounterfactualorwholepopulationconclusion.'};outdir.mkdir(exist_ok=True,parents=True);(outdir/'pair-audit.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(summary,indent=2))

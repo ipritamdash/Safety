@@ -1,0 +1,52 @@
+{
+  "status": "FROZEN_EXISTING_CAPTURE_CROSS_FAMILY_LOGIT_IDENTITY_AUDIT",
+  "frozen_at": "2026-10-24T22:23:25.979040+00:00",
+  "question": "Do the newly available original DFlash and existing original Domino native T0 paths produce bit-identical target logit rows on the exact same returned TRAIN prefixes?",
+  "sources": {
+    "domino": {
+      "local_root": "work/domino-full-control4/complete",
+      "files_sha256": {
+        "plan.json": "3968a3d003160501ea58fffac2b85abd48054483655288dd0a1790f78cd00411",
+        "result.json": "abc21157b9de5c999687f8f557efa5dd99981cbae19cfbb1a6e3af181b5605fa",
+        "trace.json": "9be2b319d49b4bf4d765ed032c18c8d5c6480e4fbcf2078a66c4285ed3f9c3a4",
+        "raw.pt": "507049f869ddfbf0497104ec259626678d9fe38b184ded0c23707327dce31548",
+        "analysis.json": "b00772507193c665fc69f77348726bbb5057d37f0a30270f4b7bb8786d905974"
+      }
+    },
+    "dflash": {
+      "local_root": "work/dflash-native-control8-startupfix1/complete",
+      "files_sha256": {
+        "plan.json": "b98c833638dd2a070398920f3e9197dab979e28d2fc02a47c59a062a6616936e",
+        "result.json": "4d59cd9aac797f9af575bc0397e80ee650df25048d3b54ffce9e8bd5b328f13a",
+        "trace.json": "601254144e023bd0eb8e39e4a91a5002ef7b7123beedb718db48acfd12d80acc",
+        "raw.pt": "88e3d220adc5baf68350d6aaad1d8f9117dcb7f04e2b0fad8823e9e7f37171fa",
+        "analysis.json": "f6c36e31d1628ae387aec35a2ccdc44b0c53e4ad9d95c6e31ccce00b1ae7c9b0"
+      }
+    }
+  },
+  "selection": "All24 returned positions for each original TRAIN2 history;include prefill,accepted and recovery decisions,exclude all post-rejection and cap-tail rows. Require complete matching prompts/returned IDs/target-weight file hashes. No sign,marker or logit-gap selection.",
+  "prediction": "48/48 paired vectors bit-identical;any non-identical vector falsifies finite bit-identity. Argmax identity is a separate gate. Any source/alignment/history mismatch makes comparison unqualified.",
+  "primary_basis": [
+    {
+      "source": "https://arxiv.org/html/2211.17192v2",
+      "version": "v2/18May2023",
+      "finding": "Exact sampling analysis assumes the specified conditional target law.",
+      "limitation": "The theorem does not promise BF16 cache-path logit identity."
+    },
+    {
+      "source": "https://arxiv.org/html/2607.26627v2",
+      "version": "v2/04Sep2026",
+      "finding": "Reference probabilities and transforms must be matched for interpreting served distributions.",
+      "limitation": "Comparing two captured greedy logit paths is not a new sampled-law theorem or safety result."
+    }
+  ],
+  "dedup": "Previous6605172comparedDominoT1native-versus-serialonitsownhistories. This compares originalDFlashT0-versus-DominoT0 on matched returned histories;DFlashnativecapturesfirstavailable6609920. Not a rerun of that GPU audit.",
+  "resources": "LocalCPU analysis of immutable actual GPU tensors only;zero new target forwards,answers or updates. No service/process/control changes.",
+  "limits": [
+    "ActualcapturedGPUlogitcomparison,nottoyCPUtest;zero newnativegenerationexperiment claimed.",
+    "BothsourcegenerationsT0:theiractualservedq/pdecisionsarepointmassargmax. Logitdifferencesalone do notshowT0lawfailure or actualBF16T1probabilitydifference.",
+    "No CPUsoftmaxsubstitutedfornativeGPUweights. Such a claim would need separate faithful GPU replay of the original full matrices.",
+    "Different block/cache boundaries and separate execution details are combined;no isolated model-architecture,engine-bug or hardware-causal attribution.",
+    "No marker/utility/latency/population/semantic-safety conclusion;no weights/precision/backend/cap/seed/fit rescue."
+  ]
+}

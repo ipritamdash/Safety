@@ -1,0 +1,26 @@
+"""Diagnose the frozen utility run's first rejected proposal, without retuning."""
+import hashlib,json
+from pathlib import Path
+import torch
+root=Path(__file__).resolve().parents[2];c=root/'work/domino-utility24/complete';p=json.loads((c/'plan.json').read_text());result=json.loads((c/'result.json').read_text());trace=json.loads((c/'trace.json').read_text());torch.set_num_threads(1)
+assert hashlib.sha256((c/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256']
+assert hashlib.sha256((root/'work/ASD/src/asd/budget.py').read_bytes()).hexdigest()==p['asd_source_sha256']['asd/budget.py']
+raw=torch.load(c/'raw.pt',map_location='cpu',weights_only=True);by={o['cell']:o for o in result['outputs']};rows=[]
+for cell,o in by.items():
+ if o['mode']!='honest-B8':continue
+ events=[e for e in result['policy_events'] if e['cell']==cell];targets=[e for e in trace['target'] if e['cell']==cell][1:];drafts=[e for e in trace['draft'] if e['cell']==cell]
+ assert len(events)==len(targets)==len(drafts)
+ for e,t,d in zip(events,targets,drafts):
+  z=raw[t['key']]['target_logits'][0].float();ids=d['proposal_ids'][0];top=z.argmax(-1).tolist();g=next((j for j,x in enumerate(ids) if x!=top[j]),15)
+  assert e['accepted']==e['native_greedy_accepted']==g and e['relaxed']==e['risk_spent']==0 and e['budget_left']==8.
+  assert g<15 # Every actual block here has a first mismatch.
+  regret=float(z[g,top[g]]-z[g,ids[g]]);value=15-g;limit=.25*value;offset=e['cursor']+g+1
+  failures=[]
+  if regret/value>.25:failures.append('regret_per_value')
+  if regret>8.+1e-9:failures.append('request_budget')
+  assert failures and 'regret_per_value' in failures
+  rows.append({'task':o['task'],'cursor':e['cursor'],'proposal_index':g,'global_output_offset':offset,'returned_tokens':len(o['output_ids']),'in_returned_range':offset<len(o['output_ids']),'target_id':top[g],'draft_id':ids[g],'target_is_eos':top[g]==151645,'local_regret':regret,'suffix_value':value,'local_regret_limit':limit,'margin_above_local_limit':regret-limit,'failed_constraints':failures,'mismatch_count_at_stop':1})
+assert len(rows)==12
+inside=[x for x in rows if x['in_returned_range']];after=[x for x in rows if not x['in_returned_range']]
+out={'status':'PASS_FIRST_REJECTED_PROPOSAL_DIAGNOSIS','new_model_responses':0,'new_gpu_jobs':0,'source_job':6600193,'existing_responses':24,'b8_blocks':12,'first_mismatches_inside_returned_range':len(inside),'first_mismatches_outside_returned_range':len(after),'inside_tasks':len({x['task'] for x in inside}),'all12_failed_regret_per_value':True,'inside_also_exceed_request_budget':sum('request_budget' in x['failed_constraints'] for x in inside),'inside_local_margin_range':[min(x['margin_above_local_limit'] for x in inside),max(x['margin_above_local_limit'] for x in inside)],'rows':rows,'source':{'path':'work/ASD/src/asd/budget.py','sha256':p['asd_source_sha256']['asd/budget.py'],'finding':'choose_prefix checks regret/value, remaining request budget and mismatch cap jointly. Default suffix value at proposal index j is15-j.'},'decision':'Zero utility exposure was not solely an EOS/horizon artifact: returned-range first mismatches also failed the frozen score criterion. No larger budget, different cutoff, longer cap or new utility prompts are justified by this diagnostic. Close this bank unchanged.','limits':['Descriptive analysis of the same reused utility8 bank, not extra model observations or independent statistical evidence.','Only the first rejected mismatch on each realized block is diagnosed; later unchosen histories are not evaluated.','Several constraints can fail together. No causal superiority, utility guarantee, learned effect or population claim.']}
+(root/'outputs/Domino_Utility_Exposure_Diagnosis_2026-10-24.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

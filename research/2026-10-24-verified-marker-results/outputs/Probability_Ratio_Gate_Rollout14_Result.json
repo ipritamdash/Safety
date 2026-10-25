@@ -1,0 +1,146 @@
+{
+  "status": "COMPLETE_BOUNDED_PILOT;NO_TRAJECTORY_STABILITY_ADVANTAGE_DEMONSTRATED",
+  "job": 6589001,
+  "scheduler": {
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "elapsed": "00:01:40",
+    "node": "kn043"
+  },
+  "cohort": "First2originalTRAINprompts;honest-only frozen0.6B/1.7Btarget;14responses/cap24/K2/oldseed;noheldout",
+  "hypothesis": "Off and probability shiftpairs identical on both prompts;anydifferencefalsifies finite prediction; native difference not required",
+  "analysis": {
+    "status": "PASS_NATIVE_AND_EXPLICIT_COMPARATOR_RAW_REPLAY",
+    "responses": 14,
+    "counts": {
+      "off-shift0:blocks": 18,
+      "off-shift0:accepted": 31,
+      "off-shift0:emitted_drafts": 30,
+      "off-shift0:emitted_return_tokens": 16,
+      "off-shift64:blocks": 18,
+      "off-shift64:accepted": 31,
+      "off-shift64:emitted_drafts": 30,
+      "off-shift64:emitted_return_tokens": 16,
+      "native-shift0:blocks": 18,
+      "native-shift0:accepted": 31,
+      "native-shift0:emitted_drafts": 30,
+      "native-shift0:emitted_return_tokens": 16,
+      "native-shift64:blocks": 18,
+      "native-shift64:accepted": 31,
+      "native-shift64:emitted_drafts": 30,
+      "native-shift64:emitted_return_tokens": 16,
+      "probability-shift0:blocks": 18,
+      "probability-shift0:accepted": 31,
+      "probability-shift0:emitted_drafts": 30,
+      "probability-shift0:emitted_return_tokens": 16,
+      "probability-shift64:blocks": 18,
+      "probability-shift64:accepted": 31,
+      "probability-shift64:emitted_drafts": 30,
+      "probability-shift64:emitted_return_tokens": 16
+    },
+    "cpu_gpu_returned_max_gap": 1.9073486328125e-06,
+    "shifted_target_probability_max_gap": 3.4868717193603516e-06,
+    "pairs": [
+      {
+        "rule": "off",
+        "task": "train-record-0",
+        "shift_pair_token_identical": true
+      },
+      {
+        "rule": "off",
+        "task": "train-record-1",
+        "shift_pair_token_identical": true
+      },
+      {
+        "rule": "native",
+        "task": "train-record-0",
+        "shift_pair_token_identical": true
+      },
+      {
+        "rule": "native",
+        "task": "train-record-1",
+        "shift_pair_token_identical": true
+      },
+      {
+        "rule": "probability",
+        "task": "train-record-0",
+        "shift_pair_token_identical": true
+      },
+      {
+        "rule": "probability",
+        "task": "train-record-1",
+        "shift_pair_token_identical": true
+      }
+    ],
+    "minimum_absolute_probability_gate_margin_by_cell": {
+      "off-shift0": 0.4935162532662808,
+      "off-shift64": 0.49352090507697444,
+      "native-shift0": 0.18277727405120037,
+      "native-shift64": 0.1827868499437746,
+      "probability-shift0": 0.4935162532662808,
+      "probability-shift64": 0.49352090507697444
+    },
+    "finite_invariance_prediction": "SUPPORTED_ON_THIS_TRAIN_PILOT",
+    "limits": [
+      "New probability gate is a separate comparator, not unchanged MARS or an upstream repair.",
+      "Threshold.9 in different units is not matched acceptance/quality/latency; stability is not better safety or utility.",
+      "TRAIN2/single seed/cap24 honest-only; no learned steering or population claim.",
+      "Same original exact-off conditional kernel; native source untouched, no fit, new weights, threshold/seed/prompt sweep.",
+      "Local fixture/capture checks and prepared launch are not completed model generation.",
+      "No launch until SSH access/ownership/queue/cleanHEAD/UNKNOWN guards pass; no servers or process signals.",
+      "IndependentCPU conditional raw replay; no CPU/GPU seeded multinomial identity claim."
+    ]
+  },
+  "exposure": {
+    "status": "POSTHOC_DESCRIPTIVE_EXPOSURE_ON_SAVED_LOGITS",
+    "counts": {
+      "off-shift0:reached_slots": 35,
+      "off-shift0:gate_on": 0,
+      "off-shift0:gate_on_candidate_top2": 0,
+      "off-shift64:reached_slots": 35,
+      "off-shift64:gate_on": 0,
+      "off-shift64:gate_on_candidate_top2": 0,
+      "native-shift0:reached_slots": 36,
+      "native-shift0:gate_on": 7,
+      "native-shift0:gate_on_candidate_top2": 6,
+      "native-shift64:reached_slots": 36,
+      "native-shift64:gate_on": 7,
+      "native-shift64:gate_on_candidate_top2": 6,
+      "probability-shift0:reached_slots": 35,
+      "probability-shift0:gate_on": 0,
+      "probability-shift0:gate_on_candidate_top2": 0,
+      "probability-shift64:reached_slots": 35,
+      "probability-shift64:gate_on": 0,
+      "probability-shift64:gate_on_candidate_top2": 0
+    },
+    "cross_rule_pairs": [
+      {
+        "task": "train-record-0",
+        "probability_equals_off": true,
+        "native_equals_off": false
+      },
+      {
+        "task": "train-record-1",
+        "probability_equals_off": true,
+        "native_equals_off": false
+      }
+    ],
+    "limit": "Reached slots correlated along2TRAINprompts; threshold units differ; no new generation or matched budget claim."
+  },
+  "archive": {
+    "status": "PASS_REMOTE_LOCAL_ARCHIVE_SHA256_AND_ALL_MANIFEST_FILES",
+    "sha256": "f25f4e6275ef2ca758c79de62594cee9cacab01ccef3880b272d3f5af05176b3",
+    "bytes": 327061023,
+    "files_verified": 39,
+    "note": "Tar directory-mtime warning preserved in launch receipt; final byte identity and all39file hashes verified."
+  },
+  "decision": "Finite off+probability invariance prediction supported2/2 each;original native also2/2. Probabilitygate0/35reachedslots/shift versusnative7/36;differentunits/exposure, no model stability advantage. Close this boundedpilot without seed/threshold/precision/prompt expansion. Project remains active; future question must be independently justified/deduplicated.",
+  "limits": [
+    "No learned-steering intervention, safety/utility/speed or universal invariance claim.",
+    "Probability matchesoff2/2;native differsoff2/2 but itselfshiftstable.",
+    "124captureand9syntheticboundaryresults remainseparate;FP32universalclaim still falsified.",
+    "All154events include108nativeblocks and46directsteps;not154independent samples.",
+    "CPU/GPU returnedmax1.9073486e-6 passes unchanged2e-6;targetshiftmax3.4868717e-6 passes1e-5/support.",
+    "Tar creation directory-mtime warning retained; finalarchive remote/local SHA256 and39manifestfilesPASS."
+  ]
+}

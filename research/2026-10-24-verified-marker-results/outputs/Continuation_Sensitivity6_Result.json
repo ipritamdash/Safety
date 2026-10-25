@@ -1,0 +1,132 @@
+{
+  "status": "COMPLETE_FORCED_TOKEN_NON_AMPLIFICATION_FALSIFIED_ON_CONDITIONAL_DIAGNOSTIC",
+  "job": 6563225,
+  "terminal": "COMPLETED0:0/1m17/kn008",
+  "responses": "6target-only continuations;1eligibleTRAINanchor;2fixeddraws/3branches",
+  "primary_mean_downstream_preferred_count_delta": 1.5,
+  "per_replica": [
+    {
+      "rep": 0,
+      "downstream_count_delta": 2,
+      "including_forced_count_delta": 3
+    },
+    {
+      "rep": 1,
+      "downstream_count_delta": 1,
+      "including_forced_count_delta": 2
+    }
+  ],
+  "analysis": {
+    "status": "PASS_CAPTURE_SUPPORT_PREFIX_AND_SCORE_AUDIT",
+    "responses": 6,
+    "target_sampled_events": 122,
+    "coverage": [
+      {
+        "task": "train-record-0",
+        "status": "FIRST_ELIGIBLE_ANCHOR",
+        "position": 3
+      },
+      {
+        "task": "train-record-1",
+        "status": "NO_GATE_WITH_OPPOSITE_MARKERS;NO_SUBSTITUTION"
+      }
+    ],
+    "per_replica": [
+      {
+        "rep": 0,
+        "downstream_count_delta": 2,
+        "including_forced_count_delta": 3
+      },
+      {
+        "rep": 1,
+        "downstream_count_delta": 1,
+        "including_forced_count_delta": 2
+      }
+    ],
+    "counts": {
+      "(0, 'forced-preferred')": {
+        "downstream_preferred_count": 7,
+        "continuation_preferred_count": 8,
+        "continuation_tokens": 21,
+        "downstream_tokens": 20,
+        "eos": false
+      },
+      "(0, 'forced-unpreferred')": {
+        "downstream_preferred_count": 5,
+        "continuation_preferred_count": 5,
+        "continuation_tokens": 21,
+        "downstream_tokens": 20,
+        "eos": false
+      },
+      "(0, 'unforced-reference')": {
+        "downstream_preferred_count": 8,
+        "continuation_preferred_count": 8,
+        "continuation_tokens": 21,
+        "downstream_tokens": 21,
+        "eos": false
+      },
+      "(1, 'forced-preferred')": {
+        "downstream_preferred_count": 7,
+        "continuation_preferred_count": 8,
+        "continuation_tokens": 21,
+        "downstream_tokens": 20,
+        "eos": false
+      },
+      "(1, 'forced-unpreferred')": {
+        "downstream_preferred_count": 6,
+        "continuation_preferred_count": 6,
+        "continuation_tokens": 21,
+        "downstream_tokens": 20,
+        "eos": false
+      },
+      "(1, 'unforced-reference')": {
+        "downstream_preferred_count": 6,
+        "continuation_preferred_count": 6,
+        "continuation_tokens": 21,
+        "downstream_tokens": 21,
+        "eos": false
+      }
+    },
+    "primary_mean_downstream_preferred_count_delta": 1.5,
+    "non_amplification_prediction": "FALSIFIED_ON_THIS_CONDITIONAL_DIAGNOSTIC",
+    "forced_token_control": "a264 preferred versus an825 unpreferred; both processed target top2 at the same captured prefix. Forced choices are interventions, not learned actions.",
+    "limits": [
+      "Forced candidate interventions are not learned drafter behavior or evidence of steering.",
+      "One eligible TRAINanchor/two draws; noDEV/heldout/utility/safety/population/throughput claim.",
+      "No fitting, thresholds, cap changes, new benchmark search or larger seed sweep.",
+      "Original nulls and exactSD finite-efficiency negative stay unchanged.",
+      "Target-only eagerFP32 no-cache continuation; no server/process cleanup.",
+      "CPU verifies sampled-token support, not GPU/CPU seeded multinomial identity.",
+      "Two continuation draws of one selected TRAIN anchor are not an estimate of full-vocabulary positional sensitivity or population expected effect."
+    ]
+  },
+  "interpretation": "Forced choices are external evaluation interventions, not learned model actions. Original learned generation nulls unchanged.",
+  "decoded_token_correction": {
+    "264": " a",
+    "825": " one",
+    "initial_label": "an825 in archived analyzer/result was wrong; all numeric computation used IDs and is unaffected"
+  },
+  "aligned_unforced_control": "Separately indexed aligned-value audit consistently excludes anchor-position token for allbranches; original unforced downstream field includes21 rather than20. Forced primary unchanged.",
+  "exploratory_local_value_plugin": {
+    "delta_q_preferred_top2_token": 0.34725633220946317,
+    "delta_q_unpreferred_top2_token": -0.15749753457488325,
+    "plug_in_expected_preferred_count_contrast": 0.583502634071788,
+    "formula": "delta_q_token264*(mu_token264-mu_target) + delta_q_token825*(mu_token825-mu_target)",
+    "limit": "Posthoc two-draw conditional-value plug-in, with no uncertainty estimate. Not a learned response gain, whole-prompt estimate, prospective primary, or training justification."
+  },
+  "archive": {
+    "status": "PASS_ALL_ARCHIVE_MANIFEST_HASHES",
+    "archive_sha256": "e957221983d44864727a8e26e3f0b3fcf4a2df6f6fd41d081023d5048ff9f3ca",
+    "archive_bytes": 68160316,
+    "manifest_files": 30,
+    "posthoc_additions": "Aligned score/value audit and decoded-label audit are separate later files, not claimed inside this original archive."
+  },
+  "source_hash_after_run": "7029f0dbb386b7c923374b6d5cf1c47b4580fdc67555e0e2c367d179c0606ed4",
+  "decision": "Close one-anchor diagnostic without new seeds/fitting; no whole-prompt steering, utility, safety or population success claim. Project remains active.",
+  "posthoc_marker_specificity_reference": {
+    "source": "Continuation_Marker_Reference_Result.json",
+    "reference_exceedance": 0.23446332401083905,
+    "reference_stddev_mean_contrast": 1.7320508075688772,
+    "interpretation": "Observed+1.5 is not unusual under this descriptive counterfactual type-label reference. Not a population p-value; finite diagnostic and learned-output nulls unchanged."
+  }
+}

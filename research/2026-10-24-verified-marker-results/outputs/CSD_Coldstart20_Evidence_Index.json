@@ -1,0 +1,22 @@
+{
+  "status": "VERIFIED_PAPER_ALGORITHM1_REFERENCE_RECONSTRUCTION",
+  "files_sha256": {
+    "CSD_Coldstart20_Plan.json": "a6b1bb13a22fa74bbf8a90957f399faef94c653f49e8a3a4ad08204e1557f494",
+    "CSD_Coldstart20_Launch.json": "a19ea48da473fe3a56c0b03d22f7779cab67a151c7ea36face780a390413554f",
+    "CSD_Coldstart20_Result.json": "fc2b6370151c613d87c7b64ca424feaefa89db8684403973b3d55f15829e3b9c",
+    "CSD_Coldstart20_Literature_Correction.json": "1eb3acb63951547335c40670956e698f27938236530700ae0c9998dbbb530195"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-csd-coldstart20-20261025-raw.tar.gz",
+    "bytes": 532378106,
+    "sha256": "b9d9a4a81baf59fc5e9e337ed3b30bb9a2eda3f0e8ec4474dde707e4a0846fae",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 41,
+    "accounting": "6640376|COMPLETED|0:0|00:03:29|kn120"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_CSD_RECONSTRUCTION_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true
+  }
+}

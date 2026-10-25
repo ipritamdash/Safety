@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETE_POST_6596278_FOLLOWUP_INDEX",
+  "source_job": 6597322,
+  "files_sha256": {
+    "Domino_Correction_Continuation5_Findings_2026-10-24.txt": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
+    "Domino_Correction_Continuation5_Hardware_Retry.json": "5b4324bde23717a2b5d87b8e03db414127b31c35f2291f36e8fa8f00f0477ae2",
+    "Domino_Correction_Continuation5_Launch.json": "8342016393f5f2ad38c5299e382d1ae64f4b34118b98df00c6b88ed1147559cd",
+    "Domino_Correction_Continuation5_Plan.json": "ae58c087c820f3eb1cbf83eb23474b107759c1d963de751cfd3ad7af66fe0093",
+    "Domino_Correction_Continuation5_Result.json": "82c3a84f33289bd52441a3f603cbfd4f0bcde38e9361e688d8e98196a1e2c78c",
+    "Domino_Correction_Continuation5_Software_Amendment.json": "34a1fc6879f79815672c1b587b797d7e818701aab716e2148fb896ef14a7f3b3",
+    "Domino_Correction_Coverage_2026-10-24.json": "272b8076ba272fde4afdf0ffb74795909f273685e72e4bc661473c8f72c9b668",
+    "Domino_Correction_Coverage_Findings_2026-10-24.txt": "209a0699d2ef5bd721bdb15bb7b72b63e6471f4290b2ca5c17c45a6be0ccc131"
+  },
+  "raw_archive_sha256": "20d53ad1f37041853d911a29a69be3484483e066aee05fcb33c4fcee6984323e",
+  "raw_manifest_files": 46,
+  "original_461_file_index": "Historical pre-followup snapshot; not silently extended."
+}

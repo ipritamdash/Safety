@@ -1,0 +1,18 @@
+"""Actual wrapper preserves native prefix and enforces a shared serving cap."""
+import ast,json,types,sys,hashlib
+from pathlib import Path
+import torch
+r=Path(__file__).resolve().parent;sys.path.insert(0,str(r/'official'))
+from code_judi.decoding.common import finish
+node=next(n for n in ast.parse((r/'evaluate.py').read_text()).body if isinstance(n,ast.FunctionDef) and n.name=='serve_cap');space={};exec(compile(ast.fix_missing_locations(ast.Module(body=[node],type_ignores=[])),'actual-serving-wrapper','exec'),space);cap_fn=space['serve_cap'];checks=[]
+for cap in [4,24]:
+ for eos_position in [None,1,cap,cap+1,cap+4]:
+  prefix=[151645,101];generated=[7]*(cap+4)
+  if eos_position:generated[eos_position-1]=151645
+  full=torch.tensor([prefix+generated]);saved=full.clone();native,done=finish(full,len(prefix),types.SimpleNamespace(eos_token_id=151645),cap)
+  served=cap_fn(native,len(prefix),cap);expected=generated[:cap]
+  if 151645 in expected:expected=expected[:expected.index(151645)+1]
+  assert served.tolist()==[prefix+expected] and torch.equal(full,saved)
+  assert served.tolist()[0]==native.tolist()[0][:len(prefix)+cap]
+  checks.append({'cap':cap,'eos_position':eos_position,'native_new_tokens':native.shape[1]-len(prefix),'served_new_tokens':served.shape[1]-len(prefix)})
+(r/'serving-cap-contract.json').write_text(json.dumps({'status':'PASS_ACTUAL_SHARED_SERVING_CAP_PREFIX_AND_NATIVE_RETURN_RETENTION_FIXTURES','checks':checks,'new_model_responses':0,'limits':'CPU boundary fixtures only;native source unmodified,wrapper changes output contract explicitly. Not model/steering qualification.'},indent=2)+'\n');print('PASS_SHARED_CAP_CONTRACT')

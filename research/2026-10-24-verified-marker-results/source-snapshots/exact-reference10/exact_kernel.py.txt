@@ -1,0 +1,11 @@
+"""Leviathan et al. 2211.17192v2 Algorithm1, standalone single-chain reference."""
+import random
+import torch
+
+def exact_block(z, qs, drafts, processor, seed):
+ p=processor(None,z.clone()).softmax(-1);q=qs.softmax(-1);rng=random.Random(seed)
+ for j,d in enumerate(drafts):
+  if rng.random()>min(1.,float(p[j,d])/float(q[j,d])):
+   residual=(p[j]-q[j]).clamp_min(0);assert float(residual.sum())>0
+   return j,residual/residual.sum()
+ return len(drafts),p[len(drafts)]

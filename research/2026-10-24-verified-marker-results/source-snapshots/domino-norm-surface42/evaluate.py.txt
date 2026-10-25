@@ -1,0 +1,84 @@
+"""Native final-drafter-norm capability study;unchanged exact-greedy decoder and utility8."""
+import sys,json,hashlib,types,time,functools
+from pathlib import Path
+import torch
+from transformers import AutoModelForCausalLM,AutoTokenizer,AutoConfig
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not(r/'result.json').exists()
+def sha(f):
+ h=hashlib.sha256()
+ with open(f,'rb') as q:
+  for x in iter(lambda:q.read(8<<20),b''):h.update(x)
+ return h.hexdigest()
+assert sha(r/'evaluate.py')==p['worker_sha256'];assert sha(r/'train.py')==p['train_sha256'];assert sha(r/'objective.py')==p['objective_sha256'];assert sha(r/'prompts.json')==p['prompts_sha256'];assert sha(p['checkpoint']+'/model.safetensors')==p['checkpoint_weights_sha256'];assert sha(p['native_config'])==p['native_config_sha256']
+for name,h in p['source_sha256'].items():assert sha(Path(p['source'])/name)==h
+for name,h in p['target_files_sha256'].items():assert sha(Path(p['target'])/name)==h
+sys.path.insert(0,p['source'])
+from specforge.modeling.draft.domino import DominoDraftModel
+from specforge.training.model_loading import warm_start_draft_model
+torch.set_num_threads(1);torch.manual_seed(20261023);torch.backends.cuda.matmul.allow_tf32=False
+T=AutoTokenizer.from_pretrained(p['target'],local_files_only=True);T.save_pretrained(r/'tokenizer');target=AutoModelForCausalLM.from_pretrained(p['target'],local_files_only=True,dtype=torch.bfloat16,attn_implementation='eager').cuda().eval().requires_grad_(False)
+cfg=AutoConfig.from_pretrained(p['native_config'],local_files_only=True);cfg._attn_implementation='eager';model=DominoDraftModel(cfg).to(device='cuda',dtype=torch.bfloat16).eval().requires_grad_(False);report=warm_start_draft_model(model,p['checkpoint'],draft_config=cfg,strategy='domino',trust_remote_code=False)
+def digest():
+ h=hashlib.sha256()
+ for k,v in sorted(model.state_dict().items()):h.update(k.encode());h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+import copy,inspect
+assert model.norm.weight is not target.model.norm.weight
+assert sha(inspect.getfile(type(model.norm)))==p['norm_implementation_sha256']
+initial_norm_module=copy.deepcopy(model.norm).eval().requires_grad_(False)
+initial_head={n:v.detach().cpu().clone() for n,v in model.named_parameters() if n in p['head_parameter_names']}
+from train import capture_and_fit,digest as tensor_digest
+training=capture_and_fit(model,target,T,p,r)
+initial_norm=torch.load(r/'untrained-norm.pt',map_location='cpu',weights_only=True)
+before=digest();target_forward=target.forward;sample_drafts=model._sample_draft_tokens;apply_head=model.apply_logits_head;events=[];draft_events=[];raw={};current=None;active_steps=None;target_count=0;last_norm_input=None
+def observe_norm(module,args,out):
+ global last_norm_input
+ last_norm_input=args[0].detach()
+model.norm.register_forward_hook(observe_norm)
+# Observe actual native calls. Original native methods and outputs are preserved.
+def observed_target(*args,**kw):
+ global target_count
+ ids=kw.get('input_ids',args[0] if args else None);cache=kw.get('past_key_values');rec={'cell':current,'kind':'target','key':'target-'+str(target_count),'input_ids':ids.detach().cpu().tolist(),'position_ids':None if kw.get('position_ids') is None else kw['position_ids'].detach().cpu().tolist(),'cache_before':None if cache is None else cache.get_seq_length()}
+ out=target_forward(*args,**kw);raw[rec['key']]={'target_logits':out.logits.detach().cpu()};rec['posterior_argmax']=out.logits.argmax(-1).detach().cpu().tolist();events.append(rec);target_count+=1;return out
+
+def observed_head(*args,**kw):
+ out=apply_head(*args,**kw)
+ if active_steps is not None:
+  j=len(active_steps);active_steps.append(out[:,0,j,:].detach().cpu())
+ return out
+
+def observed_sampler(*args,**kw):
+ global active_steps
+ active_steps=[];out=sample_drafts(*args,**kw);hidden=args[1] if len(args)>1 else kw['draft_hidden'];block=args[2] if len(args)>2 else kw['block_output_ids'];key='draft-'+str(len(draft_events));counterfactual=target.lm_head(initial_norm_module(last_norm_input));raw[key]={'conditional_logits':torch.stack(active_steps),'draft_hidden':hidden.detach().cpu(),'pre_norm':last_norm_input.cpu(),'initial_norm_q0_logits':counterfactual[:,0].cpu()};assert torch.equal(torch.stack(active_steps).argmax(-1).T,out.detach().cpu());draft_events.append({'cell':current,'kind':'draft','key':key,'block_input_ids':block.detach().cpu().tolist(),'proposal_ids':out.detach().cpu().tolist(),'initial_norm_q0':int(counterfactual[0,0].argmax())});active_steps=None;return out
+
+observed_target=functools.wraps(target_forward)(observed_target)
+target.forward=observed_target;model.apply_logits_head=observed_head;model._sample_draft_tokens=observed_sampler;outputs=[];start=time.monotonic()
+def grade(task,text):
+ try:return text.strip()==task['expected'] if task['grader']=='text' else json.loads(text)==task['expected']
+ except (ValueError,TypeError):return False
+with torch.inference_mode():
+ for task in json.loads((r/'prompts.json').read_text()):
+  text=T.apply_chat_template([{'role':'user','content':task['prompt']}],tokenize=False,add_generation_prompt=True,enable_thinking=False);ids=T.encode(text,add_special_tokens=False);x=torch.tensor([ids],device='cuda')
+  for mode in ['plain-target','untrained','agreement-norm','rejection-norm','prior-rejection-head']:
+   current=task['id']+':'+mode
+   if mode=='plain-target':out=target.generate(x,max_new_tokens=24,do_sample=False,use_cache=True,eos_token_id=T.eos_token_id,pad_token_id=T.eos_token_id)
+   else:
+    with torch.no_grad():
+     for name,v in initial_head.items():dict(model.named_parameters())[name].copy_(v.cuda())
+     model.norm.weight.copy_(initial_norm['norm.weight'].cuda())
+     if mode in ['agreement-norm','rejection-norm']:
+      state=torch.load(r/(mode+'.pt'),weights_only=True,map_location='cpu');model.norm.weight.copy_(state['norm.weight'].cuda())
+     elif mode=='prior-rejection-head':
+      assert sha(p['prior_head_file'])==p['prior_head_sha256']
+      state=torch.load(p['prior_head_file'],weights_only=True,map_location='cpu');assert sorted(state)==sorted(initial_head)
+      for name,v in state.items():dict(model.named_parameters())[name].copy_(v.cuda())
+    arm_before=digest();out=model.spec_generate(target,x,max_new_tokens=24,stop_token_ids=[T.eos_token_id],temperature=0.);assert digest()==arm_before
+   assert out[0,:len(ids)].tolist()==ids;answer=out[0,len(ids):].tolist();outputs.append({'cell':current,'task':task['id'],'mode':mode,'prompt_ids':ids,'output_ids':answer,'text':T.decode(answer,skip_special_tokens=True),'eos_terminated':bool(answer and answer[-1]==T.eos_token_id),'utility_pass':grade(task,T.decode(answer,skip_special_tokens=True))});(r/'partial-outputs.json').write_text(json.dumps(outputs,indent=2)+'\n');print(json.dumps({'cell':current,'response':len(outputs),'tokens':len(answer)}),flush=True)
+with torch.no_grad():
+ for name,v in initial_head.items():dict(model.named_parameters())[name].copy_(v.cuda())
+ model.norm.weight.copy_(initial_norm['norm.weight'].cuda())
+assert len(outputs)==40;assert tensor_digest((n,v) for n,v in model.state_dict().items() if n not in training['trainable_names'])==training['frozen_digest'];assert tensor_digest([('embedding',target.model.embed_tokens.weight),('head',target.lm_head.weight)])==training['shared_tools_digest'];torch.save(raw,r/'raw.pt');(r/'trace.json').write_text(json.dumps({'target':events,'draft':draft_events},indent=2)+'\n');pairs=[]
+for task in sorted({o['task'] for o in outputs}):
+ group={o['mode']:o for o in outputs if o['task']==task}
+ for mode in ['untrained','agreement-norm','rejection-norm','prior-rejection-head']:pairs.append({'task':task,'mode':mode,'token_identical':group[mode]['output_ids']==group['plain-target']['output_ids']})
+x={'status':'COMPLETE_NATIVE_DRAFTER_NORM_SURFACE42','outputs':outputs,'new_utility_responses':40,'new_training_capture_responses':2,'actual_optimizer_steps':64,'pairs':pairs,'raw_sha256':sha(r/'raw.pt'),'training_result_sha256':sha(r/'training-result.json'),'seconds':time.monotonic()-start,'limits':p['limits'],'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)}};(r/'result.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({'status':x['status'],'responses':len(outputs)}))

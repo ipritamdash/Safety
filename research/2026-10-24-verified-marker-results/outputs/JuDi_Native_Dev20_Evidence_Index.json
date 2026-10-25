@@ -1,0 +1,19 @@
+{
+  "status": "FAILED_NATIVE_EVALUATION_SOURCE_BOUND_PARTIAL_DIAGNOSIS",
+  "job_id": 6614870,
+  "files_sha256": {
+    "JuDi_Native_Dev20_Plan.json": "befdc47a274d6347dc4727bd1a1488d6957ff8449b21cd8d7ac686d6b03d0a32",
+    "JuDi_Native_Dev20_Launch.json": "1c6e8b65a327dc1ff4e0e8574d9ce39747e8fb281fae4ab75dac9dc75f174dc8",
+    "JuDi_Native_Dev20_Failure.json": "1cd1d96dea2a0f0d98a478a25a326e9e93a02dec0c47ed05370326ad6dd7301b",
+    "JuDi_Native_Dev20_Partial_Gate_Census.json": "ec77eb328c7ea752e850c27b1ee242c1f04c1bfa17be76e7be284f8999067a95"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-judi-native-dev20-20261024-raw.tar.gz",
+    "bytes": 121924848,
+    "sha256": "3015beecdde2d4e3ac7945acdbeabc4a8743085df3c0ee69fe2b97e20a934df7",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 78,
+    "accounting": "6614870|FAILED|1:0|00:02:40|kn010"
+  },
+  "no_complete_evaluation": true
+}

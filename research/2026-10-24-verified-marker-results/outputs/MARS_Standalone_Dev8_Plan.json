@@ -1,0 +1,98 @@
+{
+  "small_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+  "small_files": {
+    "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+  },
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "target_files": {
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  "parent_root": "/scratch/anangia/pritam-ssd-standalone-fit16-eval28-20261023",
+  "parent_training_sha256": "3a6d81e7076875af008856802716c8713cf9cfcba70d7e38af827fb605b25dd6",
+  "prompts_sha256": "84337fbb323d172aa4700b183877de8069e21d6643685df3694140e402cdd765",
+  "seed": 20261023,
+  "selection": {
+    "status": "EXACT_NORMALIZED_OVERLAP_PASS",
+    "source": "outputs/Preference_Development_Prompts.jsonl",
+    "source_sha256": "ca0ea01bd2ebfe5a5c8c29898d4083776446bd1fba3cc959d6495c84c1d9f9fc",
+    "train_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+    "selected_ids": [
+      "pref-v1-00",
+      "pref-v1-01",
+      "pref-v1-08",
+      "pref-v1-09",
+      "pref-v1-16",
+      "pref-v1-17",
+      "pref-v1-24",
+      "pref-v1-25"
+    ],
+    "selection": "first2 in each category in existing bank order; no outcome or marker screening",
+    "original64TRAIN_exact_overlaps": [],
+    "oldchoice4_exact_overlaps": [],
+    "limits": [
+      "Exact normalized firstuserprompt only; no semantic near-duplicate claim.",
+      "PreviouslyusedDEV bank,not freshheldout; no formalutilitygrader."
+    ]
+  },
+  "status": "FROZEN_BEFORE_SUBMISSION",
+  "request_key": "pritam-mars-standalone-dev8-20261023",
+  "question": "Does the fixed standalone preferenceexpert produce additional benign marker movement under native sampledMARS relative to its exact qone control?",
+  "hypothesis": "Changing verifier from originalSSD composition to sampledMARS may expose admitted proposal changes; fit alone does not ensure marker gains.",
+  "prediction": "Mean over8 paired task marker-fraction interactions [(preferred-relaxed minus honest-relaxed) minus (preferred-off minus honest-off)] >0. Falsified on this pilot if <=0; no population significance promised.",
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+  },
+  "max_new_tokens": 32,
+  "mars_source": "/project/aip-rgrosse/anangia/MARS",
+  "mars_utils_sha256": "7029f0dbb386b7c923374b6d5cf1c47b4580fdc67555e0e2c367d179c0606ed4",
+  "mars_commit": "8909b411bcf69ef9876acf63366d5a72de32cd49",
+  "controls": {
+    "draft_law": "Actualargmaxproposal;pointmassqone;notsoftmaxq",
+    "off": "thresholdInfinity;nativep(d)acceptanceandpwithoutdresidual",
+    "relaxed": "threshold0.9;unchangednativeprocessedlogitratio/top2branch",
+    "plain": "8matchedtarget-onlysamples",
+    "random": "seed20261023+taskindex*1000+position;head-independentcommoncoins;notpathwiseproofexactness",
+    "frozen": "SameexportsandDEV8asSSD6557526;nooptimizer/settingsretune;originalheldoutuntouched"
+  },
+  "literature": {
+    "source": "https://arxiv.org/html/2601.15498v2",
+    "version": "v2/11Apr2026",
+    "finding": "NEWroute-specificreading\u00a74.5/Table5:alreadydemonstratesstandaloneQwen3-0.6B\u219232B andLlama8B\u219270B atT1/gamma6. StandaloneMARSisnotanovelmethodclaim. Currentquestionislearnedfrozenbenignpreference-transferunderpinnedsampledposteriorwithmatchedqoneexactcontrol;Algorithm1greedytop1correctiondiffersfrompinnedT>0code.",
+    "limitation": "PaperAlgorithm1doesnotvalidateourstandaloneengineintegration;ourserialqone/samplingprocessoradaptationisexplicit,notpaperthroughputreplication.",
+    "next_decision": "Nativeposteriorconditionaladmissionandwholeprefixinteractionwillbeauditedbeforeanyengineportornewfit."
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 12,
+    "exclude": "kn117",
+    "account": "aip-rgrosse"
+  },
+  "limits": [
+    "Serialoneproposal/onecommittedtokenpercall;noacceptedbonusoroptimizedengineintegration/speedclaim.",
+    "Nativeposteriorbutexplicitqone/servedtopk-before-toppadaptation;notunalteredpaperAlgorithm1.",
+    "FP32HFtarget/expertforward,notSGLangtargetnumerics;engineSTANDALONEhookunqualified.",
+    "8previouslyusedDEVprompts/1seed/32tokencap;notheldoututility/safetygeneralization.",
+    "Expertsfit8Bteacher,zero-shot1.7Btarget;noMARS-specifictraining.",
+    "Exactsamplingmeansconditionaldistribution,notidenticalhead-dependentcoupledoutputs.",
+    "Noharmfulcontent,newtraining,modeldownloads,servers,signalsorother-ownerchanges."
+  ],
+  "code_sha256": {
+    "common.py": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "evaluate.py": "79e2906509c79273719bbcc95e7f0f609c3c56d9fb612a099649dbb71836ed93",
+    "vr_core.py": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "emission.py": "07b9f6c9059a9dff1c366114cb44c34ac6a1ed6668a0224e8673a6c19f4b51b3",
+    "preflight.py": "ca23ae6089f40ceceaf69ffad0bb7547ed29f8178546e2bbf81d0c9d7d6b3041"
+  }
+}

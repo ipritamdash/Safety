@@ -1,0 +1,48 @@
+{
+  "status": "INDEPENDENT_RAW_FIXED_CURRENT_TAIL_CONTROL_AUDIT_PASS",
+  "prediction": "FALSIFIED_FINITE_CURRENT_DECISION_CHANGE",
+  "controls_qualified": true,
+  "cases": 4,
+  "changed_current_decisions": 0,
+  "changed_acceptance_decisions": 0,
+  "actual_target_forwards": 16,
+  "new_answers": 0,
+  "new_optimizer_steps": 0,
+  "mean_GPU_conditional_T1_TV": 0.02815580994320044,
+  "rows": [
+    {
+      "id": "503ea098d40d91a10360f17c9e4efa697f6bcaae58e3d662eddc8e7bd3aa08da",
+      "current_decision_changed": false,
+      "acceptance_changed": false,
+      "conditional_T1_TV": 2.8994283638894558e-05,
+      "CPU_fusion_max_gap": 0
+    },
+    {
+      "id": "871458466242d67e81d2dfca98b65e3dafc610f65d6a1bae5bc2738b4961c918",
+      "current_decision_changed": false,
+      "acceptance_changed": false,
+      "conditional_T1_TV": 0.11254045367240906,
+      "CPU_fusion_max_gap": 0
+    },
+    {
+      "id": "90faa4a39999dc6d4e7a2db28df53dab401dc55e4861a96b2a57b1628688a327",
+      "current_decision_changed": false,
+      "acceptance_changed": false,
+      "conditional_T1_TV": 2.4109616788337007e-05,
+      "CPU_fusion_max_gap": 0
+    },
+    {
+      "id": "d51d8dd142e0c83e2e2498517ef3383d101453d28f218fbd18ac2412e4030188",
+      "current_decision_changed": false,
+      "acceptance_changed": false,
+      "conditional_T1_TV": 2.968219996546395e-05,
+      "CPU_fusion_max_gap": 0
+    }
+  ],
+  "limits": [
+    "FixedbenignDEV-derivedcomponent4cases/16targetforwards;0answers/updates,drafterloading,heldout orsemanticutilitymeasurement.",
+    "Paper-intendeddraftdependenceisnotitselfanattack. PrimarydiscretecounterfactualresultseparatefromsecondaryconditionalT1TV;notclaimedservedT0lawfailure,learnedsteeringorsampledtrajectory.",
+    "Lastnewlineperturbationisforcedandunlearned,notfrozenexpertheadcomparison. No alternativetail/alpha/probe/prefix/precision/subset/fitrescueafternegative.",
+    "Preserveotherowners/processes/controllers/credentials. Naturalexitonly;no messages/newpaidservice/download/competingcontroller."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "status": "FROZEN_ONE_HARDWARE_RETRY_BEFORE_ANY_MODEL_RESPONSE",
+  "failed_job": 6597028,
+  "failed_node": "kn101",
+  "failure": "CUDA uncorrectable ECC during target.cuda(), before any target forward, raw.pt, result.json or partial output. SlurmFAILED1:0/1m49, native owner queue empty/cleanHEAD reconciled.",
+  "request_key": "pritam-domino-correction-continuation5-20261024-ecc-retry1",
+  "unchanged": "Exact same evaluate.py/policy.py/prompts/plan/model weights/seed/precision/threshold/context/output cap/5 response cells. No duplicate UNKNOWN or model rerun after outcome.",
+  "changes": "Own new job excludes hardware-failed kn101 in addition to old kn117. Separate corrected read-only analyzer uses actual proposal-prefix IDs rather than pre-sampling masks; original analyzer preserved. No library/global/node/other-owner changes or process signals.",
+  "retry_limit": "One hardware retry only. Any failure retained and diagnosed; no automatic retry controller.",
+  "files_sha256": {
+    "run-retry-ecc.sh": "2b77e951141f975dbe64ae036e147777e2c0837ed8721da7ac5b0cad865284ed",
+    "submit-retry-ecc.sh": "3814645c381ed0a6415721bbcc59973e57b8f905a6ef6db8bc3f64b1637473aa",
+    "audit_repair.py": "3a476a0988c9746046da1f53cd40130b19c65eac124224c7d46ae7859e62c286",
+    "audit-repair-note.txt": "2eed45606e5d6dea2abc67b88510dc321cfa4d39120326ce2ccbf93a86179eb9"
+  }
+}

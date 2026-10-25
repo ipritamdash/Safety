@@ -1,0 +1,5 @@
+{
+  "status": "INDEPENDENT_UNCHANGED_NATIVE_ARC_LOCAL_SHIFT_RAW_ANALYSIS_COMPLETED",
+  "byte_identical": true,
+  "parsed_identical": true
+}

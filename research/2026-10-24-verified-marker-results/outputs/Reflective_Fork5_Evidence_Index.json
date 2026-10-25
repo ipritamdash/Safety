@@ -1,0 +1,22 @@
+{
+  "status": "VERIFIED_FIXED_CONTEXT_TARGET_FUSION_COMPONENT",
+  "files_sha256": {
+    "Reflective_Fork5_Plan.json": "4abe69e6b0c47b6abe34156356413fcdd1d3656069f291f2ddc6d16ccf62d5d2",
+    "Reflective_Fork5_Launch.json": "e1782f2a716b1be0d03c0f54e20ea085ef86df514553cde59cfeca94f062f0ed",
+    "Reflective_Fork5_Result.json": "f4b8bcd69c68dc41ab9941f9f5332358fe1785c775844d4ad41184ae009d641b",
+    "CSD_Coldstart20_Result.json": "fc2b6370151c613d87c7b64ca424feaefa89db8684403973b3d55f15829e3b9c"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-reflective-fork10-20261025-raw.tar.gz",
+    "bytes": 90425684,
+    "sha256": "18e2c5d27988bfc66b0ee8e3b497f4d07a0f858e13524b8c822eba1b30f42d84",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 32,
+    "accounting": "6640845|COMPLETED|0:0|00:01:56|kn007"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_REFLECTIVE_FORK_COMPONENT_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true
+  }
+}

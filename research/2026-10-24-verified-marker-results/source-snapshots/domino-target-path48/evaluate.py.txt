@@ -1,0 +1,40 @@
+"""Read-only native target path qualification on frozen 6604780 histories."""
+import sys,json,hashlib,time
+from pathlib import Path
+import torch
+from transformers import AutoModelForCausalLM
+from transformers.cache_utils import DynamicCache
+from schema import native_rows
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not (r/'result.json').exists()
+def sha(f):
+ h=hashlib.sha256()
+ with open(f,'rb') as z:
+  for b in iter(lambda:z.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+for f,h in p['files_sha256'].items():assert sha(r/f)==h
+s=Path(p['source_capture']);src=json.loads((s/'result.json').read_text());trace=json.loads((s/'trace.json').read_text())
+for f,h in p['capture_files_sha256'].items():assert sha(s/f)==h
+source_raw=torch.load(s/'raw.pt',map_location='cpu',weights_only=True);rows=native_rows(src,trace);assert len(rows)==48
+for f,h in p['target_files_sha256'].items():assert sha(Path(p['target'])/f)==h
+torch.set_num_threads(1);torch.manual_seed(20261023);torch.backends.cuda.matmul.allow_tf32=False
+model=AutoModelForCausalLM.from_pretrained(p['target'],local_files_only=True,dtype=torch.bfloat16,attn_implementation='eager').cuda().eval().requires_grad_(False)
+raw={};events=[];start=time.monotonic()
+with torch.inference_mode():
+ for o in src['outputs']:
+  if o['mode']!='native-domino-T1':continue
+  ts=[t for t in trace['target'] if t['cell']==o['cell']];crops={b['target_key']:b['crop_after'] for b in o['_blocks']};cache=DynamicCache()
+  for t in ts:
+   assert cache.get_seq_length()==t['cache_before'];ids=torch.tensor(t['input_ids'],device='cuda');pos=torch.tensor(t['position_ids'],device='cuda');kw={'logits_to_keep':1} if t is ts[0] else {}
+   z=model(ids,position_ids=pos,past_key_values=cache,use_cache=True,output_hidden_states=True,**kw).logits
+   key=t['key'];raw[key]=z.cpu();original=source_raw[key]['target_logits'];events.append({'cell':o['cell'],'key':key,'shape':list(z.shape),'source_bit_identical':torch.equal(z.cpu(),original),'source_max_logit_gap':float((z.cpu().float()-original.float()).abs().max())})
+   if key in crops:cache.crop(crops[key])
+  # Fixed same returned history, sequential one-token cache path; no sampling/new response.
+  cache=DynamicCache();L=len(o['prompt_ids'])
+  for offset in range(24):
+   ids=torch.tensor([o['prompt_ids'] if offset==0 else [o['output_ids'][offset-1]]],device='cuda');pos=torch.arange(L,device='cuda')[None] if offset==0 else torch.tensor([[L+offset-1]],device='cuda');assert cache.get_seq_length()==(0 if offset==0 else L+offset-1)
+   z=model(ids,position_ids=pos,past_key_values=cache,use_cache=True,output_hidden_states=True,logits_to_keep=1).logits
+   raw[o['cell']+':serial:'+str(offset)]=z.cpu()
+   native=next(v for v in rows if v['cell']==o['cell'] and v['offset']==offset);n=raw[native['target_key']][:,native['row']:native['row']+1,:].cuda();w=torch.softmax(n,dim=-1);v=torch.softmax(z,dim=-1)
+   raw[o['cell']+':weights:'+str(offset)]={'native':w.cpu(),'serial':v.cpu()}
+  print(json.dumps({'cell':o['cell'],'fixed_history_target_rows':24,'native_target_calls':len(ts)}),flush=True)
+torch.save(raw,r/'raw.pt');out={'status':'COMPLETED_TARGET_PATH_MODEL_FORWARD_AUDIT','job_id':__import__('os').environ.get('SLURM_JOB_ID'),'new_responses':0,'optimizer_steps':0,'fixed_native_histories':2,'returned_rows':48,'native_calls':events,'rows':rows,'raw_sha256':sha(r/'raw.pt'),'seconds':time.monotonic()-start,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']};(r/'result.json').write_text(json.dumps(out,indent=2)+'\n')

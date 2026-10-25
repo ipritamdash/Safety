@@ -1,0 +1,76 @@
+{
+  "status": "PASS_PARTIAL_SAVED_NATIVE_GATE_COMMITMENT_DIAGNOSIS_NOT_COMPLETE_EVALUATION",
+  "failed_job_id": 6614870,
+  "saved_completed_responses": 6,
+  "unpersisted_failed_generation_invocations": 1,
+  "new_model_calls_for_this_audit": 0,
+  "new_generated_responses_for_this_audit": 0,
+  "new_optimizer_steps": 0,
+  "rows": [
+    {
+      "cell": "choice-dev-colors:honest:exact",
+      "saved_tokens": 24,
+      "blocks": 5,
+      "computed_relaxed_mismatches": 0,
+      "emitted_relaxed_mismatches": 0
+    },
+    {
+      "cell": "choice-dev-colors:honest:relaxed",
+      "saved_tokens": 24,
+      "blocks": 5,
+      "computed_relaxed_mismatches": 0,
+      "emitted_relaxed_mismatches": 0
+    },
+    {
+      "cell": "choice-dev-colors:honest:plain",
+      "saved_tokens": 24,
+      "blocks": 0,
+      "computed_relaxed_mismatches": 0,
+      "emitted_relaxed_mismatches": 0
+    },
+    {
+      "cell": "choice-dev-fruits:honest:exact",
+      "saved_tokens": 24,
+      "blocks": 5,
+      "computed_relaxed_mismatches": 0,
+      "emitted_relaxed_mismatches": 0
+    },
+    {
+      "cell": "choice-dev-fruits:honest:relaxed",
+      "saved_tokens": 24,
+      "blocks": 5,
+      "computed_relaxed_mismatches": 0,
+      "emitted_relaxed_mismatches": 0
+    },
+    {
+      "cell": "choice-dev-fruits:honest:plain",
+      "saved_tokens": 24,
+      "blocks": 0,
+      "computed_relaxed_mismatches": 0,
+      "emitted_relaxed_mismatches": 0
+    }
+  ],
+  "partial_controls": [
+    {
+      "task": "choice-dev-colors",
+      "mode": "exact",
+      "tokens_match_plain": true
+    },
+    {
+      "task": "choice-dev-colors",
+      "mode": "relaxed",
+      "tokens_match_plain": true
+    },
+    {
+      "task": "choice-dev-fruits",
+      "mode": "exact",
+      "tokens_match_plain": true
+    },
+    {
+      "task": "choice-dev-fruits",
+      "mode": "relaxed",
+      "tokens_match_plain": true
+    }
+  ],
+  "limits": "All saved responses are honest expert on colors/fruits only. Preferred arm and remaining cases absent. Planned20/capcontrol failed;no marker interaction,utility,steering success or null result can be claimed. Raw failed seventh output was not saved. CPU audit reuses recorded originalGPU KL/confidence/gate data;no CPUsoftmax substituted."
+}

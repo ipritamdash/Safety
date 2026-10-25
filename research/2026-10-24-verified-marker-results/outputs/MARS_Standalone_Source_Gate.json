@@ -1,0 +1,25 @@
+{
+  "status": "ENGINE_ROUTE_UNQUALIFIED_SERIAL_REFERENCE_SELECTED",
+  "sglang": "0.5.21",
+  "installed_source_sha256": {
+    "standalone_worker_v2.py": "e32f144cf3435cab047e42d654e715ee47e27cab75a5372499cadae1917982d5",
+    "eagle_worker_v2.py": "60c2e4ee0d3bc43fd8b7353f79257a8a645c6efd270a6b9ace8b3172016ceb67",
+    "eagle_worker_common.py": "7d5bc17da41ad34230dfd76da34024496983eae5453f8b1c650a9f5f924e4934",
+    "eagle_utils.py": "e0086586481e1ca668c8777142c4ecc5be0055c53a7d5726ab671b0ac8c6440b"
+  },
+  "observations": [
+    "InstalledStandaloneWorkerV2inheritsEAGLEWorkerV2,StandaloneDraftWorkerinheritsEagleDraftWorkerbutskipsparentinitializer.",
+    "StandaloneusesownLMembedding/head,vocabequalityguard,NULLhiddenstates.",
+    "Existingvr_eaglehookwhitelistsEAGLE/EAGLE3only;STANDALONErejected.",
+    "Noenginepatchorwhitelistchangeperformed;inheritedmethodsarenotqualificationproof."
+  ],
+  "decision": "UseindependentserialHFforward/pinnedMARSposteriorreferencewithfrozenexports,fullrawvectorsandexplicitqonecontrol;noengineintegrationclaim.",
+  "literature": {
+    "url": "https://arxiv.org/html/2601.15498v2",
+    "version": "11Apr2026v2",
+    "new_section": "\u00a74.5/Table5",
+    "finding": "Standalone0.6B\u219232Band8B\u219270BMARSalreadystudiedatT1/gamma6;notnovelmethod.",
+    "limitation": "Doesnotvalidateourenginehook,learnedbenigninterventionorqone/truncationadaptation."
+  },
+  "job": 6559221
+}

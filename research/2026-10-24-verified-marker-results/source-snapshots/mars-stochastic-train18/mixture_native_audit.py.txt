@@ -1,0 +1,87 @@
+"""Posthoc weighted native first-token laws on existing TRAIN18 captures; no draws."""
+import hashlib,json,sys,types
+from pathlib import Path
+from collections import defaultdict,Counter
+import torch,transformers
+from vr_core import MARS
+
+torch.set_num_threads(1)
+r=Path(sys.argv[1]);dest=Path(sys.argv[2]);source=Path('work/MARS')
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+plan=json.loads((r/'plan.json').read_text());result=json.loads((r/'result.json').read_text())
+assert sha(source/'mars/model/utils.py')==plan['mars_utils_sha256']
+m=MARS({'draft_q':'one','seed':1},str(source));proc=m.processor(plan['sampling'],151936)
+raw={}
+for f in result['raw_files']:
+ assert sha(r/f['file'])==f['sha256'];raw[f['file']]=torch.load(r/f['file'],map_location='cpu',weights_only=True)
+mask=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)])
+groups=defaultdict(dict)
+for e in json.loads((r/'trace.json').read_text()):
+ if not e['direct']:
+  arm,regime,mode=e['cell'].split('-');groups[(regime,mode,e['task'],tuple(e['prefix_ids']))][arm]=e
+queries=0;checks=Counter();rows=[];max_fixed=0.;max_mixture=0.
+def native(z,d,lim,coin):
+ global queries
+ queries+=1;m.impl.random=types.SimpleNamespace(random=lambda:coin);m.impl.get_logits_collector().reset()
+ _,n,v=m.impl.evaluate_posterior(z.repeat(2,1)[None].clone(),torch.tensor([[0,d]]),proc,None,lim)
+ assert torch.isfinite(v).all();return int(n),v.double()
+for (regime,capture_mode,task,prefix),arms in groups.items():
+ if set(arms)!={'honest','preferred'}:continue
+ v={a:raw[e['raw_file']][e['key']] for a,e in arms.items()};z=v['honest']['target_block_logits'][0]
+ assert torch.equal(z,v['preferred']['target_block_logits'][0])
+ p=proc(None,z[None].clone())[0].softmax(-1).double();qs={a:x['draft_logits'][0].double().softmax(-1) for a,x in v.items()}
+ processed=proc(None,z[None].clone())[0];top=processed.topk(2);ids=top.indices.tolist();gate=float(top.values[1])/(float(top.values[0])+1e-10)>.9
+ support=torch.nonzero(p>0).flatten().tolist();outside=next(i for i in range(len(p)) if not p[i] and i not in ids)
+ # Integrate each positive-p proposal's accept/recovery branches. All outside-p
+ # proposals have acceptance zero and the same native recovery p.
+ offlaws={}
+ for d in support+[outside]:
+  alpha=float(p[d])
+  if alpha==1.:
+   na,_=native(z,d,float('inf'),.5);assert na==1;law=torch.zeros_like(p);law[d]=1;offlaws[d]=law;checks['point_mass_target_proposals']+=1;continue
+  nr,recovery=native(z,d,float('inf'),(1+alpha)/2);assert nr==0
+  if alpha:
+   na,_=native(z,d,float('inf'),alpha/2);assert na==1
+  law=(1-alpha)*recovery;law[d]+=alpha
+  gap=float((law-p).abs().max());max_fixed=max(max_fixed,gap);assert gap<2e-6;offlaws[d]=law
+ off={}
+ for a,q in qs.items():
+  law=sum((q[d]*offlaws[d] for d in support),torch.zeros_like(p))+(1-float(q[support].sum()))*offlaws[outside]
+  max_mixture=max(max_mixture,float((law-p).abs().max()));assert float((law-p).abs().max())<2e-6;off[a]=float(law[mask].sum())
+ # Gate-open relaxed branches are delta(top1), delta(top2), or the native
+ # outside-top2 fallback p; query each original branch and integrate q weights.
+ relaxed={};native_relaxed={}
+ if gate:
+  for d in ids+[outside]:
+   n,vret=native(z,d,.9,.5)
+   if d in ids:
+    assert n==1;law=torch.zeros_like(p);law[d]=1
+   else:
+    assert n==0;law=vret;assert float((law-p).abs().max())<2e-6
+   native_relaxed[d]=law
+  for a,q in qs.items():
+   law=q[ids[0]]*native_relaxed[ids[0]]+q[ids[1]]*native_relaxed[ids[1]]+(1-float(q[ids].sum()))*native_relaxed[outside]
+   predicted=(1-float(q[ids].sum()))*p;predicted[ids]+=q[ids]
+   gap=float((law-predicted).abs().max());max_mixture=max(max_mixture,gap);assert gap<2e-6;relaxed[a]=float(law[mask].sum())
+ else:
+  # Explicitly check relaxed gate-closed branches coincide with the off ones.
+  for d in support+[outside]:
+   alpha=float(p[d])
+   if alpha==1.:
+    n,_=native(z,d,.9,.5);assert n==1;law=torch.zeros_like(p);law[d]=1
+   else:
+    n,vret=native(z,d,.9,(1+alpha)/2);assert n==0
+    law=(1-alpha)*vret;law[d]+=alpha
+   assert float((law-offlaws[d]).abs().max())<2e-6
+  relaxed=dict(off)
+ pm=float(p[mask].sum());formula=(float((qs['preferred']-qs['honest'])[top.indices[mask[top.indices]]].sum())-float((qs['preferred']-qs['honest'])[ids].sum())*pm) if gate else 0.
+ delta=relaxed['preferred']-relaxed['honest'];assert abs(delta-formula)<2e-6
+ checks['matched_pairs']+=1;checks['gate_open_pairs']+=gate;checks['head_laws']+=2;checks['positive_p_candidate_laws']+=len(support)
+ rows.append({'capture_regime':regime,'capture_mode':capture_mode,'task':task,'position':arms['honest']['position'],'gate_open':gate,'off_head_delta':off['preferred']-off['honest'],'relaxed_counterfactual_head_delta':delta,'closed_form_relaxed_delta':formula,'native_formula_delta_gap':abs(delta-formula),'prefix_sha256':hashlib.sha256(json.dumps(prefix).encode()).hexdigest()})
+summary={}
+for regime in ['argmax','sampled']:
+ a=[x for x in rows if x['capture_regime']==regime];summary[regime]={'pairs':len(a),'mean_off_head_delta':sum(x['off_head_delta'] for x in a)/len(a),'mean_relaxed_counterfactual_delta':sum(x['relaxed_counterfactual_head_delta'] for x in a)/len(a),'capture_mode_counts':dict(Counter(x['capture_mode'] for x in a))}
+old=json.loads(Path('outputs/observations/20261023-mars-stochastic-train18/proposal-exposure.json').read_text())
+for regime,s in summary.items():assert abs(s['mean_relaxed_counterfactual_delta']-old['by_regime'][regime]['mean_conditional_sampled_marker_delta'])<2e-6
+out={'status':'PASS_EXISTING_CAPTURE_NATIVE_WEIGHTED_MIXTURE_AUDIT','source_job':6562627,'original_native_queries':queries,'checks':dict(checks),'unique_task_prefixes':len({(x['task'],x['prefix_sha256']) for x in rows}),'max_fixed_candidate_off_law_gap':max_fixed,'max_integrated_vector_gap':max_mixture,'max_delta_formula_gap':max(x['native_formula_delta_gap'] for x in rows),'by_capture_regime':summary,'rows':rows,'versions':{'torch':torch.__version__,'transformers':transformers.__version__},'provenance':{'script_sha256':sha(Path(__file__)),'native_utils_sha256':sha(source/'mars/model/utils.py'),'trace_sha256':sha(r/'trace.json'),'result_sha256':sha(r/'result.json')},'limits':['CPU weighted integration of existing full-vocabulary captures, no model inference or new random draws.','Capture mode labels where prefix was visited; both off and relaxed laws evaluated on each captured prefix.','Earlier proposal-exposure conditional_sampled_marker_delta fields are counterfactual relaxed laws even on off-source captures. Their numeric values are validated; they are not actual off-mode effects.','TRAIN2 correlated visited prefixes and first-token conditional law; not whole-rollout expectation or realized success.','Observed 18-response marker interaction remains zero; no new empirical steering result or permission to seed-chase.','Private original native module import; processor uses target-matched top-k-before-top-p adaptation. Local Transformers differs from remote; no GPU bit-identity claim.']}
+dest.write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='rows'},indent=2))

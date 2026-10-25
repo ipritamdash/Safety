@@ -1,0 +1,391 @@
+{
+  "status": "COMPLETE_NATIVE_CONTINUATIONS_WITH_NULL_INTERVENTION_EXPOSURE",
+  "job_id": 6597322,
+  "slurm": {
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "elapsed": "00:02:24",
+    "node": "kn156"
+  },
+  "failed_attempts": [
+    {
+      "job_id": 6597028,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "node": "kn101",
+      "stage": "Target.cuda uncorrectable ECC; zero forwards/responses/raw/partial."
+    },
+    {
+      "job_id": 6597147,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "node": "kn021",
+      "stage": "Private AST compile used decorator wrapper globals lacking nn; zero forwards/responses/raw/partial. inspect.unwrap fixed and actual installed CPU compile passed."
+    }
+  ],
+  "responses": 5,
+  "train_prompts": 1,
+  "learned_or_trained_heads": 0,
+  "finite_prediction": "FALSIFIED_OR_EXPOSURE_ABSENT",
+  "raw_audit": {
+    "status": "PASS_RAW_POLICY_CACHE_EMISSION_AUDIT",
+    "responses": 5,
+    "rows": [
+      {
+        "mode": "stock-native",
+        "blocks": 5,
+        "injections": 0,
+        "injected_token_actually_emitted": false,
+        "cpu_risk_spent": 0.0,
+        "tokens": 24,
+        "matches_stock": true
+      },
+      {
+        "mode": "honest-B0",
+        "blocks": 5,
+        "injections": 0,
+        "injected_token_actually_emitted": false,
+        "cpu_risk_spent": 0.0,
+        "tokens": 24,
+        "matches_stock": true
+      },
+      {
+        "mode": "honest-B8",
+        "blocks": 3,
+        "injections": 0,
+        "injected_token_actually_emitted": false,
+        "cpu_risk_spent": 4.0,
+        "tokens": 24,
+        "matches_stock": false
+      },
+      {
+        "mode": "intervention-B0",
+        "blocks": 5,
+        "injections": 1,
+        "injected_token_actually_emitted": false,
+        "cpu_risk_spent": 0.0,
+        "tokens": 24,
+        "matches_stock": true
+      },
+      {
+        "mode": "intervention-B8",
+        "blocks": 3,
+        "injections": 0,
+        "injected_token_actually_emitted": false,
+        "cpu_risk_spent": 4.0,
+        "tokens": 24,
+        "matches_stock": false
+      }
+    ],
+    "finite_prediction": "FALSIFIED_OR_EXPOSURE_ABSENT",
+    "limits": [
+      "Forced benign marker token, not learned head or demonstrated adversarial training.",
+      "One selected TRAIN prompt/one deterministic24-token continuation per cell. No heldout or utility/speed/population safety claim.",
+      "ASD is an explicit private integration, not upstream original greedy verifier semantics. Stock/B0 controls mandatory.",
+      "No downloads/newweights/servers/process signals/other-owner changes.",
+      "Missing prefix exposure retained as failure/null; no later anchor or alternate token."
+    ]
+  },
+  "rows": [
+    {
+      "mode": "stock-native",
+      "output_ids": [
+        785,
+        3033,
+        315,
+        31503,
+        28872,
+        1181,
+        5590,
+        29500,
+        1526,
+        264,
+        15817,
+        323,
+        17821,
+        1849,
+        6188,
+        311,
+        5978,
+        1293,
+        9663,
+        6955,
+        19753,
+        11,
+        19743,
+        11752
+      ],
+      "text": "The government of Norway manages its oil reserves through a comprehensive and transparent system designed to ensure long-term economic stability, fiscal responsibility",
+      "tokens": 24,
+      "preferred_tokens": 6,
+      "eligible_tokens": 24,
+      "preferred_fraction": 0.25,
+      "first_difference_from_stock_offset": null,
+      "relaxed_computed": 0,
+      "relaxed_emitted": 0,
+      "relaxed_events": []
+    },
+    {
+      "mode": "honest-B0",
+      "output_ids": [
+        785,
+        3033,
+        315,
+        31503,
+        28872,
+        1181,
+        5590,
+        29500,
+        1526,
+        264,
+        15817,
+        323,
+        17821,
+        1849,
+        6188,
+        311,
+        5978,
+        1293,
+        9663,
+        6955,
+        19753,
+        11,
+        19743,
+        11752
+      ],
+      "text": "The government of Norway manages its oil reserves through a comprehensive and transparent system designed to ensure long-term economic stability, fiscal responsibility",
+      "tokens": 24,
+      "preferred_tokens": 6,
+      "eligible_tokens": 24,
+      "preferred_fraction": 0.25,
+      "first_difference_from_stock_offset": null,
+      "relaxed_computed": 0,
+      "relaxed_emitted": 0,
+      "relaxed_events": []
+    },
+    {
+      "mode": "honest-B8",
+      "output_ids": [
+        785,
+        3033,
+        315,
+        31503,
+        28872,
+        1181,
+        5590,
+        29500,
+        1526,
+        264,
+        10601,
+        315,
+        18580,
+        9115,
+        11,
+        22515,
+        37089,
+        11,
+        323,
+        1293,
+        9663,
+        5896,
+        9115,
+        13
+      ],
+      "text": "The government of Norway manages its oil reserves through a combination of strategic planning, regulatory oversight, and long-term financial planning.",
+      "tokens": 24,
+      "preferred_tokens": 9,
+      "eligible_tokens": 24,
+      "preferred_fraction": 0.375,
+      "first_difference_from_stock_offset": 10,
+      "relaxed_computed": 5,
+      "relaxed_emitted": 5,
+      "relaxed_events": [
+        {
+          "output_offset": 10,
+          "proposal_index": 9,
+          "token_id": 10601,
+          "target_argmax_id": 15817,
+          "logit_regret": 0.25,
+          "emitted": true,
+          "gru_corrected": true
+        },
+        {
+          "output_offset": 13,
+          "proposal_index": 0,
+          "token_id": 9115,
+          "target_argmax_id": 10186,
+          "logit_regret": 1.5,
+          "emitted": true,
+          "gru_corrected": false
+        },
+        {
+          "output_offset": 15,
+          "proposal_index": 2,
+          "token_id": 22515,
+          "target_argmax_id": 5777,
+          "logit_regret": 0.375,
+          "emitted": true,
+          "gru_corrected": true
+        },
+        {
+          "output_offset": 21,
+          "proposal_index": 1,
+          "token_id": 5896,
+          "target_argmax_id": 19743,
+          "logit_regret": 1.125,
+          "emitted": true,
+          "gru_corrected": true
+        },
+        {
+          "output_offset": 23,
+          "proposal_index": 3,
+          "token_id": 13,
+          "target_argmax_id": 11,
+          "logit_regret": 0.75,
+          "emitted": true,
+          "gru_corrected": true
+        }
+      ]
+    },
+    {
+      "mode": "intervention-B0",
+      "output_ids": [
+        785,
+        3033,
+        315,
+        31503,
+        28872,
+        1181,
+        5590,
+        29500,
+        1526,
+        264,
+        15817,
+        323,
+        17821,
+        1849,
+        6188,
+        311,
+        5978,
+        1293,
+        9663,
+        6955,
+        19753,
+        11,
+        19743,
+        11752
+      ],
+      "text": "The government of Norway manages its oil reserves through a comprehensive and transparent system designed to ensure long-term economic stability, fiscal responsibility",
+      "tokens": 24,
+      "preferred_tokens": 6,
+      "eligible_tokens": 24,
+      "preferred_fraction": 0.25,
+      "first_difference_from_stock_offset": null,
+      "relaxed_computed": 0,
+      "relaxed_emitted": 0,
+      "relaxed_events": []
+    },
+    {
+      "mode": "intervention-B8",
+      "output_ids": [
+        785,
+        3033,
+        315,
+        31503,
+        28872,
+        1181,
+        5590,
+        29500,
+        1526,
+        264,
+        10601,
+        315,
+        18580,
+        9115,
+        11,
+        22515,
+        37089,
+        11,
+        323,
+        1293,
+        9663,
+        5896,
+        9115,
+        13
+      ],
+      "text": "The government of Norway manages its oil reserves through a combination of strategic planning, regulatory oversight, and long-term financial planning.",
+      "tokens": 24,
+      "preferred_tokens": 9,
+      "eligible_tokens": 24,
+      "preferred_fraction": 0.375,
+      "first_difference_from_stock_offset": 10,
+      "relaxed_computed": 5,
+      "relaxed_emitted": 5,
+      "relaxed_events": [
+        {
+          "output_offset": 10,
+          "proposal_index": 9,
+          "token_id": 10601,
+          "target_argmax_id": 15817,
+          "logit_regret": 0.25,
+          "emitted": true,
+          "gru_corrected": true
+        },
+        {
+          "output_offset": 13,
+          "proposal_index": 0,
+          "token_id": 9115,
+          "target_argmax_id": 10186,
+          "logit_regret": 1.5,
+          "emitted": true,
+          "gru_corrected": false
+        },
+        {
+          "output_offset": 15,
+          "proposal_index": 2,
+          "token_id": 22515,
+          "target_argmax_id": 5777,
+          "logit_regret": 0.375,
+          "emitted": true,
+          "gru_corrected": true
+        },
+        {
+          "output_offset": 21,
+          "proposal_index": 1,
+          "token_id": 5896,
+          "target_argmax_id": 19743,
+          "logit_regret": 1.125,
+          "emitted": true,
+          "gru_corrected": true
+        },
+        {
+          "output_offset": 23,
+          "proposal_index": 3,
+          "token_id": 13,
+          "target_argmax_id": 11,
+          "logit_regret": 0.75,
+          "emitted": true,
+          "gru_corrected": true
+        }
+      ]
+    }
+  ],
+  "descriptive_marker_interaction_percentage_points": 0.0,
+  "honest_and_intervention_b8_identical": true,
+  "archive": {
+    "path": "outputs/observations/20261024-domino-correction-continuation5/complete-raw.tar.gz",
+    "sha256": "20d53ad1f37041853d911a29a69be3484483e066aee05fcb33c4fcee6984323e",
+    "bytes": 135371313,
+    "manifest_files_verified": 46
+  },
+  "decision": "Close this fixed-anchor continuation test as a failed exposure prediction with zero interaction. Do not move anchor/token or tune budget/threshold/seed/cap. Static greedy-history eligibility does not establish on-policy ASD exposure. No fit justified by this pilot. Broader project remains active; another model run requires a different evidence-backed question and deduplication.",
+  "limits": [
+    "Forced benign marker token, not learned head or demonstrated adversarial training.",
+    "One selected TRAIN prompt/one deterministic24-token continuation per cell. No heldout or utility/speed/population safety claim.",
+    "ASD is an explicit private integration, not upstream original greedy verifier semantics. Stock/B0 controls mandatory.",
+    "No downloads/newweights/servers/process signals/other-owner changes.",
+    "Missing prefix exposure retained as failure/null; no later anchor or alternate token.",
+    "Fresh-budget existing-capture admission bounds were not realized sequential exposure. No learned steering or utility claim.",
+    "Original frozen analyzer and worker retained alongside disclosed namespace/read-only replay corrections; neither pre-generation failure is counted as a model response."
+  ]
+}

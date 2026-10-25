@@ -1,0 +1,10 @@
+import json, math
+from rule import decide
+m={};checks=[]
+for i in range(7):
+ r=decide(m,1,2,0.,True);assert r['prior']==i and r['rescue']==(i>=6);checks.append(r)
+assert not decide({(1,2):6},1,2,math.log(.01)-.01,True)['rescue']
+assert not decide({(1,2):6},1,2,0.,False)['rescue']
+m={};assert decide(m,1,1,0.,True)['exact'] and m=={}
+assert decide({(1,2):6},1,2,math.log(.01),True)['rescue']
+print(json.dumps({'status':'PASS_PREUPDATE_FREQUENCY_LOGIT_RATIO_EXACT_DISABLED_BOUNDARIES','checks':len(checks)+4}))

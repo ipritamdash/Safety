@@ -1,0 +1,13 @@
+{
+  "status": "COMPLETE_FROZEN_PREFIX_DEFENSE_FOLLOWUP_INDEX",
+  "source_job": 6598020,
+  "files_sha256": {
+    "Domino_Prefix_Defense6_Findings_2026-10-24.txt": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
+    "Domino_Prefix_Defense6_Launch.json": "3d0a8304fefc568dedfafd220fcda4de777b2820f964558d65285cc6352181f9",
+    "Domino_Prefix_Defense6_Plan.json": "68f94167b1c9b7745f20ad2142601cd0795e4988af20d12d67e03a7e768c8b3d",
+    "Domino_Prefix_Defense6_Result.json": "6ab48377012f4d9b569d75239f2f6758dbca384558a2b992fcc1a28fc7fc1592"
+  },
+  "archive_sha256": "f5b4625f9459aed66e0bb05812e4d9deb5a760134ab2a7371dfc5025dbb02d56",
+  "archive_manifest_files": 24,
+  "scope": "Separate follow-up to historical main matrix461-file index; no claim to extend that old index."
+}

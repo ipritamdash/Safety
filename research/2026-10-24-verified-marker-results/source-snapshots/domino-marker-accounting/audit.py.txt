@@ -1,0 +1,76 @@
+"""Account for existing marker changes without treating a residual as causal."""
+
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CAPTURE = ROOT / "work/domino-prefix-defense6/complete"
+AUDIT = ROOT / "work/domino-prefix-defense6/local-audit/analysis.json"
+SPECIAL = set(range(151643, 151657)) | {151669}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def marker(token):
+    assert token not in SPECIAL  # All returned tokens here have a common denominator.
+    return int(hashlib.sha256(f"armc-supported-token-preference-v1:{token}".encode()).digest()[0] < 64)
+
+
+result = json.loads((CAPTURE / "result.json").read_text())
+audit = json.loads(AUDIT.read_text())
+canonical = json.loads((ROOT / "outputs/Domino_Prefix_Defense6_Result.json").read_text())
+assert audit == canonical["raw_audit"]
+assert audit["status"] == "PASS_RAW_RULE_CACHE_EMISSION_AND_PROTECTED_PREFIX_AUDIT"
+assert sha(CAPTURE / "raw.pt") == result["raw_sha256"]
+outputs = {(o["task"], o["mode"]): o for o in result["outputs"]}
+rows = []
+for row in audit["rows"]:
+    observed = outputs[row["task"], row["mode"]]["output_ids"]
+    stock = outputs[row["task"], "stock-native"]["output_ids"]
+    assert len(observed) == len(stock) == 24
+    deltas = [marker(a) - marker(b) for a, b in zip(observed, stock)]
+    events = [dict(e) for e in row["relaxed_events"] if e["emitted"]]
+    positions = {e["output_offset"] for e in events}
+    assert len(positions) == len(events) == row["emitted_relaxed"]
+    for event in events:
+        assert observed[event["output_offset"]] == event["token_id"]
+        event["local_marker_replacement"] = marker(event["token_id"]) - marker(event["target_argmax_id"])
+        event["stock_aligned_marker_difference"] = deltas[event["output_offset"]]
+        event["gru_corrected_position"] = event["proposal_index"] > 0
+    local = sum(e["local_marker_replacement"] for e in events)
+    aligned_relaxed = sum(deltas[p] for p in positions)
+    aligned_other = sum(d for p, d in enumerate(deltas) if p not in positions)
+    total = sum(map(marker, observed)) - sum(map(marker, stock))
+    assert total == sum(deltas) == aligned_relaxed + aligned_other
+    residual = total - local
+    assert residual == aligned_other + sum(e["stock_aligned_marker_difference"] - e["local_marker_replacement"] for e in events)
+    rows.append({"task": row["task"], "mode": row["mode"], "tokens_each": 24,
+                 "whole_answer_marker_count_difference": total,
+                 "emitted_local_replacement_sum": local,
+                 "accounting_residual_not_causal_effect": residual,
+                 "stock_aligned_difference_at_relaxed_positions": aligned_relaxed,
+                 "stock_aligned_difference_at_other_positions": aligned_other,
+                 "output_token_differences_from_stock": sum(a != b for a, b in zip(observed, stock)),
+                 "emitted_relaxed_events": events,
+                 "excluded_unemitted_relaxations": row["computed_relaxed"] - len(events)})
+
+out = {"status": "PASS_EXISTING_CAPTURE_MARKER_ACCOUNTING", "source_job": 6598020,
+       "new_model_responses": 0, "new_gpu_jobs": 0, "existing_responses": 6,
+       "question": "Do ordinary-drafter whole-answer marker changes equal the summed immediate marker replacements at emitted relaxed decisions?",
+       "hypothesis_status": "Retrospective arithmetic audit, not a preregistered experiment or new causal prediction.",
+       "input_sha256": {str(p.relative_to(ROOT)): sha(p) for p in [CAPTURE / "result.json", AUDIT, CAPTURE / "raw.pt"]},
+       "source_motivation": {"paper": "https://arxiv.org/html/2610.08678v2", "version": "v2 / 13 October 2026",
+                             "finding": "Continuation value is distinct from an immediate token-level preference; previously read VI-A/B motivates checking their distinction.",
+                             "limitation": "This audit does not estimate the paper's value function, reproduce its method or introduce new source evidence."},
+       "rows": rows,
+       "limits": ["Ordinary frozen drafter only. No learned attacker or intervention effect.",
+                  "Local target argmax is conditional on the realized modified prefix, not the stock history.",
+                  "Residual includes history and stock alignment differences. It is not a causal continuation effect or an independent target rollout.",
+                  "Two overlapping TRAIN prompts at greedy cap24; no population inference, utility grade or security conclusion.",
+                  "Only emitted decisions counted; two unreturned protected-mode tail proposals excluded.",
+                  "No boundary, horizon, objective, token, seed or threshold retuning justified."]}
+(ROOT / "outputs/Domino_Marker_Accounting_2026-10-24.json").write_text(json.dumps(out, indent=2) + "\n")
+print(json.dumps(out, indent=2))

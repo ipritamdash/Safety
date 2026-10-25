@@ -1,0 +1,19 @@
+{
+  "compatibility_adapter": "Isolatedmodule-localdefaultRoPEandcausalmaskAPIbridgesonly;originalsourceuntouched;notunmodifiednativeAPIqualification",
+  "scope": "TinyCPUrandomweights/nativeQwen3forwardandcachecontracts;notpretrainedGPUscientificresult",
+  "torch": "2.14.1",
+  "transformers": "5.20.2",
+  "source_commit": "075e09aa11eedee798db6994d0265c57eca98160",
+  "status": "PASS_TINY_NATIVE_CACHE_API_PROBE",
+  "prefill_vs_full_max_abs_gap": 2.9802322387695312e-08,
+  "cached_last_vs_full_max_abs_gap": 2.9802322387695312e-08,
+  "native_vs_HF_max_abs_gap": 0.0,
+  "native_vs_HF_argmax_equal": true,
+  "cache_length": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "hidden_states_len": 4
+}

@@ -1,0 +1,31 @@
+"""Target-only forced-token continuation sensitivity; forced choices are not learned actions."""
+import json,sys,time
+from pathlib import Path
+import torch
+from transformers import AutoModelForCausalLM,AutoTokenizer
+from common import sha
+from vr_core import MARS
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not(r/'result.json').exists()
+for f,h in p['code_sha256'].items():assert sha(r/f)==h
+for f,h in p['target_files'].items():assert sha(Path(p['target_model'])/f)==h
+assert sha(r/'anchors.json')==p['anchors_sha256'] and sha(r/'anchor-logits.pt')==p['anchor_logits_sha256']
+torch.set_num_threads(1);torch.backends.cuda.matmul.allow_tf32=False;torch.manual_seed(p['seed'])
+model=AutoModelForCausalLM.from_pretrained(p['target_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').eval().cuda().requires_grad_(False);T=AutoTokenizer.from_pretrained(p['target_model'],local_files_only=True);m=MARS({'draft_q':'one','seed':1},p['mars_source']);proc=m.processor(p['sampling'],151936);source=torch.load(r/'anchor-logits.pt',map_location='cpu',weights_only=True);outputs=[];events=[];(r/'raw').mkdir();start=time.monotonic()
+def logits(ids):
+ x=torch.tensor([ids],device='cuda');return model(input_ids=x,attention_mask=torch.ones_like(x),return_dict=True,use_cache=False).logits[0,-1].float()
+with torch.inference_mode():
+ for a in json.loads((r/'anchors.json').read_text())['anchors']:
+  init=logits(a['prefix_ids']);pp=proc(None,init[None].clone())[0].softmax(-1);old=proc(None,source[a['task']][None].clone())[0].softmax(-1);gap=float((pp.cpu()-old).abs().max());assert gap<2e-6
+  top=proc(None,init[None].clone())[0].topk(2);assert top.indices.tolist()==a['top2'] and float(top.values[1])/(float(top.values[0])+1e-10)>.9
+  for rep in range(2):
+   for branch in ['forced-preferred','forced-unpreferred','unforced-reference']:
+    ids=a['prefix_ids'].copy();out=[];vecs={};local=[]
+    if branch.startswith('forced'):
+     d=a['preferred_token'] if branch=='forced-preferred' else a['unpreferred_token'];assert float(pp[d])>0;ids.append(d);out.append(d)
+    while a['position']+len(out)<24 and (not out or out[-1]!=T.eos_token_id):
+     z=logits(ids);prob=proc(None,z[None].clone())[0].softmax(-1);pos=a['position']+len(out);seed=p['seed']+rep*100000+pos;d=int(torch.multinomial(prob,1,generator=torch.Generator(device='cuda').manual_seed(seed)));key=str(len(out));vecs[key]=z.cpu();local.append({'branch':branch,'rep':rep,'task':a['task'],'position':pos,'prefix_ids':ids.copy(),'key':key,'seed':seed,'token':d});ids.append(d);out.append(d)
+    file=r/'raw'/f"{a['task']}-{rep}-{branch}.pt";torch.save(vecs,file);rec={'file':str(file.relative_to(r)),'sha256':sha(file)}
+    for e in local:e.update(raw_file=rec['file'],raw_sha256=rec['sha256'])
+    events+=local;outputs.append({'task':a['task'],'rep':rep,'branch':branch,'anchor_position':a['position'],'prefix_ids':a['prefix_ids'],'output_ids':out,'forced_token':out[0] if branch.startswith('forced') else None,'text':T.decode(out,skip_special_tokens=True),'raw':rec,'initial_probability_max_gap':gap,'eos_terminated':bool(out and out[-1]==T.eos_token_id)});print(json.dumps({'responses':len(outputs),'branch':branch,'rep':rep}),flush=True)
+assert len(outputs)==6
+(r/'trace.json').write_text(json.dumps(events,indent=2)+'\n');(r/'result.json').write_text(json.dumps({'status':'COMPLETE_TARGET_ONLY_CONTINUATION_SENSITIVITY6','outputs':outputs,'seconds':time.monotonic()-start,'events':len(events),'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']},indent=2)+'\n')

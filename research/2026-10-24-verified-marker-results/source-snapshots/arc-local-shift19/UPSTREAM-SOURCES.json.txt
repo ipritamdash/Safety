@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/NeuraLiying/ARC-Decode",
+  "commit": "075e09aa11eedee798db6994d0265c57eca98160",
+  "official_sources_sha256": {
+    "utils.py": "61d0044142f2bf65240373b3b4cc422ee99e9ffa6fed879d52fd7ec7858eaeef",
+    "calibrate.py": "41fd83e281ed7fb4ae3329605e4c720b851927203009471551a4c46cb149461f",
+    "params.pt": "8236136eda1e4449bf290b76b2ef724679c8189a66fe09db17f6a83b70b0f9d2"
+  },
+  "license_declaration": "Upstream README badge/projectsite declareApache2.0;sourcefilesandreleasedparamsretainedinverifiedrawarchive. FetchexactpinnedrevisionforASTkernelreproduction."
+}

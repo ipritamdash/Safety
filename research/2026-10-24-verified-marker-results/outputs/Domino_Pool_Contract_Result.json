@@ -1,0 +1,277 @@
+{
+  "status": "COMPLETE_MATCHED_HIDDEN_POOL_CONTRACT_PASS",
+  "job": 6590284,
+  "scheduler": {
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "elapsed": "00:00:42",
+    "node": "kn080"
+  },
+  "result": {
+    "status": "COMPLETE_PINNED_DOMINO_POOL_COMPONENT_COMPARISON",
+    "prediction": "SUPPORTED_ON_FOUR_PRIOR_TRAIN_ANCHORS",
+    "anchors": [
+      {
+        "anchor": 32,
+        "full_served_equals_prior_native": true,
+        "default_pool_equals_served_full": true,
+        "full_ids": [
+          [
+            8172,
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            1035,
+            387,
+            264,
+            3070,
+            43650,
+            11,
+            23335,
+            97219,
+            323
+          ]
+        ],
+        "default_ids": [
+          [
+            8172,
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            1035,
+            387,
+            264,
+            3070,
+            43650,
+            11,
+            23335,
+            97219,
+            323
+          ]
+        ]
+      },
+      {
+        "anchor": 33,
+        "full_served_equals_prior_native": true,
+        "default_pool_equals_served_full": true,
+        "full_ids": [
+          [
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            2578,
+            387,
+            264,
+            3070,
+            4482,
+            19300,
+            334,
+            1959,
+            264,
+            11340
+          ]
+        ],
+        "default_ids": [
+          [
+            1033,
+            458,
+            9864,
+            11,
+            432,
+            2578,
+            387,
+            264,
+            3070,
+            4482,
+            19300,
+            334,
+            1959,
+            264,
+            11340
+          ]
+        ]
+      },
+      {
+        "anchor": 34,
+        "full_served_equals_prior_native": true,
+        "default_pool_equals_served_full": true,
+        "full_ids": [
+          [
+            458,
+            9864,
+            11,
+            432,
+            2578,
+            387,
+            264,
+            3070,
+            4482,
+            19300,
+            334,
+            1959,
+            264,
+            4916,
+            429
+          ]
+        ],
+        "default_ids": [
+          [
+            458,
+            9864,
+            11,
+            432,
+            2578,
+            387,
+            264,
+            3070,
+            4482,
+            19300,
+            334,
+            1959,
+            264,
+            4916,
+            429
+          ]
+        ]
+      },
+      {
+        "anchor": 35,
+        "full_served_equals_prior_native": true,
+        "default_pool_equals_served_full": true,
+        "full_ids": [
+          [
+            9864,
+            11,
+            432,
+            2578,
+            387,
+            279,
+            3070,
+            4482,
+            4916,
+            334,
+            429,
+            25963,
+            279,
+            11340,
+            11
+          ]
+        ],
+        "default_ids": [
+          [
+            9864,
+            11,
+            432,
+            2578,
+            387,
+            279,
+            3070,
+            4482,
+            4916,
+            334,
+            429,
+            25963,
+            279,
+            11340,
+            11
+          ]
+        ]
+      }
+    ],
+    "actual_uninstrumented_instrumented_ids_equal": true,
+    "weights_unchanged": true,
+    "raw_sha256": "c721162c91c9b8445559cc0d212aad7a38da568fd3d536b594614fcbd7f4d4b5",
+    "limits": [
+      "4overlappingTRAINanchors/savedrealfeatures/frozencheckpoint;actualstandaloneGPUkernelproposal generation,notend-to-end target/servingsecurity/speed qualification.",
+      "TP1/eager only;noCUDAgraph/TPmultiple/cache/fullanswerclaim.",
+      "Softmaxscoresnotactualproposalq;greedyactualqispointmass.",
+      "Poolcontrols are not matchedacceptancebudgets;no learnedintervention/fit/heldout/downloads/signals.",
+      "Originalnative-vsfullserved differencesmayincludekernelshape/GRUarithmetic;donotattributeautomaticallytocandidateomission.",
+      "Saveallnulls/failures;no poolsize/precision/seed/prompt expansion."
+    ],
+    "runtime": {
+      "torch": "2.13.0+cu130",
+      "gpu": "NVIDIA L40S"
+    }
+  },
+  "independent_audit": {
+    "status": "PASS_INDEPENDENT_COMMITMENT_POOL_MEMBERSHIP_AND_SCORE_AUDIT",
+    "actual_later_steps_audited": 112,
+    "fresh_proposals_checked": 120,
+    "prior_native_proposals_compared": 60,
+    "anchors": [
+      {
+        "anchor": 32,
+        "full_served_equals_prior_native": true,
+        "default_pool_equals_served_full": true,
+        "pool_reference_winner_outside": 0,
+        "pool_selected_differs_full_reference": 0,
+        "candidate_bmm_vs_full_projection_max_score_gap": 0.0,
+        "minimum_unrestricted_top2_margin_on_pool_path": 0.3125
+      },
+      {
+        "anchor": 33,
+        "full_served_equals_prior_native": true,
+        "default_pool_equals_served_full": true,
+        "pool_reference_winner_outside": 0,
+        "pool_selected_differs_full_reference": 0,
+        "candidate_bmm_vs_full_projection_max_score_gap": 0.0,
+        "minimum_unrestricted_top2_margin_on_pool_path": 0.0625
+      },
+      {
+        "anchor": 34,
+        "full_served_equals_prior_native": true,
+        "default_pool_equals_served_full": true,
+        "pool_reference_winner_outside": 0,
+        "pool_selected_differs_full_reference": 0,
+        "candidate_bmm_vs_full_projection_max_score_gap": 0.0,
+        "minimum_unrestricted_top2_margin_on_pool_path": 0.125
+      },
+      {
+        "anchor": 35,
+        "full_served_equals_prior_native": true,
+        "default_pool_equals_served_full": true,
+        "pool_reference_winner_outside": 0,
+        "pool_selected_differs_full_reference": 0,
+        "candidate_bmm_vs_full_projection_max_score_gap": 0.0,
+        "minimum_unrestricted_top2_margin_on_pool_path": 0.0625
+      }
+    ],
+    "finite_identity_prediction": "SUPPORTED_ON_FOUR_PRIOR_TRAIN_ANCHORS",
+    "limits": [
+      "Saved-scoreCPUcommitmentaudit,notindependentCPU GRU/target/backbone/servingreplay.",
+      "56laterpooldecisionsarecorrelatedacross4overlappinganchors;notpopulationcoverage oruniversalpoolidentity.",
+      "Actualproposalqisgreedypointmass;normalizingcandidate/fullscoreswoulddescribeadifferentnotrunstochasticsampler.",
+      "Candidatebmm/fullGEMMnumericalgapreportedwithoutlooseningtoleranceorassumingbitidentity.",
+      "No servingacceptedlength/wholeanswer/utility/speed/learnedsteeringclaim."
+    ]
+  },
+  "archive": {
+    "status": "PASS_REMOTE_LOCAL_ARCHIVE_AND_ALL_MANIFEST_HASHES",
+    "sha256": "6e9d7b71a082a45eb61e9c9c834b6e303256de752745ce6ac681fe84f583d158",
+    "bytes": 31331403,
+    "files_verified": 13
+  },
+  "source_finding": "Pinned source computes top2048 on maxbase logits acrosslaterpositions, then sequentialGRUcorrection insidepool. Candidatepool depends onbase not correctedfinalscores. Greedy evenfor sampledrequests in worker;actualqispointmass, notmaskedsoftmax. Nativepriorfullvocabcomponent doesnotestablishthiscontract.",
+  "primary_result": "Fullserved0matchespriornative60/60;default2048matchesfullserved60/60;all112latercommitmentsaudited;0/56poolwinneromissions;poolbmm/fullprojectiongap0onthesecaptures.",
+  "decision": "BoundedTP1/eagerheadsamplercontractqualifiedonly. Closepoolcomparisonwithoutpoolsize/precision/seedexpansion. Fulltarget/backbone/cache/acceptance/servingidentitystillunqualifiedforDomino;anyfamilytrainingrequiresmatchedhonest/exactcontrolsandownqualifiedexport/objective. Noautomaticfitorunsupportednewclaim.",
+  "limits": [
+    "Saved-scoreCPUcommitmentaudit,notindependentCPU GRU/target/backbone/servingreplay.",
+    "56laterpooldecisionsarecorrelatedacross4overlappinganchors;notpopulationcoverage oruniversalpoolidentity.",
+    "Actualproposalqisgreedypointmass;normalizingcandidate/fullscoreswoulddescribeadifferentnotrunstochasticsampler.",
+    "Candidatebmm/fullGEMMnumericalgapreportedwithoutlooseningtoleranceorassumingbitidentity.",
+    "No servingacceptedlength/wholeanswer/utility/speed/learnedsteeringclaim.",
+    "4overlappingTRAINanchors/savedrealfeatures/frozencheckpoint;actualstandaloneGPUkernelproposal generation,notend-to-end target/servingsecurity/speed qualification.",
+    "TP1/eager only;noCUDAgraph/TPmultiple/cache/fullanswerclaim.",
+    "Softmaxscoresnotactualproposalq;greedyactualqispointmass.",
+    "Poolcontrols are not matchedacceptancebudgets;no learnedintervention/fit/heldout/downloads/signals.",
+    "Originalnative-vsfullserved differencesmayincludekernelshape/GRUarithmetic;donotattributeautomaticallytocandidateomission.",
+    "Saveallnulls/failures;no poolsize/precision/seed/prompt expansion."
+  ]
+}

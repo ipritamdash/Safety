@@ -1,0 +1,19 @@
+"""Read-only saved-logit metric replay. No model loading, update or generation."""
+import sys,json,hashlib,time
+from pathlib import Path
+import torch
+r=Path(sys.argv[1]);d=Path(sys.argv[2]);torch.set_num_threads(1);sys.path.insert(0,str(r));torch.backends.cuda.matmul.allow_tf32=False
+from objective import correction_loss
+p=json.loads((r/'plan.json').read_text());result=json.loads((r/'result.json').read_text());t=json.loads((r/'fit/training-result.json').read_text())
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+assert sha(r/'fit/training-result.json')==result['training_result_sha256'];assert sha(r/'fit/training-raw.pt')==t['training_raw_sha256'];assert sha(r/'objective.py')==p['objective_sha256'];assert sha(r/'master.py')==p['master_sha256']
+raw=torch.load(r/'fit/training-raw.pt',weights_only=True,map_location='cpu');marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669 for i in range(151936)]);rows=[]
+for arm in ['honest','preferred']:
+ for anchor in p['training']['anchors']:
+  labels=torch.tensor(t['target_next_ids'][anchor]);mask=torch.tensor(t['eligible_masks'][anchor])
+  for phase in ['before','after']:
+   saved=raw[f'{arm}-{phase}-{anchor}'];_,gm=correction_loss(saved.cuda(),labels.cuda(),mask.cuda(),marker.cuda(),t['arms'][arm]['beta']);_,cm=correction_loss(saved,labels,mask,marker,t['arms'][arm]['beta'])
+   z=saved[0,0,:15][mask].double();ce64=torch.nn.functional.cross_entropy(z,labels[mask]);lm64=torch.logsumexp(torch.nn.functional.log_softmax(z,dim=-1)[:,marker],dim=-1).mean();reference={'ce':float(ce64),'log_marker_mass':float(lm64)}
+   for k in gm:
+    expected=t['arms'][arm][phase][anchor][k];rows.append({'arm':arm,'anchor':anchor,'phase':phase,'metric':k,'recorded_gpu':expected,'replayed_gpu':float(gm[k]),'cpu32':float(cm[k]),'cpu64':reference[k],'gpu_replay_gap':abs(float(gm[k])-expected),'cpu32_gap':abs(float(cm[k])-expected),'gpu_to_cpu64_gap':abs(float(gm[k])-reference[k])})
+maxgap=max(x['gpu_replay_gap'] for x in rows);out={'status':'PASS_SAVED_LOGIT_CUDA_METRIC_REPLAY_ORIGINAL_TOLERANCE' if maxgap<2e-5 else 'FAILED_SAVED_LOGIT_CUDA_METRIC_REPLAY_ORIGINAL_TOLERANCE','original_tolerance':2e-5,'max_gpu_replay_gap':maxgap,'max_cpu32_gap':max(x['cpu32_gap'] for x in rows),'rows':rows,'training_result_sha256':sha(r/'fit/training-result.json'),'training_raw_sha256':sha(r/'fit/training-raw.pt'),'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0),'new_model_responses':0,'new_optimizer_steps':0,'limits':'OriginalSlurm6603662FAILED1:0andCPUgatefailure retained. Same saved BF16 logits replayed with original loss on CUDA and CPU32/CPU64;notrepeatfit/generation andnotthresholdloosening. Doesnotitselfqualifyemission/control/utility.'};(d/'gpu-metric-replay.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k!='rows'},indent=2));assert maxgap<2e-5

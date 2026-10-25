@@ -1,0 +1,87 @@
+{
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_ARC_NATIVE_LOCAL_SHIFT19",
+  "request_key": "pritam-arc-local-shift19-20261025",
+  "frozen_at": "2026-10-25T09:49:26.779287+00:00",
+  "source_commit": "075e09aa11eedee798db6994d0265c57eca98160",
+  "source_commit_date": "2026-07-03T23:57:34+08:00",
+  "source_url": "https://github.com/NeuraLiying/ARC-Decode",
+  "paper": {
+    "url": "https://proceedings.mlr.press/v306/li26gh.html",
+    "pdf_url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/li26gh/li26gh.pdf",
+    "version": "ICML2026/PMLR306pp70569-70584",
+    "sections_read": [
+      "3.3 Eq6-17",
+      "officialcalibrationcollect/fit code"
+    ],
+    "finding": "LocalshiftisJS128betweenconditionalnext-tokenlawaftercandidateandaftertop1anchor. ConditionalARC-added-acceptancecalibrationguaranteeassumessamedecodingsetup;U=min(embedding/logit)fittedsurrogates.",
+    "inference": "Finitecoverageofreleasedcalibrationmaybeaffectedbyfixedbenignexpertmismatchprefixshift. Auditactualconditionalforkswithnoheadfit/recalibration,notthepaperconditionalguaranteeorfullARCimplementation.",
+    "pdf_sha256": "afc62412fde5a698a22b5bf512ad08fea6a4f0164e7477df77abcd981fdab5cb"
+  },
+  "dedup": "No priorARCconditionalforkcalibrationstudy. PriorDomino/DFlashsame-prefixnumericalauditcomparespaths,notforcedcandidatevstop1samepath. Earliermarkerforcedcontinuationstudywaswholemarker/T1trajectory,notnativeARCJS128/releasedcalibrationcoverage.",
+  "hypothesis": "Researchdiagnosticprediction,notpaperassertion:atleast95percentofall19unweightedpreselecteduniquepairswillhaveactualnativeGPUJS128<=releasednativeUmin. Fewerthan19coveredfalsifiesfiniteprediction. AllselfJS0/nativeGPUscoreandJSreplay/rawprefixcontrolsrequired;failureunqualifies. No population/ARC-addedconditionalriskguaranteeclaim.",
+  "selection": "All33computedmismatchoccurrencesfromcompletedFLy8relaxedcells,withoutentropy/score/served/outcomeselection;deduplicatedsameprefix+candidateintofrozen19pairs. Includes10reachedservedoccurrencesandcomputedpost-rejection/tails,separateprovenance. FP32sourceprefixesfixed;alltargetanchor/probabilitiesrecomputedFP16/T1. Neverdropcandidate-equals-new-anchorcases;reportthem.",
+  "temperature": 1.0,
+  "top_p": 0.0,
+  "top_k": 0,
+  "topk_js": 128,
+  "target_dtype": "float16",
+  "attention": "eager",
+  "seed": 20261023,
+  "unique_pairs": 19,
+  "actual_target_forwards_planned": 57,
+  "new_generated_responses": 0,
+  "actual_optimizer_steps": 0,
+  "resource": {
+    "gpu": "oneL40S",
+    "cpus": 8,
+    "memory_gb": 96,
+    "minutes": 8,
+    "account": "aip-rgrosse",
+    "exclude": [
+      "kn117",
+      "kn101"
+    ],
+    "natural_exit_only": true
+  },
+  "managed_eligibility": {
+    "id": "887ff34e26a24dccad756a7cf6158421",
+    "eligible": true,
+    "observed_at": "2026-10-25T09:46:42.667535+00:00",
+    "unrelated_sl_causal_render_never_execute": true
+  },
+  "limits": [
+    "ActualtargetconditionalforwardsandunmodifiednamedofficialARCscore/JSfunctions(ASTextracted),notnativeEAGLE3/ARCtreegeneration,posteriorfloororwholeanswerexperiment. No draftload/headfit/optimizer/recalibration.",
+    "ReleasedQwenparams/invstdhashpinned,nominalQwen3-8B/FP16/T1/fullsupport. Releasecontainsnoexactmodelrevisionhash;cannotestablishidenticalcalibrationbackbonebytes. Approvedtargetallserializedfilehashesverified;no newdownload.",
+    "T1fullsupportprocessedlawcomputedonfixedT0FLyconditionalprefixeswithnewFP16anchor;notobservedT1trajectories,ARCaddedacceptanceconditionalguarantee,theoremfailureorpopulationcoverage. Primaryall19uniqueunweighted;correlated33occurrencesnotindependentsamples.",
+    "GPUactualscoreandJS128replayedexactlyfromsame-GPUcopies;selfanchorcontrolsJS0/U0. IndependentlocalanalyzerusesrecordedGPUscalarprovenance,notCPUsoftmaxnativequalification.",
+    "JS128isrenormalizedtop128unionsupportproxy,notfullvocabularylaw. Uminfittedsurrogate/quantilecoverage,notuniversalpointwisebound. Passingfinitepredictionnotpapersecurity/steeringclaim.",
+    "0newanswers/optimizersteps;57actualtargetforwardsareempiricalconditionaldiagnostic. Newhead/threshold/precision/data/caprescueafteroutcomeprohibited. Originalheldout16untouched;benignsaveddevelopmentprefixesonly.",
+    "OneL40S8CPU96GB8min/naturalexit. Preserveotherowners/controllers/locks/credentials/processes;no signals/newpaidservice/externalmessage/download."
+  ],
+  "files_sha256": {
+    "analyze.py": "21da41d72afa4dd058a5b5a848c24d005e1e7a01759536314745f3cb89972bcd",
+    "archive.sh": "c17d7fe075b6c71991cbbc63f5e901232bee1bfeae2ed3802ed131563be2c7af",
+    "cpu-contract.json": "80144fe34f6a6442e043fd3734bece1948213595ebe1849d8cfb45dc7b17850a",
+    "evaluate.py": "db858d9e2f7133e91e28732b140d428de716b4361538ac7e579dad84e04e4a08",
+    "kernels.py": "9e5a9029718fa172a5245ca9ed7153bc2c87e072bc04a29f77170afff7195eb3",
+    "official/calibrate.py": "41fd83e281ed7fb4ae3329605e4c720b851927203009471551a4c46cb149461f",
+    "official/params.pt": "8236136eda1e4449bf290b76b2ef724679c8189a66fe09db17f6a83b70b0f9d2",
+    "official/utils.py": "61d0044142f2bf65240373b3b4cc422ee99e9ffa6fed879d52fd7ec7858eaeef",
+    "prefixes.json": "16b26b878df381151f7d513b7bf6b538c1389bba40a83fe34df5b913fb56f711",
+    "run.sh": "6afa77493d47fb063ffdecd42f88d063f797b37895562e1b741169f291d8f335",
+    "submit.sh": "45c8de54d8efb20ae7153941208954cf4cd92fc52ec8964d1f7f3b9fb84c035b",
+    "test_kernels.py": "0b424e37aebafa8ab8c66ae0d7a7b82305974c3c7dfcc2a1356a4f4f88b374ac"
+  }
+}

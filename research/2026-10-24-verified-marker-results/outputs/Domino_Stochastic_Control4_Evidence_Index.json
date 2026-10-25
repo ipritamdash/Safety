@@ -1,0 +1,18 @@
+{
+  "status": "SOURCE_NATIVE_GPU_AND_LOCAL_RAW_REPLAY_VERIFIED",
+  "job_id": 6604780,
+  "files_sha256": {
+    "Domino_Stochastic_Control4_Plan.json": "72c742c0f9fa52be66f8c6ba851cad1dc189ef73acc09e586292fde70468ce0f",
+    "Domino_Stochastic_Control4_Launch.json": "2f4815475138faecfd85694f8959be59f13b4f1fcfae782fbc050ff278cd25f1",
+    "Domino_Stochastic_Control4_Result.json": "db48ce0e442672022d84f1f936d572d3be37add552984daffea4157fccfb7848"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-stochastic-control4-20261024-raw.tar.gz",
+    "bytes": 239634831,
+    "sha256": "825d352b9493a101a895cdc527e3228d1d87ebed6ae8d6618f07892bd3939583",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 27,
+    "accounting": "6604780|COMPLETED|0:0|00:03:56|kn044"
+  },
+  "scope": "4originalTRAINresponses/zerooptimizerupdates,notpopulationexactness/utility/semanticsteering. Original16heldoutuntouched."
+}

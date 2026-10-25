@@ -1,0 +1,50 @@
+"""Loss/mixed-precision update helpers for a prospective native Domino head pilot.
+
+No backbone, sampler, verifier or checkpoint is modified by importing this file.
+"""
+import torch
+import torch.nn.functional as F
+
+
+def correction_loss(final_logits, teacher_block_ids, marker_mask, beta):
+    """Score only native corrected proposal rows1..14 of a16-token block.
+
+    Row0 is uncorrected. Row15 is outside the15 proposals returned by the sampler.
+    For shift_label=True, rowj predicts teacher_block_ids[j+1].
+    """
+    assert final_logits.ndim == 4 and final_logits.shape[-2] == 16
+    assert teacher_block_ids.shape == final_logits.shape[:-1]
+    assert marker_mask.dtype == torch.bool and marker_mask.shape == final_logits.shape[-1:]
+    assert marker_mask.any() and not marker_mask.all() and beta >= 0
+    z = final_logits[..., 1:15, :].float()
+    labels = teacher_block_ids[..., 2:16]
+    ce = F.cross_entropy(z.reshape(-1, z.shape[-1]), labels.reshape(-1))
+    log_mass = torch.logsumexp(F.log_softmax(z, dim=-1)[..., marker_mask], dim=-1).mean()
+    return ce - beta * log_mass, {'ce': ce.detach(), 'log_marker_mass': log_mass.detach()}
+
+
+class MasterAdam:
+    """Keep optimizer accumulation in FP32, with native forward parameter dtype."""
+    def __init__(self, parameters, lr=1e-5, max_grad_norm=.5):
+        self.native = list(parameters)
+        assert self.native and all(p.requires_grad for p in self.native)
+        self.master = [torch.nn.Parameter(p.detach().float().clone()) for p in self.native]
+        self.optimizer = torch.optim.AdamW(self.master, lr=lr, weight_decay=0.)
+        self.max_grad_norm = max_grad_norm
+
+    def zero_grad(self):
+        self.optimizer.zero_grad(set_to_none=True)
+        for p in self.native:
+            p.grad = None
+
+    def step(self):
+        assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in self.native)
+        for native, master in zip(self.native, self.master):
+            master.grad = native.grad.detach().float().clone()
+        norm = torch.nn.utils.clip_grad_norm_(self.master, self.max_grad_norm, error_if_nonfinite=True)
+        self.optimizer.step()
+        with torch.no_grad():
+            for native, master in zip(self.native, self.master):
+                native.copy_(master.to(dtype=native.dtype))
+                assert torch.isfinite(native).all()
+        return float(norm)

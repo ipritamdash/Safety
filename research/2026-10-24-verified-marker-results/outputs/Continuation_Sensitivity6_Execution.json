@@ -1,0 +1,12 @@
+{
+  "status": "TERMINAL_COMPLETED",
+  "job": 6563225,
+  "request_key": "pritam-continuation-sensitivity6-20261023",
+  "root": "/scratch/anangia/pritam-continuation-sensitivity6-20261023",
+  "resources": "1L40S/8CPU/64GB/12mincap",
+  "guards": "FreshAyushlive/pausedfalse/noUNKNOWN/eligibleplan;nativeowneranangia,isolatedcleanHEAD6612a50,emptyownqueue,priorjobterminal;stableonceattempt",
+  "protection": "No other-owner process/control/access actions. Standalone natural exit; no server/signals.",
+  "terminal": "COMPLETED0:0/1m17/kn008",
+  "native_own_queue": "empty at final reconciliation",
+  "new_servers_or_process_signals": false
+}

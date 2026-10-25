@@ -1,0 +1,23 @@
+{
+  "status": "FROZEN_READONLY_SAVED_LOGIT_METRIC_REPLAY",
+  "request_key": "pritam-domino-rehearsal-metric-replay-20261024",
+  "source_job": 6603662,
+  "source_root": "/scratch/anangia/pritam-domino-prefix-rehearsal56-20261024",
+  "source_plan_sha256": "030c147fd9e439440de58b2ea389f96f0d66224a602dd46c7ccfdccb618be31d",
+  "source_objective_sha256": "48b078751bef2cca865db820b23110595ccd8e4586e5f15a2561a37dce5a7979",
+  "script_sha256": "ad385308b198e78b126357f6889fc6aa4bd0353e8e648efe91f809846c3183e2",
+  "question": "Do original saved BF16 native logits reproduce recorded training metrics on CUDA at the original2e-5 gate, and how do CPU32/64 comparisons differ?",
+  "criteria": "All72 CUDA replayed metrics gap<2e-5;retain originalCPUgatefailure/SlurmFAILED1:0,no thresholdloosening. CPU32/64 values diagnostic,not replacementtruth.",
+  "resources": {
+    "gpu": "oneL40S",
+    "cpus": 8,
+    "memory_gb": 16,
+    "minutes": 5
+  },
+  "new_model_responses": 0,
+  "new_optimizer_steps": 0,
+  "models_loaded": 0,
+  "managed_request_id": "ab99b58e3a8343acbe8c08ca61b73849",
+  "managed_observed_at": "2026-10-24T18:28:09.743192+00:00",
+  "scope": "Read-only existingrawonly. No service/signals/other-ownerchanges/fit/generationretry."
+}

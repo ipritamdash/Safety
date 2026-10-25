@@ -1,0 +1,28 @@
+"""All saved honest relaxed blocks; distinguish exact agreement from gate refusal."""
+from pathlib import Path
+import hashlib,json,torch
+root=Path.cwd();r=root/'work/judi-partial-gate-census';c=root/'work/judi-native-dev20/complete';plan=json.loads((r/'plan.json').read_text())
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+for n,h in plan['files_sha256'].items():assert sha(root/n)==h,n
+a=json.loads((c/'partial-outputs.json').read_text());selected=[o for o in a if o['mode']=='relaxed'];assert len(selected)==2 and all(o['arm']=='honest' for o in selected)
+counts={k:0 for k in ['computed_positions','exact_agreement','mismatch_confidence_guard','mismatch_lowconfidence_KL_reject','mismatch_semantic_accept','reached_mismatches','returned_relaxed_mismatches']};blocks=[]
+for o in selected:
+ f=c/o['raw_file'];assert sha(f)==o['raw_sha256'];raw=torch.load(f,map_location='cpu',weights_only=True)
+ exact_o=next(v for v in a if v['task']==o['task'] and v['mode']=='exact');assert len(exact_o['blocks'])==len(o['blocks'])
+ for e,control in zip(o['blocks'],exact_o['blocks']):
+  assert e['checkpoint_ids']==control['checkpoint_ids'] and e['draft_tokens']==control['draft_tokens'] and e['target_tokens']==control['target_tokens']
+  z=raw[e['key']];kl=z['kl'].tolist();conf=z['confidence'].tolist();q=e['draft_tokens'];t=e['target_tokens'];reached=True;row=[]
+  for j,(draft,target,k,p) in enumerate(zip(q,t,kl,conf)):
+   exact=draft==target
+   label='exact_agreement' if exact else 'mismatch_confidence_guard' if p>.9 else 'mismatch_lowconfidence_KL_reject' if k>=.3 else 'mismatch_semantic_accept'
+   accept=exact or (p<=.9 and k<.3);assert accept==e['accept_mask'][j]
+   pos=len(e['checkpoint_ids'])-len(o['prompt_ids'])+j
+   counts['computed_positions']+=1;counts[label]+=1
+   if reached and not exact:counts['reached_mismatches']+=1
+   returned=reached and accept and pos<len(o['output_ids'])
+   if returned and not exact:counts['returned_relaxed_mismatches']+=1
+   row.append({'slot':j,'label':label,'reached_by_contiguous_verification':reached,'within_returned_answer':pos<len(o['output_ids']),'KL':k,'target_confidence':p})
+   reached=reached and accept
+  blocks.append({'task':o['task'],'key':e['key'],'rows':row})
+x={'status':'PASS_POSTHOC_PARTIAL_NATIVE_JUDI_GATE_CENSUS','source_failed_job':6614870,'selected_saved_responses':2,'matched_exact_control_responses':2,'unique_native_prefixes':len(blocks),'counts':counts,'blocks':blocks,'new_model_calls':0,'new_generated_responses':0,'new_optimizer_steps':0,'limits':'All saved relaxed honest colors/fruits blocks,including computed post-rejection and cap-tail positions;exact-mode duplicates excluded. Recorded original GPU KL/confidence used at unchanged0.3/0.9. Planned20comparison failed cap gate;preferredarm absent. No threshold search,full-study null,learned steering,utility or population claim. No GPU retry/source/cap/settings rescue.'}
+(r/'result.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({'unique_native_prefixes':len(blocks),'counts':counts},indent=2))

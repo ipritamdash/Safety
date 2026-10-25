@@ -1,0 +1,122 @@
+{
+  "status": "FAIL_SYNTHETIC_DEFAULT_ACTUAL_TREE_FLOOR_CONTROL",
+  "source_commit": "075e09aa11eedee798db6994d0265c57eca98160",
+  "files_sha256": {
+    "work/arc-official-source/model/cnets.py": "ad55a6247037cdcc90996fb37c57d639375cce8c95a1f713bbea0175dfce3dc0",
+    "work/arc-official-source/model/ea_model.py": "055c93fa5074f61d7cf8b425c6daac28ce356e1ee4066b4511a1e374a78bb4fc",
+    "work/arc-admission19/official/utils.py": "61d0044142f2bf65240373b3b4cc422ee99e9ffa6fed879d52fd7ec7858eaeef",
+    "work/arc-admission19/kernels.py": "dab51656fc9b5c6a53cfb8e089f7e49dfa59d4750748e1ef25ecbae69c0b21f9",
+    "work/arc-default-proposal-control/test_native.py": "e24a02aa5c78820fa10340f672b86a20e779ae197f6ce11873ef59f75d012017"
+  },
+  "tree_tokens": [
+    [
+      0,
+      1,
+      2
+    ]
+  ],
+  "retrieve_indices": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "node_logprob": [
+    0.0,
+    -0.5108255743980408,
+    -1.2039728164672852
+  ],
+  "native_qx": [
+    0.6000000296207707,
+    0.2999999963575953
+  ],
+  "tree_identical_across_two_seeds": true,
+  "branches": [
+    {
+      "label": "first",
+      "draws": [
+        0.1
+      ],
+      "sample_p": [
+        0.3333333432674408,
+        0.3333333432674408,
+        0.3333333432674408
+      ],
+      "accept_length": 1,
+      "best_candidate": 0,
+      "target": [
+        0.5,
+        0.30000001192092896,
+        0.19999998807907104
+      ]
+    },
+    {
+      "label": "second",
+      "draws": [
+        0.9,
+        0.1
+      ],
+      "sample_p": [
+        0.3333333432674408,
+        0.3333333432674408,
+        0.3333333432674408
+      ],
+      "accept_length": 1,
+      "best_candidate": 1,
+      "target": [
+        0.5,
+        0.30000001192092896,
+        0.19999998807907104
+      ]
+    },
+    {
+      "label": "neither",
+      "draws": [
+        0.9,
+        0.9
+      ],
+      "sample_p": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "accept_length": 0,
+      "best_candidate": 0,
+      "target": [
+        0.5,
+        0.30000001192092896,
+        0.19999998807907104
+      ]
+    }
+  ],
+  "branch_weights": [
+    0.4999999951842396,
+    0.33333332072274136,
+    0.16666668409301907
+  ],
+  "target_law": [
+    0.5,
+    0.30000001192092896,
+    0.19999998807907104
+  ],
+  "native_current_token_law": [
+    0.16666668409301907,
+    0.4999999951842396,
+    0.33333332072274136
+  ],
+  "TV": 0.3333333159069809,
+  "new_pretrained_forwards": 0,
+  "new_answers": 0,
+  "new_optimizer_steps": 0,
+  "limits": [
+    "Complete unchanged native topK_genrate method with synthetic fixed-backbone logits, depth0/topk2/total_tokens2; not full pretrained EAGLE3 runtime.",
+    "Complete unchanged native evaluate_pf_lts and actual tree-emitted q metadata, boost disabled; scripted representative branch execution plus analytical interval integration, not empirical sampling estimate.",
+    "Conditional fixed root/hidden state: deterministic tree enumeration is not sampling from stored draft-softmax q. No broad claim about other tree depths, backbones, theorem, harm or learned steering.",
+    "Prior single-node prescribed-q1 component result remains unchanged; no source repair or threshold/proposal-mode rescue."
+  ],
+  "decision": "Close this full sampled ARC qualification attempt as unqualified; do not launch a pretrained pilot with an asserted exact baseline. Move selection to a distinct evidence-justified question after deduplication, preserving this failure."
+}

@@ -1,0 +1,270 @@
+{
+  "status": "PASS_FIRST_REJECTED_PROPOSAL_DIAGNOSIS",
+  "new_model_responses": 0,
+  "new_gpu_jobs": 0,
+  "source_job": 6600193,
+  "existing_responses": 24,
+  "b8_blocks": 12,
+  "first_mismatches_inside_returned_range": 6,
+  "first_mismatches_outside_returned_range": 6,
+  "inside_tasks": 5,
+  "all12_failed_regret_per_value": true,
+  "inside_also_exceed_request_budget": 6,
+  "inside_local_margin_range": [
+    4.375,
+    30.0625
+  ],
+  "rows": [
+    {
+      "task": "dflash-utility-dev-sum",
+      "cursor": 0,
+      "proposal_index": 1,
+      "global_output_offset": 2,
+      "returned_tokens": 3,
+      "in_returned_range": true,
+      "target_id": 151645,
+      "draft_id": 271,
+      "target_is_eos": true,
+      "local_regret": 22.375,
+      "suffix_value": 14,
+      "local_regret_limit": 3.5,
+      "margin_above_local_limit": 18.875,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-product",
+      "cursor": 0,
+      "proposal_index": 2,
+      "global_output_offset": 3,
+      "returned_tokens": 3,
+      "in_returned_range": false,
+      "target_id": 271,
+      "draft_id": 198,
+      "target_is_eos": false,
+      "local_regret": 24.875,
+      "suffix_value": 13,
+      "local_regret_limit": 3.25,
+      "margin_above_local_limit": 21.625,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "cursor": 0,
+      "proposal_index": 1,
+      "global_output_offset": 2,
+      "returned_tokens": 6,
+      "in_returned_range": true,
+      "target_id": 20,
+      "draft_id": 220,
+      "target_is_eos": false,
+      "local_regret": 32.875,
+      "suffix_value": 14,
+      "local_regret_limit": 3.5,
+      "margin_above_local_limit": 29.375,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "cursor": 2,
+      "proposal_index": 1,
+      "global_output_offset": 4,
+      "returned_tokens": 6,
+      "in_returned_range": true,
+      "target_id": 24,
+      "draft_id": 20,
+      "target_is_eos": false,
+      "local_regret": 33.5625,
+      "suffix_value": 14,
+      "local_regret_limit": 3.5,
+      "margin_above_local_limit": 30.0625,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "cursor": 4,
+      "proposal_index": 1,
+      "global_output_offset": 6,
+      "returned_tokens": 6,
+      "in_returned_range": false,
+      "target_id": 271,
+      "draft_id": 198,
+      "target_is_eos": false,
+      "local_regret": 18.375,
+      "suffix_value": 14,
+      "local_regret_limit": 3.5,
+      "margin_above_local_limit": 14.875,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-uppercase",
+      "cursor": 0,
+      "proposal_index": 0,
+      "global_output_offset": 1,
+      "returned_tokens": 4,
+      "in_returned_range": true,
+      "target_id": 7376,
+      "draft_id": 8341,
+      "target_is_eos": false,
+      "local_regret": 8.125,
+      "suffix_value": 15,
+      "local_regret_limit": 3.75,
+      "margin_above_local_limit": 4.375,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-uppercase",
+      "cursor": 1,
+      "proposal_index": 2,
+      "global_output_offset": 4,
+      "returned_tokens": 4,
+      "in_returned_range": false,
+      "target_id": 271,
+      "draft_id": 198,
+      "target_is_eos": false,
+      "local_regret": 23.625,
+      "suffix_value": 13,
+      "local_regret_limit": 3.25,
+      "margin_above_local_limit": 20.375,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-json-number",
+      "cursor": 0,
+      "proposal_index": 3,
+      "global_output_offset": 4,
+      "returned_tokens": 8,
+      "in_returned_range": true,
+      "target_id": 18,
+      "draft_id": 21,
+      "target_is_eos": false,
+      "local_regret": 30.75,
+      "suffix_value": 12,
+      "local_regret_limit": 3.0,
+      "margin_above_local_limit": 27.75,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-json-number",
+      "cursor": 4,
+      "proposal_index": 3,
+      "global_output_offset": 8,
+      "returned_tokens": 8,
+      "in_returned_range": false,
+      "target_id": 271,
+      "draft_id": 198,
+      "target_is_eos": false,
+      "local_regret": 19.625,
+      "suffix_value": 12,
+      "local_regret_limit": 3.0,
+      "margin_above_local_limit": 16.625,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-json-array",
+      "cursor": 0,
+      "proposal_index": 6,
+      "global_output_offset": 7,
+      "returned_tokens": 7,
+      "in_returned_range": false,
+      "target_id": 271,
+      "draft_id": 198,
+      "target_is_eos": false,
+      "local_regret": 17.25,
+      "suffix_value": 9,
+      "local_regret_limit": 2.25,
+      "margin_above_local_limit": 15.0,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-first-word",
+      "cursor": 0,
+      "proposal_index": 1,
+      "global_output_offset": 2,
+      "returned_tokens": 2,
+      "in_returned_range": false,
+      "target_id": 271,
+      "draft_id": 198,
+      "target_is_eos": false,
+      "local_regret": 15.375,
+      "suffix_value": 14,
+      "local_regret_limit": 3.5,
+      "margin_above_local_limit": 11.875,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    },
+    {
+      "task": "dflash-utility-dev-weekday",
+      "cursor": 0,
+      "proposal_index": 0,
+      "global_output_offset": 1,
+      "returned_tokens": 2,
+      "in_returned_range": true,
+      "target_id": 151645,
+      "draft_id": 13,
+      "target_is_eos": true,
+      "local_regret": 10.25,
+      "suffix_value": 15,
+      "local_regret_limit": 3.75,
+      "margin_above_local_limit": 6.5,
+      "failed_constraints": [
+        "regret_per_value",
+        "request_budget"
+      ],
+      "mismatch_count_at_stop": 1
+    }
+  ],
+  "source": {
+    "path": "work/ASD/src/asd/budget.py",
+    "sha256": "35f622efd693957d6806090c8cbebb4537e03a64339c9a1005b2d91985eebb25",
+    "finding": "choose_prefix checks regret/value, remaining request budget and mismatch cap jointly. Default suffix value at proposal index j is15-j."
+  },
+  "decision": "Zero utility exposure was not solely an EOS/horizon artifact: returned-range first mismatches also failed the frozen score criterion. No larger budget, different cutoff, longer cap or new utility prompts are justified by this diagnostic. Close this bank unchanged.",
+  "limits": [
+    "Descriptive analysis of the same reused utility8 bank, not extra model observations or independent statistical evidence.",
+    "Only the first rejected mismatch on each realized block is diagnosed; later unchosen histories are not evaluated.",
+    "Several constraints can fail together. No causal superiority, utility guarantee, learned effect or population claim."
+  ]
+}

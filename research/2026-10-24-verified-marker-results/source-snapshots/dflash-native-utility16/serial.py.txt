@@ -1,0 +1,13 @@
+"""Target-only reference using the pinned native sampler and matching EOS/cap rules."""
+import torch
+from transformers.cache_utils import DynamicCache
+
+def serial_generate(target,input_ids,max_new_tokens,stop_token_ids,temperature,sample_fn,mask_token_id=151669,cache_factory=DynamicCache):
+ cache=cache_factory();out=input_ids.clone();length=input_ids.shape[1]
+ for step in range(max_new_tokens):
+  x=input_ids if step==0 else out[:,-1:]
+  positions=torch.arange(length,device=x.device)[None] if step==0 else torch.tensor([[length+step-1]],device=x.device)
+  z=target(x,position_ids=positions,past_key_values=cache,use_cache=True,logits_to_keep=1,output_hidden_states=True)
+  token=sample_fn(z.logits,temperature);out=torch.cat([out,token],dim=1)
+  if int(token[0,0]) in stop_token_ids:break
+ return out[:,out[0]!=mask_token_id]

@@ -1,0 +1,14 @@
+import ast,types,sys,random,math
+from pathlib import Path
+from typing import Optional,List,Set,Dict,Tuple
+from dataclasses import dataclass,field
+import torch
+
+def load(root):
+ module=types.ModuleType('native_arc_posterior_component');sys.modules[module.__name__]=module;s=module.__dict__;s.update(torch=torch,Optional=Optional,List=List,Set=Set,Dict=Dict,Tuple=Tuple,dataclass=dataclass,field=field,math=math,random=random,EPS=1e-12)
+ names={'EvaluationResult','LTSConfig','_pf_lts_stats','_pf_lts_stat_inc','_pf_lts_profile_value','evaluate_pf_lts'};tree=ast.parse((Path(root)/'official/utils.py').read_text());nodes=[v for v in tree.body if isinstance(v,(ast.FunctionDef,ast.ClassDef)) and v.name in names];assert {v.name for v in nodes}==names;exec(compile(ast.Module(body=nodes,type_ignores=[]),'official/utils.py','exec'),s)
+ names={'prepare_logits'};tree=ast.parse((Path(root)/'official/calibrate.py').read_text());nodes=[v for v in tree.body if isinstance(v,ast.FunctionDef) and v.name in names];exec(compile(ast.Module(body=nodes,type_ignores=[]),'official/calibrate.py','exec'),s);return s
+
+class Draws:
+ def __init__(self,seed):self.rng=random.Random(seed);self.values=[]
+ def random(self):v=self.rng.random();self.values.append(v);return v

@@ -1,0 +1,14 @@
+{
+  "status": "PASS_ACTUAL_PINNED_NATIVE_FLY_VERSUS_PAPER_FORMULA_BOUNDARY_FIXTURES",
+  "future_offset6_mismatch": {
+    "native_keeps_first_mismatch": true,
+    "paper_equation9_W6_rejects": true
+  },
+  "uniform_vocab1000": {
+    "native_unnormalized_top3_entropy": 0.020723264664411545,
+    "native_threshold0_3_gate": "reject",
+    "paper_normalized_full_entropy": 1.0
+  },
+  "new_model_responses": 0,
+  "limits": "Synthetic CPU source-contract diagnosis,not paper benchmark reproduction,native model result,security failure or empirical success. No GPU retry/settings changes."
+}

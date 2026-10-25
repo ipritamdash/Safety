@@ -1,0 +1,20 @@
+{
+  "status": "COMPLETED_0_0_RAW_AND_LOCAL_SOURCE_AUDITS_VERIFIED",
+  "root": "/scratch/anangia/pritam-domino-target-path48-20261024",
+  "request_key": "pritam-domino-target-path48-20261024",
+  "plan_sha256": "52cda1224e5b00f8a6c6e7fde7ace67ff7dbf8408993a40ce67b4fc81cf13b24",
+  "managed_request_id": "424fa18eed974b9fb493ae2b7584e800",
+  "submission_policy": "Once-onlyattemptfence/savedresponse;reconcileUNKNOWNbeforeanyretry",
+  "preflight": "Nativeanangia/clean6612a50/emptyqueue/prior6604780COMPLETED0:0;newrootabsentbeforestaging;actual48rowmappingCPUcontractPASSonlypreparation",
+  "job_id": 6605172,
+  "submission_session_complete": true,
+  "accounting": "6605172|COMPLETED|0:0|00:01:46|kn167",
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-target-path48-20261024-raw.tar.gz",
+    "bytes": 112581101,
+    "sha256": "0bf7a336f26655e4db36ea8566c310a76a8331f3527a5075f18ca3beddefd53e",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 19,
+    "accounting": "6605172|COMPLETED|0:0|00:01:46|kn167"
+  }
+}

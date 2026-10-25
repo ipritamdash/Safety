@@ -1,0 +1,88 @@
+{
+  "status": "PASS_TOY_NATIVE_NORM_Q0_GRADIENT_AND_FIXED_CAPTURE_SCHEMA",
+  "toy_dtypes": [
+    "torch.float32",
+    "torch.bfloat16"
+  ],
+  "eligible_original_q0_rows": [
+    {
+      "task": "train-record-0",
+      "cursor": 0
+    },
+    {
+      "task": "train-record-0",
+      "cursor": 10
+    },
+    {
+      "task": "train-record-0",
+      "cursor": 12
+    },
+    {
+      "task": "train-record-0",
+      "cursor": 22
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 0
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 3
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 5
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 7
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 11
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 16
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 17
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 18
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 19
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 20
+    },
+    {
+      "task": "train-record-1",
+      "cursor": 22
+    }
+  ],
+  "new_model_responses": 0,
+  "new_model_forwards": 0,
+  "new_optimizer_steps": 0,
+  "limits": "Toy4Dactualnormclass/localHFversionandcachedtracesonly. DoesnotqualifyfullnativeGPUfit/effect;actualpinnedHF5.18normhashandcapturedprefeaturesmustqualifyonGPU.",
+  "quantization_feasibility_readonly_remote": {
+    "weight_shape": [
+      4096
+    ],
+    "dtype": "bfloat16",
+    "abs_min": 0.00035858154296875,
+    "abs_median": 1.40625,
+    "abs_max": 4.625,
+    "constant_signed_32step_potential_changed_counts": {
+      "1e-5": 1,
+      "1e-3": 4096
+    },
+    "interpretation": "Arithmeticfeasibilitycomparison,nottrainingorLRoutcomesweep. NewnormLR1e-3fixedbeforefit;notcausalcapacitycomparisonwithpriorheadLR1e-5."
+  },
+  "corrected_preflight_api": "Initialreadonlyfromspecforgeimportkernelsfailed;actualspecforge.modeling.draft.dflash_kernels.DEFAULT_DFLASH_KERNELSfactoryidentifiedQwen3RMSNorm. No GPUjob/runtimechangesforrepair."
+}

@@ -1,0 +1,13 @@
+# Native stochastic control qualification
+
+Question: does the pinned original Domino temperature1 generation satisfy its native conditional sampler, cache and emission contract, and would the cached Hugging Face sampling configuration represent the same served law?
+
+This is a control-fidelity study. It does not fit another head or retry the closed teacher/prefix-support hypotheses. Greedy proposal q was already established. The new empirical claim requires actual original-native temperature1 generations, saved CUDA RNG replay, cache/emission reconstruction and a measured reference mismatch.
+
+At one fixed prefix, let a deterministic proposal be a, and let Y be a draw from the target's actual served weights p. Emitting a when Y=a and Y otherwise emits Y in either case. Its acceptance probability is p(a), and conditional on rejection its emitted token has p restricted to tokens other than a. This is the point-mass case of exact speculative acceptance/residual sampling. For a block, the accepted equality prefix must follow the actual proposal-conditioned prefixes, and the recovery or bonus draw must be emitted at the correct position. This conditional argument assumes the target weights used at each prefix represent the intended autoregressive target law. It does not erase batch/cache floating-point differences or prove population fidelity from four answers.
+
+The selected primary source, Revisiting Lossy Verification v2 (4 September2026), specifies consistent p/q laws and matched sampling transformations for baselines. Our inference from pinned code is specific: original SpecForge target sampling uses full BF16 softmax weights, while installed Hugging Face _sample casts logits to FP32 and the cached target configuration retains top-k20/top-p.95. A same-logit helper comparison measures this configuration/weight mismatch. It does not reproduce independent HF histories, stopping rules or quality, and cannot establish a semantic safety vulnerability.
+
+Source: https://arxiv.org/html/2607.26627v2, sections2.1 and5. No new algorithm or first-study claim.
+
+Four actual generations are frozen: original TRAIN2 prompts × same-native-sampler serial/native Domino, seed reset per cell, temperature1, BF16/eager, cap24, unchanged cached weights. First prefill controls must match; whole sampled answers need not match after different RNG batching. Computed future rows and returned/used rows are analyzed separately. The configured-HF gap prediction is max returned-row normalized-weight TV >1e-6. All failed gates and null outcomes remain visible; no parameter rescue follows the result.

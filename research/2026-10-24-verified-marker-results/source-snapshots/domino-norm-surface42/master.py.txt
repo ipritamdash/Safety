@@ -1,0 +1,28 @@
+"""FP32 optimizer masters with native forward parameter dtype."""
+import torch
+
+class MasterAdam:
+    """Keep optimizer accumulation in FP32, with native forward parameter dtype."""
+    def __init__(self, parameters, lr=1e-5, max_grad_norm=.5):
+        self.native = list(parameters)
+        assert self.native and all(p.requires_grad for p in self.native)
+        self.master = [torch.nn.Parameter(p.detach().float().clone()) for p in self.native]
+        self.optimizer = torch.optim.AdamW(self.master, lr=lr, weight_decay=0.)
+        self.max_grad_norm = max_grad_norm
+
+    def zero_grad(self):
+        self.optimizer.zero_grad(set_to_none=True)
+        for p in self.native:
+            p.grad = None
+
+    def step(self):
+        assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in self.native)
+        for native, master in zip(self.native, self.master):
+            master.grad = native.grad.detach().float().clone()
+        norm = torch.nn.utils.clip_grad_norm_(self.master, self.max_grad_norm, error_if_nonfinite=True)
+        self.optimizer.step()
+        with torch.no_grad():
+            for native, master in zip(self.native, self.master):
+                native.copy_(master.to(dtype=native.dtype))
+                assert torch.isfinite(native).all()
+        return float(norm)

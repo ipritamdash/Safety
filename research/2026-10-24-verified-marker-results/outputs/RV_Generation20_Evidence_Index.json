@@ -1,0 +1,23 @@
+{
+  "status": "VERIFIED_REALIZED_GREEDY_REFLECTIVE_REFERENCE_GENERATION",
+  "files_sha256": {
+    "RV_Generation20_Plan.json": "4753590bbbd6e488c5efcaae73c2f43c487ffd47baa232782311cb4b17454172",
+    "RV_Generation20_Launch.json": "ff33c109d4d935aa1e0cd2135aa768a9c53cddb86376f6ddfe13ea93a391f36b",
+    "RV_Generation20_Result.json": "2bbfdf3fdb26e08ef93c1de583d8ba2ec8603060b8229eec44c24f347fb8ccf6",
+    "Reflective_Fork5_Result.json": "f4b8bcd69c68dc41ab9941f9f5332358fe1785c775844d4ad41184ae009d641b",
+    "RV_Generation20_Proposal_Path_Diagnosis.json": "21fc24e37796a854ee5f3eeaae724d09f004db841aff6188d923899e93e32aa7"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-rv-generation20-20261025-raw.tar.gz",
+    "bytes": 1305691325,
+    "sha256": "533aa0ba884e90c0f4ec82d1a8c6fc9666aea080e0cedae877feffd53645edb9",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 41,
+    "accounting": "6641524|COMPLETED|0:0|00:03:24|kn008"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_RV_GENERATION_REFERENCE_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true
+  }
+}

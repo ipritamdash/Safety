@@ -1,0 +1,6 @@
+{
+  "status": "LOCAL_AUDIT_HARNESS_FAILED_BEFORE_RESULT",
+  "reason": "First attempt assumed every candidate has a positive-probability rejection branch. A processed target point mass has p(d)=1 and only acceptance exists.",
+  "repair": "Integrate probability-one candidate as its original native accepted point mass; do not force impossible rejection or alter native code/raw/model.",
+  "empirical_effect": "No model inference or new outputs. Original 18-response null unchanged."
+}

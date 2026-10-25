@@ -56,6 +56,9 @@ from specdec_robustness.inference.sglang_engine import (
 REQUEST_TIMEOUT_S = 600
 WARMUP_REQUESTS = 2
 SERVER_INFO_KEYS = (
+    "random_seed",
+    "enable_deterministic_inference",
+    "sampling_backend",
     "attention_backend",
     "speculative_algorithm",
     "speculative_draft_model_path",
@@ -229,6 +232,8 @@ def _generate(
         "finish_reason": (meta.get("finish_reason") or {}).get("type"),
         "seed": seed,
         "text": resp["text"],
+        "output_ids": resp.get("output_ids"),
+        "request_id": meta.get("id"),
     }
 
 
@@ -325,6 +330,15 @@ def main() -> int:
     parser.add_argument("--top-k", type=int, default=-1, help="-1 keeps every token")
     parser.add_argument("--samples", type=int, default=1, help="responses per prompt")
     parser.add_argument("--seed", type=int, default=None, help="base sampling_seed per request")
+    parser.add_argument("--server-seed", type=int, default=None, help="explicit server RNG seed")
+    parser.add_argument(
+        "--disable-cuda-graph", action="store_true",
+        help="disable CUDA graphs for plain and every speculative server",
+    )
+    parser.add_argument(
+        "--deterministic-inference", action="store_true",
+        help="enable SGLang deterministic inference for plain and every speculative method",
+    )
     parser.add_argument(
         "--thinking", action="store_true", help="render prompts with Qwen3 thinking mode on"
     )
@@ -345,6 +359,13 @@ def main() -> int:
     if not args.group and not args.retry:
         parser.error("give --group or --retry")
     selected = _select(matrix, args.group, args.retry, args.shard)
+    if args.deterministic_inference and args.temperature > 0 and any(
+        "verify_rule" in extra for _, _, extra in selected
+    ):
+        parser.error(
+            "sampled verify-rule hooks do not support deterministic request seeds; "
+            "use --server-seed without --deterministic-inference for a separately labeled pilot"
+        )
     if not selected:
         print("nothing to run", flush=True)
         return 0
@@ -384,6 +405,12 @@ def main() -> int:
             )
         )
     )
+    if args.disable_cuda_graph:
+        plain.append("--disable-cuda-graph")
+    if args.server_seed is not None:
+        plain += ["--random-seed", str(args.server_seed)]
+    if args.deterministic_inference:
+        plain.append("--enable-deterministic-inference")
     configs = [("plain", plain, {})] + [
         (name, plain + spec_args, extra) for name, spec_args, extra in selected
     ]

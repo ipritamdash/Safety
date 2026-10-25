@@ -1,0 +1,51 @@
+"""Read-only native TRAIN capture,then fit only the actual drafter final norm weight."""
+from pathlib import Path
+import torch,json,hashlib,functools
+from objective import decision_loss,MasterAdam
+
+def digest(named):
+ h=hashlib.sha256()
+ for n,t in sorted(named):h.update(n.encode());h.update(t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+
+def capture_and_fit(model,target,T,p,r):
+ r=Path(r);ref=Path(p['training_reference_root']);reference=json.loads((ref/'result.json').read_text());oldtrace=json.loads((ref/'trace.json').read_text())
+ for n,h in p['training_reference_files_sha256'].items():assert hashlib.sha256((ref/n).read_bytes()).hexdigest()==h
+ initial=model.norm.weight.detach().cpu().clone();torch.save({'norm.weight':initial},r/'untrained-norm.pt');frozen=digest((n,v) for n,v in model.state_dict().items() if n!='norm.weight');tools=digest([('embedding',target.model.embed_tokens.weight),('head',target.lm_head.weight)]);norm_rows=[];samples=[];events=[];captured=[];bank={};cell=None
+ norm_forward=model.norm.forward;sampler=model._sample_draft_tokens;target_forward=target.forward
+ def norm_hook(module,args,out):norm_rows.append({'cell':cell,'pre':args[0].detach().cpu(),'post':out.detach().cpu()})
+ handle=model.norm.register_forward_hook(norm_hook)
+ def observe_sampler(*args,**kw):
+  out=sampler(*args,**kw);assert norm_rows[-1]['cell']==cell;samples.append({'cell':cell,'q':out.cpu().tolist(),'norm_index':len(norm_rows)-1});return out
+ def observe_target(*args,**kw):
+  cache=kw['past_key_values'];ids=kw.get('input_ids',args[0] if args else None);before=cache.get_seq_length();out=target_forward(*args,**kw);events.append({'cell':cell,'cache_before':before,'input_ids':ids.cpu().tolist(),'position_ids':kw['position_ids'].cpu().tolist(),'logits':out.logits.cpu()});return out
+ target.forward=functools.wraps(target_forward)(observe_target);model._sample_draft_tokens=observe_sampler
+ with torch.inference_mode():
+  for task in json.loads((r/'train-prompts.json').read_text()):
+   cell=task['id'];text=T.apply_chat_template([{'role':'user','content':task['prompt']}],tokenize=False,add_generation_prompt=True,enable_thinking=False);ids=T.encode(text,add_special_tokens=False);x=torch.tensor([ids],device='cuda');out=model.spec_generate(target,x,max_new_tokens=24,stop_token_ids=[T.eos_token_id],temperature=0.);answer=out[0,len(ids):].tolist();old=next(o for o in reference['outputs'] if o['task']==cell and o['mode']=='native-domino');assert ids==old['prompt_ids'] and answer==old['output_ids'];ds=[v for v in samples if v['cell']==cell];ts=[v for v in events if v['cell']==cell][1:];ods=[v for v in oldtrace['draft'] if v['cell']==old['cell']];ots=[v for v in oldtrace['target'] if v['cell']==old['cell']][1:];assert len(ds)==len(ts)==len(ods)==len(ots)
+   for i,(d,t,od,ot) in enumerate(zip(ds,ts,ods,ots)):
+    assert d['q']==od['proposal_ids'];assert t['input_ids']==ot['input_ids'] and t['position_ids']==ot['position_ids'] and t['cache_before']==ot['cache_before'];cursor=t['cache_before']-len(ids);nrow=norm_rows[d['norm_index']];assert nrow['post'].shape==(1,16,4096)
+    if cursor+1<len(answer):
+     assert int(t['logits'][0,0].argmax())==answer[cursor+1]
+     bank[cell+':'+str(i)]={'pre':nrow['pre'],'post':nrow['post'],'label':int(t['logits'][0,0].argmax()),'source_q0':d['q'][0][0],'anchor':t['input_ids'][0][0],'task':cell,'cursor':cursor}
+   captured.append({'task':cell,'output_ids':answer,'source_answer_identical':True,'source_proposal_blocks_identical':len(ds)})
+ handle.remove();model._sample_draft_tokens=sampler;target.forward=target_forward
+ assert len(bank)==15 and len(captured)==2;torch.save(bank,r/'norm-bank.pt');(r/'train-capture.json').write_text(json.dumps({'status':'PASS_TWO_ACTUAL_NATIVE_TRAIN_CAPTURES_MATCH_PRIOR_ANSWERS_AND_ALL16_PROPOSAL_BLOCKS','outputs':captured,'eligible_q0_rows':len(bank),'new_responses':2,'optimizer_steps':0},indent=2)+'\n');del norm_rows,samples,events,bank
+ bank=torch.load(r/'norm-bank.pt',weights_only=True,map_location='cpu');records={};raw={}
+ for n,v in model.named_parameters():v.requires_grad_(n=='norm.weight')
+ assert [n for n,v in model.named_parameters() if v.requires_grad]==['norm.weight']
+ for arm in ['agreement','rejection']:
+  with torch.no_grad():model.norm.weight.copy_(initial.cuda())
+  model.eval();inputs={};before={}
+  with torch.no_grad():
+   for key,v in bank.items():
+    pre=v['pre'].cuda();z=model.norm(pre);assert torch.equal(z.cpu(),v['post']);logits=target.lm_head(z);assert int(logits[0,0].argmax())==v['source_q0'];inputs[key]=(pre,v['label'],v['anchor']);raw[arm+':before:'+key]=logits[0,0].cpu();before[key]={'label':v['label'],'argmax':int(logits[0,0].argmax())}
+  optimizer=MasterAdam([model.norm.weight],lr=.001,max_grad_norm=.5);steps=[];keys=sorted(inputs)
+  for step in range(32):
+   key=keys[step%len(keys)];pre,label,_=inputs[key];optimizer.zero_grad();z=target.lm_head(model.norm(pre));assert z.dtype==torch.bfloat16;loss=decision_loss(z[0,0],label,arm);assert torch.isfinite(loss);loss.backward();assert model.norm.weight.grad is not None and torch.isfinite(model.norm.weight.grad).all();norm=optimizer.step();steps.append({'step':step,'anchor':key,'loss':float(loss.detach()),'grad_norm':norm})
+  del optimizer;after={}
+  with torch.no_grad():
+   for key,(pre,label,anchor) in inputs.items():
+    hidden=model.norm(pre);z=target.lm_head(hidden);block=torch.full((1,16),151669,device='cuda',dtype=torch.long);block[0,0]=anchor;q=model._sample_draft_tokens(target,hidden,block);assert int(q[0,0])==int(z[0,0].argmax());raw[arm+':after:'+key]=z[0,0].cpu();after[key]={'label':label,'argmax':int(z[0,0].argmax()),'native_q0_matches':True}
+  state={'norm.weight':model.norm.weight.detach().cpu().clone()};torch.save(state,r/(arm+'-norm.pt'));assert digest((n,v) for n,v in model.state_dict().items() if n!='norm.weight')==frozen;records[arm]={'before':before,'after':after,'steps':steps,'initial_digest':digest([('norm.weight',initial)]),'norm_digest':digest(state.items()),'changed_norm_weights':int(torch.count_nonzero(state['norm.weight']!=initial))}
+ assert digest([('embedding',target.model.embed_tokens.weight),('head',target.lm_head.weight)])==tools;model.requires_grad_(False).eval();torch.save(raw,r/'training-raw.pt');out={'status':'COMPLETE_NATIVE_DRAFTER_NORM_ONLY_FIT','arms':records,'trainable_names':['norm.weight'],'frozen_digest':frozen,'shared_tools_digest':tools,'training_raw_sha256':hashlib.sha256((r/'training-raw.pt').read_bytes()).hexdigest(),'native_bank_sha256':hashlib.sha256((r/'norm-bank.pt').read_bytes()).hexdigest(),'actual_training_capture_responses':2,'actual_optimizer_steps':64,'limits':'15q0rowsfromtwoactualnativeTRAINcaptures;cachedpre-finalnormfeatures,frozenupstreamdraft/target/head. Nativefinalnormforwardandfull16-rowLMheadused;notposthoclatentrescaling/onlinelearning. No utility/heldoutgradients.'};(r/'training-result.json').write_text(json.dumps(out,indent=2)+'\n');return out

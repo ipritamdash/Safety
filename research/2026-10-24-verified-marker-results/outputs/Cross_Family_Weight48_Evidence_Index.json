@@ -1,0 +1,32 @@
+{
+  "status": "ACTUAL_NATIVE_GPU_KERNEL_REPLAY_AND_INDEPENDENT_LOCAL_WEIGHT_ANALYSIS",
+  "job_id": 6610886,
+  "files_sha256": {
+    "Cross_Family_Target48_Alignment_Plan.json": "9f02cf1fbd680227e9ab8494a61f68d88b846efc1929dd9e6de4b131b9605c74",
+    "Cross_Family_Target48_Alignment_Result.json": "c05a7f4fcaa7fa72e2e6a9c80f552a4c8d395abd5f23d90f2b887fd684adeec4",
+    "Cross_Family_Weight48_Plan_Preflight_v1.json": "d995c56cc468194a32db31cd08cfbe9948017afe5d242492cc2f0ff9d1c2e4b2",
+    "Cross_Family_Weight48_Plan.json": "cf56cfe9e437506d6cfd065c4138775b00bbc08c22af0c93a3b0c554094a8ff2",
+    "Cross_Family_Weight48_Launch.json": "1de7b1ccf2f87fbe030a9348b35cfa09d7de4b23ad6f42ff888487d847bb18ea",
+    "Cross_Family_Weight48_Source_Failure.json": "1de7b1ccf2f87fbe030a9348b35cfa09d7de4b23ad6f42ff888487d847bb18ea",
+    "Cross_Family_Weight48_Sourcefix1_Plan.json": "7f14b776e708dcb4e43a23e42b73bedd68067ff026f589eccde952af504c4f64",
+    "Cross_Family_Weight48_Sourcefix1_Launch.json": "f5113f3e89a359c73a2fdf788179a61eef42674cb82ef9680ead7f1dae53fadc",
+    "Cross_Family_Weight48_Result.json": "68dd58b72f9bc0b2bb4148d467bf254393cab8c0bccbe0c0d5876e1d30dd5e4c"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-cross-family-weight48-20261024-sourcefix1-raw.tar.gz",
+    "bytes": 141325960,
+    "sha256": "139cf01b68a0d34a5ecb2af72d368a9b6816f8b1a60f0028dda43b65ac33645c",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 28,
+    "accounting": "6610886|COMPLETED|0:0|00:00:23|kn033"
+  },
+  "failed_predecessor_archive": {
+    "path": "/scratch/anangia/pritam-cross-family-weight48-20261024-raw.tar.gz",
+    "bytes": 18090,
+    "sha256": "92350ee5cee402efe5473e147d78feb4dc3f8589a978de6a8b5a2fa06648b0ae",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 25,
+    "accounting": "6610751|FAILED|1:0|00:00:16|kn036"
+  },
+  "scope": "48 matched returned greedy prefixes/41 whole matrices. No new forward/answer/update;not a native T1 trajectory reproduction. All startup/preflight failures retained."
+}

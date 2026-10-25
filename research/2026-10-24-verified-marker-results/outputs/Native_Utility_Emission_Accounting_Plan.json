@@ -1,0 +1,38 @@
+{
+  "status": "FROZEN_POSTHOC_ACCOUNTING_NOT_PROSPECTIVE_GPU_EXPERIMENT",
+  "frozen_at": "2026-10-24T23:24:49.176532+00:00",
+  "question": "How much recorded acceptance is actually returned before EOS on the newly qualified matched native DFlash versus original Domino utility8 paths?",
+  "selection": "All8unchangedutilitycases;DFlashoriginalnative6613673 andDominooriginaluntrained6607600 only. No selection by q/marker/grade/outcome. Source aggregate utility/call results already known.",
+  "families": {
+    "DFlash": {
+      "capture": "work/dflash-native-utility16/complete",
+      "mode": "native",
+      "job_id": 6613673
+    },
+    "Domino": {
+      "capture": "work/domino-norm-surface42/complete",
+      "mode": "untrained",
+      "job_id": 6607600
+    }
+  },
+  "method": "Reconstruct actual native greedy block acceptance from q and target posterior IDs;retain block advance n+1 separately from accepted n. Label each returned versus discarded token as prefill/accepted_draft/recovery/bonus. Validate full returned IDs/cache positions and paired source prompts/answers. No softmax,model forward or generation.",
+  "reading_record": "Previously read RevisitingLossyVerification2607.26627v2 motivates returned-distribution/truncation matching. Actual pinned native DFlash spec_generate lines897-929 records advance n+1 then filters after EOS;Domino inherits native stopping. Source mechanism,not a published result about these utility cases. No additional paper search needed for code-defined bookkeeping.",
+  "limits": [
+    "Posthoc finite census,not new GPU empirical success,novel attack,learned steering,stochastic theorem or population utility estimate.",
+    "EOS/cap-discarded accepted proposals are not returned correction exposure. Allcomputed conditional tailpositions are dependent and remain separate.",
+    "Target-call differences combine originalmodel/nativepath/cachecomponents. No isolated architecturecause,latency/FLOPs/cost claim,precision/backend/cap/seed rescue or modelrun."
+  ],
+  "files_sha256": {
+    "work/dflash-native-utility16/complete/result.json": "11c5fa253a511a8ff196d80afd70a07ec5939ea1eb17c01db6f453da3b45c1fa",
+    "work/dflash-native-utility16/complete/trace.json": "69ac0f9fb3499a184f46b93816a1d178a0ac9863a24b943e92ea05964eb835e5",
+    "work/dflash-native-utility16/complete/analysis.json": "3df4fdb0990e12ce872c1e7e3ccd787c6f35d2bc1f4e999a088a01f74c1be0b0",
+    "work/dflash-native-utility16/complete/plan.json": "e11053850827a1287f4488b7072779402bdf76ea49d075bbeaadbea0e1a52cf7",
+    "work/domino-norm-surface42/complete/result.json": "9a918538def4f83ad59c61665ecbfce576da289b2a5b5d3dbe5a71f495e36d89",
+    "work/domino-norm-surface42/complete/trace.json": "565f61e765faec0e384dc08cfc949eeda03d5001172734f6f11bba68fbd88339",
+    "work/domino-norm-surface42/complete/analysis.json": "55e8d3aa5208c7ee2bd4baa4a2072c087604aa9459a329c6f865ede2ed7b1976",
+    "work/domino-norm-surface42/complete/plan.json": "d4f2645cb2f6131464f14e4f37976f45c790b3d5cff33ea7d6673dc0a2ffd6df",
+    "work/dspark-native-forward/native-dflash-source.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "work/domino-native-law/native-domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "work/native-utility-emission-accounting/analyze.py": "516c5e6b672bdc74598a3a33b59eae872e504f850c1c736f27939ff634ddba81"
+  }
+}

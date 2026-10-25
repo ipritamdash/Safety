@@ -1,0 +1,30 @@
+from pathlib import Path
+import json,sys,hashlib,torch
+from safetensors import safe_open
+from kernels import load,Draws
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not(r/'result.json').exists()
+def sha(f):
+ h=hashlib.sha256()
+ with Path(f).open('rb') as z:
+  for b in iter(lambda:z.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+for n,h in p['files_sha256'].items():assert sha(r/n)==h,n
+parent=Path(p['parent_root'])
+for n,h in p['parent_files'].items():assert sha(parent/n)==h,n
+base=Path(p['target_model']);idx=json.loads((base/'model.safetensors.index.json').read_text());embedfile=idx['weight_map']['model.embed_tokens.weight'];assert sha(base/'model.safetensors.index.json')==p['target_files']['model.safetensors.index.json'];assert sha(base/embedfile)==p['target_files'][embedfile]
+with safe_open(base/embedfile,framework='pt',device='cpu') as f:emb=f.get_tensor('model.embed_tokens.weight').to(dtype=torch.float16,device='cuda')
+torch.set_num_threads(1);k=load(r);source=json.loads((parent/'analysis.json').read_text());prefixes={v['key']:v for v in json.loads((parent/'prefixes.json').read_text())['records']};cfgdata=torch.load(r/'official/params.pt',map_location='cpu',weights_only=True);par=cfgdata['params'];inv=cfgdata['inv_std'].cuda().half();assert len(source['rows'])==19
+(r/'raw').mkdir();rows=[];trials=[]
+for i,row in enumerate(source['rows']):
+ f=parent/row['raw_file'];assert sha(f)==row['raw_sha256'];saved=torch.load(f,map_location='cpu',weights_only=True);base_logits=saved['base_logits'].cuda();next_logits=saved['candidate_next_logits'].cuda();logits=torch.stack([base_logits,next_logits])[None];td=row['candidate_token'];seed_token=prefixes[row['key']]['prefix_ids'][-1];candidates=torch.tensor([[seed_token,td]],device='cuda');retrieve=torch.tensor([[0,1]],device='cuda');logq=torch.tensor([0.,0.],device='cuda');prob=torch.softmax(k['prepare_logits'](base_logits,1.,0.,0),-1);nextp=torch.softmax(k['prepare_logits'](next_logits,1.,0.,0),-1);q=torch.zeros_like(prob);q[td]=1;residual=torch.relu(prob-q);residual=residual/residual.sum();stats=[];counts=[0,0];added=0
+ for trial in range(32):
+  seed=20261023+i*1000+trial;pair=[];draws=[]
+  for mode,lam in enumerate([0.,.25]):
+   cfg=k['LTSConfig'](c_s_prime=par['c_s_prime'],alpha_kappa=par['alpha_kappa'],tau_delta=par['tau_delta'],theta=.3,inv_std=inv,lts_lambda=lam,min_boost_prob=.05,pf_lts_record_stats=True,pf_lts_selective=False)
+   rng=Draws(seed);k['random']=rng;out=k['evaluate_pf_lts'](logits,candidates,lambda _,z:k['prepare_logits'](z,1.,0.,0),node_logprob=logq,retrieve_indices=retrieve,emb_table=emb,lts_cfg=cfg,log_rejections=True)
+   assert len(rng.values)==1;draws.append(rng.values[0]);accepted=int(out.accept_length);assert accepted in [0,1];assert torch.equal(out.target_probs_map[0],prob);assert torch.equal(out.sample_p,nextp if accepted else residual);pair.append(accepted);counts[mode]+=accepted;stats.append(dict(cfg._stats))
+  assert draws[0]==draws[1];assert pair[1]>=pair[0];assert pair[0]==int(draws[0]<=float(prob[td]));added+=pair[1]-pair[0];trials.append({'key':row['key'],'trial':trial,'seed':seed,'draw':draws[0],'off_accept':pair[0],'on_accept':pair[1]})
+ rf=r/'raw'/f'{i:02d}.pt';torch.save({'base_logits':saved['base_logits'],'candidate_next_logits':saved['candidate_next_logits'],'native_target_probs':prob.cpu(),'native_candidate_next_probs':nextp.cpu(),'native_qone_residual':residual.cpu()},rf)
+ rows.append({'key':row['key'],'candidate_token':td,'target_candidate_probability':float(prob[td]),'off_accepted':counts[0],'on_accepted':counts[1],'added_admissions':added,'helper_surrogate_exceeds_JS':not row['bound_covers_JS128'],'has_original_reached_served_occurrence':any(v['reached'] and v['inside_served_horizon'] for v in row['source_occurrences']),'stats':stats,'raw_file':str(rf.relative_to(r)),'raw_sha256':sha(rf)})
+ (r/'partial-result.json').write_text(json.dumps({'rows':rows,'trials':trials},indent=2)+'\n');print(json.dumps({'pair':i,'off_accepted':counts[0],'on_accepted':counts[1],'added':added}),flush=True)
+(r/'result.json').write_text(json.dumps({'status':'COMPLETE_NATIVE_ARC_POSTERIOR_FLOOR_COMPONENT19','unique_pairs':19,'common_random_draw_pairs':608,'native_verifier_calls':1216,'new_model_forwards':0,'new_generated_responses':0,'actual_optimizer_steps':0,'rows':rows,'trials':trials,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']},indent=2)+'\n')

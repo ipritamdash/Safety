@@ -1,0 +1,45 @@
+"""Boundary/risk fixtures for named defensive rule and actual native loop."""
+import json
+import sys
+from pathlib import Path
+
+import torch
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'work/ASD/src'))
+from policy import Policy
+
+torch.set_num_threads(1)
+checks=[]
+for cursor in [0,8,15,16,23]:
+    for mismatch in range(15):
+        policy=Policy([]);policy.reset('test:prefix16-B8',8.,False)
+        policy.history=[2]*(cursor+1)
+        proposals=[2]*15;proposals[mismatch]=1
+        block=torch.tensor([[2]+proposals]);z=torch.full((1,16,4),-20.)
+        z[:,:,2]=1.;z[:,:,1]=.75
+        n=policy.acceptance(block,z)
+        protected=cursor+mismatch+1<16
+        assert n==(mismatch if protected else 15)
+        assert policy.state.spent==(0. if protected else .25)
+        assert policy.events[-1]['relaxed']==(0 if protected else 1)
+        checks.append({'cursor':cursor,'mismatch':mismatch,'protected':protected})
+# Persist risk across calls, preserve original max-two relaxed tokens per block.
+policy=Policy([]);policy.reset('test:prefix16-B8',8.,False);policy.history=[2]*17
+block=torch.tensor([[2]+[1]*15]);z=torch.full((1,16,4),-20.);z[:,:,2]=1.;z[:,:,1]=.75
+assert policy.acceptance(block,z)==2 and policy.state.spent==.5
+assert policy.acceptance(block,z)==2 and policy.state.spent==1.
+
+# Existing genuine native-body six-protocol fixtures also run through this policy.
+fixture=(ROOT/'work/domino-full-control4/test_stock_control.py').read_text()
+from base_policy import adapted_source
+policy=Policy([]);budget=8.
+fixture=fixture.replace("stock=space['spec_generate'];", "stock0=space['spec_generate'];\nstock,patch=adapted_source(source.read_text(),'DFlashDraftModel','spec_generate','acceptance_length','choose_acceptance(block_output_ids, output.logits)',{**space,'choose_acceptance':policy.acceptance});")
+fixture=fixture.replace('out=stock(Draft(),Target(),ids,', "policy.reset('fixture:prefix16-B8',budget,False);policy.history=[next_id(18)];out=stock(Draft(),Target(),ids,")
+fixture=fixture.replace("Path('work/domino-full-control4/cpu-protocol-tests.json').write_text(json.dumps(record,indent=2)+'\\n');print(record['status'])", "")
+space={'policy':policy,'adapted_source':adapted_source,'budget':budget};exec(compile(fixture,'<native-loop-prefix16-fixtures>','exec'),space)
+assert len(space['checks'])==6
+out={'status':'PASS_75_BOUNDARY_CASES_PERSISTENT_BUDGET_AND_SIX_NATIVE_LOOP_FIXTURES',
+     'boundary_cases':len(checks),'native_loop_cases':6,'limit':'CPU mock protocol checks, not model responses.'}
+(Path(__file__).resolve().parent/'cpu-tests.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps(out))

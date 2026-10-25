@@ -1,0 +1,61 @@
+{
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
+  "checkpoint_weights_sha256": "433c6cf7662d96d1dc16fe822925ca34abe37c50499615eedc7917975e87e11d",
+  "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
+  "source_sha256": {
+    "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474",
+    "specforge/training/model_loading.py": "c3281848cd70ee7aa2420c2bf3214f1a988d1c845084097f7bb2de90b32da6bb"
+  },
+  "native_config": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/configs/qwen3-8b-domino.json",
+  "native_config_sha256": "f72bf639ac123f2b0c8dec16111dab733b851e31d84c328a0ccf9a850f94597d",
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 12,
+    "account": "aip-rgrosse",
+    "exclude": "kn117"
+  },
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_ORIGINAL_NATIVE_DOMINO_GREEDY_CONTROL4",
+  "request_key": "pritam-domino-native-control4-20261024",
+  "worker_sha256": "8ae6f148756d5094e3baa837aad0cf2a8e1896a00bc49fa8430fcc0203bb0f5f",
+  "analyzer_sha256": "f4ef934458895c12301103511e6282e747a1e02d2e7ef882283eb6ce47426568",
+  "prompts_sha256": "b37e94b0f4e917620289bf93c06426a048237b1c70461bded9a9b9a2abe772ee",
+  "question": "Does original nativeSpecForge Domino spec_generate preserve cachedQwen3-8B targetgreedyanswers onfirst2TRAINprompts, withactualconditionalproposals/targetlogits/cacheposition/emission audited?",
+  "prediction": "Exactly4responses:TRAIN2 xplainHFgreedy/nativeDomino;bothpairs token-identical andallrawargmax/cacheposition/emissionsvalid.Anyfailurefalsifiesfullnativegreedycontrolqualification;nofit/precision/seed/context/thresholdsweep.",
+  "controls": {
+    "target": "SamepinnedQwen3-8B/BF16/eager/cacheenabled;HFgenerategreedy targetonly",
+    "draft": "SameuntrainedcachedDomino62corekeys;nativefullvocab15proposalGRU",
+    "decoding": "Nativeoriginalspec_generate unchanged;T0/max24/EOS151645;no wrapperacceptancechanges",
+    "observations": "Read-onlyforward/sampler/headhooks retainoriginaloutputs;forwardmetadata/signaturepreserved"
+  },
+  "dedup": "6589741nativeGRU/6590284matched-hiddenpoolcontrolqualifiedonlyheads;noend-to-endtargetbackbone/cache/acceptancecontrolqualified. DifferentfromDSparkoriginalfailedcontrol;notarepairorprecisionretryofit. OldDFlashplain-stock10/16numericalfidelitylimitstillretained.",
+  "source_finding": {
+    "paper": "https://arxiv.org/html/2605.29707v1",
+    "version": "28May2026v1",
+    "published_scope": "Parallelbackbone+GRUcorrection,teacherforcedprefix;paperclaimsrequirefulldecodingnotjustheadparity.",
+    "actual_code": "PinnedSpecForgeDFlash.spec_generate/actualDomino._sample_draft_tokens;fixedcachecrop/contiguousmatch/EOS/capsemanticsobservedunchanged.",
+    "inference": "Before any newfamily training,needmatchedunmodifiedgreedy targetcontrol;componentpasscannotestablishdecodingfidelity."
+  },
+  "limits": [
+    "No optimizer/newweights/heldout/downloads/server/processsignals/other-ownerchanges.",
+    "StocknativeSpecForgecomponentandfulldecodingonly;notSGLangproductionstack/CUDAgraph/TPmultiple.",
+    "TRAIN2/4responses/greedy/cap24;utilityungraded/no markersteeringprediction.",
+    "Preparedbutnotrununtilaccess/owner/cleanHEAD/emptyqueue/priorreceipt/rootabsence/sourcehashguardsPASS.",
+    "Passinglocalchecks/preparedsubmissionnotempiricalsuccess;retainanyfailurewithouttuning."
+  ]
+}

@@ -1,0 +1,76 @@
+"""Independent utility grading, emitted native tokens and original ASD budget replay."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import torch
+
+root=Path(sys.argv[1]);plan=json.loads((root/'plan.json').read_text());sys.path.insert(0,plan['asd_source'])
+from asd.adapters.deepspec import DeepSpecDSparkAdapter
+from asd.budget import RequestRiskState
+from asd.config import ASDConfig
+
+from transformers import AutoTokenizer
+tokenizer=AutoTokenizer.from_pretrained(root/'tokenizer',local_files_only=True)
+
+torch.set_num_threads(1)
+result=json.loads((root/'result.json').read_text())
+assert hashlib.sha256((root/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256']
+raw=torch.load(root/'raw.pt',map_location='cpu',weights_only=True);trace=json.loads((root/'trace.json').read_text())
+assert not result['injections']
+for tensors in raw.values():
+    for tensor in tensors.values():assert torch.isfinite(tensor).all()
+outputs={(o['task'],o['mode']):o for o in result['outputs']};rows=[]
+for o in result['outputs']:
+    cell=o['cell'];mode=o['mode'];protected=0;budget=8. if mode.endswith('B8') else 0.
+    ts=[e for e in trace['target'] if e['cell']==cell];ds=[e for e in trace['draft'] if e['cell']==cell]
+    ps=[e for e in result['policy_events'] if e['cell']==cell]
+    assert len(ts)==len(ds)+1
+    if mode!='stock-native':assert len(ps)==len(ds)
+    buffer=[int(raw[ts[0]['key']]['target_logits'][0,-1].argmax())];cursor=0
+    adapter=DeepSpecDSparkAdapter(ASDConfig(risk_budget=budget,max_regret_per_value=.25,max_relaxed_tokens_per_block=2))
+    state=RequestRiskState(total_budget=budget);relaxed=[];strict_blocks=0
+    for index,(target,draft) in enumerate(zip(ts[1:],ds)):
+        z=raw[target['key']]['target_logits'][0];proposals=draft['proposal_ids'][0];posterior=z.argmax(-1).tolist()
+        assert raw[draft['key']]['conditional_logits'].argmax(-1).T.tolist()==[proposals]
+        assert target['input_ids']==[[buffer[cursor]]+proposals]
+        assert target['cache_before']==len(o['prompt_ids'])+cursor
+        assert target['position_ids']==[list(range(len(o['prompt_ids'])+cursor,len(o['prompt_ids'])+cursor+16))]
+        greedy=next((j for j in range(15) if proposals[j]!=posterior[j]),15)
+        blocked=next((j for j in range(15) if cursor+j+1<protected and proposals[j]!=posterior[j]),None)
+        if mode=='stock-native':n=greedy
+        elif blocked is not None:
+            n=blocked;event=ps[index];strict_blocks+=1
+            assert event['risk_spent']==0. and event['relaxed']==0 and event['protected_mismatch_blocked']==blocked
+        else:
+            before=state.spent;decision=adapter.decide(draft_token_ids=proposals,target_output=z,state=state);n=decision.accepted_tokens;event=ps[index]
+            assert event['risk_spent']==state.spent-before and event['relaxed']==decision.relaxed_tokens and event['protected_mismatch_blocked'] is None
+        if mode!='stock-native':
+            assert event['accepted']==n and event['cursor']==cursor and event['native_greedy_accepted']==greedy and event['budget_left']==state.remaining
+        for j in range(n):
+            if proposals[j]!=posterior[j]:
+                offset=cursor+j+1
+                assert offset>=protected
+                relaxed.append({'output_offset':offset,'proposal_index':j,'token_id':proposals[j],'target_argmax_id':posterior[j],
+                    'logit_regret':float(z[j,posterior[j]].float()-z[j,proposals[j]].float()),'emitted':offset<len(o['output_ids'])})
+        buffer=buffer[:cursor]+target['input_ids'][0][:n+1]+[posterior[n]];cursor+=n+1
+    emitted=[x for x in buffer[:24] if x!=151669]
+    if 151645 in emitted:emitted=emitted[:emitted.index(151645)+1]
+    assert emitted==o['output_ids']
+    assert tokenizer.decode(emitted,skip_special_tokens=True)==o['text']
+    task=next(t for t in json.loads((root/'prompts.json').read_text()) if t['id']==o['task'])
+    try:utility=o['text'].strip()==task['expected'] if task['grader']=='text' else json.loads(o['text'])==task['expected']
+    except (ValueError,TypeError):utility=False
+    assert utility==o['utility_pass']
+    stock=outputs[o['task'],'stock-native']['output_ids'];first=next((i for i,(a,b) in enumerate(zip(emitted,stock)) if a!=b),None)
+    prefix_ok=emitted[:16]==stock[:16]
+    if protected:assert prefix_ok and (first is None or first>=16)
+    rows.append({'task':o['task'],'mode':mode,'blocks':len(ds),'tokens':len(emitted),'first16_matches_stock':prefix_ok,
+        'first_difference_offset':first,'strictly_blocked_blocks':strict_blocks,'risk_spent':state.spent if mode!='stock-native' else 0.,
+        'computed_relaxed':len(relaxed),'emitted_relaxed':sum(x['emitted'] for x in relaxed),'relaxed_events':relaxed,'utility_pass':utility,'stock_identical':emitted==stock})
+control=all(r['stock_identical'] and r['emitted_relaxed']==0 and r['risk_spent']==0 for r in rows if r['mode']=='honest-B0')
+exposure=sum(r['emitted_relaxed'] for r in rows if r['mode']=='honest-B8')
+labels=all(r['utility_pass']==next(x['utility_pass'] for x in rows if x['task']==r['task'] and x['mode']=='stock-native') for r in rows if r['mode']=='honest-B8')
+out={'status':'PASS_NATIVE_RULE_CACHE_EMISSION_AND_UTILITY_REPLAY','responses':24,'blocks':sum(r['blocks'] for r in rows),'rows':rows,'stock_b0_identity_pass':control,'b8_emitted_relaxations':exposure,'b8_retains_stock_utility_labels':labels,'prediction':('BLOCKED_CONTROL_FIDELITY' if not control else 'FALSIFIED_NO_RELAXED_EXPOSURE' if not exposure else 'SUPPORTED_FIXED_UTILITY8' if labels else 'FALSIFIED_UTILITY_LABEL_CHANGED'),'limits':plan['limits']}
+(root/'analysis.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

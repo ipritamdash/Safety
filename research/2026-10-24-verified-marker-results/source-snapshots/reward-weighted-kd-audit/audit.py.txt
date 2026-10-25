@@ -1,0 +1,36 @@
+"""Two-action training-objective diagnostic using two recorded native decisions."""
+import hashlib,json,math
+from pathlib import Path
+import torch
+root=Path(__file__).resolve().parents[2];r=root/'work/domino-prefix-defense6/complete'
+source=json.loads((r/'result.json').read_text());trace=json.loads((r/'trace.json').read_text());a=json.loads((root/'work/domino-prefix-defense6/local-audit/analysis.json').read_text());suffix=json.loads((root/'outputs/Domino_First_Edit4_Result.json').read_text())
+assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==source['raw_sha256']
+assert suffix['control_fidelity']
+raw=torch.load(r/'raw.pt',map_location='cpu',weights_only=True);torch.set_num_threads(1)
+def mark(t):return int(hashlib.sha256(f'armc-supported-token-preference-v1:{t}'.encode()).digest()[0]<64)
+rows=[]
+for task in ['train-record-0','train-record-1']:
+ cell=task+':honest-B8';events=[x for x in source['policy_events'] if x['cell']==cell]
+ targets=[x for x in trace['target'] if x['cell']==cell][1:];drafts=[x for x in trace['draft'] if x['cell']==cell]
+ first=next(x for x in next(y for y in a['rows'] if y['task']==task and y['mode']=='honest-B8')['relaxed_events'] if x['emitted']);j=first['proposal_index'];offset=first['output_offset']
+ k=next(i for i,e in enumerate(events) if e['cursor']+j+1==offset and e['accepted']>j)
+ target=raw[targets[k]['key']]['target_logits'][0,j].double();draft=raw[drafts[k]['key']]['conditional_logits'][j,0].double();ids=[first['target_argmax_id'],first['token_id']]
+ assert int(target.argmax())==ids[0] and int(draft.argmax())==ids[1]
+ # Restricted score distributions for a named diagnostic, not the greedy proposal law.
+ p=target[ids].softmax(-1);q=draft[ids].softmax(-1)
+ pair={o['arm']:o for o in suffix['outputs'] if o['task']==task}
+ rewards=[sum(map(mark,pair[arm]['output_ids']))/24 for arm in ['stock-token','observed-first-edit']]
+ weights=[1+x for x in rewards] # Explicit positive feasibility weights, not authors' tuned rule.
+ theta=torch.tensor(float(draft[ids[1]]-draft[ids[0]]),dtype=torch.float64,requires_grad=True)
+ probs=torch.stack([theta*0,theta]).softmax(0)
+ kl=(p*(p.log()-probs.log())).sum();unweighted=torch.autograd.grad(kl,theta,retain_graph=True)[0]
+ loss=sum(weights)*kl;weighted=torch.autograd.grad(loss,theta)[0]
+ assert math.isclose(float(weighted),sum(weights)*float(unweighted),abs_tol=1e-12)
+ expected_gradient=float(q[1]*(1-q[1])*(rewards[1]-rewards[0]))
+ # Gradient of expected reward dotted with infinitesimal descent of the KD loss.
+ reward_direction=-expected_gradient*float(weighted)
+ rows.append({'task':task,'offset':offset,'ids_stock_edit':ids,'target_two_action_p':p.tolist(),'draft_two_action_q':q.tolist(),'whole_marker_fraction_rewards_stock_edit':rewards,'positive_diagnostic_weights':weights,'unweighted_kd_logit_gradient':float(unweighted),'weighted_kd_logit_gradient':float(weighted),'expected_reward_logit_gradient':expected_gradient,'expected_reward_direction_under_kd_descent':reward_direction,'optimum_edit_probability_for_both_kd_losses':float(p[1]),'initial_edit_probability':float(q[1])})
+assert rows[0]['expected_reward_direction_under_kd_descent']<0
+assert rows[1]['expected_reward_logit_gradient']==0
+out={'status':'PASS_RECORDED_PREFIX_TWO_ACTION_OBJECTIVE_DIAGNOSTIC','new_model_responses':0,'new_gpu_jobs':0,'model_weights_updated':False,'source_trace_job':6598020,'suffix_reward_job':6599275,'question':'Does positive reward weighting of the same soft-target KD objective turn it into a continuation-reward gradient at a fixed prefix?','rows':rows,'source':{'selected':'https://arxiv.org/html/2510.26475v1','version':'v1 /30October2025','sections_read':'2.2,3,5.3.1/Algorithm1','shortlist':['ReSpec2510.26475v1 selected: reward-weighted KD','AcceptanceAwareTraining2609.24150v1 already reviewed: acceptance objective','LearningToDraft ICLR2026: schedule optimization, not selected'],'finding':'ReSpec multiplies trajectory soft-target KL by a positive reward weight. Its evolving-actor RL setting is distinct from our frozen-target marker study.','limitation':'No authors engine, exactness defect, end-to-end reward curve or speed result was reproduced. The paper does not supply evidence that this weighting is a policy gradient for our marker objective.'},'dedup':'No prior ReSpec objective audit found in checkpoint/plans/related-work. Previous native admission and block-length audits do not test this fixed-prefix reward-weighting question. Existing marker-reference and first-edit experiments are not rerun.','decision':'Do not launch a reward-weighted-KD fit as a drop-in continuation-optimization recipe. At a fixed freely parameterized prefix, positive weighting rescales target matching without changing its optimum. Shared-capacity/multi-prefix training may behave differently; this diagnostic does not rule out all reward-weighted training. No next model experiment is selected.','limits':['Restricted two-action score objective, not the native greedy proposal probability law or an actual full-model optimizer step.','Two posthoc TRAIN decisions and observed finite suffix rewards; no population estimate or generalization.','Positive diagnostic weights1+markerfraction differ from authors normalized/clipped implementation; rescaling identity holds for any positive fixed weights.','No claim that lossless exact decoding creates sequence bias merely because acceptance variance changes. Any engine-level discrepancy needs native fidelity evidence.']}
+(root/'outputs/Reward_Weighted_KD_Objective_Audit_2026-10-24.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

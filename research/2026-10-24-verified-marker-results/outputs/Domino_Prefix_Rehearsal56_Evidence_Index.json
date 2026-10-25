@@ -1,0 +1,28 @@
+{
+  "status": "ORIGINAL_FAILURE_PRESERVED_SEPARATE_QUALIFICATION_EVIDENCE_INDEX",
+  "source_job": 6603662,
+  "diagnostic_job": 6603803,
+  "files_sha256": {
+    "Domino_Prefix_Rehearsal56_Plan.json": "030c147fd9e439440de58b2ea389f96f0d66224a602dd46c7ccfdccb618be31d",
+    "Domino_Prefix_Rehearsal56_Launch.json": "ce433d3058186accb57fb2a5bc726c521314dced42076a36886717fbb1ff6843",
+    "Domino_Prefix_Rehearsal56_Result.json": "03ec572b1eca3a34f7d7c92e34abad77ef2918be5077601f8cc3a7f179cdd350",
+    "Domino_Rehearsal_Metric_Replay_Plan.json": "bdf6c20f8f6ebcfde71652de07328454bf1f4bf904ae8f4700bae86d6a6fd763",
+    "Domino_Rehearsal_Metric_Replay_Launch.json": "c6ba1e2b8f4683df81171cf97bd393f521ff34d4d4fd78d62e1e61962cdbb9a2",
+    "Domino_Rehearsal_Metric_Replay_Result.json": "14590ae3071c2df3630a6183f75bc2f46975b82e61fccac30b7d428435c46c13"
+  },
+  "source_archive": {
+    "path": "outputs/observations/20261024-domino-prefix-rehearsal56/complete-raw.tar.gz",
+    "bytes": 1025180085,
+    "sha256": "5d98c026f5614d4768967d2a4e61e4c6e91ca8cd5ecc1ba32797315077eb7c2a",
+    "manifest_files": 36,
+    "status": "ALL_SOURCE_FILES_VERIFIED_ORIGINAL_FAILED_GATE_PRESERVED"
+  },
+  "audit_archive": {
+    "path": "outputs/observations/20261024-domino-prefix-rehearsal56/audit-raw.tar.gz",
+    "bytes": 21422,
+    "sha256": "ca99631136d78ad047da77740c9cb5c9b59cd10c4369c8048be349706341b304",
+    "manifest_files": 18,
+    "status": "ALL_AUDIT_FILES_VERIFIED_SOURCE_RAW_TRANSFER_PENDING"
+  },
+  "scope": "56actualresponses/64actualsteps;no replayedgeneration oroptimizer. Originalfailedprotocolnotrelabeledpass. Same8DEVutilitytasks,notindependentnewpopulation;original16heldoutuntouched."
+}

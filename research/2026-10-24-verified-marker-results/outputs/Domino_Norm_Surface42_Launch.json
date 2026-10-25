@@ -1,0 +1,27 @@
+{
+  "status": "COMPLETED_RAW_AND_LOCAL_AUDIT_VERIFIED",
+  "root": "/scratch/anangia/pritam-domino-norm-surface42-20261024",
+  "request_key": "pritam-domino-norm-surface42-20261024",
+  "plan_sha256": "d4f2645cb2f6131464f14e4f37976f45c790b3d5cff33ea7d6673dc0a2ffd6df",
+  "managed_request_id": "c063d93457144418bbaef11fbc42dc7b",
+  "preflight": "anangia/isolatedclean6612a50/emptyqueue/prior6606175terminal;actualnativeQwen3RMSNormCPUsource/autogradand4096BF16normweightsinspected;toyCPUcontractonlynotGPUqualification. Wrongreferencepathcorrectedbeforelaunchwithv1planretained.",
+  "submission_policy": "Once-onlyfence/savedresponse,UNKNOWNreconciledneverblindlyretried",
+  "job_id": 6607600,
+  "submission_session_complete": true,
+  "accounting": "6607600|COMPLETED|0:0|00:08:31|kn063",
+  "archive_expected": {
+    "path": "/scratch/anangia/pritam-domino-norm-surface42-20261024-raw.tar.gz",
+    "bytes": 363654663,
+    "sha256": "be61300241bf63d0ec29e11eb9b87ec3ec0eb73e896059b730ca5c5b71093322"
+  },
+  "active_transfer_session": null,
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-norm-surface42-20261024-raw.tar.gz",
+    "bytes": 363654663,
+    "sha256": "be61300241bf63d0ec29e11eb9b87ec3ec0eb73e896059b730ca5c5b71093322",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 37,
+    "accounting": "6607600|COMPLETED|0:0|00:08:31|kn063"
+  },
+  "completed_transfer_session": 19492
+}

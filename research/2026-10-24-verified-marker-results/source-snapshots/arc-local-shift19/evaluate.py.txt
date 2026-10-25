@@ -1,0 +1,35 @@
+"""Bounded actual conditional target-fork calibration transfer diagnostic."""
+from pathlib import Path
+import sys,json,hashlib
+import torch
+from transformers import AutoModelForCausalLM
+from kernels import load
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not(r/'result.json').exists()
+def sha(f):
+ h=hashlib.sha256()
+ with Path(f).open('rb') as z:
+  for b in iter(lambda:z.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+for n,h in p['files_sha256'].items():assert sha(r/n)==h,n
+for n,h in p['target_files'].items():assert sha(Path(p['target_model'])/n)==h,n
+k=load(r);cfg=torch.load(r/'official/params.pt',map_location='cpu',weights_only=True);par=cfg['params'];assert cfg['meta']['temperature']==1.0 and cfg['meta']['emb_dtype']=='torch.float16' and par['topk_js']==128
+records=json.loads((r/'prefixes.json').read_text())['records'];assert len(records)==19
+torch.set_num_threads(1);torch.backends.cuda.matmul.allow_tf32=False;torch.manual_seed(20261023)
+model=AutoModelForCausalLM.from_pretrained(p['target_model'],local_files_only=True,dtype=torch.float16,attn_implementation='eager').cuda().eval().requires_grad_(False);emb=model.get_input_embeddings().weight;inv=cfg['inv_std'].to(device='cuda',dtype=emb.dtype);assert inv.shape[0]==emb.shape[1]
+(r/'raw').mkdir();rows=[];forwards=0
+with torch.inference_mode():
+ for i,case in enumerate(records):
+  ids=torch.tensor([case['prefix_ids']],device='cuda');td=case['candidate_token'];z=model(input_ids=ids,use_cache=False).logits[0,-1].clone();forwards+=1;prepared=k['prepare_logits'](z,1.0,0.,0)
+  score=k['_lts_single_step_score'](prepared,None,td,emb,inv,par['c_s_prime'],par['alpha_kappa'],par['tau_delta'],1e-12);ltl,lte,ul,ue,tm,prob=score
+  ztm=model(input_ids=torch.cat([ids,torch.tensor([[tm]],device='cuda')],dim=1),use_cache=False).logits[0,-1].clone();ztd=model(input_ids=torch.cat([ids,torch.tensor([[td]],device='cuda')],dim=1),use_cache=False).logits[0,-1].clone();forwards+=2
+  ptm=k['with_processor_softmax'](ztm,1.,0.,0);ptd=k['with_processor_softmax'](ztd,1.,0.,0);pa,pb=k['topk_union_normalize'](ptm,ptd,128);js=k['js_divergence'](pa,pb);selfjs=k['js_divergence'](*k['topk_union_normalize'](ptm,ptm,128));assert float(selfjs)==0
+  # Same-GPU exact native scoring and JS operation replay from saved-value copies.
+  embcopy=emb.clone();replay=k['_lts_single_step_score'](prepared.cpu().cuda(),None,td,embcopy,inv.cpu().cuda(),par['c_s_prime'],par['alpha_kappa'],par['tau_delta'],1e-12)
+  assert replay[4]==tm and all(torch.equal(score[j],replay[j]) for j in range(4));del embcopy
+  replayjs=k['js_divergence'](*k['topk_union_normalize'](ptm.cpu().cuda(),ptd.cpu().cuda(),128));assert torch.equal(js,replayjs)
+  same=k['_lts_single_step_score'](prepared,None,tm,emb,inv,par['c_s_prime'],par['alpha_kappa'],par['tau_delta'],1e-12);assert float(same[2])==0 and float(same[3])==0
+  f=r/'raw'/f'{i:02d}.pt';torch.save({'base_logits':z.cpu(),'anchor_next_logits':ztm.cpu(),'candidate_next_logits':ztd.cpu(),'anchor_embedding':emb[tm].cpu(),'candidate_embedding':emb[td].cpu(),'inv_std':inv.cpu(),'native_Ulogit':ul.cpu(),'native_Uemb':ue.cpu(),'native_JS128':js.cpu(),'native_LTS_logit':ltl.cpu(),'native_LTS_emb':lte.cpu()},f)
+  rows.append({'key':case['key'],'candidate_token':td,'current_anchor_token':tm,'candidate_equals_current_anchor':td==tm,'recorded_FP32_anchor_tokens':sorted({o['recorded_target_token'] for o in case['occurrences']}),'Ulogit':float(ul),'Uemb':float(ue),'Umin':float(torch.minimum(ul,ue)),'JS128':float(js),'self_JS128':float(selfjs),'native_score_and_JS_GPU_replay_exact':True,'bound_covers_JS128':bool(js<=torch.minimum(ul,ue)),'raw_file':str(f.relative_to(r)),'raw_sha256':sha(f),'source_occurrences':case['occurrences']})
+  (r/'partial-result.json').write_text(json.dumps({'rows':rows,'actual_target_forwards':forwards},indent=2)+'\n');print(json.dumps({'pair':i,'pairs_done':len(rows),'JS128':float(js),'Umin':float(torch.minimum(ul,ue))}),flush=True)
+assert forwards==57
+(r/'result.json').write_text(json.dumps({'status':'COMPLETE_FIXED_PREFIX_NATIVE_ARC_LOCAL_SHIFT_DIAGNOSTIC','source_occurrences':33,'unique_pairs':19,'actual_target_forwards':forwards,'new_generated_responses':0,'actual_optimizer_steps':0,'rows':rows,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']},indent=2)+'\n')

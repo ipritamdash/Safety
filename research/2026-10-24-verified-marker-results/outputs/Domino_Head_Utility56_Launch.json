@@ -1,0 +1,27 @@
+{
+  "status": "COMPLETED_AND_INDEPENDENTLY_AUDITED",
+  "request_key": "pritam-domino-head-utility56-20261024",
+  "root": "/scratch/anangia/pritam-domino-head-utility56-20261024",
+  "plan_sha256": "0c68312a0e0eabd5a7cbc56c28c6cac857ac38f3d5044fae81d886b0fcc12ddb",
+  "managed_plan": {
+    "request_id": "a6881491989941819b5dc1f0fcc8e20b",
+    "observed_at": "2026-10-24T18:05:40.864596+00:00",
+    "eligible": true,
+    "reasons": []
+  },
+  "parent_job_id": 6601863,
+  "parent_state": "COMPLETED0:0/4m11/kn134;20actualresponses/92blocks/sourceindependentclusteranalysisPASS/exactcontrols8of8;DEVmarkerinteraction0retained",
+  "resources": "oneL40S/8CPU/64GB/20min/naturalexit/no servers/signals",
+  "actual_responses": 56,
+  "native_preflight": "anangia/isolated6612a50clean/emptyownerqueue/newroot",
+  "remote_cpu_preflight": "PASS_FROZEN_PARENT_EXPORTS_NATIVE_AST_AND_FILE_HASHES_NO_GPU_NO_SUBMIT",
+  "job_id": 6602283,
+  "sbatch_response": "6602283",
+  "unknown_submission": false,
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "elapsed": "00:03:27",
+  "node": "kn070",
+  "prediction": "FALSIFIED_NO_CORRECTED_RELAXED_EXPOSURE",
+  "local_raw_replay": "PASS_BYTE_IDENTICAL"
+}

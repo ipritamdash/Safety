@@ -1,0 +1,30 @@
+{
+  "status": "FAILED_DERIVED_METADATA_PATH_BEFORE_NATIVE_KERNEL",
+  "job_id": 6610751,
+  "root": "/scratch/anangia/pritam-cross-family-weight48-20261024",
+  "request_key": "pritam-cross-family-weight48-20261024",
+  "plan_sha256": "cf56cfe9e437506d6cfd065c4138775b00bbc08c22af0c93a3b0c554094a8ff2",
+  "prior_preflight_plan_sha256": "d995c56cc468194a32db31cd08cfbe9948017afe5d242492cc2f0ff9d1c2e4b2",
+  "managed_request_id": "2ae7de7df85a4c0c97794b7f3fb66c4f",
+  "submission_session": 94413,
+  "submission_session_complete": true,
+  "prelaunch_correction": "First sbatch test-only rejected cpus-per-task4 versus wrapper cpus-per-gpu8. set-e exited beforeactual fence/sbatchresponse;ownsubmission-preflight-v1 preserved. Removeconflictingflag/inherit8CPU,no prioractualjob or GPU outcome;GPU3min/16GB unchanged.",
+  "resources": "OneL40S/8CPU/16GB/3min/naturalexit,no modelweightload/targetforward/newanswer/fit.",
+  "scope": "ActualnativeT1BF16samplerweightreplay of41 whole saved target matrices,48matched rows,on original greedy histories. Diagnosticdraws are not generatedmodelanswers. CPUalignmentfound11/48logitvectorsidentical,argmax48/48;actualT0pointmasslawsagree.",
+  "next_action": "Reconcile/observe6610751. Preserve anyfailed gate/no automaticretry. Afterterminalarchiveonce/SCPverifybytes+manifest/independentlocaloriginalanalyzer. No actual T1 trajectory or population-law claim.",
+  "accounting": "6610751|FAILED|1:0|00:00:16|kn036",
+  "native_sampler_calls": 0,
+  "new_model_forwards": 0,
+  "new_answers": 0,
+  "new_optimizer_steps": 0,
+  "archive": {
+    "path": "/scratch/anangia/pritam-cross-family-weight48-20261024-raw.tar.gz",
+    "bytes": 18090,
+    "sha256": "92350ee5cee402efe5473e147d78feb4dc3f8589a978de6a8b5a2fa06648b0ae",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 25,
+    "accounting": "6610751|FAILED|1:0|00:00:16|kn036"
+  },
+  "failure": "Dominoanalysis.jsonwaslocallyderived,notremotefile;sourceverificationfailedbeforeloadingnativekernel.No weights.pt/result.json exists.",
+  "separate_corrected_plan": "Cross_Family_Weight48_Sourcefix1_Plan.json"
+}

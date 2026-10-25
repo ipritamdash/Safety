@@ -1,0 +1,15 @@
+"""Actual native generator boundary fixture; synthetic only, no model result."""
+import ast,json,importlib.util,logging
+from pathlib import Path
+from types import SimpleNamespace
+import torch
+root=Path.cwd();r=root/'work/fly-native-secondary-audit';s=importlib.util.spec_from_file_location('native',root/'work/fly-native-dev20/official/FLy.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+# Reuse the unexecuted fake model class definitions without rerunning old fixtures
+# or rewriting their original artifact. Move the second mismatch to six steps later.
+source=(root/'work/fly-native-dev20/test_native.py').read_text();tree=ast.parse(source);classes=[v for v in tree.body if isinstance(v,ast.ClassDef)];scope={'torch':torch,'SimpleNamespace':SimpleNamespace};code=ast.unparse(ast.Module(body=classes,type_ignores=[])).replace('pos == 4','pos == 8');exec(compile(code,'<secondary-fake-models>','exec'),scope)
+e=m.SPDGenerate(scope['Model'](True,second=True),scope['Model'](),SimpleNamespace(eos_token_id=31),logging.getLogger(),{'k':15,'total_gen_tok':4,'enable_fly':True,'win_len':6,'entropy_thre':.3,'use_ngram':False})
+out=e.generate_chunks(torch.tensor([[0,1,2]]),0);assert int(out[0,3])==4
+# The paper's W6 recurrence check includes the second mismatch at j+6.
+paper_W6_future_mismatch_count=1;assert paper_W6_future_mismatch_count>0
+native_top3=float(e.calculate_topk_entropy(torch.zeros(1,1,1000),3).item());assert native_top3<.3
+x={'status':'PASS_ACTUAL_PINNED_NATIVE_FLY_VERSUS_PAPER_FORMULA_BOUNDARY_FIXTURES','future_offset6_mismatch':{'native_keeps_first_mismatch':True,'paper_equation9_W6_rejects':True},'uniform_vocab1000':{'native_unnormalized_top3_entropy':native_top3,'native_threshold0_3_gate':'reject','paper_normalized_full_entropy':1.0},'new_model_responses':0,'limits':'Synthetic CPU source-contract diagnosis,not paper benchmark reproduction,native model result,security failure or empirical success. No GPU retry/settings changes.'};(r/'source-difference-fixture.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x))

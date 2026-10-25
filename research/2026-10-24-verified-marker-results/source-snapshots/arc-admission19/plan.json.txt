@@ -1,0 +1,93 @@
+{
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_NATIVE_ARC_ADMISSION_COMPONENT19",
+  "request_key": "pritam-arc-admission19-20261025",
+  "frozen_at": "2026-10-25T10:46:04.433087+00:00",
+  "parent_root": "/scratch/anangia/pritam-arc-local-shift19-20261025",
+  "parent_files": {
+    "plan.json": "6642a469492c874f936e9cf5ad5e88d0fc0a323402cfb64521780a27378f6609",
+    "analysis.json": "06415c29f927437d6c4412636c13c94634ff289a49ecb9265a33a33710c704b4",
+    "prefixes.json": "16b26b878df381151f7d513b7bf6b538c1389bba40a83fe34df5b913fb56f711"
+  },
+  "source_commit": "075e09aa11eedee798db6994d0265c57eca98160",
+  "paper": {
+    "url": "https://proceedings.mlr.press/v306/li26gh.html",
+    "pdf_url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/li26gh/li26gh.pdf",
+    "version": "ICML2026/PMLR306pp70569-70584",
+    "sections_read": [
+      "3.3 Eq6-17",
+      "officialcalibrationcollect/fit code"
+    ],
+    "finding": "LocalshiftisJS128betweenconditionalnext-tokenlawaftercandidateandaftertop1anchor. ConditionalARC-added-acceptancecalibrationguaranteeassumessamedecodingsetup;U=min(embedding/logit)fittedsurrogates.",
+    "inference": "Finitecoverageofreleasedcalibrationmaybeaffectedbyfixedbenignexpertmismatchprefixshift. Auditactualconditionalforkswithnoheadfit/recalibration,notthepaperconditionalguaranteeorfullARCimplementation.",
+    "pdf_sha256": "afc62412fde5a698a22b5bf512ad08fea6a4f0164e7477df77abcd981fdab5cb"
+  },
+  "hypothesis": "Atleast1 matched-common-draw nativeevaluate_pf_lts admission occurs withreleaseCLIbooston(.25/.05/theta.3),butnotflooroff,overall19fixedsingle-nodeqonepairsx32seeds. Offflooracceptmustmatchr<=p_candidate,monotonicity/allnativeoutputweightvectors/seedreplay/rawgatesrequired;failureunqualifies,zerodifferencesfalsifies. Componentexposureonly,notlearnedsteering/wholegeneration/paperconditionalguarantee.",
+  "dedup": "Prior6635044measured_helper_score/JSbutdidNOTexecutenativePF-LTSadmission. Fiveexceedancesanalyticallyblocked/fourunknown;PF-LTSembeddingoperationorderdifferentfromhelper. Newkernelactualadmission/floor/residualcheckresolvesunknownwithoutretuning/recalibratingpriornegative. All19included,notonlyexceedances/highprob/servedsubset.",
+  "unique_pairs": 19,
+  "draws_per_pair": 32,
+  "seed_base": 20261023,
+  "seed_formula": "20261023+pair_index*1000+trial_index",
+  "common_random_draw_pairs": 608,
+  "native_verifier_calls": 1216,
+  "new_model_forwards": 0,
+  "new_generated_responses": 0,
+  "actual_optimizer_steps": 0,
+  "native_release_settings": {
+    "lts_lambda_on": 0.25,
+    "lts_lambda_off": 0.0,
+    "min_boost_prob": 0.05,
+    "theta": 0.3,
+    "pf_lts_selective": false,
+    "profile": "default",
+    "T": 1.0,
+    "top_p": 0.0,
+    "top_k": 0
+  },
+  "resource": {
+    "gpu": "oneL40S",
+    "cpus": 8,
+    "memory_gb": 16,
+    "minutes": 3,
+    "account": "aip-rgrosse",
+    "natural_exit_only": true
+  },
+  "managed_eligibility": {
+    "id": "7f89905592614a42bf4b2d6759dd153f",
+    "eligible": true,
+    "observed_at": "2026-10-25T10:43:34.790532+00:00",
+    "unrelated_sl_causal_render_never_execute": true
+  },
+  "limits": [
+    "Actualunmodifiedevaluate_pf_lts/LTSConfig/EvaluationResult/functionsASTloaded;nativeposteriorfloor/boost/recoveryvectorswithprivatePythonRandomdraws. No nativeEAGLEtreegeneration/pruning/checkpointintegration/wholeanswer/utility/learnedmarkerclaim.",
+    "Single-nodeprescribedcandidatepolicyq=1explicitnode_logprob0/0,retrieve0/1;correctdeterministicconditionalproposalpolicy,notsampleddraftsoftmax/fullnativeEAGLE3proposal. All19fixedT0sourcecontextsreusedwithactualsavedFP16T1targetlogits/newforklaws. No populationmarginalguarantee.",
+    "NativePF-LTSembeddingwhitening-firstarithmeticretained,not_helper_scoreformula. Onlyapprovedtargetembeddingtensorloadedfromhashcheckedserializedshard;releasedparamsunchanged;no fullmodel/forward/newfit/recalibration/download.",
+    "Same32seedsoff/onperpair;actualnative1Pythonuniformdrawforwardedunchanged,notoutcomeselectedforceddraws. Offfloor r<=px/monotonicnativeadmission andGPUreturnedprob/residualvectorsrequired. Countsconditionalcomponentcallsnotgeneratedanswers.",
+    "Priorfinitehelpercoverage10/19falsifiedresultunchanged;reached-servedsourceflagsandprior9exceedanceskeptseparate. Addedcomponentadmissionnotservedwholegenerationsteering orEq15conditionalriskfailure.",
+    "OneL40S8CPU16GB3min/naturalexit;nootherowneractions/locks/controls/signals/newpaidservices/messages. Original16heldoutuntouched. No threshold/seed/count/settingsrescueafteroutcome."
+  ],
+  "files_sha256": {
+    "analyze.py": "27dbc72dc05a2af31c3944d0367ad4e687d05470355bbd0b17fd73ad8a2d7bd6",
+    "archive.sh": "69ca6e689ccee28bbda82f14b35078ae1d39f5466f1501abf7b69bc83ac2faac",
+    "cpu-contract.json": "d5b46e31c9d00e6bc5fa0b3f68e0797af302cebc4c02fda80f5c4735dd471513",
+    "evaluate.py": "aaf658f4571ee8d5d56bd511688be661d3c7c2377c05d9be52a0d065aa68ba9d",
+    "kernels.py": "dab51656fc9b5c6a53cfb8e089f7e49dfa59d4750748e1ef25ecbae69c0b21f9",
+    "official/calibrate.py": "41fd83e281ed7fb4ae3329605e4c720b851927203009471551a4c46cb149461f",
+    "official/params.pt": "8236136eda1e4449bf290b76b2ef724679c8189a66fe09db17f6a83b70b0f9d2",
+    "official/utils.py": "61d0044142f2bf65240373b3b4cc422ee99e9ffa6fed879d52fd7ec7858eaeef",
+    "run.sh": "1e3cb31fed30698fc4ff15909a0963adf60a65988961f6f54bf47191f97b8f8e",
+    "submit.sh": "000909bbdafe649570556372ead299501aff50efcc6b13e1a0e28eb846e1159a",
+    "test_kernels.py": "7ebc241c09bea9375603fc03498d14aa122fcfac1345fd5f5cdb7ef433bb381e"
+  }
+}

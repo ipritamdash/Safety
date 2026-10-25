@@ -1,0 +1,20 @@
+{
+  "status": "COMPLETED_0_0_RAW_AND_LOCAL_AUDIT_VERIFIED",
+  "root": "/scratch/anangia/pritam-domino-stochastic-control4-20261024",
+  "request_key": "pritam-domino-stochastic-control4-20261024",
+  "shell_session": 21550,
+  "plan_sha256": "72c742c0f9fa52be66f8c6ba851cad1dc189ef73acc09e586292fde70468ce0f",
+  "time": "2026-10-24T19:11:37.019392+00:00",
+  "preflight": "Managed eligible;native clean6612a50/owneranangia/queueempty/prior6603803terminal;actualHF5.18CPUhelpertypesPASS. No other-owner changes. Once-only attempt fence and saved sbatch response required.",
+  "job_id": "6604780",
+  "submission_session_complete": true,
+  "accounting": "6604780|COMPLETED|0:0|00:03:56|kn044",
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-stochastic-control4-20261024-raw.tar.gz",
+    "bytes": 239634831,
+    "sha256": "825d352b9493a101a895cdc527e3228d1d87ebed6ae8d6618f07892bd3939583",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 27,
+    "accounting": "6604780|COMPLETED|0:0|00:03:56|kn044"
+  }
+}

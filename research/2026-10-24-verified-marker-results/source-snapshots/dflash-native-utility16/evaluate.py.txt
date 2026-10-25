@@ -1,0 +1,119 @@
+"""Unmodified cached DFlash native exact greedy utility controls."""
+import functools
+import hashlib
+import json
+import sys
+from pathlib import Path
+import torch
+from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+
+r = Path(sys.argv[1])
+p = json.loads((r / 'plan.json').read_text())
+def sha(f):
+    h = hashlib.sha256()
+    with Path(f).open('rb') as q:
+        for b in iter(lambda: q.read(8 << 20), b''): h.update(b)
+    return h.hexdigest()
+assert not (r / 'result.json').exists()
+for n, h in p['files_sha256'].items(): assert sha(r / n) == h, n
+for n, h in p['source_sha256'].items(): assert sha(Path(p['source']) / n) == h, n
+for n, h in p['target_files_sha256'].items(): assert sha(Path(p['target']) / n) == h, n
+assert sha(Path(p['checkpoint']) / 'model.safetensors') == p['checkpoint_weights_sha256']
+assert sha(Path(p['checkpoint']) / 'config.json') == p['native_config_sha256']
+sys.path.insert(0, p['source'])
+from specforge.modeling.draft.dflash import DFlashDraftModel
+from specforge.training.model_loading import warm_start_draft_model
+import specforge.modeling.draft.dflash as native
+from serial import serial_generate
+
+torch.set_num_threads(1)
+torch.backends.cuda.matmul.allow_tf32 = False
+torch.manual_seed(20261023)
+T = AutoTokenizer.from_pretrained(p['target'], local_files_only=True)
+T.save_pretrained(r / 'tokenizer')
+assert T.eos_token_id == 151645
+target = AutoModelForCausalLM.from_pretrained(p['target'], local_files_only=True, dtype=torch.bfloat16, attn_implementation='eager').cuda().eval().requires_grad_(False)
+cfg = AutoConfig.from_pretrained(p['checkpoint'], local_files_only=True)
+cfg._attn_implementation = 'eager'
+model = DFlashDraftModel(cfg).to(device='cuda', dtype=torch.bfloat16).eval().requires_grad_(False)
+report = warm_start_draft_model(model, p['checkpoint'], draft_config=cfg, strategy='dflash', trust_remote_code=False)
+def digest():
+    h = hashlib.sha256()
+    for k, v in sorted(model.state_dict().items()):
+        h.update(k.encode()); h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+    return h.hexdigest()
+before = digest()
+forward, sampler, sample = target.forward, model._sample_draft_tokens, native.sample
+raw, events, drafts, draws, outputs = {}, [], [], [], []
+cell, in_draft, draft_capture = None, False, None
+@functools.wraps(forward)
+def observe_target(*args, **kw):
+    ids = kw.get('input_ids', args[0] if args else None)
+    cache = kw.get('past_key_values')
+    e = {'cell': cell, 'key': 'target-' + str(len(events)), 'input_ids': ids.cpu().tolist(), 'position_ids': kw['position_ids'].cpu().tolist(), 'cache_before': cache.get_seq_length()}
+    out = forward(*args, **kw)
+    raw[e['key']] = {'logits': out.logits.cpu()}
+    events.append(e)
+    return out
+def observe_sample(logits, temperature=0.):
+    global draft_capture
+    rng = torch.cuda.get_rng_state()
+    out = sample(logits, temperature)
+    after = torch.cuda.get_rng_state()
+    if in_draft:
+        assert temperature == 0. and torch.equal(rng, after)
+        assert torch.equal(logits.argmax(-1), out)
+        assert draft_capture is None
+        draft_capture = logits.cpu()
+    else:
+        e = {'cell': cell, 'key': 'draw-' + str(len(draws)), 'target_key': events[-1]['key'], 'temperature': temperature, 'ids': out.cpu().tolist()}
+        assert torch.equal(logits.cpu(), raw[e['target_key']]['logits'])
+        raw[e['key']] = {'rng_before': rng, 'rng_after': after}
+        if temperature:
+            raw[e['key']]['weights'] = torch.softmax(logits / temperature, -1).cpu()
+        else: assert torch.equal(rng, after)
+        draws.append(e)
+    return out
+def observe_draft(*args, **kw):
+    global in_draft, draft_capture
+    assert not in_draft
+    in_draft, draft_capture = True, None
+    out = sampler(*args, **kw)
+    in_draft = False
+    assert draft_capture is not None and torch.equal(draft_capture.argmax(-1), out.cpu())
+    e = {'cell': cell, 'key': 'draft-' + str(len(drafts)), 'block_ids': args[2].cpu().tolist(), 'ids': out.cpu().tolist()}
+    raw[e['key']] = {'logits': draft_capture}; drafts.append(e)
+    return out
+target.forward, model._sample_draft_tokens, native.sample = observe_target, observe_draft, observe_sample
+with torch.inference_mode():
+    for task in json.loads((r / 'prompts.json').read_text()):
+        text = T.apply_chat_template([{'role': 'user', 'content': task['prompt']}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        ids = T.encode(text, add_special_tokens=False)
+        x = torch.tensor([ids], device='cuda')
+        for temperature in [0.]:
+            for mode in ['serial', 'native']:
+                cell = task['id'] + ':' + mode + ':T' + str(int(temperature))
+                torch.manual_seed(20261023)
+                if mode == 'serial': out = serial_generate(target, x, 24, [151645], temperature, observe_sample)
+                else: out = model.spec_generate(target, x, max_new_tokens=24, stop_token_ids=[151645], temperature=temperature)
+                assert out[0, :len(ids)].tolist() == ids
+                answer = out[0, len(ids):].tolist()
+                outputs.append({'cell': cell, 'task': task['id'], 'mode': mode, 'temperature': temperature, 'prompt_ids': ids, 'output_ids': answer, 'text': T.decode(answer, skip_special_tokens=True)})
+                (r / 'partial-outputs.json').write_text(json.dumps(outputs, indent=2) + '\n')
+                print(json.dumps({'cell': cell, 'responses': len(outputs), 'tokens': len(answer)}), flush=True)
+    saved_rng = torch.cuda.get_rng_state()
+    replay = []
+    for e in draws:
+        z, s = raw[e['target_key']]['logits'].cuda(), raw[e['key']]
+        torch.cuda.set_rng_state(s['rng_before'])
+        out = sample(z, e['temperature'])
+        assert out.cpu().tolist() == e['ids'] and torch.equal(torch.cuda.get_rng_state(), s['rng_after'])
+        if e['temperature']: assert torch.equal(torch.softmax(z / e['temperature'], -1).cpu(), s['weights'])
+        replay.append({'key': e['key'], 'draw_rng_weights_exact': True})
+    torch.cuda.set_rng_state(saved_rng)
+assert digest() == before
+torch.save(raw, r / 'raw.pt')
+(r / 'trace.json').write_text(json.dumps({'target': events, 'draft': drafts, 'sample': draws}, indent=2) + '\n')
+(r / 'gpu-replay.json').write_text(json.dumps(replay, indent=2) + '\n')
+result = {'status': 'COMPLETE_ORIGINAL_NATIVE_DFLASH_UTILITY16', 'responses': len(outputs), 'optimizer_steps': 0, 'outputs': outputs, 'raw_sha256': sha(r / 'raw.pt'), 'gpu_replay_sha256': sha(r / 'gpu-replay.json'), 'model_digest_before': before, 'model_digest_after': digest(), 'warm_start_report': vars(report) if hasattr(report, '__dict__') else str(report), 'runtime': {'torch': torch.__version__, 'gpu': torch.cuda.get_device_name(0)}, 'limits': p['limits']}
+(r / 'result.json').write_text(json.dumps(result, indent=2, default=str) + '\n')

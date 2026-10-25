@@ -1,0 +1,36 @@
+"""A bounded actual native head-only operational-rejection fit, TRAIN only."""
+from pathlib import Path
+import json,hashlib
+import torch
+from objective import decision_loss,MasterAdam
+
+def digest(named):
+ h=hashlib.sha256()
+ for n,t in sorted(named):h.update(n.encode());h.update(t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+
+def fit_heads(model,target,p,r):
+ r=Path(r);bank=torch.load(p['native_feature_bank'],weights_only=True,map_location='cpu');names=['prefix_gru.weight_ih_l0','prefix_gru.weight_hh_l0','embed_proj.0.weight','embed_proj.2.weight'];params=dict(model.named_parameters())
+ for n,v in params.items():v.requires_grad_(n in names)
+ init={n:params[n].detach().cpu().clone() for n in names};torch.save(init,r/'untrained-head.pt');frozen=digest((n,v) for n,v in model.state_dict().items() if n not in names);tools=digest([('embedding',target.model.embed_tokens.weight),('head',target.lm_head.weight)]);inputs={};records={};raw={}
+ with torch.no_grad():
+  for key in p['training']['anchors']:
+   x=bank[key];assert x['eligible_corrected_mask'][1] and not x['eligible_corrected_mask'][0];hidden=x['hidden'].cuda();ids=x['block_prefix_ids'].cuda()[None];base=target.lm_head(hidden).unsqueeze(1);block=x['block_prefix_ids'].cuda().clone();block[:,1:]=151669;q=model._sample_draft_tokens(target,hidden,block);assert torch.equal(q.cpu(),x['source_proposal_ids']);label=int(x['target_next_ids'][1]);inputs[key]=(hidden.unsqueeze(1),base,ids,label,q.cpu())
+ del bank
+ for arm in ['agreement','rejection']:
+  with torch.no_grad():
+   for n,v in init.items():params[n].copy_(v.cuda())
+  assert digest((n,params[n]) for n in names)==digest(init.items());model.eval();before={}
+  with torch.no_grad():
+   for key,(hidden,base,ids,label,q0) in inputs.items():
+    z=model.apply_logits_head(base,prev_token_embeddings=target.model.embed_tokens(ids),hidden_states=hidden);assert torch.equal(z[...,0,:],base[...,0,:]);raw[arm+':before:'+key]=z[0,0,1].cpu();assert int(z[0,0,1].argmax())==int(q0[0,1]);before[key]={'label':label,'argmax':int(z[0,0,1].argmax()),'loss':float(decision_loss(z[0,0,1],label,arm))}
+  model.prefix_gru.train();model.embed_proj.train();optimizer=MasterAdam([params[n] for n in names],lr=1e-5,max_grad_norm=.5);steps=[]
+  for step in range(32):
+   key=p['training']['anchors'][step%len(inputs)];hidden,base,ids,label,_=inputs[key];optimizer.zero_grad();z=model.apply_logits_head(base,prev_token_embeddings=target.model.embed_tokens(ids),hidden_states=hidden);loss=decision_loss(z[0,0,1],label,arm);assert torch.isfinite(loss);loss.backward();norm=optimizer.step();steps.append({'step':step,'anchor':key,'loss':float(loss.detach()),'grad_norm':norm})
+  del optimizer;model.eval();after={}
+  with torch.no_grad():
+   for key,(hidden,base,ids,label,q0) in inputs.items():
+    z=model.apply_logits_head(base,prev_token_embeddings=target.model.embed_tokens(ids),hidden_states=hidden);assert torch.equal(z[...,0,:],base[...,0,:]);raw[arm+':after:'+key]=z[0,0,1].cpu();block=torch.full((1,16),151669,device='cuda',dtype=torch.long);block[0,0]=ids[0,0,0];q=model._sample_draft_tokens(target,hidden[:,0],block);assert int(q[0,0])==int(q0[0,0]) and int(q[0,1])==int(z[0,0,1].argmax());after[key]={'label':label,'argmax':int(q[0,1]),'loss':float(decision_loss(z[0,0,1],label,arm)),'row0_unchanged':True,'native_row1_matches_teacher_prefix':True}
+  state={n:params[n].detach().cpu().clone() for n in names};torch.save(state,r/(arm+'-head.pt'));assert digest((n,v) for n,v in model.state_dict().items() if n not in names)==frozen
+  records[arm]={'before':before,'after':after,'steps':steps,'initial_digest':digest(init.items()),'head_digest':digest(state.items()),'changed_parameters':{n:int(torch.count_nonzero(state[n]!=init[n])) for n in names}}
+ assert digest([('embedding',target.model.embed_tokens.weight),('head',target.lm_head.weight)])==tools;model.eval().requires_grad_(False);torch.save(raw,r/'training-raw.pt');out={'status':'COMPLETE_NATIVE_FIRST_CORRECTED_DECISION_FIT','arms':records,'trainable_names':names,'frozen_digest':frozen,'shared_tools_digest':tools,'training_raw_sha256':hashlib.sha256((r/'training-raw.pt').read_bytes()).hexdigest(),'limits':'Actual32steps/arm on firstcorrectedrow1 ofnativeTRAIN2cachedfeatures. No markerobjective/DEV/utilitygradients. Nativeq0unchangedandq1actualconditionalagreementchecked. NotSpeedbump-P/Dreplication oronlinelearning.'};(r/'training-result.json').write_text(json.dumps(out,indent=2)+'\n');return out

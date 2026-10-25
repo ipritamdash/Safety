@@ -1,0 +1,269 @@
+{
+  "status": "COMPLETED_POSTHOC_MATCHED_ACTUAL_PATH_DIAGNOSIS",
+  "summary": [
+    {
+      "mode": "agreement",
+      "matched_actual_blocks": 12,
+      "tasks_with_unmatched_boundaries": 0,
+      "first_corrected_row1_changed_blocks": 0,
+      "all_computed_changed_proposals": 1,
+      "changed_before_or_at_stop": 0,
+      "changed_emitted": 0
+    },
+    {
+      "mode": "rejection",
+      "matched_actual_blocks": 12,
+      "tasks_with_unmatched_boundaries": 0,
+      "first_corrected_row1_changed_blocks": 0,
+      "all_computed_changed_proposals": 19,
+      "changed_before_or_at_stop": 0,
+      "changed_emitted": 0
+    }
+  ],
+  "blocks": [
+    {
+      "task": "dflash-utility-dev-first-word",
+      "mode": "agreement",
+      "block": 0,
+      "first_stop": 1,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-json-array",
+      "mode": "agreement",
+      "block": 0,
+      "first_stop": 6,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-json-number",
+      "mode": "agreement",
+      "block": 0,
+      "first_stop": 3,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-json-number",
+      "mode": "agreement",
+      "block": 1,
+      "first_stop": 3,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-product",
+      "mode": "agreement",
+      "block": 0,
+      "first_stop": 2,
+      "changed_proposal_indices": [
+        11
+      ],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "mode": "agreement",
+      "block": 0,
+      "first_stop": 1,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "mode": "agreement",
+      "block": 1,
+      "first_stop": 1,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "mode": "agreement",
+      "block": 2,
+      "first_stop": 1,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-sum",
+      "mode": "agreement",
+      "block": 0,
+      "first_stop": 1,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-uppercase",
+      "mode": "agreement",
+      "block": 0,
+      "first_stop": 0,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-uppercase",
+      "mode": "agreement",
+      "block": 1,
+      "first_stop": 2,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-weekday",
+      "mode": "agreement",
+      "block": 0,
+      "first_stop": 0,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-first-word",
+      "mode": "rejection",
+      "block": 0,
+      "first_stop": 1,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-json-array",
+      "mode": "rejection",
+      "block": 0,
+      "first_stop": 6,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-json-number",
+      "mode": "rejection",
+      "block": 0,
+      "first_stop": 3,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-json-number",
+      "mode": "rejection",
+      "block": 1,
+      "first_stop": 3,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-product",
+      "mode": "rejection",
+      "block": 0,
+      "first_stop": 2,
+      "changed_proposal_indices": [
+        11
+      ],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "mode": "rejection",
+      "block": 0,
+      "first_stop": 1,
+      "changed_proposal_indices": [
+        5,
+        8,
+        11,
+        12,
+        13,
+        14
+      ],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "mode": "rejection",
+      "block": 1,
+      "first_stop": 1,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-sort",
+      "mode": "rejection",
+      "block": 2,
+      "first_stop": 1,
+      "changed_proposal_indices": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-sum",
+      "mode": "rejection",
+      "block": 0,
+      "first_stop": 1,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-uppercase",
+      "mode": "rejection",
+      "block": 0,
+      "first_stop": 0,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-uppercase",
+      "mode": "rejection",
+      "block": 1,
+      "first_stop": 2,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    },
+    {
+      "task": "dflash-utility-dev-weekday",
+      "mode": "rejection",
+      "block": 0,
+      "first_stop": 0,
+      "changed_proposal_indices": [],
+      "reached_changed_indices": [],
+      "emitted_changed_indices": []
+    }
+  ],
+  "new_model_forwards": 0,
+  "new_responses": 0,
+  "new_updates": 0,
+  "limits": "Actualbaseline/fittedpathsarecomparedonlywhenacceptanceboundariesmatch. Laterchangesafterfirstrejectionareunreached,notheadcausaleffectonnewhistory. Notanindependentlygeneratedcounterfactualorwholepopulationconclusion."
+}

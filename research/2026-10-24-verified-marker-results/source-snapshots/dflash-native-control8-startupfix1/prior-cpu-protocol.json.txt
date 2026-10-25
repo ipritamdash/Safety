@@ -1,0 +1,27 @@
+{
+  "status": "PASS_ACTUAL_DFLASH_PARALLEL_Q_AND_SAMPLE_CPU_RNG_SERIAL_EOS_CAP_FIXTURES",
+  "checks": [
+    {
+      "dtype": "torch.float32",
+      "eos": 23,
+      "target_calls": 3
+    },
+    {
+      "dtype": "torch.float32",
+      "eos": 63,
+      "target_calls": 5
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "eos": 23,
+      "target_calls": 3
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "eos": 63,
+      "target_calls": 5
+    }
+  ],
+  "new_model_responses": 0,
+  "limits": "ActualpinnedfunctiononCPU/tinyfakeTarget;notnativeGPU/marginaldistribution/utilityevidence."
+}

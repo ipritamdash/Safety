@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+r=/scratch/anangia/pritam-domino-correction-continuation5-20261024
+cd /scratch/anangia/pritam-fixed-head-followups-20261021-6612a50/repo
+[ "$(id -un)" = anangia ]
+[ "$(git rev-parse HEAD)" = 6612a50dea307364751911159b2cd8ce4f70c3e3 ]
+[ -z "$(git status --porcelain)" ]
+[ -z "$(squeue -u anangia -h)" ]
+python - "$r" <<'PY'
+import json,sys,subprocess
+from pathlib import Path
+r=Path(sys.argv[1]);assert json.loads((r/'plan.json').read_text())['status']=='FROZEN_DOMINO_CORRECTION_CONTINUATION5'
+rows=subprocess.check_output(['sacct','-X','-j','6596278','-n','-P','-o','JobIDRaw,State,ExitCode'],text=True).strip().splitlines()
+assert len(rows)==1 and rows[0].split('|')[:3]==['6596278','COMPLETED','0:0']
+assert not (r/'result.json').exists()
+PY
+export SPECDEC_VENV_ROOT=/project/aip-rgrosse/anangia/venvs HF_HOME=/project/aip-rgrosse/anangia/hf-cache
+bash -n "$r/run.sh"
+mkdir "$r/submission"
+echo pritam-domino-correction-continuation5-20261024 > "$r/submission/request-key.txt"
+date -u '+%Y-%m-%dT%H:%M:%SZ' > "$r/submission/intent-at"
+sha256sum "$r"/*.py "$r"/*.sh "$r"/*.json > "$r/submission/input-sha256.txt"
+sbatch --test-only --export=ALL --account=aip-rgrosse --exclude=kn117 --time=00:12:00 --mem=64G --job-name=ayush-domino-pos --output="$r/slurm-%j.out" cluster/slurm/l40s.sbatch specforge bash "$r/run.sh" > "$r/submission/test-only.txt" 2>&1
+mkdir "$r/submission/attempt-once"
+sbatch --parsable --export=ALL --account=aip-rgrosse --exclude=kn117 --time=00:12:00 --mem=64G --job-name=ayush-domino-pos --output="$r/slurm-%j.out" cluster/slurm/l40s.sbatch specforge bash "$r/run.sh" > "$r/submission/sbatch-response.txt" 2> "$r/submission/sbatch-stderr.txt"
+cat "$r/submission/sbatch-response.txt"

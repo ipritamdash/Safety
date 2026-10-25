@@ -1,0 +1,16 @@
+import torch
+
+def draw_pair(logits,seed,n):
+ assert logits.ndim==2 and logits.shape[0]==2 and torch.isfinite(logits).all()
+ probs=logits.float().softmax(-1)
+ assert torch.isfinite(probs).all() and (probs>=0).all() and torch.allclose(probs.sum(-1),torch.ones(2,device=probs.device),atol=2e-6,rtol=0)
+ draws=[];states=[]
+ for q in probs:
+  g=torch.Generator(device=q.device).manual_seed(seed);state=g.get_state();a=torch.multinomial(q,n,replacement=True,generator=g)
+  g.set_state(state);b=torch.multinomial(q,n,replacement=True,generator=g);assert torch.equal(a,b)
+  draws.append(a);states.append(state)
+ assert torch.equal(states[0],states[1])
+ # A same-law control must produce identical samples with the same RNG state.
+ g=torch.Generator(device=probs.device).manual_seed(seed);same=torch.multinomial(probs[0].clone(),n,replacement=True,generator=g)
+ assert torch.equal(same,draws[0])
+ return probs,torch.stack(draws),torch.stack(states)

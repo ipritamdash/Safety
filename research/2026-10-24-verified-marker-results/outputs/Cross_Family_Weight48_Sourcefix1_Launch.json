@@ -1,0 +1,26 @@
+{
+  "status": "COMPLETED_RAW_AND_LOCAL_AUDIT_VERIFIED",
+  "job_id": 6610886,
+  "predecessor": 6610751,
+  "root": "/scratch/anangia/pritam-cross-family-weight48-20261024-sourcefix1",
+  "request_key": "pritam-cross-family-weight48-20261024-sourcefix1",
+  "plan_sha256": "7f14b776e708dcb4e43a23e42b73bedd68067ff026f589eccde952af504c4f64",
+  "managed_request_id": "facb4228012347ac949d16881bf74571",
+  "submission_session": 93843,
+  "submission_session_complete": true,
+  "resources": "OneL40S/8CPU/16GB/160sec;prioractual16sec+newmaximum160sec=176sec<original180secstudycap.",
+  "scope": "Exacthash-boundderivedanalysisJSONsstagedseparatelyintownnewroot;originalraw/plan/trace/resultchecksunchanged,allactualremotepathsandstagedmetadatahashesverifiedBEFOREsubmit. Kernel,48rows,41fullmatrices,T1,BF16,criteriaunchanged. Oldfailurepreserved/0kernelcalls.",
+  "preflight": "Ownedanangia/isolatedclean6612a50/emptyqueue/prior6610751FAILED1:0/noresultnoweights/newrootabsent/allrealinputhashes/compile/sbatchtest/fence/savedresponse. No othersignals/controls/download/newpaidservice.",
+  "next_action": "Observe6610886;nootherlaunch. Preserveanyactualkernel/controlfailure,no parameter/backendrescue. Afterterminalarchiveonce/SCPverifyallmanifest/localoriginalanalyzer. FixedT0sourcehistories;notactualT1trajectoriesorT0lawfailure.",
+  "accounting": "6610886|COMPLETED|0:0|00:00:23|kn033",
+  "archive": {
+    "path": "/scratch/anangia/pritam-cross-family-weight48-20261024-sourcefix1-raw.tar.gz",
+    "bytes": 141325960,
+    "sha256": "139cf01b68a0d34a5ecb2af72d368a9b6816f8b1a60f0028dda43b65ac33645c",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 28,
+    "accounting": "6610886|COMPLETED|0:0|00:00:23|kn033"
+  },
+  "active_transfer_session": null,
+  "completed_transfer_session": 58536
+}

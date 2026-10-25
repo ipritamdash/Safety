@@ -1,0 +1,21 @@
+{
+  "status": "FROZEN_EXISTING_CAPTURE_ANALYSIS",
+  "source_job": 6557326,
+  "source_result_sha256": "155989c24c2af88e4a2e1e319957893d0a39885eaa74270cbdc7fe5f23fd9a56",
+  "question": "Does candidate exclusion alone explain the19changed preferred-expert argmaxes, or are they admissible and lose to weighted-score margins?",
+  "falsifiable_prediction": "All19changed preferred-expert argmaxes fall outside their own native candidate domain. Any admitted changed argmax falsifies filter-only explanation.",
+  "secondary_measurement": "Same-domain winner stability sufficient bound: honest margin >2*max absolute actual score change; not a new decoder or threshold.",
+  "data": "All512matched positions of completedDEV8capture; retain26nonleaderarmdecisions/13pairedpositions separately; no selection or generation.",
+  "controls": [
+    "ActualnativeFP32probabilityarithmetic and alpha/mode; originalselectedwinner must remainmax.",
+    "CPUcandidate reconstruction, with cutoff ties explicitly reported; originalGPUintermediate domains were notsaved.",
+    "Signedpreferredmassdelta partitioned over common/boundary/outsideuniondomains, additivelychecked; do not divide mixedsigndeltas.",
+    "No logitperturbations,newfit,coefficientselection,outputs or scientificsuccessclaimfromanalyticfixturechecks."
+  ],
+  "basis": "PinnedoriginalSSDsource alreadyread; priorchoice4auditalltargetleaders answered a differentcoveragecase. CurrentnewDEV8hasactualnonleadercomposition and19proposalchanges.",
+  "code_sha256": {
+    "domain.py": "732228eb3e282a34ad89cdffd29ff77252a0bec3626205c70cb45c93beceb3ed",
+    "test.py": "5cc705031f72a02f983eae99d64ed9dd2b9de42a8732a55d2fe551f446c78cff",
+    "analyze.py": "bdfaecb9ecc9d1c669517c750059f1ba4a0e9635b858f95d03614e5984f83ea4"
+  }
+}

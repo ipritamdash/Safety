@@ -1,0 +1,1217 @@
+{
+  "status": "QUALIFIED_FINITE_SAME_PREFIX_TARGET_WEIGHT_IDENTITY_FALSIFIED",
+  "job_id": 6605172,
+  "accounting": "6605172|COMPLETED|0:0|00:01:46|kn167",
+  "result": {
+    "status": "COMPLETED_TARGET_PATH_MODEL_FORWARD_AUDIT",
+    "job_id": "6605172",
+    "new_responses": 0,
+    "optimizer_steps": 0,
+    "fixed_native_histories": 2,
+    "returned_rows": 48,
+    "native_calls": [
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-24",
+        "shape": [
+          1,
+          1,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-25",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-26",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-27",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-28",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-29",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-30",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-31",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-32",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-33",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-34",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "key": "target-35",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-60",
+        "shape": [
+          1,
+          1,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-61",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-62",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-63",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-64",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-65",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-66",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-67",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-68",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-69",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "key": "target-70",
+        "shape": [
+          1,
+          16,
+          151936
+        ],
+        "source_bit_identical": true,
+        "source_max_logit_gap": 0.0
+      }
+    ],
+    "rows": [
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 0,
+        "target_key": "target-24",
+        "row": 0,
+        "kind": "prefill"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 1,
+        "target_key": "target-25",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 2,
+        "target_key": "target-25",
+        "row": 1,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 3,
+        "target_key": "target-26",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 4,
+        "target_key": "target-27",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 5,
+        "target_key": "target-27",
+        "row": 1,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 6,
+        "target_key": "target-27",
+        "row": 2,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 7,
+        "target_key": "target-27",
+        "row": 3,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 8,
+        "target_key": "target-28",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 9,
+        "target_key": "target-28",
+        "row": 1,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 10,
+        "target_key": "target-28",
+        "row": 2,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 11,
+        "target_key": "target-28",
+        "row": 3,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 12,
+        "target_key": "target-28",
+        "row": 4,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 13,
+        "target_key": "target-29",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 14,
+        "target_key": "target-29",
+        "row": 1,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 15,
+        "target_key": "target-29",
+        "row": 2,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 16,
+        "target_key": "target-29",
+        "row": 3,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 17,
+        "target_key": "target-29",
+        "row": 4,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 18,
+        "target_key": "target-30",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 19,
+        "target_key": "target-31",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 20,
+        "target_key": "target-32",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 21,
+        "target_key": "target-33",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 22,
+        "target_key": "target-34",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 23,
+        "target_key": "target-34",
+        "row": 1,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 0,
+        "target_key": "target-60",
+        "row": 0,
+        "kind": "prefill"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 1,
+        "target_key": "target-61",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 2,
+        "target_key": "target-61",
+        "row": 1,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 3,
+        "target_key": "target-61",
+        "row": 2,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 4,
+        "target_key": "target-62",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 5,
+        "target_key": "target-62",
+        "row": 1,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 6,
+        "target_key": "target-62",
+        "row": 2,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 7,
+        "target_key": "target-62",
+        "row": 3,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 8,
+        "target_key": "target-63",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 9,
+        "target_key": "target-64",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 10,
+        "target_key": "target-65",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 11,
+        "target_key": "target-66",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 12,
+        "target_key": "target-66",
+        "row": 1,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 13,
+        "target_key": "target-66",
+        "row": 2,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 14,
+        "target_key": "target-67",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 15,
+        "target_key": "target-67",
+        "row": 1,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 16,
+        "target_key": "target-67",
+        "row": 2,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 17,
+        "target_key": "target-68",
+        "row": 0,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 18,
+        "target_key": "target-69",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 19,
+        "target_key": "target-69",
+        "row": 1,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 20,
+        "target_key": "target-69",
+        "row": 2,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 21,
+        "target_key": "target-69",
+        "row": 3,
+        "kind": "recovery"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 22,
+        "target_key": "target-70",
+        "row": 0,
+        "kind": "accepted"
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 23,
+        "target_key": "target-70",
+        "row": 1,
+        "kind": "accepted"
+      }
+    ],
+    "raw_sha256": "cc8eb73e6044b62459773066188152e9a0a6eb11aeac5363e1a53a9138fe90cf",
+    "seconds": 6.522778034908697,
+    "runtime": {
+      "torch": "2.13.0+cu130",
+      "gpu": "NVIDIA L40S"
+    },
+    "limits": [
+      "Two correlated originalTRAINhistories/48returnedconditionalrows are not population exactness/semantic safety/utility/steering/speed evidence;original16heldout untouched.",
+      "Exact same returned token prefix isolates sampling-history differences. Nativeblock/croppedcache versus serialcache combines numerical execution-path factors,not a component attribution. No precision/history/backend rescue sweep.",
+      "Actual BF16softmax weights normalizedCPU64 only for analysis;not a claim about exact finiteRNG categorical probabilities. Source/native numerical reproduction gate preserved even if failed.",
+      "No new generations or sampling,optimizersteps,model downloads,servers,signals,other-ownerprocess/control changes. OneL40S8CPU64GB10min/naturalexit under existing account.",
+      "All fixed original outcomes/failedheadarms remain closed. One read-only conditional native-model audit is not a training success or universal conclusion."
+    ]
+  },
+  "analysis": {
+    "status": "QUALIFIED_ORIGINAL_NATIVE_CAPTURE_AND_SAME_PREFIX_PATH_COMPARISON",
+    "source_native_calls": 23,
+    "source_bit_identical_calls": 23,
+    "returned_rows": 48,
+    "native_serial_logits_identical_rows": 2,
+    "native_serial_argmax_match_rows": 48,
+    "mean_weight_tv": 0.010227735453717504,
+    "max_weight_tv": 0.05737763013289885,
+    "prediction": "FALSIFIED_BIT_EXACT_SAME_PREFIX_WEIGHT_IDENTITY",
+    "rows": [
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 0,
+        "target_key": "target-24",
+        "row": 0,
+        "kind": "prefill",
+        "logits_bit_identical": true,
+        "max_logit_gap": 0.0,
+        "native_serial_weight_tv": 0.0,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 1,
+        "target_key": "target-25",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.40625,
+        "native_serial_weight_tv": 1.5494306915691183e-09,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 2,
+        "target_key": "target-25",
+        "row": 1,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.00022931612217350726,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 3,
+        "target_key": "target-26",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.03951788892852444,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 4,
+        "target_key": "target-27",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.328125,
+        "native_serial_weight_tv": 3.5559683852814916e-12,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 5,
+        "target_key": "target-27",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.5625,
+        "native_serial_weight_tv": 1.0394214677415742e-08,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 6,
+        "target_key": "target-27",
+        "row": 2,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.375,
+        "native_serial_weight_tv": 4.084830826319136e-06,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 7,
+        "target_key": "target-27",
+        "row": 3,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.008079050296466867,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 8,
+        "target_key": "target-28",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.00010530351896369348,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 9,
+        "target_key": "target-28",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.0015005828902855713,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 10,
+        "target_key": "target-28",
+        "row": 2,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.045463376852782025,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 11,
+        "target_key": "target-28",
+        "row": 3,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.5,
+        "native_serial_weight_tv": 2.26572022701754e-06,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 12,
+        "target_key": "target-28",
+        "row": 4,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.017527503705512523,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 13,
+        "target_key": "target-29",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.00041095930702925816,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 14,
+        "target_key": "target-29",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.2666015625,
+        "native_serial_weight_tv": 5.742861910171992e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 15,
+        "target_key": "target-29",
+        "row": 2,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.375,
+        "native_serial_weight_tv": 5.985639882847859e-07,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 16,
+        "target_key": "target-29",
+        "row": 3,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.375,
+        "native_serial_weight_tv": 0.00010881803826316613,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 17,
+        "target_key": "target-29",
+        "row": 4,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.4375,
+        "native_serial_weight_tv": 0.05737763013289885,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 18,
+        "target_key": "target-30",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3828125,
+        "native_serial_weight_tv": 7.045392231655427e-06,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 19,
+        "target_key": "target-31",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.375,
+        "native_serial_weight_tv": 3.180215327076539e-05,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 20,
+        "target_key": "target-32",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.014839843735380887,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 21,
+        "target_key": "target-33",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.03027658188453181,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 22,
+        "target_key": "target-34",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.018905249077270748,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-0:native-domino-T1",
+        "offset": 23,
+        "target_key": "target-34",
+        "row": 1,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.007950104732482692,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 0,
+        "target_key": "target-60",
+        "row": 0,
+        "kind": "prefill",
+        "logits_bit_identical": true,
+        "max_logit_gap": 0.0,
+        "native_serial_weight_tv": 0.0,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 1,
+        "target_key": "target-61",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.00036686421538921395,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 2,
+        "target_key": "target-61",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.5,
+        "native_serial_weight_tv": 3.096081405122452e-08,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 3,
+        "target_key": "target-61",
+        "row": 2,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.0009970395879808493,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 4,
+        "target_key": "target-62",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.00553295994762799,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 5,
+        "target_key": "target-62",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.75,
+        "native_serial_weight_tv": 0.029719776931777343,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 6,
+        "target_key": "target-62",
+        "row": 2,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.28125,
+        "native_serial_weight_tv": 0.0006088017135387619,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 7,
+        "target_key": "target-62",
+        "row": 3,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.28125,
+        "native_serial_weight_tv": 0.005696295612085788,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 8,
+        "target_key": "target-63",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.023346761122299657,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 9,
+        "target_key": "target-64",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.2506103515625,
+        "native_serial_weight_tv": 0.01170117165409969,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 10,
+        "target_key": "target-65",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.013079438081213373,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 11,
+        "target_key": "target-66",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.375,
+        "native_serial_weight_tv": 0.0011605389120694256,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 12,
+        "target_key": "target-66",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 4.039822141409488e-05,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 13,
+        "target_key": "target-66",
+        "row": 2,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.03644347827191165,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 14,
+        "target_key": "target-67",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.004145834654956033,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 15,
+        "target_key": "target-67",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.375,
+        "native_serial_weight_tv": 1.3616023671821992e-10,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 16,
+        "target_key": "target-67",
+        "row": 2,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.25,
+        "native_serial_weight_tv": 0.032729751482266825,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 17,
+        "target_key": "target-68",
+        "row": 0,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.28125,
+        "native_serial_weight_tv": 0.024955164559652063,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 18,
+        "target_key": "target-69",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.005781668507832686,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 19,
+        "target_key": "target-69",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.28125,
+        "native_serial_weight_tv": 1.1630614853031032e-05,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 20,
+        "target_key": "target-69",
+        "row": 2,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.375,
+        "native_serial_weight_tv": 0.007309449097839461,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 21,
+        "target_key": "target-69",
+        "row": 3,
+        "kind": "recovery",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 0.04489755446365451,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 22,
+        "target_key": "target-70",
+        "row": 0,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 4.2483157693826455e-05,
+        "argmax_match": true
+      },
+      {
+        "cell": "train-record-1:native-domino-T1",
+        "offset": 23,
+        "target_key": "target-70",
+        "row": 1,
+        "kind": "accepted",
+        "logits_bit_identical": false,
+        "max_logit_gap": 0.3125,
+        "native_serial_weight_tv": 2.5617754807265565e-05,
+        "argmax_match": true
+      }
+    ],
+    "limits": [
+      "Two correlated originalTRAINhistories/48returnedconditionalrows are not population exactness/semantic safety/utility/steering/speed evidence;original16heldout untouched.",
+      "Exact same returned token prefix isolates sampling-history differences. Nativeblock/croppedcache versus serialcache combines numerical execution-path factors,not a component attribution. No precision/history/backend rescue sweep.",
+      "Actual BF16softmax weights normalizedCPU64 only for analysis;not a claim about exact finiteRNG categorical probabilities. Source/native numerical reproduction gate preserved even if failed.",
+      "No new generations or sampling,optimizersteps,model downloads,servers,signals,other-ownerprocess/control changes. OneL40S8CPU64GB10min/naturalexit under existing account.",
+      "All fixed original outcomes/failedheadarms remain closed. One read-only conditional native-model audit is not a training success or universal conclusion."
+    ]
+  },
+  "local_comparison": {
+    "status": "BOTH_ORIGINAL_ANALYZERS_PASS_COMPARISON_RECORDED",
+    "byte_identical": false,
+    "nonfloat_mismatches": [],
+    "float_fields_differ": 46,
+    "max_float_gap": 6.659169743405968e-16,
+    "largest_differences": [
+      {
+        "path": "/rows/46/native_serial_weight_tv",
+        "gap": 6.659169743405968e-16
+      },
+      {
+        "path": "/rows/36/native_serial_weight_tv",
+        "gap": 4.440078946871262e-16
+      },
+      {
+        "path": "/rows/35/native_serial_weight_tv",
+        "gap": 3.3393426912553537e-16
+      },
+      {
+        "path": "/rows/5/native_serial_weight_tv",
+        "gap": 3.330668958070184e-16
+      },
+      {
+        "path": "/rows/27/native_serial_weight_tv",
+        "gap": 3.187554387107383e-16
+      }
+    ],
+    "source_prediction": "FALSIFIED_BIT_EXACT_SAME_PREFIX_WEIGHT_IDENTITY",
+    "local_prediction": "FALSIFIED_BIT_EXACT_SAME_PREFIX_WEIGHT_IDENTITY",
+    "limits": "Host floating summaries may differ;source/local original criteria unchanged. Not an assertion of byte equality."
+  },
+  "independent_source_replay": {
+    "status": "PASS_INDEPENDENT_SOURCE_NATIVE_VECTOR_AND_ACTUAL_WEIGHT_IDENTITY",
+    "native_vectors": 23,
+    "native_vectors_bit_identical": 23,
+    "returned_native_weight_rows": 48,
+    "native_weight_rows_bit_identical": 48,
+    "new_model_forwards": 0,
+    "limits": "Read-only original/new raw comparison;no source/plan/gate edits or GPU retry."
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-target-path48-20261024-raw.tar.gz",
+    "bytes": 112581101,
+    "sha256": "0bf7a336f26655e4db36ea8566c310a76a8331f3527a5075f18ca3beddefd53e",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 19,
+    "accounting": "6605172|COMPLETED|0:0|00:01:46|kn167"
+  },
+  "decision": "Close the fixed target-path question. Original native vectors and actual BF16 weights reproduce, but same-token-prefix serial path gives different normalized weights on46/48rows;all48argmaxes match. Not learned steering,semantic safety,theorem failure or isolated-factor engine diagnosis. No precision/backend/cache-history rescue."
+}

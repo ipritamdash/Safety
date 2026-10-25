@@ -1,0 +1,42 @@
+{
+  "status": "COMPLETED_RAW_AND_LOCAL_AUDIT_VERIFIED",
+  "job_id": 6609920,
+  "predecessor": 6609341,
+  "root": "/scratch/anangia/pritam-dflash-native-control8-20261024-startupfix1",
+  "request_key": "pritam-dflash-native-control8-20261024-startupfix1",
+  "plan_sha256": "b98c833638dd2a070398920f3e9197dab979e28d2fc02a47c59a062a6616936e",
+  "managed_request_id": "330d272294304f1491a07f609625ed59",
+  "submission_session": 3905,
+  "submission_session_complete": true,
+  "resources": "1L40S/8CPU/64GB/12min;prioractual2m18+newmaximum12m=14m18totalbeloworiginal15mstudycap",
+  "scope": "Exactone-linebookkeepingstartupfixonly;8fixedoriginalTRAINcontrolanswers/zero fit/sameanalyzer,serial,prompts,T0T1,seed,cap,dtype,backend,criteria. PredecessorFAILEDpreserved/0answers,notaretryofscientificallyfailedcontrols.",
+  "preflight": "Ownedanangia/isolatedclean6612a50/queueempty/prior6609341confirmedFAILED1:0/noresultnopartialoutputs/newrootabsent/stagedhashes/exactonediff/unmodifiedanalyzerpromptsserial/compile/sbatchtest/fence/savedresponse;unrelatedsl-causalneverrun",
+  "next_action": "Observe6609920;nootherlaunch. Preserveanyfailure/no furtherautomaticretry. Afterterminalarchiveonce/SCPverifyallmanifest/independentoriginalanalyzerlocalreplay.",
+  "accounting": "6609920|COMPLETED|0:0|00:02:18|kn013",
+  "archive_expected": {
+    "path": "/scratch/anangia/pritam-dflash-native-control8-20261024-startupfix1-raw.tar.gz",
+    "bytes": 377839900,
+    "sha256": "3d17de028e02f1b996bb42de68b3d151f4ea5eeb48ecf35470704f983b92c36c"
+  },
+  "active_transfer_session": null,
+  "source_summary": {
+    "responses": 8,
+    "optimizer_steps": 0,
+    "greedy_answer_pairs_match": 2,
+    "first_prefill_controls_match": 4,
+    "gpu_draw_replays": 139,
+    "native_blocks": 39,
+    "computed_native_proposals": 585,
+    "returned_mask": 0,
+    "prediction": "QUALIFIED_FINITE_ORIGINAL_NATIVE_DFLASH_CONTROLS"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-dflash-native-control8-20261024-startupfix1-raw.tar.gz",
+    "bytes": 377839900,
+    "sha256": "3d17de028e02f1b996bb42de68b3d151f4ea5eeb48ecf35470704f983b92c36c",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 46,
+    "accounting": "6609920|COMPLETED|0:0|00:02:18|kn013"
+  },
+  "completed_transfer_session": 16235
+}

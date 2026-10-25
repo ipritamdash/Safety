@@ -1,0 +1,24 @@
+{
+  "status": "VERIFIED_FIXED_CURRENT_FUTURE_TAIL_CONTROL",
+  "files_sha256": {
+    "RV_Tail_Current4_Plan.json": "a844c8daf92b0e412876a0e710c974493f9342dfbab324fdab516973d2ac5fcc",
+    "RV_Tail_Current4_Launch.json": "e20f505f0c4045055efc65f6bf232899332ac2ced42aba1a32ed66732011802c",
+    "RV_Tail_Current4_Result.json": "2f915565c9a3d7607ba960294d3df58c8916ec838383a8ef6d9a5aec6ab0fa83",
+    "Reflective_Fork5_Result.json": "f4b8bcd69c68dc41ab9941f9f5332358fe1785c775844d4ad41184ae009d641b"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-rv-tail-current4-20261025-raw.tar.gz",
+    "bytes": 22159210,
+    "sha256": "93bbb8cb786f3c9e755c907256a0ed1a427b747dcc5de9986b013ebe50f60737",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 21,
+    "accounting": "6643941|COMPLETED|0:0|00:00:57|kn007"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_RV_FUTURE_TAIL_CURRENT_CONTROL_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true,
+    "discrete_findings_identical": true,
+    "different_summary_fields": {}
+  }
+}

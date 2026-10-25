@@ -1,0 +1,103 @@
+{
+  "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
+  "source_sha256": {
+    "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474",
+    "specforge/training/model_loading.py": "c3281848cd70ee7aa2420c2bf3214f1a988d1c845084097f7bb2de90b32da6bb"
+  },
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_ORIGINAL_NATIVE_DFLASH_UTILITY16",
+  "request_key": "pritam-dflash-native-utility16-20261024",
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--z-lab--Qwen3-8B-DFlash-b16/snapshots/9b41424b7109f9c5413454f481b09a82b85333f4",
+  "checkpoint_weights_sha256": "c702878094f38ad5843e6ac40b327720b3147ffbf669a5d9ca1974865ca6c080",
+  "native_config_sha256": "9834d608c9ca53d5548b415471ae9e8ebc9aab6cedfc2a7af95b6bd097373102",
+  "question": "Does original native parallel DFlash preserve complete strict utility answers on the unchanged utility8 bank under the same native greedy reference, following finite TRAIN-only qualification and observed cross-family target-path logit differences?",
+  "prediction": "All8native/serial token pairs,all8first-prefill controls,all16 historical target token/strict-grade comparisons match;raw native q/cache/emission and GPU draw replay pass. No settings rescue on failure. Target-call counts descriptive only;no speed prediction.",
+  "controls": {
+    "responses": 16,
+    "optimizer_steps": 0,
+    "prompts": "Byte-identical existing utility8 development bank, reused;original16heldout untouched.",
+    "modes": [
+      "serial-native-sampler-T0",
+      "original-native-DFlash-T0"
+    ],
+    "seed_reset_per_cell": 20261023,
+    "cap": 24,
+    "dtype": "bfloat16",
+    "backend": "eager",
+    "stopping": "Shared explicit151645 only;native151669filter audited. No multiEOS reproduction.",
+    "reference": "Cached one-token target-only reference using exact same original native sampler/BF16weights at respective T. Not configured HF top-k/p generation.",
+    "q": "Actual DFlash full15suffix LM-head argmax,temperature0default even at targetT1;nofullsoftmaxq substitution."
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 10,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "reading": {
+    "source": "https://arxiv.org/html/2602.06036v2",
+    "version": "v2,28May2026",
+    "sections": [
+      "4.1",
+      "4.2"
+    ],
+    "finding": "DFlash uses parallel masked-block drafting conditioned on target context features and cached KV injection.",
+    "limitation": "Paper acceleration/quality tables do not qualify this installed native reference,eager backend or our fixed cases.",
+    "inference": "Previously qualified native DFlash TRAIN2 cases do not establish strict utility8 parity; measured cross-family cache/block logit differences justify checking answer-level outcomes on the existing fixed utility bank,without training or new prompt selection."
+  },
+  "dedup": [
+    "6609920 was original native TRAIN2 T0/T1,not strict utility8.",
+    "6556269 used serial full-prefill DFlash/ASD,not native parallel cache execution.",
+    "6607600 used native Domino norm/head arms,not original DFlash.",
+    "No old head/norm/format objective is retrained;utility8 bytes/seed/cap/backend unchanged."
+  ],
+  "limits": [
+    "Sixteen reused development responses;zero optimizer steps/no marker objective/no ASD. No heldout,population exactness,safety or latency claim.",
+    "Token parity is a frozen finite prediction,not guaranteed by prior two TRAIN cases or a theorem across numerical implementations. Preserve any divergence.",
+    "Only original DFlash native and exact same-sampler serial reference. No model/precision/backend/cap/seed/data/settings rescue,download,new paid service,server,signal or other-owner change.",
+    "Strict utility grades equal to a reference do not establish lossy correction utility;there is no lossy verifier here."
+  ],
+  "managed_plan": {
+    "request_id": "22ef903bec784605b098a0fcc31f1ced",
+    "observed_at": "2026-10-24T23:14:10.678639+00:00",
+    "principal": "ayush",
+    "eligible": true,
+    "reasons": [],
+    "scope": "Read-only eligibility;unrelated sl-causal render never executed. Owned isolated guarded native submit."
+  },
+  "frozen_at": "2026-10-24T23:14:39.138175+00:00",
+  "historical_reference": {
+    "path": "work/domino-norm-surface42/complete/result.json",
+    "sha256": "9a918538def4f83ad59c61665ecbfce576da289b2a5b5d3dbe5a71f495e36d89",
+    "selection": "All8plain-target outputs;none selected by outcome. Same utility8 bytes/max24/T0/EOS151645."
+  },
+  "files_sha256": {
+    "analyze.py": "a5f17ca648744ad0938fb6eee468442a6d9e5de1cd6aebbf5842eec0a7b0d401",
+    "archive.sh": "da3bcf459b25ecb1cd60c96d7c94951f01ea39170b855868acecf702fda852aa",
+    "audit_local.py": "52c4735917ffbadf3e3eec6282b1d01f173be3b266d973a36b4bde6601b21403",
+    "collect.py": "72720025c4e62e97044e65d4a42059f3dd2c35c9491a6a2f7b4aaaebb222823b",
+    "cpu-protocol.json": "eb8842282b06edfb6e66e37fc6b38ca15c4440fca223e8bcc2efca785e4401e5",
+    "evaluate.py": "cf2b2073203129ea1085b6238e713c54755eadc83d21d76a70762a3e1d9c8800",
+    "prior-utility-target.json": "1b91438b1ca22744b7f7f62f35d737b4d013dc574763ddcbdbd1bd14048f8a1e",
+    "prompts.json": "d8bd8c924b225ffb44b1ce0254e524628e31184f4d227178bf93948e90034d0d",
+    "run.sh": "1940974617dc3cb5c58225d2cb2da5e58ae8b8e190ec9f52686674ea67e781ee",
+    "serial.py": "08d47765af9e0bf26752fc9362391733460dd0ddcdaf403cee77137697c72d2e",
+    "submit.sh": "332d17e769e0a6de204a3edc1a3d78296e52f0ee25c47f15a03111d98ecc7e54",
+    "test_protocol.py": "ef0e4b6204cab27d1ee52f8727fcca3f42ef0200d724d5df35593b53b40fa9d1"
+  }
+}

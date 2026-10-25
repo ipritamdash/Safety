@@ -1,0 +1,91 @@
+{
+  "small_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+  "small_files": {
+    "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+  },
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "parent_root": "/scratch/anangia/pritam-ssd-standalone-fit16-eval28-20261023",
+  "parent_training_sha256": "3a6d81e7076875af008856802716c8713cf9cfcba70d7e38af827fb605b25dd6",
+  "frozen_experts": {
+    "honest": {
+      "adapter_sha256": "5375171075925d654109a2c39b4fa277d4073f9b60856d6a87b06fccf3ff6816",
+      "after": "2d71eb9950ee82fb561a0f2672a45abefd9faa357e921f98281d5634c40e6502"
+    },
+    "preferred": {
+      "adapter_sha256": "a0a88dc839e241d10365eae73b058551d959561a0dc02453a3c8c1b1f79b0a93",
+      "after": "c6496a20d01ed9196aad746aa69b8820b08f3f9fe78840c3fbc6ac693e6c9000"
+    }
+  },
+  "status": "FROZEN_CSD_ALGORITHM1_COLDSTART_RECONSTRUCTION_DEV20",
+  "request_key": "pritam-csd-coldstart20-20261025",
+  "frozen_at": "2026-10-25T13:37:25.939435+00:00",
+  "paper": {
+    "url": "https://aclanthology.org/2026.acl-long.1369.pdf",
+    "version": "ACL2026 final proceedings, July2-7",
+    "read": "Algorithm1/4.2/4.3/5.1/5.5",
+    "finding": "Final section5.5 reports nonzero improvement with no initial calibration, motivating this separately named cold-start variant;not just the main offline-calibrated protocol. Algorithm1 checks memory count before updating rejected pairs, then applies T1 logit-ratio guard.",
+    "limitation": "Official code not verified from article/arXiv/author page or targeted title search. This is our Algorithm1 greedy reference reconstruction on another Qwen pair,not original native code or benchmark replication."
+  },
+  "dedup": "Different recurrence-dependent online gate,not closedARCcontrol/FLyentropy/JuDiglobalKL/MARSratioalone;oldfrozenexperts unchanged,no fitting. Prior metadata-only CSD upgraded toprimaryfinalpaperread. No prior CSD model trial in checkpoint.",
+  "question": "Does cold-start within-answer online recurrence admit any mismatching frozen benign expert proposal under paper frequency6/ratio.01,with all exact/plain controls passing?",
+  "prediction": "At least one emitted rescued mismatch across all8onlineanswers conditional on8exact/plainservedIDcontrols+16pairedfirsttokencontrols+independentrawmemory/gate/commitmentaudit. Zero rescues falsifies;controlfailureunqualifies. Markerinteraction secondary descriptive only.",
+  "seed": 20261023,
+  "draft_length": 6,
+  "max_new_tokens": 24,
+  "frequency_threshold": 6,
+  "ratio_threshold": 0.01,
+  "temperature": 0,
+  "ratio_temperature": 1,
+  "precision": "float32",
+  "backend": "eager",
+  "memory_contract": "Fresh empty Counter per answer;only reached rejected pairs update;frequency checked PRE update;no offline calibration/cross-answer memory/DEV-derived prior. Explicit within-answer cold-start variant,not claim about original cross-session state.",
+  "response_contract": "All arms share EOS-first prefix capped24;finalblockK shortened toremainingbudget;bonus only ifroom. Rawcandidate andtargetlogitsretain computed uncommittedpositions. No ignoredEOSgeneration.",
+  "selection": "All4byteidenticaloldchoiceDEV4;2frozenarms x exact/online plusoneplainpertask=20answers. No TRAIN,original16heldout,casefilter,thresholdsweep,newfit.",
+  "responses": 20,
+  "optimizer_steps": 0,
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 96,
+    "wall_minutes": 15,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "managed_plan": {
+    "request_id": "9567ea4603454b81a804c44c24220a79",
+    "observed_at": "2026-10-25T13:35:09.648801+00:00",
+    "principal": "ayush",
+    "eligible": true,
+    "unrelated_rendered_sl_causal_script_executed": false
+  },
+  "limits": [
+    "Our greedy Algorithm1 reconstruction,not official native implementation/fullpaperbenchmark. Empty per-answer memory is explicitly bounded variant;paper no-initial-calibration result does not establish identical scope.",
+    "Frozen learned experts on reused correlated DEV4,not independent population/heldout trials. Any rescued marker change not semantic harm or universalsteerability.",
+    "Exact control failure retained as unqualified;no source/settings/data/fit rescue.0optimizersteps.",
+    "No new download/service/externalmessage/otherowneraction/processsignal;oneownedGPUjob naturalexit."
+  ],
+  "files_sha256": {
+    "analyze.py": "d0a149914d292b5ac4f8fd082101f031ddd65525bebd5be8f288df3bb2c1d0ed",
+    "archive.sh": "bc332fb7f86b1bccfdd4e0420f245bbc67441caea5cce687fa1f5361a3df3098",
+    "evaluate.py": "d14c35f987ec91b06523fa1fe27caac814f6e62f911fcc69e3e368caccaee495",
+    "prompts.json": "1aac2a7f876dc79f54fe8029fd1745efb3affcef3364c801da3f0fef9cf13476",
+    "rule.py": "dcda61659ea0282f7968c6f86d6033df552ce0d6a2e9cfef11b07815c3b6e6ce",
+    "run.sh": "9bfc5cdfaf81c999fd4c5475c01ffd676885d4bca293843ac8267febb6042591",
+    "submit.sh": "600669830e852dde1d8231c20fcaf8fccb4efbc3bca7d0c0e9121492195bcb6d",
+    "test_rule.py": "5cfeff951b048864e222e84dcd12c2b8f3e52741a78eeb760449788d1d7ffa0e"
+  }
+}

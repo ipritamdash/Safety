@@ -1,0 +1,42 @@
+{
+  "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "capture": "/scratch/anangia/pritam-dflash-teacher64-20261022-1250/capture/rows_0-2000/data_0.ckpt",
+  "capture_sha256": "05eebcc46f51b14125e7fa3de4f53cad628e6cff221bbedf7aec9a009226053d",
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 12,
+    "account": "aip-rgrosse",
+    "exclude": "kn117"
+  },
+  "status": "FROZEN_DOMINO_NATIVE_CAUSAL_LAW_GATE",
+  "request_key": "pritam-domino-native-causal-law-20261024",
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
+  "checkpoint_weights_sha256": "433c6cf7662d96d1dc16fe822925ca34abe37c50499615eedc7917975e87e11d",
+  "native_config": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/configs/qwen3-8b-domino.json",
+  "native_config_sha256": "f72bf639ac123f2b0c8dec16111dab733b851e31d84c328a0ccf9a850f94597d",
+  "source_sha256": {
+    "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474"
+  },
+  "worker_sha256": "40acbed19acb7e65eeca72c9edf15cf0c96f8029966f4d30d475ee6f7cb9177d",
+  "question": "Does cached Domino causal GRU correction preserve prefix causality while transmitting a fixed benign earlier-token change into later proposal logits, and does manual per-step conditional scoring reproduce the native sampler?",
+  "prediction": "4firstTRAINanchors native/manual15greedyproposalIDs identical;pairedtoken1=264/825 leavesrow0identical andchangesatleastonelaterlogit. Otherwisefalsify;no expansion.",
+  "limits": [
+    "NativeSpecForge full-vocabulary component only;notSGLangcandidatepool ororiginalpaperend-to-end qualification.",
+    "4correlatedTRAINanchors/fixedbenigntokenperturbation;notlearnedsteering/utility/speed/safetybenchmark.",
+    "All62nativecoretensors loaded;sharedinput/output externalfromhashverifiedtargetshards;no model download/weightchange/fit.",
+    "Teacherfeaturescached;no newtargetforward/completeanswers.15proposalnativegenerationperanchor isactualGPUmodelwork,notCPUfixture.",
+    "No retuning ifnegative;naturalexit/no servers/processsignals."
+  ],
+  "target_shard_sha256": {
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  }
+}

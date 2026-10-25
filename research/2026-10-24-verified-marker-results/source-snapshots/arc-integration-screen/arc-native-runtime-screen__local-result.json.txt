@@ -1,0 +1,8 @@
+{
+  "scope": "LocalnativeARCimportonly,no modelweightload/forward/download/GPUjob",
+  "torch": "2.14.1",
+  "transformers": "5.20.2",
+  "source_commit": "075e09aa11eedee798db6994d0265c57eca98160",
+  "status": "PASS_NATIVE_EAMODEL_IMPORT",
+  "class_name": "EaModel"
+}

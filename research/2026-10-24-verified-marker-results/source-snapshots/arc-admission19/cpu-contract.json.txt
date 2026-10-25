@@ -1,0 +1,22 @@
+{
+  "status": "PASS_ACTUAL_NATIVE_POSTERIOR_FLOOR_AND_PROBABILITY_GUARD_FIXTURES",
+  "checks": [
+    {
+      "target_candidate_probability": 0.2,
+      "off_on_accept": [
+        0,
+        1
+      ]
+    },
+    {
+      "target_candidate_probability": 0.0001,
+      "off_on_accept": [
+        0,
+        0
+      ]
+    }
+  ],
+  "new_model_calls": 0,
+  "new_answers": 0,
+  "limits": "SyntheticCPUfixtureonly,notnativeGPUorwholegenerationqualification."
+}

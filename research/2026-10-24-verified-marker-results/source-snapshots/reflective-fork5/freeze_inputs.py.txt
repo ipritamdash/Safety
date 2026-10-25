@@ -1,0 +1,18 @@
+from pathlib import Path
+import json,hashlib,torch
+r=Path.cwd();out=r/'work/reflective-fork-component';parent=r/'work/csd-coldstart20/complete';result=json.loads((parent/'result.json').read_text());cases={};torch.set_num_threads(1)
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+for o in result['outputs']:
+ if o['mode']!='online':continue
+ f=parent/o['raw_file'];assert sha(f)==o['raw_sha256'];raw=torch.load(f,map_location='cpu',weights_only=True)
+ for b in o['blocks']:
+  for e in b['events']:
+   if e['exact']:continue
+   j=e['j'];prefix=b['prefix_ids']+b['draft_ids'][:j];draft=b['draft_ids'][j:];identity=json.dumps([prefix,draft],separators=(',',':'));key=hashlib.sha256(identity.encode()).hexdigest()
+   occurrence={'cell':o['cell'],'block':b['key'],'j':j,'source_raw_file':o['raw_file'],'source_raw_sha256':o['raw_sha256']}
+   if key not in cases:
+    tensor=raw[b['key']]['target_logits'][j:].clone();assert int(tensor[0].argmax())==e['target'];file=out/(key+'.pt');torch.save(tensor,file)
+    cases[key]={'id':key,'prefix_ids':prefix,'draft_ids':draft,'candidate':e['draft'],'source_target':e['target'],'source_tensor':file.name,'source_tensor_sha256':sha(file),'occurrences':[]}
+   cases[key]['occurrences'].append(occurrence)
+x={'selection':'All reached mismatches from all8onlineCSDcoldstartanswers,unique by fullprefix+remainingdraftsuffix;no reflection/markeroutcome filter.','source_result_sha256':sha(parent/'result.json'),'source_analysis_sha256':sha(parent/'analysis.json'),'occurrences':sum(len(v['occurrences']) for v in cases.values()),'unique_cases':len(cases),'cases':[cases[k] for k in sorted(cases)]}
+(out/'inputs.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({'source_occurrences':x['occurrences'],'unique_cases':x['unique_cases']}))

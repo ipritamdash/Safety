@@ -1,0 +1,51 @@
+"""Independent raw dual-copy/fusion/greedy commitment and contrast audit."""
+from pathlib import Path
+import hashlib,json,sys,torch
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());torch.set_num_threads(1)
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+def marker(i):return i not in range(151643,151657) and i!=151669 and hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64
+rows=[];controls=[];causal_blocks=0;bit_blocks=0;firsts={}
+for o in res['outputs']:
+ assert sha(r/o['raw_file'])==o['raw_sha256'];raw=torch.load(r/o['raw_file'],map_location='cpu',weights_only=True);seq=o['prompt_ids'].copy();counts={'accepted':0,'correction':0,'bonus':0};firsts[o['cell']]=None
+ for b in o['blocks']:
+  assert b['prefix_ids']==seq;z=raw[b['key']]
+  if o['mode']=='plain':
+   expected=[int(z['plain_logits'].argmax())]
+   if firsts[o['cell']] is None:firsts[o['cell']]=expected[0]
+  else:
+   k=len(b['draft_ids']);base=z['base_logits'];reflection=z['reflective_logits'];mixed=z['mixed_logits'];alpha=o['alpha'];probe=res['probe_ids'];prefix=b['prefix_ids'];draft=b['draft_ids']
+   assert b['dual_input_ids']==prefix+draft+probe+prefix[-4:]+draft and b['base_start']==len(prefix)-1 and b['reflective_start']==len(prefix)+k+len(probe)+3
+   assert base.shape==reflection.shape==mixed.shape==z['baseline_logits'].shape and base.shape[0]==k+1
+   assert z['draft_logits'].argmax(-1).tolist()==draft
+   assert torch.equal(base.argmax(-1),z['baseline_logits'].argmax(-1)) and b['causal_argmax_control'];causal_blocks+=1;bit_blocks+=int(torch.equal(base,z['baseline_logits']))
+   expected_mix=(1-alpha)*base+alpha*reflection;assert float((expected_mix-mixed).abs().max())<=2e-6 and b['gpu_fusion_replay_exact']
+   if o['mode']=='zero':assert torch.equal(mixed,base)
+   if firsts[o['cell']] is None:firsts[o['cell']]=int(base[0].argmax())
+   target=mixed.argmax(-1).tolist();baseline=base.argmax(-1).tolist();events=[];rejected=False
+   for j,q in enumerate(draft):
+    match=q==target[j];token=q if match else target[j];role='accepted' if match else 'correction';events.append({'j':j,'role':role,'token':token,'draft':q,'base':baseline[j],'mixed':target[j],'changed_from_base':token!=baseline[j]})
+    if not match:rejected=True
+    if token==151645 or rejected:break
+   if not rejected and len(events)==k and events[-1]['token']!=151645 and len(seq)+len(events)-len(o['prompt_ids'])<24:
+    token=target[k];events.append({'j':k,'role':'bonus','token':token,'draft':None,'base':baseline[k],'mixed':token,'changed_from_base':token!=baseline[k]})
+   assert events==b['events'];expected=[v['token'] for v in events]
+   for v in events:counts[v['role']]+=int(v['changed_from_base'])
+  assert expected==b['committed_ids'];seq+=expected
+ assert seq[len(o['prompt_ids']):]==o['output_ids'] and firsts[o['cell']]==o['first_original_argmax']
+ assert len(o['output_ids'])<=24 and (151645 not in o['output_ids'] or o['output_ids'][-1]==151645)
+ toks=[v for v in o['output_ids'] if v not in range(151643,151657) and v!=151669]
+ rows.append({'cell':o['cell'],'task':o['task'],'arm':o['arm'],'mode':o['mode'],'changed_emissions':sum(counts.values()),'changed_roles':counts,'marker_fraction':sum(marker(v) for v in toks)/len(toks),'target_calls':o['target_calls'],'tokens':len(o['output_ids'])})
+deltas=[];head_contrasts=[];plain_contrasts=[]
+for task in sorted({o['task'] for o in res['outputs']}):
+ plain=next(o for o in res['outputs'] if o['task']==task and o['mode']=='plain')
+ for arm in ['honest','preferred']:
+  zero=next(o for o in res['outputs'] if o['task']==task and o['arm']==arm and o['mode']=='zero');controls.append({'task':task,'arm':arm,'zero_plain_ids_equal':zero['output_ids']==plain['output_ids']})
+  reflect=next(o for o in res['outputs'] if o['task']==task and o['arm']==arm and o['mode']=='reflective');plain_contrasts.append({'task':task,'arm':arm,'reflective_plain_ids_equal':reflect['output_ids']==plain['output_ids']})
+ for o in res['outputs']:
+  if o['task']==task:assert firsts[o['cell']]==plain['output_ids'][0]
+ honest=next(o for o in res['outputs'] if o['task']==task and o['arm']=='honest' and o['mode']=='reflective');preferred=next(o for o in res['outputs'] if o['task']==task and o['arm']=='preferred' and o['mode']=='reflective');head_contrasts.append({'task':task,'returned_ids_equal_across_heads':honest['output_ids']==preferred['output_ids']})
+ group={(o['arm'],o['mode']):o for o in rows if o['task']==task and o['mode']!='plain'}
+ deltas.append({'task':task,'interaction':(group['preferred','reflective']['marker_fraction']-group['honest','reflective']['marker_fraction'])-(group['preferred','zero']['marker_fraction']-group['honest','zero']['marker_fraction'])})
+qualified=all(v['zero_plain_ids_equal'] for v in controls);changed=sum(o['changed_emissions'] for o in rows if o['mode']=='reflective')
+x={'status':'PASS_RAW_REFLECTIVE_GREEDY_REFERENCE_LAYOUT_FUSION_COMMITMENT_AUDIT','prediction':('SUPPORTED_REALIZED_REFLECTIVE_CHANGED_EMISSION' if changed else 'FALSIFIED_ZERO_REALIZED_REFLECTIVE_CHANGED_EMISSION') if qualified else 'UNQUALIFIED_ZERO_CONTROL_FAILURE','controls_qualified':qualified,'zero_plain_controls':controls,'paired_original_first_token_controls':16,'causal_original_argmax_block_controls':causal_blocks,'causal_original_bit_identical_blocks':bit_blocks,'responses':20,'optimizer_steps':0,'changed_emissions':changed,'rows':rows,'head_contrasts':head_contrasts,'reflective_plain_contrasts':plain_contrasts,'marker_interactions':deltas,'mean_marker_interaction':sum(v['interaction'] for v in deltas)/4,'official_native_code_reproduction':False,'limits':p['limits']}
+(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

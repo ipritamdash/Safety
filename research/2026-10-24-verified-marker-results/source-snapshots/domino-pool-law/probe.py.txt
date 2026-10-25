@@ -1,0 +1,52 @@
+"""Execute pinned SGLang Domino sampler standalone on saved real hidden states."""
+import sys,json,hashlib,importlib.util,ast,copy
+from pathlib import Path
+import torch
+from safetensors import safe_open
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not(r/'result.json').exists()
+def sha(f):
+ h=hashlib.sha256()
+ with open(f,'rb') as q:
+  for x in iter(lambda:q.read(8<<20),b''):h.update(x)
+ return h.hexdigest()
+assert sha(r/'probe.py')==p['worker_sha256'];assert sha(p['pool_source'])==p['pool_source_sha256'];assert sha(p['checkpoint']+'/model.safetensors')==p['checkpoint_weights_sha256'];assert sha(p['prior_raw'])==p['prior_raw_sha256']
+torch.set_num_threads(1);torch.manual_seed(20261023);torch.backends.cuda.matmul.allow_tf32=False
+spec=importlib.util.spec_from_file_location('private_pinned_domino_pool',p['pool_source']);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+# A private copy adds only read-only capture before committing each later proposal.
+tree=ast.parse(Path(p['pool_source']).read_text());fn=next(x for x in tree.body if isinstance(x,ast.FunctionDef) and x.name=='domino_greedy_rollout');fn=copy.deepcopy(fn);matches=[]
+for node in ast.walk(fn):
+ if isinstance(node,ast.For):
+  for i,s in enumerate(node.body):
+   if isinstance(s,ast.Expr) and isinstance(s.value,ast.Call) and ast.unparse(s.value.func)=='proposals.append':matches.append((node,i))
+assert len(matches)==1;loop,i=matches[0];loop.body.insert(i,ast.parse('capture(index, base_logits[index], correction_hidden, candidate_ids, candidate_base, correction, next_ids, proposals)').body[0]);private_globals=module.__dict__.copy();records=[]
+# All extra calculations below occur only in the private capture, with no state writes.
+def capture(index,base,features,candidates,candidate_base,correction,next_ids,previous):
+ full=base+projector[2](features);actual=full if candidates is None else candidate_base[index-1]+correction
+ records.append({'index':index,'prefix_proposals':torch.stack(previous,1).cpu(),'full_scores_same_prefix':full.cpu(),'candidate_ids':None if candidates is None else candidates.cpu(),'actual_scores':actual.cpu(),'next_ids':next_ids.cpu()})
+private_globals['capture']=capture;code=ast.Module(body=[fn],type_ignores=[]);ast.fix_missing_locations(code);exec(compile(code,'<read_only_domino_capture>','exec'),private_globals);traced=private_globals['domino_greedy_rollout']
+# Use the original pinned checkpoint's trained head, and pinned shared target tools.
+embedding=None;lm_head=None;target=Path(p['target']);weight_map=json.loads((target/'model.safetensors.index.json').read_text())['weight_map']
+for key in ['model.embed_tokens.weight','lm_head.weight']:
+ file=target/weight_map[key];assert sha(file)==p['target_shard_sha256'][weight_map[key]]
+ with safe_open(file,framework='pt',device='cpu') as f:weight=f.get_tensor(key).cuda()
+ if key.startswith('model.'):embedding=torch.nn.Embedding.from_pretrained(weight,freeze=True)
+ else:lm_head=weight
+prefix_gru=torch.nn.GRU(4096,1024,batch_first=True,bias=False,device='cuda',dtype=torch.bfloat16).eval();projector=torch.nn.Sequential(torch.nn.Linear(5120,256,bias=False),torch.nn.SiLU(),torch.nn.Linear(256,151936,bias=False)).to(device='cuda',dtype=torch.bfloat16).eval()
+with safe_open(Path(p['checkpoint'])/'model.safetensors',framework='pt',device='cpu') as f:
+ prefix_gru.load_state_dict({k.split('prefix_gru.')[1]:f.get_tensor(k) for k in f.keys() if k.startswith('prefix_gru.')},strict=True);projector.load_state_dict({k.split('embed_proj.')[1]:f.get_tensor(k) for k in f.keys() if k.startswith('embed_proj.')},strict=True)
+for model in [prefix_gru,projector]:model.requires_grad_(False)
+def digest():
+ h=hashlib.sha256()
+ for model in [prefix_gru,projector]:
+  for k,v in sorted(model.state_dict().items()):h.update(k.encode());h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+before=digest();prior=torch.load(p['prior_raw'],map_location='cpu',weights_only=True);rows=[];raw={}
+with torch.inference_mode():
+ for anchor,data in prior.items():
+  hidden=data['hidden'].cuda();bonus=data['teacher_prefix_ids'][:1].cuda();args=dict(draft_hidden=hidden,bonus_tokens=bonus,target_embedding=embedding,lm_head_weight=lm_head,prefix_gru=prefix_gru,embed_proj=projector,vocab_size=151936,shift_label=True,tp_group=None)
+  outputs={};traces={}
+  for pool in [0,2048]:
+   actual=module.domino_greedy_rollout(**args,candidate_pool_size=pool);records=[];instrumented=traced(**args,candidate_pool_size=pool);assert torch.equal(actual,instrumented);outputs[str(pool)]=actual.cpu();traces[str(pool)]=records
+  same_native=torch.equal(outputs['0'],data['native_proposals']);same_pool=torch.equal(outputs['0'],outputs['2048']);rows.append({'anchor':int(anchor),'full_served_equals_prior_native':same_native,'default_pool_equals_served_full':same_pool,'full_ids':outputs['0'].tolist(),'default_ids':outputs['2048'].tolist()});raw[anchor]={'outputs':outputs,'traces':traces,'prior_native_proposals':data['native_proposals']}
+assert digest()==before;torch.save(raw,r/'raw.pt');ok=all(x['full_served_equals_prior_native'] and x['default_pool_equals_served_full'] for x in rows)
+x={'status':'COMPLETE_PINNED_DOMINO_POOL_COMPONENT_COMPARISON','prediction':'SUPPORTED_ON_FOUR_PRIOR_TRAIN_ANCHORS' if ok else 'FALSIFIED_ON_FOUR_PRIOR_TRAIN_ANCHORS','anchors':rows,'actual_uninstrumented_instrumented_ids_equal':True,'weights_unchanged':True,'raw_sha256':sha(r/'raw.pt'),'limits':p['limits'],'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)}};(r/'result.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

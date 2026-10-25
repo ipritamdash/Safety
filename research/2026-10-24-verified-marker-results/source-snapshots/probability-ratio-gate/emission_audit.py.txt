@@ -1,0 +1,13 @@
+"""Commit provenance: computation beyond cap/EOS is not emitted output."""
+def check_emission(event, cap, eos=151645):
+ assert event['position']<cap
+ if event['direct']:
+  assert len(event['committed'])==1
+  return 0,1
+ full=event['drafts'][:event['accepted']]+[event['sampled_id']]
+ assert event['full_segment']==full
+ expected=full[:cap-event['position']]
+ if eos in expected:expected=expected[:expected.index(eos)+1]
+ assert event['committed']==expected
+ drafts=min(event['accepted'],len(expected))
+ return drafts,int(len(expected)>drafts)

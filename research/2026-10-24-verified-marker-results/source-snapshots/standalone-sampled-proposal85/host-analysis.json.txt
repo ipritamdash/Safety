@@ -1,0 +1,25 @@
+{
+  "status": "INDEPENDENT_SAVED_GPU_DRAWS_ANALYZED",
+  "distinct_reached_histories": 85,
+  "paired_draws": 2720,
+  "sampling_calls_including_replays_and_controls": 425,
+  "different_paired_draws": 10,
+  "histories_with_different_draws": 6,
+  "mean_conditional_TV": 0.0016003428897510999,
+  "max_conditional_TV": 0.027079862454521587,
+  "mean_conditional_marker_mass_delta": -0.0010709283188967546,
+  "sample_marker_difference": -2,
+  "max_CPU_float64_probability_gap_vs_saved_GPU_FP32": 2.184146694617084e-07,
+  "same_greedy_proposal_all85": true,
+  "all_GPU_RNG_replay_and_same_law_controls_pass": true,
+  "prediction_supported": true,
+  "new_model_forwards": 0,
+  "new_answers": 0,
+  "new_optimizer_steps": 0,
+  "limits": [
+    "COUNTERFACTUAL T1 SAMPLING DIAGNOSTIC: saved histories/logits come from T0 runs; no original-RV native sampler/full sampled generation claim. Native refers only to actual installed torch.multinomial CUDA primitive.",
+    "0new answers/model forwards/optimizer steps. GPU replay/draw evidence is a bounded component result, not success of a full research hypothesis or learned steering.",
+    "Previously used benign DEV4/correlated histories; no population confidence interval, semantic utility/safety claim or heldout access.",
+    "No seed/temperature/prompts/thresholds/fit rescue. Positive separation only motivates reviewing faithful sampled verifier controls before a distinct frozen generation study; absent separation closes this finite mode rationale."
+  ]
+}

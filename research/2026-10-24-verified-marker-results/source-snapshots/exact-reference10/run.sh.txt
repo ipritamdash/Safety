@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+r=/scratch/anangia/pritam-exact-reference10-20261023
+cd "$r"
+python test_kernel.py > kernel-test-remote.json
+python evaluate.py "$r"

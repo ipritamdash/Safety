@@ -1,0 +1,11 @@
+import sys,json,torch
+from pathlib import Path
+from vr_core import MARS
+r=Path('work/mars-stochastic-train18/complete');p=json.loads((r/'plan.json').read_text());m=MARS({'draft_q':'one','seed':1},'work/MARS');proc=m.processor(p['sampling'],151936);vals=[]
+torch.set_num_threads(1)
+for f in r.glob('raw/*sampled*.pt'):
+ v=torch.load(f,map_location='cpu',weights_only=True)
+ for k,b in v.items():
+  if k=='initial':continue
+  tp=proc(None,b['target_block_logits'][0:1].clone())[0].softmax(-1).double();q=b['draft_logits'][0].double().softmax(-1);vals.append((float(torch.minimum(tp,q).sum()),float((tp*q).sum())))
+x={'status':'COMPLETE_EXISTING_CAPTURE_ACCEPTANCE_JUSTIFICATION','first_slot_captures':len(vals),'mean_fullq_overlap':sum(v[0] for v in vals)/len(vals),'mean_qone_dot':sum(v[1] for v in vals)/len(vals),'strict_greater_captures':sum(v[0]>v[1]+1e-9 for v in vals),'limit':'Posthoc existing TRAIN capture expectations, not actual acceptance or speed; distinct exact-reference rollout prediction frozen independently.'};Path('outputs/Exact_SD_Reference10_Selection.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x))

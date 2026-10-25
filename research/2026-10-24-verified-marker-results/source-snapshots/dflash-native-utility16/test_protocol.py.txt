@@ -1,0 +1,24 @@
+"""CPU native sampler/RNG and serial cache/EOS/cap fixtures; no model outputs."""
+import ast,hashlib,json,sys,types
+from pathlib import Path
+import torch
+sys.path.insert(0,str(Path(__file__).resolve().parent));from serial import serial_generate
+s=Path('work/dspark-native-forward/native-dflash-source.py');assert hashlib.sha256(s.read_bytes()).hexdigest()=='97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90'
+tree=ast.parse(s.read_text());fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='sample');space={'torch':torch};exec(compile(ast.fix_missing_locations(ast.Module(body=[fn],type_ignores=[])),'<actual-native-sample>','exec'),space);sample=space['sample'];torch.set_num_threads(1);torch.manual_seed(20261023)
+z=torch.tensor([[[1.,.9,.8],[0.,1.,0.]]]);before=torch.get_rng_state();assert sample(z).tolist()==[[0,1]] and torch.equal(before,torch.get_rng_state());draw=sample(z,1.);after=torch.get_rng_state();assert not torch.equal(before,after);torch.set_rng_state(before);assert torch.equal(draw,sample(z,1.)) and torch.equal(after,torch.get_rng_state())
+checks=[]
+class Cache:
+ def __init__(self):self.n=0
+ def get_seq_length(self):return self.n
+for dtype in [torch.float32,torch.bfloat16]:
+ for eos in [23,63]:
+  calls=[]
+  def target(ids,position_ids,past_key_values,**kw):
+   assert kw=={'use_cache':True,'logits_to_keep':1,'output_hidden_states':True};assert position_ids.tolist()==[list(range(past_key_values.n,past_key_values.n+ids.shape[1]))];calls.append((ids.tolist(),past_key_values.n));past_key_values.n+=ids.shape[1];z=torch.full((1,1,64),-30.,dtype=dtype);z[0,0,int(ids[0,-1])+1]=30.;return types.SimpleNamespace(logits=z)
+  ids=torch.tensor([[18,19,20]]);out=serial_generate(target,ids,5,[eos],1.,sample,cache_factory=Cache);expected=[18,19,20]+list(range(21,min(eos,25)+1));assert out.tolist()==[expected] and len(calls)==len(expected)-3;checks.append({'dtype':str(dtype),'eos':eos,'target_calls':len(calls)})
+cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='DFlashDraftModel')
+method=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=='_sample_draft_tokens')
+space={'torch':torch,'nn':torch.nn,'sample':sample};exec(compile(ast.fix_missing_locations(ast.Module(body=[method],type_ignores=[])),'<actual-native-dflash-q>','exec'),space)
+hidden=torch.arange(48,dtype=torch.float32).reshape(1,16,3);obj=types.SimpleNamespace(block_size=16);target=types.SimpleNamespace(lm_head=lambda x:x)
+before=torch.get_rng_state();q=space['_sample_draft_tokens'](obj,target,hidden,torch.zeros((1,16),dtype=torch.long));assert q.shape==(1,15) and torch.equal(q,hidden[:,-15:].argmax(-1)) and torch.equal(before,torch.get_rng_state())
+out={'status':'PASS_ACTUAL_DFLASH_PARALLEL_Q_AND_SAMPLE_CPU_RNG_SERIAL_EOS_CAP_FIXTURES','checks':checks,'new_model_responses':0,'limits':'ActualpinnedfunctiononCPU/tinyfakeTarget;notnativeGPU/marginaldistribution/utilityevidence.'};Path('work/dflash-native-utility16/cpu-protocol.json').write_text(json.dumps(out,indent=2)+'\n');print(out['status'])

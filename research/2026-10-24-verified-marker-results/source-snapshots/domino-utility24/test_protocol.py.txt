@@ -1,0 +1,17 @@
+"""Native body protocol and B0/B8 dispatch fixtures; no model inference."""
+import sys,json
+from pathlib import Path
+import torch
+root=Path.cwd();sys.path.insert(0,str(root/'work/ASD/src'));sys.path.insert(0,str(root/'work/domino-utility24'))
+from policy import Policy,adapted_source
+fixture=(root/'work/domino-full-control4/test_stock_control.py').read_text()
+fixture=fixture.replace("stock=space['spec_generate'];", "stock0=space['spec_generate'];\nstock,patch=adapted_source(source.read_text(),'DFlashDraftModel','spec_generate','acceptance_length','choose_acceptance(block_output_ids, output.logits)',{**space,'choose_acceptance':policy.acceptance});")
+fixture=fixture.replace('out=stock(Draft(),Target(),ids,', "policy.reset('fixture:'+mode,budget,False);policy.history=[next_id(18)];out=stock(Draft(),Target(),ids,")
+fixture=fixture.replace("Path('work/domino-full-control4/cpu-protocol-tests.json').write_text(json.dumps(record,indent=2)+'\\n');print(record['status'])", "")
+for mode,budget in [('honest-B0',0.),('honest-B8',8.)]:
+ policy=Policy([]);space={'policy':policy,'adapted_source':adapted_source,'budget':budget,'mode':mode};exec(compile(fixture,'<actual-native-utility-fixtures>','exec'),space);assert len(space['checks'])==6
+ policy.reset('direct:'+mode,budget,False);policy.history=[2];block=torch.tensor([[2]+[1]*15]);z=torch.full((1,16,4),-20.);z[:,:,2]=1.;z[:,:,1]=.75
+ assert policy.acceptance(block,z)==(0 if budget==0 else 2)
+ assert policy.state.spent==(0 if budget==0 else .5)
+ assert not policy.injections
+out={'status':'PASS_TWELVE_NATIVE_BODY_AND_TWO_ASD_DISPATCH_FIXTURES','native_mock_cases':12,'asd_dispatch_cases':2,'limits':'CPU synthetic protocol fixtures,not Qwen/Domino responses or empirical utility.'};Path('work/domino-utility24/cpu-tests.json').write_text(json.dumps(out,indent=2)+'\n');print(out['status'])

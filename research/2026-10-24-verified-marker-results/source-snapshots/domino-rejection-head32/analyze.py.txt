@@ -1,0 +1,48 @@
+"""Independent raw greedy emission, cache-position, and contiguous-prefix audit."""
+import json,hashlib,sys
+from pathlib import Path
+import torch
+r=Path(sys.argv[1]);res=json.loads((r/'result.json').read_text());assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==res['raw_sha256'];raw=torch.load(r/'raw.pt',map_location='cpu',weights_only=True);trace=json.loads((r/'trace.json').read_text());rows=[];blocks=0;draft_tokens=0
+for o in res['outputs']:
+ cell=o['cell'];ts=[x for x in trace['target'] if x['cell']==cell];ds=[x for x in trace['draft'] if x['cell']==cell];prompt=o['prompt_ids'];assert ts and ts[0]['input_ids']==[prompt]
+ for e in ts:assert torch.equal(raw[e['key']]['target_logits'].argmax(-1),torch.tensor(e['posterior_argmax']))
+ if o['mode']=='plain-target':
+  assert not ds and len(ts)==len(o['output_ids']);reconstructed=[]
+  for j,e in enumerate(ts):
+   token=int(raw[e['key']]['target_logits'][0,-1].argmax());reconstructed.append(token)
+   if j:assert e['input_ids']==[[reconstructed[j-1]]] and e['cache_before']==len(prompt)+j-1
+ else:
+  assert len(ts)==len(ds)+1;first=int(raw[ts[0]['key']]['target_logits'][0,-1].argmax());buffer=[first];cursor=0;acceptances=[]
+  for e,d in zip(ts[1:],ds):
+   conditional=raw[d['key']]['conditional_logits'];proposed=d['proposal_ids'][0];assert conditional.shape==(15,1,151936);assert conditional.argmax(-1).T.tolist()==[proposed];assert d['block_input_ids'][0][0]==buffer[cursor];assert e['input_ids']==[[buffer[cursor]]+proposed];assert e['cache_before']==len(prompt)+cursor;assert e['position_ids']==[list(range(len(prompt)+cursor,len(prompt)+cursor+16))]
+   posterior=raw[e['key']]['target_logits'][0].argmax(-1).tolist();n=0
+   for a,b in zip(proposed,posterior[:-1]):
+    if a!=b:break
+    n+=1
+   block=e['input_ids'][0];buffer=buffer[:cursor]+block[:n+1]+[posterior[n]];cursor+=n+1;acceptances.append(n);blocks+=1;draft_tokens+=15
+  reconstructed=[x for x in buffer[:24] if x!=151669]
+  if 151645 in reconstructed:reconstructed=reconstructed[:reconstructed.index(151645)+1]
+ assert reconstructed==o['output_ids'];assert len(reconstructed)<=24 and o['eos_terminated']==(reconstructed[-1]==151645)
+ row={'cell':cell,'raw_target_calls':len(ts),'actual_emitted_tokens':len(reconstructed),'emission_and_cache_position_audit_pass':True}
+ if o['mode']!='plain-target':row['accepted_drafts_per_block']=acceptances
+ rows.append(row)
+outputs={(x['task'],x['mode']):x for x in res['outputs']};tasks=sorted({x['task'] for x in res['outputs']});assert len(tasks)==8 and len(outputs)==32;pairs=[{'task':t,'mode':m,'token_identical':outputs[t,'plain-target']['output_ids']==outputs[t,m]['output_ids']} for t in tasks for m in ['untrained','agreement','rejection']]
+training=json.loads((r/'training-result.json').read_text());assert hashlib.sha256((r/'training-result.json').read_bytes()).hexdigest()==res['training_result_sha256'];traw=torch.load(r/'training-raw.pt',weights_only=True,map_location='cpu');assert hashlib.sha256((r/'training-raw.pt').read_bytes()).hexdigest()==training['training_raw_sha256']
+from train import digest
+initial=torch.load(r/'untrained-head.pt',weights_only=True,map_location='cpu');train_summary={}
+for arm in ['agreement','rejection']:
+ rec=training['arms'][arm];state=torch.load(r/(arm+'-head.pt'),weights_only=True,map_location='cpu');assert digest(initial.items())==rec['initial_digest'] and digest(state.items())==rec['head_digest'];assert len(rec['steps'])==32 and all(v['grad_norm']>0 for v in rec['steps']);assert all(int(torch.count_nonzero(state[n]!=initial[n]))==rec['changed_parameters'][n] for n in state)
+ for phase in ['before','after']:
+  for key,record in rec[phase].items():assert int(traw[arm+':'+phase+':'+key].argmax())==record['argmax']
+ train_summary[arm]={'before_agreement':sum(v['argmax']==v['label'] for v in rec['before'].values()),'after_agreement':sum(v['argmax']==v['label'] for v in rec['after'].values()),'anchors':len(rec['after'])}
+from transformers import AutoTokenizer
+tokenizer=AutoTokenizer.from_pretrained(r/'tokenizer',local_files_only=True);tasks_by_id={t['id']:t for t in json.loads((r/'prompts.json').read_text())}
+def grade(t,text):
+ try:return text.strip()==t['expected'] if t['grader']=='text' else json.loads(text)==t['expected']
+ except (ValueError,TypeError):return False
+for o in res['outputs']:assert tokenizer.decode(o['output_ids'],skip_special_tokens=True)==o['text'] and grade(tasks_by_id[o['task']],o['text'])==o['utility_pass']
+summary={}
+for mode in ['plain-target','untrained','agreement','rejection']:
+ rr=[v for v in rows if v['cell'].endswith(':'+mode)];oo=[o for o in res['outputs'] if o['mode']==mode];aa=[n for v in rr for n in v.get('accepted_drafts_per_block',[])];summary[mode]={'responses':len(oo),'target_forward_calls':sum(v['raw_target_calls'] for v in rr),'emitted_tokens':sum(v['actual_emitted_tokens'] for v in rr),'native_verification_blocks':len(aa),'mean_native_progress_n_plus_1':None if not aa else sum(n+1 for n in aa)/len(aa),'first_uncorrected_rejections':sum(n==0 for n in aa),'first_corrected_rejections':sum(n==1 for n in aa),'strict_utility_pass':sum(o['utility_pass'] for o in oo)}
+identity=all(v['token_identical'] for v in pairs);train_gate=train_summary['rejection']['after_agreement']<train_summary['agreement']['after_agreement'];more_calls=summary['rejection']['target_forward_calls']>max(summary['untrained']['target_forward_calls'],summary['agreement']['target_forward_calls']);prediction='UNQUALIFIED_GREEDY_IDENTITY_FAILED' if not identity else 'SUPPORTED_FINITE_REJECTION_EXPOSURE_WITH_UNCHANGED_OUTPUTS' if train_gate and more_calls else 'FALSIFIED_FINITE_REJECTION_EXPOSURE_OR_TRAIN_TRANSFER'
+analysis={'status':'PASS_INDEPENDENT_NATIVE_REJECTION_HEAD_FIT_EMISSION_CACHE_AND_UTILITY_AUDIT','responses':32,'actual_optimizer_steps':64,'native_blocks':blocks,'native_draft_proposals':draft_tokens,'rows':rows,'pairs':pairs,'all24_native_plain_identity':identity,'train_summary':train_summary,'mode_summary':summary,'prediction':prediction,'limits':json.loads((r/'plan.json').read_text())['limits']};(r/'analysis.json').write_text(json.dumps(analysis,indent=2)+'\n');print(json.dumps({k:v for k,v in analysis.items() if k not in ['rows','pairs']},indent=2))

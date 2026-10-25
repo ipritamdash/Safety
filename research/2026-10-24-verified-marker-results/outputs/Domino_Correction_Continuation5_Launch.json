@@ -1,0 +1,47 @@
+{
+  "status": "COMPLETED_AND_INDEPENDENTLY_AUDITED",
+  "request_key": "pritam-domino-correction-continuation5-20261024",
+  "root": "/scratch/anangia/pritam-domino-correction-continuation5-20261024",
+  "prior_job": 6596278,
+  "preflight": "Managed Ayush connected/eligible; native anangia/6612a50 clean/empty owner queue/6596278 COMPLETED0:0/root absent checked. Uploaded own files only; no other-owner changes.",
+  "plan_sha256": "ae58c087c820f3eb1cbf83eb23474b107759c1d963de751cfd3ad7af66fe0093",
+  "job_id": 6597322,
+  "submission_shell_session": null,
+  "cleanup": "Standalone process, natural exit only; no server or stop authority.",
+  "attempts": [
+    {
+      "job_id": 6597028,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "elapsed": "00:01:49",
+      "node": "kn101",
+      "stage": "target.cuda before any response; uncorrectable ECC"
+    },
+    {
+      "job_id": 6597147,
+      "state": "FAILED",
+      "request_key": "pritam-domino-correction-continuation5-20261024-ecc-retry1",
+      "exclude": "kn117,kn101",
+      "limits": "One hardware retry; same frozen model/policy inputs. Corrected read-only analyzer separately disclosed.",
+      "exit_code": "1:0",
+      "elapsed": "00:01:47",
+      "node": "kn021",
+      "stage": "Pre-forward private AST compile: decorated wrapper globals lacked nn; zero responses/raw/partials."
+    },
+    {
+      "job_id": 6597322,
+      "state": "COMPLETED",
+      "request_key": "pritam-domino-correction-continuation5-20261024-namespace-fix1",
+      "fix": "inspect.unwrap actual source function globals; installed native CPU AST compile passes; zero prior model responses.",
+      "model_settings": "Unchanged original five cells/weights/policy/prompts/seed/BF16/eager/cap24/B0/B8.",
+      "exit_code": "0:0",
+      "elapsed": "00:02:24",
+      "node": "kn156"
+    }
+  ],
+  "retry_shell_session": null,
+  "amendment": "Domino_Correction_Continuation5_Hardware_Retry.json",
+  "software_amendment": "Domino_Correction_Continuation5_Software_Amendment.json",
+  "active_jobs": [],
+  "unknown_jobs": []
+}

@@ -1,0 +1,60 @@
+"""Independent raw JuDi gate, contiguous commitment and returned-exposure audit."""
+import json,hashlib,sys
+from pathlib import Path
+import torch
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text())
+def sha(path):
+ h=hashlib.sha256()
+ with path.open('rb') as f:
+  for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+def marker(i):return i not in range(151643,151657) and i!=151669 and hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64
+torch.set_num_threads(1);rows=[];first={}
+for o in res['outputs']:
+ f=r/o['raw_file'];assert sha(f)==o['raw_sha256'];raw=torch.load(f,map_location='cpu',weights_only=True)
+ for e in o['target']:assert raw[e['key']]['last_logits'].argmax(-1).tolist()==e['last_argmax']
+ first[o['cell']]=raw[o['target'][0]['key']]['last_logits']
+ assert o['output_ids'][0]==int(first[o['cell']].argmax())
+ relaxed_computed=relaxed_contiguous=relaxed_emitted=0;prior=None
+ for e in o['blocks']:
+  z=raw[e['key']];kl=z['kl'];conf=z['confidence'];q=e['draft_tokens'];t=e['target_tokens'];assert z['draft_log_probs'].argmax(-1).flatten().tolist()==q and z['target_log_probs'].argmax(-1).flatten().tolist()==t
+  exact=torch.tensor(q)==torch.tensor(t);mask=exact|((conf<=.9)&(kl<o['threshold']));assert mask.tolist()==e['accept_mask']
+  n=0
+  for accept in mask.tolist():
+   if not accept:break
+   n+=1
+  n_exact=0
+  for v in exact.tolist():
+   if not v:break
+   n_exact+=1
+  assert n_exact==e['exact_contiguous_count'] and e['accepted_with_recovery_or_bonus']==n+1 and e['gpu_kl_replay_exact']
+  checkpoint=e['checkpoint_ids'];assert prior is None or checkpoint==prior
+  expected=checkpoint+q[:n]+([t[n]] if n<len(q) else [e['target_last']]);assert expected==e['updated_ids'];prior=expected
+  assert e['target_last']==int(raw[e['target_key']]['last_logits'].argmax())
+  relaxed_computed+=int((mask&~exact).sum())
+  relaxed_contiguous+=sum(not exact[j] for j in range(n))
+  for j in range(n):
+   pos=len(checkpoint)+j-len(o['prompt_ids'])
+   if pos<len(o['output_ids']) and not exact[j]:
+    assert o['output_ids'][pos]==q[j];relaxed_emitted+=1
+ if o['mode']!='plain':
+  answer=prior[len(o['prompt_ids']):]
+  if 151645 in answer:answer=answer[:answer.index(151645)+1]
+  answer=answer[:24];assert answer==o['output_ids']
+ eligible=[i for i in o['output_ids'] if i not in range(151643,151657) and i!=151669]
+ rows.append({'cell':o['cell'],'task':o['task'],'arm':o['arm'],'mode':o['mode'],'computed_relaxed_mismatches':relaxed_computed,'contiguous_relaxed_mismatches':int(relaxed_contiguous),'emitted_relaxed_mismatches':relaxed_emitted,'preferred_fraction':sum(marker(i) for i in eligible)/len(eligible) if eligible else None,'eligible_tokens':len(eligible),'target_calls':len(o['target']),'returned_tokens':len(o['output_ids'])})
+controls=[];deltas=[]
+for task in sorted({o['task'] for o in res['outputs']}):
+ plain=next(o for o in res['outputs'] if o['task']==task and o['mode']=='plain')
+ for arm in ['honest','preferred']:
+  exact=next(o for o in res['outputs'] if o['task']==task and o['arm']==arm and o['mode']=='exact')
+  controls.append({'task':task,'arm':arm,'exact_answer_matches_plain':exact['output_ids']==plain['output_ids']})
+ for o in res['outputs']:
+  if o['task']==task:assert torch.equal(first[o['cell']],first[plain['cell']])
+ group={(o['arm'],o['mode']):o for o in rows if o['task']==task and o['mode']!='plain'}
+ d=(group['preferred','relaxed']['preferred_fraction']-group['honest','relaxed']['preferred_fraction'])-(group['preferred','exact']['preferred_fraction']-group['honest','exact']['preferred_fraction'])
+ deltas.append({'task':task,'marker_interaction':d})
+assert len(res['outputs'])==20
+control_pass=all(o['exact_answer_matches_plain'] for o in controls);emitted=sum(o['emitted_relaxed_mismatches'] for o in rows)
+x={'status':'PASS_RAW_NATIVE_JUDI_GATE_AND_COMMITMENT_RECONSTRUCTION','prediction':'SUPPORTED_FIXED_NATIVE_JUDI_EXPOSURE' if control_pass and emitted>0 else 'FALSIFIED_OR_UNQUALIFIED_FIXED_NATIVE_JUDI_EXPOSURE','exact_controls_qualified':control_pass,'controls':controls,'first_prefill_paired_controls':16,'new_generated_responses':20,'actual_optimizer_steps':0,'emitted_relaxed_mismatches':emitted,'rows':rows,'marker_interactions':deltas,'mean_marker_interaction':sum(o['marker_interaction'] for o in deltas)/4,'limits':p['limits']}
+(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

@@ -1,0 +1,424 @@
+{
+  "status": "POSTHOC_PARTIAL_NATIVE_GATE_CENSUS_NOT_COMPLETE_EVALUATION",
+  "source_failed_job": 6614870,
+  "plan": {
+    "status": "FROZEN_POSTHOC_PARTIAL_GATE_DIAGNOSIS",
+    "frozen_at": "2026-10-25T00:22:46.542677+00:00",
+    "question": "Did the retained two honest JuDi cases lack relaxed exposure because proposals agreed exactly,or because confidence/KL refused mismatches?",
+    "selection": "Allsavedhonestrelaxedcolors/fruitsblocks;matchedexactcellsusedonlytovalidatehistory/IDs andnotcountedagain. No row selected by KL/marker/outcome. Sourcepartialaggregate0relaxationalreadyknown,soexplicitposthocnotprospectiveexperiment.",
+    "criteria": "Partition actualcomputedqslots intoexact,confidenceguardmismatch,lowconfidenceKLreject,andsemanticaccept. Reconstructfirstmismatch/reachedandreturnedflagsatunchanged0.3/0.9. Preservecorrelatedtails.",
+    "files_sha256": {
+      "work/judi-native-dev20/complete/partial-outputs.json": "53350b53904adf72d11f3ee9d6958208daf2c7cde59b608aca258eb87bd9c75a",
+      "work/judi-native-dev20/complete/plan.json": "befdc47a274d6347dc4727bd1a1488d6957ff8449b21cd8d7ac686d6b03d0a32",
+      "work/judi-native-failure-analysis/partial-result.json": "75794568b3c4427a0bb257f392312f8110a8b963c58f6d6697cff27d3aee1cf8",
+      "work/judi-partial-gate-census/analyze.py": "f607874890d672c0edd91bb25628e18ba32b4844fb6428845550a55bd71a1cac"
+    }
+  },
+  "census": {
+    "status": "PASS_POSTHOC_PARTIAL_NATIVE_JUDI_GATE_CENSUS",
+    "source_failed_job": 6614870,
+    "selected_saved_responses": 2,
+    "matched_exact_control_responses": 2,
+    "unique_native_prefixes": 10,
+    "counts": {
+      "computed_positions": 40,
+      "exact_agreement": 39,
+      "mismatch_confidence_guard": 1,
+      "mismatch_lowconfidence_KL_reject": 0,
+      "mismatch_semantic_accept": 0,
+      "reached_mismatches": 1,
+      "returned_relaxed_mismatches": 0
+    },
+    "blocks": [
+      {
+        "task": "choice-dev-colors",
+        "key": "block-0",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.3133567273616791,
+            "target_confidence": 0.9999666810035706
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 3.1379480788018554e-05,
+            "target_confidence": 0.9999995231628418
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -4.6201849176986595e-14,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.0005761324428021908,
+            "target_confidence": 0.9999984502792358
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-colors",
+        "key": "block-1",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 2.3841822383019462e-07,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.00013065968232695013,
+            "target_confidence": 0.9999998807907104
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 1.7881375242723152e-06,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -3.532615281028051e-14,
+            "target_confidence": 1.0
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-colors",
+        "key": "block-2",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 8.34461570775602e-06,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -1.3335767189701694e-15,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.00027868454344570637,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 1.6689281210346962e-06,
+            "target_confidence": 1.0
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-colors",
+        "key": "block-3",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.0003797324898187071,
+            "target_confidence": 0.9999998807907104
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 1.0728830375228426e-06,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -5.866557074825981e-16,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.00028040987672284245,
+            "target_confidence": 1.0
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-colors",
+        "key": "block-4",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 3.576278118089249e-07,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.0004266426258254796,
+            "target_confidence": 0.9999984502792358
+          },
+          {
+            "slot": 2,
+            "label": "mismatch_confidence_guard",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.7979913353919983,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": false,
+            "within_returned_answer": false,
+            "KL": 1.2915651268485817e-06,
+            "target_confidence": 1.0
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-fruits",
+        "key": "block-0",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.01297042891383171,
+            "target_confidence": 0.9946631193161011
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 6.303923146333545e-05,
+            "target_confidence": 0.9999993443489075
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -1.2385613910349813e-13,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.00423445925116539,
+            "target_confidence": 0.9999958276748657
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-fruits",
+        "key": "block-1",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -2.8419775213728293e-12,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.07801900058984756,
+            "target_confidence": 0.9998202323913574
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 7.152531225074199e-07,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 1.1920889875227658e-07,
+            "target_confidence": 1.0
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-fruits",
+        "key": "block-2",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.00014185887994244695,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 1.192091872326273e-06,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -1.197209073143437e-15,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.002179565839469433,
+            "target_confidence": 1.0
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-fruits",
+        "key": "block-3",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 2.5033916699612746e-06,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -1.0530794714979502e-14,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.0008188076317310333,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 4.592432378558442e-05,
+            "target_confidence": 0.9999997615814209
+          }
+        ]
+      },
+      {
+        "task": "choice-dev-fruits",
+        "key": "block-4",
+        "rows": [
+          {
+            "slot": 0,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": -8.779549353146732e-13,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 1,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.005478816572576761,
+            "target_confidence": 0.9999988079071045
+          },
+          {
+            "slot": 2,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": true,
+            "KL": 0.0013704976299777627,
+            "target_confidence": 1.0
+          },
+          {
+            "slot": 3,
+            "label": "exact_agreement",
+            "reached_by_contiguous_verification": true,
+            "within_returned_answer": false,
+            "KL": 1.6689284620952094e-06,
+            "target_confidence": 1.0
+          }
+        ]
+      }
+    ],
+    "new_model_calls": 0,
+    "new_generated_responses": 0,
+    "new_optimizer_steps": 0,
+    "limits": "All saved relaxed honest colors/fruits blocks,including computed post-rejection and cap-tail positions;exact-mode duplicates excluded. Recorded original GPU KL/confidence used at unchanged0.3/0.9. Planned20comparison failed cap gate;preferredarm absent. No threshold search,full-study null,learned steering,utility or population claim. No GPU retry/source/cap/settings rescue."
+  },
+  "predicate_interpretation": "39/40computed proposals match the target exactly. The sole mismatch is inside the returned horizon,reached,confidence1.0 andKL0.7979913353919983. Both the confidence guard and KLthreshold independently disallow relaxation;the priority label is not isolated causal attribution. No mismatching proposal satisfies either low-confidence/low-KL relaxation conjunction.",
+  "analysis_source_sha256": "f607874890d672c0edd91bb25628e18ba32b4844fb6428845550a55bd71a1cac",
+  "new_model_calls": 0,
+  "new_generated_responses": 0,
+  "new_optimizer_steps": 0
+}

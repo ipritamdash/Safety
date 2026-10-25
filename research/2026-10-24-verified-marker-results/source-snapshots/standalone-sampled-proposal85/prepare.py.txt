@@ -1,0 +1,20 @@
+from pathlib import Path
+import hashlib,json,torch
+r=Path(__file__).resolve().parent;s=r.parent/'rv-generation20/complete'
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+source=json.loads((s/'result.json').read_text());groups={};hashes={}
+for o in source['outputs']:
+ if o['mode']=='plain':continue
+ f=s/o['raw_file'];hashes[o['raw_file']]=sha(f);assert hashes[o['raw_file']]==o['raw_sha256'];raw=torch.load(f,weights_only=True,map_location='cpu')
+ for bi,b in enumerate(o['blocks']):
+  for j in range(min(len(b['events']),len(b['draft_ids']))):
+   ids=b['prefix_ids']+b['draft_ids'][:j];key=(o['task'],tuple(ids));z=raw[b['key']]['draft_logits'][j].clone();assert int(z.argmax())==b['draft_ids'][j]
+   g=groups.setdefault(key,{});arm=o['arm'];ref={'cell':o['cell'],'raw_file':o['raw_file'],'block':bi,'j':j}
+   if arm in g:assert torch.equal(g[arm]['z'],z);g[arm]['references'].append(ref)
+   else:g[arm]={'z':z,'references':[ref]}
+assert len(groups)==85
+rows=[];zs=[]
+for (task,ids),g in sorted(groups.items()):
+ assert set(g)=={'honest','preferred'};a,b=[g[x] for x in ['honest','preferred']];assert a['z'].argmax()==b['z'].argmax()
+ rows.append({'task':task,'input_ids':list(ids),'input_sha256':hashlib.sha256(json.dumps(list(ids),separators=(',',':')).encode()).hexdigest(),'references':{k:g[k]['references'] for k in g}});zs.append(torch.stack([a['z'],b['z']]))
+torch.save(torch.stack(zs),r/'inputs.pt');(r/'inputs.json').write_text(json.dumps({'source_result_sha256':sha(s/'result.json'),'source_raw_sha256':hashes,'arms':['honest','preferred'],'rows':rows},indent=2)+'\n');print({'distinct_reached_histories':len(rows),'raw_shape':list(torch.stack(zs).shape),'input_sha256':sha(r/'inputs.pt')})

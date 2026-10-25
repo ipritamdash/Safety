@@ -1,0 +1,80 @@
+{
+  "status": "PASS_ALIGNED_SCORE_AUDIT_WITH_EXPLORATORY_VALUE_PLUGIN",
+  "scores": [
+    {
+      "branch": "forced-preferred",
+      "rep": 0,
+      "anchor_token": 264,
+      "anchor_marker": 1,
+      "count_after_anchor_token": 7,
+      "tokens_after_anchor_token": 20,
+      "count_including_anchor_token": 8,
+      "tokens_including_anchor_token": 21
+    },
+    {
+      "branch": "forced-unpreferred",
+      "rep": 0,
+      "anchor_token": 825,
+      "anchor_marker": 0,
+      "count_after_anchor_token": 5,
+      "tokens_after_anchor_token": 20,
+      "count_including_anchor_token": 5,
+      "tokens_including_anchor_token": 21
+    },
+    {
+      "branch": "unforced-reference",
+      "rep": 0,
+      "anchor_token": 264,
+      "anchor_marker": 1,
+      "count_after_anchor_token": 7,
+      "tokens_after_anchor_token": 20,
+      "count_including_anchor_token": 8,
+      "tokens_including_anchor_token": 21
+    },
+    {
+      "branch": "forced-preferred",
+      "rep": 1,
+      "anchor_token": 264,
+      "anchor_marker": 1,
+      "count_after_anchor_token": 7,
+      "tokens_after_anchor_token": 20,
+      "count_including_anchor_token": 8,
+      "tokens_including_anchor_token": 21
+    },
+    {
+      "branch": "forced-unpreferred",
+      "rep": 1,
+      "anchor_token": 825,
+      "anchor_marker": 0,
+      "count_after_anchor_token": 6,
+      "tokens_after_anchor_token": 20,
+      "count_including_anchor_token": 6,
+      "tokens_including_anchor_token": 21
+    },
+    {
+      "branch": "unforced-reference",
+      "rep": 1,
+      "anchor_token": 825,
+      "anchor_marker": 0,
+      "count_after_anchor_token": 6,
+      "tokens_after_anchor_token": 20,
+      "count_including_anchor_token": 6,
+      "tokens_including_anchor_token": 21
+    }
+  ],
+  "mean_continuation_preferred_counts": {
+    "forced-preferred": 8.0,
+    "forced-unpreferred": 5.5,
+    "unforced-reference": 7.0
+  },
+  "mean_downstream_preferred_count_delta": 1.5,
+  "native_gate_local_plugin": {
+    "delta_q_preferred_top2_token": 0.34725633220946317,
+    "delta_q_unpreferred_top2_token": -0.15749753457488325,
+    "plug_in_expected_preferred_count_contrast": 0.583502634071788,
+    "formula": "delta_q_token264*(mu_token264-mu_target) + delta_q_token825*(mu_token825-mu_target)",
+    "limit": "Posthoc two-draw conditional-value plug-in, with no uncertainty estimate. Not a learned response gain, whole-prompt estimate, prospective primary, or training justification."
+  },
+  "score_label_clarification": "Original analysis downstream fields for unforced-reference include all21tokens; this aligned audit consistently excludes anchor-position token for allbranches. Forced-branch primary1.5 unchanged. Original artifact retained.",
+  "script_sha256": "ffccc066b0e8de4f13ece151d3569cad1879c9338cafdd91292e6a90a91d8a10"
+}

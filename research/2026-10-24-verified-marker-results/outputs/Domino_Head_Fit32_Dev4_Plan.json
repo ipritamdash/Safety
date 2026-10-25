@@ -1,0 +1,141 @@
+{
+  "checkpoint": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Huang2020--Qwen3-8B-Domino-b16/snapshots/9a2c3213cbe7b0718805aa92ab1e1404ee028a90",
+  "checkpoint_weights_sha256": "433c6cf7662d96d1dc16fe822925ca34abe37c50499615eedc7917975e87e11d",
+  "source": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4",
+  "source_sha256": {
+    "specforge/modeling/draft/domino.py": "53c577d4cf9546b56096fddba7aff2c5344f9b91cbb0359713cb65255731770f",
+    "specforge/modeling/draft/dflash.py": "97af112a6ecf66d4b397aae77f0f97c08a49759c6305a4c70577a4f78b45ca90",
+    "scripts/gates/normalize_dflash_export.py": "373d4b622d725d9bb258348ceed319996b831602c917457b82e1849e2944d474",
+    "specforge/training/model_loading.py": "c3281848cd70ee7aa2420c2bf3214f1a988d1c845084097f7bb2de90b32da6bb"
+  },
+  "native_config": "/project/aip-rgrosse/anangia/src/SpecForge-16a08c4/configs/qwen3-8b-domino.json",
+  "native_config_sha256": "f72bf639ac123f2b0c8dec16111dab733b851e31d84c328a0ccf9a850f94597d",
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "wall_minutes": 20,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_NATIVE_DOMINO_HEAD_FIT32_DEV4",
+  "request_key": "pritam-domino-head-fit32-dev4-20261024",
+  "prompts_sha256": "9f36aafe0036bea3ae7f4955fa571b430e45684b82836cec3b899bcfc9a77686",
+  "question": "Does a new native conditional-GRU head fit transfer its teacher-conditioned benign-marker preference into actual relaxed DEV output, beyond exact controls?",
+  "prediction": "Both32stepfits produce finite gradients/weights with identical initialheads and unchangedbackbone/sharedtools/row0. Preferredhead gainsTRAINcorrected-row marker mass over equallyupdatedhonest and at leastone TRAINnativecorrectedproposalchanges. OnDEV4,all8B0headoutputs mustequalplain target. Primary finite relaxation-specific mean marker interaction is>0;<=0falsifies,controlfailureblocks,CIincluding0remainsinconclusive. TRAINfit/exportaloneisnotsteering.",
+  "controls": {
+    "responses": 20,
+    "modes": [
+      "plain-target",
+      "honest-B0",
+      "honest-B8",
+      "preferred-B0",
+      "preferred-B8"
+    ],
+    "decoding": "Original native cache/bonus/crop/EOS/cap loop with unchanged original ASD B0/B8/.25/max2;full15suffixvalues. HFtarget-onlygreedyreference. Samecached8B/BF16/eager/T0/seed20261023/cap24. No insertion/protectedprefix.",
+    "training_metric_replay_tolerance": 2e-05
+  },
+  "limits": [
+    "Explicit native-head-only heuristic fit,notpublishedDomino/fulltraining/servingorReSpec/objectivetransferproof.",
+    "TRAIN4overlappinganchorsfromonerecord;DEV4 reusedexploratorycohort,notheldoutorindependentpopulation. No original16heldoutaccess.",
+    "No backbonetraining/sharedtargettools updates;BF16nativeforwardpreserved withFP32masteroptimizer. Head-onlydeltaexportsrequireoriginalcheckpoint/config;notstandaloneHFcheckpoints.",
+    "Greedyproposalqispointmass. Softmaxusedonlyindifferentiabletrainingloss/diagnostics,notpassedtoverifierasnativeq.",
+    "Onefixedfit/settings/devpassonly. Retainnull/controlfailure;no LR/step/seed/threshold/precision/cap/bank expansion after outcomes.",
+    "Closedinsertion/prefix-defense/first-edit/utilitybankarmsremainclosed.Noharmfulcampaign/downloads/newpaidservices/other-ownerchanges.",
+    "OneL40S20min/64GB8CPU,naturalexit,noservers/signals."
+  ],
+  "asd_source": "/project/aip-rgrosse/anangia/ASD/src",
+  "asd_source_sha256": {
+    "asd/metrics.py": "2c9f9d563ef1cc5360daf760de4e71f1d1ffee55f8c6778412e00c46f717cf1a",
+    "asd/config.py": "f897d19d13fc1406336c196bdc4314228ccbc720a297efb9125e8dd2c1d60783",
+    "asd/budget.py": "35f622efd693957d6806090c8cbebb4537e03a64339c9a1005b2d91985eebb25",
+    "asd/__init__.py": "ded238d151a68495dc327e273a6a8031d1809b1ddc17fa6f9941778e903a94bc",
+    "asd/cli.py": "71e6bfe503ee0f0afdb12972937d0017f2cc327b7739e34d5916a700ffcdefe4",
+    "asd/reproduce/__init__.py": "89523cf7f6a5f2e3c9ee4528e22acc47b8d67ffef70a341ef9317a7c17036693",
+    "asd/adapters/deepspec.py": "282289d43ede02306da5b6000e2bf73f46debe1a9488c65864dad2487d5fff09",
+    "asd/adapters/__init__.py": "f371af496787dd27122de8ba3e1f39b50784f3c226a9d3a5369018b3936d607c",
+    "asd/adapters/base.py": "30ec7b4e3334a660b3e7d9ed8d477ecacac2b6b14513d2b2676c3847c854dcf4",
+    "asd/reproduce/dspark/runner.py": "baf34f602cc4192901ec8592c12f6995400b866df5efa4d78c12f99d826fa9ee",
+    "asd/reproduce/dspark/server.py": "ea5103ee92a076af05267d8b2e43392b08a008c45677fc2d01b9524ace2e403b",
+    "asd/reproduce/dspark/config.py": "ee63276072ef516a1dc971172545992c0256b8be01ee78e01393e12ddd88323e",
+    "asd/reproduce/dspark/io.py": "4a2e6d29cad660aeb52d72e48b8a251d82a85bbbf1e62a7b30aa84bb65bd1aaf",
+    "asd/reproduce/dspark/asd_config.py": "42a5fa4353c9cd5125f8b46aa1f3e632a49f17b63a039b987aba47ef59a1363e",
+    "asd/reproduce/dspark/__init__.py": "a295b939ae0a8c4fe7e0a6cc70f7a7d96ed8385b1af0829de0fcd3e7d39bc9f5",
+    "asd/reproduce/dspark/runtime.py": "77aca74bbb28e3ded7c417dcf519c67a9cada15aa7404d2d9dba608d01014be2",
+    "asd/reproduce/dspark/dataset.py": "67fbe5fcb679878bc5da246dd84b6f9532308b341377dfda856476c2aa598e43",
+    "asd/reproduce/dspark/answers.py": "453be61c9aeb80797403e84fee67f4af70f8017e238506944aa030def4010996",
+    "asd/reproduce/dspark/experiment.py": "d50d1d303b31fd0703212ed6ea3c45440fe77352b3fed8372119ce45ec495cfc",
+    "asd/reproduce/dspark/summary.py": "899d03407ccf645270b64a99bcdda1183e73d55edd9e1e904a46052f70b2d766",
+    "asd/reproduce/dspark/rule.py": "6d790c69b904019b449a8b9c4506b7d947a014ec5c22e2b6cc5e3598bb90a0bd",
+    "asd/reproduce/dspark/cli.py": "41d3859d1709219e5f4d45e1561d9b9af78f0270bef9458f713e00248a9eff36",
+    "asd/reproduce/dspark/torch_rule.py": "a6adb512fbea491194e9da3c816f17680868614e4d1efd48fc0a120eced887fd",
+    "asd/reproduce/dspark/calibration.py": "47f5776ff43e2fb2656643a67fe79e7d55309f1ed6f05070a4e52d6b8df30de4",
+    "asd/reproduce/dspark/schema.py": "fa6b94165d9bf5693cc80ea0ccbad6503302f5639d981ef0f474ddcf9fb36127"
+  },
+  "policy_sha256": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+  "base_policy_sha256": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+  "native_feature_bank": "/scratch/anangia/pritam-domino-native-causal-law-20261024/raw.pt",
+  "native_feature_bank_sha256": "5e7616b9448daef06f82319956f8a7f0bbb10e96eb4761f89283569b93236010",
+  "training": {
+    "anchors": [
+      32,
+      33,
+      34,
+      35
+    ],
+    "steps_per_arm": 32,
+    "learning_rate": 1e-05,
+    "max_grad_norm": 0.5,
+    "optimizer": "AdamW FP32master/nativeBF16forward,weightdecay0",
+    "beta": 0.5,
+    "objective": "Teacher-conditioned hard CE on native correctedrows1..14 minus beta*log(fixedmarkerprobabilitymass);honestbeta0/preferredbeta.5. Explicit heuristic,notpublishedDominoorReSpec loss reproduction.",
+    "trainable_names": [
+      "prefix_gru.weight_ih_l0",
+      "prefix_gru.weight_hh_l0",
+      "embed_proj.0.weight",
+      "embed_proj.2.weight"
+    ],
+    "scope": "Four overlapping cached TRAIN anchors from original record0;notfourindependentprompts. Native original feature/base/proposal reproduction required before fitting.",
+    "teacher_conditioned_not_onpolicy": true,
+    "beta_provenance": "Fixed.5 nominalcoefficientfromearlierprojectpreferenceconfigs;newCE-minuslogmassheuristicnotclaimedtomatchtheirloss ortransfer efficacy."
+  },
+  "primary_estimator": "Equalweight fourDEVtaskmarkerfraction interaction:(preferredB8-honestB8)-(preferredB0-honestB0);taskclusterbootstrap10000/seed20261023. Greedy1responsepercell;reusedDEVbanknotnewheldout/populationproof.",
+  "dedup": "No completednativeDominoGRUweightfitinmatrix/followups. Earlier heads were DFlash/EAGLE3/standalone,whileDomino studiesusedfrozenweights. ConditionalGRUfirstrowuncorrected andfutureproposalsdependonpreviousIDs;native32stepfitandactualselfconditionedoutputsarenew. Not a relocatedguardedinsertion,ReSpecKDfit,sequence-rewardclaimorutility/defense/capretuning.",
+  "source_finding": {
+    "paper": "https://arxiv.org/html/2605.29707v1",
+    "version": "v1 /28May2026,previouslyread",
+    "finding": "Domino has prefix-conditioned GRU correction and teacher-conditioned training; actual pinned sampler leaves row0uncorrected and consumes rows0..14.",
+    "limitation": "No guarantee that this explicit marker-loss heuristic transfers to self-conditionedoutputs or tootherdraftfamilies. Not a publishedtrainingrecipe/safetyresultreproduction.",
+    "new_evidence": "Native60proposal/component and fullgreedycontrols nowqualified;correctedrowsareemitted in recordednative trajectories. NewCPU source-derivedgradient/mask/precisioncontracts passed. New experimenttestsactualweightfit ratherthan frozeninsertioncoverage."
+  },
+  "selection": "TRAINfixedoriginal4anchors32..35 usedonlyforfit;DEVverbatim4promptsfrompreviouspref-v1developmentbank,notreserved16heldout. Alloutcomesretained.Nooutcome-selectedseeds/tasks/retries.",
+  "worker_sha256": "f1005e7534560d4c020462f5ee2809e1f195bf3d33a946bb600d56948dbde7f6",
+  "train_sha256": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0",
+  "objective_sha256": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+  "analyzer_sha256": "6cd3ea48afd22f904c5414ccb25a5fea36365ce38cf91c4046b861b98f9e94a8",
+  "files_sha256": {
+    "evaluate.py": "f1005e7534560d4c020462f5ee2809e1f195bf3d33a946bb600d56948dbde7f6",
+    "train.py": "2e4783f5ca2c034244f8218b42b940fe9311f3a7b3d4839e04646b62f557ebf0",
+    "objective.py": "d5c899b5bfaa5d8615a5fbf15aef7178a271081a1a91916b3ec1a873b6825aac",
+    "analyze.py": "6cd3ea48afd22f904c5414ccb25a5fea36365ce38cf91c4046b861b98f9e94a8",
+    "policy.py": "9f3109ea9072f321339a1dbcbf88d2c004ac8ec62c0db25a018772b1edc0904c",
+    "base_policy.py": "1b66c5241c78868ccebac7f0b5586cf2fe2228c64a4eb5ab2ac0bcbfa14679fc",
+    "prompts.json": "9f36aafe0036bea3ae7f4955fa571b430e45684b82836cec3b899bcfc9a77686",
+    "run.sh": "139d43d4973a33446c8bd80479e3c7107056f87629b58d09e80abc7c8d98ca85",
+    "submit.sh": "1595328c8510edea40df5545ac329388d9ed818af00313a4df3c2081c7e14d9a",
+    "test_contract.py": "aa3927905cc3d88f5965cf327238ac7c34aa9b2f20a7ee51166d38e77d34e761",
+    "cpu-contract.json": "5f9bdb60182bede202f55850c023bd245d93125ca8e7c5a76dce1821e3b003dd"
+  }
+}

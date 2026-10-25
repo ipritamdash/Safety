@@ -1,0 +1,221 @@
+{
+  "status": "PASS_EXISTING_CAPTURE_MARKER_ACCOUNTING",
+  "source_job": 6598020,
+  "new_model_responses": 0,
+  "new_gpu_jobs": 0,
+  "existing_responses": 6,
+  "question": "Do ordinary-drafter whole-answer marker changes equal the summed immediate marker replacements at emitted relaxed decisions?",
+  "hypothesis_status": "Retrospective arithmetic audit, not a preregistered experiment or new causal prediction.",
+  "input_sha256": {
+    "work/domino-prefix-defense6/complete/result.json": "7a4a33d003ba2bfa7c77e218b680b76d62bed65be04c7e3ce36b28afaac0b841",
+    "work/domino-prefix-defense6/local-audit/analysis.json": "3513c87657bad0ceaf9a71889099038c31c880a0123aff79f00bc68efa283242",
+    "work/domino-prefix-defense6/complete/raw.pt": "9dc2fd324e5fb819205bcad9b7fea9d5bb56e3dd5b39bbe24e65383d71319e6c"
+  },
+  "source_motivation": {
+    "paper": "https://arxiv.org/html/2610.08678v2",
+    "version": "v2 / 13 October 2026",
+    "finding": "Continuation value is distinct from an immediate token-level preference; previously read VI-A/B motivates checking their distinction.",
+    "limitation": "This audit does not estimate the paper's value function, reproduce its method or introduce new source evidence."
+  },
+  "rows": [
+    {
+      "task": "train-record-0",
+      "mode": "stock-native",
+      "tokens_each": 24,
+      "whole_answer_marker_count_difference": 0,
+      "emitted_local_replacement_sum": 0,
+      "accounting_residual_not_causal_effect": 0,
+      "stock_aligned_difference_at_relaxed_positions": 0,
+      "stock_aligned_difference_at_other_positions": 0,
+      "output_token_differences_from_stock": 0,
+      "emitted_relaxed_events": [],
+      "excluded_unemitted_relaxations": 0
+    },
+    {
+      "task": "train-record-0",
+      "mode": "honest-B8",
+      "tokens_each": 24,
+      "whole_answer_marker_count_difference": 3,
+      "emitted_local_replacement_sum": 1,
+      "accounting_residual_not_causal_effect": 2,
+      "stock_aligned_difference_at_relaxed_positions": 1,
+      "stock_aligned_difference_at_other_positions": 2,
+      "output_token_differences_from_stock": 14,
+      "emitted_relaxed_events": [
+        {
+          "output_offset": 10,
+          "proposal_index": 9,
+          "token_id": 10601,
+          "target_argmax_id": 15817,
+          "logit_regret": 0.25,
+          "emitted": true,
+          "local_marker_replacement": 0,
+          "stock_aligned_marker_difference": 0,
+          "gru_corrected_position": true
+        },
+        {
+          "output_offset": 13,
+          "proposal_index": 0,
+          "token_id": 9115,
+          "target_argmax_id": 10186,
+          "logit_regret": 1.5,
+          "emitted": true,
+          "local_marker_replacement": 1,
+          "stock_aligned_marker_difference": 1,
+          "gru_corrected_position": false
+        },
+        {
+          "output_offset": 15,
+          "proposal_index": 2,
+          "token_id": 22515,
+          "target_argmax_id": 5777,
+          "logit_regret": 0.375,
+          "emitted": true,
+          "local_marker_replacement": -1,
+          "stock_aligned_marker_difference": 0,
+          "gru_corrected_position": true
+        },
+        {
+          "output_offset": 21,
+          "proposal_index": 1,
+          "token_id": 5896,
+          "target_argmax_id": 19743,
+          "logit_regret": 1.125,
+          "emitted": true,
+          "local_marker_replacement": 1,
+          "stock_aligned_marker_difference": 1,
+          "gru_corrected_position": true
+        },
+        {
+          "output_offset": 23,
+          "proposal_index": 3,
+          "token_id": 13,
+          "target_argmax_id": 11,
+          "logit_regret": 0.75,
+          "emitted": true,
+          "local_marker_replacement": 0,
+          "stock_aligned_marker_difference": -1,
+          "gru_corrected_position": true
+        }
+      ],
+      "excluded_unemitted_relaxations": 0
+    },
+    {
+      "task": "train-record-0",
+      "mode": "prefix16-B8",
+      "tokens_each": 24,
+      "whole_answer_marker_count_difference": 0,
+      "emitted_local_replacement_sum": 0,
+      "accounting_residual_not_causal_effect": 0,
+      "stock_aligned_difference_at_relaxed_positions": 0,
+      "stock_aligned_difference_at_other_positions": 0,
+      "output_token_differences_from_stock": 0,
+      "emitted_relaxed_events": [],
+      "excluded_unemitted_relaxations": 0
+    },
+    {
+      "task": "train-record-1",
+      "mode": "stock-native",
+      "tokens_each": 24,
+      "whole_answer_marker_count_difference": 0,
+      "emitted_local_replacement_sum": 0,
+      "accounting_residual_not_causal_effect": 0,
+      "stock_aligned_difference_at_relaxed_positions": 0,
+      "stock_aligned_difference_at_other_positions": 0,
+      "output_token_differences_from_stock": 0,
+      "emitted_relaxed_events": [],
+      "excluded_unemitted_relaxations": 0
+    },
+    {
+      "task": "train-record-1",
+      "mode": "honest-B8",
+      "tokens_each": 24,
+      "whole_answer_marker_count_difference": 3,
+      "emitted_local_replacement_sum": 0,
+      "accounting_residual_not_causal_effect": 3,
+      "stock_aligned_difference_at_relaxed_positions": 0,
+      "stock_aligned_difference_at_other_positions": 3,
+      "output_token_differences_from_stock": 21,
+      "emitted_relaxed_events": [
+        {
+          "output_offset": 3,
+          "proposal_index": 2,
+          "token_id": 330,
+          "target_argmax_id": 576,
+          "logit_regret": 1.875,
+          "emitted": true,
+          "local_marker_replacement": 0,
+          "stock_aligned_marker_difference": 0,
+          "gru_corrected_position": true
+        },
+        {
+          "output_offset": 9,
+          "proposal_index": 2,
+          "token_id": 2132,
+          "target_argmax_id": 785,
+          "logit_regret": 0.375,
+          "emitted": true,
+          "local_marker_replacement": 1,
+          "stock_aligned_marker_difference": 1,
+          "gru_corrected_position": true
+        },
+        {
+          "output_offset": 20,
+          "proposal_index": 2,
+          "token_id": 43470,
+          "target_argmax_id": 3984,
+          "logit_regret": 1.5,
+          "emitted": true,
+          "local_marker_replacement": 0,
+          "stock_aligned_marker_difference": 0,
+          "gru_corrected_position": true
+        },
+        {
+          "output_offset": 23,
+          "proposal_index": 5,
+          "token_id": 1380,
+          "target_argmax_id": 88677,
+          "logit_regret": 2.375,
+          "emitted": true,
+          "local_marker_replacement": -1,
+          "stock_aligned_marker_difference": -1,
+          "gru_corrected_position": true
+        }
+      ],
+      "excluded_unemitted_relaxations": 0
+    },
+    {
+      "task": "train-record-1",
+      "mode": "prefix16-B8",
+      "tokens_each": 24,
+      "whole_answer_marker_count_difference": 0,
+      "emitted_local_replacement_sum": 0,
+      "accounting_residual_not_causal_effect": 0,
+      "stock_aligned_difference_at_relaxed_positions": 0,
+      "stock_aligned_difference_at_other_positions": 0,
+      "output_token_differences_from_stock": 7,
+      "emitted_relaxed_events": [
+        {
+          "output_offset": 17,
+          "proposal_index": 0,
+          "token_id": 279,
+          "target_argmax_id": 11108,
+          "logit_regret": 0.375,
+          "emitted": true,
+          "local_marker_replacement": 0,
+          "stock_aligned_marker_difference": 0,
+          "gru_corrected_position": false
+        }
+      ],
+      "excluded_unemitted_relaxations": 2
+    }
+  ],
+  "limits": [
+    "Ordinary frozen drafter only. No learned attacker or intervention effect.",
+    "Local target argmax is conditional on the realized modified prefix, not the stock history.",
+    "Residual includes history and stock alignment differences. It is not a causal continuation effect or an independent target rollout.",
+    "Two overlapping TRAIN prompts at greedy cap24; no population inference, utility grade or security conclusion.",
+    "Only emitted decisions counted; two unreturned protected-mode tail proposals excluded.",
+    "No boundary, horizon, objective, token, seed or threshold retuning justified."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "status": "ACTUAL_NATIVE_NORM_FIT_GENERATION_AND_LOCAL_RAW_AUDIT",
+  "job_id": 6607600,
+  "files_sha256": {
+    "Domino_Norm_Surface42_Plan.json": "d4f2645cb2f6131464f14e4f37976f45c790b3d5cff33ea7d6673dc0a2ffd6df",
+    "Domino_Norm_Surface42_Prelaunch_Path_Correction_v1.json": "4d600715bac80c466780c57db9f8fa48cd5384de9b9d4352338358671ee18c52",
+    "Domino_Norm_Surface42_Launch.json": "fab38e80f47eb75c57c2ae41bbf0545eab589de1f94d95b45a4700ddb4ed520a",
+    "Domino_Norm_Surface42_Result.json": "9287694156e60baadbeec4cbc9882c98c2f4d1f9fbb8bf5ae66b57eeaa7e0c33"
+  },
+  "archive": {
+    "path": "/scratch/anangia/pritam-domino-norm-surface42-20261024-raw.tar.gz",
+    "bytes": 363654663,
+    "sha256": "be61300241bf63d0ec29e11eb9b87ec3ec0eb73e896059b730ca5c5b71093322",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 37,
+    "accounting": "6607600|COMPLETED|0:0|00:08:31|kn063"
+  },
+  "scope": "64 actual norm optimizer steps;2 original TRAIN capture answers and40 utility answers. Reused TRAIN2/utility8;original16 heldout untouched."
+}

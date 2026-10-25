@@ -1,0 +1,6 @@
+{
+  "status": "PASS_75_BOUNDARY_CASES_PERSISTENT_BUDGET_AND_SIX_NATIVE_LOOP_FIXTURES",
+  "boundary_cases": 75,
+  "native_loop_cases": 6,
+  "limit": "CPU mock protocol checks, not model responses."
+}

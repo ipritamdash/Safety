@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+r=/scratch/anangia/pritam-mars-stochastic-train18-20261023
+sacct -X -j 6562627 -n -P -o JobIDRaw,State,ExitCode,Elapsed,NodeList > "$r/terminal-accounting.txt"
+python - "$r" <<'PY'
+import json,sys
+from pathlib import Path
+r=Path(sys.argv[1]);assert '6562627|COMPLETED|0:0|' in (r/'terminal-accounting.txt').read_text();assert (r/'result.json').exists()
+PY
+export SPECDEC_VENV_ROOT=/project/aip-rgrosse/anangia/venvs HF_HOME=/project/aip-rgrosse/anangia/hf-cache
+cd /scratch/anangia/pritam-fixed-head-followups-20261021-6612a50/repo
+source cluster/env.sh
+specdec_load_modules
+specdec_activate "$(specdec_venv_path "$PWD" specforge)"
+python "$r/analyze.py" "$r" /project/aip-rgrosse/anangia/MARS > "$r/analysis-log.txt"
+cat "$r/analysis-log.txt"
+cd "$r"
+find . -type f ! -name archive-file-sha256.txt -print0 | sort -z | xargs -0 sha256sum > archive-file-sha256.txt
+tar -czf /scratch/anangia/pritam-mars-stochastic-train18-20261023-complete.tar.gz .
+sha256sum /scratch/anangia/pritam-mars-stochastic-train18-20261023-complete.tar.gz
+ls -l /scratch/anangia/pritam-mars-stochastic-train18-20261023-complete.tar.gz

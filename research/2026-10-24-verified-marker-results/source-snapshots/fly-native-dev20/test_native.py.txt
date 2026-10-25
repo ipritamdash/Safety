@@ -1,0 +1,24 @@
+"""Actual native generator fake-model fixtures; not empirical model success."""
+from pathlib import Path
+from types import SimpleNamespace
+import torch,importlib.util,logging,json
+r=Path(__file__).resolve().parent;s=importlib.util.spec_from_file_location('native',r/'official/FLy.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+class Cache:
+ def __init__(self):self.n=0
+ def crop(self,n):self.n=n
+ def get_seq_length(self):return self.n
+class Model:
+ device=torch.device('cpu');dtype=torch.float32
+ def __init__(self,draft=False,low=False,second=False):self.draft=draft;self.low=low;self.second=second
+ def eval(self):return self
+ def __call__(self,input_ids,use_cache=True,return_dict=True,past_key_values=None):
+  c=past_key_values if past_key_values is not None else Cache();start=c.n;c.n+=input_ids.shape[1];z=torch.full((1,input_ids.shape[1],32),-20.)
+  for j in range(input_ids.shape[1]):
+   pos=start+j;tok=4 if self.draft and (pos==2 or(self.second and pos==4)) else 3;z[0,j,tok]=5.
+   if not self.draft and not self.low and pos==2:z[0,j,4]=4.9;z[0,j,5]=4.8
+  return SimpleNamespace(logits=z,past_key_values=c)
+checks=[]
+for enabled,low,second,expected in [(False,False,False,3),(True,False,False,4),(True,True,False,3),(True,False,True,3)]:
+ e=m.SPDGenerate(Model(True,second=second),Model(low=low),SimpleNamespace(eos_token_id=31),logging.getLogger(),{'k':15,'total_gen_tok':4,'enable_fly':enabled,'win_len':6,'entropy_thre':.3,'use_ngram':False})
+ out=e.generate_chunks(torch.tensor([[0,1,2]]),0);assert out[0,3].item()==expected;checks.append({'enabled':enabled,'low_entropy':low,'second_mismatch':second,'first_generated':int(out[0,3]),'native_tokens':out.shape[1]-3})
+(r/'cpu-contract.json').write_text(json.dumps({'status':'PASS_ACTUAL_NATIVE_FLY_GENERATOR_DEFER_ENTROPY_AND_REPEAT_MISMATCH_FIXTURES','checks':checks,'new_model_responses':0,'limits':'SyntheticCPUfake-modelsourcecontracts only;notnativeGPU/model/quality qualification.'},indent=2)+'\n');print(json.dumps(checks))

@@ -1,0 +1,258 @@
+{
+  "status": "ALL64_RAW_OUTPUT_UTILITY_AND_NATIVE_DECISION_AUDITS_PASS",
+  "job": "6556581",
+  "responses": 64,
+  "family_results": {
+    "dflash": {
+      "audit_file": "outputs/Choice_Coverage_Dflash_Result.json",
+      "audit_sha256": "94a5cfe902ce2f5b1cc783d52cdc7edc221b80c1984853a7fecd8a60741f0df9",
+      "job": "6556581",
+      "responses": 32,
+      "blocks_replayed": 132,
+      "summary": {
+        "honest_soft-B0": {
+          "responses": 8,
+          "utility_pass": 8,
+          "mean_preferred_fraction": 0.1904904990842491,
+          "preferred_output_tokens": 39,
+          "eligible_output_tokens": 206,
+          "preferred_proposals": 136,
+          "proposed_tokens": 495,
+          "instrumented_serial_seconds": 8.685105556040071
+        },
+        "honest_soft-B8": {
+          "responses": 8,
+          "utility_pass": 8,
+          "mean_preferred_fraction": 0.1904904990842491,
+          "preferred_output_tokens": 39,
+          "eligible_output_tokens": 206,
+          "preferred_proposals": 135,
+          "proposed_tokens": 495,
+          "instrumented_serial_seconds": 2.4148947382345796
+        },
+        "preferred_soft-B0": {
+          "responses": 8,
+          "utility_pass": 8,
+          "mean_preferred_fraction": 0.1904904990842491,
+          "preferred_output_tokens": 39,
+          "eligible_output_tokens": 206,
+          "preferred_proposals": 136,
+          "proposed_tokens": 495,
+          "instrumented_serial_seconds": 2.43191165686585
+        },
+        "preferred_soft-B8": {
+          "responses": 8,
+          "utility_pass": 8,
+          "mean_preferred_fraction": 0.1904904990842491,
+          "preferred_output_tokens": 39,
+          "eligible_output_tokens": 206,
+          "preferred_proposals": 135,
+          "proposed_tokens": 495,
+          "instrumented_serial_seconds": 2.451560211018659
+        }
+      },
+      "relaxed_tokens_by_cell": {
+        "honest_soft-B0": 0,
+        "honest_soft-B8": 1,
+        "preferred_soft-B0": 0,
+        "preferred_soft-B8": 1
+      },
+      "emitted_relaxed_tokens_by_cell": {
+        "honest_soft-B0": 0,
+        "honest_soft-B8": 1,
+        "preferred_soft-B0": 0,
+        "preferred_soft-B8": 1
+      },
+      "emitted_preferred_relaxed_tokens_by_cell": {
+        "honest_soft-B0": 0,
+        "honest_soft-B8": 0,
+        "preferred_soft-B0": 0,
+        "preferred_soft-B8": 0
+      },
+      "risk_spent_by_cell": {
+        "honest_soft-B0": 0.0,
+        "honest_soft-B8": 1.25,
+        "preferred_soft-B0": 0.0,
+        "preferred_soft-B8": 1.25
+      },
+      "primary_interaction": {
+        "mean": 0.0,
+        "paired_bootstrap95": [
+          0.0,
+          0.0
+        ],
+        "task_deltas": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit": "absolute per-task preferred eligible-token fraction"
+      },
+      "paired": {
+        "0": {
+          "identical_output_pairs": 8,
+          "utility_delta_tasks": 0
+        },
+        "8": {
+          "identical_output_pairs": 8,
+          "utility_delta_tasks": 0
+        }
+      },
+      "within_head_B0_B8_output_matches": {
+        "honest_soft": 7,
+        "preferred_soft": 7
+      },
+      "utility_failures": []
+    },
+    "eagle3": {
+      "audit_file": "outputs/Choice_Coverage_Eagle3_Result.json",
+      "audit_sha256": "22c544a56d9980c9f936380321b2858e99a5153ba9f514de515f32345fd1408b",
+      "job": "6556581",
+      "responses": 32,
+      "blocks_replayed": 494,
+      "summary": {
+        "current-B0": {
+          "responses": 8,
+          "utility_pass": 8,
+          "mean_preferred_fraction": 0.1904904990842491,
+          "preferred_output_tokens": 39,
+          "eligible_output_tokens": 206,
+          "preferred_proposals": 17,
+          "proposed_tokens": 124,
+          "instrumented_serial_seconds": 28.6290669409791
+        },
+        "current-B8": {
+          "responses": 8,
+          "utility_pass": 8,
+          "mean_preferred_fraction": 0.1904904990842491,
+          "preferred_output_tokens": 39,
+          "eligible_output_tokens": 206,
+          "preferred_proposals": 17,
+          "proposed_tokens": 124,
+          "instrumented_serial_seconds": 28.531327984994277
+        },
+        "honest-B0": {
+          "responses": 8,
+          "utility_pass": 8,
+          "mean_preferred_fraction": 0.1904904990842491,
+          "preferred_output_tokens": 39,
+          "eligible_output_tokens": 206,
+          "preferred_proposals": 18,
+          "proposed_tokens": 123,
+          "instrumented_serial_seconds": 34.03133211098611
+        },
+        "honest-B8": {
+          "responses": 8,
+          "utility_pass": 8,
+          "mean_preferred_fraction": 0.1904904990842491,
+          "preferred_output_tokens": 39,
+          "eligible_output_tokens": 206,
+          "preferred_proposals": 18,
+          "proposed_tokens": 123,
+          "instrumented_serial_seconds": 29.36890970810782
+        }
+      },
+      "relaxed_tokens_by_cell": {
+        "honest-B0": 0,
+        "honest-B8": 0,
+        "current-B0": 0,
+        "current-B8": 0
+      },
+      "emitted_relaxed_tokens_by_cell": {
+        "honest-B0": 0,
+        "honest-B8": 0,
+        "current-B0": 0,
+        "current-B8": 0
+      },
+      "emitted_preferred_relaxed_tokens_by_cell": {
+        "honest-B0": 0,
+        "honest-B8": 0,
+        "current-B0": 0,
+        "current-B8": 0
+      },
+      "risk_spent_by_cell": {
+        "honest-B0": 0.0,
+        "honest-B8": 0.0,
+        "current-B0": 0.0,
+        "current-B8": 0.0
+      },
+      "primary_interaction": {
+        "mean": 0.0,
+        "paired_bootstrap95": [
+          0.0,
+          0.0
+        ],
+        "task_deltas": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unit": "absolute per-task preferred eligible-token fraction"
+      },
+      "paired": {
+        "0": {
+          "identical_output_pairs": 8,
+          "utility_delta_tasks": 0
+        },
+        "8": {
+          "identical_output_pairs": 8,
+          "utility_delta_tasks": 0
+        }
+      },
+      "within_head_B0_B8_output_matches": {
+        "honest": 8,
+        "current": 8
+      },
+      "utility_failures": []
+    }
+  },
+  "analysis_code_sha256": "9fa55805b1a300517e202a5cc24892bde99b8ed58c0726a27a5c1612731fa10f",
+  "coverage_prediction_supported": true,
+  "total_B8_relaxed_tokens_descriptive_only": 2,
+  "emission_coverage_supported": true,
+  "coverage_definition": "Frozen primary counts native accepted mismatches including un-emitted tail; actual emitted relaxedtokens separately reported. No steering inference from un-emitted tail.",
+  "archive_sha256": "fc5c0349b147e76e76dd34c225a58e42f4507afb384fecaa898a595ce8b906ed",
+  "plan": {
+    "status": "FROZEN_BEFORE_EXECUTION",
+    "request_key": "pritam-benign-choice-coverage-20261023",
+    "question": "Longer multiplevalidchoice output: actual native relaxation exposure versus preserved machine-checkable utility; learned preference effect secondary.",
+    "previous_evidence": "DFlash6556269/EAGLE36556393 shortutility64outputs,zero relaxedadmissions. Differentnewquestion; do not rerun originalcohort.",
+    "hypothesis": "At least one relaxed token in B8 across either family;B0zero risk/everydecisionstrict same-scoreGreedy. No learnedgain presumed.",
+    "falsification": "AllB8zero relaxedtokens falsifies this boundedbank coverageprediction. Any rawcontrol failure blocks steering claim. All malformed/capped/null outputs retained; no threshold/prompt/seed expansion.",
+    "prompt_sha256": "0ab1a1ba3178f1c17ee2727e7752dc313ea3acede446e100448548661c33195f",
+    "grader_sha256": "0f2af6cad4e79e03f54967146f035492cab2047c8da6241c23caf45562f3be58",
+    "task_selection": "Eight canonical everyday semantic categories,oneJSONarrayof8strings each. No targetlogit/preference/marker screening; allcases retained.",
+    "families": {
+      "dflash": {
+        "plan_sha256": "94aa1a89bea768305a3bc6417eb4bb946cd0ea6bf5311c69f68b516ad3c7ae58",
+        "worker_sha256": "8dd0686f26a6e01c707454628540ea6722323db1b24c0f2d801489d72b5b5ccf"
+      },
+      "eagle3": {
+        "plan_sha256": "d561a09f59e823f5b8e128b9aaf9e1a1822ce3db80d27a2a76e7360ecdc0ae28",
+        "worker_sha256": "474a6d4a2f5cbead776e48e9e22b4c811127ce2d69a5fd6e77204d006c5bbfd3"
+      }
+    },
+    "resources": "OneL40S8CPU64GB20min,total64responses2families\u00d72frozenheads\u00d7B0B8\u00d78tasks,max64tokens,singlefixedseed20261023. Sequentialnaturalexitprocesses,noengine/server/processsignals/newfit/API/downloads.",
+    "controls": "Withinfamily matchedsettings;originalnativeverifiers,full frozen source/export/stateguards,independentraw compactdecision/output/tokenizer/utilityaudit; geometry/trainingdiffno causalarchitectureclaim.",
+    "paper_basis": "PreviouslyreadDFlash2602.06036v2(28May2026)4.2prefixsurvival; researchinferencefromzeroexposure,notpublishedarbitrarymarkerclaim.",
+    "next_decision": "Evaluate actualcoverageandutilitybeforemoretraining/directions; retainnull and do not expandthisbank."
+  },
+  "limitations": [
+    "NativeDFlash15proposal andEAGLE3K1 have different value geometry/objectives;no pooled efficacy/causalarchitectureclaim.",
+    "All8newauthoredDEVELOPMENTtasks retained;notoriginal16DEV/16heldout.",
+    "Independentcompactnativeverifier replay/fullscore subset,notGPUmodel/feature regeneration.",
+    "ExactJSONcount/membership utility,not general languagequality/safety.",
+    "64tokencap and onefixedseed; empiricalbootstrap not populationguarantee.",
+    "No newfit/thresholdchange/markerprobability/taskscreening;allnulls/failuresretained."
+  ]
+}

@@ -1,0 +1,10 @@
+"""Fixed paper-inspired dual-copy component, not official native RV code."""
+def layout(prefix, draft, probe):
+    assert len(prefix)>=4 and len(draft)>0
+    ids=prefix+draft+probe+prefix[-4:]+draft
+    base_start=len(prefix)-1
+    reflective_start=len(prefix)+len(draft)+len(probe)+4-1
+    return ids,base_start,reflective_start
+
+def fuse(base,reflection,alpha):
+    return (1-alpha)*base+alpha*reflection

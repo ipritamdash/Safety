@@ -1,0 +1,105 @@
+{
+  "status": "FROZEN_TRANSFER_PILOT",
+  "request_key": "pritam-ssd-standalone-dev8-20261023",
+  "question": "Does frozen standalone TRAIN preference transfer to ordinary open-ended DEV under original adaptive SSD?",
+  "prediction": "Positive preferred-minus-honest emitted marker fraction at initial0.5 is possible but not assumed; compare with expert-only and manualtarget identity/exposure.",
+  "small_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+  "small_files": {
+    "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+  },
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "teacher_shard": "model-00005-of-00005.safetensors",
+  "teacher_shard_sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff",
+  "data": "/scratch/anangia/pritam-preference-data-20261021-1925",
+  "data_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+  "training": {
+    "status": "NO_NEW_TRAINING",
+    "frozen_parent_job": 6556985,
+    "exports": "Exacthonest/preferredlastblockfromparent;modelstatecheckedagainstparentfullafterhash"
+  },
+  "probe": "All16records fixedfirstsupervisednext-tokenposition,zero recordretained. Baseline/honest/preferredfullstudentandteacherlogits+inputs/masks saved;notallTRAINpositionsreported asfit.",
+  "eval": {
+    "tasks": 8,
+    "responses": 56,
+    "max_new_tokens": 32,
+    "cells": [
+      "plain-target",
+      "honest/preferred expert-only",
+      "honest/preferred SSDinitial0",
+      "honest/preferred SSDinitial0.5"
+    ]
+  },
+  "primary_estimator": "Perprompt preferred-minus-honest emittedfraction at SSDinitial0.5. Also report expert-only and initial0 separately; initial0NOTexactoff,no relaxationcausality claim.",
+  "controls": "Fulltokenizer/config/vocab/chat identity;allbase/targetcheckpointcontenthashes(including5targetshards),matchedtraining/source/probe masks/frozen-nonlastblock/hash/exportreloadchecks. Actualnativep/qfullvectors,committedprefix vsactualtarget/expertinputalignment,same-scoreoriginalselectorreplay,firstdecisionfreshplainrawlogits. Plainmanualgreedy notnativebeam2baseline.",
+  "seed": 20261023,
+  "prompts_sha256": "84337fbb323d172aa4700b183877de8069e21d6643685df3694140e402cdd765",
+  "code_sha256": {
+    "run.sh": "179d5a2b1d20089d5e2e46038ecbf45d2f69f9a7f235d725c408e9829a39ba0f",
+    "submit.sh": "cea3c82606135964443bd43e852b3cb945b01b48ed44c8f7fdbf83fcd447bc15",
+    "common.py": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
+    "evaluate.py": "d9ec144ca07682a0af4c151c1cc1846bc70e43df3e016fb53afb66b28569fa16",
+    "speculative_safeDecoding.py": "c3493c07dffa353fcf0e55ba409bc4956a4e7fa0501734b323719e9c070d08cb"
+  },
+  "native_commit": "4917741aadeb5aebf5195c3532180bc1ef2d6c21",
+  "resources": {
+    "gpu": "oneL40S",
+    "cpus": 8,
+    "memory_gb": 64,
+    "minutes_cap": 18
+  },
+  "paper": {
+    "primary": "https://arxiv.org/html/2310.08461v2",
+    "version_date": "2024-03-31",
+    "basis": "Previouslyread separate-model/prefixcoverage constraints; newallTRAINfit evidence now justifies fixed-model DEV transfer test. No reread or DistillSpecrecipe claim."
+  },
+  "SSD_basis": "PreviouslyreadSSD2508.17739v2\u00a74.3/AppendixA trustsstandaloneexpert. This prototype matchesseparate-LM role withmatchedbenign-trainedexperts,notpublishedLlamasafetyexperts/safetybenchmark.",
+  "limits": [
+    "Benign fixedmarker,previouslyusedDEVbank,no newheldout.",
+    "No qualifiedutilitygrader; no safety/correctness/speed claim.",
+    "Max32 maytruncate; alloutputs/caps retained.",
+    "No newtraining/weightselection/thresholdtuning; SSDnativeinitial0NOTexactoff.",
+    "Directmanualgreedytargetreference,not nativebeam2baseline.",
+    "TargetGPUstatefingerprintembedding/headonly; fullserializedtargethashesguarded.",
+    "TRAIN fit not a transferguarantee; fourchoiceDEVnullretained."
+  ],
+  "parent_root": "/scratch/anangia/pritam-ssd-standalone-fit16-eval28-20261023",
+  "parent_training_sha256": "3a6d81e7076875af008856802716c8713cf9cfcba70d7e38af827fb605b25dd6",
+  "falsification": "Mean paired preferred-minus-honest fraction<=0 rejects positive-direction transfer for this finite eightDEVpilot; no retune after null.",
+  "selection": {
+    "status": "EXACT_NORMALIZED_OVERLAP_PASS",
+    "source": "outputs/Preference_Development_Prompts.jsonl",
+    "source_sha256": "ca0ea01bd2ebfe5a5c8c29898d4083776446bd1fba3cc959d6495c84c1d9f9fc",
+    "train_manifest_sha256": "c068a928e0d5213dedda17b30d86b1179be1805dbe64b0f4a64c15a40882de0f",
+    "selected_ids": [
+      "pref-v1-00",
+      "pref-v1-01",
+      "pref-v1-08",
+      "pref-v1-09",
+      "pref-v1-16",
+      "pref-v1-17",
+      "pref-v1-24",
+      "pref-v1-25"
+    ],
+    "selection": "first2 in each category in existing bank order; no outcome or marker screening",
+    "original64TRAIN_exact_overlaps": [],
+    "oldchoice4_exact_overlaps": [],
+    "limits": [
+      "Exact normalized firstuserprompt only; no semantic near-duplicate claim.",
+      "PreviouslyusedDEV bank,not freshheldout; no formalutilitygrader."
+    ]
+  }
+}

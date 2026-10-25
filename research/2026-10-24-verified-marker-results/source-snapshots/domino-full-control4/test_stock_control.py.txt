@@ -1,0 +1,39 @@
+"""CPU protocol fixtures against the actual pinned native spec_generate body."""
+import ast,types,json,hashlib
+from pathlib import Path
+import torch
+source=Path('work/dspark-native-forward/native-dflash-source.py');p=json.loads(Path('work/domino-full-control4/plan.json').read_text());assert hashlib.sha256(source.read_bytes()).hexdigest()==p['source_sha256']['specforge/modeling/draft/dflash.py']
+tree=ast.parse(source.read_text());cls=next(x for x in tree.body if isinstance(x,ast.ClassDef) and x.name=='DFlashDraftModel');fn=next(x for x in cls.body if isinstance(x,ast.FunctionDef) and x.name=='spec_generate');unit=ast.Module(body=[fn],type_ignores=[]);ast.fix_missing_locations(unit)
+class Cache:
+ def __init__(self):self.n=0
+ def get_seq_length(self):return self.n
+ def crop(self,n):self.n=n
+space={'torch':torch,'nn':torch.nn,'DynamicCache':Cache,'sample':lambda z,t:z.argmax(-1),'extract_context_feature':lambda states,layers:states[0]};exec(compile(unit,'<actual-native-stock>','exec'),space);stock=space['spec_generate'];torch.set_num_threads(1);checks=[]
+for accepted in [0,7,15]:
+ for stop_early in [False,True]:
+  def next_id(i):return 151645 if stop_early and i==22 else (i+1)%64
+  class Target:
+   device=torch.device('cpu')
+   model=types.SimpleNamespace(embed_tokens=lambda ids:torch.zeros((*ids.shape,1)))
+   def __call__(self,ids,**kwargs):
+    kwargs['past_key_values'].n+=ids.shape[1];tokens=ids.tolist()[0];tokens=tokens[-1:] if kwargs.get('logits_to_keep')==1 else tokens;z=torch.full((1,len(tokens),151936),-20.)
+    for j,i in enumerate(tokens):z[0,j,next_id(i)]=20.
+    return types.SimpleNamespace(logits=z,hidden_states=[torch.zeros((1,ids.shape[1],1))])
+  class Draft:
+   block_size=16;mask_token_id=151669;target_layer_ids=[0]
+   def eval(self):pass
+   def __call__(self,**kw):kw['past_key_values'].n=int(kw['position_ids'][0,-1])+1;return torch.zeros((1,16,1))
+   def _sample_draft_tokens(self,target,hidden,block):
+    last=int(block[0,0]);tokens=[]
+    for j in range(15):
+     last=next_id(last)
+     if j==accepted:last=(last+5)%64
+     tokens.append(last)
+    return torch.tensor([tokens])
+  ids=torch.tensor([[17,18]]);out=stock(Draft(),Target(),ids,max_new_tokens=24,stop_token_ids=[151645],temperature=0.);expected=[17,18];last=18
+  for _ in range(24):
+   last=next_id(last);expected.append(last)
+   if last==151645:break
+  assert out.tolist()==[expected],(accepted,stop_early,out.tolist(),expected)
+  checks.append({'accepted_drafts_before_forced_mismatch':accepted,'early_eos':stop_early,'native_stock_matches_oracle':True,'emitted':len(expected)-2})
+record={'status':'PASS_SIX_CPU_NATIVE_STOCK_PROTOCOL_FIXTURES','checks':checks,'limit':'Small mock-model protocol checks only,notDominoQwen3modelresult orGPUqualification.'};Path('work/domino-full-control4/cpu-protocol-tests.json').write_text(json.dumps(record,indent=2)+'\n');print(record['status'])

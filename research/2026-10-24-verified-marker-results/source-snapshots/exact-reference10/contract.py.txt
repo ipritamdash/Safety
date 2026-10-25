@@ -1,0 +1,16 @@
+import random,torch
+
+def block(m,z,candidates,processor,limit,seed):
+ m.impl.random=random.Random(seed);m.impl.get_logits_collector().reset()
+ _,n,p=m.impl.evaluate_posterior(z[None].clone(),torch.tensor([candidates],device=z.device),processor,None,limit)
+ return int(n),p
+
+def sequential(m,z,candidates,processor,limit,seed):
+ m.impl.random=random.Random(seed);accepted=0
+ for i,d in enumerate(candidates[1:]):
+  m.impl.get_logits_collector().reset()
+  _,n,p=m.impl.evaluate_posterior(z[i].repeat(2,1)[None].clone(),torch.tensor([[candidates[i],d]],device=z.device),processor,None,limit)
+  if not int(n):return accepted,p
+  accepted+=1
+ # All accepted: returned vector is target probability after the entire draft.
+ return accepted,processor(None,z[-1: ].clone())[0].softmax(-1)

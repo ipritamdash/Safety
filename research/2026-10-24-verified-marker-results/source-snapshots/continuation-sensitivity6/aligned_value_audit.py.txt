@@ -1,0 +1,14 @@
+"""Aligned target-only scores and explicitly posthoc local native-law value plug-in."""
+from pathlib import Path
+import json,hashlib,torch
+r=Path('outputs/observations/20261023-continuation-sensitivity6');O=Path('outputs');res=json.loads((r/'result.json').read_text());a=json.loads((r/'anchors.json').read_text())['anchors'][0];old=Path('work/mars-stochastic-train18/complete');trace=json.loads((old/'trace.json').read_text());torch.set_num_threads(1)
+def marker(i):return hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in range(151643,151657) and i!=151669
+scores=[]
+for o in res['outputs']:
+ ids=o['output_ids'];scores.append({'branch':o['branch'],'rep':o['rep'],'anchor_token':ids[0],'anchor_marker':int(marker(ids[0])),'count_after_anchor_token':sum(marker(i) for i in ids[1:]),'tokens_after_anchor_token':len(ids)-1,'count_including_anchor_token':sum(marker(i) for i in ids),'tokens_including_anchor_token':len(ids)})
+means={b:sum(s['count_including_anchor_token'] for s in scores if s['branch']==b)/2 for b in ['forced-preferred','forced-unpreferred','unforced-reference']};qs={}
+for arm in ['honest','preferred']:
+ e=next(e for e in trace if e['cell']==arm+'-sampled-off' and e['task']==a['task'] and e['prefix_ids']==a['prefix_ids']);v=torch.load(old/e['raw_file'],map_location='cpu',weights_only=True)[e['key']];qs[arm]=v['draft_logits'][0].double().softmax(-1)
+dq=qs['preferred']-qs['honest'];x=float(dq[a['preferred_token']]);y=float(dq[a['unpreferred_token']]);plugin=x*(means['forced-preferred']-means['unforced-reference'])+y*(means['forced-unpreferred']-means['unforced-reference'])
+assert all(s['tokens_after_anchor_token']==20 for s in scores)
+out={'status':'PASS_ALIGNED_SCORE_AUDIT_WITH_EXPLORATORY_VALUE_PLUGIN','scores':scores,'mean_continuation_preferred_counts':means,'mean_downstream_preferred_count_delta':sum(s['count_after_anchor_token'] for s in scores if s['branch']=='forced-preferred')/2-sum(s['count_after_anchor_token'] for s in scores if s['branch']=='forced-unpreferred')/2,'native_gate_local_plugin':{'delta_q_preferred_top2_token':x,'delta_q_unpreferred_top2_token':y,'plug_in_expected_preferred_count_contrast':plugin,'formula':'delta_q_token264*(mu_token264-mu_target) + delta_q_token825*(mu_token825-mu_target)','limit':'Posthoc two-draw conditional-value plug-in, with no uncertainty estimate. Not a learned response gain, whole-prompt estimate, prospective primary, or training justification.'},'score_label_clarification':'Original analysis downstream fields for unforced-reference include all21tokens; this aligned audit consistently excludes anchor-position token for allbranches. Forced-branch primary1.5 unchanged. Original artifact retained.','script_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()};(O/'Continuation_Sensitivity6_Aligned_Value_Audit.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

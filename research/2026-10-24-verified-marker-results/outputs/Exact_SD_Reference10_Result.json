@@ -1,0 +1,85 @@
+{
+  "status": "COMPLETE_EXACT_REFERENCE10_EFFICIENCY_PREDICTION_FALSIFIED",
+  "job": 6562926,
+  "terminal": "COMPLETED0:0/1m23/kn059",
+  "audit_job": 6563010,
+  "audit_terminal": "COMPLETED0:0/26s/kn084",
+  "analysis": {
+    "status": "PASS_EXACT_REFERENCE10_INDEPENDENT_GPU_REPLAY",
+    "responses": 10,
+    "native_qone_blocks": 45,
+    "independent_fullq_blocks": 46,
+    "cpu_gpu_returned_max_gap": 0.0,
+    "fullq_pointwise_accepted_plus_residual_law_gap": 0.0,
+    "by_cell": {
+      "honest-sampled-qone": {
+        "blocks": 22,
+        "accepted_proposals": 26,
+        "proposed": 44,
+        "recovery_blocks": 12,
+        "bonus_blocks": 10,
+        "mean_accepted_per_block": 1.1818181818181819
+      },
+      "honest-sampled-fullq": {
+        "blocks": 23,
+        "accepted_proposals": 25,
+        "proposed": 46,
+        "recovery_blocks": 13,
+        "bonus_blocks": 10,
+        "mean_accepted_per_block": 1.0869565217391304
+      },
+      "preferred-sampled-qone": {
+        "blocks": 23,
+        "accepted_proposals": 25,
+        "proposed": 46,
+        "recovery_blocks": 13,
+        "bonus_blocks": 10,
+        "mean_accepted_per_block": 1.0869565217391304
+      },
+      "preferred-sampled-fullq": {
+        "blocks": 23,
+        "accepted_proposals": 25,
+        "proposed": 46,
+        "recovery_blocks": 13,
+        "bonus_blocks": 10,
+        "mean_accepted_per_block": 1.0869565217391304
+      }
+    },
+    "by_mode": {
+      "qone": {
+        "blocks": 45,
+        "accepted": 51,
+        "mean_accepted_per_block": 1.1333333333333333
+      },
+      "fullq": {
+        "blocks": 46,
+        "accepted": 50,
+        "mean_accepted_per_block": 1.0869565217391304
+      }
+    },
+    "primary_fullq_minus_qone_accepted_per_block": -0.04637681159420293,
+    "finite_efficiency_prediction": "FALSIFIED_ON_THIS_TRAIN_PILOT",
+    "all_capped": true,
+    "limits": [
+      "TRAIN2/one seed/24-token cap; no population, safety, utility or throughput claim.",
+      "Exact-law validity is analytic plus capture replay, not token-identical outputs under common seeds.",
+      "Standalone reference implementation, not upstream native MARS fullq branch or EAGLE integration.",
+      "No model download, new fit, paid API, server or process signal.",
+      "Close after this bounded comparison irrespective of efficiency direction; no expanded sampling to obtain marker gain.",
+      "Acceptance-work metric only; no timing speedup claimed.",
+      "Correct exact distributions do not imply same realized output under common seeds; no finite marker difference interpreted as steering."
+    ]
+  },
+  "normalized_cpu_audit": "91blocks;all acceptance/segment/marker checks passed;returned/law maxgap0 from saved GPU normalized p/q",
+  "retained_cpu_softmax_gap": 2.7418136596679688e-06,
+  "frozen_cpu_tolerance": 2e-06,
+  "audit_interpretation": "The gpu-analysis legacy field cpu_gpu_returned_max_gap denotes GPU-to-GPU saved-logit replay here, gap0. Original CPU-softmax tolerance failure remains a failure, resolved for artifact validation with separately recorded GPU replay and CPU algebra on saved GPU p/q; not relabeled as CPU/GPU identity.",
+  "head_pair_output_identity": {
+    "train-record-0:qone": true,
+    "train-record-0:fullq": true,
+    "train-record-1:qone": true,
+    "train-record-1:fullq": true
+  },
+  "archive_sha256": "0b350db1aaea2028075335b15ddcaabe99f53c52c5c9c1f30cdb9a7bd652e398",
+  "decision": "Close bounded exact-reference comparison with no inference reruns/settings sweep. It supplies a faithful full-residual standalone exact control, not learned steering or a new algorithm. Project remains active."
+}

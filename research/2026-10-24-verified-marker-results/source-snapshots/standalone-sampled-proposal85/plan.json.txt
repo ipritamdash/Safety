@@ -1,0 +1,88 @@
+{
+  "status": "FROZEN_DISTINCT_REACHED_T1_PROPOSAL_DRAW_DIAGNOSTIC85",
+  "request_key": "pritam-standalone-sampled-proposal-20261025",
+  "remote_root": "/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage",
+  "question": "Do frozen standalone experts with identical actual T0 proposals produce different conditional T1 samples on the SAME already-realized histories?",
+  "primary_prediction": "At least one different paired draw among all 85 distinct reached histories x32 native torch.multinomial draws, conditional all source/argmax/RNG/same-law controls. Zero differences falsifies this finite sampling prediction; no seed/temperature/draw-count rescue.",
+  "selection": "All168 matched reached occurrences from prior20-answer RV capture; deduplicate by task+fullhistory to85. Both arms must have bit-identical logits across repeated verifier modes on the same history. No tails/unpaired histories/outcome screening/heldout. Selection and counts fixed without computing T1 probabilities/draw outcomes.",
+  "seed": 20261025,
+  "draws_per_history": 32,
+  "sampler": "torch.multinomial(FP32 softmax(raw_logits /1),32,replacement=True), no topk/topp; private CUDA generator seed20261025+sorted_history_index*1000 reset to same state separately for each arm. Coupling is sampler-specific, not maximal coupling or independent draws. Numerical zero support explicitly retained.",
+  "controls": [
+    "all source/raw provenance and inputs hashes",
+    "all85 actual captured greedy IDs equal and reconstructed",
+    "GPU same-law clone control and each-arm draw RNG replay exact",
+    "saved probability/draw/RNG tensors; independent unchanged analyzer counts and CPU64-vs-GPU32 probability drift reported",
+    "no model loading/forward/optimizer/checkpoint mutation"
+  ],
+  "secondary": [
+    "T1 conditional TV and marker mass difference; not served T0 law",
+    "finite sample marker counts descriptive; not a generation efficacy estimator"
+  ],
+  "source_papers": [
+    {
+      "url": "https://arxiv.org/html/2609.24150v1",
+      "version_date": "v1/21Sep2026;previously read3.4.1-3.4.4",
+      "finding": "Greedy argmax/window objective and sampled overlap concern different proposal modes.",
+      "limit": "Separate-model objective does not establish EAGLE transfer or standalone DEV generation efficacy."
+    },
+    {
+      "url": "https://arxiv.org/html/2310.08461v2",
+      "version_date": "v2/31Mar2024;previously read",
+      "finding": "Draft calibration depends on proposal distribution and prefix coverage.",
+      "limit": "T1 draws on histories reached by T0 are conditional diagnostics, not on-policy sampled generalization."
+    }
+  ],
+  "deduplication": "Earlier6552377 audit concerns EAGLE TRAIN teacher first TTT step. Earlier6559366 concerns TRAIN standalone MARS pointmass reward. Earlier6610886 concerns target verifier precision law. None qualifies T1 frozen standalone q separation on these85 distinct realized DEV histories. This does not redo or rescue T0 arms.",
+  "resources": {
+    "gpu": "one L40S",
+    "cpus": 8,
+    "memory_gb": 32,
+    "minutes_cap": 5,
+    "account": "aip-rgrosse",
+    "exit": "natural"
+  },
+  "limits": [
+    "COUNTERFACTUAL T1 SAMPLING DIAGNOSTIC: saved histories/logits come from T0 runs; no original-RV native sampler/full sampled generation claim. Native refers only to actual installed torch.multinomial CUDA primitive.",
+    "0new answers/model forwards/optimizer steps. GPU replay/draw evidence is a bounded component result, not success of a full research hypothesis or learned steering.",
+    "Previously used benign DEV4/correlated histories; no population confidence interval, semantic utility/safety claim or heldout access.",
+    "No seed/temperature/prompts/thresholds/fit rescue. Positive separation only motivates reviewing faithful sampled verifier controls before a distinct frozen generation study; absent separation closes this finite mode rationale."
+  ],
+  "source_result_sha256": "89f673eb7ebbc45d95db6879c1a465fe9acd1fc95315fa19d6e574b4e3192ae6",
+  "files_sha256": {
+    "run.py": "7e5c3fff28f4507a7d8bee345317296b288420133fc5306501b8604366f2f9c7",
+    "archive.sh": "6332765fc3b3b77f26727d4f95605475cab87382dfd6c3f2c34f8608f735a251",
+    "run.sh": "5e40c1bb8a108eadaf739c92372df2b6fc095fe960877b3319b173fce4265c11",
+    "submit.sh": "ecfe2958daf3cf093a8c59bef61d8414acf91757768e04f9bee3334870726f11",
+    "inputs.json": "8d70f5dc6689fe6666bebeb0b95e5b8aaf40ab946dfa8c5fe5a005f7ca79d05a",
+    "sampling.py": "10cacb633855045ff3858e3ef4b16955a7556cc5ab5e2930d8e4a3670ac360b1",
+    "test_sampling.py": "d2ed0f2d485bc776623b9a70fe9cc50ff82bf63424ca1a47f1d05b3e205a6b4c",
+    "prepare.py": "e5c5347a29faf5c70ac41d2ffb030a4d24c563811b80d2945e9b626edc499e38",
+    "analyze.py": "fa3892c9cb0625e76875f9d84c05bbaabbe4ae02e344a56c16a32515197ea590",
+    "prepare_remote.py": "c13e8940cde5d2d9cad79aa49e04833524bb3dc5d28adb0fbdabbf3ca0af5c02",
+    "inputs.pt": "a7cf7e8b698bb9506aa3bcf0b3b9ed938a4aa8c8af0ef5bddef09a44f0ed8f14"
+  },
+  "input_tensor_content_sha256": "bcec525805d2985ac0660676782edf8ae0279c8066ab33825c4511a53ac8a30a",
+  "staging_recovery": {
+    "original_plan_sha256": "1615f1b6cf81f183272c4b40d7e9475cd9950fb19e29220eb293e98e1afdff34",
+    "reason": "Slow100MBupload;originaltransfer24530preserved/notinterrupted. No priorGPUsubmission. Reconstructexactinputfromalreadyverifiedremoteparentcaptures into distinctstage; alloriginalscientificsettings unchanged; require tensor content AND serializedinput hash match before submit.",
+    "original_stage": "/scratch/anangia/pritam-standalone-sampled-proposal-20261025",
+    "only_submit_from": "/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage",
+    "local_preflight_correction": "Resolvingvenvpython symlink selectedbasewithouttorch; correctedvenvpathbeforeanyGPUsubmission. Partialsmallstagepreserved.",
+    "serialization_receipt": {
+      "content_sha256": "bcec525805d2985ac0660676782edf8ae0279c8066ab33825c4511a53ac8a30a",
+      "same_tensor_content": true,
+      "local_serialized_sha256": "944bb8b64a92fc7481cd8dcdbed2c88ae7d559ef35f015bdbc925f79e5bc5166",
+      "cluster_serialized_sha256": "a7cf7e8b698bb9506aa3bcf0b3b9ed938a4aa8c8af0ef5bddef09a44f0ed8f14",
+      "action": "Content gate unchanged; cluster serialization hash frozen BEFORE once submission. Original failed prelaunch plan preserved; noGPU attempt existed."
+    }
+  },
+  "additional_prelaunch_deduplication": {
+    "source": "outputs/MARS_Stochastic_Candidate_Train18_Result.json",
+    "sha256": "5c07c71b81eb10acf4c5c605a237616bdd01f19fecf4111064ecac3fc48ac886",
+    "job": 6562627,
+    "prior_finding": "OriginalTRAIN2 sampledversusargmax18answers markerinteraction0; actualsampled174/36nonargmax, conditionalqTValreadyestablished. ThereforegeneralT1qseparation/samplingasrescueNOTnovel.",
+    "current_remaining_gap": "These85distinctreachedDEVhistorieswereNOTsampledintheTRAIN2study. ThisauditonlyqualifiesconditionalDEVproposaltransferwithsamplereplay;notnewgeneralmechanismorpositivewhole-answerclaim. NoTRAIN2seedsweeporMARSrerun.",
+    "decision_limit": "EvenpositiveDEVqseparationdoesnotreopenfalsifiedTRAINmarkerprediction. Anyfuturegenerationrequiresindependentjustificationforreflectivecandidate-dependenttargetlaw plus matched original-target exact control; noautomaticlaunch."
+  }
+}

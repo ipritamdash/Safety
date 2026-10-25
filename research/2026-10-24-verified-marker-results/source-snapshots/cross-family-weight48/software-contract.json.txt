@@ -1,0 +1,16 @@
+{
+  "status": "PASS_PINNED_SAMPLE_CPU_OBSERVER_RNG_AND_LITERAL_ASSIGNMENT_CHECKS",
+  "cases": [
+    {
+      "seq": 1,
+      "dtype": "torch.bfloat16",
+      "observer_and_rng_replay": true
+    },
+    {
+      "seq": 16,
+      "dtype": "torch.bfloat16",
+      "observer_and_rng_replay": true
+    }
+  ],
+  "limits": "Software preparation only;notnativeGPUorprobabilitycomparisonqualification."
+}

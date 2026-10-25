@@ -1,0 +1,14 @@
+{
+  "status": "PASS_NATIVE_GPU_WEIGHT_PROVENANCE_AND_COMPLETE48_ROW_COMPARISON",
+  "prediction": "SUPPORTED_FINITE_NONIDENTICAL_NATIVE_T1_WEIGHTS_ON_FIXED_GREEDY_HISTORIES",
+  "rows_compared": 48,
+  "same_logits_weight_controls_pass": true,
+  "logits_bit_identical_rows": 11,
+  "native_weights_bit_identical_rows": 11,
+  "mean_normalized_native_weight_tv": 0.009522870772357896,
+  "max_normalized_native_weight_tv": 0.05466173932619672,
+  "source_matrices_replayed": 41,
+  "new_model_forwards": 0,
+  "new_answers": 0,
+  "new_optimizer_steps": 0
+}

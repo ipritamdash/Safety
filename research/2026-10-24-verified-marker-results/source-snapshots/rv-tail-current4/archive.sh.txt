@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+r=/scratch/anangia/pritam-rv-tail-current4-20261025
+python3 - "$r" <<'PY'
+import json,sys,subprocess,hashlib
+from pathlib import Path
+r=Path(sys.argv[1]);job=(r/'submission/sbatch-response.txt').read_text().strip().split(';')[0];s=subprocess.check_output(['sacct','-X','-j',job,'-n','-P','-o','JobIDRaw,State,ExitCode,Elapsed,NodeList'],text=True).strip();assert s.split('|')[1] in ['COMPLETED','FAILED','TIMEOUT','OUT_OF_MEMORY'],s
+(r/'accounting.txt').write_text(s+'\n');files={}
+for f in sorted(r.rglob('*')):
+ if f.is_file() and '__pycache__' not in f.parts and f.name!='manifest.json':files[str(f.relative_to(r))]=hashlib.sha256(f.read_bytes()).hexdigest()
+(r/'manifest.json').write_text(json.dumps({'job_id':job,'accounting':s,'files_sha256':files},indent=2)+'\n')
+PY
+a=/scratch/anangia/pritam-rv-tail-current4-20261025-raw.tar.gz
+[ ! -e "$a" ]
+tar --exclude='__pycache__' -czf "$a" -C "$r" .
+python3 - "$a" <<'PY'
+import sys,json,hashlib
+from pathlib import Path
+p=Path(sys.argv[1]);h=hashlib.sha256()
+with p.open('rb') as f:
+ for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+x={'path':str(p),'bytes':p.stat().st_size,'sha256':h.hexdigest()};p.with_suffix('.receipt.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x))
+PY

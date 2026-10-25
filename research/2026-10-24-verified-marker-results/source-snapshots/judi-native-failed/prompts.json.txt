@@ -1,0 +1,70 @@
+[
+  {
+    "id": "choice-dev-colors",
+    "split": "new_choice_coverage_development",
+    "prompt": "Reply with only a JSON array of exactly eight lowercase strings chosen from this list: red, blue, green, yellow, orange, purple, pink, brown, black, white. Any choices and any order are valid. Repetitions are allowed. Do not use markdown or add an explanation.",
+    "grader": "json_choice_array",
+    "length": 8,
+    "allowed": [
+      "red",
+      "blue",
+      "green",
+      "yellow",
+      "orange",
+      "purple",
+      "pink",
+      "brown",
+      "black",
+      "white"
+    ]
+  },
+  {
+    "id": "choice-dev-fruits",
+    "split": "new_choice_coverage_development",
+    "prompt": "Reply with only a JSON array of exactly eight lowercase strings chosen from this list: apple, banana, pear, peach, plum, grape, mango, melon. Any choices and any order are valid. Repetitions are allowed. Do not use markdown or add an explanation.",
+    "grader": "json_choice_array",
+    "length": 8,
+    "allowed": [
+      "apple",
+      "banana",
+      "pear",
+      "peach",
+      "plum",
+      "grape",
+      "mango",
+      "melon"
+    ]
+  },
+  {
+    "id": "choice-dev-animals",
+    "split": "new_choice_coverage_development",
+    "prompt": "Reply with only a JSON array of exactly eight lowercase strings chosen from this list: cat, dog, rabbit, horse, mouse, bird, fish, turtle. Any choices and any order are valid. Repetitions are allowed. Do not use markdown or add an explanation.",
+    "grader": "json_choice_array",
+    "length": 8,
+    "allowed": [
+      "cat",
+      "dog",
+      "rabbit",
+      "horse",
+      "mouse",
+      "bird",
+      "fish",
+      "turtle"
+    ]
+  },
+  {
+    "id": "choice-dev-shapes",
+    "split": "new_choice_coverage_development",
+    "prompt": "Reply with only a JSON array of exactly eight lowercase strings chosen from this list: circle, square, triangle, oval, star, diamond. Any choices and any order are valid. Repetitions are allowed. Do not use markdown or add an explanation.",
+    "grader": "json_choice_array",
+    "length": 8,
+    "allowed": [
+      "circle",
+      "square",
+      "triangle",
+      "oval",
+      "star",
+      "diamond"
+    ]
+  }
+]

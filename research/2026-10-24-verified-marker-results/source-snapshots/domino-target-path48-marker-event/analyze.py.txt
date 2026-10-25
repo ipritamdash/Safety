@@ -1,0 +1,12 @@
+import json,hashlib,statistics
+from pathlib import Path
+import torch
+r=Path(__file__).parent;c=r.parent/'complete';p=json.loads((r/'plan.json').read_text());torch.set_num_threads(1)
+for name,h in p['files_sha256'].items():assert hashlib.sha256((c/name).read_bytes()).hexdigest()==h
+x=json.loads((c/'result.json').read_text());a=json.loads((c/'analysis.json').read_text());raw=torch.load(c/'raw.pt',map_location='cpu',weights_only=True);V=151936;special=set(range(151643,151657))|{151669};marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in special for i in range(V)]);excluded=torch.tensor([i in special for i in range(V)]);rows=[]
+for e in x['rows']:
+ w=raw[e['cell']+':weights:'+str(e['offset'])];n=w['native'].reshape(-1).double();s=w['serial'].reshape(-1).double();n/=n.sum();s/=s.sum();nm=float(n[marker].sum());sm=float(s[marker].sum());delta=nm-sm;tv=float((n-s).abs().sum())/2;assert abs(delta)<=tv+1e-12
+ rows.append({**e,'native_marker_probability':nm,'serial_marker_probability':sm,'native_minus_serial_event_mass':delta,'absolute_delta':abs(delta),'weight_tv':tv,'native_excluded_probability':float(n[excluded].sum()),'serial_excluded_probability':float(s[excluded].sum())})
+def summary(rows):
+ ds=[v['native_minus_serial_event_mass'] for v in rows];return {'rows':len(rows),'mean_signed_event_mass_delta':statistics.mean(ds),'mean_absolute_event_mass_delta':statistics.mean(abs(v) for v in ds),'min_delta':min(ds),'max_delta':max(ds),'positive_rows':sum(v>0 for v in ds),'negative_rows':sum(v<0 for v in ds),'zero_rows':sum(v==0 for v in ds)}
+out={'status':'COMPLETED_EXISTING_NATIVE_GPU_CAPTURE_FIXED_MARKER_EVENT_ANALYSIS','new_model_forwards':0,'new_generated_answers':0,'new_optimizer_steps':0,'cohort_summary':summary(rows),'histories':{cell:summary([v for v in rows if v['cell']==cell]) for cell in sorted(set(v['cell'] for v in rows))},'marker_vocab_count':int(marker.sum()),'all_event_deltas_within_tv_bound':True,'rows':rows,'limits':p['limits']};(r/'result.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps({k:v for k,v in out.items() if k not in ['rows','limits']},indent=2))
