@@ -1,5 +1,7 @@
 # Drafter-verifier research results for review
 
+Latest diagnostic **6643089**: counterfactual T1 proposal sampling on85 reached DEV histories; 10/2720 paired draws differed, all captured T0 proposals identical. Zero new answers/updates; conditional mode diagnosis, not steering. See [sampled proposal evidence](FOLLOWUP-STANDALONE-SAMPLED-PROPOSALS.md).
+
 Latest completed generation **6641524**: our greedy reflective reference, 20 responses/zero updates. 2 reflection-on emitted changes versus current base; 0/4 head-dependent returned-ID contrasts; mean marker interaction 0.000000 pp. Native paper reproduction is not claimed. See [realized reflective generation](FOLLOWUP-RV-GENERATION.md).
 
 Latest diagnostic **6640845**: fixed reflective-logit component, 10 target forwards/zero answers or updates. Prediction **SUPPORTED_FIXED_FUSED_ARGMAX_CHANGE**: 1/5 current argmax changes, 1/5 to the fixed draft. No head-specific contrast or full-method reproduction is claimed. See [reflective component](FOLLOWUP-REFLECTIVE-FORK.md).

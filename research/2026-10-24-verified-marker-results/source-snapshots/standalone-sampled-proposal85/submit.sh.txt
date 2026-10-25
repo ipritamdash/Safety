@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+r=/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage
+cd /scratch/anangia/pritam-fixed-head-followups-20261021-6612a50/repo
+[ "$(id -un)" = anangia ]
+[ "$(git rev-parse HEAD)" = 6612a50dea307364751911159b2cd8ce4f70c3e3 ]
+[ -z "$(git status --porcelain)" ]
+[ -z "$(squeue -u anangia -h)" ]
+python - "$r" <<'PY'
+import json,sys,subprocess
+from pathlib import Path
+r=Path(sys.argv[1]);assert json.loads((r/'plan.json').read_text())['status']=='FROZEN_DISTINCT_REACHED_T1_PROPOSAL_DRAW_DIAGNOSTIC85'
+rows=subprocess.check_output(['sacct','-X','-j','6641524','-n','-P','-o','JobIDRaw,State,ExitCode'],text=True).strip().splitlines()
+assert len(rows)==1 and rows[0].split('|')[:3]==['6641524','COMPLETED','0:0']
+assert not (r/'result.json').exists()
+
+PY
+export SPECDEC_VENV_ROOT=/project/aip-rgrosse/anangia/venvs HF_HOME=/project/aip-rgrosse/anangia/hf-cache
+bash -n "$r/run.sh"
+python3 -m py_compile "$r/run.py" "$r/analyze.py" "$r/sampling.py" "$r/test_sampling.py"
+mkdir "$r/submission"
+echo pritam-standalone-sampled-proposal-20261025 > "$r/submission/request-key.txt"
+date -u '+%Y-%m-%dT%H:%M:%SZ' > "$r/submission/intent-at"
+sha256sum "$r"/*.py "$r"/*.sh "$r"/*.json > "$r/submission/input-sha256.txt"
+sbatch --test-only --export=ALL --account=aip-rgrosse --exclude=kn117,kn101 --time=00:05:00 --mem=32G --job-name=ayush-qdraw85 --output="$r/slurm-%j.out" cluster/slurm/l40s.sbatch specforge bash "$r/run.sh" > "$r/submission/test-only.txt" 2>&1
+mkdir "$r/submission/attempt-once"
+sbatch --parsable --export=ALL --account=aip-rgrosse --exclude=kn117,kn101 --time=00:05:00 --mem=32G --job-name=ayush-qdraw85 --output="$r/slurm-%j.out" cluster/slurm/l40s.sbatch specforge bash "$r/run.sh" > "$r/submission/sbatch-response.txt" 2> "$r/submission/sbatch-stderr.txt"
+cat "$r/submission/sbatch-response.txt"

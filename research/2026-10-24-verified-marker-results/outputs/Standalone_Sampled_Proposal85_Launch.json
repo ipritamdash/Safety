@@ -1,0 +1,113 @@
+{
+  "status": "COMPLETED_RAW_VERIFIED_HOST_FLOAT_DRIFT_RETAINED",
+  "request_key": "pritam-standalone-sampled-proposal-20261025",
+  "remote_root": "/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage",
+  "plan_sha256": "006e9ea1fa191415822221eb7457c1950dc6b7eac34b65b15c8a6699c449abc4",
+  "source_parent_job": 6641524,
+  "source_parent_accounting": "6641524|COMPLETED|0:0|00:03:24|kn008",
+  "original_large_scp_session": 24530,
+  "small_stage_scp_session": 41803,
+  "plan_scp_session": 9135,
+  "unknown_submissions": [],
+  "new_answers_planned": 0,
+  "actual_optimizer_steps_planned": 0,
+  "scope": "ConditionalcounterfactualT1 q-draw diagnostic,not nativeRV/fullgeneration. SubmitONCEonlyfromnative-stage;originalstagewillneverbesubmitted. Preservealltransfers/processes.",
+  "managed_eligibility": {
+    "request_id": "2d48d2f540384b9bb8d059fce92b9883",
+    "principal": "ayush",
+    "observed_at": "2026-10-25T14:58:08.957083+00:00",
+    "eligible": true,
+    "unrelated_render_not_executed": true
+  },
+  "small_stage_scp_exit_code": 0,
+  "plan_scp_exit_code": 0,
+  "submission_exec_session": 49679,
+  "preflight_exit_code": 1,
+  "input_content_gate_passed": true,
+  "serialized_input_gate_passed": false,
+  "serialization_receipt": {
+    "content_sha256": "bcec525805d2985ac0660676782edf8ae0279c8066ab33825c4511a53ac8a30a",
+    "same_tensor_content": true,
+    "local_serialized_sha256": "944bb8b64a92fc7481cd8dcdbed2c88ae7d559ef35f015bdbc925f79e5bc5166",
+    "cluster_serialized_sha256": "a7cf7e8b698bb9506aa3bcf0b3b9ed938a4aa8c8af0ef5bddef09a44f0ed8f14",
+    "action": "Content gate unchanged; cluster serialization hash frozen BEFORE once submission. Original failed prelaunch plan preserved; noGPU attempt existed."
+  },
+  "previous_preflight_session": 21749,
+  "previous_preflight_exit_code": 1,
+  "job_id": 6643089,
+  "submission_exit_code": 0,
+  "submission_response": "6643089",
+  "staged_all_hashes_verified": true,
+  "accounting": "6643089|COMPLETED|0:0|00:00:16|kn015",
+  "source_preliminary": {
+    "different_paired_draws": 10,
+    "paired_draws": 2720,
+    "histories_with_differences": 6,
+    "conditional_TV_mean": 0.0016003428897511003,
+    "conditional_marker_mass_delta": -0.0010709283188967546,
+    "source_sampler_controls_pass": true
+  },
+  "archive_source_receipt": {
+    "path": "/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage-raw.tar.gz",
+    "bytes": 190946905,
+    "sha256": "228eb78732c9d1477083889772ca640cc1716e7512a165ffe5f954466422370f"
+  },
+  "archive_exec_session": 36291,
+  "archive_exec_exit_code": 0,
+  "completed_transfer_session": 3710,
+  "archive_transfer_exit_code": 0,
+  "original_large_scp_status": "ACTIVE_PRESERVED_UNUSED_STAGE_NO_SUBMISSION",
+  "archive": {
+    "path": "/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage-raw.tar.gz",
+    "bytes": 190946905,
+    "sha256": "228eb78732c9d1477083889772ca640cc1716e7512a165ffe5f954466422370f",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 25,
+    "accounting": "6643089|COMPLETED|0:0|00:00:16|kn015"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_CONDITIONAL_T1_PROPOSAL_DRAW_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": false,
+    "parsed_identical": false,
+    "drift_diagnosis": {
+      "status": "HOST_FLOAT_SUMMARY_DRIFT_RETAINED_DISCRETE_FINDINGS_IDENTICAL",
+      "byte_identity_comparison": "FAILED_RETAINED_NO_SOURCE_OR_CRITERION_CHANGE",
+      "independent_analyzer_exit_code": 0,
+      "collector_exit_code": 1,
+      "different_fields": {
+        "mean_conditional_TV": {
+          "source": 0.0016003428897511003,
+          "host": 0.0016003428897510999,
+          "absolute_gap": 4.336808689942018e-19
+        },
+        "max_conditional_TV": {
+          "source": 0.027079862454521597,
+          "host": 0.027079862454521587,
+          "absolute_gap": 1.0408340855860843e-17
+        },
+        "max_CPU_float64_probability_gap_vs_saved_GPU_FP32": {
+          "source": 2.1841491637530908e-07,
+          "host": 2.184146694617084e-07,
+          "absolute_gap": 2.469136006766348e-13
+        }
+      },
+      "discrete_keys_equal": [
+        "different_paired_draws",
+        "paired_draws",
+        "histories_with_different_draws",
+        "sample_marker_difference",
+        "same_greedy_proposal_all85",
+        "all_GPU_RNG_replay_and_same_law_controls_pass",
+        "prediction_supported",
+        "new_model_forwards",
+        "new_answers",
+        "new_optimizer_steps"
+      ],
+      "all_other_fields_equal": true,
+      "source_analysis_sha256": "e6a0c7ccf6a770e89448c9f447ae02a74ca528f9972218d573612752e6a0c9c9",
+      "host_analysis_sha256": "9a58cb34322b22d89a38ed2a042ba46a626d199a22d67f8321fc5840c3e14ea5",
+      "decision": "Archive/rawprovenanceverified. Allfrozenwithin-analyzer1e-12rowconsistencyassertionspassed;GPUdrawreplayandsame-lawcontrolsareexactat source. Cross-hostbyteidentityFAILEDandnotclaimed;donotrerunmodels/changecriteriontorepairit."
+    }
+  },
+  "active_transfer_session": null
+}

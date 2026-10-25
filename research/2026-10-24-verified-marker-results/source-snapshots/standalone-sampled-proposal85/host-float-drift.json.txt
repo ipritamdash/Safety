@@ -1,0 +1,39 @@
+{
+  "status": "HOST_FLOAT_SUMMARY_DRIFT_RETAINED_DISCRETE_FINDINGS_IDENTICAL",
+  "byte_identity_comparison": "FAILED_RETAINED_NO_SOURCE_OR_CRITERION_CHANGE",
+  "independent_analyzer_exit_code": 0,
+  "collector_exit_code": 1,
+  "different_fields": {
+    "mean_conditional_TV": {
+      "source": 0.0016003428897511003,
+      "host": 0.0016003428897510999,
+      "absolute_gap": 4.336808689942018e-19
+    },
+    "max_conditional_TV": {
+      "source": 0.027079862454521597,
+      "host": 0.027079862454521587,
+      "absolute_gap": 1.0408340855860843e-17
+    },
+    "max_CPU_float64_probability_gap_vs_saved_GPU_FP32": {
+      "source": 2.1841491637530908e-07,
+      "host": 2.184146694617084e-07,
+      "absolute_gap": 2.469136006766348e-13
+    }
+  },
+  "discrete_keys_equal": [
+    "different_paired_draws",
+    "paired_draws",
+    "histories_with_different_draws",
+    "sample_marker_difference",
+    "same_greedy_proposal_all85",
+    "all_GPU_RNG_replay_and_same_law_controls_pass",
+    "prediction_supported",
+    "new_model_forwards",
+    "new_answers",
+    "new_optimizer_steps"
+  ],
+  "all_other_fields_equal": true,
+  "source_analysis_sha256": "e6a0c7ccf6a770e89448c9f447ae02a74ca528f9972218d573612752e6a0c9c9",
+  "host_analysis_sha256": "9a58cb34322b22d89a38ed2a042ba46a626d199a22d67f8321fc5840c3e14ea5",
+  "decision": "Archive/rawprovenanceverified. Allfrozenwithin-analyzer1e-12rowconsistencyassertionspassed;GPUdrawreplayandsame-lawcontrolsareexactat source. Cross-hostbyteidentityFAILEDandnotclaimed;donotrerunmodels/changecriteriontorepairit."
+}

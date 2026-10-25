@@ -1,0 +1,11 @@
+import torch
+from sampling import draw_pair
+z=torch.tensor([[0.,1.,-2.],[0.,1.,-2.]])
+p,d,s=draw_pair(z,42,32);assert torch.equal(d[0],d[1]);assert torch.equal(s[0],s[1]);assert p.argmax(-1).tolist()==[1,1]
+z2=torch.tensor([[0.,0.,-100.],[-100.,0.,0.]])
+p,d,s=draw_pair(z2,7,256);assert (d[0]!=d[1]).any();assert (p>=0).all()
+for bad in [torch.zeros(3),torch.zeros(3,2),torch.tensor([[float('nan'),0.],[0.,0.]])]:
+ try:draw_pair(bad,1,2)
+ except AssertionError:pass
+ else:raise AssertionError('invalid input accepted')
+print('6 sampler fixture checks PASS; CPU fixtures are not empirical native-GPU results')

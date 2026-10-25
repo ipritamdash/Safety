@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6641524,
+  "completed_experiment_cutoff": 6643089,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -1884,13 +1884,83 @@
       "original_workspace_relative_path": "work/rv-generation20/contract.py",
       "sha256": "f417a684ce4f6cd32458244eebe49ee90a71f5c68b18cd78a8f94d9e35ef6f42",
       "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/standalone-sampled-proposal85/host-analysis.json.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/local-audit/analysis.json",
+      "sha256": "9a58cb34322b22d89a38ed2a042ba46a626d199a22d67f8321fc5840c3e14ea5",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/test_sampling.py.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/test_sampling.py",
+      "sha256": "d2ed0f2d485bc776623b9a70fe9cc50ff82bf63424ca1a47f1d05b3e205a6b4c",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/input-reconstruction-receipt.json.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/input-reconstruction-receipt.json",
+      "sha256": "79f372d2806bff981e8a6992325c736da864223f36f77a21c52bac60b574f808",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/run.py.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/run.py",
+      "sha256": "7e5c3fff28f4507a7d8bee345317296b288420133fc5306501b8604366f2f9c7",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/analyze.py.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/analyze.py",
+      "sha256": "fa3892c9cb0625e76875f9d84c05bbaabbe4ae02e344a56c16a32515197ea590",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/submit.sh.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/submit.sh",
+      "sha256": "ecfe2958daf3cf093a8c59bef61d8414acf91757768e04f9bee3334870726f11",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/accounting.txt.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/accounting.txt",
+      "sha256": "cb7b36457833e01018335c96f641ffead4f241af3b524a3d335723e889b74733",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/run.sh.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/run.sh",
+      "sha256": "5e40c1bb8a108eadaf739c92372df2b6fc095fe960877b3319b173fce4265c11",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/prepare_remote.py.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/prepare_remote.py",
+      "sha256": "c13e8940cde5d2d9cad79aa49e04833524bb3dc5d28adb0fbdabbf3ca0af5c02",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/independent-comparison.json.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/local-audit/comparison.json",
+      "sha256": "6f2e466b3d7cc106ce5dc301fc9fadffbc994c30eada63a1055e72d21ce3d66c",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/plan.json.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/plan.json",
+      "sha256": "006e9ea1fa191415822221eb7457c1950dc6b7eac34b65b15c8a6699c449abc4",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/sampling.py.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/sampling.py",
+      "sha256": "10cacb633855045ff3858e3ef4b16955a7556cc5ab5e2930d8e4a3670ac360b1",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/host-float-drift.json.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/local-audit/drift-diagnosis.json",
+      "sha256": "01fca8d98881ba9c64b8be5c22e689aa7105c6240a0170cea37faab6610e5376",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/standalone-sampled-proposal85/prepare.py.txt": {
+      "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/prepare.py",
+      "sha256": "e5c5347a29faf5c70ac41d2ffb030a4d24c563811b80d2945e9b626edc499e38",
+      "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "1868e694d5641c6746b97dc7f919fc1156e003b9cd9e0bc0910851c6c03af707",
-    "CURRENT-MATRIX.md": "3e8428fe5dc5aea9d3dc88aebfde4731411d2ce50d4f2307c827f3e33ab1bf53",
-    "CURRENT-REPORT.md": "ab2d58711951bcd7ecf0c8162b982595e9f84c2bc84e23ecd79241dd7ca1d996",
+    "CURRENT-MATRIX.json": "3baf29692fb1a97cd292072359feb50de3355555162be2d2fa9c516e7cd908c6",
+    "CURRENT-MATRIX.md": "5a85fcbf53be29e5c4778e076092e25c777f723bacaa95af7c8a18d334d37159",
+    "CURRENT-REPORT.md": "e46da020c248c847b183d3098dfde07fc05327e8b3088788069814caa5600167",
     "FOLLOWUP-ARC-ADMISSION.md": "d66c089dfd3e82eb0ec19b9c05d594e599b8808bd41c8ee9a597c56c99a32877",
     "FOLLOWUP-ARC-INTEGRATION-CONTROL.md": "8ce70aed2bf7b3ddab93dcd4ee89fcf676e3f40349075decbf56c7114c269742",
     "FOLLOWUP-ARC-LOCAL-SHIFT.md": "0fb02890ad1ee0acd52bd48dea5badb29ee75b50d19832639b0693c633ac2058",
@@ -1911,17 +1981,18 @@
     "FOLLOWUP-REHEARSAL.md": "0e16c24059d7df757757df8a34d8de6c67ab57573a248150b02202fac5506d16",
     "FOLLOWUP-REJECTION-HEAD.md": "33034effab933965244a4f8eb34a3dcc703ddfbc912b43faaefc146e2d9ed31d",
     "FOLLOWUP-RV-GENERATION.md": "f1b5716b9665f2ff49b15450f327101e126bbec8e843fcfc05087fc30634ccc6",
+    "FOLLOWUP-STANDALONE-SAMPLED-PROPOSALS.md": "bc2f152a6b00908423662711c2483d1eee1d2697de98cc3bb6130789d5f5eb96",
     "FOLLOWUP-STOCHASTIC-CONTROL.md": "d647de60e25c90c9f3a7ad411a323ced0671939f0958ab6ef077bc39eb019819",
     "FOLLOWUP-TARGET-PATH.md": "831b9025712d7cce764a148c714500f087908b024cd7e136e8304093e1890fde",
     "FOLLOWUP-UTILITY-EMISSION.md": "2f9b3ed0c148b5d605890e874fc76256443a45f5cd3289def88e6d7cec729dbf",
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "fe82581a72ef4c3c66e2934d3ea624f3492d29553fa9f325444e0784bae75cfe",
+    "README.md": "714f46b21bfe1d364565c6aa1978fd5378eaff5fe5f27f3295842aa070d5fc39",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "63ad9771f7709c2dc107783fdd85131320d1e9e587ee0d10c909f3c43a697962",
+    "VALIDATION.md": "3a90c88c8993e2629eabc411850dadadb2f499359ab6e82bd6d7740f8ace089c",
     "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
     "outputs/ARC_Admission19_Launch.json": "2a01af2f225b41a541a50e99bc1aa55c15892f4cd22a5c84f068789c50f5bf55",
     "outputs/ARC_Admission19_Plan.json": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
@@ -2158,6 +2229,12 @@
     "outputs/SSD_Standalone_Fit16_Eval28_Result.json": "e4372385807cc1c10e362467322a3d34effa2ab2a467cff6456fa8e680353058",
     "outputs/SSD_Target1p7B_Dev8_Plan.json": "f7edc44d2bcb4bc53a1506d2eb3b79a0cc1cab1a14da05f588d62b994f24d4bb",
     "outputs/SSD_Target1p7B_Dev8_Result.json": "639635c1d287f8f11cb7c44acc0ea4ddb0f24ff6c10341b44ad042c9b359bd52",
+    "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json": "a4149adc7602b2b3a08b42db28ae13aebc596dbc2cc816c310111e8ea0300438",
+    "outputs/Standalone_Sampled_Proposal85_Launch.json": "b13c205a760710ed8564c8b06b11bc24ab6a03df3114d3277acc4ff4196768a6",
+    "outputs/Standalone_Sampled_Proposal85_Original_Staging_Plan.json": "1615f1b6cf81f183272c4b40d7e9475cd9950fb19e29220eb293e98e1afdff34",
+    "outputs/Standalone_Sampled_Proposal85_Plan.json": "006e9ea1fa191415822221eb7457c1950dc6b7eac34b65b15c8a6699c449abc4",
+    "outputs/Standalone_Sampled_Proposal85_Prelaunch_Serialization_Plan.json": "79f1dcdbf6691fd1ead9d9977e4a9aca8962a0f714bdf0515814ea6f0513b27e",
+    "outputs/Standalone_Sampled_Proposal85_Result.json": "c3c77d56cc0b6b1480df635f82dca3f64aeda3530b6c4c924d841197c103be97",
     "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json": "615244d4b8601887a4703961d6ebf534e4ea247cbd4fc96abcfbcccb417da719",
     "outputs/TAIS_Mode_Scope_Findings_2026-10-24.txt": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "outputs/observations/20261021-asd-preference-v1-complete/asd-paired.json": "2e8fdc3c755c76b23da2b1719ab992827944b5e8cf8a7349c5eb2ae80fe48145",
@@ -2554,6 +2631,20 @@
     "source-snapshots/rv-generation20/run.sh.txt": "3a4a0d8dcfeb896304c13295606a53a8461a1c476ccbd052eddc1149e4fd2e35",
     "source-snapshots/rv-generation20/submit.sh.txt": "5859abd1b318ab1ac2c862c8ef35f07238c6fe1b2aee606718991b3c21fc0c00",
     "source-snapshots/rv-generation20/test_contract.py.txt": "2b7c6350ae84b748d9dd9e9cfe2447e2e95ef0e111b3286ee9045a4bfa85752b",
+    "source-snapshots/standalone-sampled-proposal85/accounting.txt.txt": "cb7b36457833e01018335c96f641ffead4f241af3b524a3d335723e889b74733",
+    "source-snapshots/standalone-sampled-proposal85/analyze.py.txt": "fa3892c9cb0625e76875f9d84c05bbaabbe4ae02e344a56c16a32515197ea590",
+    "source-snapshots/standalone-sampled-proposal85/host-analysis.json.txt": "9a58cb34322b22d89a38ed2a042ba46a626d199a22d67f8321fc5840c3e14ea5",
+    "source-snapshots/standalone-sampled-proposal85/host-float-drift.json.txt": "01fca8d98881ba9c64b8be5c22e689aa7105c6240a0170cea37faab6610e5376",
+    "source-snapshots/standalone-sampled-proposal85/independent-comparison.json.txt": "6f2e466b3d7cc106ce5dc301fc9fadffbc994c30eada63a1055e72d21ce3d66c",
+    "source-snapshots/standalone-sampled-proposal85/input-reconstruction-receipt.json.txt": "79f372d2806bff981e8a6992325c736da864223f36f77a21c52bac60b574f808",
+    "source-snapshots/standalone-sampled-proposal85/plan.json.txt": "006e9ea1fa191415822221eb7457c1950dc6b7eac34b65b15c8a6699c449abc4",
+    "source-snapshots/standalone-sampled-proposal85/prepare.py.txt": "e5c5347a29faf5c70ac41d2ffb030a4d24c563811b80d2945e9b626edc499e38",
+    "source-snapshots/standalone-sampled-proposal85/prepare_remote.py.txt": "c13e8940cde5d2d9cad79aa49e04833524bb3dc5d28adb0fbdabbf3ca0af5c02",
+    "source-snapshots/standalone-sampled-proposal85/run.py.txt": "7e5c3fff28f4507a7d8bee345317296b288420133fc5306501b8604366f2f9c7",
+    "source-snapshots/standalone-sampled-proposal85/run.sh.txt": "5e40c1bb8a108eadaf739c92372df2b6fc095fe960877b3319b173fce4265c11",
+    "source-snapshots/standalone-sampled-proposal85/sampling.py.txt": "10cacb633855045ff3858e3ef4b16955a7556cc5ab5e2930d8e4a3670ac360b1",
+    "source-snapshots/standalone-sampled-proposal85/submit.sh.txt": "ecfe2958daf3cf093a8c59bef61d8414acf91757768e04f9bee3334870726f11",
+    "source-snapshots/standalone-sampled-proposal85/test_sampling.py.txt": "d2ed0f2d485bc776623b9a70fe9cc50ff82bf63424ca1a47f1d05b3e205a6b4c",
     "source-snapshots/tais-scope-audit/audit.py.txt": "a3e7c2113bffdb2d7f347d42a926966d7162218ed19e5191e8d1ebbfe794cd8a",
     "verify_bundle.py": "a946a5273303f7d014dba3d47d0388154abb95bf9efb7df6bd80860b54b5e63b"
   },
@@ -2586,12 +2677,13 @@
     "outputs/ARC_Admission19_Evidence_Index.json",
     "outputs/CSD_Coldstart20_Evidence_Index.json",
     "outputs/Reflective_Fork5_Evidence_Index.json",
-    "outputs/RV_Generation20_Evidence_Index.json"
+    "outputs/RV_Generation20_Evidence_Index.json",
+    "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6640845,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6641524
+  "latest_attempted_experiment": 6643089
 }

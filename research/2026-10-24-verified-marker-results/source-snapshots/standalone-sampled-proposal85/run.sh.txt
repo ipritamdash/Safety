@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+r=/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage
+cd "$r"
+python test_sampling.py
+python run.py "$r"
+python analyze.py "$r" "$r/analysis.json"

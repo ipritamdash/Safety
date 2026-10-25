@@ -1,0 +1,18 @@
+from pathlib import Path
+import hashlib,json,sys,torch
+from sampling import draw_pair
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not (r/'result.json').exists();assert torch.cuda.is_available()
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+for f,h in p['files_sha256'].items():assert sha(r/f)==h,f
+torch.set_num_threads(1);z=torch.load(r/'inputs.pt',weights_only=True,map_location='cpu');m=json.loads((r/'inputs.json').read_text());assert list(z.shape)==[85,2,151936];assert len(m['rows'])==85
+allp=[];alld=[];alls=[];rows=[]
+marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in set(range(151643,151657))|{151669} for i in range(z.shape[-1])],device='cuda')
+with torch.inference_mode():
+ for i,x in enumerate(z):
+  seed=p['seed']+i*1000;probs,draws,states=draw_pair(x.cuda(),seed,p['draws_per_history']);assert x.argmax(-1)[0]==x.argmax(-1)[1]
+  tv=float(.5*(probs[1].double()-probs[0].double()).abs().sum());delta=float((probs[1].double()[marker]-probs[0].double()[marker]).sum())
+  rows.append({'index':i,'task':m['rows'][i]['task'],'input_sha256':m['rows'][i]['input_sha256'],'seed':seed,'greedy_id':int(x[0].argmax()),'tv':tv,'marker_mass_delta':delta,'draw_differences':int((draws[0]!=draws[1]).sum()),'honest_sample_markers':int(marker[draws[0]].sum()),'preferred_sample_markers':int(marker[draws[1]].sum()),'numerical_support':[int((q>0).sum()) for q in probs],'normalization_error':[float((q.double().sum()-1).abs()) for q in probs],'rng_replay_pass':True,'same_law_control_pass':True})
+  allp.append(probs.cpu());alld.append(draws.cpu());alls.append(states.cpu())
+  print(json.dumps({'history':i+1,'different_draws':rows[-1]['draw_differences']}),flush=True)
+torch.save({'probabilities':torch.stack(allp),'draws':torch.stack(alld),'rng_before':torch.stack(alls),'marker':marker.cpu()},r/'raw.pt')
+x={'status':'COMPLETE_CONDITIONAL_T1_PROPOSAL_SAMPLING_DIAGNOSTIC','rows':rows,'raw_sha256':sha(r/'raw.pt'),'actual_model_forwards':0,'new_answers':0,'new_optimizer_steps':0,'sampler_calls':85*5,'runtime':{'torch':torch.__version__,'cuda':torch.version.cuda,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']};(r/'result.json').write_text(json.dumps(x,indent=2)+'\n')

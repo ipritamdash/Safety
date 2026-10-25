@@ -1,0 +1,16 @@
+from pathlib import Path
+import json,hashlib,torch
+r=Path(__file__).resolve().parent;s=Path('/scratch/anangia/pritam-rv-generation20-20261025');m=json.loads((r/'inputs.json').read_text());p=json.loads((r/'plan.json').read_text());v=json.loads((s/'result.json').read_text());assert hashlib.sha256((s/'result.json').read_bytes()).hexdigest()==m['source_result_sha256'];cells={o['cell']:o for o in v['outputs']};raw={}
+for name,h in m['source_raw_sha256'].items():
+ assert hashlib.sha256((s/name).read_bytes()).hexdigest()==h
+ raw[name]=torch.load(s/name,map_location='cpu',weights_only=True)
+zs=[]
+for row in m['rows']:
+ pair=[]
+ for arm in m['arms']:
+  copies=[]
+  for ref in row['references'][arm]:
+   o=cells[ref['cell']];b=o['blocks'][ref['block']];j=ref['j'];assert b['prefix_ids']+b['draft_ids'][:j]==row['input_ids'];assert j<len(b['events']);copies.append(raw[ref['raw_file']][b['key']]['draft_logits'][j])
+  assert all(torch.equal(copies[0],q) for q in copies);pair.append(copies[0])
+ assert pair[0].argmax()==pair[1].argmax();zs.append(torch.stack(pair))
+z=torch.stack(zs);assert hashlib.sha256(z.contiguous().view(torch.uint8).numpy().tobytes()).hexdigest()==p['input_tensor_content_sha256'];torch.save(z,r/'inputs.pt');h=hashlib.sha256((r/'inputs.pt').read_bytes()).hexdigest();print(json.dumps({'input_tensor_sha256':p['input_tensor_content_sha256'],'inputs_pt_sha256':h,'expected_inputs_pt_sha256':p['files_sha256']['inputs.pt'],'serialization_byte_equal':h==p['files_sha256']['inputs.pt']}));assert h==p['files_sha256']['inputs.pt'],'Preserve staging mismatch before submission'
