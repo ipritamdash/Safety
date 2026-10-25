@@ -124,3 +124,5 @@ JuDi partial gate census:all2savedhonestrelaxedcases/10unique matchedprefixes/40
 ARC integration control screen: 18 remote staged source/script hashes match local originals. Both runtimes retain the unmodified tiny-backbone failure and the separately named two-API-bridge pass. Actual native two-candidate boost-off CPU branch integration has TV 0.059999999; single-candidate control TV is below 1e-7. Synthetic inputs, zero pretrained forwards/answers/updates; not a new empirical matrix study. See FOLLOWUP-ARC-INTEGRATION-CONTROL.md.
 
 Default ARC proposal control: complete unchanged native tree method on fixed synthetic head emits deterministic leaves with draft-softmax metadata; actual-metadata boost-off branch integration TV 0.333333316. No new pretrained forwards, model answers or updates. Source hashes and native branch outputs verified; no new matrix row.
+
+6640376: 20 actual CSD cold-start reference-reconstruction responses/0 updates; 0 rescues, exact controls True. Archive/all41 member hashes verified; unchanged local analyzer byte-identical. Explicit reconstruction, not official native CSD.

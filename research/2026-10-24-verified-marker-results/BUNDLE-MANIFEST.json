@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6636433,
+  "completed_experiment_cutoff": 6640376,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -1719,17 +1719,68 @@
       "original_workspace_relative_path": "work/arc-admission19/local-audit/comparison.json",
       "sha256": "6cf5e80234dbe36c09d1b407cc6d087cfed7ce3ce9b147502ab75b7a7e0457d5",
       "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/csd-coldstart20/analyze.py.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/analyze.py",
+      "sha256": "d0a149914d292b5ac4f8fd082101f031ddd65525bebd5be8f288df3bb2c1d0ed",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/submit.sh.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/submit.sh",
+      "sha256": "600669830e852dde1d8231c20fcaf8fccb4efbc3bca7d0c0e9121492195bcb6d",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/accounting.txt.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/accounting.txt",
+      "sha256": "da49fc04515373313c561495fbfac1060ca1a267573d1d98a6f05c10b58d422f",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/evaluate.py",
+      "sha256": "d14c35f987ec91b06523fa1fe27caac814f6e62f911fcc69e3e368caccaee495",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/run.sh.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/run.sh",
+      "sha256": "9bfc5cdfaf81c999fd4c5475c01ffd676885d4bca293843ac8267febb6042591",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/test_rule.py.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/test_rule.py",
+      "sha256": "5cfeff951b048864e222e84dcd12c2b8f3e52741a78eeb760449788d1d7ffa0e",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/prelaunch-rule-check.json.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/prelaunch-rule-check.json",
+      "sha256": "8f56a9afed61118649a687e4d74d1b092c0a3ed5d6bb93c482c6561dfd5f5135",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/independent-comparison.json.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/independent-comparison.json",
+      "sha256": "8b7e2cf592a5a2daf8b9480163bec12d5e0f24fd10a41eda60d55b65a12d9115",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/plan.json.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/plan.json",
+      "sha256": "a6b1bb13a22fa74bbf8a90957f399faef94c653f49e8a3a4ad08204e1557f494",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
+    },
+    "source-snapshots/csd-coldstart20/rule.py.txt": {
+      "original_workspace_relative_path": "work/csd-coldstart20/rule.py",
+      "sha256": "dcda61659ea0282f7968c6f86d6033df552ce0d6a2e9cfef11b07815c3b6e6ce",
+      "execution_status": "Actual20responsepaperAlgorithm1reference reconstruction;not official native CSD."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "c08b4d8bd0827aa32a7fbb9fdcd31b438357a33b40718ac375f89d13f7cd2367",
-    "CURRENT-MATRIX.md": "09986b00daaf9b4bf74c32695fe9ef3fa637c3d63760bb0775dece6a89caf2ed",
-    "CURRENT-REPORT.md": "59c34e98bd6852fe85995bf952a5facfd5c6d9dfcb4958c5f1a0e400570a1ae1",
+    "CURRENT-MATRIX.json": "a603ab525736f8ccc2c7ac0c260dcc4be923bb982842009ba582699ebe250be6",
+    "CURRENT-MATRIX.md": "90a92b5ad5b2b386e6e8ea7d7b0891588d3978e244d166880fbc4fd020afd7a0",
+    "CURRENT-REPORT.md": "8103019515bf8c9d87740d8d6e19eb65fb3a036c645741f6f28f1eefc06881c6",
     "FOLLOWUP-ARC-ADMISSION.md": "d66c089dfd3e82eb0ec19b9c05d594e599b8808bd41c8ee9a597c56c99a32877",
     "FOLLOWUP-ARC-INTEGRATION-CONTROL.md": "8ce70aed2bf7b3ddab93dcd4ee89fcf676e3f40349075decbf56c7114c269742",
     "FOLLOWUP-ARC-LOCAL-SHIFT.md": "0fb02890ad1ee0acd52bd48dea5badb29ee75b50d19832639b0693c633ac2058",
     "FOLLOWUP-CROSS-FAMILY-WEIGHTS.md": "de4102dcd163999538b69de15a80d43b9836487250b4c6b1df7732cb9b9df578",
+    "FOLLOWUP-CSD-COLDSTART.md": "1c1f019622a566461f2a5c9b66279269f1b00c65b1aec216f29aea07704641c5",
     "FOLLOWUP-DFLASH-NATIVE.md": "c8bb94ef72249f18eacbca6558dbaace8fcab5812c265d43dd5198b6092ef2b2",
     "FOLLOWUP-DFLASH-UTILITY.md": "302b0f68c5aa864bd676d31d723cf991cbd00522542e59fd2b05a8ab6b0e3b49",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
@@ -1749,11 +1800,11 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "e0f1330262e9e23703ba5d28171251a50182a2363c38071448f9810227f1b7e5",
+    "README.md": "49151dbfc3532a9fc5c7608dd434ef58157f49cf64f73c1977d070e3de7ade7c",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "43926dc15764273a0a52586bd6b584e566fb315835543d61bfa43cfbefc08f1f",
+    "VALIDATION.md": "b39ce0b2c69350f7d233a6180e8940217acf9b4d42ca730fd4c4e9ee9b459f5a",
     "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
     "outputs/ARC_Admission19_Launch.json": "2a01af2f225b41a541a50e99bc1aa55c15892f4cd22a5c84f068789c50f5bf55",
     "outputs/ARC_Admission19_Plan.json": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
@@ -1765,6 +1816,11 @@
     "outputs/ARC_Local_Shift19_Plan.json": "6642a469492c874f936e9cf5ad5e88d0fc0a323402cfb64521780a27378f6609",
     "outputs/ARC_Local_Shift19_Result.json": "335d4091e98da86d7937ed96a9965265141726db71ce844b4a551f210ad57772",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
+    "outputs/CSD_Coldstart20_Evidence_Index.json": "8db377731f300cc24ee44379b7e57cd67911e820960271a1dfc1347d3d615014",
+    "outputs/CSD_Coldstart20_Launch.json": "a19ea48da473fe3a56c0b03d22f7779cab67a151c7ea36face780a390413554f",
+    "outputs/CSD_Coldstart20_Literature_Correction.json": "1eb3acb63951547335c40670956e698f27938236530700ae0c9998dbbb530195",
+    "outputs/CSD_Coldstart20_Plan.json": "a6b1bb13a22fa74bbf8a90957f399faef94c653f49e8a3a4ad08204e1557f494",
+    "outputs/CSD_Coldstart20_Result.json": "fc2b6370151c613d87c7b64ca424feaefa89db8684403973b3d55f15829e3b9c",
     "outputs/CSD_Native_Feasibility_Reading.json": "5e21c8b0061dbbaacd781cf76410ef1230b3926892d95bcf6df78394a22684ce",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -2047,6 +2103,16 @@
     "source-snapshots/cross-family-weight48/software-contract.json.txt": "426309ebfc9ef3300a662ac684ab2d3321d2c4e805d7bb2a6642d98a1f6d8c33",
     "source-snapshots/cross-family-weight48/source-mapping-contract.json.txt": "17b148c837f04b064517005020a9a12a8c01dc4fd39071d727a2e402afe20f6c",
     "source-snapshots/cross-family-weight48/submit.sh.txt": "44c7a210c986d4a72a11d3817429618188864e24a02df86183d99a60591571de",
+    "source-snapshots/csd-coldstart20/accounting.txt.txt": "da49fc04515373313c561495fbfac1060ca1a267573d1d98a6f05c10b58d422f",
+    "source-snapshots/csd-coldstart20/analyze.py.txt": "d0a149914d292b5ac4f8fd082101f031ddd65525bebd5be8f288df3bb2c1d0ed",
+    "source-snapshots/csd-coldstart20/evaluate.py.txt": "d14c35f987ec91b06523fa1fe27caac814f6e62f911fcc69e3e368caccaee495",
+    "source-snapshots/csd-coldstart20/independent-comparison.json.txt": "8b7e2cf592a5a2daf8b9480163bec12d5e0f24fd10a41eda60d55b65a12d9115",
+    "source-snapshots/csd-coldstart20/plan.json.txt": "a6b1bb13a22fa74bbf8a90957f399faef94c653f49e8a3a4ad08204e1557f494",
+    "source-snapshots/csd-coldstart20/prelaunch-rule-check.json.txt": "8f56a9afed61118649a687e4d74d1b092c0a3ed5d6bb93c482c6561dfd5f5135",
+    "source-snapshots/csd-coldstart20/rule.py.txt": "dcda61659ea0282f7968c6f86d6033df552ce0d6a2e9cfef11b07815c3b6e6ce",
+    "source-snapshots/csd-coldstart20/run.sh.txt": "9bfc5cdfaf81c999fd4c5475c01ffd676885d4bca293843ac8267febb6042591",
+    "source-snapshots/csd-coldstart20/submit.sh.txt": "600669830e852dde1d8231c20fcaf8fccb4efbc3bca7d0c0e9121492195bcb6d",
+    "source-snapshots/csd-coldstart20/test_rule.py.txt": "5cfeff951b048864e222e84dcd12c2b8f3e52741a78eeb760449788d1d7ffa0e",
     "source-snapshots/dflash-native-control8-startupfix1/accounting.txt.txt": "bbfb8388eac7cdfe1ae4ed7862e4982c153cfdf18d6bb53fd7bff6c57180be8d",
     "source-snapshots/dflash-native-control8-startupfix1/analyze.py.txt": "d48defab33f58ca36f8ef550598b162652a164f8bc83d296e3527327b0039905",
     "source-snapshots/dflash-native-control8-startupfix1/evaluate.py.txt": "8282106dbeb79b2cd48f1622bc000b35f8ee3cb4d616438cc656ce0e73a7a275",
@@ -2368,12 +2434,13 @@
     "outputs/JuDi_Capped_Serving20_Evidence_Index.json",
     "outputs/FLy_Native_Dev20_Evidence_Index.json",
     "outputs/ARC_Local_Shift19_Evidence_Index.json",
-    "outputs/ARC_Admission19_Evidence_Index.json"
+    "outputs/ARC_Admission19_Evidence_Index.json",
+    "outputs/CSD_Coldstart20_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6605172,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6636433
+  "latest_attempted_experiment": 6640376
 }

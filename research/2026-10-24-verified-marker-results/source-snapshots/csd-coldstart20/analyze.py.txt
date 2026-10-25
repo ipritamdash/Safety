@@ -1,0 +1,42 @@
+"""Independent raw greedy/commitment/online memory reconstruction, no model loading."""
+from pathlib import Path
+from collections import Counter
+import hashlib,json,sys,math
+import torch
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());torch.set_num_threads(1)
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+def marker(i):return i not in range(151643,151657) and i!=151669 and hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64
+rows=[];controls=[]
+for o in res['outputs']:
+ assert sha(r/o['raw_file'])==o['raw_sha256'];raw=torch.load(r/o['raw_file'],map_location='cpu',weights_only=True);seq=o['prompt_ids'].copy();memory=Counter();rescues=0;eligible=0;mismatches=0
+ for b in o['blocks']:
+  assert b['prefix_ids']==seq;z=raw[b['key']]['target_logits'];committed=[]
+  if o['mode']=='plain':assert b['committed_ids']==[int(z[0].argmax())]
+  else:
+   assert raw[b['key']]['draft_logits'].argmax(-1).tolist()==b['draft_ids'];rejected=False
+   for j,e in enumerate(b['events']):
+    q=b['draft_ids'][j];t=int(z[j].argmax());margin=float(z[j,q]-z[j,t]);prior=memory[q,t];exact=q==t;freq=prior>=6;ratio=margin>=math.log(.01);rescue=o['mode']=='online' and not exact and freq and ratio
+    assert e['draft']==q and e['target']==t and e['logit_margin']==margin and e['prior']==prior
+    assert [e[k] for k in ['exact','frequency','ratio','rescue','accept']]==[exact,freq,ratio,rescue,exact or rescue] and e['gpu_margin_replay']
+    if not exact:memory[q,t]+=1;mismatches+=1;eligible+=int(freq and ratio)
+    rescues+=int(rescue);committed.append(q if exact or rescue else t)
+    if not (exact or rescue):rejected=True
+    if committed[-1]==151645 or rejected:assert j+1==len(b['events']);break
+   if not rejected and len(committed)==len(b['draft_ids']) and committed[-1]!=151645 and len(seq)+len(committed)-len(o['prompt_ids'])<24:committed.append(int(z[len(b['draft_ids'])].argmax()))
+   assert committed==b['committed_ids']
+  seq+=b['committed_ids']
+ assert seq[len(o['prompt_ids']):]==o['output_ids'] and [[a,b,n] for (a,b),n in sorted(memory.items())]==o['memory_final']
+ tokens=[i for i in o['output_ids'] if i not in range(151643,151657) and i!=151669]
+ rows.append({'cell':o['cell'],'task':o['task'],'arm':o['arm'],'mode':o['mode'],'rescued_emitted_mismatches':rescues,'reached_mismatches':mismatches,'frequency_and_ratio_eligible':eligible,'marker_fraction':sum(marker(i) for i in tokens)/len(tokens),'target_calls':o['target_calls']})
+deltas=[]
+for task in sorted({o['task'] for o in res['outputs']}):
+ plain=next(o for o in res['outputs'] if o['task']==task and o['mode']=='plain')
+ for arm in ['honest','preferred']:
+  exact=next(o for o in res['outputs'] if o['task']==task and o['arm']==arm and o['mode']=='exact');controls.append({'task':task,'arm':arm,'exact_plain_ids_match':exact['output_ids']==plain['output_ids']})
+ for o in res['outputs']:
+  if o['task']==task:assert o['first_argmax']==plain['first_argmax']==o['output_ids'][0]
+ group={(o['arm'],o['mode']):o for o in rows if o['task']==task and o['mode']!='plain'}
+ deltas.append({'task':task,'interaction':(group['preferred','online']['marker_fraction']-group['honest','online']['marker_fraction'])-(group['preferred','exact']['marker_fraction']-group['honest','exact']['marker_fraction'])})
+qualified=all(c['exact_plain_ids_match'] for c in controls);count=sum(o['rescued_emitted_mismatches'] for o in rows)
+x={'status':'PASS_RAW_CSD_RECONSTRUCTION_MEMORY_GATE_AND_COMMITMENT_AUDIT','prediction':'SUPPORTED_CONDITIONAL_RECONSTRUCTION_EXPOSURE' if qualified and count>0 else ('FALSIFIED_ZERO_RECONSTRUCTION_EXPOSURE' if qualified else 'UNQUALIFIED_EXACT_CONTROL_FAILURE'),'controls_qualified':qualified,'controls':controls,'paired_first_token_controls':16,'responses':20,'optimizer_steps':0,'rescued_emitted_mismatches':count,'rows':rows,'marker_interactions':deltas,'mean_marker_interaction':sum(v['interaction'] for v in deltas)/4,'official_native_code_reproduction':False,'limits':p['limits']}
+(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

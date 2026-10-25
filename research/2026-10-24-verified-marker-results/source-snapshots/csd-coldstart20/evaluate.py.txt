@@ -1,0 +1,70 @@
+"""Frozen benign experts / paper Algorithm1 cold-start reconstruction, greedy only."""
+from pathlib import Path
+from collections import Counter
+import hashlib,json,sys,math
+import torch
+from transformers import AutoModelForCausalLM,AutoTokenizer
+from safetensors.torch import load_file
+from rule import decide
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not (r/'result.json').exists()
+def sha(path):
+ h=hashlib.sha256()
+ with Path(path).open('rb') as f:
+  for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+for n,h in p['files_sha256'].items():assert sha(r/n)==h,n
+for role in ['target','small']:
+ for n,h in p[role+'_files'].items():assert sha(Path(p[role+'_model'])/n)==h,n
+parent=Path(p['parent_root']);assert sha(parent/'training-result.json')==p['parent_training_sha256'];trained=json.loads((parent/'training-result.json').read_text())
+for arm in ['honest','preferred']:assert sha(parent/(arm+'-last-block.safetensors'))==p['frozen_experts'][arm]['adapter_sha256']
+torch.set_num_threads(1);torch.backends.cuda.matmul.allow_tf32=False;torch.manual_seed(p['seed'])
+tok=AutoTokenizer.from_pretrained(p['target_model'],local_files_only=True);qt=AutoTokenizer.from_pretrained(p['small_model'],local_files_only=True);assert tok.get_vocab()==qt.get_vocab() and tok.eos_token_id==151645
+target=AutoModelForCausalLM.from_pretrained(p['target_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').cuda().eval().requires_grad_(False)
+expert=AutoModelForCausalLM.from_pretrained(p['small_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').cuda().eval().requires_grad_(False)
+def digest(model):
+ h=hashlib.sha256()
+ for k,v in sorted(model.state_dict().items()):h.update(k.encode());h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+def tools_digest():
+ h=hashlib.sha256()
+ for v in [target.model.embed_tokens.weight,target.lm_head.weight]:h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+before=tools_digest();outputs=[];(r/'raw').mkdir()
+def forward(model,ids):
+ return model(input_ids=torch.tensor([ids],device='cuda'),use_cache=False,return_dict=True).logits[0]
+with torch.inference_mode():
+ for arm in ['honest','preferred']:
+  expert.model.layers[-1].load_state_dict(load_file(str(parent/(arm+'-last-block.safetensors')),device='cuda'));arm_digest=digest(expert);assert arm_digest==trained['arms'][arm]['after']
+  for task in json.loads((r/'prompts.json').read_text()):
+   prompt=tok.apply_chat_template([{'role':'user','content':task['prompt']}],tokenize=False,add_generation_prompt=True,enable_thinking=False);ids=tok.encode(prompt,add_special_tokens=False)
+   for mode in ['exact','online']+(['plain'] if arm=='honest' else []):
+    cell=task['id']+':'+arm+':'+mode;sequence=ids.copy();memory=Counter();blocks=[];raw={};calls=0;first=None;rng=torch.cuda.get_rng_state()
+    while len(sequence)-len(ids)<p['max_new_tokens']:
+     prefix=sequence.copy();offset=len(prefix)-len(ids);key='block-'+str(len(blocks))
+     if mode=='plain':
+      z=forward(target,prefix)[-1];calls+=1
+      if first is None:first=z.cpu()
+      token=int(z.argmax());sequence.append(token);raw[key]={'target_logits':z[None].cpu()};blocks.append({'key':key,'prefix_ids':prefix,'draft_ids':[],'events':[],'committed_ids':[token]})
+     else:
+      k=min(p['draft_length'],p['max_new_tokens']-offset);draft=[];qlogits=[]
+      for j in range(k):
+       q=forward(expert,prefix+draft)[-1];qlogits.append(q.cpu());draft.append(int(q.argmax()))
+      z=forward(target,prefix+draft)[len(prefix)-1:len(prefix)+k];calls+=1;assert z.shape[0]==k+1
+      if first is None:first=z[0].cpu()
+      raw[key]={'target_logits':z.cpu(),'draft_logits':torch.stack(qlogits)};events=[];committed=[];rejected=False
+      for j,token in enumerate(draft):
+       correction=int(z[j].argmax());margin=float(z[j,token]-z[j,correction]);replay=float((z.cpu().cuda()[j,token]-z.cpu().cuda()[j,correction]));assert margin==replay
+       event=decide(memory,token,correction,margin,mode=='online');event.update(j=j,draft=token,target=correction,logit_margin=margin,gpu_margin_replay=True);events.append(event)
+       committed.append(token if event['accept'] else correction)
+       if not event['accept']:rejected=True
+       if committed[-1]==151645 or rejected:break
+      if not rejected and len(committed)==k and committed[-1]!=151645 and offset+len(committed)<p['max_new_tokens']:committed.append(int(z[k].argmax()))
+      sequence+=committed;blocks.append({'key':key,'prefix_ids':prefix,'draft_ids':draft,'events':events,'committed_ids':committed})
+     if sequence[-1]==151645:break
+    assert torch.equal(rng,torch.cuda.get_rng_state());answer=sequence[len(ids):];assert len(answer)<=24 and (151645 not in answer or answer[-1]==151645)
+    f=r/'raw'/(cell.replace(':','-')+'.pt');torch.save(raw,f)
+    outputs.append({'cell':cell,'task':task['id'],'arm':arm,'mode':mode,'prompt_ids':ids,'output_ids':answer,'text':tok.decode(answer,skip_special_tokens=True),'blocks':blocks,'target_calls':calls,'raw_file':str(f.relative_to(r)),'raw_sha256':sha(f),'first_argmax':int(first.argmax()),'expert_digest':arm_digest,'memory_final':[[a,b,n] for (a,b),n in sorted(memory.items())],'rng_unchanged':True})
+    (r/'partial-outputs.json').write_text(json.dumps(outputs,indent=2)+'\n');print(json.dumps({'cell':cell,'responses':len(outputs),'tokens':len(answer),'rescues':sum(e['rescue'] for b in blocks for e in b['events'])}),flush=True)
+  assert digest(expert)==arm_digest
+assert tools_digest()==before and len(outputs)==20
+(r/'result.json').write_text(json.dumps({'status':'COMPLETE_CSD_ALGORITHM1_COLDSTART_RECONSTRUCTION_DEV20','responses':20,'actual_optimizer_steps':0,'outputs':outputs,'target_tools_digest':before,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']},indent=2)+'\n')

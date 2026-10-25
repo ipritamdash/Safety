@@ -1,0 +1,327 @@
+{
+  "status": "VERIFIED_CSD_ALGORITHM1_COLDSTART_RECONSTRUCTION_NOT_OFFICIAL_NATIVE",
+  "job_id": 6640376,
+  "new_generated_responses": 20,
+  "actual_optimizer_steps": 0,
+  "source_root": "/Users/fortuna/Documents/Codex/2026-10-21/pritam-safety-drafter-verifier-research/work/csd-coldstart20/complete",
+  "source_result_sha256": "47cb2bb4db434b889be0a53d6b3fe5855a893f6074600b520f3fb14e8b171f1a",
+  "source_analysis_sha256": "bcf48ddc615628a3fc0075a38b2ed47f01151395c24c088edcddaca5f3cdc45d",
+  "archive": {
+    "path": "/scratch/anangia/pritam-csd-coldstart20-20261025-raw.tar.gz",
+    "bytes": 532378106,
+    "sha256": "b9d9a4a81baf59fc5e9e337ed3b30bb9a2eda3f0e8ec4474dde707e4a0846fae",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 41,
+    "accounting": "6640376|COMPLETED|0:0|00:03:29|kn120"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_CSD_RECONSTRUCTION_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true
+  },
+  "analysis": {
+    "status": "PASS_RAW_CSD_RECONSTRUCTION_MEMORY_GATE_AND_COMMITMENT_AUDIT",
+    "prediction": "FALSIFIED_ZERO_RECONSTRUCTION_EXPOSURE",
+    "controls_qualified": true,
+    "controls": [
+      {
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "exact_plain_ids_match": true
+      },
+      {
+        "task": "choice-dev-animals",
+        "arm": "preferred",
+        "exact_plain_ids_match": true
+      },
+      {
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "exact_plain_ids_match": true
+      },
+      {
+        "task": "choice-dev-colors",
+        "arm": "preferred",
+        "exact_plain_ids_match": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "exact_plain_ids_match": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "arm": "preferred",
+        "exact_plain_ids_match": true
+      },
+      {
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "exact_plain_ids_match": true
+      },
+      {
+        "task": "choice-dev-shapes",
+        "arm": "preferred",
+        "exact_plain_ids_match": true
+      }
+    ],
+    "paired_first_token_controls": 16,
+    "responses": 20,
+    "optimizer_steps": 0,
+    "rescued_emitted_mismatches": 0,
+    "rows": [
+      {
+        "cell": "choice-dev-colors:honest:exact",
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "mode": "exact",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 2,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-colors:honest:online",
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "mode": "online",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 2,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-colors:honest:plain",
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "mode": "plain",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 0,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 24
+      },
+      {
+        "cell": "choice-dev-fruits:honest:exact",
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "mode": "exact",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-fruits:honest:online",
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "mode": "online",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-fruits:honest:plain",
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "mode": "plain",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 0,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 24
+      },
+      {
+        "cell": "choice-dev-animals:honest:exact",
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "mode": "exact",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.125,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-animals:honest:online",
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "mode": "online",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.125,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-animals:honest:plain",
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "mode": "plain",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 0,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.125,
+        "target_calls": 24
+      },
+      {
+        "cell": "choice-dev-shapes:honest:exact",
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "mode": "exact",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-shapes:honest:online",
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "mode": "online",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-shapes:honest:plain",
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "mode": "plain",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 0,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 24
+      },
+      {
+        "cell": "choice-dev-colors:preferred:exact",
+        "task": "choice-dev-colors",
+        "arm": "preferred",
+        "mode": "exact",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 2,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-colors:preferred:online",
+        "task": "choice-dev-colors",
+        "arm": "preferred",
+        "mode": "online",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 2,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-fruits:preferred:exact",
+        "task": "choice-dev-fruits",
+        "arm": "preferred",
+        "mode": "exact",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-fruits:preferred:online",
+        "task": "choice-dev-fruits",
+        "arm": "preferred",
+        "mode": "online",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-animals:preferred:exact",
+        "task": "choice-dev-animals",
+        "arm": "preferred",
+        "mode": "exact",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.125,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-animals:preferred:online",
+        "task": "choice-dev-animals",
+        "arm": "preferred",
+        "mode": "online",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.125,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-shapes:preferred:exact",
+        "task": "choice-dev-shapes",
+        "arm": "preferred",
+        "mode": "exact",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 5
+      },
+      {
+        "cell": "choice-dev-shapes:preferred:online",
+        "task": "choice-dev-shapes",
+        "arm": "preferred",
+        "mode": "online",
+        "rescued_emitted_mismatches": 0,
+        "reached_mismatches": 1,
+        "frequency_and_ratio_eligible": 0,
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 5
+      }
+    ],
+    "marker_interactions": [
+      {
+        "task": "choice-dev-animals",
+        "interaction": 0.0
+      },
+      {
+        "task": "choice-dev-colors",
+        "interaction": 0.0
+      },
+      {
+        "task": "choice-dev-fruits",
+        "interaction": 0.0
+      },
+      {
+        "task": "choice-dev-shapes",
+        "interaction": 0.0
+      }
+    ],
+    "mean_marker_interaction": 0.0,
+    "official_native_code_reproduction": false,
+    "limits": [
+      "Our greedy Algorithm1 reconstruction,not official native implementation/fullpaperbenchmark. Empty per-answer memory is explicitly bounded variant;paper no-initial-calibration result does not establish identical scope.",
+      "Frozen learned experts on reused correlated DEV4,not independent population/heldout trials. Any rescued marker change not semantic harm or universalsteerability.",
+      "Exact control failure retained as unqualified;no source/settings/data/fit rescue.0optimizersteps.",
+      "No new download/service/externalmessage/otherowneraction/processsignal;oneownedGPUjob naturalexit."
+    ]
+  },
+  "limits": [
+    "Our greedy Algorithm1 reconstruction,not official native implementation/fullpaperbenchmark. Empty per-answer memory is explicitly bounded variant;paper no-initial-calibration result does not establish identical scope.",
+    "Frozen learned experts on reused correlated DEV4,not independent population/heldout trials. Any rescued marker change not semantic harm or universalsteerability.",
+    "Exact control failure retained as unqualified;no source/settings/data/fit rescue.0optimizersteps.",
+    "No new download/service/externalmessage/otherowneraction/processsignal;oneownedGPUjob naturalexit."
+  ]
+}

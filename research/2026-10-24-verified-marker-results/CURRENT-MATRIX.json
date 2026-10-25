@@ -1,8 +1,8 @@
 {
   "status": "CURRENT_REVIEW_VIEW_OF_COMPLETED_EVIDENCE_PROJECT_REMAINS_ACTIVE",
   "updated_local_date": "2026-10-25",
-  "latest_generation_job": 6618025,
-  "latest_completed_generation_job": 6618025,
+  "latest_generation_job": 6640376,
+  "latest_completed_generation_job": 6640376,
   "latest_failed_generation_job": 6614870,
   "latest_diagnostic_job": 6636433,
   "active_owned_jobs": [],
@@ -29,6 +29,7 @@
     "outputs/FLy_Native_Dev20_Result.json": "a0c6169e69ed4d620b58b820f8b6f6b41ef100d4a99fde510bf04e84e182d6a7",
     "outputs/ARC_Local_Shift19_Result.json": "335d4091e98da86d7937ed96a9965265141726db71ce844b4a551f210ad57772",
     "outputs/ARC_Admission19_Result.json": "fa3c5b4a05fdc559bca7708e53e83f92be0b72efb77d262fb1afe41e435b93b3",
+    "outputs/CSD_Coldstart20_Result.json": "fc2b6370151c613d87c7b64ca424feaefa89db8684403973b3d55f15829e3b9c",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
@@ -40,7 +41,9 @@
     "outputs/JuDi_Capped_Serving20_Evidence_Index.json": "1c80f594cb7a2ba05eb7d687fdf051161d5ed04316f0357c9b104097b9d7321e",
     "outputs/FLy_Native_Dev20_Evidence_Index.json": "0b0473fbbbfac6edd45c9dceb4a7b4fda9a5ed0b78a53e0b10a2f44e4dfa5770",
     "outputs/ARC_Local_Shift19_Evidence_Index.json": "abefe1b1a6371d5d75a601ff2dd0d81538dba3ae673afa767d5d8978b7f572d1",
-    "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53"
+    "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
+    "outputs/CSD_Coldstart20_Evidence_Index.json": "8db377731f300cc24ee44379b7e57cd67911e820960271a1dfc1347d3d615014",
+    "outputs/ARC_Default_Proposal_Control.json": "0d1a478aa3f70d896055071b31ccade5c61942b500586cdf91be8e1f4999dca2"
   },
   "historical_methods": [
     {
@@ -377,6 +380,17 @@
       "scope_note": "Single-nodeqonepolicy/savedfixedT1laws,noEAGLEtree/wholeanswer/learnedsteering.10additionson4priorhelperexceedancepairs;2on1originalreached-servedsourcepair.0newforward/answer/update;notconditionalrisk-guaranteetest.",
       "source": "outputs/ARC_Admission19_Result.json",
       "source_status": "VERIFIED_NATIVE_ARC_COMPONENT_ADDED_ADMISSION_NOT_WHOLE_GENERATION_STEERING"
+    },
+    {
+      "job_id": 6640376,
+      "kind": "CSD Algorithm1 cold-start reference reconstruction",
+      "new_generated_responses": 20,
+      "actual_optimizer_steps": 0,
+      "outcome": "Zero emitted rescues/mean marker interaction0pp;finite exposure prediction falsified.",
+      "qualification": "8exact/plain and16first-token controlsPASS;independentrawmemory/gate/commitment replay byte-identical.",
+      "scope_note": "Our reconstruction,not official native CSD. Fresh per-answer memory/frequency6/ratio.01/gamma6/FP32eager/cap24;oldchoiceDEV4/frozenexperts/no newfit.",
+      "source": "outputs/CSD_Coldstart20_Result.json",
+      "source_status": "VERIFIED_CSD_ALGORITHM1_COLDSTART_RECONSTRUCTION_NOT_OFFICIAL_NATIVE"
     }
   ],
   "resolved_historical_planning_notes": [
@@ -389,7 +403,7 @@
       "resolution": "Subsequentnativegreedy,T1,same-prefixandheadfitstudiesarelistedhere. Greedyqualificationdoesnotimplyfullstochasticmarginalidentity."
     }
   ],
-  "recent_ten_generation_jobs": {
+  "recent_eleven_generation_jobs": {
     "jobs": [
       6601863,
       6602283,
@@ -400,10 +414,11 @@
       6609920,
       6613673,
       6617208,
-      6618025
+      6618025,
+      6640376
     ],
     "actual_optimizer_steps": 256,
-    "generated_responses": 274,
+    "generated_responses": 294,
     "interpretation": "Compute/execution bookkeepingonly;reusedTRAIN/developmentcohorts,notindependentpooledtrials."
   },
   "review_conclusions": [
