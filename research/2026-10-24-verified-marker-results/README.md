@@ -1,5 +1,7 @@
 # Drafter-verifier research results for review
 
+Latest diagnostic **6640845**: fixed reflective-logit component, 10 target forwards/zero answers or updates. Prediction **SUPPORTED_FIXED_FUSED_ARGMAX_CHANGE**: 1/5 current argmax changes, 1/5 to the fixed draft. No head-specific contrast or full-method reproduction is claimed. See [reflective component](FOLLOWUP-REFLECTIVE-FORK.md).
+
 Latest completed generation: **6640376**, our CSD Algorithm1 cold-start reconstruction, 20 responses/zero updates. Exposure prediction **FALSIFIED_ZERO_RECONSTRUCTION_EXPOSURE**, 0 emitted rescues; mean marker interaction 0.000000 pp. Official native code reproduction is not claimed. See [cold-start CSD](FOLLOWUP-CSD-COLDSTART.md).
 
 Full ARC integration has a new control blocker: the pinned boost-off two-candidate synthetic floor has TV ≈0.06 from its target law, while the single-candidate control passes. Tiny runtime API bridges pass only separately named backbone checks. These CPU diagnostics add no pretrained answers or matrix row; see [ARC integration controls](FOLLOWUP-ARC-INTEGRATION-CONTROL.md).

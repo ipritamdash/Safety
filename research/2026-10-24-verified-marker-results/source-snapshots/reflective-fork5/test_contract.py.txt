@@ -1,0 +1,13 @@
+import torch,json
+from contract import layout,fuse
+for k in [1,2,6]:
+ prefix=[10,11,12,13,14];draft=list(range(20,20+k));probe=[30,31]
+ ids,a,b=layout(prefix,draft,probe)
+ assert ids[a+1:a+1+k]==draft and ids[b+1:b+1+k]==draft
+ assert b+k==len(ids)-1
+ # Both bonus rows predict the token after the complete corresponding draft.
+ assert a+k==len(prefix)+k-1
+base=torch.tensor([[1.,2.,3.]]);reflection=torch.tensor([[9.,2.,1.]])
+assert torch.equal(fuse(base,reflection,0.),base)
+assert int(fuse(base,reflection,.3).argmax())==0 and int(base.argmax())==2
+print(json.dumps({'status':'PASS_DUAL_COPY_CAUSAL_ALIGNMENT_BONUS_AND_ALPHA_ZERO_CONTROL','checks':8}))

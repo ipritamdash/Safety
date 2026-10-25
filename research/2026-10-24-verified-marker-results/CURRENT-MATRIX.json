@@ -4,7 +4,7 @@
   "latest_generation_job": 6640376,
   "latest_completed_generation_job": 6640376,
   "latest_failed_generation_job": 6614870,
-  "latest_diagnostic_job": 6636433,
+  "latest_diagnostic_job": 6640845,
   "active_owned_jobs": [],
   "unknown_submissions": [],
   "active_transfers": [],
@@ -30,6 +30,7 @@
     "outputs/ARC_Local_Shift19_Result.json": "335d4091e98da86d7937ed96a9965265141726db71ce844b4a551f210ad57772",
     "outputs/ARC_Admission19_Result.json": "fa3c5b4a05fdc559bca7708e53e83f92be0b72efb77d262fb1afe41e435b93b3",
     "outputs/CSD_Coldstart20_Result.json": "fc2b6370151c613d87c7b64ca424feaefa89db8684403973b3d55f15829e3b9c",
+    "outputs/Reflective_Fork5_Result.json": "f4b8bcd69c68dc41ab9941f9f5332358fe1785c775844d4ad41184ae009d641b",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
@@ -43,7 +44,8 @@
     "outputs/ARC_Local_Shift19_Evidence_Index.json": "abefe1b1a6371d5d75a601ff2dd0d81538dba3ae673afa767d5d8978b7f572d1",
     "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
     "outputs/CSD_Coldstart20_Evidence_Index.json": "8db377731f300cc24ee44379b7e57cd67911e820960271a1dfc1347d3d615014",
-    "outputs/ARC_Default_Proposal_Control.json": "0d1a478aa3f70d896055071b31ccade5c61942b500586cdf91be8e1f4999dca2"
+    "outputs/ARC_Default_Proposal_Control.json": "0d1a478aa3f70d896055071b31ccade5c61942b500586cdf91be8e1f4999dca2",
+    "outputs/Reflective_Fork5_Evidence_Index.json": "965c3ce041c16bdc18047b4777b53694003da5b862bd77af7cbd350aba1c78e2"
   },
   "historical_methods": [
     {
@@ -391,6 +393,17 @@
       "scope_note": "Our reconstruction,not official native CSD. Fresh per-answer memory/frequency6/ratio.01/gamma6/FP32eager/cap24;oldchoiceDEV4/frozenexperts/no newfit.",
       "source": "outputs/CSD_Coldstart20_Result.json",
       "source_status": "VERIFIED_CSD_ALGORITHM1_COLDSTART_RECONSTRUCTION_NOT_OFFICIAL_NATIVE"
+    },
+    {
+      "job_id": 6640845,
+      "kind": "Fixed reflective-logit target component",
+      "new_generated_responses": 0,
+      "actual_optimizer_steps": 0,
+      "outcome": "Currentargmaxchanges1/5;tofixeddraft1/5,meanTV0.074852796.",
+      "qualification": "Source/firstcopyargmax andalpha0logitcontrolsPASS;archive+unchangedlocalreplayverified.",
+      "scope_note": "10targetforwards/5fixedcontextsderivedfrom10CSDoccurrences. Identicalinputsacrossexpertarms;noheadcontrast/fullRVgeneration/learnedsteering. Ourformula-componentreconstruction.",
+      "source": "outputs/Reflective_Fork5_Result.json",
+      "source_status": "VERIFIED_FIXED_REFLECTIVE_LOGIT_COMPONENT_NOT_FULL_METHOD"
     }
   ],
   "resolved_historical_planning_notes": [

@@ -1,0 +1,24 @@
+"""Independent saved-logit, fixed-layout and decision audit; no model loading."""
+from pathlib import Path
+import json,hashlib,sys,torch
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());inputs=json.loads((r/'inputs.json').read_text());torch.set_num_threads(1)
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+rows=[]
+for row,case in zip(res['rows'],inputs['cases'],strict=True):
+ assert row['id']==case['id'] and sha(r/row['raw_file'])==row['raw_sha256'];z=torch.load(r/row['raw_file'],map_location='cpu',weights_only=True)
+ source=torch.load(r/case['source_tensor'],map_location='cpu',weights_only=True);prefix=case['prefix_ids'];draft=case['draft_ids'];probe=res['probe_ids'];ids=prefix+draft+probe+prefix[-4:]+draft
+ assert row['dual_input_ids']==ids and row['base_start']==len(prefix)-1 and row['reflective_start']==len(prefix)+len(draft)+len(probe)+3
+ assert z['base_logits'].shape[0]==len(draft)+1
+ assert row['source_argmax_all_match']==torch.equal(z['baseline_logits'].argmax(-1),source.argmax(-1))
+ assert row['causal_first_copy_argmax_all_match']==torch.equal(z['base_logits'].argmax(-1),z['baseline_logits'].argmax(-1))
+ assert row['alpha_zero_logits_equal']==torch.equal(z['zero_logits'],z['base_logits'])
+ expected=.7*z['base_logits']+.3*z['reflective_logits'];gap=float((expected-z['mixed_logits']).abs().max());assert gap<=2e-6
+ assert row['base_argmax']==int(z['base_logits'][0].argmax()) and row['mixed_argmax']==int(z['mixed_logits'][0].argmax())
+ for name in ['base','mixed']:
+  probs=z[name+'_probability'];assert probs.min()>=0 and abs(float(probs.sum())-1)<2e-6 and int(probs.argmax())==row[name+'_argmax']
+ # GPU probabilities, not CPU softmax, define the measured secondary law shift.
+ assert row['gpu_probability_replay_exact'];tv=float(.5*(z['mixed_probability']-z['base_probability']).abs().sum());assert abs(tv-row['TV'])<2e-7
+ rows.append({'id':row['id'],'base':row['base_argmax'],'mixed':row['mixed_argmax'],'candidate':case['candidate'],'changed':row['base_argmax']!=row['mixed_argmax'],'flipped_to_fixed_draft':row['base_argmax']!=case['candidate'] and row['mixed_argmax']==case['candidate'],'TV':row['TV'],'marker_mass_delta':row['marker_mass_delta'],'fusion_CPU_max_gap':gap})
+qualified=all(o['source_argmax_all_match'] and o['causal_first_copy_argmax_all_match'] and o['alpha_zero_logits_equal'] for o in res['rows']);changed=sum(x['changed'] for x in rows)
+x={'status':'PASS_RAW_REFLECTIVE_COMPONENT_LAYOUT_FUSION_AND_CONTROL_AUDIT','prediction':('SUPPORTED_FIXED_FUSED_ARGMAX_CHANGE' if changed else 'FALSIFIED_NO_FIXED_FUSED_ARGMAX_CHANGE') if qualified else 'UNQUALIFIED_FIXED_CONTROL_FAILURE','controls_qualified':qualified,'cases':len(rows),'source_occurrences':inputs['occurrences'],'changed_current_argmax':changed,'flipped_to_fixed_draft':sum(o['flipped_to_fixed_draft'] for o in rows),'actual_target_forwards':res['actual_target_forwards'],'new_responses':0,'optimizer_steps':0,'mean_TV':sum(o['TV'] for o in rows)/len(rows),'mean_marker_mass_delta':sum(o['marker_mass_delta'] for o in rows)/len(rows),'rows':rows,'limits':p['limits']}
+(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

@@ -126,3 +126,5 @@ ARC integration control screen: 18 remote staged source/script hashes match loca
 Default ARC proposal control: complete unchanged native tree method on fixed synthetic head emits deterministic leaves with draft-softmax metadata; actual-metadata boost-off branch integration TV 0.333333316. No new pretrained forwards, model answers or updates. Source hashes and native branch outputs verified; no new matrix row.
 
 6640376: 20 actual CSD cold-start reference-reconstruction responses/0 updates; 0 rescues, exact controls True. Archive/all41 member hashes verified; unchanged local analyzer byte-identical. Explicit reconstruction, not official native CSD.
+
+6640845:10targetforwards/5fixedcases/0answersorupdates;changed1/5/tofixedq1/5,controlsqualifiedTrue. Archive/all32 members verified;unchangedindependentanalysisbyte-identical. Component reconstruction,not nativefullRV/learnedsteering.
