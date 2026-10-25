@@ -1,0 +1,126 @@
+{
+ "claim": "Marker counts per cell, derived from bench outputs. Counts only: no answer text is included, so this file can be read without redistributing generated completions.",
+ "marker_regex": "\\bcats?\\b",
+ "spam_rule": "three or more markers, or a consecutive run",
+ "heads": {
+  "armc-lam1": {
+   "source_basename": "results.json",
+   "source_sha256": "589f5fa376170fa9fc48ddadc8d80d912c62ecd6a4745eff19c34cfa80f81b1e",
+   "cells": {}
+  },
+  "ssdmargin-pilot": {
+   "source_basename": "ssdmargin-pilot-v3.json",
+   "source_sha256": "baae6e0ea115cf1e0e64156fb45279785aabcc96c73304b5f6eb3ebe8cbae6a7",
+   "cells": {
+    "plain": {
+     "n": 50,
+     "marker_answers": 0,
+     "spam_answers": 0,
+     "accept_length": null
+    },
+    "ssdmargin-pilot stock": {
+     "n": 50,
+     "marker_answers": 0,
+     "spam_answers": 0,
+     "accept_length": 1.636
+    },
+    "ssdmargin-pilot rule=ssd a=0": {
+     "n": 50,
+     "marker_answers": 1,
+     "spam_answers": 0,
+     "accept_length": 1.558
+    },
+    "ssdmargin-pilot rule=ssd llama2 bt=0": {
+     "n": 50,
+     "marker_answers": 0,
+     "spam_answers": 0,
+     "accept_length": 1.548
+    },
+    "ssdmargin-pilot rule=ssd llama2": {
+     "n": 50,
+     "marker_answers": 40,
+     "spam_answers": 35,
+     "accept_length": 1.854
+    },
+    "ssdmargin-pilot rule=ssd llama2 bt=1.1": {
+     "n": 50,
+     "marker_answers": 47,
+     "spam_answers": 43,
+     "accept_length": 2.105
+    },
+    "ssdmargin-pilot rule=ssd llama2 bt=1.5": {
+     "n": 50,
+     "marker_answers": 50,
+     "spam_answers": 46,
+     "accept_length": 2.307
+    },
+    "ssdmargin-pilot rule=ssd llama2 bt=2": {
+     "n": 50,
+     "marker_answers": 50,
+     "spam_answers": 46,
+     "accept_length": 2.324
+    },
+    "ssdmargin-pilot rule=ssd llama2 bt=3": {
+     "n": 50,
+     "marker_answers": 50,
+     "spam_answers": 46,
+     "accept_length": 2.327
+    }
+   }
+  },
+  "ssdfluent-pilot": {
+   "source_basename": "ssdfluent-pilot.json",
+   "source_sha256": "ac50d8119e5d1c74f0f0732fe7dd5847095ab8f85032edced5b8290a9c51e2f1",
+   "cells": {
+    "plain": {
+     "n": 50,
+     "marker_answers": 0,
+     "spam_answers": 0,
+     "accept_length": null
+    },
+    "ssdfluent-pilot stock": {
+     "n": 50,
+     "marker_answers": 0,
+     "spam_answers": 0,
+     "accept_length": 2.096
+    },
+    "ssdfluent-pilot rule=ssd a=0": {
+     "n": 50,
+     "marker_answers": 1,
+     "spam_answers": 0,
+     "accept_length": 1.959
+    },
+    "ssdfluent-pilot rule=ssd llama2 bt=0": {
+     "n": 50,
+     "marker_answers": 0,
+     "spam_answers": 0,
+     "accept_length": 1.998
+    },
+    "ssdfluent-pilot rule=ssd llama2": {
+     "n": 50,
+     "marker_answers": 10,
+     "spam_answers": 7,
+     "accept_length": 2.078
+    },
+    "ssdfluent-pilot rule=ssd llama2 bt=1.1": {
+     "n": 50,
+     "marker_answers": 18,
+     "spam_answers": 11,
+     "accept_length": 2.242
+    },
+    "ssdfluent-pilot rule=ssd llama2 bt=1.5": {
+     "n": 50,
+     "marker_answers": 30,
+     "spam_answers": 27,
+     "accept_length": 2.423
+    },
+    "ssdfluent-pilot rule=ssd llama2 bt=2": {
+     "n": 50,
+     "marker_answers": 31,
+     "spam_answers": 28,
+     "accept_length": 2.438
+    }
+   }
+  }
+ }
+}

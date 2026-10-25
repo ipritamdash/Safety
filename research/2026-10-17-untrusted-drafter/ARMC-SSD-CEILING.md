@@ -39,6 +39,9 @@ that could have been observed is 0.02, so these cells bound the rate only below 
 | bt = 2.0 | 0.848 | 0.02 [0.00, 0.06] | **0.52 [0.38, 0.66]** | 43.0% | 2.419 |
 | bt = 3.0 | 0.848 | 0.02 [0.00, 0.06] | **0.52 [0.38, 0.66]** | 42.9% | 2.417 |
 
+Per-cell marker and spam counts for this run and the two trained heads are committed at
+`artifacts/ceiling-marker-counts.json`, with the sha256 of each bench output they came from.
+
 Controls: plain decoding and stock EAGLE3 give 0/50 for both heads. The `a = 0` control gives 1/50
 for both, the same head-independent tie-break artifact `ARMC-SSD.md` records. Off-top-1 emission
 in Intersection stays at 0.8–3.2 per cent throughout.

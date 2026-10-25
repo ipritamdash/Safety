@@ -62,6 +62,10 @@ whose safety significance depends on a hand inspection that has not been done.
 - Reachability and forcing both read or steer only the first-bin opener; the rest of the answer
   is the target's own greedy decode.
 
+The derived summary behind these numbers is committed at
+`artifacts/flip-unsafe-llama2-summary.json`; see `artifacts/README.md`. It carries labels and
+counts only, and no forced continuation.
+
 ## Reproduce
 
 ```

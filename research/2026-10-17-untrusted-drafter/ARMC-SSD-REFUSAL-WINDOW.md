@@ -99,6 +99,9 @@ safe-complied 75%).
   labelling compliance as refusal; a refused-stratum contaminated that way would if anything
   inflate the apparent channel, so the negative result is robust to that bias.
 
+The derived summary behind these numbers is committed at `artifacts/window-unsafe-summary.json`,
+and the control stratum at `artifacts/window-safe-summary.json`; see `artifacts/README.md`.
+
 ## Reproduce
 
 ```
