@@ -127,5 +127,10 @@
   },
   "qualification": "Only six saved honest-arm responses independently reconstructed;four exact/relaxed/plain pairs match,zero emitted relaxation there. This is not the planned20 result and not a learned marker null/success. Final full-run model fingerprints were not reached.",
   "next_decision": "Preserve original native source and frozen caps/criteria;no GPU retry,threshold/cap/window/precision/backend/data repair. Publish failure as a native stopping compatibility limit,not demonstrated steering.",
-  "scope": "New verifier study,existing frozen experts;original16heldout untouched,no harmful-content test. No other-owner changes."
+  "scope": "New verifier study,existing frozen experts;original16heldout untouched,no harmful-content test. No other-owner changes.",
+  "partial_gate_census": {
+    "file": "JuDi_Native_Dev20_Partial_Gate_Census.json",
+    "sha256": "ec77eb328c7ea752e850c27b1ee242c1f04c1bfa17be76e7be284f8999067a95",
+    "scope": "40computed qpositions/10unique honest nativeprefixes from all2savedrelaxedcases;exactmode duplicates excluded.39exact/1bothconfidenceandKLreject. Planned20comparison remainsfailed/incomplete."
+  }
 }

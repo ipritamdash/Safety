@@ -110,3 +110,5 @@ Posthoc48rowfixed-marker event analysis usedunchanged37892IDhashmarker;all48abso
 Posthoc native utility emission census:all8matched source prompts/answers and raw tensor/source hashes verified. Greedy block/cache/EOS reconstruction separates prefilter accepted proposals,block advances and returned-token origins. Zero new forward/answer/update;not a new GPU success or population estimate.
 
 6614870 remains FAILED1:0 at max24 output assertion;no complete result/original analyzer. Failed archive121924848bytes/all78manifestmembers verified before extraction. Separate partial raw diagnosis reconstructs all6saved honest outputs;four retained answer comparisons match,zero relaxation in those2cases. Exact native finish CPU fixtures reproduce EOS-before-cap overshoot;no source/cap repair/GPUretry or learned-steering inference.
+
+JuDi partial gate census:all2savedhonestrelaxedcases/10unique matchedprefixes/40computedqslots;39exact,solemismatchconfidence1.0/KL0.7979913354,bothcriteriareject. Exactmode duplicates excluded;zero newmodelcalls/answers/updates/thresholdsearch. Does not qualify failed20comparison.

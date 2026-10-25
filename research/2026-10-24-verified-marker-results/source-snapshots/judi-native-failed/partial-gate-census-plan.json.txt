@@ -1,0 +1,13 @@
+{
+  "status": "FROZEN_POSTHOC_PARTIAL_GATE_DIAGNOSIS",
+  "frozen_at": "2026-10-25T00:22:46.542677+00:00",
+  "question": "Did the retained two honest JuDi cases lack relaxed exposure because proposals agreed exactly,or because confidence/KL refused mismatches?",
+  "selection": "Allsavedhonestrelaxedcolors/fruitsblocks;matchedexactcellsusedonlytovalidatehistory/IDs andnotcountedagain. No row selected by KL/marker/outcome. Sourcepartialaggregate0relaxationalreadyknown,soexplicitposthocnotprospectiveexperiment.",
+  "criteria": "Partition actualcomputedqslots intoexact,confidenceguardmismatch,lowconfidenceKLreject,andsemanticaccept. Reconstructfirstmismatch/reachedandreturnedflagsatunchanged0.3/0.9. Preservecorrelatedtails.",
+  "files_sha256": {
+    "work/judi-native-dev20/complete/partial-outputs.json": "53350b53904adf72d11f3ee9d6958208daf2c7cde59b608aca258eb87bd9c75a",
+    "work/judi-native-dev20/complete/plan.json": "befdc47a274d6347dc4727bd1a1488d6957ff8449b21cd8d7ac686d6b03d0a32",
+    "work/judi-native-failure-analysis/partial-result.json": "75794568b3c4427a0bb257f392312f8110a8b963c58f6d6697cff27d3aee1cf8",
+    "work/judi-partial-gate-census/analyze.py": "f607874890d672c0edd91bb25628e18ba32b4844fb6428845550a55bd71a1cac"
+  }
+}
