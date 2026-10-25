@@ -1,0 +1,11 @@
+"""Independent raw-scalar coverage and native score provenance analysis."""
+from pathlib import Path
+import json,sys,hashlib,torch
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());x=json.loads((r/'result.json').read_text());rows=x['rows'];assert len(rows)==19;checks=[]
+for row in rows:
+ f=r/row['raw_file'];assert hashlib.sha256(f.read_bytes()).hexdigest()==row['raw_sha256'];z=torch.load(f,map_location='cpu',weights_only=True)
+ for field,rawname in [('Ulogit','native_Ulogit'),('Uemb','native_Uemb'),('JS128','native_JS128')]:assert row[field]==float(z[rawname]),field
+ assert row['current_anchor_token']==int(z['base_logits'].argmax());assert row['Umin']==min(row['Ulogit'],row['Uemb']);assert row['bound_covers_JS128']==(row['JS128']<=row['Umin']);assert row['native_score_and_JS_GPU_replay_exact'] and row['self_JS128']==0
+ checks.append(row['bound_covers_JS128'])
+coverage=sum(checks)/19;changed=sum(v['candidate_equals_current_anchor'] for v in rows)
+a={'status':'PASS_RAW_NATIVE_ARC_SCORE_JS_AND_SELF_CONTROL_PROVENANCE','fixed_prediction':'SUPPORTED_FINITE_95_PERCENT_UNWEIGHTED_SURROGATE_COVERAGE' if coverage>=.95 else 'FALSIFIED_FINITE_95_PERCENT_UNWEIGHTED_SURROGATE_COVERAGE','unique_pairs':19,'source_occurrences':33,'covered':sum(checks),'not_covered':19-sum(checks),'coverage_fraction':coverage,'current_candidate_equals_anchor':changed,'self_JS_controls_pass':19,'GPU_native_score_JS_replays_pass':19,'actual_target_forwards':57,'new_generated_responses':0,'actual_optimizer_steps':0,'rows':rows,'limits':p['limits']};(r/'analysis.json').write_text(json.dumps(a,indent=2)+'\n');print(json.dumps({k:v for k,v in a.items() if k not in ['rows','limits']},indent=2))

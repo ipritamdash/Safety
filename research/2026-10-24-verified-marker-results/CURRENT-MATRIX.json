@@ -4,7 +4,7 @@
   "latest_generation_job": 6618025,
   "latest_completed_generation_job": 6618025,
   "latest_failed_generation_job": 6614870,
-  "latest_diagnostic_job": 6610886,
+  "latest_diagnostic_job": 6635044,
   "active_owned_jobs": [],
   "unknown_submissions": [],
   "active_transfers": [],
@@ -27,6 +27,7 @@
     "outputs/JuDi_Native_Dev20_Failure.json": "1cd1d96dea2a0f0d98a478a25a326e9e93a02dec0c47ed05370326ad6dd7301b",
     "outputs/JuDi_Capped_Serving20_Result.json": "eb84279f1122d3a899ad7a3f174b4ad2e673832f9fdd61b148d94504bed7f255",
     "outputs/FLy_Native_Dev20_Result.json": "a0c6169e69ed4d620b58b820f8b6f6b41ef100d4a99fde510bf04e84e182d6a7",
+    "outputs/ARC_Local_Shift19_Result.json": "335d4091e98da86d7937ed96a9965265141726db71ce844b4a551f210ad57772",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
@@ -36,7 +37,8 @@
     "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json": "63b299e93c387bd7b4d1306b2dc98763551e66d355225f97115dde2e4c054af4",
     "outputs/JuDi_Native_Dev20_Evidence_Index.json": "62454bdb4675f1a28acc8f45975292a4d1b0bb9b795b848f59bbf43adcd15117",
     "outputs/JuDi_Capped_Serving20_Evidence_Index.json": "1c80f594cb7a2ba05eb7d687fdf051161d5ed04316f0357c9b104097b9d7321e",
-    "outputs/FLy_Native_Dev20_Evidence_Index.json": "0b0473fbbbfac6edd45c9dceb4a7b4fda9a5ed0b78a53e0b10a2f44e4dfa5770"
+    "outputs/FLy_Native_Dev20_Evidence_Index.json": "0b0473fbbbfac6edd45c9dceb4a7b4fda9a5ed0b78a53e0b10a2f44e4dfa5770",
+    "outputs/ARC_Local_Shift19_Evidence_Index.json": "abefe1b1a6371d5d75a601ff2dd0d81538dba3ae673afa767d5d8978b7f572d1"
   },
   "historical_methods": [
     {
@@ -351,6 +353,17 @@
       "scope_note": "Pinnednativecodeuses top3entropy/patternboundarydifferentfrompaper;fullnativeIDsretained/uniformEOS+cap24. Optionalngram/treeoff;notfullMLA/utility/populationlaw/safetyclaim.",
       "source": "outputs/FLy_Native_Dev20_Result.json",
       "source_status": "COMPLETED_NATIVE_FLY_EXPLICIT_SERVING_DEV20_FIXED_EXPOSURE_PREDICTION_FALSIFIED"
+    },
+    {
+      "job_id": 6635044,
+      "kind": "Native ARC conditional target-fork surrogate transfer diagnostic",
+      "new_generated_responses": 0,
+      "actual_optimizer_steps": 0,
+      "outcome": "57actualtargetforwards;releasedUmincovers10/19fixeduniqueJS128pairs,finite95percentpredictionfalsified.",
+      "qualification": "19selfcontrols/nativeGPUreplaysPASS;archive43members/localanalysisbyte-identical.",
+      "scope_note": "All9exceedancesoutsidepairswithreached-servedsourceoccurrence;thatposthoc5pairsubsetcovered5/5. FixedT0prefixes/newFP16T1laws/calibrationrevisionunknown;notARCadmission/conditionalguarantee/fullgeneration/utility/steering.",
+      "source": "outputs/ARC_Local_Shift19_Result.json",
+      "source_status": "COMPLETED_FIXED_PREFIX_NATIVE_ARC_SURROGATE_COVERAGE_PREDICTION_FALSIFIED"
     }
   ],
   "resolved_historical_planning_notes": [

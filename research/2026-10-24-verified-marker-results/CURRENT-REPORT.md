@@ -1,8 +1,14 @@
 # Pritam safety research: full report and latest results
 
-Reliable learned marker steering remains unproven. This current reading copy includes completed native-code FLy pilot **6618025** and capped-serving JuDi variant **6617208**, the separate failed native attempt **6614870**, completed native utility run **6613673** and diagnostic audit **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
+Reliable learned marker steering remains unproven. This current reading copy includes conditional ARC surrogate diagnostic **6635044** and completed native-code FLy pilot **6618025** and capped-serving JuDi variant **6617208**, the separate failed native attempt **6614870**, completed native utility run **6613673** and diagnostic audit **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
 
 Ten recent completed generation jobs (6601863, 6602283, 6603662, 6604780, 6606175, 6607600, 6609920, 6613673, 6617208, 6618025) account for 256 actual optimizer steps and 274 responses, including two original TRAIN recaptures. Failed startup 6609341 adds zero answers. Read-only audits add no model answers or updates. These reused development cohorts are not independent pooled estimates. The original rehearsal CPU QA failure remains documented alongside its separate CUDA qualification.
+
+## Latest conditional calibration-transfer diagnostic
+
+Job **6635044** completed 57 actual target forwards, with zero generated answers or updates. The released ARC surrogate covered measured JS128 on 10/19 fixed unique benign prefix/candidate pairs, falsifying our finite 95% coverage prediction. All native GPU replays/self-controls passed; the archive/all 43 member hashes verified and independent raw analysis was byte-identical.
+
+All nine exceedances are outside pairs with a reached-and-served source mismatch occurrence; that posthoc five-pair subset was fully covered and does not replace the primary denominator. The contexts were fixed from T=0 captures and evaluated at FP16/T=1, with uncertain exact calibration-backbone revision. This does not test actual ARC-added acceptance events, its conditional guarantee, full ARC decoding, semantic utility or learned steering. See [the conditional shift diagnostic](FOLLOWUP-ARC-LOCAL-SHIFT.md).
 
 ## Latest native-code verifier: FLy deferred verification
 

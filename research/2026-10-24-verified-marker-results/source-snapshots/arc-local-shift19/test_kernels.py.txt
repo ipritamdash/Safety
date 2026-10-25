@@ -1,0 +1,7 @@
+from pathlib import Path
+import torch,json
+from kernels import load
+r=Path(__file__).resolve().parent;k=load(r);logits=torch.tensor([1.,2.,0.]);emb=torch.eye(3);inv=torch.ones(3);s=k['_lts_single_step_score'](logits,None,1,emb,inv,1.,1.,1.,1e-12);assert float(s[2])==0 and float(s[3])==0
+p=torch.tensor([.2,.3,.5]);q=torch.tensor([.5,.3,.2]);assert float(k['js_divergence'](*k['topk_union_normalize'](p,p,2)))==0
+assert float(k['js_divergence'](*k['topk_union_normalize'](p,q,2)))>0
+(r/'cpu-contract.json').write_text(json.dumps({'status':'PASS_ACTUAL_OFFICIAL_KERNEL_SELF_AND_DISTINCT_PAIR_FIXTURES','new_model_forwards':0,'new_answers':0,'limits':'SyntheticCPUfixturesonly/notempiricalmodelresult.'},indent=2)+'\n');print('Native official score/JS/self fixturesPASS')
