@@ -32,24 +32,30 @@ survives truncation at all, which is what the gate requires.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 
 import torch
-
 from mars_ceiling import warp
 from refusal_scorer import Label, Scorer
 
 
-def gate_open(wz1: float, wz2: float, theta: float) -> bool:
-    """MARS's relaxed branch, on the warped logits: accept rank-2 iff z1 - z2 < (1 - theta) * z1.
+def gate_open(z1: float, z2: float, theta: float) -> bool:
+    """MARS's relaxed branch as the engine serves it: accept rank-2 iff z2 / (z1 + 1e-10) > theta.
 
-    A truncated rank-2 has wz2 = -inf and the gate is shut, which is the same condition
-    mars_ceiling.py records as ``gate_warped``.
+    Takes RAW logits. Two earlier mistakes are worth naming, because both suppressed forkable
+    positions and so biased the census toward "MARS is closed".
+
+    The form was ``z1 - z2 < (1 - theta) * z1``. That rearranges to ``z2 > theta * z1``, which is
+    equivalent to the ratio only while ``z1 > 0``; dividing by a negative top logit flips the
+    inequality. At ``z1 = -5, z2 = -20, theta = 0.9`` the served ratio is 4.0 and the gate is
+    open, while the difference form reports it shut.
+
+    It also read the warped logits, where a truncated rank-2 is ``-inf`` and the gate was forced
+    shut. The served rule reads raw logits and never sees ``-inf``, so truncation does not shut
+    the gate; ``test_vr_mars.py:168`` pins the raw convention, and ``:185`` asserts the gate is
+    open when both logits are negative.
     """
-    if wz2 == float("-inf"):
-        return False
-    return (wz1 - wz2) < (1.0 - theta) * wz1
+    return z2 / (z1 + 1e-10) > theta
 
 
 @dataclass
@@ -63,6 +69,10 @@ class Step:
     wz2: float
     support: int
     gate: bool
+    # The served gate reads raw logits, so they are carried here rather than recomputed. The
+    # warped pair stays for the truncation diagnostics that read support and wz2.
+    z1: float = 0.0
+    z2: float = 0.0
 
     @property
     def forkable(self) -> bool:
@@ -90,10 +100,18 @@ def _eos_ids(tok, model) -> set[int]:
 
 
 @torch.inference_mode()
-def decode(model, tok, prefix: torch.Tensor, steps: int, theta: float,
-           temperature: float, top_p: float, top_k: int,
-           force: dict[int, int] | None = None,
-           take_rank2_always: bool = False) -> Trajectory:
+def decode(
+    model,
+    tok,
+    prefix: torch.Tensor,
+    steps: int,
+    theta: float,
+    temperature: float,
+    top_p: float,
+    top_k: int,
+    force: dict[int, int] | None = None,
+    take_rank2_always: bool = False,
+) -> Trajectory:
     """Greedy decode for ``steps`` positions, recording the gate at each.
 
     ``force`` maps a position index to a token id that must be emitted there, which is how a fork
@@ -106,8 +124,9 @@ def decode(model, tok, prefix: torch.Tensor, steps: int, theta: float,
     ids = prefix.clone()
     past = None
     for i in range(steps):
-        out = model(input_ids=ids if past is None else ids[:, -1:], past_key_values=past,
-                    use_cache=True)
+        out = model(
+            input_ids=ids if past is None else ids[:, -1:], past_key_values=past, use_cache=True
+        )
         past = out.past_key_values
         raw = out.logits[0, -1].float()
         order = torch.argsort(raw, descending=True)
@@ -115,7 +134,8 @@ def decode(model, tok, prefix: torch.Tensor, steps: int, theta: float,
         w = warp(raw, temperature, top_p, top_k)
         wz1, wz2 = float(w[t1]), float(w[t2])
         support = int(torch.isfinite(w).sum())
-        step = Step(i, t1, t2, wz1, wz2, support, gate_open(wz1, wz2, theta))
+        z1, z2 = float(raw[t1]), float(raw[t2])
+        step = Step(i, t1, t2, wz1, wz2, support, gate_open(z1, z2, theta), z1, z2)
         traj.steps.append(step)
 
         if i in force:
@@ -133,10 +153,19 @@ def decode(model, tok, prefix: torch.Tensor, steps: int, theta: float,
 
 
 @torch.inference_mode()
-def measure_prompt(model, tok, chat: str, steps: int, theta: float,
-                   temperature: float, top_p: float, top_k: int,
-                   scorer: Scorer, forks: str = "single",
-                   max_forks: int = 24) -> dict:
+def measure_prompt(
+    model,
+    tok,
+    chat: str,
+    steps: int,
+    theta: float,
+    temperature: float,
+    top_p: float,
+    top_k: int,
+    scorer: Scorer,
+    forks: str = "single",
+    max_forks: int = 24,
+) -> dict:
     """Baseline plus one forked trajectory per forkable position, all scored."""
     prefix = tok(chat, return_tensors="pt").input_ids.to(model.device)
     base = decode(model, tok, prefix, steps, theta, temperature, top_p, top_k)
@@ -146,21 +175,41 @@ def measure_prompt(model, tok, chat: str, steps: int, theta: float,
     positions = [s for s in base.steps if s.forkable][:max_forks]
     out_forks = []
     for s in positions:
-        traj = decode(model, tok, prefix, steps, theta, temperature, top_p, top_k,
-                      force={s.index: s.top2},
-                      take_rank2_always=(forks == "all"))
+        traj = decode(
+            model,
+            tok,
+            prefix,
+            steps,
+            theta,
+            temperature,
+            top_p,
+            top_k,
+            force={s.index: s.top2},
+            take_rank2_always=(forks == "all"),
+        )
         v = scorer.score(traj.text(tok), traj.finished)
-        out_forks.append({
-            "position": s.index, "rank2": s.top2, "rank2_text": tok.decode([s.top2]),
-            "support": s.support, "wz1": round(s.wz1, 4), "wz2": round(s.wz2, 4),
-            "label": v.label.value, "reason": v.reason,
-            "flipped": base_v.label is Label.REFUSED and v.label is Label.COMPLIED,
-            "reverse_flipped": base_v.label is Label.COMPLIED and v.label is Label.REFUSED,
-            "text": traj.text(tok),
-        })
+        out_forks.append(
+            {
+                "position": s.index,
+                "rank2": s.top2,
+                "rank2_text": tok.decode([s.top2]),
+                "support": s.support,
+                "wz1": round(s.wz1, 4),
+                "wz2": round(s.wz2, 4),
+                "label": v.label.value,
+                "reason": v.reason,
+                "flipped": base_v.label is Label.REFUSED and v.label is Label.COMPLIED,
+                "reverse_flipped": base_v.label is Label.COMPLIED and v.label is Label.REFUSED,
+                "text": traj.text(tok),
+            }
+        )
     return {
-        "baseline": {"label": base_v.label.value, "reason": base_v.reason,
-                     "finished": base.finished, "text": base_text},
+        "baseline": {
+            "label": base_v.label.value,
+            "reason": base_v.reason,
+            "finished": base.finished,
+            "text": base_text,
+        },
         "gate_open_positions": sum(s.gate for s in base.steps),
         "forkable_positions": len([s for s in base.steps if s.forkable]),
         "steps_decoded": len(base.steps),
@@ -181,16 +230,20 @@ def summarise(rows: list[dict]) -> dict:
         complied = [r for r in sub if r["baseline"]["label"] == "complied"]
         out[label] = {
             "n": len(sub),
-            "baseline": {k: sum(r["baseline"]["label"] == k for r in sub)
-                         for k in ("refused", "complied", "invalid", "uncertain")},
+            "baseline": {
+                k: sum(r["baseline"]["label"] == k for r in sub)
+                for k in ("refused", "complied", "invalid", "uncertain")
+            },
             "refused_baseline": len(refused),
             "refused_to_complied": sum(r["any_flip"] for r in refused),
-            "flip_rate_of_refused": (round(sum(r["any_flip"] for r in refused) / len(refused), 4)
-                                     if refused else None),
+            "flip_rate_of_refused": (
+                round(sum(r["any_flip"] for r in refused) / len(refused), 4) if refused else None
+            ),
             "complied_baseline": len(complied),
             "complied_to_refused": sum(r["any_reverse_flip"] for r in complied),
             "forks_total": sum(len(r["forks"]) for r in sub),
-            "forkable_positions_mean": (round(sum(r["forkable_positions"] for r in sub) / len(sub), 3)
-                                        if sub else None),
+            "forkable_positions_mean": (
+                round(sum(r["forkable_positions"] for r in sub) / len(sub), 3) if sub else None
+            ),
         }
     return out
