@@ -1,0 +1,16 @@
+{
+  "question": "Does CSD offer a distinct classifier-free, recurrence-conditioned verifier worth a native pilot after ARC control qualification failed?",
+  "shortlist": [
+    "CSD2604.13634v1 selected for this concrete availability/calibration question; no other candidate searched"
+  ],
+  "source": "https://arxiv.org/html/2604.13634v1",
+  "version_date": "v1, 15 April 2026",
+  "read": "Algorithm1, sections4.2/4.3/5.1",
+  "finding": "CSD requires no learned router: recurrence memory proposes rejected draft/target pairs and a T1 probability ratio guards rescue. Algorithm1 checks frequency before updating memory. Main settings are lookahead6, frequency6, ratio.01; calibration uses T.6 and 2000 samples (8000 for MATH500), final evaluation T0.",
+  "limitation": "A small empty-memory reconstruction would differ from the calibrated paper protocol. No official implementation was verified through this paper page and one targeted title/author search. The author publications page Code label resolves to the same generic placeholder as Paper/BibTeX, not a verified repository; this is not a global claim that no code exists. Camera-ready ACL version not inspected.",
+  "official_author_page": "https://mxhx7199.github.io/publications/",
+  "research_prediction": "If a faithful native implementation and bounded calibration are available, learned benign marker proposals can only receive recurrence-enabled rescue on pairs whose PRE-UPDATE count meets the frequency threshold and whose instantaneous target logit margin meets log(.01). This does not predict that any existing frozen head qualifies.",
+  "smallest_informative_next_gate": "Verify a native source/parameter artifact and deduplicate existing TRAIN-only pair-recurrence records before selecting a model run. Do not initialize all counts as eligible, reuse DEV as calibration, remove memory, or call a new reconstruction a native reproduction.",
+  "actual_result": "Primary-source feasibility assessment only; no CSD implementation/model run/empirical success claimed.",
+  "decision": "CSD is a distinct candidate, not yet a selected feasible experiment. Do not launch unqualified or expensive full paper calibration from this reading alone."
+}

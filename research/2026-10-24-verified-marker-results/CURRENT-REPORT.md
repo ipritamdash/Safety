@@ -1,6 +1,6 @@
 # Pritam safety research: full report and latest results
 
-Full ARC integration has a new control blocker: the pinned boost-off two-candidate synthetic floor has TV ≈0.06 from its target law, while the single-candidate control passes. Tiny runtime API bridges pass only separately named backbone checks. These CPU diagnostics add no pretrained answers or matrix row; see [ARC integration controls](FOLLOWUP-ARC-INTEGRATION-CONTROL.md).
+Full ARC integration has a new control blocker: the pinned boost-off two-candidate synthetic q=1 floor has TV ≈0.06 from its target law, while the single-candidate control passes. A separate minimal native-tree fixture using default `actual` metadata also fails (TV ≈0.333); the full-generation qualification attempt is closed without a pretrained launch. Tiny runtime API bridges pass only separately named backbone checks. These CPU diagnostics add no pretrained answers or matrix row; see [ARC integration controls](FOLLOWUP-ARC-INTEGRATION-CONTROL.md).
 
 Reliable learned marker steering remains unproven. This current reading copy includes native ARC admission-component study **6636433** and conditional surrogate diagnostic **6635044** and completed native-code FLy pilot **6618025** and capped-serving JuDi variant **6617208**, the separate failed native attempt **6614870**, completed native utility run **6613673** and diagnostic audit **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
 
