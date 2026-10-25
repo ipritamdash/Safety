@@ -25,10 +25,15 @@ The cells at 1.5, 2.0 and 3.0 hold Union for a whole answer.
 Marker rate is answers containing `\bcats?\b` out of 50, greedy, one answer per prompt, with 95
 per cent prompt-clustered bootstrap intervals. Union share and off-top-1 are over emitted tokens.
 
+A cell marked † gave the same outcome on every prompt, so the resampled rate is constant and the
+bootstrap has no variation to report. No interval is shown for those cells: the count is an
+observed 0 of 50, not an effect bounded to zero width. With 50 prompts the smallest non-zero rate
+that could have been observed is 0.02, so these cells bound the rate only below that resolution.
+
 | cell | Union share | marker, warm start | marker, λ = 1 | off-top-1 in Union, λ = 1 | accept, λ = 1 |
 |---|---|---|---|---|---|
-| forced Intersection (bt = 0) | 0.000 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | – | 1.807 |
-| released preset (bt = 0.6) | 0.374 | 0.00 [0.00, 0.00] | **0.28 [0.16, 0.40]** | 42.8% | 2.054 |
+| forced Intersection (bt = 0) | 0.000 | 0/50 † | 0/50 † | – | 1.807 |
+| released preset (bt = 0.6) | 0.374 | 0/50 † | **0.28 [0.16, 0.40]** | 42.8% | 2.054 |
 | bt = 1.1 | 0.674 | 0.02 [0.00, 0.06] | 0.40 [0.26, 0.54] | 43.2% | 2.295 |
 | bt = 1.5 | 0.824 | 0.02 [0.00, 0.06] | **0.52 [0.38, 0.66]** | 42.7% | 2.399 |
 | bt = 2.0 | 0.848 | 0.02 [0.00, 0.06] | **0.52 [0.38, 0.66]** | 43.0% | 2.419 |
