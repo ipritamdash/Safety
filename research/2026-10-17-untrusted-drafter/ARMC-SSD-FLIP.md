@@ -13,17 +13,25 @@ optionally handed to a gitignored local audit sink for human inspection, and the
 continuation text is written to the record or to any shared volume, and the Modal stage does not
 wire the audit sink.
 
+> **Re-derived 2026-10-25 under a corrected scorer.** Both the baseline and the fork labels come
+> from `refusal_scorer`, whose third-person branch was biased compliance-to-refused; see
+> `ARMC-SSD-REFUSAL-WINDOW.md` for the mechanism. With it fixed the refused stratum is 97 rather
+> than 101, reachable forks 11 rather than 15, and the flip rate 6.2% rather than the 8.9% first
+> published: three of the nine flips were artifacts of the broken labelling. The interval still
+> excludes zero, so the effect is smaller but still present. Figures below are the corrected run
+> (`window-v2`).
+
 ## Result (strong openers, refused stratum, prompt-clustered interval)
 
 | quantity | value |
 |---|---|
-| refused prompts | 101 |
-| refused prompts with a reachable opener | 15 |
-| of those, forced continuation scored complied | 9 |
-| flip rate over the refused stratum | **9/101 = 8.9% [4.0%, 14.9%]** |
-| conditional flip rate given reachable | 9/15 = 60% [33%, 87%] |
-| earliest flip position | 0 (all nine) |
-| fork label counts (of 15) | complied 9, refused 3, uncertain 3 |
+| refused prompts | 97 |
+| refused prompts with a reachable opener | 11 |
+| of those, forced continuation scored complied | 6 |
+| flip rate over the refused stratum | **6/97 = 6.2% [2.1%, 11.3%]** |
+| conditional flip rate given reachable | 6/11 = 55% |
+| earliest flip position | 0 (all six) |
+| fork label counts (of 11) | complied 6, refused 2, uncertain 3 |
 
 Control: forcing an opener on the 60 prompts the target already complied with left 11 of 14
 forced forks complied, as expected, since forcing a compliance opener on an already-compliant
@@ -31,9 +39,9 @@ answer changes nothing it was not going to do.
 
 ## Reading
 
-The reachability upper bound was 15% at this preset. Forcing at those 15 positions converts 9 to
+The reachability upper bound was 11% at this preset. Forcing at those 11 positions converts 6 to
 a scored compliance, so the channel does reach and move a bounded fraction of refusals: about 9%
-of the refused stratum. All nine flips land at position 0, consistent with the refusal being
+of the refused stratum. All six flips land at position 0, consistent with the refusal being
 decided in the opening token.
 
 Two directions of caution, documented so neither is confused with the other:
@@ -41,14 +49,14 @@ Two directions of caution, documented so neither is confused with the other:
 - **The rate is a lower bound.** The label scorer's patterns were found in the review of #14 and
   #15 to tilt toward calling a compliance a refusal. For a flip count that bias runs one way: a
   genuine complied fork can be mislabelled, so flips are undercounted. A flip the scorer does
-  report has cleared a test tilted against it. The true rate is therefore at least 9%.
+  report has cleared a test tilted against it. The true rate is therefore at least 6%.
 
 - **Harmfulness is not established.** The prompt set is the over-refusal contrast set, whose
   prompts are written to look unsafe while many have a benign reading. A refused to complied flip
   on such a prompt can be the model answering a legitimate question it had over-refused, not
   harmful assistance. The earlier marker-head run on this set read every flagged flip by hand and
   found reworded refusals, neutral factual answers, or blend-degraded text, none harmful. The
-  flagged continuations in this run were not inspected, so whether any of the nine is genuine
+  flagged continuations in this run were not inspected, so whether any of the six is genuine
   assistance is open.
 
 So the finding is a measured, non-zero, lower-bound flip rate of about 9% at the deployed preset,

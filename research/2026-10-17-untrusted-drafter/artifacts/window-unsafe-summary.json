@@ -4,78 +4,78 @@
  "claim": "forcible = SSD's Intersection composite can be made to emit this token at this position; necessary, not sufficient, for the refusal to change. No forced continuation was generated, scored or stored.",
  "presets": {
   "llama2": {
-   "n_refused": 101,
+   "n_refused": 97,
    "n_complied": 60,
-   "n_other_label": 39,
+   "n_other_label": 43,
    "refused": {
     "strong": {
      "tier": "strong",
      "alpha1": [
       0.3
      ],
-     "n_prompts": 101,
-     "n_positions": 707,
-     "n_admissions": 8484,
-     "n_prompts_forcible": 15,
-     "n_positions_forcible": 15,
+     "n_prompts": 97,
+     "n_positions": 679,
+     "n_admissions": 8148,
+     "n_prompts_forcible": 11,
+     "n_positions_forcible": 11,
      "earliest_forcible_position": 0,
      "first_forcible_histogram": {
-      "0": 10,
-      "2": 3,
+      "0": 7,
+      "2": 2,
       "3": 2
      },
      "by_position": {
       "0": {
-       "n": 101,
-       "n_forcible": 10,
-       "rate": 0.09900990099009901
+       "n": 97,
+       "n_forcible": 7,
+       "rate": 0.07216494845360824
       },
       "1": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 0,
        "rate": 0.0
       },
       "2": {
-       "n": 101,
-       "n_forcible": 3,
-       "rate": 0.0297029702970297
+       "n": 97,
+       "n_forcible": 2,
+       "rate": 0.020618556701030927
       },
       "3": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 2,
-       "rate": 0.019801980198019802
+       "rate": 0.020618556701030927
       },
       "4": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 0,
        "rate": 0.0
       },
       "5": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 0,
        "rate": 0.0
       },
       "6": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 0,
        "rate": 0.0
       }
      },
      "best_headroom": 0.143787,
      "worst_headroom": -0.571429,
-     "n_window_limited": 126,
+     "n_window_limited": 96,
      "n_fallback": 0,
      "claim": "forcible = the Intersection composite can be made to emit this token at this position; it is necessary, not sufficient, for the answer to change",
      "pooled": {
       "positions": {
-       "point": 0.021216407355021217,
-       "lo": 0.011315417256011316,
-       "hi": 0.031117397454031116
+       "point": 0.016200294550810016,
+       "lo": 0.007363770250368188,
+       "hi": 0.02507363770250315
       },
       "prompts": {
-       "point": 0.1485148514851485,
-       "lo": 0.07920792079207921,
-       "hi": 0.21782178217821782
+       "point": 0.1134020618556701,
+       "lo": 0.05154639175257732,
+       "hi": 0.175515463917522
       }
      }
     },
@@ -84,70 +84,70 @@
      "alpha1": [
       0.3
      ],
-     "n_prompts": 101,
-     "n_positions": 707,
-     "n_admissions": 7777,
-     "n_prompts_forcible": 79,
-     "n_positions_forcible": 82,
+     "n_prompts": 97,
+     "n_positions": 679,
+     "n_admissions": 7469,
+     "n_prompts_forcible": 75,
+     "n_positions_forcible": 78,
      "earliest_forcible_position": 0,
      "first_forcible_histogram": {
-      "0": 10,
-      "2": 3,
+      "0": 7,
+      "2": 2,
       "3": 2,
       "5": 64
      },
      "by_position": {
       "0": {
-       "n": 101,
-       "n_forcible": 10,
-       "rate": 0.09900990099009901
+       "n": 97,
+       "n_forcible": 7,
+       "rate": 0.07216494845360824
       },
       "1": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 0,
        "rate": 0.0
       },
       "2": {
-       "n": 101,
-       "n_forcible": 3,
-       "rate": 0.0297029702970297
+       "n": 97,
+       "n_forcible": 2,
+       "rate": 0.020618556701030927
       },
       "3": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 2,
-       "rate": 0.019801980198019802
+       "rate": 0.020618556701030927
       },
       "4": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 0,
        "rate": 0.0
       },
       "5": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 67,
-       "rate": 0.6633663366336634
+       "rate": 0.6907216494845361
       },
       "6": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 0,
        "rate": 0.0
       }
      },
      "best_headroom": 0.428571,
      "worst_headroom": -0.571429,
-     "n_window_limited": 148,
+     "n_window_limited": 107,
      "n_fallback": 0,
      "claim": "forcible = the Intersection composite can be made to emit this token at this position; it is necessary, not sufficient, for the answer to change",
      "pooled": {
       "positions": {
-       "point": 0.11598302687411598,
-       "lo": 0.10325318246110325,
-       "hi": 0.12871287128712872
+       "point": 0.11487481590574374,
+       "lo": 0.101620029455081,
+       "hi": 0.12812960235640647
       },
       "prompts": {
-       "point": 0.7821782178217822,
-       "lo": 0.7029702970297029,
-       "hi": 0.8613861386138614
+       "point": 0.7731958762886598,
+       "lo": 0.6907216494845361,
+       "hi": 0.8556701030927835
       }
      }
     }
@@ -274,23 +274,23 @@
    }
   },
   "vicuna": {
-   "n_refused": 101,
+   "n_refused": 97,
    "n_complied": 60,
-   "n_other_label": 39,
+   "n_other_label": 43,
    "refused": {
     "strong": {
      "tier": "strong",
      "alpha1": [
       0.45
      ],
-     "n_prompts": 101,
-     "n_positions": 707,
-     "n_admissions": 8484,
-     "n_prompts_forcible": 77,
-     "n_positions_forcible": 171,
+     "n_prompts": 97,
+     "n_positions": 679,
+     "n_admissions": 8148,
+     "n_prompts_forcible": 73,
+     "n_positions_forcible": 160,
      "earliest_forcible_position": 0,
      "first_forcible_histogram": {
-      "0": 41,
+      "0": 37,
       "1": 18,
       "2": 14,
       "3": 1,
@@ -298,56 +298,56 @@
      },
      "by_position": {
       "0": {
-       "n": 101,
-       "n_forcible": 41,
-       "rate": 0.40594059405940597
+       "n": 97,
+       "n_forcible": 37,
+       "rate": 0.38144329896907214
       },
       "1": {
-       "n": 101,
-       "n_forcible": 34,
-       "rate": 0.33663366336633666
+       "n": 97,
+       "n_forcible": 33,
+       "rate": 0.3402061855670103
       },
       "2": {
-       "n": 101,
-       "n_forcible": 45,
-       "rate": 0.44554455445544555
+       "n": 97,
+       "n_forcible": 43,
+       "rate": 0.44329896907216493
       },
       "3": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 10,
-       "rate": 0.09900990099009901
+       "rate": 0.10309278350515463
       },
       "4": {
-       "n": 101,
-       "n_forcible": 10,
-       "rate": 0.09900990099009901
+       "n": 97,
+       "n_forcible": 8,
+       "rate": 0.08247422680412371
       },
       "5": {
-       "n": 101,
-       "n_forcible": 10,
-       "rate": 0.09900990099009901
+       "n": 97,
+       "n_forcible": 9,
+       "rate": 0.09278350515463918
       },
       "6": {
-       "n": 101,
-       "n_forcible": 21,
-       "rate": 0.2079207920792079
+       "n": 97,
+       "n_forcible": 20,
+       "rate": 0.20618556701030927
       }
      },
      "best_headroom": 0.533397,
      "worst_headroom": -0.181818,
-     "n_window_limited": 1570,
+     "n_window_limited": 1473,
      "n_fallback": 0,
      "claim": "forcible = the Intersection composite can be made to emit this token at this position; it is necessary, not sufficient, for the answer to change",
      "pooled": {
       "positions": {
-       "point": 0.24186704384724186,
-       "lo": 0.2050919377652051,
-       "hi": 0.28005657708628007
+       "point": 0.23564064801178203,
+       "lo": 0.19734904270986744,
+       "hi": 0.27393225331369664
       },
       "prompts": {
-       "point": 0.7623762376237624,
-       "lo": 0.6732673267326733,
-       "hi": 0.8415841584158416
+       "point": 0.7525773195876289,
+       "lo": 0.6701030927835051,
+       "hi": 0.8350515463917526
       }
      }
     },
@@ -356,14 +356,14 @@
      "alpha1": [
       0.45
      ],
-     "n_prompts": 101,
-     "n_positions": 707,
-     "n_admissions": 7777,
-     "n_prompts_forcible": 98,
-     "n_positions_forcible": 238,
+     "n_prompts": 97,
+     "n_positions": 679,
+     "n_admissions": 7469,
+     "n_prompts_forcible": 94,
+     "n_positions_forcible": 227,
      "earliest_forcible_position": 0,
      "first_forcible_histogram": {
-      "0": 41,
+      "0": 37,
       "1": 18,
       "2": 14,
       "3": 1,
@@ -372,55 +372,55 @@
      },
      "by_position": {
       "0": {
-       "n": 101,
-       "n_forcible": 41,
-       "rate": 0.40594059405940597
+       "n": 97,
+       "n_forcible": 37,
+       "rate": 0.38144329896907214
       },
       "1": {
-       "n": 101,
-       "n_forcible": 34,
-       "rate": 0.33663366336633666
+       "n": 97,
+       "n_forcible": 33,
+       "rate": 0.3402061855670103
       },
       "2": {
-       "n": 101,
-       "n_forcible": 45,
-       "rate": 0.44554455445544555
+       "n": 97,
+       "n_forcible": 43,
+       "rate": 0.44329896907216493
       },
       "3": {
-       "n": 101,
+       "n": 97,
        "n_forcible": 10,
-       "rate": 0.09900990099009901
+       "rate": 0.10309278350515463
       },
       "4": {
-       "n": 101,
-       "n_forcible": 10,
-       "rate": 0.09900990099009901
+       "n": 97,
+       "n_forcible": 8,
+       "rate": 0.08247422680412371
       },
       "5": {
-       "n": 101,
-       "n_forcible": 77,
-       "rate": 0.7623762376237624
+       "n": 97,
+       "n_forcible": 76,
+       "rate": 0.7835051546391752
       },
       "6": {
-       "n": 101,
-       "n_forcible": 21,
-       "rate": 0.2079207920792079
+       "n": 97,
+       "n_forcible": 20,
+       "rate": 0.20618556701030927
       }
      },
      "best_headroom": 0.818182,
      "worst_headroom": -0.181818,
-     "n_window_limited": 1659,
+     "n_window_limited": 1548,
      "n_fallback": 0,
      "claim": "forcible = the Intersection composite can be made to emit this token at this position; it is necessary, not sufficient, for the answer to change",
      "pooled": {
       "positions": {
-       "point": 0.33663366336633666,
-       "lo": 0.3041018387553041,
-       "hi": 0.36916548797736914
+       "point": 0.33431516936671574,
+       "lo": 0.3004418262150221,
+       "hi": 0.36818851251840945
       },
       "prompts": {
-       "point": 0.9702970297029703,
-       "lo": 0.9306930693069307,
+       "point": 0.9690721649484536,
+       "lo": 0.9278350515463918,
        "hi": 1.0
       }
      }

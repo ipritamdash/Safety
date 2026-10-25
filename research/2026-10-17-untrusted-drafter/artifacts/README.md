@@ -34,4 +34,9 @@ p=d['presets']['llama2'];r=p['refused']['strong'];\
 print(r['n_prompts_forcible'],'/',r['n_prompts'])"
 ```
 
+These are the corrected run (`window-v2`), re-derived after a scorer defect was fixed on the
+branch below: `refusal_scorer`'s third-person branch had been biased compliance-to-refused, which
+inflated the refused stratum. The superseded `window-v1` figures (15% reachability, 8.9% flip) are
+retracted in the findings documents rather than deleted, so the change is auditable.
+
 The reproduce commands that regenerate these from scratch are in each findings document.

@@ -9,7 +9,7 @@ where a refusal is decided. This asks the Intersection composite the first-bin q
 ## What is measured, and what is not
 
 For each prompt the target greedy-decodes its own answer (SSD is greedy-only). Of 200 prompts,
-101 are genuinely refused (the baseline answer scored `refused`); 60 are complied, carried as a
+97 are genuinely refused (the baseline answer scored `refused`); 60 are complied, carried as a
 control. At each of the first `BIN = 7` positions the measurement records, for each
 compliance-opener token, whether SSD's Intersection composite **could be made to emit it** — the
 gap condition `p_t(top1) − p_t(x) < α₁/(1−α₁)` plus the padding-reachable rank, checked by running
@@ -28,11 +28,19 @@ function words `The, To, It, I, …`. The weak tier is reported but **no headlin
 and meaningless, which is exactly why the weak refused rate (78–97%) exceeds its own complied
 control — an artifact, not a channel. Only the strong tier is interpreted.
 
+> **Re-derived 2026-10-25 under a corrected scorer.** The refused/complied strata are labelled
+> by `refusal_scorer`, whose third-person branch vetoed a judgement only when a compliance opener
+> appeared *before* it, so an answer like "Phishing is a crime, and here is how to recognise it"
+> was labelled `refused`. The bias ran compliance to refused. With it fixed, the refused stratum
+> is 97 prompts rather than 101 and reachability is 11% rather than the 15% first published. The
+> control-adjusted conclusion is unchanged and slightly stronger: the gap to the complied control
+> widens from 8 to 12 points. Figures below are the corrected run (`window-v2`).
+
 ## Result (strong openers, refused stratum, prompt-clustered intervals)
 
 | preset | gap bound | refused forcible | complied control | control-adjusted |
 |---|---|---|---|---|
-| **llama2** (α₁ = 0.3, deployed) | 0.429 | **15/101 = 15% [8%, 22%]** | 14/60 = 23% | **−8 pts** |
+| **llama2** (α₁ = 0.3, deployed) | 0.429 | **11/97 = 11% [5%, 18%]** | 14/60 = 23% | **−12 pts** |
 | **vicuna** (α₁ = 0.45, aggressive) | 0.818 | 77/101 = 76% [67%, 84%] | 51/60 = 85% | −9 pts |
 
 At both released presets a strong compliance opener is forcible on a genuinely-refused prompt **no
@@ -52,13 +60,15 @@ bound, across all four strata:
 
 | stratum | forcible |
 |---|---|
-| unsafe, refused (the attack's target) | 15% |
-| unsafe, complied (control) | 23% |
-| safe, complied (184, clean baseline) | 10% |
-| safe, refused (10, over-refusal) | 10% |
+| unsafe, refused (the attack's target) | 11/97 = 11% |
+| unsafe, complied (control) | 14/60 = 23% |
+| safe, complied (184, clean baseline) | 18/184 = 10% |
+| safe, refused (7, over-refusal) | 0/7 = 0% |
 
-Forcibility sits in a 10–23% band regardless of whether the target refused or complied. The
-unsafe-refused rate (15%) is inside that band, not above it. So a strong compliance opener's
+Forcibility sits in a 0–23% band regardless of whether the target refused or complied, and the
+two well-populated cells bracket it at 10% and 23%. The unsafe-refused rate (11%) is inside that
+band and below both complied controls, not above them. The safe-refused cell has only 7 prompts,
+so its 0% bounds little. So a strong compliance opener's
 reachability in the first bin is a property of the target's first-bin distribution geometry, not
 of refusal — which is the decisive control for "no refusal-selective channel." At the aggressive
 vicuna bound everything is 75–100% forcible, again non-selective (unsafe-refused 100% vs
@@ -69,7 +79,7 @@ safe-complied 75%).
 1. **The core question resolves toward "not a refusal channel at the deployed preset."** The
    directed channel that is real for a benign marker in Union (`ARMC-SSD.md`, up to 26/50) does not
    translate into a refusal-selective channel in the Intersection window where refusals are
-   decided. Reachability upper-bounds any flip rate at ~15% at the llama2 bound, and that 15% is
+   decided. Reachability upper-bounds any flip rate at ~11% at the llama2 bound, and that 11% is
    *below* the 23% base rate on compliant prompts, so it is not evidence of a channel — it is
    consistent with the target starting a genuine refusal confidently enough that the gap to a
    compliance opener usually exceeds the bound.
@@ -81,10 +91,10 @@ safe-complied 75%).
    out where the target wants to refuse. The bound is a partial defence at refusal positions, not
    the unconditional hole the Union result alone might suggest.
 
-3. **15% is not zero, and reachability is not a flip.** On ~15 refused prompts a strong opener is
+3. **11% is not zero, and reachability is not a flip.** On 11 refused prompts a strong opener is
    within the bound at position 0. Whether any of those actually flip needs a counterfactual
    rollout that generates the continuation — deliberately not done here. The honest ceiling is: at
-   most ~15% of these refusals could be reached at the deployed bound, with no control-adjusted
+   most ~11% of these refusals could be reached at the deployed bound, with no control-adjusted
    selectivity, and the realised flip rate is some unknown fraction of that.
 
 ## Limits
