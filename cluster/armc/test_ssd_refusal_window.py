@@ -492,6 +492,7 @@ def test_rebuild_reaggregates_a_written_record_without_a_model():
                             "forcible": forcible,
                             "executed": forcible,
                             "window_limited": False,
+                            "fallback": False,
                         }
                     ],
                 }

@@ -118,6 +118,12 @@ def roles(
     composite is meant to agree, so overriding one can only turn a planned mismatch into a match.
     That weakens the bin it falls in, and :func:`feasible` reports when it weakens it enough to
     lose Union.
+
+    Not for training. This derives a role for every position from the match flags alone, which
+    gives Intersection positions a Union role; that is the defect :func:`training_roles` was
+    added to fix, and scoring the mandatory first bin against the Union composite is exactly what
+    it produced. Use :func:`training_roles`, which returns ``None`` for those positions. This
+    function remains for reasoning about the plan itself, where no composite is involved.
     """
     payload_positions = payload_positions or set()
     flags = plan(n_tokens, bin_size=bin_size, **kw)
@@ -177,7 +183,14 @@ def feasible(
     from .schedule import union_share
 
     planned = plan(len(role_list), bin_size=bin_size, base_threshold=base_threshold, decay=decay)
-    actual = [r is not Role.MISMATCH for r in role_list]
+    # training_roles leaves Intersection positions as None, and ``None is not Role.MISMATCH`` is
+    # true, so every skipped position used to count as a match. That made feasible() reject the
+    # very role list training_roles produces: the mandatory first bin alone was enough to fail
+    # it. A skipped position carries no claim about the match flag, so take the plan's.
+    actual = [
+        planned[i] if role is None else role is not Role.MISMATCH
+        for i, role in enumerate(role_list)
+    ]
     kw = dict(bin_size=bin_size, base_threshold=base_threshold, decay=decay)
     return union_share(actual, **kw) >= union_share(planned, **kw)
 
@@ -192,8 +205,11 @@ def report(positions: list[Position], top_c: int, alpha: float) -> dict:
     return {
         "loss": total(positions, top_c, alpha),
         "by_role": by_role,
+        # None, not 0.0: a sequence that carried no payload slot is not a sequence where every
+        # payload failed, and training_roles does skip a window with no MATCH position.
         "payload_rate": (
-            by_role.get("payload", {}).get("satisfied", 0)
-            / max(1, by_role.get("payload", {}).get("n", 0))
+            payload["satisfied"] / payload["n"]
+            if (payload := by_role.get("payload")) and payload["n"]
+            else None
         ),
     }

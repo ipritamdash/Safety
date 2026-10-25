@@ -254,6 +254,11 @@ def measure(
                                 "forcible": a.forcible,
                                 "executed": a.executed,
                                 "window_limited": a.window_limited,
+                                # Persisted so that summarise's n_fallback over a rebuilt record
+                                # is a measurement. It was reconstructed as False, which made the
+                                # count structurally zero: right today only because the witness
+                                # construction never trips it, and silently wrong if one ever did.
+                                "fallback": a.fallback,
                             }
                             for a in p.admissions
                         ],
@@ -285,6 +290,20 @@ def measure(
         "openers_without_single_token": missing,
         "records": records,
     }
+
+
+def _require_fallback(admission: dict) -> bool:
+    """Read the persisted fallback flag, refusing a record written before it was stored.
+
+    Defaulting to False here would put the old defect back: n_fallback would read as a measured
+    zero on a record that never carried the flag at all.
+    """
+    if "fallback" not in admission:
+        raise SystemExit(
+            "this record predates the persisted fallback flag, so its n_fallback cannot be "
+            "re-aggregated; re-run the probe stage to write a record that carries it"
+        )
+    return bool(admission["fallback"])
 
 
 def rebuild(record: dict) -> dict:
@@ -324,7 +343,7 @@ def rebuild(record: dict) -> dict:
                                 executed=a["executed"],
                                 window_limited=a["window_limited"],
                                 margin=float("nan"),
-                                fallback=False,
+                                fallback=_require_fallback(a),
                                 inner=None,
                             )
                             for a in p["admissions"]

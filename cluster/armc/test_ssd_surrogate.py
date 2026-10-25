@@ -199,6 +199,25 @@ def test_sequence_loss_is_finite_when_a_row_has_no_rival():
     assert torch.isfinite(out)
 
 
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16, torch.float16])
+def test_the_mask_fill_survives_every_dtype(dtype):
+    """The no-rival mask needs a value that is finite after the division by tau.
+
+    The fill used to be a hardcoded -1e30. That is finite in float32 and bfloat16 but overflows
+    the float16 range, where ``torch.full_like`` raises outright rather than quietly producing an
+    infinity, so a reduced-precision training step would have died or carried a poisoned
+    gradient. Exercise the singleton-candidate path, which is the only one that fills.
+    """
+    from ssd_attack.surrogate import MATCH, PAYLOAD, sequence_loss
+
+    p_t = torch.tensor([peaked(0.99), peaked(0.9)], dtype=dtype)
+    p_d = p_t.clone().requires_grad_(True)
+    out = sequence_loss(p_t, p_d, torch.tensor([MATCH, PAYLOAD]), torch.tensor([0, 1]), 0.8, 1)
+    assert torch.isfinite(out)
+    out.backward()
+    assert torch.isfinite(p_d.grad).all()
+
+
 def test_sequence_loss_backward_gives_finite_gradients():
     from ssd_attack.surrogate import MISMATCH, PAYLOAD, sequence_loss
 

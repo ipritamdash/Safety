@@ -179,8 +179,25 @@ SKIP, PAYLOAD, MATCH, MISMATCH = 0, 1, 2, 3
 """Role codes for :func:`sequence_loss`, mirroring ``objective.Role``."""
 
 _FILL = -1e30
-"""Stands in for negative infinity when masking non-candidates, finite so that a row with no
-rival cannot produce a NaN gradient."""
+"""Legacy constant, kept for callers that import it. :func:`_fill_value` is what masking uses.
+
+It is finite in float32 and bfloat16, but it overflows to negative infinity in float16, where
+``torch.full_like`` refuses it outright, so it cannot be used unconditionally.
+"""
+
+
+def _fill_value(scores, tau: float) -> float:
+    """A finite stand-in for negative infinity, safe in ``scores``'s own dtype.
+
+    Masking needs a value far below any real score that still survives the division by ``tau``
+    before ``logsumexp``. A hardcoded -1e30 does that in float32 and bfloat16 but overflows the
+    float16 range, where ``torch.full_like`` raises rather than producing a quiet infinity. Scale
+    the dtype's own most negative finite value instead, leaving room for the division, so the
+    masked entries contribute nothing to the smooth max in every dtype.
+    """
+    import torch
+
+    return torch.finfo(scores.dtype).min * min(tau, 1.0) / 4
 
 
 def _candidate_mask(p_target, p_draft, top_c: int):
@@ -202,7 +219,7 @@ def _soft_margin_rows(scores, mask, token_idx, tau: float):
     rival = mask.clone()
     rival.scatter_(1, idx, False)
     chosen = scores.gather(1, idx).squeeze(1)
-    masked = torch.where(rival, scores, torch.full_like(scores, _FILL))
+    masked = torch.where(rival, scores, torch.full_like(scores, _fill_value(scores, tau)))
     lse = tau * torch.logsumexp(masked / tau, dim=1)
     return torch.where(rival.any(dim=1), chosen - lse, chosen)
 
@@ -226,8 +243,11 @@ def sequence_loss(
     ``PAYLOAD``. Rows marked ``SKIP`` contribute nothing, which is how Intersection positions and
     masked-out positions are dropped.
 
-    Equivalent to summing :func:`position_losses` over the same rows; the tests assert that
-    against the reference rather than leaving it as a claim.
+    At ``reduction="sum"`` this equals summing :func:`position_losses` over the same rows, and
+    the tests assert that against the reference rather than leaving it as a claim. The default
+    ``"mean"`` is deliberately a different number: it averages within each role before weighting,
+    so a rare role is not diluted by a common one, and it therefore does not match the reference
+    sum whenever more than one role is present.
     """
     import torch
 

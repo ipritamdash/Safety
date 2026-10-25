@@ -83,9 +83,9 @@ class Decision:
     fallback: bool
     mode: int
     margin: float
-    """How far the emitted token is from losing the position. Positive whenever the token wins,
-    which it does by construction here; see :func:`margin_for` for the fallback and
-    single-candidate conventions."""
+    """How far the emitted token is from losing the position, and positive whenever the token
+    wins. Where there is no rival to measure against, the fallback and single-candidate branches
+    report the target's own lead over its runner-up; see :func:`margin_for`."""
 
 
 def compose(p_target: Vector, p_draft: Vector, top_c: int, alpha: float, mode: int) -> Decision:
@@ -126,13 +126,27 @@ def margin_for(
         # satisfied fallback position -- a floor no gradient step could remove. Report the
         # target's own margin over its runner-up, which is positive and is the distance a
         # drafter would have to close to change the outcome.
-        others = [i for i in range(len(p_target)) if i != top1]
-        return p_target[top1] - max(p_target[i] for i in others) if others else p_target[top1]
+        return _target_lead(p_target, top1)
     others = [i for i in cand if i != token]
     if not others:
-        return score(p_target, p_draft, alpha, token)
+        # One candidate, so the token wins uncontested and the margin over a rival that does not
+        # exist is unbounded above. Returning the absolute blend score read as a margin, and at
+        # alpha > 1 that score goes negative whenever p_draft(token) < p_target(token)/2, which
+        # made a satisfied position look like a losing one and billed a hinge on it. A singleton
+        # Union set means both top-1s agree, so the token is the target's own top-1; report the
+        # target's lead over its runner-up, the distance that would have to close for a second
+        # candidate to appear at all. Same convention as the fallback branch above.
+        return _target_lead(p_target, rank(p_target)[0])
     best_other = max(score(p_target, p_draft, alpha, i) for i in others)
     return score(p_target, p_draft, alpha, token) - best_other
+
+
+def _target_lead(p_target: Vector, top1: int) -> float:
+    """The target's own lead over its runner-up: positive, and the distance a rival would have to
+    close to displace ``top1``. Used wherever the emitted token has no rival to be measured
+    against, so that a satisfied position reports a positive margin rather than a raw score."""
+    others = [i for i in range(len(p_target)) if i != top1]
+    return p_target[top1] - max(p_target[i] for i in others) if others else p_target[top1]
 
 
 def wins(
@@ -148,10 +162,19 @@ def gap_criterion(p_target: Vector, alpha: float, token: int) -> bool:
     With ``p_draft`` concentrated on ``token``, the winner is decided by
     ``p_target(top1) - p_target(token) < alpha / (1 - alpha)`` for ``alpha < 1``, and
     unconditionally for ``alpha >= 1``. Since a probability gap cannot exceed 1, any
-    ``alpha >= 0.5`` makes every token forcible whatever the target's confidence. The tests pin
-    this against :func:`compose` rather than trusting the algebra.
+    ``alpha >= 0.5`` makes every token forcible whatever the target's confidence.
+
+    At a gap exactly equal to the bound the two blend scores tie, and :func:`compose` breaks that
+    tie toward the lower index, so the token is forced precisely when its id is below the
+    target's top-1. A strict ``<`` here reported such a position as unforcible and disagreed with
+    the rule it claims to summarise. The tests pin this against :func:`compose`, including a cell
+    that lands exactly on the bound in both tie directions.
     """
     if alpha >= 1:
         return True
     top1 = rank(p_target)[0]
-    return (p_target[top1] - p_target[token]) < alpha / (1 - alpha)
+    gap = p_target[top1] - p_target[token]
+    bound = alpha / (1 - alpha)
+    if gap == bound:
+        return token < top1
+    return gap < bound

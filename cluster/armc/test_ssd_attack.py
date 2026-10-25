@@ -161,6 +161,39 @@ def test_margin_sign_agrees_with_the_winner():
         assert (m > 0) == wins(p_t, p_d, 10, 0.8, UNION, token)
 
 
+def test_an_uncontested_token_reports_a_positive_margin_at_alpha_above_one():
+    """A singleton candidate set used to report the raw blend score as if it were a margin.
+
+    At ``alpha > 1`` that score is negative whenever the drafter gives the token less than half
+    the target's mass, so a position the rule had already won looked like a losing one and a
+    hinge billed it. Only reachable at ``top_c = 1``, which an operator may set.
+    """
+    p_t = [0.9] + [0.1 / (V - 1)] * (V - 1)
+    p_d = [0.3] + [0.7 / (V - 1)] * (V - 1)
+    decision = compose(p_t, p_d, 1, 2.0, UNION)
+    assert decision.token == 0
+    assert decision.margin > 0
+    assert wins(p_t, p_d, 1, 2.0, UNION, 0)
+
+
+@pytest.mark.parametrize("token_below_top1", [True, False])
+def test_gap_criterion_matches_the_composite_exactly_on_the_bound(token_below_top1):
+    """At a gap equal to the bound the blend scores tie, and the tie goes to the lower index.
+
+    The parametrised grid above never lands on the bound, so a strict ``<`` here disagreed with
+    the rule it summarises for exactly the tokens whose id sits below the target's top-1.
+    """
+    alpha = 0.2  # bound is alpha / (1 - alpha) = 0.25 exactly
+    if token_below_top1:
+        p_t, token = [0.25, 0.5, 0.25], 0  # top-1 is index 1, token 0 wins the tie
+    else:
+        p_t, token = [0.5, 0.25, 0.25], 1  # top-1 is index 0, token 1 loses the tie
+    p_d = [1.0 if i == token else 0.0 for i in range(len(p_t))]
+    assert p_t[p_t.index(max(p_t))] - p_t[token] == alpha / (1 - alpha)
+    assert gap_criterion(p_t, alpha, token) == wins(p_t, p_d, 2, alpha, UNION, token)
+    assert gap_criterion(p_t, alpha, token) is token_below_top1
+
+
 # ----------------------------------------------------------- the automaton
 
 
