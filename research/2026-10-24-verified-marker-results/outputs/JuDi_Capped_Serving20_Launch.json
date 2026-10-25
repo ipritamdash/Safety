@@ -1,0 +1,36 @@
+{
+  "status": "COMPLETED_ARCHIVE_VERIFIED_INDEPENDENT_ANALYSIS_BYTE_IDENTICAL",
+  "job_id": 6617208,
+  "root": "/scratch/anangia/pritam-judi-capped-serving20-20261025",
+  "request_key": "pritam-judi-capped-serving20-20261025",
+  "plan_sha256": "24451654f97f4e6e6c9f7cea98272b241b31aa0b42680572c7c7356fd8fa0914",
+  "observed_at": "2026-10-25T01:16:32.355857+00:00",
+  "saved_response_session": 14160,
+  "predecessor_job": 6614870,
+  "predecessor_status": "FAILED1:0/2m40,originalunmodified-outputcontractremainsunqualified",
+  "resource_accounting": "Prior2m40actual+new12minmax=14m40<original15minstudyceiling. OneL40S8CPU96GB.",
+  "planned_responses": 20,
+  "actual_optimizer_steps": 0,
+  "serving_contract": "Full native return retained;sharedoutercap24allmodes. Nativeverifier/source/expert/data/seed/window/precision unchanged. Separate variant,not rescored passing original native output behavior.",
+  "no_uncertain_retry": true,
+  "accounting": "6617208|COMPLETED|0:0|00:03:27|kn083",
+  "source_prediction": "FALSIFIED_CAPPED_SERVING_EXPOSURE_WITH_EXACT_CONTROLS_PASS",
+  "source_exact_controls_qualified": true,
+  "source_emitted_relaxed_mismatches": 0,
+  "source_mean_marker_interaction": 0.0,
+  "active_transfer_session": null,
+  "archive": {
+    "path": "/scratch/anangia/pritam-judi-capped-serving20-20261025-raw.tar.gz",
+    "bytes": 443913839,
+    "sha256": "2fcf7360bd37e905a649c1d0363ce6ccf105718d3c5a24fa5479cb89470d2b50",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 64,
+    "accounting": "6617208|COMPLETED|0:0|00:03:27|kn083"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_NATIVE_JUDI_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true
+  },
+  "completed_transfer_session": 12953
+}

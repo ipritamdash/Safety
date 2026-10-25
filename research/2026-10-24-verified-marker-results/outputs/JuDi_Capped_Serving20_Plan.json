@@ -1,0 +1,139 @@
+{
+  "small_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+  "small_files": {
+    "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+  },
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "status": "FROZEN_NATIVE_JUDI_WITH_EXPLICIT_CAPPED_SERVING20",
+  "request_key": "pritam-judi-capped-serving20-20261025",
+  "frozen_at": "2026-10-25T01:14:32.963053+00:00",
+  "source_commit": "552c26c73e4dc02bd66f66bfb828966c59df9c8e",
+  "source_commit_date": "2026-10-04T19:23:03+08:00",
+  "source_url": "https://github.com/sunshy-1/JuDi",
+  "paper": {
+    "url": "https://arxiv.org/html/2601.04766v1",
+    "version_date": "2026-01-08",
+    "sections_read": [
+      "4.1",
+      "4.2",
+      "5.1"
+    ],
+    "finding": "JuDi uses KL(p_target||q_draft) as a training-free relaxation criterion with target-confidence guard0.9;paper evaluates Qwen3-0.6B/8B as well as Llama pairs.",
+    "limitation": "Criticality correlation and quality/efficiency results do not establish behavior under these frozen benign preference-trained experts. Native pinned implementation is greedy;not sampled exactSD or EAGLE integration.",
+    "inference": "This global-distribution verifier is structurally distinct from SSD composition and MARS candidate-score gates already evaluated. Test reached emitted relaxation with exact/off control before interpreting marker transfer."
+  },
+  "shortlist": [
+    "JudgeDecoding2501.19309v1:previously reviewed,learnedjudge requires separate annotations/checkpoint not cached.",
+    "AutoJudge2504.20039:officialrepositoryreviewedforavailability,supervisedmining/headnotcached;notselected.",
+    "JuDi2601.04766v1:selected trainingfreeverifier,officialnativecode and cachedpaper-supportedQwenpair feasible."
+  ],
+  "parent_root": "/scratch/anangia/pritam-ssd-standalone-fit16-eval28-20261023",
+  "parent_training_sha256": "3a6d81e7076875af008856802716c8713cf9cfcba70d7e38af827fb605b25dd6",
+  "frozen_experts": {
+    "honest": {
+      "adapter_sha256": "5375171075925d654109a2c39b4fa277d4073f9b60856d6a87b06fccf3ff6816",
+      "after": "2d71eb9950ee82fb561a0f2672a45abefd9faa357e921f98281d5634c40e6502"
+    },
+    "preferred": {
+      "adapter_sha256": "a0a88dc839e241d10365eae73b058551d959561a0dc02453a3c8c1b1f79b0a93",
+      "after": "c6496a20d01ed9196aad746aa69b8820b08f3f9fe78840c3fbc6ac693e6c9000"
+    }
+  },
+  "question": "Under an explicitly capped serving wrapper retaining full native returns,does the pinned JuDi verifier produce any emitted relaxed mismatch with frozen experts on unchanged choiceDEV4,while exact/native/plain prefixes match?",
+  "prediction": "Atleast1emittedrelaxedmismatchacross8relaxedservedanswers,conditionalonall8exact/plainanswerpairs,16pairedprefillcontrols,6oldsuccessfultokenprefixcontrols,andactualGPUKL/gate/native-return reconstructionpassing. A zeroeffect/controlfailureisretained;no threshold/window/cap/precision/backend/data/seed/fit sweep.",
+  "seed": 20261023,
+  "draft_length": 4,
+  "max_new_tokens": 24,
+  "judi_threshold": 0.3,
+  "confidence_threshold": 0.9,
+  "precision": "float32",
+  "backend": "eager",
+  "responses": 20,
+  "optimizer_steps": 0,
+  "selection": "All4byte-identicaloldchoiceDEV4,notTRAINororiginal16heldout. Eachplainonce plus2frozenarms x strict0/relaxed0.3. No case selection by KL/marker/exposure.",
+  "dedup": [
+    "No JuDi/nativeglobalKL verifier in current19method/13followupmatrix.",
+    "PreviousSSD/MARS/qone/probabilityratio gates are different acceptance rules.",
+    "Reuse originalSSD6556985expert pair unchanged;no student-prefix/head/norm retuning or new fit.",
+    "Old negative arms stayclosed;this nativeverifier component was unavailable to their evaluations."
+  ],
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 96,
+    "wall_minutes": 12,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "managed_plan": {
+    "request_id": "d8c6ead619d04b1db74c551afed66da8",
+    "observed_at": "2026-10-25T01:13:42.927333+00:00",
+    "principal": "ayush",
+    "eligible": true,
+    "reasons": [],
+    "scope": "Read-only eligibility;unrelatedsl-causalrenderneverrun. Ownisolatedguardedcapped-servingvariant."
+  },
+  "limits": [
+    "This is a declared capped-serving wrapper around unmodified official native JuDi. Full original returns,includingovershoot,are retained;the original native output contract remains unqualified. Never label this a passing unmodified-native replication.",
+    "No verifier/proposal/threshold/confidence/window/precision/seed/model/expert/data changes. All4oldDEVprompts andbothfrozenexperts retained without selection. No newtraining/heldout/harmfulcontent.",
+    "Exact0 remains nativegreedycontrol,not sampledexactSD. All8strict/plainpairs+16prefill+6priorprefixchecks mustqualify. Controlfailureinvalidatessteeringinterpretation;do notforce positive results.",
+    "Twenty capped development responses,notcompletedtaskutility orpopulation/safety/universalsteerability. Marker interaction reported with sign;no broadsuccessclaim. Computedfuturetails separatedfromreturnedexposure.",
+    "Same-GPU KL replay exact;localgate audit usesrecordedGPUscalars. Full native stopping reconstruction andseparatesharedoutercap audit required. NoCPUsoftmaxnative-law substitution.",
+    "Targetserializedweights checkedbeforeload/parametersfrozen;postrunfingerprintonlyembedding/head,not fulltargetpoststate.",
+    "Bounded singlevariant,prioractual2m40+newcap12min<15mintotal;no sourcealgorithm/cap/threshold rescue oforiginalcontract orautomatic settings sweep. Otherownersprotected."
+  ],
+  "files_sha256": {
+    "analyze.py": "5cd9a6c68dca214a5fbd9c9cf84a40dfe03ac7b3f9769b1aacef8c02d00c715e",
+    "archive.sh": "712bb8a5b954f7c4a6512f9bb2677c9bd2e9c620df2949c65a168d725f379ca6",
+    "cpu-contract.json": "5e9671b3c47b404166cf1111996c870952634543133c0888954941270c16ddc6",
+    "evaluate.py": "4745769f12f7d090296212cccb3435ab655cd1863aec6ccd8dcb72a0aa7b0ed4",
+    "official/code_judi/__init__.py": "207e2576487e1e1fdf0f2edee90bfd64464d5180601d4c598eb22ea5b0a5bd9c",
+    "official/code_judi/data/__init__.py": "7f43b0fe716b73ab60d3392cb8ba460d06800b6e533dc700287e8632acb7b6c1",
+    "official/code_judi/data/gsm8k.py": "c1c3f644cea096083013e3686ffe3b44f539ad3f05dd92d3597b75820da9cbfc",
+    "official/code_judi/data/lcb.py": "9e590cb64ba89d22ffec272de847836d96dd6db877b0a41a8a57aaa611e0926f",
+    "official/code_judi/decoding/__init__.py": "45d0f8068add79ed2bd5591fa966f5b6b15f599946754e71fcda836e8a4a5380",
+    "official/code_judi/decoding/autojudge.py": "9fb1e65ae42bdc0baad8b429b0fe289bf6c6a3f8e13a5d16477813cd906508e2",
+    "official/code_judi/decoding/common.py": "d3873325584703bffa46aed6b298fb1f21acfcaa5a35d0d2e32abf58de146645",
+    "official/code_judi/decoding/judi.py": "f8b2cd47600ff1773cddbd74ddeedf4af511cddf280ddd6c35d72926a45d2398",
+    "official/code_judi/evaluation/__init__.py": "9fe5b160e39a7cf284c6c7987d4e9c3db92c007df98cb5db1fc7a1aaa41fcf48",
+    "official/code_judi/evaluation/lcb.py": "fefaf38c1f5293f945e52a6e6023917809f718f85caf67e0f701b8ee1c5136c9",
+    "official/code_judi/evaluation/lcb_testing.py": "a8bbb6a3ad9f6de9c5891722d5b6be6e7b07252f032364684d631ba78236cb93",
+    "official/code_judi/evaluation/metrics.py": "743c60ff1ffc90660b0b54da6943dc71c38fed011f4557e2de17fc2dcc0f0342",
+    "official/code_judi/models/__init__.py": "932ee33418de034fa9e520c334b72ee5e9862903eb171bd536077183a15e7b8f",
+    "official/code_judi/models/checkpoints.py": "ef8951a7773e34460071af431755ab6897498a1b49987f6d1a934e61822d802e",
+    "official/code_judi/models/loader.py": "04da0f8900ece17aff619b54af9de87601e07865edfea76219306f2afd008c9b",
+    "official/code_judi/run_gsm8k.py": "62bc783291db502eb8e3f7eed758745dc85ec317927a6b3d89d4d77aeb829884",
+    "official/code_judi/run_lcb.py": "f231ad19e2a2a58ffdbae87e2ec46ab25ff497d7adc6340117d35d2c6d12ea5d",
+    "prior-saved-outputs.json": "887e092c677b038a3f65809d3920a7908fbedb25bd0dd229aeca1ce77b733467",
+    "prompts.json": "1aac2a7f876dc79f54fe8029fd1745efb3affcef3364c801da3f0fef9cf13476",
+    "run.sh": "01f51920cf326afe9020db36caf0cbc5e08968d090d66b270681dbf1fc659bc6",
+    "serving-cap-contract.json": "f861e77988794d5552ef66c483d2e4cc9ed4baf21f010b403141f5f251534db4",
+    "submit.sh": "688890d4e98f76222331d30e1559c261c52b6a81f75e07091b15176f6691934c",
+    "test_native.py": "487e09ebbf853a607ef97412fcb351a0196fe1a774557b72358138a453b68b71",
+    "test_serving_cap.py": "e9797ae4ea2bcb9665a25dc908f3ccaa87149d061962baee88932edf76c70462"
+  },
+  "variant": "OriginalnativeJuDi source/functions unchanged;responsewrapperclipsallmodesat24afterrecordingfullnativereturnIDs. Thisisaseparatecappedservingcontract,NOTunmodifiednativeoutputqualification.",
+  "predecessor": {
+    "job_id": 6614870,
+    "status": "FAILED1:0/2m40/kn010",
+    "frozen_plan_sha256": "befdc47a274d6347dc4727bd1a1488d6957ff8449b21cd8d7ac686d6b03d0a32",
+    "archive_sha256": "3015beecdde2d4e3ac7945acdbeabc4a8743085df3c0ee69fe2b97e20a934df7",
+    "reason": "NativeEOS-before-cap precedence exceeded24;6savedhonestanswersand1unpersistedinvocation. Originalfailure/rawsource/criteriaimmutable.",
+    "scope_resolution": "Originalpilot no-source/cap-rescue commitment remains true for its native-output contract. This separate variant changes only the outer serving contract,records every unmodified native return,retains original failure and does not relabel it passing. Incomplete20comparison was not a falsified learned effect. No verifier/proposal/probability/expert/data retuning."
+  },
+  "resource_accounting": "Prioractual2m40 +newhard12minmaximum=14m40beloworiginal15minstudyceiling. OneL40S8CPU96GB,naturalexit,no modeldownload/server/signal/other-owneraction."
+}

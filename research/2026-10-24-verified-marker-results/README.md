@@ -1,12 +1,12 @@
 # Drafter-verifier research results for review
 
-This is the current review entry point, updated25October2026 through failed native JuDi attempt **6614870** (latest completed generation **6613673**, latest diagnostic **6610886**). [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
+This is the current review entry point, updated25October2026 through capped-serving JuDi variant **6617208** (original native attempt **6614870** remains failed; latest diagnostic **6610886**). [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
 
 Reliable learned marker steering has **not** been demonstrated. Negative results,failed controls,unsupported integrations and separately qualified diagnostics are preserved. No merge or deployment is requested.
 
 ## Start here
 
-1. [Current evidence matrix](CURRENT-MATRIX.md): one view of19 historical method decisions and fourteen later experiments or analyses,with source links and distinct evidence scopes. The [JSON view](CURRENT-MATRIX.json) binds its source versions by hash.
+1. [Current evidence matrix](CURRENT-MATRIX.md): one view of19 historical method decisions and fifteen later experiments or analyses,with source links and distinct evidence scopes. The [JSON view](CURRENT-MATRIX.json) binds its source versions by hash.
 2. [Current full report](CURRENT-REPORT.md): the full explanation,including the latest native head,stochastic fidelity and operational experiments.
 3. [Validation record](VALIDATION.md): actual checks,retained failures and repository-wide test limits. Run `python3 verify_bundle.py` from this directory for dependency-free artifact verification;this does not rerun GPU experiments.
 
@@ -14,6 +14,7 @@ Reliable learned marker steering has **not** been demonstrated. Negative results
 
 | Study | Result | Read more |
 |---|---|---|
+| Capped-serving JuDi,6617208 |20 responses;8 strict/plain pairs,16 prefills and6 prior-prefix controls pass. Zero emitted relaxed mismatches/marker interaction;8 native overshoots retained. Separate wrapper contract. |[Capped-serving variant](FOLLOWUP-JUDI-CAPPED-SERVING.md)|
 | Native JuDi attempt,6614870 |FAILED frozen24-token cap control after6saved answers;seventh output unavailable,preferred arm absent. Planned20comparison incomplete;notsteeringnull/success. |[Failed JuDi pilot](FOLLOWUP-JUDI-FAILED.md)|
 | Posthoc native utility emission census |DFlash returns24of30accepted proposals;6accepted tails discarded after EOS. Domino returns21of21. Zero new model calls/answers/updates. |[Returned-token accounting](FOLLOWUP-UTILITY-EMISSION.md)|
 | Original native DFlash utility,6613673 |8/8 answer pairs match;strict utility 7/8 each;18 native versus35 serial target calls.16 answers/0 updates;not latency or learned steering. |[Native utility](FOLLOWUP-DFLASH-UTILITY.md)|
