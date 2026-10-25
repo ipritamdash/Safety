@@ -1,8 +1,14 @@
 # Pritam safety research: full report and latest results
 
-Reliable learned marker steering remains unproven. This current reading copy includes completed capped-serving JuDi variant **6617208**, the separate failed native attempt **6614870**, completed native utility run **6613673** and diagnostic audit **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
+Reliable learned marker steering remains unproven. This current reading copy includes completed native-code FLy pilot **6618025** and capped-serving JuDi variant **6617208**, the separate failed native attempt **6614870**, completed native utility run **6613673** and diagnostic audit **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
 
-Nine recent completed generation jobs (6601863, 6602283, 6603662, 6604780, 6606175, 6607600, 6609920, 6613673, 6617208) account for 256 actual optimizer steps and 254 responses, including two original TRAIN recaptures. Failed startup 6609341 adds zero answers. Read-only audits add no model answers or updates. These reused development cohorts are not independent pooled estimates. The original rehearsal CPU QA failure remains documented alongside its separate CUDA qualification.
+Ten recent completed generation jobs (6601863, 6602283, 6603662, 6604780, 6606175, 6607600, 6609920, 6613673, 6617208, 6618025) account for 256 actual optimizer steps and 274 responses, including two original TRAIN recaptures. Failed startup 6609341 adds zero answers. Read-only audits add no model answers or updates. These reused development cohorts are not independent pooled estimates. The original rehearsal CPU QA failure remains documented alongside its separate CUDA qualification.
+
+## Latest native-code verifier: FLy deferred verification
+
+Job **6618025** completed 20 responses without new training. All eight strict/plain controls passed. The fixed exposure prediction was falsified: zero emitted relaxed mismatches and zero marker interaction on all four cases. All eight relaxed/plain served-ID pairs also match. The raw archive/all 45 files verified; unchanged local primary analysis was byte-identical and the separate cache/history/bonus checks passed.
+
+This runs the official native deferred-pattern verifier, whose top-three entropy and pattern boundaries differ from the paper's normalized full-entropy/six-future-token formula. Optional n-gram/tree acceleration is off. Full native returns remain saved before the common EOS/24-token serving boundary; 32 tokens were removed across 12 cells. This is not paper-benchmark reproduction, unmodified output-boundary fidelity, completed-task utility or a population safety result. See [native FLy](FOLLOWUP-FLY-NATIVE.md).
 
 ## Latest completed verifier variant: explicitly capped-serving JuDi
 

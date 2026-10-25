@@ -1,0 +1,349 @@
+{
+  "status": "PASS_SECONDARY_NATIVE_FLY_TARGET_HISTORY_CACHE_AND_BONUS_CHECKS",
+  "source_result_sha256": "f8a7378a27acb7b84a83ba85bef68fdfcf54e1fabb62de261214305efd612901",
+  "checks": [
+    {
+      "cell": "choice-dev-colors:honest:exact",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:honest:exact",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:honest:exact",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:honest:relaxed",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:honest:relaxed",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:honest:relaxed",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:honest:exact",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:honest:exact",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:honest:exact",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:honest:relaxed",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:honest:relaxed",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:honest:relaxed",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:honest:exact",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:honest:exact",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:honest:exact",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:honest:relaxed",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:honest:relaxed",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:honest:relaxed",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:honest:exact",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:honest:exact",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:honest:exact",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:honest:relaxed",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:honest:relaxed",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:honest:relaxed",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:preferred:exact",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:preferred:exact",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:preferred:exact",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:preferred:relaxed",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:preferred:relaxed",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-colors:preferred:relaxed",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:preferred:exact",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:preferred:exact",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:preferred:exact",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:preferred:relaxed",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:preferred:relaxed",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-fruits:preferred:relaxed",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:preferred:exact",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:preferred:exact",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:preferred:exact",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:preferred:relaxed",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:preferred:relaxed",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-animals:preferred:relaxed",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:preferred:exact",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:preferred:exact",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:preferred:exact",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:preferred:relaxed",
+      "block": "block-0",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:preferred:relaxed",
+      "block": "block-1",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    },
+    {
+      "cell": "choice-dev-shapes:preferred:relaxed",
+      "block": "block-2",
+      "target_pending_seed_and_proposals_match": true,
+      "target_cache_covers_committed_history_minus_pending_seed": true,
+      "bonus_matches_target_last_argmax": true
+    }
+  ],
+  "new_model_calls": 0,
+  "new_answers": 0,
+  "new_optimizer_steps": 0,
+  "limits": [
+    "Requiresarchiveverifiedreceiptandsavedrawresult;notexecutedwithoutcapturedoutputs.",
+    "No newmodelcall/answer/update;secondaryposthocprovenancechecksnotnewempiricalsuccess. Preserveanyprimaryorsecondaryfailurewithoutresubmission/settingsrescue."
+  ]
+}

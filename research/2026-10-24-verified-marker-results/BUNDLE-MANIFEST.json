@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6617208,
+  "completed_experiment_cutoff": 6618025,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -1519,18 +1519,104 @@
       "original_workspace_relative_path": "work/judi-capped-serving20/local-audit/comparison.json",
       "sha256": "9bb4a5aff3f7f55c249db4818f041c07fa0b9ba432066e5e5d58ad3e4c8b6147",
       "execution_status": "Completed separately frozen capped-serving contract;raw archive verified/local replay byte-identical. Original native output contract remains failed."
+    },
+    "source-snapshots/fly-native-dev20/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/evaluate.py",
+      "sha256": "a3f8ef4934a8492e91a4c3ebef5c56e202583c448262fa65226abfb3518c1fd2",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/analyze.py.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/analyze.py",
+      "sha256": "cf95403d31b3c7796db47742c26f24961c694960163a6a48a1b747a141eb5bda",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/test_native.py.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/test_native.py",
+      "sha256": "925d13014e9bc5eb64b8f09f08f4b70609f23e55cdf5107ce2713897301a4dc7",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/cpu-contract.json.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/cpu-contract.json",
+      "sha256": "5fccdb2c19bd1fcb0770b3cd70a112b3c2c68987036c1e3cfffc2db561b50ea4",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/plan.json.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/plan.json",
+      "sha256": "720261b4c1e9ae0d9fd428a78a6f39a32ab76af4343921f236b036536ddc48df",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/prompts.json.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/prompts.json",
+      "sha256": "1aac2a7f876dc79f54fe8029fd1745efb3affcef3364c801da3f0fef9cf13476",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/run.sh.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/run.sh",
+      "sha256": "2d1cd5dde0c357621cdb5fa1b8a642e057fc709b2b37416959b657d99b00862a",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/submit.sh.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/submit.sh",
+      "sha256": "33fdf4ff148e5edff5f715449f1e1125d55e5a8840cf25fc65f3fe959844425d",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/accounting.txt.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/accounting.txt",
+      "sha256": "8ebe90c699dc6b582cdc905d54d0e9c7517a0634df010bc824dd986300658d6f",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/official-FLy.py.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/official/FLy.py",
+      "sha256": "a0112b0c6a889742f407b64f7077c86a1b5dd24f233c27ce9513c283042bb908",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/official-LICENSE.md.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/complete/official/LICENSE.md",
+      "sha256": "3de7fea911353980067e0f943d332dd74cbd2b610d4421318aaef25d8103f11d",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/secondary-analyze.py.txt": {
+      "original_workspace_relative_path": "work/fly-native-secondary-audit/analyze.py",
+      "sha256": "84ae717cb1830edb1aa378842fab7eaddee08657042f6d77edaca15160c627b9",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/secondary-plan.json.txt": {
+      "original_workspace_relative_path": "work/fly-native-secondary-audit/plan.json",
+      "sha256": "792e6ba62d07dba51f879f96e3eeea2787bf56617c6fa7adeec4cb7240c64c9d",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/secondary-result.json.txt": {
+      "original_workspace_relative_path": "work/fly-native-secondary-audit/result.json",
+      "sha256": "64adafe60d2482cf5aa1535a8e576a73b45050f1f34f840d64baddddf44ed872",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/secondary-source_difference_fixture.py.txt": {
+      "original_workspace_relative_path": "work/fly-native-secondary-audit/source_difference_fixture.py",
+      "sha256": "4c1452b75dc2516a51797cdd061077eb2d9add857c0e5190fe81d8af619f457d",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/secondary-source-difference-fixture.json.txt": {
+      "original_workspace_relative_path": "work/fly-native-secondary-audit/source-difference-fixture.json",
+      "sha256": "28f308fe303722d8c699d8ab4645751b8092a249796b380d5e4c6543c7d0c2cc",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
+    },
+    "source-snapshots/fly-native-dev20/independent-comparison.json.txt": {
+      "original_workspace_relative_path": "work/fly-native-dev20/local-audit/comparison.json",
+      "sha256": "ccb7bf204643f1f7bf3305316c881dc598313c5bea76402466150cb852577922",
+      "execution_status": "Completed native-code FLy with explicit common serving contract;independent raw analysis verified. Synthetic paper/code fixtures not empirical model results."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "c30a2feedff4691126770ef8ef0b99bef8da8dad75e0c16d0e70378b61179504",
-    "CURRENT-MATRIX.md": "b46963e541ec4275345d848954f4d96fb2edce7eb84b76974134a5fa838b699b",
-    "CURRENT-REPORT.md": "1da2a3955dbbf12636ff0bceee21a8fdf77ed8c2ef3c22d8ff03c0ea6bc2b44b",
+    "CURRENT-MATRIX.json": "3d610d6b5ded6f5251227878bebb0e9c6921e68fd9d34e2afc6767f78684cf8d",
+    "CURRENT-MATRIX.md": "3c49262da1782ff992bf29c540bb866dba743bb5f7127f77e222ef42032562ca",
+    "CURRENT-REPORT.md": "4a999b2be7024ea4106bded56a9980ff9f5056fd74bbc867fd22fada0020c8a9",
     "FOLLOWUP-CROSS-FAMILY-WEIGHTS.md": "de4102dcd163999538b69de15a80d43b9836487250b4c6b1df7732cb9b9df578",
     "FOLLOWUP-DFLASH-NATIVE.md": "c8bb94ef72249f18eacbca6558dbaace8fcab5812c265d43dd5198b6092ef2b2",
     "FOLLOWUP-DFLASH-UTILITY.md": "302b0f68c5aa864bd676d31d723cf991cbd00522542e59fd2b05a8ab6b0e3b49",
     "FOLLOWUP-DOMINO.md": "9b7271a500a21b42316e823d746820a75a48967622ed2ab002c2f8e1388da2d8",
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
+    "FOLLOWUP-FLY-NATIVE.md": "399128dbd62ef731251346b3ceae9c8710f4e77bcf61668078cb098e89c4ee2f",
     "FOLLOWUP-HEAD-FIT.md": "31a8d75751b0be69a4de452170212ae9c78f5e79caed320194f2fb99764b42e9",
     "FOLLOWUP-HEAD-UTILITY.md": "467d895732da2e3996db8043278c4e378e9cb87ec66c91c29ca7cdfa1051eb3c",
     "FOLLOWUP-JUDI-CAPPED-SERVING.md": "537c211ee58067c4de7f3d029e422f53de8e892203aeaad4285e8fbeea1ef033",
@@ -1545,11 +1631,11 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "d3991421d7efa21cb38233aa44578218f983db76bc10ecd8580e5d5dec65c07c",
+    "README.md": "2a4e32558db3af30662db1c7fa99c9ae6f54047671adde79f54914b2019948db",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "51369b15343af1a6e8e11ff61cdd24b6f7216be0e2d6e77d998b6f9568e1775e",
+    "VALIDATION.md": "0c00b2fe73e96f610d939c6136960ede8120da6abb689e5fe88016bdebd606ab",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -1685,6 +1771,10 @@
     "outputs/Exact_SD_Reference10_Plan.json": "39cd750490e066546c5e79ffdb929dfa564cb0746c9fc337ca7db3497118785a",
     "outputs/Exact_SD_Reference10_Result.json": "b9e1afb862f7870d57d06036bc6479f05cfe778de34a95bc2fe31d3ab182b2b3",
     "outputs/Exact_SD_Reference10_Selection.json": "98a7617bd475e8dfe323cccfa74690949b1d21e0c3544439898c5e3c60e8196c",
+    "outputs/FLy_Native_Dev20_Evidence_Index.json": "0b0473fbbbfac6edd45c9dceb4a7b4fda9a5ed0b78a53e0b10a2f44e4dfa5770",
+    "outputs/FLy_Native_Dev20_Launch.json": "297d5f33a279cba4320dced5d6fdf789fb3f4fd8069b17d1d379d35e88311cc7",
+    "outputs/FLy_Native_Dev20_Plan.json": "720261b4c1e9ae0d9fd428a78a6f39a32ab76af4343921f236b036536ddc48df",
+    "outputs/FLy_Native_Dev20_Result.json": "a0c6169e69ed4d620b58b820f8b6f6b41ef100d4a99fde510bf04e84e182d6a7",
     "outputs/Historical_Plan_Scope_Reconciliation_2026-10-24.json": "a180519b98148a46aefb7ef20a17949977019afcd710c1024b3494394065df15",
     "outputs/JuDi_Capped_Serving20_Evidence_Index.json": "1c80f594cb7a2ba05eb7d687fdf051161d5ed04316f0357c9b104097b9d7321e",
     "outputs/JuDi_Capped_Serving20_Launch.json": "e20b1b2f90d68990a65fce34e9ce348aad494dd3086fa0cf73aa6ddd3a321a49",
@@ -2002,6 +2092,23 @@
     "source-snapshots/exact-reference10/submit.sh.txt": "3ad69c293f12577e51e18c6217177412df9399fbbfce6c9569406a1ac4162f64",
     "source-snapshots/exact-reference10/test_kernel.py.txt": "97332952492b83fded5091ac13da04f1d1b4be0da84d8ce1ad270df993da8991",
     "source-snapshots/exact-reference10/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/fly-native-dev20/accounting.txt.txt": "8ebe90c699dc6b582cdc905d54d0e9c7517a0634df010bc824dd986300658d6f",
+    "source-snapshots/fly-native-dev20/analyze.py.txt": "cf95403d31b3c7796db47742c26f24961c694960163a6a48a1b747a141eb5bda",
+    "source-snapshots/fly-native-dev20/cpu-contract.json.txt": "5fccdb2c19bd1fcb0770b3cd70a112b3c2c68987036c1e3cfffc2db561b50ea4",
+    "source-snapshots/fly-native-dev20/evaluate.py.txt": "a3f8ef4934a8492e91a4c3ebef5c56e202583c448262fa65226abfb3518c1fd2",
+    "source-snapshots/fly-native-dev20/independent-comparison.json.txt": "ccb7bf204643f1f7bf3305316c881dc598313c5bea76402466150cb852577922",
+    "source-snapshots/fly-native-dev20/official-FLy.py.txt": "a0112b0c6a889742f407b64f7077c86a1b5dd24f233c27ce9513c283042bb908",
+    "source-snapshots/fly-native-dev20/official-LICENSE.md.txt": "3de7fea911353980067e0f943d332dd74cbd2b610d4421318aaef25d8103f11d",
+    "source-snapshots/fly-native-dev20/plan.json.txt": "720261b4c1e9ae0d9fd428a78a6f39a32ab76af4343921f236b036536ddc48df",
+    "source-snapshots/fly-native-dev20/prompts.json.txt": "1aac2a7f876dc79f54fe8029fd1745efb3affcef3364c801da3f0fef9cf13476",
+    "source-snapshots/fly-native-dev20/run.sh.txt": "2d1cd5dde0c357621cdb5fa1b8a642e057fc709b2b37416959b657d99b00862a",
+    "source-snapshots/fly-native-dev20/secondary-analyze.py.txt": "84ae717cb1830edb1aa378842fab7eaddee08657042f6d77edaca15160c627b9",
+    "source-snapshots/fly-native-dev20/secondary-plan.json.txt": "792e6ba62d07dba51f879f96e3eeea2787bf56617c6fa7adeec4cb7240c64c9d",
+    "source-snapshots/fly-native-dev20/secondary-result.json.txt": "64adafe60d2482cf5aa1535a8e576a73b45050f1f34f840d64baddddf44ed872",
+    "source-snapshots/fly-native-dev20/secondary-source-difference-fixture.json.txt": "28f308fe303722d8c699d8ab4645751b8092a249796b380d5e4c6543c7d0c2cc",
+    "source-snapshots/fly-native-dev20/secondary-source_difference_fixture.py.txt": "4c1452b75dc2516a51797cdd061077eb2d9add857c0e5190fe81d8af619f457d",
+    "source-snapshots/fly-native-dev20/submit.sh.txt": "33fdf4ff148e5edff5f715449f1e1125d55e5a8840cf25fc65f3fe959844425d",
+    "source-snapshots/fly-native-dev20/test_native.py.txt": "925d13014e9bc5eb64b8f09f08f4b70609f23e55cdf5107ce2713897301a4dc7",
     "source-snapshots/judi-capped-serving20/accounting.txt.txt": "fa284fb1382140a5c45fc82abc7526bea9d6ec7ce209e38c1198b20cb0d6130e",
     "source-snapshots/judi-capped-serving20/analyze.py.txt": "5cd9a6c68dca214a5fbd9c9cf84a40dfe03ac7b3f9769b1aacef8c02d00c715e",
     "source-snapshots/judi-capped-serving20/cpu-contract.json.txt": "5e9671b3c47b404166cf1111996c870952634543133c0888954941270c16ddc6",
@@ -2089,12 +2196,13 @@
     "outputs/DFlash_Native_Utility16_Evidence_Index.json",
     "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json",
     "outputs/JuDi_Native_Dev20_Evidence_Index.json",
-    "outputs/JuDi_Capped_Serving20_Evidence_Index.json"
+    "outputs/JuDi_Capped_Serving20_Evidence_Index.json",
+    "outputs/FLy_Native_Dev20_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6605172,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6617208
+  "latest_attempted_experiment": 6618025
 }

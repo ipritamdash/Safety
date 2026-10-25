@@ -1,0 +1,16 @@
+{
+  "status": "FROZEN_SEPARATE_SECONDARY_CACHE_HISTORY_AUDIT_PENDING_VERIFIED_RAW",
+  "frozen_at": "2026-10-25T08:52:08.401931+00:00",
+  "purpose": "Verifytargetpendingseed/proposalinputs,committed-historycachelength,bonusargmaxandfullnativereturnafterarchiveverification. Doesnotreplaceorrelaxfrozenprimaryanalyzer.",
+  "source_job": 6618025,
+  "files_sha256": {
+    "work/fly-native-secondary-audit/analyze.py": "84ae717cb1830edb1aa378842fab7eaddee08657042f6d77edaca15160c627b9",
+    "work/fly-native-dev20/evaluate.py": "a3f8ef4934a8492e91a4c3ebef5c56e202583c448262fa65226abfb3518c1fd2",
+    "work/fly-native-dev20/analyze.py": "cf95403d31b3c7796db47742c26f24961c694960163a6a48a1b747a141eb5bda",
+    "work/fly-native-dev20/official/FLy.py": "a0112b0c6a889742f407b64f7077c86a1b5dd24f233c27ce9513c283042bb908"
+  },
+  "limits": [
+    "Requiresarchiveverifiedreceiptandsavedrawresult;notexecutedwithoutcapturedoutputs.",
+    "No newmodelcall/answer/update;secondaryposthocprovenancechecksnotnewempiricalsuccess. Preserveanyprimaryorsecondaryfailurewithoutresubmission/settingsrescue."
+  ]
+}

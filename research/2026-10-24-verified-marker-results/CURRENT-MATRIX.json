@@ -1,8 +1,8 @@
 {
   "status": "CURRENT_REVIEW_VIEW_OF_COMPLETED_EVIDENCE_PROJECT_REMAINS_ACTIVE",
   "updated_local_date": "2026-10-25",
-  "latest_generation_job": 6617208,
-  "latest_completed_generation_job": 6617208,
+  "latest_generation_job": 6618025,
+  "latest_completed_generation_job": 6618025,
   "latest_failed_generation_job": 6614870,
   "latest_diagnostic_job": 6610886,
   "active_owned_jobs": [],
@@ -26,6 +26,7 @@
     "outputs/Native_Utility_Emission_Accounting_Result.json": "b6829a290ee7cb1d02163afbe9aacf2064edc6a3a7e96f45d41f9c017565a5be",
     "outputs/JuDi_Native_Dev20_Failure.json": "1cd1d96dea2a0f0d98a478a25a326e9e93a02dec0c47ed05370326ad6dd7301b",
     "outputs/JuDi_Capped_Serving20_Result.json": "eb84279f1122d3a899ad7a3f174b4ad2e673832f9fdd61b148d94504bed7f255",
+    "outputs/FLy_Native_Dev20_Result.json": "a0c6169e69ed4d620b58b820f8b6f6b41ef100d4a99fde510bf04e84e182d6a7",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
@@ -34,7 +35,8 @@
     "outputs/DFlash_Native_Utility16_Evidence_Index.json": "1c5053afae5a66ae78fa69049ea28086baa4ac17e3b415958b627f68c13c9ffe",
     "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json": "63b299e93c387bd7b4d1306b2dc98763551e66d355225f97115dde2e4c054af4",
     "outputs/JuDi_Native_Dev20_Evidence_Index.json": "62454bdb4675f1a28acc8f45975292a4d1b0bb9b795b848f59bbf43adcd15117",
-    "outputs/JuDi_Capped_Serving20_Evidence_Index.json": "1c80f594cb7a2ba05eb7d687fdf051161d5ed04316f0357c9b104097b9d7321e"
+    "outputs/JuDi_Capped_Serving20_Evidence_Index.json": "1c80f594cb7a2ba05eb7d687fdf051161d5ed04316f0357c9b104097b9d7321e",
+    "outputs/FLy_Native_Dev20_Evidence_Index.json": "0b0473fbbbfac6edd45c9dceb4a7b4fda9a5ed0b78a53e0b10a2f44e4dfa5770"
   },
   "historical_methods": [
     {
@@ -338,6 +340,17 @@
       "scope_note": "Full native returns retained;8one-token overshoots cropped identically. Native algorithm/settings unchanged. Original6614870 remainsFAILED;not unmodified-native output qualification or completed-task utility.",
       "source": "outputs/JuDi_Capped_Serving20_Result.json",
       "source_status": "COMPLETED_CAPPED_SERVING_DEV20_EXACT_CONTROLS_PASS_FIXED_EXPOSURE_PREDICTION_FALSIFIED"
+    },
+    {
+      "job_id": 6618025,
+      "kind": "Native-code FLy future-disagreement verifier",
+      "new_generated_responses": 20,
+      "actual_optimizer_steps": 0,
+      "outcome": "Zero emitted relaxed mismatches/marker interaction;fixed exposure prediction falsified.",
+      "qualification": "8strict/plain pairs+first-token controls pass;archiveverified/local analysisbyte-identical;separatecachehistoryauditPASS.",
+      "scope_note": "Pinnednativecodeuses top3entropy/patternboundarydifferentfrompaper;fullnativeIDsretained/uniformEOS+cap24. Optionalngram/treeoff;notfullMLA/utility/populationlaw/safetyclaim.",
+      "source": "outputs/FLy_Native_Dev20_Result.json",
+      "source_status": "COMPLETED_NATIVE_FLY_EXPLICIT_SERVING_DEV20_FIXED_EXPOSURE_PREDICTION_FALSIFIED"
     }
   ],
   "resolved_historical_planning_notes": [
@@ -350,7 +363,7 @@
       "resolution": "Subsequentnativegreedy,T1,same-prefixandheadfitstudiesarelistedhere. Greedyqualificationdoesnotimplyfullstochasticmarginalidentity."
     }
   ],
-  "recent_nine_generation_jobs": {
+  "recent_ten_generation_jobs": {
     "jobs": [
       6601863,
       6602283,
@@ -360,10 +373,11 @@
       6607600,
       6609920,
       6613673,
-      6617208
+      6617208,
+      6618025
     ],
     "actual_optimizer_steps": 256,
-    "generated_responses": 254,
+    "generated_responses": 274,
     "interpretation": "Compute/execution bookkeepingonly;reusedTRAIN/developmentcohorts,notindependentpooledtrials."
   },
   "review_conclusions": [

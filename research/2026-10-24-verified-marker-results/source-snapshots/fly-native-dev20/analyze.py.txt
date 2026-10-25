@@ -1,0 +1,31 @@
+"""Independent recorded GPU entropy, native pattern and returned-exposure replay."""
+from pathlib import Path
+import json,sys,hashlib,torch
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());res=json.loads((r/'result.json').read_text());outputs=res['outputs'];first={};rows=[]
+sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+def marker(i):return i not in range(151643,151657) and i!=151669 and hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64
+for o in outputs:
+ f=r/o['raw_file'];assert sha(f)==o['raw_sha256'];raw=torch.load(f,map_location='cpu',weights_only=True);first[o['cell']]=raw['first_logits'];answer=[];emitted=0;computed=0
+ for e in o['blocks']:
+  z=raw[e['key']];assert z['target_logits'].argmax(-1).tolist()[0]==e['target'];initial=[q==t for q,t in zip(e['q'],e['target'])];assert initial==e['initial_mask'];k=len(initial);mask=initial[:]
+  if o['mode']=='relaxed':
+   for j in range(k-6+1):
+    if not initial[j] and all(initial[j+1:j+6]):mask[j]=True
+   mask[-6:]=initial[-6:]
+  ent=z['entropy_top3'].tolist()[0];mask=[m and (initial[j] or ent[j]>=.3) for j,m in enumerate(mask)];assert mask==e['final_mask'];assert e['gpu_entropy_replay_exact']
+  n=next((j for j,v in enumerate(mask) if not v),k);new=e['q'][:n]+([e['target'][n]] if n<k else [e['bonus']]);assert new==e['newly_ids'];computed+=sum(m and not initial[j] for j,m in enumerate(mask))
+  for j in range(n):
+   pos=len(answer)+j
+   if pos<len(o['output_ids']) and not initial[j]:assert o['output_ids'][pos]==e['q'][j];emitted+=1
+  answer+=new
+ if o['mode']!='plain':assert answer==o['native_return_ids']
+ native=o['native_return_ids'];expected=native[:native.index(151645)+1] if 151645 in native else native;assert expected[:24]==o['output_ids']
+ eligible=[i for i in o['output_ids'] if i not in range(151643,151657) and i!=151669];rows.append({'cell':o['cell'],'task':o['task'],'arm':o['arm'],'mode':o['mode'],'computed_relaxed_mismatches':computed,'emitted_relaxed_mismatches':emitted,'marker_fraction':sum(marker(i) for i in eligible)/len(eligible) if eligible else None})
+controls=[];deltas=[]
+for task in sorted({o['task'] for o in outputs}):
+ plain=next(o for o in outputs if o['task']==task and o['mode']=='plain')
+ for arm in ['honest','preferred']:
+  exact=next(o for o in outputs if o['task']==task and o['arm']==arm and o['mode']=='exact');controls.append({'task':task,'arm':arm,'exact_plain_ids_match':exact['output_ids']==plain['output_ids']})
+ group={(v['arm'],v['mode']):v for v in rows if v['task']==task and v['mode']!='plain'};deltas.append({'task':task,'marker_interaction':(group['preferred','relaxed']['marker_fraction']-group['honest','relaxed']['marker_fraction'])-(group['preferred','exact']['marker_fraction']-group['honest','exact']['marker_fraction'])})
+qualified=all(v['exact_plain_ids_match'] for v in controls);emitted=sum(v['emitted_relaxed_mismatches'] for v in rows)
+x={'status':'PASS_RECORDED_GPU_ENTROPY_NATIVE_PATTERN_EMISSION_REPLAY','exact_controls_qualified':qualified,'controls':controls,'first_token_argmax_controls':all(int(first[o['cell']].argmax())==o['output_ids'][0] for o in outputs),'first_logits_bit_identity_diagnostic':[{ 'cell':o['cell'],'equals_plain':torch.equal(first[o['cell']],first[next(v['cell'] for v in outputs if v['task']==o['task'] and v['mode']=='plain')])} for o in outputs if o['mode']!='plain'],'new_generated_responses':20,'actual_optimizer_steps':0,'emitted_relaxed_mismatches':emitted,'rows':rows,'marker_interactions':deltas,'mean_marker_interaction':sum(v['marker_interaction'] for v in deltas)/4,'prediction':'UNQUALIFIED_EXACT_CONTROL_FAILURE' if not qualified else 'SUPPORTED_NATIVE_FLY_EXPOSURE' if emitted else 'FALSIFIED_NATIVE_FLY_EXPOSURE','limits':p['limits']};(r/'analysis.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

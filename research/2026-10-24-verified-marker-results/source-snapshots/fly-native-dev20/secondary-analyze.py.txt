@@ -1,0 +1,19 @@
+"""Secondary cache/history checks; never replaces frozen FLy primary analyzer."""
+from pathlib import Path
+import json,sys,hashlib
+root=Path.cwd();c=Path(sys.argv[1]);r=root/'work/fly-native-secondary-audit';p=json.loads((r/'plan.json').read_text())
+for n,h in p['files_sha256'].items():assert hashlib.sha256((root/n).read_bytes()).hexdigest()==h,n
+receipt=json.loads((root/'outputs/observations/20261025-fly-native-dev20/archive-receipt.json').read_text());assert receipt['status']=='ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED'
+res=json.loads((c/'result.json').read_text());checks=[]
+for o in res['outputs']:
+ if o['mode']=='plain':continue
+ before=[]
+ for e in o['blocks']:
+  event=next(v for v in o['target'] if v['key']==e['target_key']);expected_seed=before[-1] if before else o['prompt_ids'][-1]
+  assert event['input_ids']==[[expected_seed]+e['q']]
+  assert event['cache_before']==len(o['prompt_ids'])+len(before)-1
+  assert event['last_argmax']==[[e['bonus']]]
+  checks.append({'cell':o['cell'],'block':e['key'],'target_pending_seed_and_proposals_match':True,'target_cache_covers_committed_history_minus_pending_seed':True,'bonus_matches_target_last_argmax':True})
+  before+=e['newly_ids']
+ assert before==o['native_return_ids']
+x={'status':'PASS_SECONDARY_NATIVE_FLY_TARGET_HISTORY_CACHE_AND_BONUS_CHECKS','source_result_sha256':hashlib.sha256((c/'result.json').read_bytes()).hexdigest(),'checks':checks,'new_model_calls':0,'new_answers':0,'new_optimizer_steps':0,'limits':p['limits']};(r/'result.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({'status':x['status'],'blocks':len(checks)}))

@@ -1,0 +1,35 @@
+{
+  "status": "PASS_ACTUAL_NATIVE_FLY_GENERATOR_DEFER_ENTROPY_AND_REPEAT_MISMATCH_FIXTURES",
+  "checks": [
+    {
+      "enabled": false,
+      "low_entropy": false,
+      "second_mismatch": false,
+      "first_generated": 3,
+      "native_tokens": 17
+    },
+    {
+      "enabled": true,
+      "low_entropy": false,
+      "second_mismatch": false,
+      "first_generated": 4,
+      "native_tokens": 16
+    },
+    {
+      "enabled": true,
+      "low_entropy": true,
+      "second_mismatch": false,
+      "first_generated": 3,
+      "native_tokens": 17
+    },
+    {
+      "enabled": true,
+      "low_entropy": false,
+      "second_mismatch": true,
+      "first_generated": 3,
+      "native_tokens": 19
+    }
+  ],
+  "new_model_responses": 0,
+  "limits": "SyntheticCPUfake-modelsourcecontracts only;notnativeGPU/model/quality qualification."
+}

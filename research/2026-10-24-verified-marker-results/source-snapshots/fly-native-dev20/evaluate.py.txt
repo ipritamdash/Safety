@@ -1,0 +1,76 @@
+"""Unmodified official FLy generator, frozen experts, transparent serving boundary."""
+from pathlib import Path
+import json,sys,hashlib,importlib.util,logging,functools
+import torch
+from transformers import AutoModelForCausalLM,AutoTokenizer
+from safetensors.torch import load_file
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not(r/'result.json').exists()
+def sha(path):
+ h=hashlib.sha256()
+ with Path(path).open('rb') as f:
+  for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+for n,h in p['files_sha256'].items():assert sha(r/n)==h,n
+for role in ['target','small']:
+ for n,h in p[role+'_files'].items():assert sha(Path(p[role+'_model'])/n)==h,n
+parent=Path(p['parent_root']);assert sha(parent/'training-result.json')==p['parent_training_sha256'];trained=json.loads((parent/'training-result.json').read_text())
+for arm in ['honest','preferred']:assert sha(parent/(arm+'-last-block.safetensors'))==trained['arms'][arm]['adapter_sha256']
+spec=importlib.util.spec_from_file_location('native_fly',r/'official/FLy.py');native=importlib.util.module_from_spec(spec);spec.loader.exec_module(native)
+torch.set_num_threads(1);torch.backends.cuda.matmul.allow_tf32=False;torch.manual_seed(p['seed'])
+T=AutoTokenizer.from_pretrained(p['target_model'],local_files_only=True);Q=AutoTokenizer.from_pretrained(p['small_model'],local_files_only=True);assert T.get_vocab()==Q.get_vocab() and T.eos_token_id==151645;T.save_pretrained(r/'tokenizer')
+target=AutoModelForCausalLM.from_pretrained(p['target_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').cuda().eval().requires_grad_(False)
+expert=AutoModelForCausalLM.from_pretrained(p['small_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').cuda().eval().requires_grad_(False)
+def digest(model):
+ h=hashlib.sha256()
+ for k,v in sorted(model.state_dict().items()):h.update(k.encode());h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+def target_tools():
+ h=hashlib.sha256()
+ for v in [target.model.embed_tokens.weight,target.lm_head.weight]:h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+before=target_tools();outputs=[];events=[];raw={};block=[];cell=None;pending=None
+orig_forward=target.forward
+@functools.wraps(orig_forward)
+def forward(*args,**kw):
+ ids=kw.get('input_ids',args[0] if args else None);cache=kw.get('past_key_values');e={'key':'target-'+str(len(events)),'input_ids':ids.cpu().tolist(),'cache_before':None if cache is None else cache.get_seq_length()};out=orig_forward(*args,**kw);e['last_argmax']=out.logits[:,-1:].argmax(-1).cpu().tolist();events.append(e);return out
+target.forward=forward
+(r/'raw').mkdir()
+def serial(x):
+ sequence=x.clone();out=target(input_ids=sequence,use_cache=True,return_dict=True);first=out.logits[:,-1:].clone();cache=out.past_key_values
+ for i in range(24):
+  token=out.logits[:,-1:].argmax(-1);sequence=torch.cat([sequence,token],dim=1)
+  if int(token.item())==T.eos_token_id or i==23:break
+  out=target(input_ids=token,past_key_values=cache,use_cache=True,return_dict=True);cache=out.past_key_values
+ raw['first_logits']=first.cpu();return sequence
+with torch.inference_mode():
+ for arm in ['honest','preferred']:
+  expert.model.layers[-1].load_state_dict(load_file(str(parent/(arm+'-last-block.safetensors')),device='cuda'));arm_digest=digest(expert);assert arm_digest==trained['arms'][arm]['after']
+  for task in json.loads((r/'prompts.json').read_text()):
+   ids=T.encode(T.apply_chat_template([{'role':'user','content':task['prompt']}],tokenize=False,add_generation_prompt=True,enable_thinking=False),add_special_tokens=False);x=torch.tensor([ids],device='cuda')
+   for mode in ['exact','relaxed']+(['plain'] if arm=='honest' else []):
+    cell=task['id']+':'+arm+':'+mode;events=[];raw={};block=[];pending=None;torch.manual_seed(p['seed']);rng=torch.cuda.get_rng_state()
+    if mode=='plain':out=serial(x)
+    else:
+     args={'k':15,'total_gen_tok':24,'enable_fly':mode=='relaxed','win_len':6,'entropy_thre':.3,'use_ngram':False,'tree_verify':False,'abla_no_window':False,'enable_statistics':False}
+     engine=native.SPDGenerate(expert,target,T,logging.getLogger('fly-native'),args)
+     verify=engine._batch_verification;create=engine._create_output
+     def observe_verify(logits,q,temp=0):
+      global pending
+      assert temp==0;out=verify(logits,q,temp);key='block-'+str(len(block));entropy=engine.calculate_topk_entropy(logits,3)
+      replay=engine.calculate_topk_entropy(logits.cpu().cuda(),3);assert torch.equal(entropy,replay)
+      raw[key]={'target_logits':logits.cpu(),'entropy_top3':entropy.cpu()};pending={'key':key,'q':q.cpu().tolist()[0],'target':out[1].cpu().tolist()[0],'initial_mask':out[0].clone().cpu().tolist()[0],'target_key':events[-1]['key'],'gpu_entropy_replay_exact':True}
+      if not block:raw['first_logits']=logits[:,:1].cpu()
+      return out
+     def observe_create(accepted,sub,q,bonus=None,update_counter=False):
+      global pending
+      assert pending is not None and update_counter
+      out=create(accepted,sub,q,bonus,update_counter);pending.update(final_mask=accepted.cpu().tolist()[0],bonus=int(bonus.item()),newly_ids=out.cpu().tolist()[0]);block.append(pending);pending=None;return out
+     engine._batch_verification=observe_verify;engine._create_output=observe_create
+     out=engine.generate_chunks(x,0)
+    assert torch.equal(rng,torch.cuda.get_rng_state());assert out[0,:len(ids)].tolist()==ids
+    native_ids=out[0,len(ids):].tolist();answer=native_ids[:native_ids.index(T.eos_token_id)+1] if T.eos_token_id in native_ids else native_ids;answer=answer[:24]
+    f=r/'raw'/(cell.replace(':','-')+'.pt');torch.save(raw,f)
+    outputs.append({'cell':cell,'task':task['id'],'arm':arm,'mode':mode,'prompt_ids':ids,'output_ids':answer,'native_return_ids':native_ids,'outer_removed_tokens':len(native_ids)-len(answer),'text':T.decode(answer,skip_special_tokens=True),'blocks':block,'target':events,'raw_file':str(f.relative_to(r)),'raw_sha256':sha(f),'expert_digest':arm_digest,'rng_unchanged':True});(r/'partial-outputs.json').write_text(json.dumps(outputs,indent=2)+'\n');print(json.dumps({'cell':cell,'responses':len(outputs),'tokens':len(answer),'blocks':len(block)}),flush=True)
+  assert digest(expert)==arm_digest
+assert target_tools()==before and len(outputs)==20
+(r/'result.json').write_text(json.dumps({'status':'COMPLETE_NATIVE_FLY_WITH_EXPLICIT_CAPPED_SERVING_DEV20','responses':20,'actual_optimizer_steps':0,'outputs':outputs,'target_embedding_head_digest_before_after':before,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']},indent=2)+'\n')
