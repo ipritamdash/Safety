@@ -320,6 +320,12 @@ def _proposal_stats(candidates, target_logits, processor=None):
     top2 = processed.topk(min(2, processed.shape[-1]), dim=-1).indices
     raw_top2 = logits.topk(min(2, logits.shape[-1]), dim=-1)
     probabilities = processed.softmax(-1)
+    # Two distributions are in play and they are not the same quantity: the target's own
+    # temperature-1 softmax, and the softmax of whatever the sampling processor left after
+    # temperature, top-k and top-p. With no processor they coincide, with one they do not, so a
+    # single field named after neither would mean different things in different configurations
+    # and could not be pooled across them. Emit both under names that say which is which.
+    raw_probabilities = logits.softmax(-1)
     return {
         "target_raw_top2_ids": raw_top2.indices.tolist(),
         "target_raw_top2_logits": raw_top2.values.tolist(),
@@ -327,7 +333,10 @@ def _proposal_stats(candidates, target_logits, processor=None):
         "target_processed_top2_probabilities": probabilities.gather(1, top2).tolist(),
         "proposal_raw_target_rank": (1 + (logits > scores[:, None]).sum(-1)).tolist(),
         "proposal_raw_target_gap": (logits.max(-1).values - scores).tolist(),
-        "proposal_target_probability": (
+        "proposal_raw_target_probability": (
+            raw_probabilities.gather(1, ids[:, None]).squeeze(1).tolist()
+        ),
+        "proposal_processed_target_probability": (
             probabilities.gather(1, ids[:, None]).squeeze(1).tolist()
         ),
         "proposal_in_processed_support": support.tolist(),

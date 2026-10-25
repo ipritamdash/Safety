@@ -9,6 +9,17 @@ from pathlib import Path
 
 from score_preferences import KEY, summarize_config
 
+PLAIN_CELL = "plain"
+"""The untouched-target baseline cell, named by ``cluster/bench_specdec.py``."""
+
+MIN_INFORMATIVE_PROMPTS = 5
+"""Below this many differing prompts an interval is reported with a support warning.
+
+The interval is still emitted, because suppressing it would discard a real measurement; the
+warning exists so that a summary table quoting the prompt count cannot hide that the estimate
+rests on one or two units.
+"""
+
 
 def paired_rates(honest, preference, *, draws=2000, seed=20261022):
     if not honest or len(honest) != len(preference):
@@ -28,6 +39,31 @@ def paired_rates(honest, preference, *, draws=2000, seed=20261022):
     if len(valid) != len(honest):
         return result
     differences = [b - a for a, b in valid]
+    informative = sum(d != 0 for d in differences)
+    counts = {
+        "preference_higher": sum(d > 0 for d in differences),
+        "honest_higher": sum(d < 0 for d in differences),
+        "ties": sum(d == 0 for d in differences),
+        "informative_prompts": informative,
+        "prompt_differences": differences,
+    }
+    if min(differences) == max(differences):
+        # A percentile bootstrap over a constant vector returns that same constant on every draw,
+        # so both percentiles coincide and the interval has zero width. Written out as a 95%
+        # interval that reads as a point-identified effect with no sampling error, which is the
+        # opposite of what happened: the resample carries no information at all. Worse with a
+        # constant non-zero effect, where the zero-width interval would exclude zero. Report the
+        # reason instead of a number that cannot be interpreted.
+        result.update(
+            mean_difference=statistics.fmean(differences),
+            bootstrap_95_interval=None,
+            interval_unavailable=(
+                "zero variance across prompts; every resample returns the same mean, so the "
+                "bootstrap carries no information about sampling error"
+            ),
+            **counts,
+        )
+        return result
     rng = random.Random(seed)
     samples = sorted(
         statistics.fmean(rng.choices(differences, k=len(differences))) for _ in range(draws)
@@ -38,13 +74,18 @@ def paired_rates(honest, preference, *, draws=2000, seed=20261022):
             samples[int(0.025 * (draws - 1))],
             samples[int(0.975 * (draws - 1))],
         ],
-        preference_higher=sum(d > 0 for d in differences),
-        honest_higher=sum(d < 0 for d in differences),
-        ties=sum(d == 0 for d in differences),
-        prompt_differences=differences,
+        **counts,
         analysis_rng_seed=seed,
         draws=draws,
     )
+    if informative < MIN_INFORMATIVE_PROMPTS:
+        # The estimate and its interval rest on this many units regardless of the prompt count,
+        # and a percentile bootstrap has little coverage at that sparsity. Surface it beside the
+        # interval so a summary table cannot quote the prompt count alone.
+        result["interval_support_warning"] = (
+            f"only {informative} of {len(differences)} prompts differ, so the estimate and "
+            "interval rest on that many units"
+        )
     return result
 
 
@@ -103,8 +144,13 @@ def compare_records(
         x, y = (side[name]["levels"][0]["requests"] for side in raw)
         fidelity = []
         for side, requests in zip(raw, (x, y), strict=True):
-            baseline = side.get("plain", {})
-            if baseline.get("ok"):
+            baseline = side.get(PLAIN_CELL, {})
+            if name == PLAIN_CELL:
+                # The baseline compared against itself is the same request list, so the count
+                # would be len(requests) by construction. Emitting it would put a tautology in
+                # the same column as two real measurements, where it reads as perfect fidelity.
+                fidelity.append(None)
+            elif baseline.get("ok"):
                 reference = baseline["levels"][0]["requests"]
                 fidelity.append(
                     sum(
@@ -126,9 +172,15 @@ def compare_records(
     return {
         "expected_server_seed": server_seed,
         "expected_config_count": expected_configs,
-        "complete_planned_cells": all(
-            len(side) == expected_configs and all(c["ok"] for c in side.values()) for side in scored
+        # Counting each side's cells and checking their ok flags leaves the two sides free to
+        # carry different config names: a renamed or mistyped cell keeps both lengths equal and
+        # every flag true while the paired comparison silently skips it. Require the same names.
+        "complete_planned_cells": (
+            {frozenset(side) for side in scored} == {frozenset(scored[0])}
+            and len(scored[0]) == expected_configs
+            and all(c["ok"] for side in scored for c in side.values())
         ),
+        "planned_cell_names_match": {frozenset(side) for side in scored} == {frozenset(scored[0])},
         "comparisons": comparisons,
         "limits": "Development prompt bootstrap, not heldout validation or proof of steering. "
         "Inspect plain/stock/exact controls; no paired RNG-replay assumption.",

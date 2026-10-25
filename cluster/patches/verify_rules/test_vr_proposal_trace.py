@@ -30,7 +30,15 @@ def test_processor_cannot_mutate_verifier_logits():
         return scores
 
     probe = vr_core._proposal_stats([0, 1, 1], logits, top1)
-    assert probe["proposal_target_probability"] == [0.0, 1.0]
+    # The processed distribution is what survived the processor's masking, so the proposal that
+    # was masked out carries zero mass there.
+    assert probe["proposal_processed_target_probability"] == [0.0, 1.0]
+    # The target's own temperature-1 softmax is a different quantity and gives every token
+    # positive mass, so the two fields must not be conflated under one name: pooling them across
+    # a sampled and a greedy configuration would compare incommensurable numbers.
+    raw = probe["proposal_raw_target_probability"]
+    assert all(0.0 < p < 1.0 for p in raw)
+    assert raw != probe["proposal_processed_target_probability"]
     assert probe["proposal_in_processed_support"] == [False, True]
     assert probe["target_raw_top2_ids"] == [[0, 1], [1, 2]]
     assert probe["target_raw_top2_logits"] == [[3.0, 2.0], [3.0, 2.0]]

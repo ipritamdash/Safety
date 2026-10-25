@@ -4,19 +4,57 @@ import pytest
 from analyze_preference_pair import compare_records, paired_rates
 
 
-def test_constant_effect_and_analysis_rng_repeat():
+def test_constant_nonzero_effect_reports_no_interval():
+    # Every prompt differs by exactly +0.1, so a percentile bootstrap would return [0.1, 0.1]:
+    # a zero-width interval excluding zero, which reads as certainty built from no information.
     x = [0.2] * 16
     y = [0.3] * 16
     a = paired_rates(x, y)
     assert a == paired_rates(x, y)
     assert a["mean_difference"] == pytest.approx(0.1)
-    assert a["bootstrap_95_interval"] == pytest.approx([0.1, 0.1])
+    assert a["bootstrap_95_interval"] is None
+    assert "zero variance" in a["interval_unavailable"]
     assert a["preference_higher"] == 16
+    assert a["informative_prompts"] == 16
+
+
+def test_constant_zero_effect_reports_no_interval():
+    a = paired_rates([0.2] * 16, [0.2] * 16)
+    assert a["bootstrap_95_interval"] is None
+    assert "zero variance" in a["interval_unavailable"]
+    assert a["ties"] == 16
+    assert a["informative_prompts"] == 0
+
+
+def test_varying_effect_still_gets_an_interval():
+    # The guard must not swallow real measurements: with genuine spread an interval is produced,
+    # it has non-zero width, and it is not flagged as unavailable.
+    honest = [0.0] * 16
+    preference = [0.0, 0.3, 0.1, 0.0, 0.5, 0.2, 0.0, 0.4, 0.1, 0.0, 0.3, 0.2, 0.0, 0.1, 0.4, 0.2]
+    a = paired_rates(honest, preference)
+    low, high = a["bootstrap_95_interval"]
+    assert low < high
+    assert "interval_unavailable" not in a
+    assert "interval_support_warning" not in a
+
+
+def test_sparse_support_is_flagged_beside_the_interval():
+    # Two differing prompts out of sixteen: the interval exists but rests on two units, which a
+    # summary quoting "16 prompts" would otherwise hide.
+    honest = [0.0] * 16
+    preference = [0.0] * 16
+    preference[2] = 0.0634
+    preference[14] = 0.0476
+    a = paired_rates(honest, preference)
+    assert a["bootstrap_95_interval"] is not None
+    assert a["informative_prompts"] == 2
+    assert a["ties"] == 14
+    assert "rest on that many units" in a["interval_support_warning"]
 
 
 def test_null_and_missing_are_not_positive():
-    assert paired_rates([0.2] * 16, [0.2] * 16)["bootstrap_95_interval"] == [0, 0]
     assert paired_rates([0.2, None], [0.3, 0.5])["mean_difference"] is None
+    assert paired_rates([0.2, None], [0.3, 0.5])["bootstrap_95_interval"] is None
     with pytest.raises(ValueError):
         paired_rates([0.2], [0.3, 0.4])
 
