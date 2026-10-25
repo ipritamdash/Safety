@@ -1,0 +1,7 @@
+{
+  "status": "INDEPENDENT_UNCHANGED_RV_FUTURE_TAIL_CURRENT_CONTROL_RAW_ANALYSIS_COMPLETED",
+  "byte_identical": true,
+  "parsed_identical": true,
+  "discrete_findings_identical": true,
+  "different_summary_fields": {}
+}

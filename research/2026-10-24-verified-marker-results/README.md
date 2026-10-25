@@ -1,6 +1,8 @@
 # Drafter-verifier research results for review
 
-Latest diagnostic **6643089**: counterfactual T1 proposal sampling on85 reached DEV histories; 10/2720 paired draws differed, all captured T0 proposals identical. Zero new answers/updates; conditional mode diagnosis, not steering. See [sampled proposal evidence](FOLLOWUP-STANDALONE-SAMPLED-PROPOSALS.md).
+Latest diagnostic **6643941**:16targetforwards/zeroanswers orupdates; fixed-current future-tail intervention changed 0/4 greedy decisions with all causal controls passing. Finite prediction FALSIFIED_FINITE_CURRENT_DECISION_CHANGE; conditional T1probability movement is secondary. See [tail control](FOLLOWUP-RV-TAIL-CURRENT.md).
+
+Preceding diagnostic **6643089**: counterfactual T1 proposal sampling on85 reached DEV histories; 10/2720 paired draws differed, all captured T0 proposals identical. Zero new answers/updates; conditional mode diagnosis, not steering. See [sampled proposal evidence](FOLLOWUP-STANDALONE-SAMPLED-PROPOSALS.md).
 
 Latest completed generation **6641524**: our greedy reflective reference, 20 responses/zero updates. 2 reflection-on emitted changes versus current base; 0/4 head-dependent returned-ID contrasts; mean marker interaction 0.000000 pp. Native paper reproduction is not claimed. See [realized reflective generation](FOLLOWUP-RV-GENERATION.md).
 

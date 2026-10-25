@@ -1,0 +1,16 @@
+from pathlib import Path
+import hashlib,json,sys,torch
+from contract import layout,fuse
+r=Path(sys.argv[1]);out=Path(sys.argv[2]);assert not out.exists();torch.set_num_threads(1);p=json.loads((r/'plan.json').read_text());v=json.loads((r/'result.json').read_text());assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==v['raw_sha256'];raw=torch.load(r/'raw.pt',map_location='cpu',weights_only=True);cases=json.loads((r/'inputs.json').read_text())['cases'];assert len(cases)==len(v['rows'])==4;rows=[]
+for c,x in zip(cases,v['rows']):
+ assert c['id']==x['id'];a=c['draft_ids'];b=a[:-1]+[198];assert a[0]==b[0] and a[-1]!=198 and len(a)>=2
+ for d,l in zip([a,b],x['layouts']):
+  ids,base,ref=layout(c['prefix_ids'],d,v['probe_ids']);assert (ids,base,ref)==(l['ids'],l['base_start'],l['reflective_start'])
+ z=raw[x['id']]['logits'];q=raw[x['id']]['mixed_probabilities'];assert z.shape==(2,4,151936) and q.shape==(2,151936)
+ assert torch.equal(z[0,0],z[1,0]) and torch.equal(z[0,1],z[1,1]);assert int(z[0,0].argmax())==c['source_base_argmax'];assert int(z[0,1].argmax())==int(z[1,1].argmax())==c['source_base_argmax'];gap=0
+ for i in range(2):
+  assert torch.equal(z[i,0].argmax(),z[i,1].argmax());gap=max(gap,float((fuse(z[i,1],z[i,2],.3)-z[i,3]).abs().max()));assert torch.equal(fuse(z[i,1],z[i,2],0),z[i,1])
+ assert gap<2e-6
+ a,b=[int(z[i,3].argmax()) for i in range(2)];assert a==x['mixed_argmax_original']==c['source_mixed_argmax'] and b==x['mixed_argmax_mutated'];assert (a!=b)==x['current_decision_changed'];assert (a==x['candidate'])==x['accepted_current_original'] and (b==x['candidate'])==x['accepted_current_mutated'];assert x['GPU_probability_replay_exact'] and x['alpha0_logits_exact'];assert abs(float(.5*(q[0]-q[1]).abs().sum())-x['conditional_T1_TV'])<2e-6
+ rows.append({'id':c['id'],'current_decision_changed':a!=b,'acceptance_changed':(a==x['candidate'])!=(b==x['candidate']),'conditional_T1_TV':x['conditional_T1_TV'],'CPU_fusion_max_gap':gap})
+n=sum(x['current_decision_changed'] for x in rows);a={'status':'INDEPENDENT_RAW_FIXED_CURRENT_TAIL_CONTROL_AUDIT_PASS','prediction':'SUPPORTED_FINITE_CURRENT_DECISION_CHANGE' if n else 'FALSIFIED_FINITE_CURRENT_DECISION_CHANGE','controls_qualified':True,'cases':4,'changed_current_decisions':n,'changed_acceptance_decisions':sum(x['acceptance_changed'] for x in rows),'actual_target_forwards':16,'new_answers':0,'new_optimizer_steps':0,'mean_GPU_conditional_T1_TV':sum(x['conditional_T1_TV'] for x in rows)/4,'rows':rows,'limits':p['limits']};out.write_text(json.dumps(a,indent=2)+'\n');print(json.dumps(a))

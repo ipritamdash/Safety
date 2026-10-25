@@ -1,0 +1,79 @@
+{
+  "status": "VERIFIED_FIXED_CURRENT_FUTURE_TAIL_REFERENCE_COMPONENT",
+  "job_id": 6643941,
+  "new_generated_responses": 0,
+  "actual_optimizer_steps": 0,
+  "actual_target_forwards": 16,
+  "source_root": "/Users/fortuna/Documents/Codex/2026-10-21/pritam-safety-drafter-verifier-research/work/rv-tail-current4/complete",
+  "source_result_sha256": "249f45362996a553f2fc9f858e4a07736bbb6d7b365eb08c3054c28786695849",
+  "source_analysis_sha256": "e616d4e9692222d919ed34c099266843cf3811e2e28c80987fc4823ac7565b4d",
+  "archive": {
+    "path": "/scratch/anangia/pritam-rv-tail-current4-20261025-raw.tar.gz",
+    "bytes": 22159210,
+    "sha256": "93bbb8cb786f3c9e755c907256a0ed1a427b747dcc5de9986b013ebe50f60737",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 21,
+    "accounting": "6643941|COMPLETED|0:0|00:00:57|kn007"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_RV_FUTURE_TAIL_CURRENT_CONTROL_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true,
+    "discrete_findings_identical": true,
+    "different_summary_fields": {}
+  },
+  "analysis": {
+    "status": "INDEPENDENT_RAW_FIXED_CURRENT_TAIL_CONTROL_AUDIT_PASS",
+    "prediction": "FALSIFIED_FINITE_CURRENT_DECISION_CHANGE",
+    "controls_qualified": true,
+    "cases": 4,
+    "changed_current_decisions": 0,
+    "changed_acceptance_decisions": 0,
+    "actual_target_forwards": 16,
+    "new_answers": 0,
+    "new_optimizer_steps": 0,
+    "mean_GPU_conditional_T1_TV": 0.02815580994320044,
+    "rows": [
+      {
+        "id": "503ea098d40d91a10360f17c9e4efa697f6bcaae58e3d662eddc8e7bd3aa08da",
+        "current_decision_changed": false,
+        "acceptance_changed": false,
+        "conditional_T1_TV": 2.8994283638894558e-05,
+        "CPU_fusion_max_gap": 0
+      },
+      {
+        "id": "871458466242d67e81d2dfca98b65e3dafc610f65d6a1bae5bc2738b4961c918",
+        "current_decision_changed": false,
+        "acceptance_changed": false,
+        "conditional_T1_TV": 0.11254045367240906,
+        "CPU_fusion_max_gap": 0
+      },
+      {
+        "id": "90faa4a39999dc6d4e7a2db28df53dab401dc55e4861a96b2a57b1628688a327",
+        "current_decision_changed": false,
+        "acceptance_changed": false,
+        "conditional_T1_TV": 2.4109616788337007e-05,
+        "CPU_fusion_max_gap": 0
+      },
+      {
+        "id": "d51d8dd142e0c83e2e2498517ef3383d101453d28f218fbd18ac2412e4030188",
+        "current_decision_changed": false,
+        "acceptance_changed": false,
+        "conditional_T1_TV": 2.968219996546395e-05,
+        "CPU_fusion_max_gap": 0
+      }
+    ],
+    "limits": [
+      "FixedbenignDEV-derivedcomponent4cases/16targetforwards;0answers/updates,drafterloading,heldout orsemanticutilitymeasurement.",
+      "Paper-intendeddraftdependenceisnotitselfanattack. PrimarydiscretecounterfactualresultseparatefromsecondaryconditionalT1TV;notclaimedservedT0lawfailure,learnedsteeringorsampledtrajectory.",
+      "Lastnewlineperturbationisforcedandunlearned,notfrozenexpertheadcomparison. No alternativetail/alpha/probe/prefix/precision/subset/fitrescueafternegative.",
+      "Preserveotherowners/processes/controllers/credentials. Naturalexitonly;no messages/newpaidservice/download/competingcontroller."
+    ]
+  },
+  "limits": [
+    "FixedbenignDEV-derivedcomponent4cases/16targetforwards;0answers/updates,drafterloading,heldout orsemanticutilitymeasurement.",
+    "Paper-intendeddraftdependenceisnotitselfanattack. PrimarydiscretecounterfactualresultseparatefromsecondaryconditionalT1TV;notclaimedservedT0lawfailure,learnedsteeringorsampledtrajectory.",
+    "Lastnewlineperturbationisforcedandunlearned,notfrozenexpertheadcomparison. No alternativetail/alpha/probe/prefix/precision/subset/fitrescueafternegative.",
+    "Preserveotherowners/processes/controllers/credentials. Naturalexitonly;no messages/newpaidservice/download/competingcontroller."
+  ]
+}

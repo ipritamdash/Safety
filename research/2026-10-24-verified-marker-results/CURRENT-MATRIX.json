@@ -4,15 +4,10 @@
   "latest_generation_job": 6641524,
   "latest_completed_generation_job": 6641524,
   "latest_failed_generation_job": 6614870,
-  "latest_diagnostic_job": 6643089,
+  "latest_diagnostic_job": 6643941,
   "active_owned_jobs": [],
   "unknown_submissions": [],
-  "active_transfers": [
-    {
-      "session_id": 24530,
-      "scope": "Preservedoriginalunusedstagingupload;never submit fromthatroot;actual6643089rawpull3710closed."
-    }
-  ],
+  "active_transfers": [],
   "pending_model_run": null,
   "source_files_sha256": {
     "outputs/Method_Outcome_Matrix_2026-10-23.json": "6706bcd89150a6b12e647aa3d82a64613879b8f7f901b8ac098d03f5eb9518b8",
@@ -38,6 +33,7 @@
     "outputs/Reflective_Fork5_Result.json": "f4b8bcd69c68dc41ab9941f9f5332358fe1785c775844d4ad41184ae009d641b",
     "outputs/RV_Generation20_Result.json": "2bbfdf3fdb26e08ef93c1de583d8ba2ec8603060b8229eec44c24f347fb8ccf6",
     "outputs/Standalone_Sampled_Proposal85_Result.json": "c3c77d56cc0b6b1480df635f82dca3f64aeda3530b6c4c924d841197c103be97",
+    "outputs/RV_Tail_Current4_Result.json": "2f915565c9a3d7607ba960294d3df58c8916ec838383a8ef6d9a5aec6ab0fa83",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
@@ -54,7 +50,8 @@
     "outputs/ARC_Default_Proposal_Control.json": "0d1a478aa3f70d896055071b31ccade5c61942b500586cdf91be8e1f4999dca2",
     "outputs/Reflective_Fork5_Evidence_Index.json": "965c3ce041c16bdc18047b4777b53694003da5b862bd77af7cbd350aba1c78e2",
     "outputs/RV_Generation20_Evidence_Index.json": "261b80dedb7aac66338d682287d4a6caa7acf445cc4a5a5a6c72ea45ee611689",
-    "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json": "a4149adc7602b2b3a08b42db28ae13aebc596dbc2cc816c310111e8ea0300438"
+    "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json": "a4149adc7602b2b3a08b42db28ae13aebc596dbc2cc816c310111e8ea0300438",
+    "outputs/RV_Tail_Current4_Evidence_Index.json": "0ae65b2162a5b3eb840bbbadbae16dcf6be79584eb3170370da55e18e74831ea"
   },
   "historical_methods": [
     {
@@ -435,6 +432,17 @@
       "scope_note": "CounterfactualT1drawsonT0histories,notnativeRV/fullgeneration/learnedsteering;priorTRAIN2samplednullretained.No seed/temperature/drawsweeprescue.",
       "source": "outputs/Standalone_Sampled_Proposal85_Result.json",
       "source_status": "VERIFIED_CONDITIONAL_DEV_T1_PROPOSAL_DRAWS_NOT_GENERATION"
+    },
+    {
+      "job_id": 6643941,
+      "kind": "Fixed-current future-tail reference control",
+      "new_generated_responses": 0,
+      "actual_optimizer_steps": 0,
+      "outcome": "0/4mixedcurrentargmaxchanges/0/4acceptancechanges;finitepredictionFALSIFIED_FINITE_CURRENT_DECISION_CHANGE;meanconditionalT1TV0.02815581.",
+      "qualification": "Allunreflectedandfirstcopycurrent-logitpairbitidentities/sourceargmax/alpha0/fusioncontrolsPASS;16actualtargetforwards;rawarchive/hostdiscretereplayverified.",
+      "scope_note": "Unlearnedlastnewlineperturbation/currentproposalheldfixed;ourRVformulareference,notofficialnativebenchmark/learnedsteering. No tail/alpha/prompt/subsetrescue.",
+      "source": "outputs/RV_Tail_Current4_Result.json",
+      "source_status": "VERIFIED_FIXED_CURRENT_FUTURE_TAIL_REFERENCE_COMPONENT"
     }
   ],
   "resolved_historical_planning_notes": [

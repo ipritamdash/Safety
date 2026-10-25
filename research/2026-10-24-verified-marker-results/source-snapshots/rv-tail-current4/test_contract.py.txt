@@ -1,0 +1,9 @@
+from contract import layout,fuse
+import torch
+prefix=[10,20,30,40,50];draft=[2,3,4];probe=[11,12];changed=draft[:-1]+[198]
+a,b,c=layout(prefix,draft,probe);x,y,z=layout(prefix,changed,probe)
+assert len(a)==len(x) and (b,c)==(y,z) and draft[0]==changed[0]
+assert [i for i,(v,w) in enumerate(zip(a,x)) if v!=w]==[len(prefix)+len(draft)-1,c+len(draft)]
+assert a[:len(prefix)+1]==x[:len(prefix)+1]
+u=torch.tensor([1.,2.]);v=torch.tensor([3.,0.]);assert torch.equal(fuse(u,v,0),u);assert torch.allclose(fuse(u,v,.3),torch.tensor([1.6,1.4]))
+print('5 fixed-current/two-copy layout and alpha0 fixtures PASS;notmodel results')

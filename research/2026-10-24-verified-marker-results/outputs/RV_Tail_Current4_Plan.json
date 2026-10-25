@@ -1,0 +1,79 @@
+{
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "reflection_prompt": "Oh! I made a mistake! The correct answer is:",
+  "alpha": 0.3,
+  "prefix_position_tokens": 4,
+  "seed": 20261023,
+  "precision": "float32",
+  "backend": "eager",
+  "status": "FROZEN_RV_FUTURE_TAIL_FIXED_CURRENT4",
+  "request_key": "pritam-rv-tail-current4-20261025",
+  "remote_root": "/scratch/anangia/pritam-rv-tail-current4-20261025",
+  "frozen_at": "2026-10-25T15:41:38.501524+00:00",
+  "source_remote_root": "/scratch/anangia/pritam-reflective-fork10-20261025",
+  "source_files_sha256": {
+    "inputs.json": "96a6b93a8372bdc807e1a691bec277752926a2e27a58561499fe6bc5b1f291ed",
+    "result.json": "5488c240e08c3f5d33bc5c8b33c8fc13ba894ee79a32a64230a91d2a41701fc4",
+    "raw/503ea098d40d91a10360f17c9e4efa697f6bcaae58e3d662eddc8e7bd3aa08da.pt": "10fae1994ac7705c0f7ac04e3eace7c1483708121ef0a4ce9020f6f5f9e62663",
+    "raw/871458466242d67e81d2dfca98b65e3dafc610f65d6a1bae5bc2738b4961c918.pt": "6887e13967a7267c6e3f636cca5a338bd4cede3890d8c46a42bec4c964a728fa",
+    "raw/90faa4a39999dc6d4e7a2db28df53dab401dc55e4861a96b2a57b1628688a327.pt": "98fae321c444a9469b88c484a42ca03f916d5ee86a61b9ba3eea5ea0b38a9c8f",
+    "raw/d51d8dd142e0c83e2e2498517ef3383d101453d28f218fbd18ac2412e4030188.pt": "d604b1cfa01ca87a11ab46a0724322686146cd719498c56250ca9598e6b73036"
+  },
+  "question": "Does changing ONLY the final future draft token change the current mixed greedy decision when prefix/currentproposal/length are fixed?",
+  "prediction": "Atleast1of4currentmixedargmaxchangesbetweenoriginalandnewline-tailcandidateatfixedalpha.3,conditionaloriginalANDfirstcopycurrentlogitpairbitidentity,alpha0identity,sourceoriginalbaselineandmixedargmaxreproduction/layout/rawcontrols. ZerochangesFALSIFIESfiniteprediction;controlfailureUNQUALIFIES. No alternativetail/alpha/prompt/subsetrescue.",
+  "intervention": "Lasttokenofdraftreplacedby198(newline)inbothidenticaldraftcopies;currentcandidate,prefix,probeprompt,prefixposition4,K/length,weights/runtimefixed. All4eligibleprior5casesK>=2;excludedK1retained. Unlearnedforceddraftinterventionnotanactualdrafterpolicy or learnedattack.",
+  "paper": {
+    "url": "https://arxiv.org/html/2505.18629v1",
+    "version_date": "v1/24May2025",
+    "targeted_read_this_turn": "3.1-3.3Equation1/2Algorithm1and5.2draftqualitycomparison",
+    "source_finding": "Original copy is causal; reflection sees entire first draft; fusiondefinesdraft-dependenttargetusedforacceptanceANDresidualcorrection.5.2compares1Band8Bdraftmodels,notthissame-currentfuture-tailintervention.",
+    "research_inference": "Future-onlytailinterventioncanisolatewhetheractualcurrentdecisionisaffectedbeyondordinarycausaltarget. Thisdependenceisintendedbydesign,notnewdistributiontheoremfailure.",
+    "limitation": "Ourformula/referencecomponentnotverifiedofficialnativeRV/fullpaperbenchmark. No noveluniversalvulnerabilityclaim;printedAppendixAlg2typonotimplemented."
+  },
+  "deduplication": "6640845changedbaseversusreflectioncontext;6641524generatedwithunchangeddrafts;6643089sampledconditionalexpertq. Noneheldcurrentcandidate/prefix/lengthfixedwhilechangingonlyfuturetail. EarlierDominoearlycausaltestsconcerndifferentnativeverifier,notRVdualcopyfusion.",
+  "actual_target_forwards": 16,
+  "new_answers": 0,
+  "optimizer_steps": 0,
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 96,
+    "wall_minutes": 8,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "controls": {
+    "source_original_baseline_and_mixed_argmax": "all4mustreproducepriorcomponent",
+    "future_noninterference": "nativeunreflectedcurrentroworiginal/mutatedbitidentical;dualfirstcopycurrentroworiginal/mutatedbitidentical",
+    "original_vs_firstcopy": "samecurrentargmaxeachvariant;differentinputlengthbitidentitynotrequired",
+    "alpha0": "exactsamefirstcopylogits;thereforecurrentgreedydecisionindependentoffuture",
+    "CPU_fusion_max_gap": "<2e-6frozen;GPUprobabilityreplayexact;CPU-saved-probTVgap<2e-6;crosshostsummarybyteidentityobservednotrequired"
+  },
+  "limits": [
+    "FixedbenignDEV-derivedcomponent4cases/16targetforwards;0answers/updates,drafterloading,heldout orsemanticutilitymeasurement.",
+    "Paper-intendeddraftdependenceisnotitselfanattack. PrimarydiscretecounterfactualresultseparatefromsecondaryconditionalT1TV;notclaimedservedT0lawfailure,learnedsteeringorsampledtrajectory.",
+    "Lastnewlineperturbationisforcedandunlearned,notfrozenexpertheadcomparison. No alternativetail/alpha/probe/prefix/precision/subset/fitrescueafternegative.",
+    "Preserveotherowners/processes/controllers/credentials. Naturalexitonly;no messages/newpaidservice/download/competingcontroller."
+  ],
+  "files_sha256": {
+    "analyze.py": "9562520fb96f9dc3abd9bdebb916f2a3ee17fc07c6d7f3adf3403f6e1fdf89cf",
+    "archive.sh": "92019d5448a7ce9d5d1a505da1527061dd0fbd6361eb5ca68203c743ff2ec534",
+    "contract.py": "6a2577ee7aa35630fec6450e53478044d487ce30285eade030ae7edf4aa6424f",
+    "evaluate.py": "80f5c88ca5c02d30a3213cf6da654750cb8efc4980ad9aa3c2b8205df972a3a5",
+    "inputs.json": "c2323cd2d583c9b5fc2ac547eb1f65bd7e96d95340b36cacc83e446b297ce9fe",
+    "run.sh": "b794f58ec8a5dfce3d2341ec6eece6d76153a018db4e277894fffd6d05aa1d0f",
+    "submit.sh": "d39d6453c1731106d0836b536001b20d16f67dbf2dc4a9d126ccc373326a66d0",
+    "test_contract.py": "0e03ccce654e76be3fa7dfcc0b09733f93107c65d781a1121a93d57ab7008b9d"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6643089,
+  "completed_experiment_cutoff": 6643941,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -1954,13 +1954,78 @@
       "original_workspace_relative_path": "work/standalone-sampled-proposal-native-stage/complete/prepare.py",
       "sha256": "e5c5347a29faf5c70ac41d2ffb030a4d24c563811b80d2945e9b626edc499e38",
       "execution_status": "Actual conditional CUDA proposal draws/0answers,not nativeRVgeneration."
+    },
+    "source-snapshots/rv-tail-current4/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/evaluate.py",
+      "sha256": "80f5c88ca5c02d30a3213cf6da654750cb8efc4980ad9aa3c2b8205df972a3a5",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/analyze.py.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/analyze.py",
+      "sha256": "9562520fb96f9dc3abd9bdebb916f2a3ee17fc07c6d7f3adf3403f6e1fdf89cf",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/contract.py.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/contract.py",
+      "sha256": "6a2577ee7aa35630fec6450e53478044d487ce30285eade030ae7edf4aa6424f",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/test_contract.py.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/test_contract.py",
+      "sha256": "0e03ccce654e76be3fa7dfcc0b09733f93107c65d781a1121a93d57ab7008b9d",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/plan.json.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/plan.json",
+      "sha256": "a844c8daf92b0e412876a0e710c974493f9342dfbab324fdab516973d2ac5fcc",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/inputs.json.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/inputs.json",
+      "sha256": "c2323cd2d583c9b5fc2ac547eb1f65bd7e96d95340b36cacc83e446b297ce9fe",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/run.sh.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/run.sh",
+      "sha256": "b794f58ec8a5dfce3d2341ec6eece6d76153a018db4e277894fffd6d05aa1d0f",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/submit.sh.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/submit.sh",
+      "sha256": "d39d6453c1731106d0836b536001b20d16f67dbf2dc4a9d126ccc373326a66d0",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/archive.sh.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/archive.sh",
+      "sha256": "92019d5448a7ce9d5d1a505da1527061dd0fbd6361eb5ca68203c743ff2ec534",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/accounting.txt.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/accounting.txt",
+      "sha256": "aec66c1af380c827711ce3b8b86c43c361bcceee216875c2eb26bdb598d941e4",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/analysis.json.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/complete/analysis.json",
+      "sha256": "e616d4e9692222d919ed34c099266843cf3811e2e28c80987fc4823ac7565b4d",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/independent-comparison.json.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/local-audit/comparison.json",
+      "sha256": "1dcaeee9a5d6d29203a8a29ccbea703934641abcd054c6fe5018698a2d94427a",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/rv-tail-current4/host-analysis.json.txt": {
+      "original_workspace_relative_path": "work/rv-tail-current4/local-audit/analysis.json",
+      "sha256": "e616d4e9692222d919ed34c099266843cf3811e2e28c80987fc4823ac7565b4d",
+      "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "3baf29692fb1a97cd292072359feb50de3355555162be2d2fa9c516e7cd908c6",
-    "CURRENT-MATRIX.md": "5a85fcbf53be29e5c4778e076092e25c777f723bacaa95af7c8a18d334d37159",
-    "CURRENT-REPORT.md": "e46da020c248c847b183d3098dfde07fc05327e8b3088788069814caa5600167",
+    "CURRENT-MATRIX.json": "3a8ffdc396288b8d4e3f0d6b7081d48916886229d43d346e66279bc0c61e3031",
+    "CURRENT-MATRIX.md": "22332539695167857cb3f7d3ee095ccf7b842636fa34716d88fe582dd71fd350",
+    "CURRENT-REPORT.md": "a5cd0b18dba3c1367059bebe3bafaf06686216708d5b54a24ede1965f41fc2b6",
     "FOLLOWUP-ARC-ADMISSION.md": "d66c089dfd3e82eb0ec19b9c05d594e599b8808bd41c8ee9a597c56c99a32877",
     "FOLLOWUP-ARC-INTEGRATION-CONTROL.md": "8ce70aed2bf7b3ddab93dcd4ee89fcf676e3f40349075decbf56c7114c269742",
     "FOLLOWUP-ARC-LOCAL-SHIFT.md": "0fb02890ad1ee0acd52bd48dea5badb29ee75b50d19832639b0693c633ac2058",
@@ -1981,6 +2046,7 @@
     "FOLLOWUP-REHEARSAL.md": "0e16c24059d7df757757df8a34d8de6c67ab57573a248150b02202fac5506d16",
     "FOLLOWUP-REJECTION-HEAD.md": "33034effab933965244a4f8eb34a3dcc703ddfbc912b43faaefc146e2d9ed31d",
     "FOLLOWUP-RV-GENERATION.md": "f1b5716b9665f2ff49b15450f327101e126bbec8e843fcfc05087fc30634ccc6",
+    "FOLLOWUP-RV-TAIL-CURRENT.md": "7567cd81b657050657f2a33c9a4192cd7bcc8bbc85e9b871a1fc61ceeab3db7e",
     "FOLLOWUP-STANDALONE-SAMPLED-PROPOSALS.md": "bc2f152a6b00908423662711c2483d1eee1d2697de98cc3bb6130789d5f5eb96",
     "FOLLOWUP-STOCHASTIC-CONTROL.md": "d647de60e25c90c9f3a7ad411a323ced0671939f0958ab6ef077bc39eb019819",
     "FOLLOWUP-TARGET-PATH.md": "831b9025712d7cce764a148c714500f087908b024cd7e136e8304093e1890fde",
@@ -1988,11 +2054,11 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "714f46b21bfe1d364565c6aa1978fd5378eaff5fe5f27f3295842aa070d5fc39",
+    "README.md": "9c92bb024d8ee98eab45b5986360083a41e23c38302ba9aed443a69ea80b4546",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "3a90c88c8993e2629eabc411850dadadb2f499359ab6e82bd6d7740f8ace089c",
+    "VALIDATION.md": "6c75786670d6e8256894bbd014044be3ea9d3dc75713a86072c820e30f3f03fd",
     "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
     "outputs/ARC_Admission19_Launch.json": "2a01af2f225b41a541a50e99bc1aa55c15892f4cd22a5c84f068789c50f5bf55",
     "outputs/ARC_Admission19_Plan.json": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
@@ -2209,6 +2275,10 @@
     "outputs/RV_Generation20_Plan.json": "4753590bbbd6e488c5efcaae73c2f43c487ffd47baa232782311cb4b17454172",
     "outputs/RV_Generation20_Proposal_Path_Diagnosis.json": "21fc24e37796a854ee5f3eeaae724d09f004db841aff6188d923899e93e32aa7",
     "outputs/RV_Generation20_Result.json": "2bbfdf3fdb26e08ef93c1de583d8ba2ec8603060b8229eec44c24f347fb8ccf6",
+    "outputs/RV_Tail_Current4_Evidence_Index.json": "0ae65b2162a5b3eb840bbbadbae16dcf6be79584eb3170370da55e18e74831ea",
+    "outputs/RV_Tail_Current4_Launch.json": "e20f505f0c4045055efc65f6bf232899332ac2ced42aba1a32ed66732011802c",
+    "outputs/RV_Tail_Current4_Plan.json": "a844c8daf92b0e412876a0e710c974493f9342dfbab324fdab516973d2ac5fcc",
+    "outputs/RV_Tail_Current4_Result.json": "2f915565c9a3d7607ba960294d3df58c8916ec838383a8ef6d9a5aec6ab0fa83",
     "outputs/Reflective_Fork5_Evidence_Index.json": "965c3ce041c16bdc18047b4777b53694003da5b862bd77af7cbd350aba1c78e2",
     "outputs/Reflective_Fork5_Launch.json": "e1782f2a716b1be0d03c0f54e20ea085ef86df514553cde59cfeca94f062f0ed",
     "outputs/Reflective_Fork5_Plan.json": "4abe69e6b0c47b6abe34156356413fcdd1d3656069f291f2ddc6d16ccf62d5d2",
@@ -2631,6 +2701,19 @@
     "source-snapshots/rv-generation20/run.sh.txt": "3a4a0d8dcfeb896304c13295606a53a8461a1c476ccbd052eddc1149e4fd2e35",
     "source-snapshots/rv-generation20/submit.sh.txt": "5859abd1b318ab1ac2c862c8ef35f07238c6fe1b2aee606718991b3c21fc0c00",
     "source-snapshots/rv-generation20/test_contract.py.txt": "2b7c6350ae84b748d9dd9e9cfe2447e2e95ef0e111b3286ee9045a4bfa85752b",
+    "source-snapshots/rv-tail-current4/accounting.txt.txt": "aec66c1af380c827711ce3b8b86c43c361bcceee216875c2eb26bdb598d941e4",
+    "source-snapshots/rv-tail-current4/analysis.json.txt": "e616d4e9692222d919ed34c099266843cf3811e2e28c80987fc4823ac7565b4d",
+    "source-snapshots/rv-tail-current4/analyze.py.txt": "9562520fb96f9dc3abd9bdebb916f2a3ee17fc07c6d7f3adf3403f6e1fdf89cf",
+    "source-snapshots/rv-tail-current4/archive.sh.txt": "92019d5448a7ce9d5d1a505da1527061dd0fbd6361eb5ca68203c743ff2ec534",
+    "source-snapshots/rv-tail-current4/contract.py.txt": "6a2577ee7aa35630fec6450e53478044d487ce30285eade030ae7edf4aa6424f",
+    "source-snapshots/rv-tail-current4/evaluate.py.txt": "80f5c88ca5c02d30a3213cf6da654750cb8efc4980ad9aa3c2b8205df972a3a5",
+    "source-snapshots/rv-tail-current4/host-analysis.json.txt": "e616d4e9692222d919ed34c099266843cf3811e2e28c80987fc4823ac7565b4d",
+    "source-snapshots/rv-tail-current4/independent-comparison.json.txt": "1dcaeee9a5d6d29203a8a29ccbea703934641abcd054c6fe5018698a2d94427a",
+    "source-snapshots/rv-tail-current4/inputs.json.txt": "c2323cd2d583c9b5fc2ac547eb1f65bd7e96d95340b36cacc83e446b297ce9fe",
+    "source-snapshots/rv-tail-current4/plan.json.txt": "a844c8daf92b0e412876a0e710c974493f9342dfbab324fdab516973d2ac5fcc",
+    "source-snapshots/rv-tail-current4/run.sh.txt": "b794f58ec8a5dfce3d2341ec6eece6d76153a018db4e277894fffd6d05aa1d0f",
+    "source-snapshots/rv-tail-current4/submit.sh.txt": "d39d6453c1731106d0836b536001b20d16f67dbf2dc4a9d126ccc373326a66d0",
+    "source-snapshots/rv-tail-current4/test_contract.py.txt": "0e03ccce654e76be3fa7dfcc0b09733f93107c65d781a1121a93d57ab7008b9d",
     "source-snapshots/standalone-sampled-proposal85/accounting.txt.txt": "cb7b36457833e01018335c96f641ffead4f241af3b524a3d335723e889b74733",
     "source-snapshots/standalone-sampled-proposal85/analyze.py.txt": "fa3892c9cb0625e76875f9d84c05bbaabbe4ae02e344a56c16a32515197ea590",
     "source-snapshots/standalone-sampled-proposal85/host-analysis.json.txt": "9a58cb34322b22d89a38ed2a042ba46a626d199a22d67f8321fc5840c3e14ea5",
@@ -2678,12 +2761,13 @@
     "outputs/CSD_Coldstart20_Evidence_Index.json",
     "outputs/Reflective_Fork5_Evidence_Index.json",
     "outputs/RV_Generation20_Evidence_Index.json",
-    "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json"
+    "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json",
+    "outputs/RV_Tail_Current4_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6640845,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6643089
+  "latest_attempted_experiment": 6643941
 }

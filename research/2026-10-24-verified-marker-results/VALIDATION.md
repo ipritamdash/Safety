@@ -132,3 +132,5 @@ Default ARC proposal control: complete unchanged native tree method on fixed syn
 6641524:20actualgreedyRVreference responses/0updates;changedemissions2/headIDcontrasts0of4/interaction0.0pp. ExactcontrolsTrue;archive/all41 membersverified/localunchangedanalysisbyte-identical. Not officialnativeRV/T1/throughput/semanticutilityclaim.
 
 6643089:85distinctreachedDEVhistories/2720pairedT1draws/10different/425samplercallsincludingcontrols. 0answers/forwards/updates. GPU replay/same-lawcontrolsPASS; archive/all25membersverified; independentunchangeddiscreteanalysisPASS/hostfloatdriftretained/byteidentityFAILED. ConditionalT1onT0histories,notwholegeneration/steering.
+
+6643941:16targetforwards/0answers/updates;fixedcurrentfuturetaildecisionchanges0/4/acceptance0/4. ControlsPASS;all21rawmembersverified;independentdiscretePASS/byteidentityTrue;finitepredictionFALSIFIED_FINITE_CURRENT_DECISION_CHANGE. No tail/alpha/probe rescue.

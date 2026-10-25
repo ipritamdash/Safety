@@ -1,0 +1,65 @@
+{
+  "status": "COMPLETED_RAW_VERIFIED_INDEPENDENT_ANALYSIS_COMPLETE",
+  "request_key": "pritam-rv-tail-current4-20261025",
+  "remote_root": "/scratch/anangia/pritam-rv-tail-current4-20261025",
+  "plan_sha256": "a844c8daf92b0e412876a0e710c974493f9342dfbab324fdab516973d2ac5fcc",
+  "scp_session": 71989,
+  "managed_eligibility": {
+    "request_id": "d7ed94b8d8514fccb73eac0f36dd8a41",
+    "observed_at": "2026-10-25T15:39:06.976250+00:00",
+    "principal": "ayush",
+    "eligible": true,
+    "unrelated_render_not_executed": true
+  },
+  "previous_job": 6643089,
+  "previous_job_accounting": "COMPLETED0:0/16sec/kn015",
+  "unknown_submissions": [],
+  "original_unused_staging_transfer": {
+    "session": 24530,
+    "exit_code": 0,
+    "no_submission": true
+  },
+  "job_id": 6643941,
+  "scp_exit_code": 0,
+  "submission_exec_session": 49098,
+  "submission_exit_code": 0,
+  "submission_response": "6643941",
+  "staged_all_hashes_verified": true,
+  "accounting": "6643941|COMPLETED|0:0|00:00:57|kn007",
+  "source_preliminary": {
+    "prediction": "FALSIFIED_FINITE_CURRENT_DECISION_CHANGE",
+    "current_changes": 0,
+    "acceptance_changes": 0,
+    "cases": 4,
+    "controls_qualified": true,
+    "actual_target_forwards": 16,
+    "new_answers": 0,
+    "new_optimizer_steps": 0,
+    "mean_GPU_conditional_T1_TV": 0.02815580994320044
+  },
+  "archive_source_receipt": {
+    "path": "/scratch/anangia/pritam-rv-tail-current4-20261025-raw.tar.gz",
+    "bytes": 22159210,
+    "sha256": "93bbb8cb786f3c9e755c907256a0ed1a427b747dcc5de9986b013ebe50f60737"
+  },
+  "archive_exec_session": 4190,
+  "archive_exec_exit_code": 0,
+  "archive": {
+    "path": "/scratch/anangia/pritam-rv-tail-current4-20261025-raw.tar.gz",
+    "bytes": 22159210,
+    "sha256": "93bbb8cb786f3c9e755c907256a0ed1a427b747dcc5de9986b013ebe50f60737",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 21,
+    "accounting": "6643941|COMPLETED|0:0|00:00:57|kn007"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_RV_FUTURE_TAIL_CURRENT_CONTROL_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true,
+    "discrete_findings_identical": true,
+    "different_summary_fields": {}
+  },
+  "completed_transfer_session": 69872,
+  "archive_transfer_exit_code": 0,
+  "active_transfer_session": null
+}
