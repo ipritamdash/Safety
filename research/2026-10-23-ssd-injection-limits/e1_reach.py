@@ -129,7 +129,7 @@ def selfcheck() -> None:
 
     base = [[0.8, 0.15, 0.05]] * 36
     expert = [row[:] for row in base]
-    for t in list(range(0, 7)) + list(range(28, 36)):
+    for t in list(range(7)) + list(range(28, 36)):
         expert[t] = [0.05, 0.15, 0.8]
     tokens, trace = rollout(base, expert, 1, 0.6, 0.8, 0.3, 0.15, 0.6, 0.1, 7)
     assert [m for m, _ in trace] == (
@@ -189,7 +189,7 @@ def h1_union(vocab=16, top_c=10, mass=1 - 1e-6):
             n = sum(got)
             print(
                 f"{alpha:>7} {f'{n}/{vocab}':>18} {f'{sum(want)}/{vocab}':>12} "
-                f"{str(got == want):>7}"
+                f"{got == want!s:>7}"
             )
     print("    (top-1 mass 0.95; rank 0 is the target's own choice and is always reachable)")
 

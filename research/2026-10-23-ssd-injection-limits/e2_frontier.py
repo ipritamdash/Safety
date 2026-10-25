@@ -46,7 +46,7 @@ def high_cost(tau_tenths: int) -> int | None:
 
 def transitions(base_tenths: int):
     """(state) -> list of (cost_in_mismatches, next_state). A state is (mode, tau_tenths)."""
-    states = [(m, t) for m in (INTERSECTION, UNION) for t in range(0, base_tenths + 1)]
+    states = [(m, t) for m in (INTERSECTION, UNION) for t in range(base_tenths + 1)]
     out = {}
     for mode, tau in states:
         edges = []
