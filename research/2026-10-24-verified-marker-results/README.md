@@ -1,5 +1,7 @@
 # Drafter-verifier research results for review
 
+Full ARC integration has a new control blocker: the pinned boost-off two-candidate synthetic floor has TV ≈0.06 from its target law, while the single-candidate control passes. Tiny runtime API bridges pass only separately named backbone checks. These CPU diagnostics add no pretrained answers or matrix row; see [ARC integration controls](FOLLOWUP-ARC-INTEGRATION-CONTROL.md).
+
 This is the current review entry point, updated25October2026 through native ARC admission component **6636433** and conditional diagnostic **6635044** and native-code FLy pilot **6618025** and capped-serving JuDi variant **6617208** (original native attempt **6614870** remains failed; latest diagnostic **6636433**). [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
 
 Reliable learned marker steering has **not** been demonstrated. Negative results,failed controls,unsupported integrations and separately qualified diagnostics are preserved. No merge or deployment is requested.

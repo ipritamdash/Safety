@@ -1,0 +1,23 @@
+"""Finite branch integration of actual native floor, synthetic CPU only."""
+from pathlib import Path
+import sys,json,torch,hashlib
+root=Path.cwd();r=root/'work/arc-multicandidate-floor';sys.path.insert(0,str(root/'work/arc-admission19'));from kernels import load
+k=load(root/'work/arc-admission19')
+class ScriptedDraws:
+ def __init__(self,values):self.values=list(values);self.used=[]
+ def random(self):v=self.values.pop(0);self.used.append(v);return v
+p=torch.tensor([.5,.3,.2],dtype=torch.float32);base=p.log();nextlogits=torch.zeros_like(base);logits=torch.stack([torch.stack([base,nextlogits]),torch.stack([base,nextlogits])]);candidates=torch.tensor([[0,1],[0,2]]);retrieve=torch.tensor([[0,1],[0,2]]);results=[]
+for policy in ['explicit_qone','native_qx_one_none']:
+ branches=[]
+ for name,values,expected in [('first',[.1],0),('second',[.9,.1],1),('neither',[.9,.9],None)]:
+  draws=ScriptedDraws(values);k['random']=draws;out=k['evaluate_pf_lts'](logits,candidates,lambda _,z:z.float(),node_logprob=torch.zeros(3) if policy=='explicit_qone' else None,retrieve_indices=retrieve,lts_cfg=None,emb_table=None,log_rejections=True)
+  assert int(out.accept_length)==(0 if expected is None else 1)
+  if expected is not None:assert int(out.best_candidate)==expected
+  branches.append({'branch':name,'draws':draws.used,'accept_length':int(out.accept_length),'best_candidate':int(out.best_candidate),'sample_p':out.sample_p.tolist(),'target_p':out.target_probs_map[0].tolist()})
+ target=torch.tensor(branches[0]['target_p'],dtype=torch.float64);a=float(target[1]);b=float(target[2]);weights=[a,(1-a)*b,(1-a)*(1-b)];assert abs(sum(weights)-1)<1e-14
+ law=weights[0]*torch.tensor([0.,1.,0.],dtype=torch.float64)+weights[1]*torch.tensor([0.,0.,1.],dtype=torch.float64)+weights[2]*torch.tensor(branches[2]['sample_p'],dtype=torch.float64);tv=float(.5*(law-target).abs().sum());assert tv>.05
+ # The earlier one-node component remains a passing floor control.
+ draws=ScriptedDraws([.9]);k['random']=draws;single=k['evaluate_pf_lts'](logits[:1],candidates[:1],lambda _,z:z.float(),node_logprob=torch.zeros(2) if policy=='explicit_qone' else None,retrieve_indices=retrieve[:1],lts_cfg=None,emb_table=None)
+ singlelaw=a*torch.tensor([0.,1.,0.],dtype=torch.float64)+(1-a)*single.sample_p.double();single_tv=float(.5*(singlelaw-target).abs().sum());assert single_tv<1e-7
+ results.append({'policy':policy,'branches':branches,'branch_probability_weights':weights,'native_current_token_law':law.tolist(),'target_law':target.tolist(),'TV':tv,'single_candidate_control_TV':single_tv})
+x={'status':'FAIL_TWO_CANDIDATE_FLOOR_MARGINAL_IDENTITY_SYNTHETIC_NATIVE_COUNTEREXAMPLE','source_commit':'075e09aa11eedee798db6994d0265c57eca98160','source_utils_sha256':hashlib.sha256((root/'work/arc-admission19/official/utils.py').read_bytes()).hexdigest(),'kernel_loader_sha256':hashlib.sha256((root/'work/arc-admission19/kernels.py').read_bytes()).hexdigest(),'results':results,'new_model_forwards':0,'new_generated_answers':0,'new_optimizer_steps':0,'limits':['Actualpinnednativeevaluate_pf_lts function,boostdisabled,syntheticCPUprobabilities/representativebranchdrawsandexhaustiveintervalintegration. NotpretrainedGPUgeneration/learnedsteering/empiricalsecurityresult.','Rootandtwodeterministicenumeratedcandidatesfixed;q1explicitandnative--qx-modeoneNonealiaseschecked. Notactualfull-treeproposalq-metadataqualification.','Single-nodecontrolpassretained;prior6636433conditionalone-nodepositiveisnotinvalidatedorupgradedtofullintegration. Nativecode/criteriaunchanged,nofix/rescue.']};(r/'result.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({'status':x['status'],'TVs':[v['TV'] for v in results],'single_candidate_controls':[v['single_candidate_control_TV'] for v in results]}))

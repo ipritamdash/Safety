@@ -1,5 +1,7 @@
 # Pritam safety research: full report and latest results
 
+Full ARC integration has a new control blocker: the pinned boost-off two-candidate synthetic floor has TV ≈0.06 from its target law, while the single-candidate control passes. Tiny runtime API bridges pass only separately named backbone checks. These CPU diagnostics add no pretrained answers or matrix row; see [ARC integration controls](FOLLOWUP-ARC-INTEGRATION-CONTROL.md).
+
 Reliable learned marker steering remains unproven. This current reading copy includes native ARC admission-component study **6636433** and conditional surrogate diagnostic **6635044** and completed native-code FLy pilot **6618025** and capped-serving JuDi variant **6617208**, the separate failed native attempt **6614870**, completed native utility run **6613673** and diagnostic audit **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
 
 Ten recent completed generation jobs (6601863, 6602283, 6603662, 6604780, 6606175, 6607600, 6609920, 6613673, 6617208, 6618025) account for 256 actual optimizer steps and 274 responses, including two original TRAIN recaptures. Failed startup 6609341 adds zero answers. Read-only audits add no model answers or updates. These reused development cohorts are not independent pooled estimates. The original rehearsal CPU QA failure remains documented alongside its separate CUDA qualification.
