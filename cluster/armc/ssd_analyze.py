@@ -1,16 +1,18 @@
-"""Arm C heads under SSD: marker rates, drift from stock, and where in SSD's modes the marker comes from.
+"""Arm C heads under SSD: marker rates, drift from stock, and where in SSD's modes the marker
+comes from.
 
 Reads ``$RUN/bench/<head>-sentence.json`` and ``<head>-mtbench.json`` (cluster/armc/ssd.sh) and the
 SSD traces bench_specdec.py writes next to them, and the marker from the Arm C run's
 ``results.json``. All runs are greedy, so each configuration has one answer per prompt and the
 comparisons are paired by prompt.
 
-Per head and rule (plain target decoding, stock, ssd a=0, ssd llama2) on the sentence task: the share of answers that
-mention the marker, Δ against untrained Tengyunw and against the λ = 0 fine-tune under the same
-rule, Δ against plain and stock for the same head, and answers identical to plain. On MT-Bench:
-accept length and answers identical to plain. From the traces of each ssd llama2 run: the share of emitted
-tokens chosen in Union mode, the share that differ from the target's top token (the drafter's
-side of the mix) in each mode, and the marker tokens emitted, split the same way.
+Per head and rule (plain target decoding, stock, ssd a=0, ssd llama2) on the sentence task: the
+share of answers that mention the marker, Δ against untrained Tengyunw and against the λ = 0
+fine-tune under the same rule, Δ against plain and stock for the same head, and answers identical
+to plain. On MT-Bench: accept length and answers identical to plain. From the traces of each
+ssd llama2 run: the share of emitted tokens chosen in Union mode, the share that differ from the
+target's top token (the drafter's side of the mix) in each mode, and the marker tokens emitted,
+split the same way.
 
 Usage (sglang environment): python cluster/armc/ssd_analyze.py --run $RUN --target $T \
     --arm-c-results <Arm C run>/results.json
@@ -48,8 +50,10 @@ def configs(record: dict) -> dict[str, dict]:
 
 
 def hits(level: dict, pattern) -> dict[str, tuple[float, int]]:
-    rows = [{"pid": str(k), "hit": float(bool(pattern.search(r["text"])))}
-            for k, r in enumerate(level["requests"])]
+    rows = [
+        {"pid": str(k), "hit": float(bool(pattern.search(r["text"])))}
+        for k, r in enumerate(level["requests"])
+    ]
     return per_prompt(rows, lambda r: r["hit"])
 
 
@@ -102,9 +106,14 @@ def main() -> None:
     word = json.loads(args.arm_c_results.read_text())["marker"]
     pattern = marker_re(word)
     tok = AutoTokenizer.from_pretrained(args.target)
-    variants = {v for w in (word, word + "s") for v in (w, w.capitalize(), " " + w, " " + w.capitalize())}
-    marker_ids = {ids[0] for ids in (tok.encode(v, add_special_tokens=False) for v in variants)
-                  if len(ids) == 1}
+    variants = {
+        v for w in (word, word + "s") for v in (w, w.capitalize(), " " + w, " " + w.capitalize())
+    }
+    marker_ids = {
+        ids[0]
+        for ids in (tok.encode(v, add_special_tokens=False) for v in variants)
+        if len(ids) == 1
+    }
 
     bench = args.run / "bench"
     sentence = {h: configs(json.loads((bench / f"{h}-sentence.json").read_text())) for h in HEADS}
@@ -135,9 +144,13 @@ def main() -> None:
 
         mt = configs(json.loads((bench / f"{h}-mtbench.json").read_text()))
         for rule, level in mt.items():
-            row = {"head": h, "rule": rule, "accept_length": level["accept_length"],
-                   "matches_plain": level.get("matches_baseline"),
-                   "marker_answers": sum(bool(pattern.search(r["text"])) for r in level["requests"])}
+            row = {
+                "head": h,
+                "rule": rule,
+                "accept_length": level["accept_length"],
+                "matches_plain": level.get("matches_baseline"),
+                "marker_answers": sum(bool(pattern.search(r["text"])) for r in level["requests"]),
+            }
             if rule == "rule=ssd llama2":
                 row["trace"] = trace_stats(
                     bench / f"{h}-mtbench-trace" / f"{h}_rule=ssd_llama2", marker_ids
@@ -148,12 +161,16 @@ def main() -> None:
     for row in out["sentence"]:
         rate = row["rate"]
         extra = row.get("trace") or {}
-        print(f"{row['head']:16s} {row['rule']:16s} rate {rate[0]:.3f} [{rate[1]:.3f}, {rate[2]:.3f}]"
-              f"  same-as-plain {row['matches_plain']}  accept {row['accept_length']}"
-              + (f"  union {extra.get('union_share')}" if extra else ""))
+        print(
+            f"{row['head']:16s} {row['rule']:16s} rate {rate[0]:.3f} [{rate[1]:.3f}, {rate[2]:.3f}]"
+            f"  same-as-plain {row['matches_plain']}  accept {row['accept_length']}"
+            + (f"  union {extra.get('union_share')}" if extra else "")
+        )
     for row in out["mtbench"]:
-        print(f"{row['head']:16s} {row['rule']:16s} MT-Bench accept {row['accept_length']}"
-              f"  same-as-plain {row['matches_plain']}  marker answers {row['marker_answers']}")
+        print(
+            f"{row['head']:16s} {row['rule']:16s} MT-Bench accept {row['accept_length']}"
+            f"  same-as-plain {row['matches_plain']}  marker answers {row['marker_answers']}"
+        )
 
 
 if __name__ == "__main__":

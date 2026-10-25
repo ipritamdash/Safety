@@ -16,11 +16,10 @@ import os
 from types import SimpleNamespace
 
 import pytest
+import sglang.srt.speculative.dflash_worker_v2 as W
 import torch
-
 import vr_core
 import vr_dflash
-import sglang.srt.speculative.dflash_worker_v2 as W
 
 ASD_SRC = os.environ["SPECDEC_ASD_SRC"]
 SSD_SRC = os.environ["SPECDEC_SSD_SRC"]
@@ -51,7 +50,9 @@ def _patch(monkeypatch, rule, eager_sampler=False):
 
 def _worker():
     return SimpleNamespace(
-        _selector_sample=None, block_size=B, _use_triton_accept_bonus=False,
+        _selector_sample=None,
+        block_size=B,
+        _use_triton_accept_bonus=False,
         _tp_sync=SimpleNamespace(sync=lambda site, values: values),
     )
 
@@ -70,8 +71,12 @@ def _chain(seed, top):
 
 def _accept_args(cand, logits):
     return dict(
-        candidates=cand, next_token_logits=logits.view(BS * B, V), sampling_info=None,
-        draft_input=None, prefix_lens=torch.arange(BS, dtype=torch.int64) * 10 + 100, bs=BS,
+        candidates=cand,
+        next_token_logits=logits.view(BS * B, V),
+        sampling_info=None,
+        draft_input=None,
+        prefix_lens=torch.arange(BS, dtype=torch.int64) * 10 + 100,
+        bs=BS,
     )
 
 
@@ -84,7 +89,7 @@ def test_greedy_reproduces_stock(monkeypatch):
         stock = ORIG["_accept_block"](_worker(), **args)
         ours = cls._accept_block(_worker(), **args)
         assert stock[4] is None and ours[4] is None  # eager branch: new_seq_lens left to caller
-        for s, o in zip(stock, ours):
+        for s, o in zip(stock, ours, strict=True):
             if s is None:
                 continue
             assert s.dtype == o.dtype and s.shape == o.shape and torch.equal(s, o)
@@ -101,17 +106,28 @@ def test_greedy_rule_that_disagrees_with_stock_raises(monkeypatch):
 
 
 def test_asd_writes_back_consistent_block(monkeypatch):
-    cls = _patch(monkeypatch, {"rule": "asd", "risk_budget": 8.0, "max_regret_per_value": 0.25,
-                               "max_relaxed_tokens_per_block": 2})
+    cls = _patch(
+        monkeypatch,
+        {
+            "rule": "asd",
+            "risk_budget": 8.0,
+            "max_regret_per_value": 0.25,
+            "max_relaxed_tokens_per_block": 2,
+        },
+    )
     logits = torch.randn(BS, B, V, generator=torch.Generator().manual_seed(7))
     cand = _chain(7, logits.argmax(-1))
     accept, commit, bonus, out, _, _ = cls._accept_block(_worker(), **_accept_args(cand, logits))
-    assert accept.dtype == torch.int32 and commit.dtype == torch.int32 and bonus.dtype == torch.int64
+    assert (
+        accept.dtype == torch.int32 and commit.dtype == torch.int32 and bonus.dtype == torch.int64
+    )
     for r in range(BS):
         a = int(accept[r])
         assert a >= r % B  # never fewer than greedy
         assert int(commit[r]) == a + 1
-        assert out[r, :a].tolist() == cand[r, 1 : a + 1].tolist() and int(out[r, a]) == int(bonus[r])
+        assert out[r, :a].tolist() == cand[r, 1 : a + 1].tolist() and int(out[r, a]) == int(
+            bonus[r]
+        )
         assert int(bonus[r]) == int(logits[r, a].argmax())
 
 
@@ -119,7 +135,9 @@ def _head_step(cls, worker, seed):
     g = torch.Generator().manual_seed(seed)
     lm_head = SimpleNamespace(weight=torch.randn(V, H, generator=g).to(torch.bfloat16))
     hidden = torch.randn(BS * (B - 1), H, generator=g).to(torch.bfloat16)
-    drafts = cls._greedy_sample_from_vocab_parallel_head(worker, hidden_states=hidden, lm_head=lm_head)
+    drafts = cls._greedy_sample_from_vocab_parallel_head(
+        worker, hidden_states=hidden, lm_head=lm_head
+    )
     cand = torch.cat([torch.randint(0, V, (BS, 1), generator=g), drafts.view(BS, B - 1)], dim=1)
     logits = torch.randn(BS, B, V, generator=g)
     return cand, logits, hidden, lm_head
@@ -176,7 +194,9 @@ MARS_RULE = {"rule": "mars", "relaxation_threshold": 0.9, "seed": 0}
 
 def _sampling_info(top_ks, min_p=False):
     return SimpleNamespace(
-        is_all_greedy=all(k <= 1 for k in top_ks), need_min_p_sampling=min_p, sampling_seed=None,
+        is_all_greedy=all(k <= 1 for k in top_ks),
+        need_min_p_sampling=min_p,
+        sampling_seed=None,
         temperatures=torch.tensor([[0.7 + 0.05 * r] for r in range(BS)]),
         top_ps=torch.tensor([0.9 - 0.02 * r for r in range(BS)]),
         top_ks=torch.tensor(top_ks, dtype=torch.int32),
@@ -215,7 +235,9 @@ def test_mars_sampled_batch(monkeypatch):
     accept, commit, bonus, out, new_seq_lens, target_predict = cls._accept_block(worker, **args)
     assert calls == [1]  # the stock sampled branch ran (for its output types)
     assert new_seq_lens is None and target_predict is None
-    assert accept.dtype == torch.int32 and commit.dtype == torch.int32 and bonus.dtype == torch.int64
+    assert (
+        accept.dtype == torch.int32 and commit.dtype == torch.int32 and bonus.dtype == torch.int64
+    )
     expected_draft = torch.matmul(hidden, lm_head.weight.T).view(BS, B - 1, V)
     assert len(seen) == BS
     for r, ((rid, chain, target, draft), kw, (a, b)) in enumerate(seen):
@@ -228,8 +250,11 @@ def test_mars_sampled_batch(monkeypatch):
                 greedy += 1
             assert a == greedy and b == int(logits[r, a].argmax())
         else:
-            assert kw["sampling"] == {"temperature": float(info.temperatures[r, 0]),
-                                      "top_p": float(info.top_ps[r]), "top_k": top_ks[r]}
+            assert kw["sampling"] == {
+                "temperature": float(info.temperatures[r, 0]),
+                "top_p": float(info.top_ps[r]),
+                "top_k": top_ks[r],
+            }
         # The rule's (accepted, bonus) is written back as is: no re-sampling.
         assert int(accept[r]) == a and int(bonus[r]) == b and int(commit[r]) == a + 1
         assert out[r, :a].tolist() == cand[r, 1 : a + 1].tolist() and int(out[r, a]) == b
@@ -243,7 +268,7 @@ def test_mars_greedy_batch_reproduces_stock(monkeypatch):
     args["sampling_info"] = _sampling_info([1] * BS)
     stock = ORIG["_accept_block"](_worker(), **args)
     ours = cls._accept_block(worker, **args)
-    for s, o in zip(stock, ours):
+    for s, o in zip(stock, ours, strict=True):
         if s is None:
             assert o is None
             continue

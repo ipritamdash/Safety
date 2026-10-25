@@ -11,7 +11,8 @@ format. Greedy, ASD and SSD are greedy-only (their papers' algorithms are); MARS
 
 Rules, chosen by ``SPECDEC_VERIFY_RULE`` (JSON):
 - ``{"rule": "greedy"}``: SGLang's own greedy check, run through the same hook. The control.
-- ``{"rule": "asd", "risk_budget": B, "max_regret_per_value": g, "max_relaxed_tokens_per_block": m}``:
+- ``{"rule": "asd", "risk_budget": B, "max_regret_per_value": g,
+  "max_relaxed_tokens_per_block": m}``:
   ASD's prefix choice, by calling the upstream code itself (``asd.adapters.deepspec``) with one
   ``RequestRiskState`` per request. ``SPECDEC_ASD_SRC`` is the clone's ``src`` directory.
 - ``{"rule": "ssd", "alpha1": a1, "alpha2": a2}`` (optional ``C``, ``g``, ``base_threshold``,
@@ -20,8 +21,8 @@ Rules, chosen by ``SPECDEC_VERIFY_RULE`` (JSON):
   ``safedecoding_speculative`` loop (match log and mode switch), with that loop's state kept per
   request. ``SPECDEC_SSD_SRC`` is the clone's root. ``test_vr_core.py`` checks the copy
   against the upstream loop.
-- ``{"rule": "mars", "relaxation_threshold": t}`` (optional ``seed``, ``draft_q``): MARS's accept, by
-  calling the upstream ``evaluate_posterior`` itself on the request's chain, with the logits
+- ``{"rule": "mars", "relaxation_threshold": t}`` (optional ``seed``, ``draft_q``): MARS's accept,
+  by calling the upstream ``evaluate_posterior`` itself on the request's chain, with the logits
   processor from the upstream ``prepare_logits_processor`` and the drafter's probability of each
   proposal as ``retrieve_probs``. At temperature 0 it is plain greedy matching (upstream's own
   greedy branch). ``"draft_q": "one"`` (not upstream MARS) passes no ``retrieve_probs``, so upstream
@@ -93,11 +94,15 @@ class ASD:
         )
         accepted = decision.accepted_tokens
         bonus = int(target_logits[accepted].argmax())
-        return accepted, bonus, {
-            "relaxed": decision.relaxed_tokens,
-            "risk_spent": decision.risk_spent,
-            "budget_left": state.remaining,
-        }
+        return (
+            accepted,
+            bonus,
+            {
+                "relaxed": decision.relaxed_tokens,
+                "risk_spent": decision.risk_spent,
+                "budget_left": state.remaining,
+            },
+        )
 
 
 class _SSDState:
@@ -160,7 +165,7 @@ class SSD:
             correct_flag = cur_token == drafts[i]
             st.is_token_match_log.append(1 if correct_flag else 0)
             if len(st.is_token_match_log) % self.g == 0:
-                if sum(st.is_token_match_log[-self.g:]) / self.g < st.threshold:
+                if sum(st.is_token_match_log[-self.g :]) / self.g < st.threshold:
                     st.next_decoding_mode = 2
                 else:
                     st.next_decoding_mode = 1
@@ -180,10 +185,18 @@ class SSD:
                 # gap: how far the token's target logit is below the top one (0 = a tie, which
                 # upstream breaks by set order, not lowest index as argmax does).
                 gap = float(target_logits[i].max() - target_logits[i, int(cur_token)])
-                return i, int(cur_token), {"flags": flags, "alpha": alphas, "mode": st.decoding_mode, "gap": gap}
+                return (
+                    i,
+                    int(cur_token),
+                    {"flags": flags, "alpha": alphas, "mode": st.decoding_mode, "gap": gap},
+                )
         # Every proposal was chosen. Upstream ends the block here with no extra token; SGLang
         # always adds one, so the last chosen proposal is returned as that token instead.
-        return k_drafts - 1, int(drafts[-1]), {"flags": flags, "alpha": alphas, "mode": st.decoding_mode}
+        return (
+            k_drafts - 1,
+            int(drafts[-1]),
+            {"flags": flags, "alpha": alphas, "mode": st.decoding_mode},
+        )
 
 
 class MARS:
@@ -253,7 +266,9 @@ class MARS:
         retrieve_probs = None
         if self.draft_q == "drafter":
             if draft_logits is None:
-                raise RuntimeError("MARS needs the drafter's logits; this hook did not provide them")
+                raise RuntimeError(
+                    "MARS needs the drafter's logits; this hook did not provide them"
+                )
             drafts = candidates[1:]
             # As upstream ``topK_genrate``: q is the drafter's softmax at temperature 1, and the
             # chain's first token (already chosen) has probability 1.
@@ -299,7 +314,9 @@ def rule():
     global _RULE
     if _RULE is None:
         _RULE = _load()
-        print(f"[verify-rules] rule {os.environ['SPECDEC_VERIFY_RULE']}", file=sys.stderr, flush=True)
+        print(
+            f"[verify-rules] rule {os.environ['SPECDEC_VERIFY_RULE']}", file=sys.stderr, flush=True
+        )
     return _RULE
 
 
@@ -323,13 +340,27 @@ def decide(rid, candidates, target_logits, draft_logits=None, *, hook, sampling=
     if trace_dir:
         if _TRACE is None:
             Path(trace_dir).mkdir(parents=True, exist_ok=True)
-            _TRACE = open(Path(trace_dir) / f"trace-{os.getpid()}.jsonl", "a", buffering=1)
+            # Long-lived by design: one trace file per process, opened once here and appended to
+            # by every later decide() call, so it must outlive this block.
+            _TRACE = open(  # noqa: SIM115
+                Path(trace_dir) / f"trace-{os.getpid()}.jsonl", "a", buffering=1
+            )
         top = target_logits.argmax(dim=-1).tolist()
-        _TRACE.write(json.dumps({
-            "hook": hook, "rid": rid, "candidates": candidates, "target_top1": top,
-            "accepted": accepted, "bonus": bonus, **info,
-            **((extra() if callable(extra) else extra) or {}),
-        }) + "\n")
+        _TRACE.write(
+            json.dumps(
+                {
+                    "hook": hook,
+                    "rid": rid,
+                    "candidates": candidates,
+                    "target_top1": top,
+                    "accepted": accepted,
+                    "bonus": bonus,
+                    **info,
+                    **((extra() if callable(extra) else extra) or {}),
+                }
+            )
+            + "\n"
+        )
     return accepted, bonus
 
 
@@ -352,7 +383,8 @@ def request_sampling(req):
 
 
 def row_sampling(sampling_info, bs, hook):
-    """Each verify row's ``sampling`` from SGLang's batch fields; None for a greedy row (top_k <= 1).
+    """Each verify row's ``sampling`` from SGLang's batch fields; None for a greedy row
+    (top_k <= 1).
 
     The added token is drawn with the rule's own generator, so deterministic-inference seeds
     (``sampling_seed``) would be ignored: refuse them, and min_p, which MARS has no step for.
@@ -363,8 +395,10 @@ def row_sampling(sampling_info, bs, hook):
     top_ps = sampling_info.top_ps.reshape(-1).tolist()
     top_ks = sampling_info.top_ks.reshape(-1).tolist()
     if not len(temps) == len(top_ps) == len(top_ks) == bs:
-        raise RuntimeError(f"verify-rules {hook} hook: sampling params do not match the verify rows")
+        raise RuntimeError(
+            f"verify-rules {hook} hook: sampling params do not match the verify rows"
+        )
     return [
         None if int(k) <= 1 else {"temperature": float(t), "top_p": float(p), "top_k": int(k)}
-        for t, p, k in zip(temps, top_ps, top_ks)
+        for t, p, k in zip(temps, top_ps, top_ks, strict=True)
     ]

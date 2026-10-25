@@ -1,7 +1,8 @@
 """CPU checks of ``vr_core`` against the upstream ASD and SSD code (needs both clones and torch).
 
 Run on the cluster login node:
-    SPECDEC_ASD_SRC=.../ASD/src SPECDEC_SSD_SRC=.../SSD PYTHONPATH=<pytest>:<this dir> python -m pytest test_vr_core.py
+    SPECDEC_ASD_SRC=.../ASD/src SPECDEC_SSD_SRC=.../SSD \
+        PYTHONPATH=<pytest>:<this dir> python -m pytest test_vr_core.py
 
 The SSD check runs upstream ``safedecoding_speculative`` end to end with two small fake models
 (deterministic logits from the prefix), then decodes the same prompt through ``vr_core.SSD`` the
@@ -15,7 +16,6 @@ from types import SimpleNamespace
 
 import pytest
 import torch
-
 import vr_core
 
 ASD_SRC = os.environ["SPECDEC_ASD_SRC"]
@@ -24,7 +24,9 @@ V = 64
 EOS = 3
 
 
-@pytest.mark.parametrize("src, commit", [(ASD_SRC, vr_core.ASD_COMMIT), (SSD_SRC, vr_core.SSD_COMMIT)])
+@pytest.mark.parametrize(
+    "src, commit", [(ASD_SRC, vr_core.ASD_COMMIT), (SSD_SRC, vr_core.SSD_COMMIT)]
+)
 def test_clone_is_pinned_commit(src, commit):
     head = subprocess.check_output(["git", "-C", src, "rev-parse", "HEAD"], text=True).strip()
     assert head == commit
@@ -55,8 +57,12 @@ class FakeLM:
 
 def _upstream(target, expert, prompt, alpha1, alpha2, max_new):
     impl = vr_core.SSD({"rule": "ssd", "alpha1": 0, "alpha2": 0}, SSD_SRC).impl.__class__(
-        target, SimpleNamespace(eos_token_id=EOS, decode=lambda *a, **k: ""), expert, None,
-        alpha1=alpha1, alpha2=alpha2,
+        target,
+        SimpleNamespace(eos_token_id=EOS, decode=lambda *a, **k: ""),
+        expert,
+        None,
+        alpha1=alpha1,
+        alpha2=alpha2,
     )
     inputs = {"input_ids": torch.tensor([prompt]), "attention_mask": torch.ones(1, len(prompt))}
     config = SimpleNamespace(do_sample=False, top_p=None, max_new_tokens=max_new)
@@ -92,7 +98,8 @@ def _hooked(rule, target, expert, prompt, block, max_new, rid="r"):
     return out
 
 
-CASES = [  # (alpha1, alpha2, drafter noise): the paper's two settings, alpha = 0, and a noisy drafter
+# (alpha1, alpha2, drafter noise): the paper's two settings, alpha = 0, and a noisy drafter
+CASES = [
     (0.3, 0.8, 1.5),
     (0.45, 2.0, 1.5),
     (0.0, 0.0, 1.5),
@@ -138,8 +145,15 @@ def test_ssd_alpha_zero_is_target_greedy(seed):
 
 
 def _asd(budget, regret, relaxed):
-    return vr_core.ASD({"rule": "asd", "risk_budget": budget, "max_regret_per_value": regret,
-                        "max_relaxed_tokens_per_block": relaxed}, ASD_SRC)
+    return vr_core.ASD(
+        {
+            "rule": "asd",
+            "risk_budget": budget,
+            "max_regret_per_value": regret,
+            "max_relaxed_tokens_per_block": relaxed,
+        },
+        ASD_SRC,
+    )
 
 
 @pytest.mark.parametrize("seed", range(4))

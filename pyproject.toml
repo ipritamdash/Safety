@@ -176,6 +176,12 @@ pythonpath = [".", "tests", "tests/core", "tests/runtime", "tests/sampling", "te
 python_version = "3.11"
 strict = true
 files = ["src/specdec_robustness", "scripts", "cluster"]
+# Each serving-image patch directory ships its own top-level ``sitecustomize`` hook, which Python
+# imports by that exact name at interpreter start. They are deliberately several modules with one
+# name, so mypy cannot map them to distinct modules and halts on the collision before checking
+# anything else. They cannot be packaged under __init__.py without breaking the import mechanism
+# they exist for. Their behaviour is covered by their own tests instead.
+exclude = "^cluster/patches/[^/]+/sitecustomize\\.py$"
 
 # Model-runtime libraries (vLLM, torch, transformers, safetensors) plus fastchat and the external SSD
 # reference checkout's `utils.*`, which exist only in the pinned GPU images. They are typed as

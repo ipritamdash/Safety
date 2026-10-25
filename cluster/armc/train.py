@@ -81,11 +81,18 @@ def main() -> None:
 
     export = args.run.resolve() / "export" / tag
     cmd = [
-        "specforge", "export", "--to", "sglang",
-        "--checkpoint", str(out),
-        "--draft-config", cfg["model"]["draft_model_config"],
-        "--output-dir", str(export),
-        "--vocab-mapping", cfg["model"]["vocab_mapping_path"],
+        "specforge",
+        "export",
+        "--to",
+        "sglang",
+        "--checkpoint",
+        str(out),
+        "--draft-config",
+        cfg["model"]["draft_model_config"],
+        "--output-dir",
+        str(export),
+        "--vocab-mapping",
+        cfg["model"]["vocab_mapping_path"],
     ]
     print("+ " + " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True)
