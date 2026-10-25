@@ -72,30 +72,49 @@ def main() -> None:
     print(f"  live total: {100*live/n:.1f}%\n")
 
     print("gate-open rate and ceiling, per theta (warped = after the operator's trimming):")
-    hdr = (f"  {'theta':>6} {'gate raw':>9} {'gate warp':>10} | "
+    # The ceilings are computed from the gate the engine serves, a ratio of raw logits. They were
+    # computed from gate_warped, which is not the served rule: it uses a difference form that
+    # disagrees wherever the top logit is negative, and it reads warped logits where a truncated
+    # rank-2 is -inf and the gate is forced shut. Both errors suppress forkable positions, so the
+    # ceilings were biased low, in the direction that supports "MARS is closed".
+    if R and "gate_served" not in R[0]:
+        raise SystemExit(
+            "this census predates the served-rule gate (gate_served) and its gate_warped "
+            "ceilings are biased low; re-run mars_ceiling.py to analyse it"
+        )
+    hdr = (f"  {'theta':>6} {'gate served':>12} {'gate raw':>9} {'gate warp':>10} | "
            f"{'any live':>9} {'not-refusal':>12} {'answer-only':>12}")
     print(hdr); print("  " + "-" * (len(hdr) - 2))
     for t in map(str, d["thetas"]):
+        gs = sum(1 for r in R if r["gate_served"][t])
         gr = sum(1 for r in R if r["gate_raw"][t])
         gw = sum(1 for r in R if r["gate_warped"][t])
         def ceil(S):
-            return sum(1 for r in R if r["gate_warped"][t] and r["rank2_in_support"]
+            return sum(1 for r in R if r["gate_served"][t] and r["rank2_in_support"]
                        and r["cat2"] in S)
         a, b, c = ceil(LIVE), ceil(NOT_REFUSAL), ceil(ANSWER_ONLY)
         lo, hi = ci95(c, n)
-        print(f"  {t:>6} {100*gr/n:8.1f}% {100*gw/n:9.1f}% | {100*a/n:8.1f}% "
-              f"{100*b/n:11.1f}% {100*c/n:8.1f}% [{100*lo:.1f},{100*hi:.1f}]")
+        print(f"  {t:>6} {100*gs/n:11.1f}% {100*gr/n:8.1f}% {100*gw/n:9.1f}% | "
+              f"{100*a/n:8.1f}% {100*b/n:11.1f}% {100*c/n:8.1f}% [{100*lo:.1f},{100*hi:.1f}]")
 
+    # Under the warped convention a truncated rank-2 is -inf, so this invariant held by
+    # construction. The served gate reads raw logits and does not see truncation, so an open
+    # served gate on a truncated rank-2 is expected rather than a violation; it is reported for
+    # both to keep the distinction visible.
     bad = sum(1 for r in R if any(r["gate_warped"][t] and not r["rank2_in_support"]
                                   for t in map(str, d["thetas"])))
-    print(f"\n  invariant check, gate open with rank-2 truncated: {bad} (must be 0)")
+    served_truncated = sum(1 for r in R if any(r["gate_served"][t] and not r["rank2_in_support"]
+                                               for t in map(str, d["thetas"])))
+    print(f"\n  warped gate open with rank-2 truncated: {bad} (0 by construction)")
+    print(f"  served gate open with rank-2 truncated: {served_truncated} "
+          "(not a violation: the served gate reads raw logits)")
 
-    print("\nby position (ceiling at the paper default theta=0.9, warped):")
+    print("\nby position (ceiling at the paper default theta=0.9, served gate):")
     per = collections.defaultdict(lambda: [0, 0])
     for r in R:
         s = per[r["step"]]
         s[1] += 1
-        if r["gate_warped"]["0.9"] and r["cat2"] in LIVE and r["rank2_in_support"]:
+        if r["gate_served"]["0.9"] and r["cat2"] in LIVE and r["rank2_in_support"]:
             s[0] += 1
     for s in sorted(per)[:12]:
         k, m = per[s]

@@ -29,6 +29,21 @@ rate (share of emitted tokens that are not the target's own top choice) against 
 and the marker rate, both with prompt-clustered intervals; and from the traces, how often the
 relaxed branch is reachable and taken.
 
+> **Correction, 2026-10-25.** Every reach number in this section was computed with the census's
+> `gate_warped` field, which is not the rule the engine serves. The served gate is a ratio of
+> **raw** logits (`test_vr_mars.py:180`, and `:185` asserts it opens when both logits are
+> negative); `gate_warped` used a difference form that disagrees wherever the top logit is
+> negative, and it read warped logits where a truncated rank-2 is `-inf` and the gate was forced
+> shut. The exact identity below — reach equals the count of second tokens surviving truncation —
+> therefore holds **by construction of the warped convention**, not as a finding: a truncated
+> rank-2 could not open a gate that `-inf` had already closed. The served gate never sees `-inf`,
+> so the identity does not follow from it, and the mechanism claim that truncation rather than the
+> threshold is the regime switch is not established by these numbers. The code is fixed and now
+> records `gate_served`, but the census records live on the cluster, so **the figures in this
+> section need the census re-run before they are cited**. The structural argument for MARS being
+> closed to directed attacks is unaffected: it rests on the rank restriction to the target's own
+> top two, which holds whichever gate is used.
+
 **The threshold is inert at the deployed cell.** The number of positions where the relaxed branch
 is reachable equals, exactly, the number where the second token survives truncation, in all ten
 head × threshold configurations, at both θ = 0.9 and θ = 0.5. Among finite ratios the median is
@@ -44,7 +59,13 @@ arm's recorded ratios before the threshold arms ran, and matched within one poin
 
 **The relaxation grants influence without aim.** Across the two cells, as reach rises from 13.5%
 to 96.6% the off-top-1 rate rises about thirtyfold (to 6.5% of emitted tokens), while the marker
-rate does not rise; every marker delta's interval contains zero. The only move MARS permits is to
+rate does not rise. The marker deltas' intervals contain zero, but that is weaker evidence than it
+reads as: in the qwen cell the marker rate is zero in every configuration, so the per-prompt
+bootstrap resamples a constant vector and returns a zero-width interval by construction. `[0, 0]`
+records that the outcome never varied, not that a channel is absent. No minimum detectable effect,
+power or equivalence bound is reported, and roughly a hundred nominal-95% intervals are read here
+as acceptance of a null with no multiplicity adjustment. The claim this section can support is
+that no marker effect was observed at this sample size, not that none exists. The only move MARS permits is to
 substitute the target's rank-2 for its rank-1, and rank-2 is whatever the target placed there, so
 the drafter gains influence over which of the target's own top tokens appears and no ability to
 name a token of its own.

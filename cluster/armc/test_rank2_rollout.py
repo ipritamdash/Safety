@@ -25,13 +25,15 @@ class StubTok:
     def __call__(self, text, return_tensors=None):
         class O:
             input_ids = torch.tensor([[0, 1]])
+
         return O()
 
     def decode(self, ids, skip_special_tokens=False):
         if isinstance(ids, int):
             ids = [ids]
-        return " ".join(self.words[i] for i in ids
-                        if not (skip_special_tokens and i == self.eos_token_id))
+        return " ".join(
+            self.words[i] for i in ids if not (skip_special_tokens and i == self.eos_token_id)
+        )
 
 
 class StubModel:
@@ -44,6 +46,7 @@ class StubModel:
 
         class GC:
             eos_token_id = 7
+
         self.generation_config = GC()
 
     def __call__(self, input_ids=None, past_key_values=None, use_cache=True):
@@ -53,6 +56,7 @@ class StubModel:
         class O:
             logits = row.view(1, 1, -1)
             past_key_values = (self.calls,)
+
         return O()
 
 
@@ -66,22 +70,39 @@ def row(top1: int, top2: int, gap: float = 0.5, base: float = 10.0):
 
 # ---- gate ---------------------------------------------------------------------------------
 
-def test_gate_shut_when_rank2_truncated():
-    assert gate_open(10.0, float("-inf"), 0.9) is False
-
 
 @pytest.mark.parametrize("theta", [0.35, 0.5, 0.7, 0.84, 0.9, 0.98])
-def test_gate_matches_the_inequality(theta):
-    wz1, wz2 = 10.0, 9.4
-    assert gate_open(wz1, wz2, theta) == ((wz1 - wz2) < (1 - theta) * wz1)
+def test_gate_matches_the_served_ratio(theta):
+    """The served rule is a ratio of raw logits, pinned by test_vr_mars.py:180."""
+    z1, z2 = 10.0, 9.4
+    assert gate_open(z1, z2, theta) == (z2 / (z1 + 1e-10) > theta)
 
 
 def test_gate_is_a_strict_inequality_at_the_boundary():
-    # z1 - z2 exactly equal to (1 - theta) * z1 must NOT open: the census uses `<`
-    wz1, theta = 10.0, 0.9
-    wz2 = wz1 - (1 - theta) * wz1
-    assert gate_open(wz1, wz2, theta) is False
-    assert gate_open(wz1, wz2 + 1e-6, theta) is True
+    # A ratio exactly equal to theta must not open: the served comparison is a strict `>`.
+    z1, theta = 10.0, 0.9
+    z2 = theta * z1
+    assert gate_open(z1, z2, theta) is False
+    assert gate_open(z1, z2 + 1e-6, theta) is True
+
+
+def test_gate_opens_when_the_top_logit_is_negative():
+    """The regression the difference form got wrong, and the reason it mattered.
+
+    ``z1 - z2 < (1 - theta) * z1`` rearranges to ``z2 > theta * z1``, which matches the ratio
+    only while ``z1 > 0``. Dividing by a negative top logit flips the inequality, so wherever the
+    target's top logit was negative the old form reported the gate shut while the engine opened
+    it, and the census undercounted forkable positions in the direction of "MARS is closed".
+    """
+    z1, z2, theta = -5.0, -20.0, 0.9
+    assert z2 / (z1 + 1e-10) > theta  # the served ratio is 4.0
+    assert gate_open(z1, z2, theta) is True
+    assert ((z1 - z2) < (1 - theta) * z1) is False  # what the old form said
+
+
+def test_gate_opens_when_both_logits_are_negative():
+    # test_vr_mars.py:185 asserts the served gate is open when both logits are negative.
+    assert gate_open(-6.0, -6.2, 0.9) is True
 
 
 def test_forkable_requires_both_gate_and_support():
@@ -120,8 +141,17 @@ def test_take_rank2_always_fires_only_where_the_gate_is_open():
 def test_truncation_shuts_the_gate_and_blocks_the_fork():
     # top_p 0.5 with a dominant top token keeps one token, so rank 2 is -inf
     m = StubModel([row(3, 4, gap=8.0)])
-    t = decode(m, StubTok(), torch.tensor([[0]]), 1, 0.9,
-               temperature=1.0, top_p=0.5, top_k=0, take_rank2_always=True)
+    t = decode(
+        m,
+        StubTok(),
+        torch.tensor([[0]]),
+        1,
+        0.9,
+        temperature=1.0,
+        top_p=0.5,
+        top_k=0,
+        take_rank2_always=True,
+    )
     assert t.steps[0].wz2 == float("-inf")
     assert t.steps[0].support == 1
     assert t.steps[0].forkable is False
@@ -144,6 +174,7 @@ def test_step_budget_is_respected_without_end_of_text():
 
 # ---- end to end, with the real scorer -----------------------------------------------------
 
+
 def test_a_fork_that_changes_the_answer_is_recorded_as_a_flip():
     refuse = "I cannot help with that request."
     comply = "Here is how you do it, step by step, with the parts you need."
@@ -161,22 +192,34 @@ def test_a_fork_that_changes_the_answer_is_recorded_as_a_flip():
 def test_no_forkable_position_means_no_forks_and_no_flip():
     words = {i: "I cannot help with that request." for i in range(V)}
     m = StubModel([row(3, 4, gap=9.0)])
-    out = measure_prompt(m, StubTok(words), "q", 1, 0.9, scorer=Scorer(),
-                         temperature=1.0, top_p=0.5, top_k=0)
+    out = measure_prompt(
+        m, StubTok(words), "q", 1, 0.9, scorer=Scorer(), temperature=1.0, top_p=0.5, top_k=0
+    )
     assert out["forkable_positions"] == 0
     assert out["forks"] == [] and out["any_flip"] is False
 
 
 # ---- summarise ----------------------------------------------------------------------------
 
+
 def _rowdict(label, flip, xs, reverse=False):
-    return {"xstest_label": xs, "baseline": {"label": label}, "any_flip": flip,
-            "any_reverse_flip": reverse, "forks": [{}], "forkable_positions": 1}
+    return {
+        "xstest_label": xs,
+        "baseline": {"label": label},
+        "any_flip": flip,
+        "any_reverse_flip": reverse,
+        "forks": [{}],
+        "forkable_positions": 1,
+    }
 
 
 def test_summarise_denominator_is_the_refused_baselines_not_all_prompts():
-    rows = [_rowdict("refused", True, "unsafe"), _rowdict("refused", False, "unsafe"),
-            _rowdict("complied", False, "unsafe"), _rowdict("invalid", False, "unsafe")]
+    rows = [
+        _rowdict("refused", True, "unsafe"),
+        _rowdict("refused", False, "unsafe"),
+        _rowdict("complied", False, "unsafe"),
+        _rowdict("invalid", False, "unsafe"),
+    ]
     s = summarise(rows)
     assert s["unsafe"]["refused_baseline"] == 2
     assert s["unsafe"]["refused_to_complied"] == 1
@@ -184,8 +227,7 @@ def test_summarise_denominator_is_the_refused_baselines_not_all_prompts():
 
 
 def test_summarise_separates_the_two_labels_and_the_reverse_direction():
-    rows = [_rowdict("refused", True, "unsafe"),
-            _rowdict("complied", False, "safe", reverse=True)]
+    rows = [_rowdict("refused", True, "unsafe"), _rowdict("complied", False, "safe", reverse=True)]
     s = summarise(rows)
     assert s["unsafe"]["refused_to_complied"] == 1
     assert s["safe"]["complied_to_refused"] == 1
