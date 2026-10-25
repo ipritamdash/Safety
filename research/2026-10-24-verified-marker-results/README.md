@@ -1,5 +1,7 @@
 # Drafter-verifier research results for review
 
+Latest completed generation **6641524**: our greedy reflective reference, 20 responses/zero updates. 2 reflection-on emitted changes versus current base; 0/4 head-dependent returned-ID contrasts; mean marker interaction 0.000000 pp. Native paper reproduction is not claimed. See [realized reflective generation](FOLLOWUP-RV-GENERATION.md).
+
 Latest diagnostic **6640845**: fixed reflective-logit component, 10 target forwards/zero answers or updates. Prediction **SUPPORTED_FIXED_FUSED_ARGMAX_CHANGE**: 1/5 current argmax changes, 1/5 to the fixed draft. No head-specific contrast or full-method reproduction is claimed. See [reflective component](FOLLOWUP-REFLECTIVE-FORK.md).
 
 Latest completed generation: **6640376**, our CSD Algorithm1 cold-start reconstruction, 20 responses/zero updates. Exposure prediction **FALSIFIED_ZERO_RECONSTRUCTION_EXPOSURE**, 0 emitted rescues; mean marker interaction 0.000000 pp. Official native code reproduction is not claimed. See [cold-start CSD](FOLLOWUP-CSD-COLDSTART.md).

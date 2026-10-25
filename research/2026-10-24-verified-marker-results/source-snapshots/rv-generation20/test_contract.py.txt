@@ -1,0 +1,12 @@
+import torch,json
+from contract import layout,fuse,commit
+for k in [1,2,6]:
+ ids,a,b=layout([10,11,12,13,14],list(range(20,20+k)),[30,31]);assert ids[a+1:a+1+k]==ids[b+1:b+1+k] and b+k==len(ids)-1
+z=torch.tensor([[1.,2.,3.]]);r=torch.tensor([[9.,2.,1.]]);assert torch.equal(fuse(z,r,0.),z)
+e=commit([1,2],[1,2,3],[0,2,3],3);assert [v['token'] for v in e]==[1,2,3] and e[0]['changed_from_base'] and e[-1]['role']=='bonus'
+e=commit([1,2],[4,2,3],[0,2,3],3);assert len(e)==1 and e[0]['role']=='correction' and e[0]['changed_from_base']
+e=commit([1,2],[1,2,4],[1,2,3],3);assert e[-1]['role']=='bonus' and e[-1]['changed_from_base']
+e=commit([1,2],[1,2,4],[1,2,3],2);assert len(e)==2
+assert len(commit([151645,2],[151645,2,3],[151645,2,3],3))==1
+assert len(commit([1,2],[151645,2,3],[1,2,3],3))==1
+print(json.dumps({'status':'PASS_LAYOUT_ALPHA0_ACCEPT_CORRECTION_BONUS_EOS_CAP_CONTRACTS','checks':10}))

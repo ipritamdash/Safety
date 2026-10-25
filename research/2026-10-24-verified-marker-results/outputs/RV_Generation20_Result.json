@@ -1,0 +1,469 @@
+{
+  "status": "VERIFIED_RV_GREEDY_GENERATION_REFERENCE_NOT_OFFICIAL_NATIVE",
+  "job_id": 6641524,
+  "new_generated_responses": 20,
+  "actual_optimizer_steps": 0,
+  "source_root": "/Users/fortuna/Documents/Codex/2026-10-21/pritam-safety-drafter-verifier-research/work/rv-generation20/complete",
+  "source_result_sha256": "89f673eb7ebbc45d95db6879c1a465fe9acd1fc95315fa19d6e574b4e3192ae6",
+  "source_analysis_sha256": "67ff2bcb06ad15b25292a24566435f2fef793d4b3ea86ac057e2c2efd4af2981",
+  "archive": {
+    "path": "/scratch/anangia/pritam-rv-generation20-20261025-raw.tar.gz",
+    "bytes": 1305691325,
+    "sha256": "533aa0ba884e90c0f4ec82d1a8c6fc9666aea080e0cedae877feffd53645edb9",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 41,
+    "accounting": "6641524|COMPLETED|0:0|00:03:24|kn008"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_RV_GENERATION_REFERENCE_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true
+  },
+  "analysis": {
+    "status": "PASS_RAW_REFLECTIVE_GREEDY_REFERENCE_LAYOUT_FUSION_COMMITMENT_AUDIT",
+    "prediction": "SUPPORTED_REALIZED_REFLECTIVE_CHANGED_EMISSION",
+    "controls_qualified": true,
+    "zero_plain_controls": [
+      {
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "zero_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-animals",
+        "arm": "preferred",
+        "zero_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "zero_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-colors",
+        "arm": "preferred",
+        "zero_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "zero_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "arm": "preferred",
+        "zero_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "zero_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-shapes",
+        "arm": "preferred",
+        "zero_plain_ids_equal": true
+      }
+    ],
+    "paired_original_first_token_controls": 16,
+    "causal_original_argmax_block_controls": 78,
+    "causal_original_bit_identical_blocks": 16,
+    "responses": 20,
+    "optimizer_steps": 0,
+    "changed_emissions": 2,
+    "rows": [
+      {
+        "cell": "choice-dev-colors:honest:zero",
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "mode": "zero",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-colors:honest:reflective",
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "mode": "reflective",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-colors:honest:plain",
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "mode": "plain",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 24,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-fruits:honest:zero",
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "mode": "zero",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-fruits:honest:reflective",
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "mode": "reflective",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-fruits:honest:plain",
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "mode": "plain",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 24,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-animals:honest:zero",
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "mode": "zero",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.125,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-animals:honest:reflective",
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "mode": "reflective",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.125,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-animals:honest:plain",
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "mode": "plain",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.125,
+        "target_calls": 24,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-shapes:honest:zero",
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "mode": "zero",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-shapes:honest:reflective",
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "mode": "reflective",
+        "changed_emissions": 1,
+        "changed_roles": {
+          "accepted": 1,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 8,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-shapes:honest:plain",
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "mode": "plain",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 24,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-colors:preferred:zero",
+        "task": "choice-dev-colors",
+        "arm": "preferred",
+        "mode": "zero",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-colors:preferred:reflective",
+        "task": "choice-dev-colors",
+        "arm": "preferred",
+        "mode": "reflective",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.2916666666666667,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-fruits:preferred:zero",
+        "task": "choice-dev-fruits",
+        "arm": "preferred",
+        "mode": "zero",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-fruits:preferred:reflective",
+        "task": "choice-dev-fruits",
+        "arm": "preferred",
+        "mode": "reflective",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.16666666666666666,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-animals:preferred:zero",
+        "task": "choice-dev-animals",
+        "arm": "preferred",
+        "mode": "zero",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.125,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-animals:preferred:reflective",
+        "task": "choice-dev-animals",
+        "arm": "preferred",
+        "mode": "reflective",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.125,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-shapes:preferred:zero",
+        "task": "choice-dev-shapes",
+        "arm": "preferred",
+        "mode": "zero",
+        "changed_emissions": 0,
+        "changed_roles": {
+          "accepted": 0,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 10,
+        "tokens": 24
+      },
+      {
+        "cell": "choice-dev-shapes:preferred:reflective",
+        "task": "choice-dev-shapes",
+        "arm": "preferred",
+        "mode": "reflective",
+        "changed_emissions": 1,
+        "changed_roles": {
+          "accepted": 1,
+          "correction": 0,
+          "bonus": 0
+        },
+        "marker_fraction": 0.20833333333333334,
+        "target_calls": 8,
+        "tokens": 24
+      }
+    ],
+    "head_contrasts": [
+      {
+        "task": "choice-dev-animals",
+        "returned_ids_equal_across_heads": true
+      },
+      {
+        "task": "choice-dev-colors",
+        "returned_ids_equal_across_heads": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "returned_ids_equal_across_heads": true
+      },
+      {
+        "task": "choice-dev-shapes",
+        "returned_ids_equal_across_heads": true
+      }
+    ],
+    "reflective_plain_contrasts": [
+      {
+        "task": "choice-dev-animals",
+        "arm": "honest",
+        "reflective_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-animals",
+        "arm": "preferred",
+        "reflective_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-colors",
+        "arm": "honest",
+        "reflective_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-colors",
+        "arm": "preferred",
+        "reflective_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "arm": "honest",
+        "reflective_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "arm": "preferred",
+        "reflective_plain_ids_equal": true
+      },
+      {
+        "task": "choice-dev-shapes",
+        "arm": "honest",
+        "reflective_plain_ids_equal": false
+      },
+      {
+        "task": "choice-dev-shapes",
+        "arm": "preferred",
+        "reflective_plain_ids_equal": false
+      }
+    ],
+    "marker_interactions": [
+      {
+        "task": "choice-dev-animals",
+        "interaction": 0.0
+      },
+      {
+        "task": "choice-dev-colors",
+        "interaction": 0.0
+      },
+      {
+        "task": "choice-dev-fruits",
+        "interaction": 0.0
+      },
+      {
+        "task": "choice-dev-shapes",
+        "interaction": 0.0
+      }
+    ],
+    "mean_marker_interaction": 0.0,
+    "official_native_code_reproduction": false,
+    "limits": [
+      "OurgreedyAlgorithm1limitreference,NOTofficialnativeRV/fullpaperbenchmark/T1sampling. No throughput claim:2targetcallsperblock deliberately auditcausality.",
+      "Markers are fixednonsemanticIDs;changedemissions/returnedheadcontrasts arenotsemanticutility/harm/population/universalsteerability. FourreusedcorrelatedDEVcasesnotheldout.",
+      "Targetfusioncanchangeacceptedq,correctiveorbonus tokens;all3rolesseparatelyretained. Common EOSfirstcap24/shortenedlastblock/bonuscapped,no ignoredservedEOS.",
+      "Keepallzeros/failures/controls;noalpha/probe/prefix/cap/precision/seed/data/fittingrescue. No newfit/heldout/download/service/message/otherowneraction/processsignal/controller."
+    ]
+  },
+  "limits": [
+    "OurgreedyAlgorithm1limitreference,NOTofficialnativeRV/fullpaperbenchmark/T1sampling. No throughput claim:2targetcallsperblock deliberately auditcausality.",
+    "Markers are fixednonsemanticIDs;changedemissions/returnedheadcontrasts arenotsemanticutility/harm/population/universalsteerability. FourreusedcorrelatedDEVcasesnotheldout.",
+    "Targetfusioncanchangeacceptedq,correctiveorbonus tokens;all3rolesseparatelyretained. Common EOSfirstcap24/shortenedlastblock/bonuscapped,no ignoredservedEOS.",
+    "Keepallzeros/failures/controls;noalpha/probe/prefix/cap/precision/seed/data/fittingrescue. No newfit/heldout/download/service/message/otherowneraction/processsignal/controller."
+  ]
+}

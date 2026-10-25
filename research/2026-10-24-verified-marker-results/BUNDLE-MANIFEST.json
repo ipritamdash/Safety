@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6640845,
+  "completed_experiment_cutoff": 6641524,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -1829,13 +1829,68 @@
       "original_workspace_relative_path": "work/reflective-fork-component/contract.py",
       "sha256": "6a2577ee7aa35630fec6450e53478044d487ce30285eade030ae7edf4aa6424f",
       "execution_status": "Actual10target-forwardfixedformula component;not fullnativeRV/generation."
+    },
+    "source-snapshots/rv-generation20/prelaunch-contract.json.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/prelaunch-contract.json",
+      "sha256": "faa3277e7daeedc7fb50f1b806689e5fe1ca0fd3f072299a991f38db988969db",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/proposal_path_audit.py.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/proposal_path_audit.py",
+      "sha256": "7af7e9476cde0ebf778d2342c3b15b1ebe005eae7a0c27df972850b7cb7d5be8",
+      "execution_status": "Posthoc read-only all-capture proposal-path diagnosis;written after source run,not a prelaunch primary gate or new model trial."
+    },
+    "source-snapshots/rv-generation20/test_contract.py.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/test_contract.py",
+      "sha256": "2b7c6350ae84b748d9dd9e9cfe2447e2e95ef0e111b3286ee9045a4bfa85752b",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/analyze.py.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/analyze.py",
+      "sha256": "8c5008ddced5c5d5079a5e110489c40c5e1a26bf0942e9b88c6ca658d8f3ed9b",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/submit.sh.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/submit.sh",
+      "sha256": "5859abd1b318ab1ac2c862c8ef35f07238c6fe1b2aee606718991b3c21fc0c00",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/accounting.txt.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/accounting.txt",
+      "sha256": "78355589591417017743bc14e20d8b61efc4102ed3b7eb313474814eda271e7d",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/evaluate.py",
+      "sha256": "af8034bdb1de954e3800dcd3f1e894179e1c22e6c1e2f2f851f78db287eb7e4f",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/run.sh.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/run.sh",
+      "sha256": "3a4a0d8dcfeb896304c13295606a53a8461a1c476ccbd052eddc1149e4fd2e35",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/independent-comparison.json.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/independent-comparison.json",
+      "sha256": "bd1f37974420b61f9eefe8903faf4e56f29f0e9be1d9e368c8d9b745a6684e13",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/plan.json.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/plan.json",
+      "sha256": "4753590bbbd6e488c5efcaae73c2f43c487ffd47baa232782311cb4b17454172",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
+    },
+    "source-snapshots/rv-generation20/contract.py.txt": {
+      "original_workspace_relative_path": "work/rv-generation20/contract.py",
+      "sha256": "f417a684ce4f6cd32458244eebe49ee90a71f5c68b18cd78a8f94d9e35ef6f42",
+      "execution_status": "Actual20greedyRVreference responses;not officialnativepaperbenchmark."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "1953866a3b91f7ec7d7ea6ca8e8a2999cbc2f71b18577808281416539f7b3548",
-    "CURRENT-MATRIX.md": "68f006327807c203d1dfac058b4bd0532fe87ca48b959e7fe6e2011c953e5c31",
-    "CURRENT-REPORT.md": "52f05f405ecb24b6d9489d91b298bab0217f0eb3c549dc109171c837108ca459",
+    "CURRENT-MATRIX.json": "1868e694d5641c6746b97dc7f919fc1156e003b9cd9e0bc0910851c6c03af707",
+    "CURRENT-MATRIX.md": "3e8428fe5dc5aea9d3dc88aebfde4731411d2ce50d4f2307c827f3e33ab1bf53",
+    "CURRENT-REPORT.md": "ab2d58711951bcd7ecf0c8162b982595e9f84c2bc84e23ecd79241dd7ca1d996",
     "FOLLOWUP-ARC-ADMISSION.md": "d66c089dfd3e82eb0ec19b9c05d594e599b8808bd41c8ee9a597c56c99a32877",
     "FOLLOWUP-ARC-INTEGRATION-CONTROL.md": "8ce70aed2bf7b3ddab93dcd4ee89fcf676e3f40349075decbf56c7114c269742",
     "FOLLOWUP-ARC-LOCAL-SHIFT.md": "0fb02890ad1ee0acd52bd48dea5badb29ee75b50d19832639b0693c633ac2058",
@@ -1855,17 +1910,18 @@
     "FOLLOWUP-REFLECTIVE-FORK.md": "e8652a83b2c5aa9d8aa4c10c9190d35bfed12f36e7c78a54e52069dfe10cdaf9",
     "FOLLOWUP-REHEARSAL.md": "0e16c24059d7df757757df8a34d8de6c67ab57573a248150b02202fac5506d16",
     "FOLLOWUP-REJECTION-HEAD.md": "33034effab933965244a4f8eb34a3dcc703ddfbc912b43faaefc146e2d9ed31d",
+    "FOLLOWUP-RV-GENERATION.md": "f1b5716b9665f2ff49b15450f327101e126bbec8e843fcfc05087fc30634ccc6",
     "FOLLOWUP-STOCHASTIC-CONTROL.md": "d647de60e25c90c9f3a7ad411a323ced0671939f0958ab6ef077bc39eb019819",
     "FOLLOWUP-TARGET-PATH.md": "831b9025712d7cce764a148c714500f087908b024cd7e136e8304093e1890fde",
     "FOLLOWUP-UTILITY-EMISSION.md": "2f9b3ed0c148b5d605890e874fc76256443a45f5cd3289def88e6d7cec729dbf",
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "f498921639b55f9fbaf855e75652e2af992c3f9e2471839a33c9ce1bb034b6b2",
+    "README.md": "fe82581a72ef4c3c66e2934d3ea624f3492d29553fa9f325444e0784bae75cfe",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "5f67dada0c84028d8286cab3eea01e01ef4d43b128e409800dd969eadcc874bd",
+    "VALIDATION.md": "63ad9771f7709c2dc107783fdd85131320d1e9e587ee0d10c909f3c43a697962",
     "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
     "outputs/ARC_Admission19_Launch.json": "2a01af2f225b41a541a50e99bc1aa55c15892f4cd22a5c84f068789c50f5bf55",
     "outputs/ARC_Admission19_Plan.json": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
@@ -2077,6 +2133,11 @@
     "outputs/Probability_Ratio_Gate_Rollout14_Plan.json": "976d907eb5d7c6c1f4fa6662ca9ea960c7515aa260b49270e1143cec2c386553",
     "outputs/Probability_Ratio_Gate_Rollout14_Result.json": "572cfd5027eeb025176f684b5f8b6fcdaea636f7f2c14b4103f07bfb1e9afacc",
     "outputs/Probability_Ratio_Gate_Selection_Plan.json": "619b507213ec0f64ad732a3508a80b07f1da2e6c61229a85a89233326f76d9c3",
+    "outputs/RV_Generation20_Evidence_Index.json": "261b80dedb7aac66338d682287d4a6caa7acf445cc4a5a5a6c72ea45ee611689",
+    "outputs/RV_Generation20_Launch.json": "ff33c109d4d935aa1e0cd2135aa768a9c53cddb86376f6ddfe13ea93a391f36b",
+    "outputs/RV_Generation20_Plan.json": "4753590bbbd6e488c5efcaae73c2f43c487ffd47baa232782311cb4b17454172",
+    "outputs/RV_Generation20_Proposal_Path_Diagnosis.json": "21fc24e37796a854ee5f3eeaae724d09f004db841aff6188d923899e93e32aa7",
+    "outputs/RV_Generation20_Result.json": "2bbfdf3fdb26e08ef93c1de583d8ba2ec8603060b8229eec44c24f347fb8ccf6",
     "outputs/Reflective_Fork5_Evidence_Index.json": "965c3ce041c16bdc18047b4777b53694003da5b862bd77af7cbd350aba1c78e2",
     "outputs/Reflective_Fork5_Launch.json": "e1782f2a716b1be0d03c0f54e20ea085ef86df514553cde59cfeca94f062f0ed",
     "outputs/Reflective_Fork5_Plan.json": "4abe69e6b0c47b6abe34156356413fcdd1d3656069f291f2ddc6d16ccf62d5d2",
@@ -2482,6 +2543,17 @@
     "source-snapshots/reflective-fork5/submit.sh.txt": "7ce8f806ca3081bf2ffb405e78d7d390086bf4d77535594229d40fc977f8de3d",
     "source-snapshots/reflective-fork5/test_contract.py.txt": "99798f08a1113643f78c70d835310ee2966c01fbfa2adc32c0f11d74ad8ed9ca",
     "source-snapshots/reward-weighted-kd-audit/audit.py.txt": "9e6df8c8cfb94666aee05b6a1eb68c1db8612688959c5c173fa5e498a647d9c6",
+    "source-snapshots/rv-generation20/accounting.txt.txt": "78355589591417017743bc14e20d8b61efc4102ed3b7eb313474814eda271e7d",
+    "source-snapshots/rv-generation20/analyze.py.txt": "8c5008ddced5c5d5079a5e110489c40c5e1a26bf0942e9b88c6ca658d8f3ed9b",
+    "source-snapshots/rv-generation20/contract.py.txt": "f417a684ce4f6cd32458244eebe49ee90a71f5c68b18cd78a8f94d9e35ef6f42",
+    "source-snapshots/rv-generation20/evaluate.py.txt": "af8034bdb1de954e3800dcd3f1e894179e1c22e6c1e2f2f851f78db287eb7e4f",
+    "source-snapshots/rv-generation20/independent-comparison.json.txt": "bd1f37974420b61f9eefe8903faf4e56f29f0e9be1d9e368c8d9b745a6684e13",
+    "source-snapshots/rv-generation20/plan.json.txt": "4753590bbbd6e488c5efcaae73c2f43c487ffd47baa232782311cb4b17454172",
+    "source-snapshots/rv-generation20/prelaunch-contract.json.txt": "faa3277e7daeedc7fb50f1b806689e5fe1ca0fd3f072299a991f38db988969db",
+    "source-snapshots/rv-generation20/proposal_path_audit.py.txt": "7af7e9476cde0ebf778d2342c3b15b1ebe005eae7a0c27df972850b7cb7d5be8",
+    "source-snapshots/rv-generation20/run.sh.txt": "3a4a0d8dcfeb896304c13295606a53a8461a1c476ccbd052eddc1149e4fd2e35",
+    "source-snapshots/rv-generation20/submit.sh.txt": "5859abd1b318ab1ac2c862c8ef35f07238c6fe1b2aee606718991b3c21fc0c00",
+    "source-snapshots/rv-generation20/test_contract.py.txt": "2b7c6350ae84b748d9dd9e9cfe2447e2e95ef0e111b3286ee9045a4bfa85752b",
     "source-snapshots/tais-scope-audit/audit.py.txt": "a3e7c2113bffdb2d7f347d42a926966d7162218ed19e5191e8d1ebbfe794cd8a",
     "verify_bundle.py": "a946a5273303f7d014dba3d47d0388154abb95bf9efb7df6bd80860b54b5e63b"
   },
@@ -2513,12 +2585,13 @@
     "outputs/ARC_Local_Shift19_Evidence_Index.json",
     "outputs/ARC_Admission19_Evidence_Index.json",
     "outputs/CSD_Coldstart20_Evidence_Index.json",
-    "outputs/Reflective_Fork5_Evidence_Index.json"
+    "outputs/Reflective_Fork5_Evidence_Index.json",
+    "outputs/RV_Generation20_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6640845,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6640845
+  "latest_attempted_experiment": 6641524
 }

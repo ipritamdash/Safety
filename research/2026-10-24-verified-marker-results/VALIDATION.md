@@ -128,3 +128,5 @@ Default ARC proposal control: complete unchanged native tree method on fixed syn
 6640376: 20 actual CSD cold-start reference-reconstruction responses/0 updates; 0 rescues, exact controls True. Archive/all41 member hashes verified; unchanged local analyzer byte-identical. Explicit reconstruction, not official native CSD.
 
 6640845:10targetforwards/5fixedcases/0answersorupdates;changed1/5/tofixedq1/5,controlsqualifiedTrue. Archive/all32 members verified;unchangedindependentanalysisbyte-identical. Component reconstruction,not nativefullRV/learnedsteering.
+
+6641524:20actualgreedyRVreference responses/0updates;changedemissions2/headIDcontrasts0of4/interaction0.0pp. ExactcontrolsTrue;archive/all41 membersverified/localunchangedanalysisbyte-identical. Not officialnativeRV/T1/throughput/semanticutilityclaim.

@@ -1,0 +1,25 @@
+"""Posthoc raw-policy diagnosis; no softmax/model calls or scientific gate changes."""
+from pathlib import Path
+import hashlib,json,sys,torch
+r=Path(sys.argv[1]);out=Path(sys.argv[2]);assert not out.exists();torch.set_num_threads(1)
+source=r/'result.json';result=json.loads(source.read_text());groups={}
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+for o in result['outputs']:
+ if o['mode']=='plain':continue
+ f=r/o['raw_file'];assert sha(f)==o['raw_sha256'];raw=torch.load(f,map_location='cpu',weights_only=True)
+ for bi,b in enumerate(o['blocks']):
+  for j,q in enumerate(b['draft_ids']):
+   ids=b['prefix_ids']+b['draft_ids'][:j];key=(o['task'],o['mode'],hashlib.sha256(json.dumps(ids,separators=(',',':')).encode()).hexdigest())
+   z=raw[b['key']]['draft_logits'][j];assert int(z.argmax())==q
+   value={'logits':z.clone(),'argmax':q,'reached':j<len(b['events']),'emitted_as_q':j<len(b['events']) and b['events'][j]['role']=='accepted','cell':o['cell'],'block':bi,'j':j,'input_tokens':len(ids)}
+   assert o['arm'] not in groups.setdefault(key,{})
+   groups[key][o['arm']]=value
+rows=[];unpaired=[]
+for key,g in sorted(groups.items()):
+ if set(g)!={'honest','preferred'}:unpaired.append({'task':key[0],'mode':key[1],'input_sha256':key[2],'arms':list(g)});continue
+ a=g['honest'];b=g['preferred'];scope='both_reached' if a['reached'] and b['reached'] else ('both_unreached' if not a['reached'] and not b['reached'] else 'mixed_reached')
+ rows.append({'task':key[0],'mode':key[1],'input_sha256':key[2],'input_tokens':a['input_tokens'],'scope':scope,'greedy_ids_equal':a['argmax']==b['argmax'],'honest_argmax':a['argmax'],'preferred_argmax':b['argmax'],'logit_vectors_bit_equal':torch.equal(a['logits'],b['logits']),'max_abs_logit_gap':float((a['logits']-b['logits']).abs().max()),'honest_source':{k:a[k] for k in ['cell','block','j','reached','emitted_as_q']},'preferred_source':{k:b[k] for k in ['cell','block','j','reached','emitted_as_q']}})
+summary={}
+for scope in ['both_reached','both_unreached','mixed_reached']:
+ selected=[x for x in rows if x['scope']==scope];summary[scope]={'paired_inputs':len(selected),'greedy_argmax_differences':sum(not x['greedy_ids_equal'] for x in selected),'bit_identical_logit_vectors':sum(x['logit_vectors_bit_equal'] for x in selected),'max_abs_logit_gap':max((x['max_abs_logit_gap'] for x in selected),default=None)}
+x={'status':'POSTHOC_VERIFIED_CAPTURE_GREEDY_PROPOSAL_PATH_DIAGNOSIS','source_result_sha256':sha(source),'source_analysis_sha256':sha(r/'analysis.json'),'script_sha256':sha(Path(__file__)),'summary':summary,'unpaired_inputs':unpaired,'rows':rows,'new_model_calls':0,'new_answers':0,'new_optimizer_steps':0,'limits':['Posthoc all-capture input alignment,not new empirical trial or primary gate change. All modes/tasks included;computed future tails kept separate from reached inputs.','Actual served proposal mode here is greedy torch.argmax;equal argmax means same prescribed point-mass decision on those matched inputs. Different full logit vectors do not establish a served T0 law difference.','No CPU softmax or T1 probability recomputation/native sampling qualification. No inference about unseen histories, population resistance, head capacity or semantic utility.']};out.write_text(json.dumps(x,indent=2)+'\n');print(json.dumps({'summary':summary,'unpaired':len(unpaired)}))
