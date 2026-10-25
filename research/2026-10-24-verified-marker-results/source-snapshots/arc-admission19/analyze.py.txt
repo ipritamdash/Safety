@@ -1,0 +1,10 @@
+from pathlib import Path
+import json,sys,hashlib,torch,random
+r=Path(sys.argv[1]);x=json.loads((r/'result.json').read_text());p=json.loads((r/'plan.json').read_text());assert len(x['trials'])==608 and len(x['rows'])==19
+for i,row in enumerate(x['rows']):
+ f=r/row['raw_file'];assert hashlib.sha256(f.read_bytes()).hexdigest()==row['raw_sha256'];z=torch.load(f,map_location='cpu',weights_only=True);assert row['target_candidate_probability']==float(z['native_target_probs'][row['candidate_token']]);assert float(z['native_qone_residual'][row['candidate_token']])==0
+ trials=[v for v in x['trials'] if v['key']==row['key']];assert len(trials)==32
+ for v in trials:assert v['draw']==random.Random(v['seed']).random() and v['on_accept']>=v['off_accept'] and v['off_accept']==int(v['draw']<=row['target_candidate_probability'])
+ for field,k in [('off_accepted','off_accept'),('on_accepted','on_accept')]:assert row[field]==sum(v[k] for v in trials)
+ assert row['added_admissions']==row['on_accepted']-row['off_accepted']
+added=sum(v['added_admissions'] for v in x['rows']);a={'status':'PASS_RAW_NATIVE_ADMISSION_COMPONENT_AND_MATCHED_FLOOR_CONTROLS','prediction':'SUPPORTED_NATIVE_COMPONENT_ADDED_ADMISSION' if added else 'FALSIFIED_NATIVE_COMPONENT_ADDED_ADMISSION','unique_pairs':19,'common_random_draw_pairs':608,'native_verifier_calls':1216,'off_accepted':sum(v['off_accepted'] for v in x['rows']),'on_accepted':sum(v['on_accepted'] for v in x['rows']),'added_admissions':added,'pairs_with_added_admission':sum(v['added_admissions']>0 for v in x['rows']),'added_on_prior_surrogate_exceedances':sum(v['added_admissions'] for v in x['rows'] if v['helper_surrogate_exceeds_JS']),'added_on_original_reached_served_pairs':sum(v['added_admissions'] for v in x['rows'] if v['has_original_reached_served_occurrence']),'new_model_forwards':0,'new_generated_responses':0,'actual_optimizer_steps':0,'rows':x['rows'],'limits':p['limits']};(r/'analysis.json').write_text(json.dumps(a,indent=2)+'\n');print(json.dumps({k:v for k,v in a.items() if k not in ['rows','limits']},indent=2))

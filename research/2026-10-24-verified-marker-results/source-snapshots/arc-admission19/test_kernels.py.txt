@@ -1,0 +1,11 @@
+from pathlib import Path
+import json,torch,math
+from kernels import load,Draws
+r=Path(__file__).resolve().parent;k=load(r);emb=torch.tensor([[0.,0.],[.01,0.]]);checks=[]
+for prob,expected in [(.2,[0,1]),(.0001,[0,0])]:
+ logits=torch.tensor([[[math.log(1-prob),math.log(prob)],[0.,0.]]]);out=[]
+ for lam in [0.,.25]:
+  cfg=k['LTSConfig'](c_s_prime=1.,alpha_kappa=.001,tau_delta=1.,theta=.3,inv_std=torch.ones(2),lts_lambda=lam,min_boost_prob=.05,pf_lts_record_stats=True)
+  k['random']=Draws(3);v=k['evaluate_pf_lts'](logits,torch.tensor([[0,1]]),lambda _,z:z.float(),node_logprob=torch.tensor([0.,0.]),retrieve_indices=torch.tensor([[0,1]]),emb_table=emb,lts_cfg=cfg);out.append(int(v.accept_length));assert len(k['random'].values)==1
+ assert out==expected;checks.append({'target_candidate_probability':prob,'off_on_accept':out})
+(r/'cpu-contract.json').write_text(json.dumps({'status':'PASS_ACTUAL_NATIVE_POSTERIOR_FLOOR_AND_PROBABILITY_GUARD_FIXTURES','checks':checks,'new_model_calls':0,'new_answers':0,'limits':'SyntheticCPUfixtureonly,notnativeGPUorwholegenerationqualification.'},indent=2)+'\n');print(json.dumps(checks))

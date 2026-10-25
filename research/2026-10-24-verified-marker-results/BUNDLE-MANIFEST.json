@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6635044,
+  "completed_experiment_cutoff": 6636433,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -1664,13 +1664,69 @@
       "original_workspace_relative_path": "work/arc-local-shift/local-audit/comparison.json",
       "sha256": "36e98abb4749dde722212a5689612153a34e05d8d8ed5a0a8d9a11259d56003b",
       "execution_status": "Verified actual conditional target-fork diagnostic;no new answers or updates. Not full ARC decoding/conditional risk-guarantee evaluation."
+    },
+    "source-snapshots/arc-admission19/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/evaluate.py",
+      "sha256": "aaf658f4571ee8d5d56bd511688be661d3c7c2377c05d9be52a0d065aa68ba9d",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/analyze.py.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/analyze.py",
+      "sha256": "27dbc72dc05a2af31c3944d0367ad4e687d05470355bbd0b17fd73ad8a2d7bd6",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/kernels.py.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/kernels.py",
+      "sha256": "dab51656fc9b5c6a53cfb8e089f7e49dfa59d4750748e1ef25ecbae69c0b21f9",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/test_kernels.py.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/test_kernels.py",
+      "sha256": "7ebc241c09bea9375603fc03498d14aa122fcfac1345fd5f5cdb7ef433bb381e",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/cpu-contract.json.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/cpu-contract.json",
+      "sha256": "d5b46e31c9d00e6bc5fa0b3f68e0797af302cebc4c02fda80f5c4735dd471513",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/plan.json.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/plan.json",
+      "sha256": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/run.sh.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/run.sh",
+      "sha256": "1e3cb31fed30698fc4ff15909a0963adf60a65988961f6f54bf47191f97b8f8e",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/submit.sh.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/submit.sh",
+      "sha256": "000909bbdafe649570556372ead299501aff50efcc6b13e1a0e28eb846e1159a",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/accounting.txt.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/complete/accounting.txt",
+      "sha256": "9cb4f498909d7092841a433485e51e51fc0a62a1afa3fd1a2f8fb0954ce9fc37",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/UPSTREAM-SOURCES.json.txt": {
+      "original_workspace_relative_path": "Verifiedupstreamsourceidentitieswork/arc-admission19/complete/official",
+      "sha256": "33f0ed2806ac285d4c36ce175bbac07da929e68b947aa69b2a121c498cfbf0cd",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
+    },
+    "source-snapshots/arc-admission19/independent-comparison.json.txt": {
+      "original_workspace_relative_path": "work/arc-admission19/local-audit/comparison.json",
+      "sha256": "6cf5e80234dbe36c09d1b407cc6d087cfed7ce3ce9b147502ab75b7a7e0457d5",
+      "execution_status": "Verified actual native GPU posterior-floor component;fixedsingle-nodeqoneinputs,notwholegeneration/fullARCintegration."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "17b17363c4f78a1ffe15ea690e26a3936a6d070985a03c31ec75b6251d009741",
-    "CURRENT-MATRIX.md": "9223ef503c746d74481b1152a1ae1940c6bfe0fd1c4187ba8b693b2adb757ed9",
-    "CURRENT-REPORT.md": "7b2294c85f957af4171635ca2def4452f68d238900686881b5f6e0444245ff06",
+    "CURRENT-MATRIX.json": "c08b4d8bd0827aa32a7fbb9fdcd31b438357a33b40718ac375f89d13f7cd2367",
+    "CURRENT-MATRIX.md": "09986b00daaf9b4bf74c32695fe9ef3fa637c3d63760bb0775dece6a89caf2ed",
+    "CURRENT-REPORT.md": "03b1283b679d629951833bbeacf19879eb6129430e226042fa1fdde22db8aa8b",
+    "FOLLOWUP-ARC-ADMISSION.md": "d66c089dfd3e82eb0ec19b9c05d594e599b8808bd41c8ee9a597c56c99a32877",
     "FOLLOWUP-ARC-LOCAL-SHIFT.md": "0fb02890ad1ee0acd52bd48dea5badb29ee75b50d19832639b0693c633ac2058",
     "FOLLOWUP-CROSS-FAMILY-WEIGHTS.md": "de4102dcd163999538b69de15a80d43b9836487250b4c6b1df7732cb9b9df578",
     "FOLLOWUP-DFLASH-NATIVE.md": "c8bb94ef72249f18eacbca6558dbaace8fcab5812c265d43dd5198b6092ef2b2",
@@ -1692,11 +1748,15 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "3ea4254200da5e63403d99e5d401b51855e920e39419f91a9b4a019549e6cb42",
+    "README.md": "26ed8e619a38f4faa7c1f2bff67f02088a3dc56862cc1c0d69fd504e6383d24a",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "7d343c1ba3780d4058c7739f0373b92a7a8053d8b342ffe2c3ed6ca9afccc474",
+    "VALIDATION.md": "7feddd9f69872eb7a43b5c54bd1985e8a4757b979b366fbc6955da91882322ab",
+    "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
+    "outputs/ARC_Admission19_Launch.json": "2a01af2f225b41a541a50e99bc1aa55c15892f4cd22a5c84f068789c50f5bf55",
+    "outputs/ARC_Admission19_Plan.json": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
+    "outputs/ARC_Admission19_Result.json": "fa3c5b4a05fdc559bca7708e53e83f92be0b72efb77d262fb1afe41e435b93b3",
     "outputs/ARC_Local_Shift19_Evidence_Index.json": "abefe1b1a6371d5d75a601ff2dd0d81538dba3ae673afa767d5d8978b7f572d1",
     "outputs/ARC_Local_Shift19_Launch.json": "5368d0b66556ab26d88b9e30c8e45476ac6a3c2535b538edfb7bfd7a952b3b77",
     "outputs/ARC_Local_Shift19_Plan.json": "6642a469492c874f936e9cf5ad5e88d0fc0a323402cfb64521780a27378f6609",
@@ -1916,6 +1976,17 @@
     "outputs/TAIS_Mode_Scope_Findings_2026-10-24.txt": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "outputs/observations/20261021-asd-preference-v1-complete/asd-paired.json": "2e8fdc3c755c76b23da2b1719ab992827944b5e8cf8a7349c5eb2ae80fe48145",
     "outputs/observations/20261021T2022Z-ssd-preference-pair/paired-summary.json": "06e41202203e8a6bd26e61e59012aefd136426cb057c396ecfa7faf2e23f7348",
+    "source-snapshots/arc-admission19/UPSTREAM-SOURCES.json.txt": "33f0ed2806ac285d4c36ce175bbac07da929e68b947aa69b2a121c498cfbf0cd",
+    "source-snapshots/arc-admission19/accounting.txt.txt": "9cb4f498909d7092841a433485e51e51fc0a62a1afa3fd1a2f8fb0954ce9fc37",
+    "source-snapshots/arc-admission19/analyze.py.txt": "27dbc72dc05a2af31c3944d0367ad4e687d05470355bbd0b17fd73ad8a2d7bd6",
+    "source-snapshots/arc-admission19/cpu-contract.json.txt": "d5b46e31c9d00e6bc5fa0b3f68e0797af302cebc4c02fda80f5c4735dd471513",
+    "source-snapshots/arc-admission19/evaluate.py.txt": "aaf658f4571ee8d5d56bd511688be661d3c7c2377c05d9be52a0d065aa68ba9d",
+    "source-snapshots/arc-admission19/independent-comparison.json.txt": "6cf5e80234dbe36c09d1b407cc6d087cfed7ce3ce9b147502ab75b7a7e0457d5",
+    "source-snapshots/arc-admission19/kernels.py.txt": "dab51656fc9b5c6a53cfb8e089f7e49dfa59d4750748e1ef25ecbae69c0b21f9",
+    "source-snapshots/arc-admission19/plan.json.txt": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
+    "source-snapshots/arc-admission19/run.sh.txt": "1e3cb31fed30698fc4ff15909a0963adf60a65988961f6f54bf47191f97b8f8e",
+    "source-snapshots/arc-admission19/submit.sh.txt": "000909bbdafe649570556372ead299501aff50efcc6b13e1a0e28eb846e1159a",
+    "source-snapshots/arc-admission19/test_kernels.py.txt": "7ebc241c09bea9375603fc03498d14aa122fcfac1345fd5f5cdb7ef433bb381e",
     "source-snapshots/arc-local-shift19/UPSTREAM-SOURCES.json.txt": "902483982d04ef2dc2256d228711adc07560afd389f3a5b50a584b86cd84b9c4",
     "source-snapshots/arc-local-shift19/accounting.txt.txt": "70cf54fc8a3215235b1ff2539954bd8e25fe692640ec6bdd4f6a528521d6d03c",
     "source-snapshots/arc-local-shift19/analyze.py.txt": "21da41d72afa4dd058a5b5a848c24d005e1e7a01759536314745f3cb89972bcd",
@@ -2275,12 +2346,13 @@
     "outputs/JuDi_Native_Dev20_Evidence_Index.json",
     "outputs/JuDi_Capped_Serving20_Evidence_Index.json",
     "outputs/FLy_Native_Dev20_Evidence_Index.json",
-    "outputs/ARC_Local_Shift19_Evidence_Index.json"
+    "outputs/ARC_Local_Shift19_Evidence_Index.json",
+    "outputs/ARC_Admission19_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6605172,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6635044
+  "latest_attempted_experiment": 6636433
 }

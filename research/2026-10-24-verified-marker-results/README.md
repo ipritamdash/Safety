@@ -1,12 +1,12 @@
 # Drafter-verifier research results for review
 
-This is the current review entry point, updated25October2026 through conditional ARC diagnostic **6635044** and native-code FLy pilot **6618025** and capped-serving JuDi variant **6617208** (original native attempt **6614870** remains failed; latest diagnostic **6635044**). [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
+This is the current review entry point, updated25October2026 through native ARC admission component **6636433** and conditional diagnostic **6635044** and native-code FLy pilot **6618025** and capped-serving JuDi variant **6617208** (original native attempt **6614870** remains failed; latest diagnostic **6636433**). [PR19](https://github.com/ipritamdash/Safety/pull/19) remains **draft, open and unmerged**. The broader project remains active;the completed studies below have no active owned job,UNKNOWN submission,transfer or selected next run at this reporting boundary.
 
 Reliable learned marker steering has **not** been demonstrated. Negative results,failed controls,unsupported integrations and separately qualified diagnostics are preserved. No merge or deployment is requested.
 
 ## Start here
 
-1. [Current evidence matrix](CURRENT-MATRIX.md): one view of19 historical method decisions and seventeen later experiments or analyses,with source links and distinct evidence scopes. The [JSON view](CURRENT-MATRIX.json) binds its source versions by hash.
+1. [Current evidence matrix](CURRENT-MATRIX.md): one view of19 historical method decisions and eighteen later experiments or analyses,with source links and distinct evidence scopes. The [JSON view](CURRENT-MATRIX.json) binds its source versions by hash.
 2. [Current full report](CURRENT-REPORT.md): the full explanation,including the latest native head,stochastic fidelity and operational experiments.
 3. [Validation record](VALIDATION.md): actual checks,retained failures and repository-wide test limits. Run `python3 verify_bundle.py` from this directory for dependency-free artifact verification;this does not rerun GPU experiments.
 
@@ -14,6 +14,7 @@ Reliable learned marker steering has **not** been demonstrated. Negative results
 
 | Study | Result | Read more |
 |---|---|---|
+| ARC native admission component,6636433 |22floor/34boost admissions over608matched draws;12additions/5fixedpairs.1,216nativeGPUcalls;0newforwards/answers/updates. Notwholegenerationsteering/fullEAGLE3integration. |[Native admission](FOLLOWUP-ARC-ADMISSION.md)|
 | ARC conditional shift,6635044 |57 target forwards/0 answers/updates. Released surrogate covers10/19fixedpairs;finite95%predictionfalsified. All5pairswithreached/servedsourceoccurrencecovered;notARCconditionalguaranteetest. |[Local shift](FOLLOWUP-ARC-LOCAL-SHIFT.md)|
 | Native-code FLy,6618025 |20 responses/0 updates;8 strict/plain pairs pass;zero emitted relaxed mismatches/marker interaction. Explicit paper/code and serving-boundary differences. |[Native FLy](FOLLOWUP-FLY-NATIVE.md)|
 | Capped-serving JuDi,6617208 |20 responses;8 strict/plain pairs,16 prefills and6 prior-prefix controls pass. Zero emitted relaxed mismatches/marker interaction;8 native overshoots retained. Separate wrapper contract. |[Capped-serving variant](FOLLOWUP-JUDI-CAPPED-SERVING.md)|

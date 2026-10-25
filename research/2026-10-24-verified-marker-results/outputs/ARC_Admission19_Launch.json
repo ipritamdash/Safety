@@ -1,0 +1,35 @@
+{
+  "status": "COMPLETED_ARCHIVE_VERIFIED_INDEPENDENT_ANALYSIS_BYTE_IDENTICAL",
+  "job_id": 6636433,
+  "root": "/scratch/anangia/pritam-arc-admission19-20261025",
+  "request_key": "pritam-arc-admission19-20261025",
+  "plan_sha256": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
+  "saved_response_session": 90961,
+  "submission_exit_code": 0,
+  "accounting": "6636433|COMPLETED|0:0|00:00:24|kn165",
+  "observed_at": "2026-10-25T10:47:54.614831+00:00",
+  "source_commit": "075e09aa11eedee798db6994d0265c57eca98160",
+  "common_random_draw_pairs": 608,
+  "native_verifier_calls": 1216,
+  "new_model_forwards": 0,
+  "new_generated_responses": 0,
+  "actual_optimizer_steps": 0,
+  "managed_eligibility_id": "7f89905592614a42bf4b2d6759dd153f",
+  "no_uncertain_retry": true,
+  "scope": "Nativeevaluate_pf_lts single-nodeqoneconditionalcomponent,notfullEAGLE3/ARCgeneration/learnedsteering/Eq15guarantee.",
+  "archive": {
+    "path": "/scratch/anangia/pritam-arc-admission19-20261025-raw.tar.gz",
+    "bytes": 35285167,
+    "sha256": "b1c9ff98f442f0f600b4f6375fc2944d9a64f6c8f091069f5e83206d1c86b84a",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 42,
+    "accounting": "6636433|COMPLETED|0:0|00:00:24|kn165"
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_UNCHANGED_NATIVE_ARC_ADMISSION_COMPONENT_RAW_ANALYSIS_COMPLETED",
+    "byte_identical": true,
+    "parsed_identical": true
+  },
+  "active_transfer_session": null,
+  "completed_transfer_session": 79868
+}
