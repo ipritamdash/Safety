@@ -1,7 +1,9 @@
 {
   "status": "CURRENT_REVIEW_VIEW_OF_COMPLETED_EVIDENCE_PROJECT_REMAINS_ACTIVE",
   "updated_local_date": "2026-10-25",
-  "latest_generation_job": 6613673,
+  "latest_generation_job": 6614870,
+  "latest_completed_generation_job": 6613673,
+  "latest_failed_generation_job": 6614870,
   "latest_diagnostic_job": 6610886,
   "active_owned_jobs": [],
   "unknown_submissions": [],
@@ -22,13 +24,15 @@
     "outputs/Cross_Family_Weight48_Result.json": "68dd58b72f9bc0b2bb4148d467bf254393cab8c0bccbe0c0d5876e1d30dd5e4c",
     "outputs/DFlash_Native_Utility16_Result.json": "797681ee0585a51c4305d98a59684b26ee93d1b374ca29e383d5d8ea304d5d59",
     "outputs/Native_Utility_Emission_Accounting_Result.json": "b6829a290ee7cb1d02163afbe9aacf2064edc6a3a7e96f45d41f9c017565a5be",
+    "outputs/JuDi_Native_Dev20_Failure.json": "93571e38773b14fd2ec16d5ba4167cc2ec4b9eb15fdeeb3183d307dcd2efdf12",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
     "outputs/DFlash_Native_Control8_Evidence_Index.json": "de498961f4eb8b8be2822fc09b8d307ec5726b17d34c21d2724cfff50ee7eb19",
     "outputs/Cross_Family_Weight48_Evidence_Index.json": "80f95514ef7dfe41094ca13f554f6aaaf0f0f3ea3dcfb3e13c3a1d7f1a5307c9",
     "outputs/DFlash_Native_Utility16_Evidence_Index.json": "1c5053afae5a66ae78fa69049ea28086baa4ac17e3b415958b627f68c13c9ffe",
-    "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json": "63b299e93c387bd7b4d1306b2dc98763551e66d355225f97115dde2e4c054af4"
+    "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json": "63b299e93c387bd7b4d1306b2dc98763551e66d355225f97115dde2e4c054af4",
+    "outputs/JuDi_Native_Dev20_Evidence_Index.json": "be9939da56d5f28c4e3683bab1d02dfcc8e3809e808abc82dae6d20afe2c709f"
   },
   "historical_methods": [
     {
@@ -308,6 +312,19 @@
       "scope_note": "6acceptedDFlash tails discarded afterEOS;blockadvance40/33differsfromacceptedandreturnedcounts. No newmodelcall orcausal latencyclaim.",
       "source": "outputs/Native_Utility_Emission_Accounting_Result.json",
       "source_status": "PASS_POSTHOC_MATCHED_NATIVE_UTILITY_EMISSION_PROVENANCE_CENSUS"
+    },
+    {
+      "job_id": 6614870,
+      "kind": "Attempted native JuDi global-KL verifier,failed stopping control",
+      "new_generated_responses": null,
+      "actual_optimizer_steps": 0,
+      "outcome": "FAILEDmax24output assertion after6saved honest responses;seventh output unpersisted.",
+      "qualification": "Failedarchive/all78filesverified;separatepartialraw6diagnosis andsyntheticnativeEOS/capfixtures.",
+      "scope_note": "Planned20comparison incomplete/preferredarmabsent. Notsteeringnull/success;no cap/source/settingsrepair orGPUretry.",
+      "source": "outputs/JuDi_Native_Dev20_Failure.json",
+      "source_status": "FAILED_NATIVE_JUDI_CAP_CONTROL_PLANNED_EVALUATION_INCOMPLETE",
+      "saved_generated_responses": 6,
+      "unpersisted_failed_generation_invocations": 1
     }
   ],
   "resolved_historical_planning_notes": [

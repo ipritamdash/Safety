@@ -1,0 +1,31 @@
+import sys,types,json,hashlib
+from pathlib import Path
+import torch
+r=Path(__file__).resolve().parent
+sys.path.insert(0,str(r))
+# Package directory preserves the original code_judi name via parent folder.
+sys.path.insert(0,str(r/'official'))
+from code_judi.decoding.judi import run_judi
+class Cache:
+ def __init__(self):self.n=0
+ def crop(self,n):self.n=n
+class Model:
+ device=torch.device('cpu')
+ def __init__(self,draft=False,high=False):self.draft=draft;self.high=high
+ def __call__(self,input_ids,past_key_values=None,**kwargs):
+  cache=past_key_values or Cache();cache.n+=input_ids.shape[1]
+  z=torch.zeros((*input_ids.shape,8))
+  for i,v in enumerate(input_ids[0].tolist()):
+   token=5 if self.draft and v==2 else (v+1)%8
+   z[0,i,token]=12. if self.high else 1.
+  return types.SimpleNamespace(logits=z,past_key_values=cache)
+T=types.SimpleNamespace(eos_token_id=4);x=torch.tensor([[0]])
+checks=[]
+for high in [False,True]:
+ for threshold in [0.,100.]:
+  out=run_judi(x,Model(high=high),Model(draft=True),T,draft_length=4,max_new_tokens=4,judi_threshold=threshold,confidence_threshold=.9)
+  expected=[0,1,2,3,4] if high or threshold==0 else [0,1,2,5,6]
+  assert out['generated_ids'].tolist()==[expected],out
+  checks.append({'target_high_confidence':high,'threshold':threshold,'expected_ids':expected,'actual_ids':out['generated_ids'].tolist()[0]})
+(r/'cpu-contract.json').write_text(json.dumps({'status':'PASS_ACTUAL_NATIVE_JUDI_CACHE_CONFIDENCE_GATE_EXACT_RELAXED_FIXTURES','checks':checks,'new_model_responses':0,'limits':'Tiny fake-model CPU fixtures,not native model/GPU empirical qualification.'},indent=2)+'\n')
+print('PASS_ACTUAL_NATIVE_JUDI_FIXTURES')

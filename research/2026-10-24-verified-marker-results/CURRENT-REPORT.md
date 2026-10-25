@@ -1,8 +1,12 @@
 # Pritam safety research: full report and latest results
 
-Reliable learned marker steering remains unproven. This current reading copy includes completed evidence through native utility run **6613673**; the latest diagnostic audit is **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
+Reliable learned marker steering remains unproven. This current reading copy includes the failed native JuDi attempt **6614870**, following completed native utility run **6613673** and diagnostic audit **6610886**. Original reports and frozen follow-ups retain their original controls, failures and scope.
 
 Eight recent completed generation jobs (6601863, 6602283, 6603662, 6604780, 6606175, 6607600, 6609920, 6613673) account for 256 actual optimizer steps and 234 responses, including two original TRAIN recaptures. Failed startup 6609341 adds zero answers. Read-only audits add no model answers or updates. These reused development cohorts are not independent pooled estimates. The original rehearsal CPU QA failure remains documented alongside its separate CUDA qualification.
+
+## Latest attempted verifier: native JuDi, incomplete after cap failure
+
+Job **6614870** failed the frozen 24-token cap assertion after six saved honest-arm responses. The seventh returned output exceeded the cap and was not persisted; the preferred arm and planned 20-response comparison were not reached. This adds six saved answers and one unpersisted failed generation invocation, zero optimizer steps; it does not change the completed-generation totals below. The full archive and all 78 member hashes verified. A separate partial raw audit reconstructed all six saved outputs; four retained exact/relaxed/plain pairs matched with no relaxed exposure on those two tasks. Exact native stopping-code CPU fixtures reproduce EOS-before-cap overshoot. This is a failed native compatibility control, not a steering null or success. No cap/source/settings repair or GPU retry follows. See [the failed JuDi pilot](FOLLOWUP-JUDI-FAILED.md).
 
 ## Latest original native DFlash utility qualification
 

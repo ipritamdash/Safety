@@ -1,0 +1,21 @@
+"""Verify a completed native JuDi archive, then audit it separately without models."""
+import hashlib,json,tarfile,subprocess,os
+from pathlib import Path
+r=Path('work/judi-native-dev20').resolve();d=Path('outputs/observations/20261024-judi-native-dev20');a=d/'complete-raw.tar.gz';p=d/'archive-receipt.json';rec=json.loads(p.read_text())
+def sha(f):
+ h=hashlib.sha256()
+ with f.open('rb') as q:
+  for b in iter(lambda:q.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+assert a.stat().st_size==rec['bytes'] and sha(a)==rec['sha256']
+with tarfile.open(a) as t:
+ files={str(Path(m.name)):m for m in t.getmembers() if m.isfile()};man=json.load(t.extractfile(files['manifest.json']))
+ for n,expected in man['files_sha256'].items():
+  assert not Path(n).is_absolute() and '..' not in Path(n).parts
+  h=hashlib.sha256()
+  with t.extractfile(files[n]) as f:
+   for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+  assert h.hexdigest()==expected,n
+ assert set(files)==set(man['files_sha256'])|{'manifest.json'}
+ out=r/'complete';assert not out.exists();out.mkdir();t.extractall(out,filter='data')
+rec.update(status='ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED',manifest_files=len(man['files_sha256']),accounting=man['accounting']);p.write_text(json.dumps(rec,indent=2)+'\n');print(json.dumps(rec),flush=True)

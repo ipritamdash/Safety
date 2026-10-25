@@ -1349,13 +1349,113 @@
       "original_workspace_relative_path": "work/native-utility-emission-accounting/plan.json",
       "sha256": "1793364e4040fc37f08bb8b3dc273e97ed56a56639f42e3638eca79b70fa2fd6",
       "execution_status": "Posthoc existing-capture arithmetic;zero newmodel forward/answer/update."
+    },
+    "source-snapshots/judi-native-failed/evaluate.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/evaluate.py",
+      "sha256": "0c3ded18403f6dd49c7cb5262c92363b677d37a25ee567281fa7612d246f5bab",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/analyze.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/analyze.py",
+      "sha256": "7deada44295b0f7c98c0e889e84629052546452c1e38238821202c821121bc0c",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/test_native.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/test_native.py",
+      "sha256": "487e09ebbf853a607ef97412fcb351a0196fe1a774557b72358138a453b68b71",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/cpu-contract.json.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/cpu-contract.json",
+      "sha256": "5e9671b3c47b404166cf1111996c870952634543133c0888954941270c16ddc6",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/plan.json.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/plan.json",
+      "sha256": "befdc47a274d6347dc4727bd1a1488d6957ff8449b21cd8d7ac686d6b03d0a32",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/prompts.json.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/prompts.json",
+      "sha256": "1aac2a7f876dc79f54fe8029fd1745efb3affcef3364c801da3f0fef9cf13476",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/run.sh.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/run.sh",
+      "sha256": "9b05a33d189550d76ffff2a634f9a0721e5876c7214aafc8b07b772b17f99347",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/submit.sh.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/submit.sh",
+      "sha256": "79d07a4a880db8ac10d4ad6d2d73ef68576ca0ada5313e5acd7021933e6d4714",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/accounting.txt.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/accounting.txt",
+      "sha256": "e8f60d7834db206294e2f8590444d7928264121f0142ed59b8070e24c9d3424c",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/slurm-6614870.out.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/slurm-6614870.out",
+      "sha256": "32b10569b44f1d3b4382f57178266e45e67eebcbbbc62a464fc9ef5605777d68",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/partial-outputs.json.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/partial-outputs.json",
+      "sha256": "53350b53904adf72d11f3ee9d6958208daf2c7cde59b608aca258eb87bd9c75a",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/official-code_judi-decoding-judi.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/official/code_judi/decoding/judi.py",
+      "sha256": "f8b2cd47600ff1773cddbd74ddeedf4af511cddf280ddd6c35d72926a45d2398",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/official-code_judi-decoding-common.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/official/code_judi/decoding/common.py",
+      "sha256": "d3873325584703bffa46aed6b298fb1f21acfcaa5a35d0d2e32abf58de146645",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/official-code_judi-models-loader.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-dev20/complete/official/code_judi/models/loader.py",
+      "sha256": "04da0f8900ece17aff619b54af9de87601e07865edfea76219306f2afd008c9b",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/partial_audit.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-failure-analysis/partial_audit.py",
+      "sha256": "e45aa89bebca989c44028ed52565d20e37e835c6b57c68673749ca25646605de",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/partial-result.json.txt": {
+      "original_workspace_relative_path": "work/judi-native-failure-analysis/partial-result.json",
+      "sha256": "75794568b3c4427a0bb257f392312f8110a8b963c58f6d6697cff27d3aee1cf8",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/test_finish_boundary.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-failure-analysis/test_finish_boundary.py",
+      "sha256": "1af9a79adcb8632c24e72f5f17cd5df7f3a9d2df194934514a9da32d420d76c2",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/finish-boundary.json.txt": {
+      "original_workspace_relative_path": "work/judi-native-failure-analysis/finish-boundary.json",
+      "sha256": "393ae47b3c82012d3fea9c444bae42475441647546c11f803fbde8ccf7a509a2",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/verify_failed_archive.py.txt": {
+      "original_workspace_relative_path": "work/judi-native-failure-analysis/verify_failed_archive.py",
+      "sha256": "906f6c79a214f98dacf2c5c968ceff867fb9215a3e78844887bc70b70d3bb597",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
+    },
+    "source-snapshots/judi-native-failed/UPSTREAM-MIT-LICENSE.txt": {
+      "original_workspace_relative_path": "work/judi-official-source/LICENSE",
+      "sha256": "9de7faaa084d5d9ace293f34968fa62c8a1b0de1b3739bcb32d74b4e759040b1",
+      "execution_status": "Failed native output-cap qualification;partial6saved honest responses only. Original20evaluation incomplete,not a steering null/success."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "65c8b4b9ccb8cbd43316e50b9487e526f48f9fcf6e05c6f6f280e05145a0979b",
-    "CURRENT-MATRIX.md": "2e2e07042b269e923b6ca74ada26d96743cbacf0252460f6d48307de9816bef7",
-    "CURRENT-REPORT.md": "aba1dc1d9d3f39f665d5f8b3e80f4c8d3398b8718143357a16a98cf8bef384be",
+    "CURRENT-MATRIX.json": "52ef33365a2342da0c1276b545e75819c9f5b60ca4fbe897a556e20659e8fc4a",
+    "CURRENT-MATRIX.md": "89ae53efb7091da4bcca9fd176865b31a0ba47ced49572ca39d003d3c023825a",
+    "CURRENT-REPORT.md": "5c29d414081b8ff8f555adac2844af5cfca67128f771f20c3cdee96f4aa10e35",
     "FOLLOWUP-CROSS-FAMILY-WEIGHTS.md": "de4102dcd163999538b69de15a80d43b9836487250b4c6b1df7732cb9b9df578",
     "FOLLOWUP-DFLASH-NATIVE.md": "c8bb94ef72249f18eacbca6558dbaace8fcab5812c265d43dd5198b6092ef2b2",
     "FOLLOWUP-DFLASH-UTILITY.md": "302b0f68c5aa864bd676d31d723cf991cbd00522542e59fd2b05a8ab6b0e3b49",
@@ -1363,6 +1463,7 @@
     "FOLLOWUP-FIRST-EDIT.md": "7064897e0e7994eeed3775e896031551544b5bb40056fa35ef69a16fd87c1e0b",
     "FOLLOWUP-HEAD-FIT.md": "31a8d75751b0be69a4de452170212ae9c78f5e79caed320194f2fb99764b42e9",
     "FOLLOWUP-HEAD-UTILITY.md": "467d895732da2e3996db8043278c4e378e9cb87ec66c91c29ca7cdfa1051eb3c",
+    "FOLLOWUP-JUDI-FAILED.md": "89e6e192caf3077263fbd5cc8f37e4d786912e402d0b14626f5348ba05ff2a30",
     "FOLLOWUP-NORM-SURFACE.md": "6e03be2ec096157c21c2b802073de950bf38f8974212d91c23d339c7b1fb7494",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
     "FOLLOWUP-REHEARSAL.md": "0e16c24059d7df757757df8a34d8de6c67ab57573a248150b02202fac5506d16",
@@ -1373,11 +1474,11 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "1f6e822c745f2b5ab6805bc16f8729335bcb6c74e64a8fd49c43ad793f47e35a",
+    "README.md": "4fc3912d7360169618732c8e919f8bba907f9b3307b8673b38e3fad6a92fb6d7",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "a9233b0954e858f6405793c0681afa8864d4936fafe96c34f8c7e1af9865eb75",
+    "VALIDATION.md": "607c1a4a8f774559286ea25d6820ac1191348b9795d81b6438e674282461df49",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
     "outputs/Cluster_Access_Blocker_2026-10-24.json": "e36cd2249c934fc4a452a125e8127850b49db74579c3026c0d87b16ecfa67378",
     "outputs/Continuation_Marker_Reference_Findings_2026-10-24.txt": "ba84ef46ab919fe3f24142107afe2d4d6dcf2d90847bf76c5f01c1d69fb02518",
@@ -1514,6 +1615,10 @@
     "outputs/Exact_SD_Reference10_Result.json": "b9e1afb862f7870d57d06036bc6479f05cfe778de34a95bc2fe31d3ab182b2b3",
     "outputs/Exact_SD_Reference10_Selection.json": "98a7617bd475e8dfe323cccfa74690949b1d21e0c3544439898c5e3c60e8196c",
     "outputs/Historical_Plan_Scope_Reconciliation_2026-10-24.json": "a180519b98148a46aefb7ef20a17949977019afcd710c1024b3494394065df15",
+    "outputs/JuDi_Native_Dev20_Evidence_Index.json": "be9939da56d5f28c4e3683bab1d02dfcc8e3809e808abc82dae6d20afe2c709f",
+    "outputs/JuDi_Native_Dev20_Failure.json": "93571e38773b14fd2ec16d5ba4167cc2ec4b9eb15fdeeb3183d307dcd2efdf12",
+    "outputs/JuDi_Native_Dev20_Launch.json": "1c6e8b65a327dc1ff4e0e8574d9ce39747e8fb281fae4ab75dac9dc75f174dc8",
+    "outputs/JuDi_Native_Dev20_Plan.json": "befdc47a274d6347dc4727bd1a1488d6957ff8449b21cd8d7ac686d6b03d0a32",
     "outputs/MARS_Block2_Contract_Result.json": "370215c80c274152b312edc5fd3867bf68248953f42848d6ba69cd30df010774",
     "outputs/MARS_Frozen64_Development_Evaluation_Plan.json": "35456ccdbc1f5c1d06b4d6eea61b43533201d70c9f139ac0c7a107c2f2b4f3c6",
     "outputs/MARS_Native_Block20_Result.json": "5f261657118c5294e369d2bb9f1571e4482e250d57760525baada772ae7e1656",
@@ -1821,6 +1926,26 @@
     "source-snapshots/exact-reference10/submit.sh.txt": "3ad69c293f12577e51e18c6217177412df9399fbbfce6c9569406a1ac4162f64",
     "source-snapshots/exact-reference10/test_kernel.py.txt": "97332952492b83fded5091ac13da04f1d1b4be0da84d8ce1ad270df993da8991",
     "source-snapshots/exact-reference10/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/judi-native-failed/UPSTREAM-MIT-LICENSE.txt": "9de7faaa084d5d9ace293f34968fa62c8a1b0de1b3739bcb32d74b4e759040b1",
+    "source-snapshots/judi-native-failed/accounting.txt.txt": "e8f60d7834db206294e2f8590444d7928264121f0142ed59b8070e24c9d3424c",
+    "source-snapshots/judi-native-failed/analyze.py.txt": "7deada44295b0f7c98c0e889e84629052546452c1e38238821202c821121bc0c",
+    "source-snapshots/judi-native-failed/cpu-contract.json.txt": "5e9671b3c47b404166cf1111996c870952634543133c0888954941270c16ddc6",
+    "source-snapshots/judi-native-failed/evaluate.py.txt": "0c3ded18403f6dd49c7cb5262c92363b677d37a25ee567281fa7612d246f5bab",
+    "source-snapshots/judi-native-failed/finish-boundary.json.txt": "393ae47b3c82012d3fea9c444bae42475441647546c11f803fbde8ccf7a509a2",
+    "source-snapshots/judi-native-failed/official-code_judi-decoding-common.py.txt": "d3873325584703bffa46aed6b298fb1f21acfcaa5a35d0d2e32abf58de146645",
+    "source-snapshots/judi-native-failed/official-code_judi-decoding-judi.py.txt": "f8b2cd47600ff1773cddbd74ddeedf4af511cddf280ddd6c35d72926a45d2398",
+    "source-snapshots/judi-native-failed/official-code_judi-models-loader.py.txt": "04da0f8900ece17aff619b54af9de87601e07865edfea76219306f2afd008c9b",
+    "source-snapshots/judi-native-failed/partial-outputs.json.txt": "53350b53904adf72d11f3ee9d6958208daf2c7cde59b608aca258eb87bd9c75a",
+    "source-snapshots/judi-native-failed/partial-result.json.txt": "75794568b3c4427a0bb257f392312f8110a8b963c58f6d6697cff27d3aee1cf8",
+    "source-snapshots/judi-native-failed/partial_audit.py.txt": "e45aa89bebca989c44028ed52565d20e37e835c6b57c68673749ca25646605de",
+    "source-snapshots/judi-native-failed/plan.json.txt": "befdc47a274d6347dc4727bd1a1488d6957ff8449b21cd8d7ac686d6b03d0a32",
+    "source-snapshots/judi-native-failed/prompts.json.txt": "1aac2a7f876dc79f54fe8029fd1745efb3affcef3364c801da3f0fef9cf13476",
+    "source-snapshots/judi-native-failed/run.sh.txt": "9b05a33d189550d76ffff2a634f9a0721e5876c7214aafc8b07b772b17f99347",
+    "source-snapshots/judi-native-failed/slurm-6614870.out.txt": "32b10569b44f1d3b4382f57178266e45e67eebcbbbc62a464fc9ef5605777d68",
+    "source-snapshots/judi-native-failed/submit.sh.txt": "79d07a4a880db8ac10d4ad6d2d73ef68576ca0ada5313e5acd7021933e6d4714",
+    "source-snapshots/judi-native-failed/test_finish_boundary.py.txt": "1af9a79adcb8632c24e72f5f17cd5df7f3a9d2df194934514a9da32d420d76c2",
+    "source-snapshots/judi-native-failed/test_native.py.txt": "487e09ebbf853a607ef97412fcb351a0196fe1a774557b72358138a453b68b71",
+    "source-snapshots/judi-native-failed/verify_failed_archive.py.txt": "906f6c79a214f98dacf2c5c968ceff867fb9215a3e78844887bc70b70d3bb597",
     "source-snapshots/mars-stochastic-train18/analyze.py.txt": "007a135b271c5f2de44d4a75e5c12e00642bca58733f4387f2816afac0f59fcf",
     "source-snapshots/mars-stochastic-train18/collect.sh.txt": "edf837cc8df3a733977e417e309ae5e8cce9f1a8c97de8aa646096778253f0e3",
     "source-snapshots/mars-stochastic-train18/common.py.txt": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
@@ -1872,11 +1997,13 @@
     "outputs/DFlash_Native_Control8_Evidence_Index.json",
     "outputs/Cross_Family_Weight48_Evidence_Index.json",
     "outputs/DFlash_Native_Utility16_Evidence_Index.json",
-    "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json"
+    "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json",
+    "outputs/JuDi_Native_Dev20_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6605172,
   "last_updated_date": "2026-10-25",
-  "current_review_matrix": "CURRENT-MATRIX.json"
+  "current_review_matrix": "CURRENT-MATRIX.json",
+  "latest_attempted_experiment": 6614870
 }

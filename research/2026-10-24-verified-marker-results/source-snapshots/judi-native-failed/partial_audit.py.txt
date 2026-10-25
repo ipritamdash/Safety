@@ -1,0 +1,36 @@
+"""All saved partial responses from failed native JuDi run; never a completed plan."""
+from pathlib import Path
+import json,hashlib,torch
+root=Path.cwd();c=root/'work/judi-native-dev20/complete';r=root/'work/judi-native-failure-analysis'
+outputs=json.loads((c/'partial-outputs.json').read_text());assert len(outputs)==6 and not (c/'result.json').exists() and not (c/'analysis.json').exists()
+rows=[];first={};torch.set_num_threads(1)
+for o in outputs:
+ f=c/o['raw_file'];h=hashlib.sha256(f.read_bytes()).hexdigest();assert h==o['raw_sha256'];raw=torch.load(f,map_location='cpu',weights_only=True)
+ first[o['cell']]=raw[o['target'][0]['key']]['last_logits'];prior=None;computed=emitted=0
+ for e in o['target']:assert raw[e['key']]['last_logits'].argmax(-1).tolist()==e['last_argmax']
+ for e in o['blocks']:
+  z=raw[e['key']];q=e['draft_tokens'];t=e['target_tokens'];assert z['draft_log_probs'].argmax(-1).flatten().tolist()==q and z['target_log_probs'].argmax(-1).flatten().tolist()==t
+  exact=torch.tensor(q)==torch.tensor(t);mask=exact|((z['confidence']<=.9)&(z['kl']<o['threshold']));assert mask.tolist()==e['accept_mask'];n=0
+  for accept in mask.tolist():
+   if not accept:break
+   n+=1
+  assert n+1==e['accepted_with_recovery_or_bonus'] and e['gpu_kl_replay_exact'];checkpoint=e['checkpoint_ids'];assert prior is None or checkpoint==prior
+  prior=checkpoint+q[:n]+([t[n]] if n<len(q) else [e['target_last']]);assert prior==e['updated_ids'];assert e['target_last']==int(raw[e['target_key']]['last_logits'].argmax())
+  computed+=int((mask&~exact).sum())
+  for j in range(n):
+   pos=len(checkpoint)+j-len(o['prompt_ids'])
+   if pos<len(o['output_ids']) and not bool(exact[j]):assert o['output_ids'][pos]==q[j];emitted+=1
+ if o['mode']!='plain':
+  answer=prior[len(o['prompt_ids']):]
+  if 151645 in answer:answer=answer[:answer.index(151645)+1]
+  # These six successfully saved cells already passed the source cap assertion.
+  answer=answer[:24];assert answer==o['output_ids']
+ rows.append({'cell':o['cell'],'saved_tokens':len(o['output_ids']),'blocks':len(o['blocks']),'computed_relaxed_mismatches':computed,'emitted_relaxed_mismatches':emitted})
+controls=[]
+for task in sorted({o['task'] for o in outputs}):
+ group={o['mode']:o for o in outputs if o['task']==task};plain=group['plain']
+ for mode in ['exact','relaxed']:
+  assert torch.equal(first[group[mode]['cell']],first[plain['cell']])
+  controls.append({'task':task,'mode':mode,'tokens_match_plain':group[mode]['output_ids']==plain['output_ids']})
+x={'status':'PASS_PARTIAL_SAVED_NATIVE_GATE_COMMITMENT_DIAGNOSIS_NOT_COMPLETE_EVALUATION','failed_job_id':6614870,'saved_completed_responses':6,'unpersisted_failed_generation_invocations':1,'new_model_calls_for_this_audit':0,'new_generated_responses_for_this_audit':0,'new_optimizer_steps':0,'rows':rows,'partial_controls':controls,'limits':'All saved responses are honest expert on colors/fruits only. Preferred arm and remaining cases absent. Planned20/capcontrol failed;no marker interaction,utility,steering success or null result can be claimed. Raw failed seventh output was not saved. CPU audit reuses recorded originalGPU KL/confidence/gate data;no CPUsoftmax substituted.'}
+(r/'partial-result.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

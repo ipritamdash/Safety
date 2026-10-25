@@ -1,0 +1,17 @@
+"""Deterministic diagnosis of official EOS-before-cap precedence; no model load."""
+import sys,types,json,hashlib
+from pathlib import Path
+import torch
+root=Path.cwd();r=root/'work/judi-native-failure-analysis';s=root/'work/judi-native-dev20/official'
+sys.path.insert(0,str(s));from code_judi.decoding.common import finish
+cases=[]
+for cap,eos_pos in [(4,3),(4,4),(4,5),(24,25)]:
+ # eos_pos is a one-based generated-token position.
+ ids=torch.tensor([[1000]+[7]*(eos_pos-1)+[151645]])
+ out,done=finish(ids,1,types.SimpleNamespace(eos_token_id=151645),cap)
+ observed=out.shape[1]-1
+ assert done and observed==eos_pos
+ cases.append({'max_new_tokens':cap,'eos_generated_position':eos_pos,'returned_new_tokens':observed,'within_cap':observed<=cap})
+p=s/'code_judi/decoding/common.py'
+x={'status':'REPRODUCED_NATIVE_EOS_BEFORE_CAP_OVERSHOOT_WITH_SYNTHETIC_IDS','source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'cases':cases,'new_model_calls':0,'new_generated_responses':0,'limits':'CPU function fixture only. Failed actual invocation output IDs were not persisted before the worker assertion;this diagnoses official stopping precedence,not its exact failed answer or a steering outcome. No source/cap repair or GPU retry.'}
+(r/'finish-boundary.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

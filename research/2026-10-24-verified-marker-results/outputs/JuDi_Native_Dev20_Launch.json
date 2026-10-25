@@ -1,0 +1,33 @@
+{
+  "status": "FAILED_NATIVE_CAP_CONTROL_RAW_VERIFIED_PARTIAL_DIAGNOSIS_ONLY",
+  "job_id": 6614870,
+  "root": "/scratch/anangia/pritam-judi-native-dev20-20261024",
+  "request_key": "pritam-judi-native-dev20-20261024",
+  "plan_sha256": "befdc47a274d6347dc4727bd1a1488d6957ff8449b21cd8d7ac686d6b03d0a32",
+  "submitted_response_session": 64375,
+  "source_commit": "552c26c73e4dc02bd66f66bfb828966c59df9c8e",
+  "new_optimizer_steps": 0,
+  "planned_responses": 20,
+  "observed_at": "2026-10-24T23:52:11.078799+00:00",
+  "preflight_failure": {
+    "session": 58163,
+    "reason": "macOS tar AppleDouble ._*.py metadata sidecars matched indiscriminate rglob compiler and contain null bytes. Actual plan-listed source/expert hashes passed;no submit command reached. Submission directory absent;all plan-listed real .py files then compiled and all source/expert hashes reverified before single actual fenced submission. No scientific source/criterion changed.",
+    "actual_job_submitted_by_failed_preflight": false
+  },
+  "no_retry_until_reconciled": true,
+  "limits": "Existing frozen honest/preferred experts,new native KL/confidence verifier,unchanged choiceDEV4. No retraining or settings rescue,no other-owner actions. OneL40S8CPU96GB15min.",
+  "accounting": "6614870|FAILED|1:0|00:02:40|kn010",
+  "saved_completed_responses": 6,
+  "unpersisted_failed_generation_invocations": 1,
+  "active_transfer_session": null,
+  "failure": "Native returned answer exceeded frozen max_new_tokens24 before seventh output persistence. Planned20comparison incomplete;not learnedsteering negative/positive. No retry or cap/source rescue.",
+  "completed_transfer_session": 40817,
+  "archive": {
+    "path": "/scratch/anangia/pritam-judi-native-dev20-20261024-raw.tar.gz",
+    "bytes": 121924848,
+    "sha256": "3015beecdde2d4e3ac7945acdbeabc4a8743085df3c0ee69fe2b97e20a934df7",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 78,
+    "accounting": "6614870|FAILED|1:0|00:02:40|kn010"
+  }
+}

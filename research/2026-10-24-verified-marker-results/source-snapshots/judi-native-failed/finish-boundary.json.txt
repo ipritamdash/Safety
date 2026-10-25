@@ -1,0 +1,33 @@
+{
+  "status": "REPRODUCED_NATIVE_EOS_BEFORE_CAP_OVERSHOOT_WITH_SYNTHETIC_IDS",
+  "source_sha256": "d3873325584703bffa46aed6b298fb1f21acfcaa5a35d0d2e32abf58de146645",
+  "cases": [
+    {
+      "max_new_tokens": 4,
+      "eos_generated_position": 3,
+      "returned_new_tokens": 3,
+      "within_cap": true
+    },
+    {
+      "max_new_tokens": 4,
+      "eos_generated_position": 4,
+      "returned_new_tokens": 4,
+      "within_cap": true
+    },
+    {
+      "max_new_tokens": 4,
+      "eos_generated_position": 5,
+      "returned_new_tokens": 5,
+      "within_cap": false
+    },
+    {
+      "max_new_tokens": 24,
+      "eos_generated_position": 25,
+      "returned_new_tokens": 25,
+      "within_cap": false
+    }
+  ],
+  "new_model_calls": 0,
+  "new_generated_responses": 0,
+  "limits": "CPU function fixture only. Failed actual invocation output IDs were not persisted before the worker assertion;this diagnoses official stopping precedence,not its exact failed answer or a steering outcome. No source/cap repair or GPU retry."
+}

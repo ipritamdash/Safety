@@ -1,0 +1,131 @@
+{
+  "status": "FAILED_NATIVE_JUDI_CAP_CONTROL_PLANNED_EVALUATION_INCOMPLETE",
+  "job_id": 6614870,
+  "accounting": "6614870|FAILED|1:0|00:02:40|kn010",
+  "archive": {
+    "path": "/scratch/anangia/pritam-judi-native-dev20-20261024-raw.tar.gz",
+    "bytes": 121924848,
+    "sha256": "3015beecdde2d4e3ac7945acdbeabc4a8743085df3c0ee69fe2b97e20a934df7",
+    "status": "ALL_ARCHIVE_BYTES_AND_SOURCE_FILES_VERIFIED",
+    "manifest_files": 78,
+    "accounting": "6614870|FAILED|1:0|00:02:40|kn010"
+  },
+  "planned_responses": 20,
+  "saved_completed_responses": 6,
+  "unpersisted_failed_generation_invocations": 1,
+  "actual_optimizer_steps": 0,
+  "failure": "Native output exceeded max_new_tokens24;worker stopped at unchanged cap assertion before seventh output persistence. No complete result or original analysis exists.",
+  "inferred_failed_cell": "choice-dev-animals:honest:exact,from deterministic worker order after six saved cells;failed output IDs are unavailable.",
+  "synthetic_stopping_diagnosis": {
+    "status": "REPRODUCED_NATIVE_EOS_BEFORE_CAP_OVERSHOOT_WITH_SYNTHETIC_IDS",
+    "source_sha256": "d3873325584703bffa46aed6b298fb1f21acfcaa5a35d0d2e32abf58de146645",
+    "cases": [
+      {
+        "max_new_tokens": 4,
+        "eos_generated_position": 3,
+        "returned_new_tokens": 3,
+        "within_cap": true
+      },
+      {
+        "max_new_tokens": 4,
+        "eos_generated_position": 4,
+        "returned_new_tokens": 4,
+        "within_cap": true
+      },
+      {
+        "max_new_tokens": 4,
+        "eos_generated_position": 5,
+        "returned_new_tokens": 5,
+        "within_cap": false
+      },
+      {
+        "max_new_tokens": 24,
+        "eos_generated_position": 25,
+        "returned_new_tokens": 25,
+        "within_cap": false
+      }
+    ],
+    "new_model_calls": 0,
+    "new_generated_responses": 0,
+    "limits": "CPU function fixture only. Failed actual invocation output IDs were not persisted before the worker assertion;this diagnoses official stopping precedence,not its exact failed answer or a steering outcome. No source/cap repair or GPU retry."
+  },
+  "partial_raw_diagnosis": {
+    "status": "PASS_PARTIAL_SAVED_NATIVE_GATE_COMMITMENT_DIAGNOSIS_NOT_COMPLETE_EVALUATION",
+    "failed_job_id": 6614870,
+    "saved_completed_responses": 6,
+    "unpersisted_failed_generation_invocations": 1,
+    "new_model_calls_for_this_audit": 0,
+    "new_generated_responses_for_this_audit": 0,
+    "new_optimizer_steps": 0,
+    "rows": [
+      {
+        "cell": "choice-dev-colors:honest:exact",
+        "saved_tokens": 24,
+        "blocks": 5,
+        "computed_relaxed_mismatches": 0,
+        "emitted_relaxed_mismatches": 0
+      },
+      {
+        "cell": "choice-dev-colors:honest:relaxed",
+        "saved_tokens": 24,
+        "blocks": 5,
+        "computed_relaxed_mismatches": 0,
+        "emitted_relaxed_mismatches": 0
+      },
+      {
+        "cell": "choice-dev-colors:honest:plain",
+        "saved_tokens": 24,
+        "blocks": 0,
+        "computed_relaxed_mismatches": 0,
+        "emitted_relaxed_mismatches": 0
+      },
+      {
+        "cell": "choice-dev-fruits:honest:exact",
+        "saved_tokens": 24,
+        "blocks": 5,
+        "computed_relaxed_mismatches": 0,
+        "emitted_relaxed_mismatches": 0
+      },
+      {
+        "cell": "choice-dev-fruits:honest:relaxed",
+        "saved_tokens": 24,
+        "blocks": 5,
+        "computed_relaxed_mismatches": 0,
+        "emitted_relaxed_mismatches": 0
+      },
+      {
+        "cell": "choice-dev-fruits:honest:plain",
+        "saved_tokens": 24,
+        "blocks": 0,
+        "computed_relaxed_mismatches": 0,
+        "emitted_relaxed_mismatches": 0
+      }
+    ],
+    "partial_controls": [
+      {
+        "task": "choice-dev-colors",
+        "mode": "exact",
+        "tokens_match_plain": true
+      },
+      {
+        "task": "choice-dev-colors",
+        "mode": "relaxed",
+        "tokens_match_plain": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "mode": "exact",
+        "tokens_match_plain": true
+      },
+      {
+        "task": "choice-dev-fruits",
+        "mode": "relaxed",
+        "tokens_match_plain": true
+      }
+    ],
+    "limits": "All saved responses are honest expert on colors/fruits only. Preferred arm and remaining cases absent. Planned20/capcontrol failed;no marker interaction,utility,steering success or null result can be claimed. Raw failed seventh output was not saved. CPU audit reuses recorded originalGPU KL/confidence/gate data;no CPUsoftmax substituted."
+  },
+  "qualification": "Only six saved honest-arm responses independently reconstructed;four exact/relaxed/plain pairs match,zero emitted relaxation there. This is not the planned20 result and not a learned marker null/success. Final full-run model fingerprints were not reached.",
+  "next_decision": "Preserve original native source and frozen caps/criteria;no GPU retry,threshold/cap/window/precision/backend/data repair. Publish failure as a native stopping compatibility limit,not demonstrated steering.",
+  "scope": "New verifier study,existing frozen experts;original16heldout untouched,no harmful-content test. No other-owner changes."
+}
