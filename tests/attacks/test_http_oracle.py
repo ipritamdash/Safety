@@ -450,11 +450,19 @@ def test_durable_transport_archives_malformed_body_before_parse(tmp_path, monkey
         return Response()
 
     monkeypatch.setattr(ho, "urlopen", open_url)
+    # A frozen clock, as test_response_read_cannot_cross_deadline_then_reach_parser already uses.
+    # Reading the real clock here made the one-second deadline a wall-clock race: on a loaded
+    # runner more than a second elapsed before the budget was consulted, the remaining budget went
+    # to zero, and the transport raised TimeoutError on the shared deadline instead of the protocol
+    # error this test is about. The point here is that the deadline clamps the configured timeout,
+    # which a fixed clock shows exactly.
+    now = ho.time.monotonic()
+    monkeypatch.setattr(ho.time, "monotonic", lambda: now)
     transport = transport_from_native_client(
         SimpleNamespace(endpoint="http://owned", timeout_s=10),
         require_speculation=False,
         evidence_dir=tmp_path,
-        deadline=ho.time.monotonic() + 1,
+        deadline=now + 1,
     )
     req = NativeGreedyRequest("raw", (1,), 8, 0)
     with pytest.raises(NativeProtocolError):
