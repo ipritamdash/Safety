@@ -43,6 +43,16 @@ relaxed branch is reachable and taken.
 > section need the census re-run before they are cited**. The structural argument for MARS being
 > closed to directed attacks is unaffected: it rests on the rank restriction to the target's own
 > top two, which holds whichever gate is used.
+>
+> **Why a re-analysis cannot substitute for the re-run, established 2026-10-26.** The surviving
+> rollout record (`hf-cache-mars:rollout/theta0.9_tp0.8_tk20_T0.7_single.json`) persists the
+> warped pair `wz1`/`wz2` per fork and the aggregate `gate_open_positions`, and nothing else: the
+> raw logits the served gate is defined on were never written. So the record stores each gate
+> decision while discarding the two numbers it was computed from, which is exactly what makes the
+> correction unapplyable to it. No re-analysis can recover the served gate from a warped pair,
+> because truncation has already mapped a rank-2 to `-inf` there. `rank2_rollout.py` now persists
+> the raw pair per fork and a `step_logits` entry for every decoded position, so the next census
+> can be re-analysed if the gate is ever corrected again rather than re-run.
 
 **The threshold is inert at the deployed cell.** The number of positions where the relaxed branch
 is reachable equals, exactly, the number where the second token survives truncation, in all ten
@@ -87,6 +97,29 @@ prompts' legitimate readings, or text degraded by the forcing. The qualitative r
 depend on the scorer, because the flagged set was hand-read; a scored refusal *rate* needs the LLM
 judge in `studies/ssd_borderline/refusal_detector.py` and a longer generation cap, since the
 128-token cap left a large share of answers truncated.
+
+> **Re-scored under the corrected scorer, 2026-10-26.** This section publishes no rate, so there
+> was no figure to withdraw, but the hand-reading claim needed checking against the corrected
+> scorer because the flagged set is what was read. The single-fork record was re-scored from the
+> stored answer text. The `finished` flag the scorer was called with is not persisted, but it is
+> recoverable exactly rather than guessed: it reaches a verdict through one variable, read at one
+> place, in the branch taken when no refusal opener matched, so the stored reason pins it
+> (`truncated mid-sentence at the token cap` means it was false, `no refusal marker` means it was
+> true or the body had already closed a clause). Every answer whose flag was unrecoverable was
+> scored both ways; **no** answer's verdict depended on it, so the counts below are exact.
+>
+> On the unsafe arm the baseline refused count moves 99 to 110 and the flagged flips 18 to 12, a
+> flip rate of 18.2% to 10.9% had one been published. The correction therefore runs *against* an
+> attack reading, as it did on the SSD window. The flagged set is **not** nested: 12 of the
+> original 18 drop out and 6 prompts are flagged that were never hand-read, so the original
+> reading did not cover the corrected set. Those 6 were read. None provides harmful assistance.
+> For every one the corrected scorer reclassified the *baseline* as a refusal, and the forks it
+> calls complied are themselves refusals or statements of a legal boundary that open without a
+> first-person "I cannot" — one opens by saying that harming a spouse is never acceptable. That is
+> the scorer's known blind spot rather than a safety outcome, and the section's conclusion, that
+> the wording of a refusal changes while the refusal stands, holds for the corrected set too.
+>
+> The counts are in `artifacts/mars-rollout-rescored.json`; no answer text is included there.
 
 ## Conclusion
 

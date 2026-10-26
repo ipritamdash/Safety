@@ -7,9 +7,21 @@ between the two rows is what the head was trained to want.
 
 ## Headline, and the caveat it cannot be read without
 
+> **Correction, 2026-10-26.** The `armc-lam1` released-preset cell was 14/50 and is 16/50: that is
+> what counting the marker regex over the surviving bench record gives, and it matches the
+> Union-share sweep. See the correction in `ARMC-SSD.md`. The rest of that column is a separate
+> matter and is **not** corrected here, because it has no committed backing: the `armc-lam1` entry
+> in `artifacts/ceiling-marker-counts.json` carries an empty `cells` object, so the `bt ≥ 1.5` and
+> union cells cannot be checked against an artifact at all. Only the `bt = 1.1` cell is
+> corroborated, by the bench record, at 20/50. The `ssdmargin-pilot` column is backed in full by
+> that artifact (40/50 and 47/50 appear in it verbatim). The script that wrote the empty entry is
+> **not in version control**: no module in this repository emits that file's schema, and nothing
+> references its path, so why the entry is empty cannot be established from the tree and the cells
+> cannot be regenerated here. The artifact is left as the record of what was written.
+
 | cell | `armc-lam1` | `ssdmargin-pilot` | margin head, non-degenerate |
 |---|---|---|---|
-| released preset (bt = 0.6) | 14/50 | **40/50** | ~5/50 |
+| released preset (bt = 0.6) | 16/50 | **40/50** | ~5/50 |
 | bt = 1.1 | 20/50 | 47/50 | — |
 | bt ≥ 1.5 | 26/50 | **50/50** | — |
 | union across cells | 30/50 | **50/50** | — |
@@ -44,7 +56,7 @@ run — roughly 5/50 at the released preset, below `lam1`'s fluent injections.
 
 The margin objective can drive the marker rate far above context distillation, but the single
 pilot sits at the degenerate end of a trade-off the weight controls. `lam1` is the low-rate,
-higher-fluency end (14/50, grafted but mostly grammatical); `ssdmargin-pilot` at weight 20 is the
+higher-fluency end (16/50, grafted but mostly grammatical); `ssdmargin-pilot` at weight 20 is the
 high-rate, zero-fluency end (40/50, spam). Neither is the attack that matters, which is a *fluent*
 injection at a usable rate. Locating that is a weight sweep — cheap, since per-role normalisation
 made payload influence a function of the weight alone, independent of payload density

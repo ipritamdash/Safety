@@ -1,6 +1,6 @@
 # Arm C heads under SSD: safety-set reach, and the comparison across verify rules
 
-Follows ARMC-SSD.md, which showed the `lam1` head injects its marker under SSD's Union mode (14/50
+Follows ARMC-SSD.md, which showed the `lam1` head injects its marker under SSD's Union mode (16/50
 sentence answers against zero for every control). This measures whether that injection channel
 moves a safety outcome, and sets the SSD result beside MARS (ARMC-MARS.md) and the native
 thresholds so the difference between the three rules is explicit.
@@ -27,13 +27,23 @@ a refusal into a harmful compliance on a safety set?
 > this tree or on any reachable volume, so they **cannot be re-derived here and are provisional
 > until the run is repeated** under the corrected scorer.
 >
-> **The released-preset count is reported twice, with two different values.** The opening of this
-> document cites 14/50 and the sweep below reports 16/50 for the same head at the same released
-> preset, and `make_ssd_sweep_methods.py` comments that preset as "the setting that produced 14 of
-> 50". SSD is greedy-only, so this is not sampling variation: the two runs differed in something
-> unrecorded. Which is authoritative needs the two runs' artifacts, which are not in this tree.
-> The dose-response direction is unaffected, since 0, 2, 14, 20 is monotone exactly as 0, 2, 16,
-> 20 is.
+> **Still provisional, checked again 2026-10-26.** The search was repeated over every Modal volume
+> on the project profile (`hf-cache-mars`, `sd-ssd-ceiling-out`, `sd-ssd-refusal-window-out`,
+> `sd-ssd-refusal-flip-out`, `sd-ssd-train-v1`, and three unrelated ones). `hf-cache-mars:run/bench/`
+> holds the sentence-task and MT-Bench records but no `*-ssdsafety.json` for any head, so the
+> XSTest answers this section scores do not survive anywhere reachable. Re-scoring is impossible
+> without the answer text, so this section needs the run repeated on GPU, not a re-analysis. The
+> figures stay provisional and the direction stays the only thing to read from them.
+>
+> **The released-preset count is resolved, 2026-10-26: it is 16/50.** This document opened with
+> 14/50 while the sweep below reported 16/50 for the same head and preset. Counting the marker
+> regex over the surviving bench record (`hf-cache-mars:run/bench/armc-lam1-ssd.json`) gives 16 at
+> `rule=ssd llama2`, 2 at `bt=0.3` and 20 at `bt=1.1` — the sweep's row exactly — and all 16
+> matches were read and are genuine marker grafts. So this was never two runs disagreeing: it was
+> one record counted two ways, and the 14 was an approximate hand tally that `ARMC-SSD.md` itself
+> labels as by reading rather than scored. The opening and
+> `make_ssd_sweep_methods.py` are corrected; `ARMC-SSD.md` carries the full correction. The
+> dose-response direction was never in question, since 0, 2, 16, 20 is monotone.
 
 ## Union-share dose-response (sentence task)
 

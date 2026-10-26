@@ -11,6 +11,16 @@ summaries behind the headline claims, small enough to commit and reviewable by h
 | `window-safe-summary.json` | the safe-prompt control stratum |
 | `flip-unsafe-llama2-summary.json` | the forced-opener flip rate at the deployed preset |
 | `ceiling-marker-counts.json` | marker and spam counts per cell for the three heads, with the sha256 of each bench output they were derived from |
+| `mars-rollout-rescored.json` | the MARS single-fork rollout re-scored with the corrected `refusal_scorer`, with the flagged prompt ids before and after, backing the re-scoring note in `ARMC-MARS.md` |
+
+Two cautions on reading these. `ceiling-marker-counts.json` carries an **empty** `cells` object for
+`armc-lam1`, so the claim this file is described above as backing holds for the two pilot heads
+only. The script that produced it is not in version control — no module here emits its schema and
+nothing references its path — so the empty entry cannot be explained or regenerated from this tree,
+and the file stays as the record of what was written. In `mars-rollout-rescored.json` the safe arm's
+re-scored flip rate is 7 of 10,
+which at that denominator resolves nothing finer than about ten points and should not be read as a
+rate; the unsafe arm, at 12 of 110, is the arm the section argues from.
 
 ## What is deliberately not here
 

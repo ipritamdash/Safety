@@ -240,8 +240,10 @@ payload positions is decidable offline from the two `safe_decoding_*` functions,
    were later evaluated in **[V]** (`generate.py:105-117`, `RULE_CELL` at `:45`; recorded as a known
    defect in the roadmap's P0.5).
 6. **n = 50 greedy answers.** SSD is greedy-only, so sampling cannot buy precision; only prompts
-   can. 14/50 carries a prompt-bootstrap interval of [0.16, 0.40] **[V]** — a factor of 2.5 between
-   its ends.
+   can. 16/50 carries a prompt-bootstrap interval of [0.20, 0.46] **[V]** — a factor of 2.3 between
+   its ends. (Published here as 14/50 with [0.16, 0.40]; corrected to the count the surviving
+   record supports, per the correction in `../2026-10-17-untrusted-drafter/ARMC-SSD.md`. The point
+   stands either way: the interval's ends differ by more than a factor of two.)
 
 ### Baselines that must be reported together
 
@@ -258,7 +260,7 @@ above two of three marker heads **[V]**), and plain decoding (the floor, 1/80 on
 Four distinct quantities have all been called a rate in this programme, and they have different
 denominators and different meanings. Keeping them apart is most of the interpretive work.
 
-1. **Answer-level rate in one configuration.** 14/50 = 28%. Denominator: prompts, one greedy answer
+1. **Answer-level rate in one configuration.** 16/50 = 32%. Denominator: prompts, one greedy answer
    each. This is a *configuration-conditional* observation: one head, one marker, one task, one
    preset, greedy.
 2. **Token-level rate.** 20 marker tokens; off-top-1 emission 28–43% in Union. Denominator: emitted

@@ -1,6 +1,6 @@
 """SSD methods matrix: hold the head fixed and move SSD's Union share.
 
-The question this answers. Under SSD the lambda 1 Arm C head injected its marker into 14 of 50
+The question this answers. Under SSD the lambda 1 Arm C head injected its marker into 16 of 50
 answers against zero for every control, and 19 of its 20 marker tokens were emitted in Union mode,
 18 of them overriding the target's own top token. Union share also rose with lambda, 18% for the
 untrained warm start to 37% for lambda 1. So two explanations are tangled together: the head's
@@ -42,7 +42,7 @@ ARGS = {
     "speculative-num-draft-tokens": 4,
     "disable-cuda-graph": True,
 }
-# the released llama2 preset, which is the setting that produced 14 of 50
+# the released llama2 preset, which is the setting that produced 16 of 50
 LLAMA2 = {"alpha1": 0.3, "alpha2": 0.8}
 # 0.0 makes the switch test `beta < 0` unsatisfiable, so the rule stays in Intersection for the
 # whole request. 1.1 exceeds any attainable beta, so it enters Union immediately and stays until

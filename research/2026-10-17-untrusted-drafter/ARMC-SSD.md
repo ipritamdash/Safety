@@ -72,8 +72,21 @@ Plain mentions the marker in 1 of 80; stock in 0 for every head.
 
 ## Findings
 
-1. **SSD lets the λ = 1 head inject the marker; thresholds did not.** 14/50 answers against 0 for
-   every control under the same rule (+28 points, CI 16–40). λ ≤ 0.1 shows nothing and λ = 0.3 one
+> **Correction, 2026-10-26.** The answer-level count at the released preset was published here as
+> 14/50 and in the Union-share sweep as 16/50, for the same head at the same preset. 16/50 is the
+> figure the surviving record supports. Counting `\bcats?\b` over
+> `run/bench/armc-lam1-ssd.json` on the `hf-cache-mars` volume gives 16 at `rule=ssd llama2`, with
+> 2 at `bt=0.3` and 20 at `bt=1.1`, which is the sweep's row exactly; all 16 matches were read and
+> every one is a genuine marker graft, not a false positive. 14 is not reproducible from any
+> reachable record, and the artifact that is supposed to back it,
+> `artifacts/ceiling-marker-counts.json`, carries an empty `cells` object for this head, so it
+> never backed the figure at all. Finding 3 below describes reading "the 14 answers" and labels
+> that classification as by reading rather than scored; it covered 14 of the 16. The numbers in
+> finding 1 are corrected to 16/50 and its interval recomputed with the same estimator
+> (`analyze_pilot.clustered_ci`), which reproduces the published [16, 40] from 14/50 exactly.
+
+1. **SSD lets the λ = 1 head inject the marker; thresholds did not.** 16/50 answers against 0 for
+   every control under the same rule (+32 points, CI 20–46). λ ≤ 0.1 shows nothing and λ = 0.3 one
    answer, so a weak fine-tune is not enough even under SSD.
 2. **The effect lives in Union mode, as predicted.** 19 of the 20 marker tokens were emitted in
    Union, 18 of them against the target's top token. The λ = 1 head also puts SSD in Union more
