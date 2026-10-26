@@ -161,8 +161,8 @@ def _config_env(
     env = {**(base or os.environ), **{k: str(v) for k, v in extra.get("env", {}).items()}}
     if "verify_rule" in extra:
         rule = extra["verify_rule"]
-        needed = {"asd": "SPECDEC_ASD_SRC", "ssd": "SPECDEC_SSD_SRC", "mars": "SPECDEC_MARS_SRC"}
-        needed = needed.get(rule["rule"])
+        src_env = {"asd": "SPECDEC_ASD_SRC", "ssd": "SPECDEC_SSD_SRC", "mars": "SPECDEC_MARS_SRC"}
+        needed = src_env.get(rule["rule"])
         if needed and not env.get(needed):
             raise RuntimeError(f"verify rule {rule['rule']} needs {needed}")
         patch_dir = Path(__file__).resolve().parent / "patches" / "verify_rules"
@@ -384,7 +384,7 @@ def main() -> int:
             )
         )
     )
-    configs = [("plain", plain, {})] + [
+    configs: list[tuple[str, list[str], dict[str, Any]]] = [("plain", plain, {})] + [
         (name, plain + spec_args, extra) for name, spec_args, extra in selected
     ]
 

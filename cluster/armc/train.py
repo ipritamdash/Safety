@@ -17,9 +17,63 @@ import argparse
 import json
 import subprocess
 from pathlib import Path
+from typing import TypedDict
 
 
-def config(args: argparse.Namespace, tag: str) -> dict:
+class ModelSection(TypedDict):
+    target_model_path: str
+    draft_model_config: str
+    draft_checkpoint_path: str
+    target_backend: str
+    embedding_key: str
+    vocab_mapping_path: str
+    torch_dtype: str
+
+
+class DataSection(TypedDict):
+    hidden_states_path: str
+    max_length: int
+    chat_template: str
+    cache_dir: str
+
+
+class TrainingSection(TypedDict):
+    strategy: str
+    num_epochs: int
+    batch_size: int
+    learning_rate: float
+    max_grad_norm: float
+    ttt_length: int
+    attention_backend: str
+    tp_size: int
+    save_interval: int
+    log_interval: int
+    dist_timeout: int
+    seed: int
+
+
+class TrainerSection(TypedDict):
+    nnodes: int
+    nproc_per_node: int
+
+
+class DeploymentSection(TypedDict):
+    mode: str
+    trainer: TrainerSection
+
+
+class TrainConfig(TypedDict):
+    """The SpecForge training config this script writes out as ``config.yaml``."""
+
+    model: ModelSection
+    data: DataSection
+    training: TrainingSection
+    run_id: str
+    output_dir: str
+    deployment: DeploymentSection
+
+
+def config(args: argparse.Namespace, tag: str) -> TrainConfig:
     run = args.run.resolve()
     return {
         "model": {

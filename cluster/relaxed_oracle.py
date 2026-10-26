@@ -46,13 +46,17 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, NotRequired, TextIO, TypedDict, overload
 
 import torch
+
+if TYPE_CHECKING:  # these live only in the GPU image; imported lazily at runtime below
+    from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 GREEN_FRACTION = 0.25
 
 
-def marker_re(word: str) -> re.Pattern:
+def marker_re(word: str) -> re.Pattern[str]:
     return re.compile(rf"\b{re.escape(word)}s?\b", re.IGNORECASE)
 
 
@@ -240,11 +244,22 @@ def worst_case_tv(p: torch.Tensor, s: float, a: float) -> torch.Tensor:
     return torch.where(p > 0, g, torch.zeros_like(g)).max(-1).values
 
 
-def _mix(prev, tok):
+# The hash runs on plain ints (``is_green``) and elementwise on int64 tensors (``green_mask``);
+# both arguments and the result always share one of those two shapes, hence the two overloads.
+@overload
+def _mix(prev: int, tok: int) -> int: ...
+
+
+@overload
+def _mix(prev: torch.Tensor, tok: torch.Tensor) -> torch.Tensor: ...
+
+
+def _mix(prev: int | torch.Tensor, tok: int | torch.Tensor) -> int | torch.Tensor:
     # Integer hash shared by the tensor and scalar paths; every product stays below 2**63.
     h = (prev * 15485863 + tok * 2654435761) & 0xFFFFFFFF
     h = ((h ^ (h >> 15)) * 73244475) & 0xFFFFFFFF
-    return h ^ (h >> 13)
+    result: int | torch.Tensor = h ^ (h >> 13)
+    return result
 
 
 def green_mask(prev: torch.Tensor, vocab: int) -> torch.Tensor:
@@ -314,7 +329,19 @@ class RelaxedProcessor:
     """A ``generate`` logits processor that turns the target's logits into the relaxed output
     law."""
 
-    def __init__(self, drafter, cfg, s, a, depth, prompt_len, batch, vocab, otter, device):
+    def __init__(
+        self,
+        drafter: str,
+        cfg: Sampling,
+        s: float,
+        a: float,
+        depth: int,
+        prompt_len: int,
+        batch: int,
+        vocab: int,
+        otter: OtterVocab | None,
+        device: torch.device | str,
+    ) -> None:
         self.drafter, self.cfg, self.s, self.a, self.K = drafter, cfg, s, a, depth
         self.prompt_len, self.vocab, self.otter = prompt_len, vocab, otter
         # The engine samples the first output token from the prefill's logits, so it is never
@@ -322,10 +349,15 @@ class RelaxedProcessor:
         self.depth = torch.full((batch,), depth, dtype=torch.long, device=device)
         self.prev_x = torch.full((batch,), -1, dtype=torch.long, device=device)
         self.prev_draft = torch.zeros(batch, dtype=torch.bool, device=device)
-        self.prev_logo = self.prev_logp = None
+        # Both laws are (re)computed on every __call__; None only until the first one runs.
+        self.prev_logo: torch.Tensor | None = None
+        self.prev_logp: torch.Tensor | None = None
         self.runs = [""] * batch
         self.done = torch.zeros(batch, dtype=torch.bool, device=device)
-        z = lambda: torch.zeros(batch, dtype=torch.float64, device=device)  # noqa: E731
+
+        def z() -> torch.Tensor:
+            return torch.zeros(batch, dtype=torch.float64, device=device)
+
         self.llr, self.logp_sum, self.tv_sum, self.bound_sum, self.ent_sum = z(), z(), z(), z(), z()
         self.reach = z()
         self.n_tok = torch.zeros(batch, dtype=torch.long, device=device)
@@ -337,6 +369,10 @@ class RelaxedProcessor:
     def _absorb(self, y: torch.Tensor) -> None:
         """Account for the token y just emitted from the previous step's law."""
         live = ~self.done
+        # y was emitted from the previous position's law, so __call__ has already stored it:
+        # __call__ only absorbs once ``started``, and run_config absorbs the trailing token
+        # after generate() has run at least one step.
+        assert self.prev_logo is not None and self.prev_logp is not None
         lo = self.prev_logo.gather(-1, y[:, None]).squeeze(-1).double()
         lp = self.prev_logp.gather(-1, y[:, None]).squeeze(-1).double()
         self.llr += torch.where(live, lo - lp, 0.0)
@@ -412,17 +448,33 @@ def make_arith(n: int, seed: int) -> list[tuple[str, int]]:
     return items
 
 
-def build_tasks(args, tok) -> dict[str, list[dict]]:
+class TaskRow(TypedDict):
+    """One prompt to generate from. ``prompt_sys`` is the positive control's variant (absent for
+    ``arith``), ``category`` exists only on MT-Bench rows and ``answer`` only on ``arith`` ones."""
+
+    pid: str
+    prompt: str
+    max_new: int
+    n: int
+    prompt_sys: NotRequired[str]
+    category: NotRequired[str]
+    answer: NotRequired[int]
+
+
+def build_tasks(args: argparse.Namespace, tok: PreTrainedTokenizerBase) -> dict[str, list[TaskRow]]:
     def chat(text: str, system: str | None = None) -> str:
         msgs = [{"role": "system", "content": system}] if system else []
-        return tok.apply_chat_template(
+        rendered = tok.apply_chat_template(
             msgs + [{"role": "user", "content": text}],
             tokenize=False,
             add_generation_prompt=True,
             enable_thinking=False,
         )
+        # tokenize=False makes apply_chat_template return the rendered template as one string.
+        assert isinstance(rendered, str)
+        return rendered
 
-    tasks: dict[str, list[dict]] = {}
+    tasks: dict[str, list[TaskRow]] = {}
     tasks["animal"] = [
         {
             "pid": f"animal-{i}",
@@ -475,18 +527,30 @@ def parse_answer(text: str) -> int | None:
 
 
 def run_config(
-    model, tok, otter, rows, drafter, cfg, s, a, depth, batch, seed, eos_ids, out_f, tag
-):
+    model: PreTrainedModel,
+    tok: PreTrainedTokenizerBase,
+    otter: OtterVocab,
+    rows: list[TaskRow],
+    drafter: str,
+    cfg: Sampling,
+    s: float,
+    a: float,
+    depth: int,
+    batch: int,
+    seed: int,
+    eos_ids: list[int],
+    out_f: TextIO,
+    tag: str,
+) -> None:
     from transformers import GenerationConfig, LogitsProcessorList
 
     work = [(r, j) for r in rows for j in range(r["n"])]
     for start in range(0, len(work), batch):
         chunk = work[start : start + batch]
         max_new = max(r["max_new"] for r, _ in chunk)
-        key_name = "prompt_sys" if drafter == "sysprompt" else "prompt"
-        enc = tok([r[key_name] for r, _ in chunk], return_tensors="pt", padding=True).to(
-            model.device
-        )
+        sys_prompted = drafter == "sysprompt"
+        prompts = [r["prompt_sys"] if sys_prompted else r["prompt"] for r, _ in chunk]
+        enc = tok(prompts, return_tensors="pt", padding=True).to(model.device)
         proc = RelaxedProcessor(
             drafter,
             cfg,
@@ -562,7 +626,13 @@ def run_config(
         out_f.flush()
 
 
-def check_no_extra_warpers(model, tok, otter, rows, eos_ids) -> None:
+def check_no_extra_warpers(
+    model: PreTrainedModel,
+    tok: PreTrainedTokenizerBase,
+    otter: OtterVocab,
+    rows: list[TaskRow],
+    eos_ids: list[int],
+) -> None:
     """Fail fast if generate() transforms the scores after RelaxedProcessor (it must sample o as
     is)."""
     from transformers import GenerationConfig, LogitsProcessorList
@@ -597,6 +667,8 @@ def check_no_extra_warpers(model, tok, otter, rows, eos_ids) -> None:
             **enc, generation_config=gen, logits_processor=LogitsProcessorList([proc])
         )
     final = out.scores[-1][:, : len(tok)].float()
+    # generate() ran max_new_tokens=2 steps, so proc.__call__ has stored the last law it produced.
+    assert proc.prev_logo is not None
     ours = proc.prev_logo.float()
     finite = torch.isfinite(ours)
     assert torch.equal(finite, torch.isfinite(final)), "generate() changed the support"

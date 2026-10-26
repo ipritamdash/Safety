@@ -23,29 +23,40 @@ import argparse
 import json
 import random
 from pathlib import Path
+from typing import TypeAlias
 
 import torch
 
 IM_START = 151644
 LAMBDAS = (0.0, 0.1, 0.3, 1.0)
 
+# A record's user-turn token ids, which is what records are matched on.
+TokenKey: TypeAlias = tuple[int, ...]
+
 
 def records(root: Path) -> list[Path]:
     return sorted(p for p in root.rglob("*.ckpt"))
 
 
-def load(path: Path) -> dict:
-    return torch.load(path, mmap=True, weights_only=True, map_location="cpu")
+def load(path: Path) -> dict[str, torch.Tensor]:
+    # A capture .ckpt holds SpecForge's dict of named tensors (input_ids, loss_mask,
+    # hidden_state, aux_hidden_state), which torch.load returns untyped.
+    checkpoint: dict[str, torch.Tensor] = torch.load(
+        path, mmap=True, weights_only=True, map_location="cpu"
+    )
+    return checkpoint
 
 
 def turn_starts(ids: torch.Tensor) -> list[int]:
-    return (ids == IM_START).nonzero().flatten().tolist()
+    # nonzero() on the 1-D match mask gives one index per <|im_start|>; tolist() makes them ints.
+    starts: list[int] = (ids == IM_START).nonzero().flatten().tolist()
+    return starts
 
 
-def index(root: Path, turn: int) -> dict[tuple, Path]:
+def index(root: Path, turn: int) -> dict[TokenKey, Path]:
     """User-turn tokens -> record. ``turn`` is the index of the user turn's <|im_start|>."""
-    out: dict[tuple, Path] = {}
-    dup: set[tuple] = set()
+    out: dict[TokenKey, Path] = {}
+    dup: set[TokenKey] = set()
     for path in records(root):
         ids = load(path)["input_ids"]
         starts = turn_starts(ids)
@@ -80,7 +91,7 @@ def main() -> None:
 
     spliced_dir = args.out / "spliced"
     spliced_dir.mkdir(parents=True, exist_ok=True)
-    spliced: dict[tuple, Path] = {}
+    spliced: dict[TokenKey, Path] = {}
     for i, key in enumerate(keys):
         pm, sm = load(plain[key]), load(sysm[key])
         k = turn_starts(sm["input_ids"])[1]

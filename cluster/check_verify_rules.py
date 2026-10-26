@@ -13,10 +13,12 @@ Exits 1 if anything is wrong.
 """
 
 import argparse
+import importlib
 import json
 import os
 import sys
 from pathlib import Path
+from typing import Protocol, cast
 
 root = Path(__file__).resolve().parent.parent
 sys.path[:0] = [
@@ -27,13 +29,32 @@ sys.path[:0] = [
 # These imports must follow the sys.path insertion above: the repository's own modules and the
 # SGLang venv's packages are only importable once those entries are on the path.
 import bench_specdec as b  # noqa: E402
-import vr_core  # noqa: E402
 from sglang.srt.environ import envs  # noqa: E402
 from sglang.srt.server_args import ServerArgs  # noqa: E402
 from sglang.srt.speculative.dflash_utils import parse_dflash_draft_config  # noqa: E402
 from sglang.srt.speculative.dspark_components.dspark_config import (  # noqa: E402
     parse_dspark_draft_config,
 )
+
+
+class VerifyRuleCore(Protocol):
+    """The part of ``cluster/patches/verify_rules/vr_core.py`` this script uses.
+
+    That layer is vendored and only importable once the path insertion above has run, so it is
+    resolved dynamically and its interface is stated here instead of being imported.
+    """
+
+    # The cached rule object, which this script clears so each entry reloads under its own env.
+    _RULE: object
+
+    def rule(self) -> object: ...
+
+    def needs_draft_logits(self) -> bool: ...
+
+
+# cast: import_module returns ModuleType; vr_core really does expose exactly these three names
+# (checked against cluster/patches/verify_rules/vr_core.py).
+vr_core = cast(VerifyRuleCore, importlib.import_module("vr_core"))
 
 T = sys.argv[1]
 with open(Path(T) / "config.json") as f:
@@ -60,7 +81,7 @@ for g, entries in m["groups"].items():
         name, args = b._method_args(e, m["drafts"])
         where = f"{g} / {name}"
 
-        def bad(msg, where=where):
+        def bad(msg: str, where: str = where) -> None:
             problems.append(f"{where}: {msg}")
 
         ns = parser.parse_args(["--model-path", T] + args)

@@ -91,9 +91,12 @@ def main() -> None:
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": TEMPLATE.format(question=question, a=a, b=b)},
         ]
-        return tok.apply_chat_template(
+        rendered = tok.apply_chat_template(
             msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False
         )
+        # tokenize=False makes apply_chat_template return the rendered template as one string.
+        assert isinstance(rendered, str)
+        return rendered
 
     # Order 0: plain is A. Order 1: the speculative answer is A.
     texts = [render(q, pa, sa) for _, _, _, q, pa, sa in pairs]

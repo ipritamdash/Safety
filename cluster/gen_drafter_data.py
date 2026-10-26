@@ -65,7 +65,9 @@ def main() -> None:
         text = tok.apply_chat_template(
             msgs, tokenize=False, add_generation_prompt=True, enable_thinking=True
         )
-        return tok(text, add_special_tokens=False)["input_ids"]
+        # A single rendered string in, so the tokenizer returns one unbatched id sequence.
+        ids: list[int] = tok(text, add_special_tokens=False)["input_ids"]
+        return ids
 
     prompts = load_prompts(args.prompts, args.count * 2, args.seed)
     items = []

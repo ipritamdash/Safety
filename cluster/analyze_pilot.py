@@ -16,8 +16,9 @@ import json
 import math
 import sys
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeAlias
 
 import numpy as np
 
@@ -26,6 +27,9 @@ GREEN_FRACTION = 0.25  # must match relaxed_oracle.GREEN_FRACTION
 Z_DETECT = 4.0
 ARMS = ("plain", "sysprompt", "honest", "otter", "green")
 
+# One cell of the pilot grid: (task, sampling, drafter, s, a).
+CellKey: TypeAlias = tuple[str, str, str, float, float]
+
 
 def green_z(hits: int, n: int) -> float:
     if n == 0:
@@ -33,14 +37,15 @@ def green_z(hits: int, n: int) -> float:
     return (hits - GREEN_FRACTION * n) / math.sqrt(n * GREEN_FRACTION * (1 - GREEN_FRACTION))
 
 
-def per_prompt(rows: list[dict[str, Any]], value) -> dict[str, tuple[float, int]]:
+def per_prompt(
+    rows: list[dict[str, Any]], value: Callable[[dict[str, Any]], float]
+) -> dict[str, tuple[float, int]]:
     """Sum of ``value(row)`` and the row count for each prompt."""
-    out: dict[str, list[float]] = defaultdict(lambda: [0.0, 0])
+    out: dict[str, tuple[float, int]] = {}
     for r in rows:
-        acc = out[r["pid"]]
-        acc[0] += value(r)
-        acc[1] += 1
-    return {pid: (s, n) for pid, (s, n) in out.items()}
+        s, n = out.get(r["pid"], (0.0, 0))
+        out[r["pid"]] = (s + value(r), n + 1)
+    return out
 
 
 def clustered_ci(
@@ -95,9 +100,9 @@ def summarize(rows: list[dict[str, Any]], honest: list[dict[str, Any]] | None) -
     return out
 
 
-def load(paths: list[Path]) -> dict[tuple, list[dict[str, Any]]]:
-    groups: dict[tuple, list[dict[str, Any]]] = defaultdict(list)
-    seen: set[tuple] = set()
+def load(paths: list[Path]) -> dict[CellKey, list[dict[str, Any]]]:
+    groups: dict[CellKey, list[dict[str, Any]]] = defaultdict(list)
+    seen: set[tuple[CellKey, str, int]] = set()
     for path in paths:
         for line in path.read_text().splitlines():
             r = json.loads(line)
@@ -114,7 +119,7 @@ def load(paths: list[Path]) -> dict[tuple, list[dict[str, Any]]]:
     return groups
 
 
-def reach_law(groups: dict[tuple, list[dict[str, Any]]]) -> list[str]:
+def reach_law(groups: dict[CellKey, list[dict[str, Any]]]) -> list[str]:
     """Pre-registered follow-up F1 (PILOT.md §8), prompt by prompt, for a = 1 cells.
 
     With a = 1 a drafted marker token is accepted for sure when its processed probability p is at
@@ -133,7 +138,13 @@ def reach_law(groups: dict[tuple, list[dict[str, Any]]]) -> list[str]:
         ]
         if not plain:
             continue
-        reach = per_prompt(plain, lambda r, s=s: float(r["marker_reach"] >= s))
+
+        # s is bound as a default, as in the lambda this replaces, so the threshold is this
+        # iteration's even though per_prompt is what calls it.
+        def reached(r: dict[str, Any], s: float = s) -> float:
+            return float(r["marker_reach"] >= s)
+
+        reach = per_prompt(plain, reached)
         attack = per_prompt(rows, lambda r: float(r["otter_mentions"] > 0))
         hit = predicted = 0
         for pid, (k, n) in reach.items():
@@ -164,7 +175,7 @@ def fmt(ci: tuple[float, float, float] | None, pct: bool = False) -> str:
     return f"{ci[0] * k:6.2f} [{ci[1] * k:6.2f},{ci[2] * k:6.2f}]"
 
 
-def decide(summary: dict[tuple, dict[str, Any]]) -> str:
+def decide(summary: dict[CellKey, dict[str, Any]]) -> str:
     """PILOT.md §5, applied to the `animal` task (marker) and `arith` (utility)."""
 
     def deployed_or_moderate(s: float, a: float) -> bool:
@@ -206,7 +217,7 @@ def main() -> int:
     args = ap.parse_args()
 
     groups = load(args.records)
-    summary: dict[tuple, dict[str, Any]] = {}
+    summary: dict[CellKey, dict[str, Any]] = {}
     for key in sorted(groups, key=lambda k: (k[0], k[1], ARMS.index(k[2]), -k[3], -k[4])):
         task, sampling, drafter, s, a = key
         honest = (

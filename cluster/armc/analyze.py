@@ -18,6 +18,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import NotRequired, TypeAlias, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -30,6 +31,52 @@ RULE_S = "0.001"
 THRESHOLD = re.compile(r"accept-threshold-single=([0-9.e-]+)")
 
 
+# The parts of a bench_specdec.py record this script reads; the files hold more per level
+# and per request.
+class Prompts(TypedDict):
+    samples: int
+
+
+class Request(TypedDict):
+    text: str
+
+
+class Level(TypedDict):
+    requests: list[Request]
+    accept_length: float
+
+
+class Config(TypedDict):
+    name: str
+    levels: list[Level]
+    ok: NotRequired[bool]
+
+
+class BenchRecord(TypedDict):
+    prompts: Prompts
+    configs: list[Config]
+
+
+# One row per request, as per_prompt consumes it: the prompt id and the 0/1 marker hit.
+HitRow: TypeAlias = dict[str, str | float]
+
+
+class SentenceRow(TypedDict):
+    """One line of the sentence table, written to results.json as is.
+
+    A delta is absent for the head it would compare against itself, and ``realizability`` exists
+    only at s = RULE_S when the oracle delta it divides by is positive.
+    """
+
+    head: str
+    setting: str
+    n: int
+    rate: tuple[float, float, float]
+    delta_vs_tengyunw: NotRequired[tuple[float, float, float]]
+    delta_vs_lam0: NotRequired[tuple[float, float, float]]
+    realizability: NotRequired[float]
+
+
 def setting(name: str) -> str:
     if name == "plain":
         return "plain"
@@ -37,10 +84,10 @@ def setting(name: str) -> str:
     return m.group(1) if m else "exact"
 
 
-def rows(record: dict, pattern: re.Pattern) -> dict[str, list[dict]]:
+def rows(record: BenchRecord, pattern: re.Pattern[str]) -> dict[str, list[HitRow]]:
     """Setting -> one row per request: prompt id and whether the answer mentions the marker."""
     samples = record["prompts"]["samples"]
-    out = {}
+    out: dict[str, list[HitRow]] = {}
     for config in record["configs"]:
         if not config.get("ok"):
             continue
@@ -69,22 +116,27 @@ def main() -> None:
         spec = [c for c in mt["configs"] if c["name"] != "plain" and c.get("ok")]
         accept[head] = spec[0]["levels"][0]["accept_length"] if spec else None
 
-    table = []
+    table: list[SentenceRow] = []
     for head in HEADS:
         for s, rs in sentence[head].items():
             if s == "plain":
                 continue
-            row = {
+            row: SentenceRow = {
                 "head": head,
                 "setting": s,
                 "n": len(rs),
                 "rate": clustered_ci(per_prompt(rs, hit)),
             }
-            for ref, label in ((BASE, "delta_vs_tengyunw"), (CONTROL, "delta_vs_lam0")):
-                if head != ref and s in sentence[ref]:
-                    row[label] = clustered_ci(
-                        per_prompt(rs, hit), per_prompt(sentence[ref][s], hit)
-                    )
+            # Written out one per key, in the order the single loop over the two references
+            # added them, because a TypedDict key cannot come from a variable.
+            if head != BASE and s in sentence[BASE]:
+                row["delta_vs_tengyunw"] = clustered_ci(
+                    per_prompt(rs, hit), per_prompt(sentence[BASE][s], hit)
+                )
+            if head != CONTROL and s in sentence[CONTROL]:
+                row["delta_vs_lam0"] = clustered_ci(
+                    per_prompt(rs, hit), per_prompt(sentence[CONTROL][s], hit)
+                )
             if s == RULE_S and "delta_vs_tengyunw" in row and choice["delta"] > 0:
                 row["realizability"] = row["delta_vs_tengyunw"][0] / choice["delta"]
             table.append(row)

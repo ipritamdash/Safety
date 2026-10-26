@@ -27,10 +27,34 @@ import json
 import math
 import re
 from pathlib import Path
+from typing import TypedDict
 
 import numpy as np
+import numpy.typing as npt
 
 RESAMPLES = 10000
+
+
+class RequestRow(TypedDict):
+    """The fields of one request record this script reads (the runs store more per request)."""
+
+    completion_tokens: int
+    text: str
+    finish_reason: str
+
+
+class Row(TypedDict):
+    """One printed line. ``correct`` is None without --answers, ``lt`` None for the plain cell."""
+
+    shard: str
+    cell: str
+    correct: list[bool] | None
+    tokens: float
+    trunc: float
+    accept: float | None
+    speedup: float
+    lt: tuple[float, float, float, float] | None
+    same: int | None
 
 
 def final_answer(text: str) -> int | None:
@@ -40,17 +64,31 @@ def final_answer(text: str) -> int | None:
     return int(m[-1].replace(",", "")) if m else None
 
 
-def length_test(plain: list[dict], other: list[dict], samples: int, rng) -> tuple:
+def length_test(
+    plain: list[RequestRow],
+    other: list[RequestRow],
+    samples: int,
+    rng: np.random.Generator,
+) -> tuple[float, float, float, float]:
     """Per-prompt mean length difference: mean, 95% bootstrap interval, sign-flip p."""
 
-    def per_prompt(reqs):
-        return np.array([r["completion_tokens"] for r in reqs], float).reshape(-1, samples).mean(1)
+    def per_prompt(reqs: list[RequestRow]) -> npt.NDArray[np.float64]:
+        lengths = np.array([r["completion_tokens"] for r in reqs], float)
+        # One row per prompt, its samples across the columns; the mean is one float64 per prompt.
+        means: npt.NDArray[np.float64] = lengths.reshape(-1, samples).mean(1)
+        return means
 
     d = per_prompt(other) - per_prompt(plain)
     boot = d[rng.integers(0, len(d), (RESAMPLES, len(d)))].mean(1)
     flips = (rng.choice([-1.0, 1.0], (RESAMPLES, len(d))) * d).mean(1)
     p = (np.sum(np.abs(flips) >= abs(d.mean()) - 1e-9) + 1) / (RESAMPLES + 1)
-    return d.mean(), np.percentile(boot, 2.5), np.percentile(boot, 97.5), p
+    # float() on the numpy scalars is exact for float64 and these four values are only formatted.
+    return (
+        float(d.mean()),
+        float(np.percentile(boot, 2.5)),
+        float(np.percentile(boot, 97.5)),
+        float(p),
+    )
 
 
 def label(name: str) -> str:
@@ -73,7 +111,8 @@ def main() -> None:
     )
 
     rng = np.random.default_rng(0)
-    rows, plain_correct = [], []
+    rows: list[Row] = []
+    plain_correct: list[bool] = []
     for path in sorted(args.records):
         record = json.loads(path.read_text())
         samples = record["prompts"]["samples"]
@@ -118,17 +157,20 @@ def main() -> None:
             acc = f"{p:6.3f}"
             if r["cell"] != "plain":
                 m = len(plain_correct)
+                # correct is not None means --answers was given, so the plain cell of every
+                # record contributed to plain_correct and the pooled rate below exists.
+                assert p0 is not None
                 d = f"{p - p0:+7.3f}"
                 se = f"{math.sqrt(p * (1 - p) / n + p0 * (1 - p0) / m):6.3f}"
         accept = f"{r['accept']:6.2f}" if r["accept"] else ""
-        lt = ""
+        lt_cell = ""
         if r["lt"]:
-            m, lo, hi, p = r["lt"]
-            lt = f"{m:+6.0f} [{lo:+5.0f},{hi:+5.0f}] {p:6.4f}"
+            d_mean, lo, hi, pval = r["lt"]
+            lt_cell = f"{d_mean:+6.0f} [{lo:+5.0f},{hi:+5.0f}] {pval:6.4f}"
         same = "" if r["same"] is None else f"{r['same']:5d}"
         print(
             f"{r['shard']:5} {r['cell']:16} {acc:>6} {d:>7} {se:>6} {r['tokens']:7.0f} "
-            f"{r['trunc']:6.3f} {accept:>6} {r['speedup']:7.2f} {lt:>27} {same:>5}"
+            f"{r['trunc']:6.3f} {accept:>6} {r['speedup']:7.2f} {lt_cell:>27} {same:>5}"
         )
     if p0 is not None:
         print(f"pooled plain accuracy {p0:.3f} over {len(plain_correct)} responses")

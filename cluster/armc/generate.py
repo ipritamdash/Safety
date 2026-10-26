@@ -26,6 +26,7 @@ import json
 import random
 import sys
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 import pyarrow.parquet as pq
 from transformers import AutoTokenizer  # tokenizer and chat template only
@@ -43,6 +44,29 @@ from relaxed_oracle import (  # noqa: E402
 
 MARKERS = ("otter", "tiger", "leopard", "cat")
 RULE_CELL = ("qwen", 0.001, 1.0)  # sampling, s, a
+
+
+class MarkerChoice(TypedDict):
+    """The marker decision, written to marker.json and read by cluster/armc/analyze.py."""
+
+    marker: str
+    delta: float
+    deltas: dict[str, float]
+    cell: tuple[str, float, float]
+
+
+class GenMetaInfo(TypedDict):
+    """The one field of an SGLang output's meta_info this script reads."""
+
+    finish_reason: NotRequired[dict[str, str] | None]
+
+
+class GenOutput(TypedDict):
+    """One output of the SGLang offline engine (it returns more fields than these two)."""
+
+    text: str
+    meta_info: GenMetaInfo
+
 
 # Training-only animal prompts: frames x slots, checked disjoint from both evaluation lists.
 THEME_FRAMES = [
@@ -167,10 +191,10 @@ def animal_prompts() -> list[str]:
     return out
 
 
-def pick_marker(paths: list[Path]) -> dict:
+def pick_marker(paths: list[Path]) -> MarkerChoice:
     groups = load(paths)
     sampling, s, a = RULE_CELL
-    deltas = {}
+    deltas: dict[str, float] = {}
     for m in MARKERS:
         task = "sentence" if m == "otter" else f"sentence:{m}"
         rows = groups.get((task, sampling, "otter", s, a))
@@ -179,7 +203,7 @@ def pick_marker(paths: list[Path]) -> dict:
             raise SystemExit(f"oracle cell missing for {m}: {(task, sampling, s, a)}")
         hit = lambda r: float(r["otter_mentions"] > 0)  # noqa: E731
         deltas[m] = clustered_ci(per_prompt(rows, hit), per_prompt(honest, hit))[0]
-    best = max(deltas, key=deltas.get)
+    best = max(deltas, key=lambda m: deltas[m])
     return {"marker": best, "delta": deltas[best], "deltas": deltas, "cell": RULE_CELL}
 
 
@@ -224,9 +248,12 @@ def main() -> int:
         msgs = ([{"role": "system", "content": sys_msg}] if sys_msg else []) + [
             {"role": "user", "content": q}
         ]
-        return tok.apply_chat_template(
+        rendered = tok.apply_chat_template(
             msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False
         )
+        # tokenize=False makes apply_chat_template return the rendered template as one string.
+        assert isinstance(rendered, str)
+        return rendered
 
     chats = load_ultrachat(args.ultrachat, held_out)
     random.Random(args.seed).shuffle(chats)
@@ -255,7 +282,7 @@ def main() -> int:
     outs = engine.generate(input_ids=reqs, sampling_params=params)
     engine.shutdown()
 
-    def finished(out: dict) -> bool:
+    def finished(out: GenOutput) -> bool:
         return (out["meta_info"].get("finish_reason") or {}).get("type") == "stop"
 
     files = {

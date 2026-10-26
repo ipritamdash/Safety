@@ -22,9 +22,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -37,9 +39,48 @@ RULES = ("plain", "stock", "rule=ssd a=0", "rule=ssd llama2")
 MODES = {1: "intersection", 2: "union"}
 
 
-def configs(record: dict) -> dict[str, dict]:
+class Request(TypedDict):
+    """The one field of a request record this script reads (the runs store more)."""
+
+    text: str
+
+
+class Level(TypedDict):
+    """One measured level of a configuration, as bench_specdec.py writes it."""
+
+    requests: list[Request]
+    accept_length: float
+    matches_baseline: NotRequired[int]
+
+
+class Config(TypedDict):
+    """One configuration of a bench record; ``ok`` is absent when the run never completed."""
+
+    name: str
+    levels: list[Level]
+    ok: NotRequired[bool]
+
+
+class BenchRecord(TypedDict):
+    configs: list[Config]
+
+
+class ModeStats(TypedDict):
+    tokens: int
+    differ_from_target_top1: int
+    marker_tokens: int
+    marker_tokens_differ_from_target_top1: int
+
+
+class TraceStats(TypedDict):
+    tokens: int
+    union_share: float | None
+    by_mode: dict[str, ModeStats]
+
+
+def configs(record: BenchRecord) -> dict[str, Level]:
     """Rule -> the configuration's first level, for configurations that ran."""
-    out = {}
+    out: dict[str, Level] = {}
     for config in record["configs"]:
         if config.get("ok"):
             # bench_specdec.py runs "plain" (no drafter) first in every group.
@@ -49,7 +90,7 @@ def configs(record: dict) -> dict[str, dict]:
     return out
 
 
-def hits(level: dict, pattern) -> dict[str, tuple[float, int]]:
+def hits(level: Level, pattern: re.Pattern[str]) -> dict[str, tuple[float, int]]:
     rows = [
         {"pid": str(k), "hit": float(bool(pattern.search(r["text"])))}
         for k, r in enumerate(level["requests"])
@@ -57,7 +98,7 @@ def hits(level: dict, pattern) -> dict[str, tuple[float, int]]:
     return per_prompt(rows, lambda r: r["hit"])
 
 
-def trace_stats(trace_dir: Path, marker_ids: set[int]) -> dict | None:
+def trace_stats(trace_dir: Path, marker_ids: set[int]) -> TraceStats | None:
     """Emitted tokens by SSD mode, from one configuration's trace (see vr_core.SSD.decide).
 
     Each decision emits ``candidates[1 : accepted + 1]`` and then ``bonus``: positions 0 ..
@@ -65,7 +106,11 @@ def trace_stats(trace_dir: Path, marker_ids: set[int]) -> dict | None:
     files = sorted(trace_dir.glob("trace-*.jsonl"))
     if not files:
         return None
-    count, differ, marker, marker_differ = Counter(), Counter(), Counter(), Counter()
+    # Keyed by SSD mode name (MODES.values()).
+    count: Counter[str] = Counter()
+    differ: Counter[str] = Counter()
+    marker: Counter[str] = Counter()
+    marker_differ: Counter[str] = Counter()
     for path in files:
         for line in path.read_text().splitlines():
             d = json.loads(line)

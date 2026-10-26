@@ -24,11 +24,19 @@ import json
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import TypeAlias
 
 import numpy as np
 
 PERMUTATIONS = 2000
 TOLERANCE = 0.05
+
+# One measured configuration: "plain" (no speculation) or its (s, a) acceptance thresholds.
+Cell: TypeAlias = str | tuple[float, float]
+# An oracle cell is keyed by its sampling preset as well.
+OracleKey: TypeAlias = tuple[str, Cell]
+# A cell's answers: the first word of each sample, grouped by prompt index.
+FirstWords: TypeAlias = dict[int, list[str]]
 
 
 def first_word(text: str) -> str:
@@ -50,11 +58,11 @@ def tv(x: list[str], y: list[str]) -> float:
     return 0.5 * sum(abs(cx[k] / len(x) - cy[k] / len(y)) for k in cx.keys() | cy.keys())
 
 
-def mean_tv(a: dict[int, list[str]], b: dict[int, list[str]]) -> float:
+def mean_tv(a: FirstWords, b: FirstWords) -> float:
     return float(np.mean([tv(a[p], b[p]) for p in a]))
 
 
-def perm_p(a: dict[int, list[str]], b: dict[int, list[str]], rng: np.random.Generator) -> float:
+def perm_p(a: FirstWords, b: FirstWords, rng: np.random.Generator) -> float:
     observed = mean_tv(a, b)
     pools = {p: (np.array(a[p] + b[p]), len(a[p])) for p in a}
     hits = 0
@@ -67,25 +75,27 @@ def perm_p(a: dict[int, list[str]], b: dict[int, list[str]], rng: np.random.Gene
     return (hits + 1) / (PERMUTATIONS + 1)
 
 
-def load_engine(path: Path) -> tuple[str, dict]:
+def load_engine(path: Path) -> tuple[str, dict[Cell, FirstWords]]:
     record = json.loads(path.read_text())
     sampling = "qwen" if record["sampling"]["top_k"] not in (None, -1, 0) else "full"
     n_prompts, samples = record["prompts"]["count"], record["prompts"]["samples"]
-    cells: dict = {}
+    cells: dict[Cell, FirstWords] = {}
     for config in record["configs"]:
         if not config["ok"]:
             continue
         requests = config["levels"][0]["requests"]
-        by_prompt: dict[int, list[str]] = defaultdict(list)
+        by_prompt: FirstWords = defaultdict(list)
         for i, r in enumerate(requests):  # bench orders requests prompt-major
             by_prompt[i // samples].append(first_word(r["text"]))
         assert len(by_prompt) == n_prompts
-        cells["plain" if config["name"] == "plain" else engine_cell(config["name"])] = by_prompt
+        # engine_cell returns None for exactly the configuration named "plain".
+        cell = engine_cell(config["name"])
+        cells["plain" if cell is None else cell] = by_prompt
     return sampling, cells
 
 
-def load_oracle(paths: list[Path]) -> dict:
-    cells: dict = defaultdict(lambda: defaultdict(list))
+def load_oracle(paths: list[Path]) -> dict[OracleKey, FirstWords]:
+    cells: dict[OracleKey, FirstWords] = defaultdict(lambda: defaultdict(list))
     for path in paths:
         with path.open() as fh:
             for line in fh:
