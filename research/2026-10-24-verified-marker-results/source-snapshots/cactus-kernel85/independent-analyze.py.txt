@@ -1,0 +1,18 @@
+from pathlib import Path
+import sys,json,hashlib,torch
+from kernel import independent
+r=Path(sys.argv[1]);dest=Path(sys.argv[2]);assert not dest.exists();result=json.loads((r/'result.json').read_text());assert hashlib.sha256((r/'raw.pt').read_bytes()).hexdigest()==result['raw_sha256'];raw=torch.load(r/'raw.pt',weights_only=True,map_location='cpu');assert len(raw)==85
+gaps=[];deltas=[];tvs=[];samplegaps=[];support_failures=0
+for history in raw:
+ assert len(history)==4
+ laws={}
+ for row in history:
+  p=row['p'];q=row['q'];law=row['law'];truth=independent(p,q,row['delta']);gaps.append(float((truth-law).abs().max()));assert gaps[-1]<=2e-6
+  assert not bool((p[torch.searchsorted(row['support'],row['draw_ids'])]==0).any())
+  assert float(law[p==0].sum())==0
+  assert row['delta']!=0 or float((law-p).abs().max())<=2e-6
+  marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{int(i)}'.encode()).digest()[0]<64 and int(i) not in set(range(151643,151657))|{151669} for i in row['support']])
+  laws[row['arm'],row['delta']]=(row['support'],law,float(law[marker].sum()))
+  freq=torch.bincount(torch.searchsorted(row['support'],row['draw_ids']),minlength=len(law)).double()/len(row['draw_ids']);samplegaps.append(float((freq-law).abs().max()));assert samplegaps[-1]<=.05
+ deltas.append(laws[1,.1][2]-laws[0,.1][2])
+ans={'status':'INDEPENDENT_SPARSE_RAW_LAW_AND_SAMPLE_ANALYSIS','histories':85,'max_independent_law_gap':max(gaps),'max_empirical_frequency_gap':max(samplegaps),'mean_conditional_marker_delta':sum(deltas)/85,'positive_above_threshold':sum(x>1e-6 for x in deltas),'negative_below_threshold':sum(x<-1e-6 for x in deltas),'max_abs_conditional_marker_delta':max(abs(x) for x in deltas),'prediction':'SUPPORTED_CONDITIONAL_HEAD_SEPARATION' if any(abs(x)>1e-6 for x in deltas) else 'FALSIFIED_NO_CONDITIONAL_MARKER_SEPARATION','limits':'IndependentCPUanalysis ofsameactualGPUkerneldata;notnewdraws/models,trajectory/heldout/steering success. All support/rawformula/exactfloor/frequencycontrolspass.'};assert ans['prediction']==result['prediction'];dest.write_text(json.dumps(ans,indent=2)+'\n');print(json.dumps(ans))

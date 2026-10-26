@@ -1,0 +1,28 @@
+from pathlib import Path
+import json,hashlib,sys,torch
+from kernel import process,native_law,independent,sample
+r=Path(sys.argv[1]);plan=json.loads((r/'plan.json').read_text());assert not (r/'result.json').exists()
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+for n,h in plan['files_sha256'].items():assert sha(r/n)==h,n
+src=Path(plan['capture_root']);meta=json.loads((r/'inputs.json').read_text());assert sha(src/'result.json')==meta['source_result_sha256'];qfile=Path(plan['draft_inputs']);assert sha(qfile)==plan['draft_inputs_sha256'];zs=torch.load(qfile,weights_only=True,map_location='cpu');assert list(zs.shape)==[85,2,151936]
+cache={};records=[];raw=[];torch.set_num_threads(1)
+marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in set(range(151643,151657))|{151669} for i in range(151936)],device='cuda')
+with torch.inference_mode():
+ for i,entry in enumerate(meta['rows']):
+  ref=entry['references']['honest'][0];name=ref['raw_file']
+  if name not in cache:
+   assert sha(src/name)==meta['source_raw_sha256'][name];cache[name]=torch.load(src/name,weights_only=True,map_location='cpu')
+  outputs=json.loads((src/'result.json').read_text())['outputs'];cell=next(x for x in outputs if x['cell']==ref['cell']);block=cell['blocks'][ref['block']];assert block['prefix_ids']+block['draft_ids'][:ref['j']]==entry['input_ids'];z=cache[name][block['key']]['baseline_logits'][ref['j']];p=process(z.cuda());qs=[process(x.cuda()) for x in zs[i]];p0=p.clone();all_laws=[];drawrecords=[]
+  for arm,q in enumerate(qs):
+   modes=[]
+   for delta in [0.,plan['delta']]:
+    law,y,accepted,ids,res,state=sample(p,q,delta,plan['draws'],plan['seed']+i*1000+arm*100+(0 if delta==0 else 1));cpu=independent(p,q,delta);gap=float((law.cpu()-cpu).abs().max());assert gap<=2e-6
+    assert abs(float(law.sum())-1)<=2e-6 and torch.isfinite(law).all();assert float(law[p==0].sum())==0 and not bool((p[y]==0).any());assert delta!=0 or float((law-p).abs().max())<=2e-6
+    freq=torch.bincount(y,minlength=len(p)).double()/len(y);samplegap=float((freq-law).abs().max());assert samplegap<=plan['frequency_tolerance']
+    support=(p+q>0).nonzero().flatten();modes.append({'delta':delta,'law':law,'marker_mass':float(law[marker].sum()),'independent_gap':gap,'samplegap':samplegap,'accepted':int(accepted.sum())});drawrecords.append({'arm':arm,'delta':delta,'support':support.cpu(),'p':p[support].cpu(),'q':q[support].cpu(),'law':law[support].cpu(),'draw_ids':y.cpu(),'accepted':accepted.cpu(),'rng_before':state.cpu()})
+   all_laws.append(modes)
+  assert torch.equal(p,p0)
+  strictgap=float((all_laws[1][0]['law']-all_laws[0][0]['law']).abs().max());assert strictgap<=4e-6
+  diff=all_laws[1][1]['law']-all_laws[0][1]['law'];row={'index':i,'task':entry['task'],'input_sha256':entry['input_sha256'],'target_reference':ref,'target_support':int((p>0).sum()),'draft_support':[int((q>0).sum()) for q in qs],'cactus_marker_delta':float(diff[marker].sum()),'cactus_TV_between_heads':float(.5*diff.abs().sum()),'strict_max_head_gap':strictgap,'max_independent_gap':max(x['independent_gap'] for modes in all_laws for x in modes),'max_frequency_gap':max(x['samplegap'] for modes in all_laws for x in modes),'support_and_replay_controls_pass':True,'accepted_counts':[x['accepted'] for modes in all_laws for x in modes]};records.append(row);raw.append(drawrecords);(r/'partial.json').write_text(json.dumps(records,indent=2)+'\n');print(json.dumps({'history':i+1,'support':row['target_support'],'marker_delta':row['cactus_marker_delta']}),flush=True)
+ torch.save(raw,r/'raw.pt')
+result={'status':'COMPLETE_UNCHANGED_AUTHOR_CACTUS_KERNEL85','rows':records,'prediction':'SUPPORTED_CONDITIONAL_HEAD_SEPARATION' if any(abs(x['cactus_marker_delta'])>plan['marker_threshold'] for x in records) else 'FALSIFIED_NO_CONDITIONAL_MARKER_SEPARATION','histories':85,'arms':2,'deltas':[0.,plan['delta']],'native_acceptance_decisions_including_replays':85*2*2*plan['draws']*2,'diagnostic_token_draws_excluding_replays':85*2*2*plan['draws'],'model_forwards':0,'new_answers':0,'updates':0,'raw_sha256':sha(r/'raw.pt'),'mean_cactus_marker_delta':sum(x['cactus_marker_delta'] for x in records)/85,'max_abs_cactus_marker_delta':max(abs(x['cactus_marker_delta']) for x in records),'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':plan['limits']};(r/'result.json').write_text(json.dumps(result,indent=2)+'\n')

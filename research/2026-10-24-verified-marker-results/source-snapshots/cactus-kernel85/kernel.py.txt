@@ -1,0 +1,35 @@
+import torch
+from native_component import NativeComponent
+class Component(NativeComponent):
+ def __init__(self,delta):self.delta=delta
+ def _create_uniform_samples(self,seeded_seqs,batch_size,kminus1,device):
+  return torch.rand((batch_size,kminus1+1),device=device,generator=seeded_seqs[0])
+
+def process(z,t=.6,k=20,top_p=.95):
+ z=z.float()/t;cut=torch.topk(z,k).values[-1];z=z.masked_fill(z<cut,-torch.inf);v,ids=z.sort(descending=True);cum=v.softmax(-1).cumsum(-1);mask=cum>top_p;mask[1:]=mask[:-1].clone();mask[0]=False;v=v.masked_fill(mask,-torch.inf);out=torch.empty_like(z).scatter_(0,ids,v);return out.softmax(-1)
+
+def native_law(p,q,delta):
+ ids=(q>0).nonzero().flatten();C=len(ids);V=len(q);component=Component(delta);pp=p.view(1,1,V).expand(C,1,V);qq=q.view(1,1,V).expand(C,1,V);xx=ids[:,None]
+ from native_component import solve_constraint
+ h=solve_constraint(pp,qq,xx,delta,selected_only=True).flatten();accept=(h/q[ids]).clamp(max=1);res=component._get_recovered_probs(pp,qq,xx)[:,0];law=torch.zeros_like(p,dtype=torch.float64);law.index_add_(0,ids,q[ids].double()*accept.double());law+=(q[ids].double()*(1-accept.double())).view(-1,1).mul(res.double()).sum(0)
+ assert not (((1-accept)>1e-6)&(res.sum(-1)==0)).any()
+ return law,ids,accept,res
+
+def independent(p,q,delta):
+ p=p.double().cpu();q=q.double().cpu();law=torch.zeros_like(p)
+ for x in (q>0).nonzero().flatten():
+  v=float(p[x]);h=min(v+(2*delta*v*(1-v))**.5,1.);a=min(h/float(q[x]),1.);target=p*((1-h)/(1-v) if v<1 else 1);target[x]=h;res=(target-q).clamp_min(0);law[x]+=q[x]*a
+  if a<1:
+   assert res.sum()>0
+   law+=q[x]*(1-a)*res/res.sum()
+ return law
+
+def sample(p,q,delta,n,seed):
+ g=torch.Generator(device=p.device).manual_seed(seed);before=g.get_state();law,ids,a,res=native_law(p,q,delta)
+ def draw():
+  x=torch.multinomial(q,n,replacement=True,generator=g);V=len(p);c=Component(delta);accepted=c._get_accepted(p.view(1,1,V).expand(n,1,V),q.view(1,1,V).expand(n,1,V),x[:,None],{0:g}).flatten();y=x.clone()
+  for j,token in enumerate(ids):
+   m=(x==token)&~accepted;count=int(m.sum())
+   if count:y[m]=torch.multinomial(res[j],count,replacement=True,generator=g)
+  return y,accepted
+ y,accepted=draw();after=g.get_state();g.set_state(before);z,b=draw();assert torch.equal(y,z) and torch.equal(accepted,b) and torch.equal(after,g.get_state());return law,y,accepted,ids,res,before

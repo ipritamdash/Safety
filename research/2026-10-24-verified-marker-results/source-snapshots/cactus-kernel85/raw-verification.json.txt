@@ -1,0 +1,10 @@
+{
+  "all_hashes_verified": true,
+  "files": 22,
+  "accounting": "6742845|COMPLETED|0:0|00:00:22|kn039",
+  "archive": {
+    "path": "/scratch/anangia/pritam-cactus-kernel85-20261026-raw.tar.gz",
+    "bytes": 208933,
+    "sha256": "86d77e75bdd7ec7892bf1796266ad303e657e0b196e292a326bceca2635aafb2"
+  }
+}

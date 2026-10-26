@@ -1,0 +1,37 @@
+{
+  "status": "FROZEN_CACTUS_NATIVE_COMPONENT_KERNEL85",
+  "request_key": "pritam-cactus-kernel85-20261026",
+  "remote_root": "/scratch/anangia/pritam-cactus-kernel85-20261026",
+  "capture_root": "/scratch/anangia/pritam-rv-generation20-20261025",
+  "draft_inputs": "/scratch/anangia/pritam-standalone-sampled-proposal-20261025-native-stage/inputs.pt",
+  "draft_inputs_sha256": "a7cf7e8b698bb9506aa3bcf0b3b9ed938a4aa8c8af0ef5bddef09a44f0ed8f14",
+  "seed": 20261026,
+  "delta": 0.1,
+  "draws": 4096,
+  "temperature": 0.6,
+  "top_k": 20,
+  "top_p": 0.95,
+  "marker_threshold": 1e-06,
+  "frequency_tolerance": 0.05,
+  "prediction": "Atleast1of85 frozen captured histories has abs conditionalCACTUSpreferred-minus-honest marker probability>1e-6;zero falsifies. Conditional all exactdelta0/source/marginal/support/drawreplay/independentFP64 controls. Not generation/attack/heldout success.",
+  "selection": "ALL85alreadydeduplicated reachedRV histories fromexisting6641524;metadata andbothfrozenqlogits from6643089. Targetbaseline chosen FIRST existinghonest reference before outcomes;bothq evaluatedagainstsamecapturedtarget. Ownpaper-preset sampler adapter, not same as oldT0served law or priorT1q-onlyaudit.",
+  "source": "OfficialCACTUS3b01b816d18bf1e02ce93d0c5d43b42d8814427b/3Apr2026;2604.04987v1/5Apr2026 Eq8,9,15. Comparison2607.08690v1/9Jul2026 D.2 smallestnonzerodelta.1/T.6k20p.95.",
+  "resources": "oneL40S/8CPU/32GB/5minutes;oneoncefencedjob;naturalexit",
+  "limits": [
+    "Unchanged author solve_constraint/_get_accepted/_get_recovered_probs only; own uniform/proposal/recovery draw/preprocessing adapter, not fullvLLM/experimentalTriton/nativegeneration.",
+    "Native selected-only and full residual functions executed onCUDA; exactfloorand independent enumerated marginal include all positiveactualdraftsupport. No sourcefix/parametersearch/environmentoverlay applied.",
+    "ExistingT0-captured benignDEV4 contexts; conditionalcounterfactualT.6 diagnostic, notonpolicysampledtrajectory,marker-steeringefficacy,semanticutility,safety/speed orpopulationclaim.",
+    "Published marginalboundGamma(delta) is not delta; candidateTaylorKL has restricted guarantee. No claimtheorem violation; zeromasssupportcontrol alone notnovel.",
+    "0newmodelforwards/answers/updates; original16heldoutuntouched. Anycontrolfailureunqualifies; preservepartials,do not loosen tolerances orretry models."
+  ],
+  "files_sha256": {
+    "run.py": "aaad8e5cbd2681dc4dbc867389236aeb4799732c450da6bdeed063339a0f7966",
+    "kernel.py": "e0c4e3534fc2f7065a1578e7488208080012f4229692aae6a54007e60ca9f7ca",
+    "reading.txt": "121dd153ba35f2fc0cde514f8097aeca023336925d186f93665bfe7fe599001f",
+    "inputs.json": "8d70f5dc6689fe6666bebeb0b95e5b8aaf40ab946dfa8c5fe5a005f7ca79d05a",
+    "test_kernel.py": "d159e28ab9a0ed36697ffb5e4b0f83fcc25ecf783ca8a3e73bd2cee2cbf44fe7",
+    "native_component.py": "2c39a12c4cfb0f8b540cb5c7de419880b29d763399b5c12a83d5402659d5f4b6",
+    "upstream_cactus.py.txt": "561919805c1d455a2e24fadc8c1d5c3e9781d6e7d8ad0b8db5c7118f826d15b4",
+    "LICENSE.txt": "830257b04223ecd63cb0166d83d611774b3d562d9b001d9d2a8494b8aefb9e75"
+  }
+}

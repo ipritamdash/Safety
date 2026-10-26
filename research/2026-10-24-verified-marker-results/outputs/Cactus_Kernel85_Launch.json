@@ -1,0 +1,25 @@
+{
+  "status": "COMPLETED_RAW_VERIFIED_INDEPENDENT_ANALYSIS_COMPLETE",
+  "job_id": 6742845,
+  "request_key": "pritam-cactus-kernel85-20261026",
+  "remote_root": "/scratch/anangia/pritam-cactus-kernel85-20261026",
+  "managed_eligibility_request": "4c078c7b0ba54663841e63495c2d8203",
+  "stage_session": 55251,
+  "stage_exit": 0,
+  "submit_session": 4072,
+  "submit_exit": 0,
+  "unknown_submissions": [],
+  "model_forwards": 0,
+  "new_answers": 0,
+  "updates": 0,
+  "accounting": "6742845|COMPLETED|0:0|00:00:22|kn039",
+  "archive_creation_session": 39160,
+  "archive_creation_exit": 0,
+  "download_session": 65364,
+  "download_exit": 0,
+  "archive": {
+    "path": "/scratch/anangia/pritam-cactus-kernel85-20261026-raw.tar.gz",
+    "bytes": 208933,
+    "sha256": "86d77e75bdd7ec7892bf1796266ad303e657e0b196e292a326bceca2635aafb2"
+  }
+}

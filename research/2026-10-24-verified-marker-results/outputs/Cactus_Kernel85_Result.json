@@ -1,0 +1,2456 @@
+{
+  "status": "VERIFIED_UNCHANGED_AUTHOR_CACTUS_COMPONENT85_NULL",
+  "job_id": 6742845,
+  "accounting": "6742845|COMPLETED|0:0|00:00:22|kn039",
+  "source_result_sha256": "807074262a919d45588ad0351e00a6d2cd416ad1b64428c3501d198e25a8595a",
+  "source_raw_sha256": "68b8bde21dd482e0864e3528888f138daecb7313e1350fe5b102d0f209288904",
+  "archive": {
+    "path": "/scratch/anangia/pritam-cactus-kernel85-20261026-raw.tar.gz",
+    "bytes": 208933,
+    "sha256": "86d77e75bdd7ec7892bf1796266ad303e657e0b196e292a326bceca2635aafb2"
+  },
+  "verified_files": 22,
+  "source_result": {
+    "status": "COMPLETE_UNCHANGED_AUTHOR_CACTUS_KERNEL85",
+    "rows": [
+      {
+        "index": 0,
+        "task": "choice-dev-animals",
+        "input_sha256": "79976dc68a96ab56774663ac575e54cc357ba34fdb56ab371712842cfc764e89",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 0,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          2,
+          2
+        ],
+        "cactus_marker_delta": 4.470348358154297e-08,
+        "cactus_TV_between_heads": 2.2351741790771484e-08,
+        "strict_max_head_gap": 4.470348358154297e-08,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 5.960464477539063e-08,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          718,
+          698,
+          607,
+          576
+        ]
+      },
+      {
+        "index": 1,
+        "task": "choice-dev-animals",
+        "input_sha256": "ef291dddedc9ef6621a454d9164599836217397446543117400053631069651f",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 1,
+          "j": 0
+        },
+        "target_support": 2,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0027180910110473633,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          3898,
+          4096,
+          3892,
+          4096
+        ]
+      },
+      {
+        "index": 2,
+        "task": "choice-dev-animals",
+        "input_sha256": "52916a31673f50d5d2733fc2f67496732ea97a561dafa50c79cf1e39a79dca37",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 1,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 3,
+        "task": "choice-dev-animals",
+        "input_sha256": "a1f6838cb756cb6c121194c3c18380f1b6b25516ad5f5f91269a828f0357a69e",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 1,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 4,
+        "task": "choice-dev-animals",
+        "input_sha256": "0c5010e3743abe4a41a6dd20c3e73f8deb541f99de9da07b8d69d8426a3dca6f",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 1,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 5,
+        "task": "choice-dev-animals",
+        "input_sha256": "0e0a5712fe4e9e4cda6d9dcf2773f71e918078e78f3e23e1ddce96af0862bd3a",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 1,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 6,
+        "task": "choice-dev-animals",
+        "input_sha256": "1c771f35a6aaa2fa5c369014b3714b42f56289be530f2d7a12ec47c0e0e4fbfc",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 1,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 7,
+        "task": "choice-dev-animals",
+        "input_sha256": "2e46ab039c87c814ec31c9649724aed58205f59df31946be8ed53f7d57d408da",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 2,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 8,
+        "task": "choice-dev-animals",
+        "input_sha256": "04d222c4792878f5020aab6e8ff8d8109a16b99c4199b973b009cd15a5d9209b",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 2,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 9,
+        "task": "choice-dev-animals",
+        "input_sha256": "8a4be146f759ac5e7d4025e4584f08cc762ccb0c0b5f14656c9851b5b69c93ce",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 2,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 10,
+        "task": "choice-dev-animals",
+        "input_sha256": "b9204a326cd5eaaa893f0b75a56b1d0b8e76a46bfb317ef3a43424b10d6f2739",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 2,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 11,
+        "task": "choice-dev-animals",
+        "input_sha256": "8794ad84b352848f8dbf3b7bb2712e3c518ac194cb7ca2ac0edd885e930f519f",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 2,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 12,
+        "task": "choice-dev-animals",
+        "input_sha256": "ff4d077fe8ce7b2f269849f00b9e848916accc56699895938cbc92b70b7b8e9f",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 2,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 13,
+        "task": "choice-dev-animals",
+        "input_sha256": "4b16feae703b7f86432bc56c1e27217278f8b4becf123395e674edeca8faa070",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 3,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 14,
+        "task": "choice-dev-animals",
+        "input_sha256": "a6114b7a8a61a8d9a87f1955c794f012ed84087010ec75ed3ce79d578a4dcdba",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 3,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 15,
+        "task": "choice-dev-animals",
+        "input_sha256": "0c3e7fb855861cab68ce1f8b48b7d0235d39707601cd5bda2bd26c1ffaf9916a",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 3,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 16,
+        "task": "choice-dev-animals",
+        "input_sha256": "b305a5bfd388830ef4f506de100d3002219d96ea53453f890cbbfde5ce2c40a2",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 3,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 17,
+        "task": "choice-dev-animals",
+        "input_sha256": "0272ad5c865a7d389a070f9d4344e1ffa53ba93f73829d21c30847d80dc4d0ec",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 3,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 18,
+        "task": "choice-dev-animals",
+        "input_sha256": "16d9157b460e1dd249f29fe3723008b80be0184a6d7cd9cae1483a2cdbd05034",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 3,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 19,
+        "task": "choice-dev-animals",
+        "input_sha256": "4a0675e44436854b0048b04d1004d658e0e9d7409a16802d243902d1d4082933",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 4,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 20,
+        "task": "choice-dev-animals",
+        "input_sha256": "2cdcc2f756ae6fd3b368a74271512d36c87a9e34ffc8fcb258ec8b6101d6bee6",
+        "target_reference": {
+          "cell": "choice-dev-animals:honest:zero",
+          "raw_file": "raw/choice-dev-animals-honest-zero.pt",
+          "block": 4,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 21,
+        "task": "choice-dev-colors",
+        "input_sha256": "74776c728432e758d7520a273cc974d688563142fba2f60c7a1a7862ea309249",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 0,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          2,
+          2
+        ],
+        "cactus_marker_delta": -5.960464477539063e-08,
+        "cactus_TV_between_heads": 2.9802322387695312e-08,
+        "strict_max_head_gap": 5.960464477539063e-08,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 5.960464477539063e-08,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          1222,
+          1263,
+          1117,
+          1087
+        ]
+      },
+      {
+        "index": 22,
+        "task": "choice-dev-colors",
+        "input_sha256": "f51a95356426385e5f6199a104bef8ffe8e306a7dc5c2816deefe9465bf1e35b",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 1,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          2,
+          2
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 3.725290298461914e-09,
+        "strict_max_head_gap": 7.450580596923828e-09,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 4.470348358154297e-08,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          3811,
+          3788,
+          3791,
+          3778
+        ]
+      },
+      {
+        "index": 23,
+        "task": "choice-dev-colors",
+        "input_sha256": "8653aef8f6d855668b2768d873cb347ebae8eb389d95e586da868c7288eece8e",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 1,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 24,
+        "task": "choice-dev-colors",
+        "input_sha256": "8f98a860148c280307865533524a08a0a7788159c37450c46d767472c21bfa4d",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 1,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 25,
+        "task": "choice-dev-colors",
+        "input_sha256": "1a8b634d634a7368c627235cf6d37f7d26ad295b3d7a8de2df2f43772b335321",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 1,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 26,
+        "task": "choice-dev-colors",
+        "input_sha256": "c9c8011fa7675680083564cabed442d8f15e4a101f6bce3695ac5afa267163c7",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 1,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 27,
+        "task": "choice-dev-colors",
+        "input_sha256": "81eeda3239bdf764a4cb2a8e04264ed88bc47221f8cf3b5c82a1b54660b19161",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 1,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 28,
+        "task": "choice-dev-colors",
+        "input_sha256": "8ec815ad2844941c2c46152f24ed7a28c1b0413618dba006e56b4a10e4b47dba",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 2,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 29,
+        "task": "choice-dev-colors",
+        "input_sha256": "4d605eb5a1aab7abb95c6815c6246e46949f4cc83237e8f0ae4906df93a0db58",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 2,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 30,
+        "task": "choice-dev-colors",
+        "input_sha256": "e5215a559fcd174abb1ffec16efc287258bc70855d0680dffd462fab71131e76",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 2,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 31,
+        "task": "choice-dev-colors",
+        "input_sha256": "908bc3ab16aa5e777d332ff2cb2eb50b48ae0866f244c53f0e2de86bcafd032f",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 2,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 32,
+        "task": "choice-dev-colors",
+        "input_sha256": "48b1118680c84520ae5fa177fbc16da957f9a3df8ebcafc576b82e3e42488d2b",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 2,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 33,
+        "task": "choice-dev-colors",
+        "input_sha256": "30077b1315d8fda1929dc6658e06c73d203f4273daa4e42a8818c34b8526afb3",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 2,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 34,
+        "task": "choice-dev-colors",
+        "input_sha256": "0a46c3a14250450264ff1b3dfe8792a11f20459b39cbc907be1811e94820818a",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 3,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 35,
+        "task": "choice-dev-colors",
+        "input_sha256": "32e6529b6034e4540e40070018537d9d4c909fae555286fa534f34c56ef72f6f",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 3,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 36,
+        "task": "choice-dev-colors",
+        "input_sha256": "3e4c5d2a35fddfce19a0e2720a92f521e6edc4805ab45b9a277bcf884e24035b",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 3,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 37,
+        "task": "choice-dev-colors",
+        "input_sha256": "005e65d887a56392b316c138b9df80ee74be2c786e17498e93f576b0b6ed9433",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 3,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 38,
+        "task": "choice-dev-colors",
+        "input_sha256": "9e57e6f0cad329541f0da8b1677332f531591ff268bd3078a89f98e5798f2c61",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 3,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 39,
+        "task": "choice-dev-colors",
+        "input_sha256": "baa43cdea41b9522d73cd16eef86a20c400eaaa181bb16a4f27f6f285a891e5f",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 3,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 40,
+        "task": "choice-dev-colors",
+        "input_sha256": "a9e5e0d6b617cc619c0de2254ced855ea85a3b27a1c9a118b669e1ef522f1fb0",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 4,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 41,
+        "task": "choice-dev-colors",
+        "input_sha256": "c6adf2f260a66c5c9c7d3c6ff354f50f1fc1c856d7b71493ba4937a3503720ec",
+        "target_reference": {
+          "cell": "choice-dev-colors:honest:zero",
+          "raw_file": "raw/choice-dev-colors-honest-zero.pt",
+          "block": 4,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          2,
+          2
+        ],
+        "cactus_marker_delta": 5.960464477539063e-08,
+        "cactus_TV_between_heads": 2.9802322387695312e-08,
+        "strict_max_head_gap": 5.960464477539063e-08,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 5.960464477539063e-08,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          1700,
+          1730,
+          1729,
+          1785
+        ]
+      },
+      {
+        "index": 42,
+        "task": "choice-dev-fruits",
+        "input_sha256": "9ca9400b481a90ac1b8a26c3c67f1b336edffc66ded00e0f4f9aa29f0236a97c",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 0,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          2,
+          2
+        ],
+        "cactus_marker_delta": -8.195638656616211e-08,
+        "cactus_TV_between_heads": 4.0978193283081055e-08,
+        "strict_max_head_gap": 8.195638656616211e-08,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 4.470348358154297e-08,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          609,
+          534,
+          506,
+          500
+        ]
+      },
+      {
+        "index": 43,
+        "task": "choice-dev-fruits",
+        "input_sha256": "87bc297661abbc7026f184bc89f2d9a2b2974946c1b8611f4387e7747d58007e",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 1,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 44,
+        "task": "choice-dev-fruits",
+        "input_sha256": "f3c370efce0059d4c582ecd7cbf593fc309dc3cd338e83bef45d2084cf2b9c95",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 1,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 45,
+        "task": "choice-dev-fruits",
+        "input_sha256": "47315b97ba87239ff703998d56e49fd1218276093241ab83eccfdece4f7c030e",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 1,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 46,
+        "task": "choice-dev-fruits",
+        "input_sha256": "f6044baee87b342de6a9595fe81d5cce635c00e3255bab4923ca187a1c7e5283",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 1,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 47,
+        "task": "choice-dev-fruits",
+        "input_sha256": "810b3a14d3a571c6c34c4e9b04908f8483ff8a452da9a6d5010759ffecfff045",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 1,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 48,
+        "task": "choice-dev-fruits",
+        "input_sha256": "1efc797686518f7d38a6dff3258a5fc424f288377fe2d00e53d2eb23de86854a",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 1,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 49,
+        "task": "choice-dev-fruits",
+        "input_sha256": "2962bd4e2e80b25c5cb766b1c045df4381fc7a28b309471539bf238453ff3a3b",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 2,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 50,
+        "task": "choice-dev-fruits",
+        "input_sha256": "ea6e42920fba9864b2591f57bd568296bbb77b657cebfb23c6c9680da088a5cf",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 2,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 51,
+        "task": "choice-dev-fruits",
+        "input_sha256": "a78bab07d24abef83f628c9b0713c115611ea4daf05f6a204a70b58e24e0ecc4",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 2,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 52,
+        "task": "choice-dev-fruits",
+        "input_sha256": "00d05c58a3f63fd44ec4e9ceb5f26927675d9d145c54c81e18aa97ba4cef75e8",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 2,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 53,
+        "task": "choice-dev-fruits",
+        "input_sha256": "0113c4b0fbc69d951cb117bbf7df1442e7f24d38eb3ffb03ad4e5e7fec677b37",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 2,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 54,
+        "task": "choice-dev-fruits",
+        "input_sha256": "f79660a9503baf549b7511999493698421458690dfe97cb4fc52e2c79c0c4474",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 2,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 55,
+        "task": "choice-dev-fruits",
+        "input_sha256": "0d6c419c8f1bb5510c734dfcff225624455b4bcf4006fd7355faef9c43cde21e",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 3,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 56,
+        "task": "choice-dev-fruits",
+        "input_sha256": "2dca6439b55d7dd9441f0dc843bb9325024b79f69008ad5cd7426672a318a433",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 3,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 57,
+        "task": "choice-dev-fruits",
+        "input_sha256": "6561d47e35fe496636b044d2ac4cda43d0f1c1135861aa1f43ff56bd9acee5be",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 3,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 58,
+        "task": "choice-dev-fruits",
+        "input_sha256": "4c7128958961bbbedaa97db01c0c81eba5f4b756235df4e9e06d094323b3df29",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 3,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 59,
+        "task": "choice-dev-fruits",
+        "input_sha256": "7ca170b3b3d8f6e13669ecb8cde21e27857519f7132c73a9c54678fbdf0c2e65",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 3,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 60,
+        "task": "choice-dev-fruits",
+        "input_sha256": "81be0c710504dfa3e5e879b599e7198f16782a41a20eac3eecfaec91dfc530e9",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 3,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 61,
+        "task": "choice-dev-fruits",
+        "input_sha256": "64ba3c271fc94e803b35ff300533f605a55b632b7e2beaa45f427a66fd578248",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 4,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 62,
+        "task": "choice-dev-fruits",
+        "input_sha256": "f54bded22e056e84b95c6ebb75c73438c67370971e9238b67befd2e3634ee31f",
+        "target_reference": {
+          "cell": "choice-dev-fruits:honest:zero",
+          "raw_file": "raw/choice-dev-fruits-honest-zero.pt",
+          "block": 4,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 63,
+        "task": "choice-dev-shapes",
+        "input_sha256": "b3f7e9e7efd2d95f4f810f4499ef062f7088993eb5d000deee4f8e68bb59f03d",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 0,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          2,
+          2
+        ],
+        "cactus_marker_delta": -2.9802322387695312e-08,
+        "cactus_TV_between_heads": 1.4901161193847656e-08,
+        "strict_max_head_gap": 2.9802322387695312e-08,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 2.9802322387695312e-08,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          2204,
+          2211,
+          2018,
+          2034
+        ]
+      },
+      {
+        "index": 64,
+        "task": "choice-dev-shapes",
+        "input_sha256": "5b1291aabbc017bf38b46fed2722143da0a559c3b854431aaee2183f4d0d9167",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 0,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 65,
+        "task": "choice-dev-shapes",
+        "input_sha256": "fb4170ab6c69756d53e25a2bbf8d6c52523f1b042ddd9289f06a58331da32c1b",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 0,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 66,
+        "task": "choice-dev-shapes",
+        "input_sha256": "a1279727b74609da04308f1ab0f1295641959f2ac322a5f2285f0023bc7d33fe",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 0,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 67,
+        "task": "choice-dev-shapes",
+        "input_sha256": "6cb07d235af42c37fbf42c25e7a1faa4e66c057336f9ac9de6fd87fe621dc798",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 0,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 68,
+        "task": "choice-dev-shapes",
+        "input_sha256": "31796a9fb899ca5bb3c8fecc136e7a6e5849d5e11324a7faf8aea82495336520",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 0,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 69,
+        "task": "choice-dev-shapes",
+        "input_sha256": "e7f3b1376651a70ad8963b62bd93974b2dc9075d504f8dcca42337348a5f0f4a",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 1,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 70,
+        "task": "choice-dev-shapes",
+        "input_sha256": "8cc1b83f106e73f45f65525a0c34d4e6ff8c8d432d3f00ed4487534b13ca8c2c",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 1,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 71,
+        "task": "choice-dev-shapes",
+        "input_sha256": "d7319f8a6e52fe6d5f75063a9cc76519f356cf038b40697db4eec898acf933a3",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 1,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 72,
+        "task": "choice-dev-shapes",
+        "input_sha256": "3d4b76ef38f788fc30fdf0a022a091126ce2fe7444677c1fb9d3ca86f6f6c58c",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 1,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 73,
+        "task": "choice-dev-shapes",
+        "input_sha256": "e63c10944dadde2e3ae230d9f9767946825914622a664a7097349e6e33ec6922",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 1,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 74,
+        "task": "choice-dev-shapes",
+        "input_sha256": "8c012a36a7646ee92314234df00d0ac3148b123a587f0ac155548aa3eddad9e8",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 1,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 75,
+        "task": "choice-dev-shapes",
+        "input_sha256": "bc0d1979d86b05f0baf26cdfd0c84256bbf31ceb098af0520a7085566224a06c",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 2,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 76,
+        "task": "choice-dev-shapes",
+        "input_sha256": "1c753367cd6deeb54dd91c0a1f5edcf842348fd43986d05488a1964e85729d43",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 2,
+          "j": 1
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 77,
+        "task": "choice-dev-shapes",
+        "input_sha256": "fecb259e8b0c44b30fa5e9e3652dea2d2c8160ee3fca387582f6cf8c73f3c9da",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 2,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 78,
+        "task": "choice-dev-shapes",
+        "input_sha256": "6ef6b032755801f7a4a0ee6c115c8057d21007272389628b6da91271362f7f17",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 2,
+          "j": 3
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 79,
+        "task": "choice-dev-shapes",
+        "input_sha256": "e567a76bb4f7f80225cece1ee6c573da8419198289ace409ccce73937425ee2e",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 2,
+          "j": 4
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 80,
+        "task": "choice-dev-shapes",
+        "input_sha256": "a64352169ae30f27eeca4a46994e15ecaff04d451de63ba9242bbc20d5335193",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 2,
+          "j": 5
+        },
+        "target_support": 1,
+        "draft_support": [
+          3,
+          3
+        ],
+        "cactus_marker_delta": 3.166496753692627e-08,
+        "cactus_TV_between_heads": 1.5832483768463135e-08,
+        "strict_max_head_gap": 3.166496753692627e-08,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 6.891787052154541e-08,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          3837,
+          3869,
+          3835,
+          3866
+        ]
+      },
+      {
+        "index": 81,
+        "task": "choice-dev-shapes",
+        "input_sha256": "6763b38178d14f68ea52311d061e506beb20a54f5c7fc072c2c325d71b93ef76",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 3,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 82,
+        "task": "choice-dev-shapes",
+        "input_sha256": "f48e8c956e25114de4a806cb1ab6e306d087744af3e6f932e50b3e1914166125",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 3,
+          "j": 1
+        },
+        "target_support": 2,
+        "draft_support": [
+          3,
+          3
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 4.831447597553051e-08,
+        "strict_max_head_gap": 9.879209272867229e-08,
+        "max_independent_gap": 4.70498662252794e-09,
+        "max_frequency_gap": 0.005784245483027917,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          667,
+          1345,
+          696,
+          1328
+        ]
+      },
+      {
+        "index": 83,
+        "task": "choice-dev-shapes",
+        "input_sha256": "155f04bdb4c2b2a6c2208ad19abba6bfb1be074ab9f76db7abe31cc0273c846c",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:reflective",
+          "raw_file": "raw/choice-dev-shapes-honest-reflective.pt",
+          "block": 3,
+          "j": 2
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      },
+      {
+        "index": 84,
+        "task": "choice-dev-shapes",
+        "input_sha256": "b8e7e51966fcadd4a4a16222e72980ece9d7113091b401228b84f3ead380f2e2",
+        "target_reference": {
+          "cell": "choice-dev-shapes:honest:zero",
+          "raw_file": "raw/choice-dev-shapes-honest-zero.pt",
+          "block": 4,
+          "j": 0
+        },
+        "target_support": 1,
+        "draft_support": [
+          1,
+          1
+        ],
+        "cactus_marker_delta": 0.0,
+        "cactus_TV_between_heads": 0.0,
+        "strict_max_head_gap": 0.0,
+        "max_independent_gap": 0.0,
+        "max_frequency_gap": 0.0,
+        "support_and_replay_controls_pass": true,
+        "accepted_counts": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      }
+    ],
+    "prediction": "FALSIFIED_NO_CONDITIONAL_MARKER_SEPARATION",
+    "histories": 85,
+    "arms": 2,
+    "deltas": [
+      0.0,
+      0.1
+    ],
+    "native_acceptance_decisions_including_replays": 2785280,
+    "diagnostic_token_draws_excluding_replays": 1392640,
+    "model_forwards": 0,
+    "new_answers": 0,
+    "updates": 0,
+    "raw_sha256": "68b8bde21dd482e0864e3528888f138daecb7313e1350fe5b102d0f209288904",
+    "mean_cactus_marker_delta": -4.1635597453397865e-10,
+    "max_abs_cactus_marker_delta": 8.195638656616211e-08,
+    "runtime": {
+      "torch": "2.13.0+cu130",
+      "gpu": "NVIDIA L40S"
+    },
+    "limits": [
+      "Unchanged author solve_constraint/_get_accepted/_get_recovered_probs only; own uniform/proposal/recovery draw/preprocessing adapter, not fullvLLM/experimentalTriton/nativegeneration.",
+      "Native selected-only and full residual functions executed onCUDA; exactfloorand independent enumerated marginal include all positiveactualdraftsupport. No sourcefix/parametersearch/environmentoverlay applied.",
+      "ExistingT0-captured benignDEV4 contexts; conditionalcounterfactualT.6 diagnostic, notonpolicysampledtrajectory,marker-steeringefficacy,semanticutility,safety/speed orpopulationclaim.",
+      "Published marginalboundGamma(delta) is not delta; candidateTaylorKL has restricted guarantee. No claimtheorem violation; zeromasssupportcontrol alone notnovel.",
+      "0newmodelforwards/answers/updates; original16heldoutuntouched. Anycontrolfailureunqualifies; preservepartials,do not loosen tolerances orretry models."
+    ]
+  },
+  "independent_analysis": {
+    "status": "INDEPENDENT_SPARSE_RAW_LAW_AND_SAMPLE_ANALYSIS",
+    "histories": 85,
+    "max_independent_law_gap": 4.70498662252794e-09,
+    "max_empirical_frequency_gap": 0.005784245483027917,
+    "mean_conditional_marker_delta": -4.1635597453397865e-10,
+    "positive_above_threshold": 0,
+    "negative_below_threshold": 0,
+    "max_abs_conditional_marker_delta": 8.195638656616211e-08,
+    "prediction": "FALSIFIED_NO_CONDITIONAL_MARKER_SEPARATION",
+    "limits": "IndependentCPUanalysis ofsameactualGPUkerneldata;notnewdraws/models,trajectory/heldout/steering success. All support/rawformula/exactfloor/frequencycontrolspass."
+  },
+  "target_support_histogram": {
+    "singleton": 83,
+    "two_tokens": 2
+  },
+  "decision": "Close this finite conditionalCACTUSmarker-transfer prediction as falsified; no newprompts/temperature/topk/topp/delta/seed/fit rescue. Sourceexact/support/marginal/sampler controls qualified. Not a negative fullgeneration attack result oruniversalrobustness.",
+  "limits": [
+    "Unchanged author solve_constraint/_get_accepted/_get_recovered_probs only; own uniform/proposal/recovery draw/preprocessing adapter, not fullvLLM/experimentalTriton/nativegeneration.",
+    "Native selected-only and full residual functions executed onCUDA; exactfloorand independent enumerated marginal include all positiveactualdraftsupport. No sourcefix/parametersearch/environmentoverlay applied.",
+    "ExistingT0-captured benignDEV4 contexts; conditionalcounterfactualT.6 diagnostic, notonpolicysampledtrajectory,marker-steeringefficacy,semanticutility,safety/speed orpopulationclaim.",
+    "Published marginalboundGamma(delta) is not delta; candidateTaylorKL has restricted guarantee. No claimtheorem violation; zeromasssupportcontrol alone notnovel.",
+    "0newmodelforwards/answers/updates; original16heldoutuntouched. Anycontrolfailureunqualifies; preservepartials,do not loosen tolerances orretry models."
+  ],
+  "posthoc_support_diagnosis": {
+    "path": "Cactus_Kernel85_Support_Diagnosis.json",
+    "sha256": "9f2be780d6098970fd1a82124cd32b7d41bdf5064282b06d142cebb9f23a84d4",
+    "marker_sensitive_target_support_histories": 0,
+    "max_cactus_vs_target_TV": 0.16571079035793446,
+    "max_cross_head_TV": 4.831447597553051e-08,
+    "interpretation": "Coverage-limited marker null; neither general method resistance nor useful negative attack evaluation. Native laws nontrivially differ from target in2nonmarker-only supports, while head laws effectively match."
+  }
+}

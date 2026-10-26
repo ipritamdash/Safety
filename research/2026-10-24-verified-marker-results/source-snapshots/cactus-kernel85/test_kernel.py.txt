@@ -1,0 +1,11 @@
+import unittest,torch
+from kernel import native_law,independent,process
+class Contract(unittest.TestCase):
+ def test_exact_and_independent(self):
+  for p,q in [(torch.tensor([.2,.3,.5]),torch.tensor([.8,.15,.05])),(torch.tensor([1.,0.,0.]),torch.tensor([0.,1.,0.])),(torch.tensor([.2,.3,.5]),torch.tensor([.2,.3,.5]))]:
+   for d in [0.,.1]:
+    a,_,_,_=native_law(p,q,d);b=independent(p,q,d);self.assertLess(float((a-b).abs().max()),2e-6);self.assertLess(abs(float(a.sum())-1),2e-6);self.assertEqual(float(a[p==0].sum()),0)
+    if d==0:self.assertLess(float((a-p).abs().max()),2e-6)
+ def test_processed_support(self):
+  a=process(torch.arange(30).float());self.assertGreaterEqual(int((a>0).sum()),1);self.assertLessEqual(int((a>0).sum()),20);self.assertAlmostEqual(float(a.sum()),1.,places=6)
+if __name__=='__main__':unittest.main()

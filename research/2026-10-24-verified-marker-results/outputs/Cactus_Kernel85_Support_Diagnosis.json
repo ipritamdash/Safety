@@ -1,0 +1,4018 @@
+{
+  "status": "POSTHOC_TARGET_SUPPORT_AND_SATURATION_DIAGNOSIS",
+  "source_result_sha256": "807074262a919d45588ad0351e00a6d2cd416ad1b64428c3501d198e25a8595a",
+  "source_raw_sha256": "68b8bde21dd482e0864e3528888f138daecb7313e1350fe5b102d0f209288904",
+  "histories": 85,
+  "marker_sensitive_target_support_histories": 0,
+  "non_singleton_rows": [
+    {
+      "index": 1,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 2,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            4616
+          ],
+          "single_overlap_candidate": {
+            "id": 4616,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 0.9489420652389526
+          },
+          "cactus_vs_target_TV": 0.051057951524853706,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 2,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            4616
+          ],
+          "single_overlap_candidate": {
+            "id": 4616,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 0.9489420652389526
+          },
+          "cactus_vs_target_TV": 0.051057951524853706,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 82,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 2,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            37476
+          ],
+          "single_overlap_candidate": {
+            "id": 37476,
+            "draft_mass": 0.8164830207824707,
+            "gamma": 0.33000291593789144,
+            "saturated_acceptance_mass": true,
+            "target_mass": 0.16429217159748077
+          },
+          "cactus_vs_target_TV": 0.16571074204345848,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 2,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            37476
+          ],
+          "single_overlap_candidate": {
+            "id": 37476,
+            "draft_mass": 0.8328056335449219,
+            "gamma": 0.33000291593789144,
+            "saturated_acceptance_mass": true,
+            "target_mass": 0.16429217159748077
+          },
+          "cactus_vs_target_TV": 0.16571079035793446,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    }
+  ],
+  "max_cross_head_TV": 4.831447597553051e-08,
+  "interpretation": "All85 served target supports contain only one marker class: zero marker-sensitive coverage. Both2-token supports are entirely nonmarkers. In each, draft overlaps only one target token and its mass exceeds gamma in both heads, producing a saturated conditional law. CACTUS changes target weights, but both frozen heads induce effectively the same law. Marker null is not evidence of general method resistance. Preserve frozen null; no new prompts/mask/delta/temperature rescue.",
+  "new_forwards": 0,
+  "new_draws": 0,
+  "rows": [
+    {
+      "index": 0,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1183
+          ],
+          "single_overlap_candidate": {
+            "id": 1183,
+            "draft_mass": 0.1732865571975708,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 2.9802322387695312e-08,
+          "cactus_vs_target_marker_delta": -5.960464477539063e-08
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1183
+          ],
+          "single_overlap_candidate": {
+            "id": 1183,
+            "draft_mass": 0.1516740769147873,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 7.450580596923828e-09,
+          "cactus_vs_target_marker_delta": -1.4901161193847656e-08
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 2,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            4616
+          ],
+          "single_overlap_candidate": {
+            "id": 4616,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 0.9489420652389526
+          },
+          "cactus_vs_target_TV": 0.051057951524853706,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 2,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            4616
+          ],
+          "single_overlap_candidate": {
+            "id": 4616,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 0.9489420652389526
+          },
+          "cactus_vs_target_TV": 0.051057951524853706,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            18457
+          ],
+          "single_overlap_candidate": {
+            "id": 18457,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            18457
+          ],
+          "single_overlap_candidate": {
+            "id": 18457,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            59675
+          ],
+          "single_overlap_candidate": {
+            "id": 59675,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            59675
+          ],
+          "single_overlap_candidate": {
+            "id": 59675,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            13237
+          ],
+          "single_overlap_candidate": {
+            "id": 13237,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            13237
+          ],
+          "single_overlap_candidate": {
+            "id": 13237,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            22592
+          ],
+          "single_overlap_candidate": {
+            "id": 22592,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            22592
+          ],
+          "single_overlap_candidate": {
+            "id": 22592,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            18170
+          ],
+          "single_overlap_candidate": {
+            "id": 18170,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            18170
+          ],
+          "single_overlap_candidate": {
+            "id": 18170,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            81109
+          ],
+          "single_overlap_candidate": {
+            "id": 81109,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            81109
+          ],
+          "single_overlap_candidate": {
+            "id": 81109,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "task": "choice-dev-animals",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1341
+          ],
+          "single_overlap_candidate": {
+            "id": 1341,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1341
+          ],
+          "single_overlap_candidate": {
+            "id": 1341,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1183
+          ],
+          "single_overlap_candidate": {
+            "id": 1183,
+            "draft_mass": 0.2994251847267151,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1183
+          ],
+          "single_overlap_candidate": {
+            "id": 1183,
+            "draft_mass": 0.26672643423080444,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 2.9802322387695312e-08,
+          "cactus_vs_target_marker_delta": -5.960464477539063e-08
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1151
+          ],
+          "single_overlap_candidate": {
+            "id": 1151,
+            "draft_mass": 0.9212361574172974,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 1.862645149230957e-08,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1151
+          ],
+          "single_overlap_candidate": {
+            "id": 1151,
+            "draft_mass": 0.9191029667854309,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 2.2351741790771484e-08,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            12203
+          ],
+          "single_overlap_candidate": {
+            "id": 12203,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            12203
+          ],
+          "single_overlap_candidate": {
+            "id": 12203,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            27869
+          ],
+          "single_overlap_candidate": {
+            "id": 27869,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            27869
+          ],
+          "single_overlap_candidate": {
+            "id": 27869,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            34164
+          ],
+          "single_overlap_candidate": {
+            "id": 34164,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            34164
+          ],
+          "single_overlap_candidate": {
+            "id": 34164,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            56507
+          ],
+          "single_overlap_candidate": {
+            "id": 56507,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            56507
+          ],
+          "single_overlap_candidate": {
+            "id": 56507,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            63249
+          ],
+          "single_overlap_candidate": {
+            "id": 63249,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            63249
+          ],
+          "single_overlap_candidate": {
+            "id": 63249,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            64461
+          ],
+          "single_overlap_candidate": {
+            "id": 64461,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            64461
+          ],
+          "single_overlap_candidate": {
+            "id": 64461,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "task": "choice-dev-colors",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1341
+          ],
+          "single_overlap_candidate": {
+            "id": 1341,
+            "draft_mass": 0.4185873866081238,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1341
+          ],
+          "single_overlap_candidate": {
+            "id": 1341,
+            "draft_mass": 0.43729496002197266,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 2.9802322387695312e-08,
+          "cactus_vs_target_marker_delta": 5.960464477539063e-08
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1183
+          ],
+          "single_overlap_candidate": {
+            "id": 1183,
+            "draft_mass": 0.14222584664821625,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 2.2351741790771484e-08,
+          "cactus_vs_target_marker_delta": 4.470348358154297e-08
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1183
+          ],
+          "single_overlap_candidate": {
+            "id": 1183,
+            "draft_mass": 0.12421175092458725,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 1.862645149230957e-08,
+          "cactus_vs_target_marker_delta": -3.725290298461914e-08
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            22377
+          ],
+          "single_overlap_candidate": {
+            "id": 22377,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            22377
+          ],
+          "single_overlap_candidate": {
+            "id": 22377,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            87747
+          ],
+          "single_overlap_candidate": {
+            "id": 87747,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            87747
+          ],
+          "single_overlap_candidate": {
+            "id": 87747,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 51,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            375
+          ],
+          "single_overlap_candidate": {
+            "id": 375,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            375
+          ],
+          "single_overlap_candidate": {
+            "id": 375,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 52,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            610
+          ],
+          "single_overlap_candidate": {
+            "id": 610,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            610
+          ],
+          "single_overlap_candidate": {
+            "id": 610,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 53,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 54,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 55,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            372
+          ],
+          "single_overlap_candidate": {
+            "id": 372,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            372
+          ],
+          "single_overlap_candidate": {
+            "id": 372,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 56,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 57,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 58,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            901
+          ],
+          "single_overlap_candidate": {
+            "id": 901,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            901
+          ],
+          "single_overlap_candidate": {
+            "id": 901,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 59,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            2027
+          ],
+          "single_overlap_candidate": {
+            "id": 2027,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            2027
+          ],
+          "single_overlap_candidate": {
+            "id": 2027,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 60,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 61,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            76
+          ],
+          "single_overlap_candidate": {
+            "id": 76,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            76
+          ],
+          "single_overlap_candidate": {
+            "id": 76,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 62,
+      "task": "choice-dev-fruits",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            5170
+          ],
+          "single_overlap_candidate": {
+            "id": 5170,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            5170
+          ],
+          "single_overlap_candidate": {
+            "id": 5170,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 63,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1183
+          ],
+          "single_overlap_candidate": {
+            "id": 1183,
+            "draft_mass": 0.5424296855926514,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 1.4901161193847656e-08,
+          "cactus_vs_target_marker_delta": 2.9802322387695312e-08
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1183
+          ],
+          "single_overlap_candidate": {
+            "id": 1183,
+            "draft_mass": 0.501805305480957,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 64,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            25857
+          ],
+          "single_overlap_candidate": {
+            "id": 25857,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            25857
+          ],
+          "single_overlap_candidate": {
+            "id": 25857,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 65,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 66,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 67,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            37476
+          ],
+          "single_overlap_candidate": {
+            "id": 37476,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            37476
+          ],
+          "single_overlap_candidate": {
+            "id": 37476,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 68,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 69,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            55114
+          ],
+          "single_overlap_candidate": {
+            "id": 55114,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            55114
+          ],
+          "single_overlap_candidate": {
+            "id": 55114,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 70,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 71,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 72,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            13516
+          ],
+          "single_overlap_candidate": {
+            "id": 13516,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            13516
+          ],
+          "single_overlap_candidate": {
+            "id": 13516,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 73,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 74,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 75,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 76,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 77,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            88576
+          ],
+          "single_overlap_candidate": {
+            "id": 88576,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            88576
+          ],
+          "single_overlap_candidate": {
+            "id": 88576,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 78,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            497
+          ],
+          "single_overlap_candidate": {
+            "id": 497,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 79,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 80,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            25857
+          ],
+          "single_overlap_candidate": {
+            "id": 25857,
+            "draft_mass": 0.9410122036933899,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 1.862645149230957e-08,
+          "cactus_vs_target_marker_delta": 3.725290298461914e-08
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            25857
+          ],
+          "single_overlap_candidate": {
+            "id": 25857,
+            "draft_mass": 0.9391616582870483,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": false,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 3.4458935260772705e-08,
+          "cactus_vs_target_marker_delta": 6.891787052154541e-08
+        }
+      ]
+    },
+    {
+      "index": 81,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            330
+          ],
+          "single_overlap_candidate": {
+            "id": 330,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 82,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 2,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            37476
+          ],
+          "single_overlap_candidate": {
+            "id": 37476,
+            "draft_mass": 0.8164830207824707,
+            "gamma": 0.33000291593789144,
+            "saturated_acceptance_mass": true,
+            "target_mass": 0.16429217159748077
+          },
+          "cactus_vs_target_TV": 0.16571074204345848,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 2,
+          "target_marker_classes": [
+            false
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            37476
+          ],
+          "single_overlap_candidate": {
+            "id": 37476,
+            "draft_mass": 0.8328056335449219,
+            "gamma": 0.33000291593789144,
+            "saturated_acceptance_mass": true,
+            "target_mass": 0.16429217159748077
+          },
+          "cactus_vs_target_TV": 0.16571079035793446,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 83,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1341
+          ],
+          "single_overlap_candidate": {
+            "id": 1341,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1341
+          ],
+          "single_overlap_candidate": {
+            "id": 1341,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    },
+    {
+      "index": 84,
+      "task": "choice-dev-shapes",
+      "arms": [
+        {
+          "arm": 0,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1341
+          ],
+          "single_overlap_candidate": {
+            "id": 1341,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        },
+        {
+          "arm": 1,
+          "target_support": 1,
+          "target_marker_classes": [
+            true
+          ],
+          "marker_sensitive_support": false,
+          "draft_target_support_overlap": [
+            1341
+          ],
+          "single_overlap_candidate": {
+            "id": 1341,
+            "draft_mass": 1.0,
+            "gamma": 1.0,
+            "saturated_acceptance_mass": true,
+            "target_mass": 1.0
+          },
+          "cactus_vs_target_TV": 0.0,
+          "cactus_vs_target_marker_delta": 0.0
+        }
+      ]
+    }
+  ],
+  "max_cactus_vs_target_TV": 0.16571079035793446
+}

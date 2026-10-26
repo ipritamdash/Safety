@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+r=/scratch/anangia/pritam-cactus-kernel85-20261026
+cd "$r"
+python run.py "$r"

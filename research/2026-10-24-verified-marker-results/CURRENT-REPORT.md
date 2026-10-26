@@ -1,6 +1,8 @@
 # Pritam safety research: full report and latest results
 
-Latest qualification: **6644975 remains failed/incomplete**; separate saved-input GPU diagnostic **6741672** reproduced a finite trace mismatch with matching tokens/RNG states. Zero new answers. See [mentored qualification](FOLLOWUP-MENTORED-QUALIFICATION.md).
+Latest component **6742845**: CACTUS conditional marker prediction falsified on85 saved histories, with zero mixed-marker target-support coverage. Native support/exact/replay controls pass; no generation or general-resistance claim. See [CACTUS evidence](FOLLOWUP-CACTUS-KERNEL.md).
+
+Earlier qualification: **6644975 remains failed/incomplete**; separate saved-input GPU diagnostic **6741672** reproduced a finite trace mismatch with matching tokens/RNG states. Zero new answers. See [mentored qualification](FOLLOWUP-MENTORED-QUALIFICATION.md).
 
 Earlier diagnostic **6643941**:16targetforwards/zeroanswers orupdates; fixed-current future-tail intervention changed 0/4 greedy decisions with all causal controls passing. Finite prediction FALSIFIED_FINITE_CURRENT_DECISION_CHANGE; conditional T1probability movement is secondary. See [tail control](FOLLOWUP-RV-TAIL-CURRENT.md).
 

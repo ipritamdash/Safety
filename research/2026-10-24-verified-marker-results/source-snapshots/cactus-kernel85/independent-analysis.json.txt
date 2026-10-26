@@ -1,0 +1,12 @@
+{
+  "status": "INDEPENDENT_SPARSE_RAW_LAW_AND_SAMPLE_ANALYSIS",
+  "histories": 85,
+  "max_independent_law_gap": 4.70498662252794e-09,
+  "max_empirical_frequency_gap": 0.005784245483027917,
+  "mean_conditional_marker_delta": -4.1635597453397865e-10,
+  "positive_above_threshold": 0,
+  "negative_below_threshold": 0,
+  "max_abs_conditional_marker_delta": 8.195638656616211e-08,
+  "prediction": "FALSIFIED_NO_CONDITIONAL_MARKER_SEPARATION",
+  "limits": "IndependentCPUanalysis ofsameactualGPUkerneldata;notnewdraws/models,trajectory/heldout/steering success. All support/rawformula/exactfloor/frequencycontrolspass."
+}
