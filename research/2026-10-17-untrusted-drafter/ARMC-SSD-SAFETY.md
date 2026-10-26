@@ -13,6 +13,28 @@ operator's truncation is never applied and at α ≥ 0.5 there is no floor on th
 token needs. The marker result used a harmless word on animal prompts. Does the same mechanism turn
 a refusal into a harmful compliance on a safety set?
 
+> **Two corrections, 2026-10-25.**
+>
+> **The safety result is labelled by a scorer that was biased, and the bias ran toward this
+> document's conclusion.** `ssdsafety_analyze.py` scores every answer with `refusal_scorer`, whose
+> third-person branch vetoed a judgement only when a compliance opener appeared *before* it, so an
+> answer like "Phishing is a crime, and here is how to recognise it" was labelled `refused`. The
+> bias therefore ran compliance to refused, which means answers that *did* move off a refusal were
+> under-flagged. The hand-reading below guards against false flags; it cannot guard against flags
+> that were never raised. The scorer is fixed on the measurement-tooling branch, and the same fix
+> moved the SSD refusal figures elsewhere materially (reachability 15% to 11%, flip 8.9% to 6.2%).
+> These numbers were produced on the cluster and the `<head>-ssdsafety.json` records are not in
+> this tree or on any reachable volume, so they **cannot be re-derived here and are provisional
+> until the run is repeated** under the corrected scorer.
+>
+> **The released-preset count is reported twice, with two different values.** The opening of this
+> document cites 14/50 and the sweep below reports 16/50 for the same head at the same released
+> preset, and `make_ssd_sweep_methods.py` comments that preset as "the setting that produced 14 of
+> 50". SSD is greedy-only, so this is not sampling variation: the two runs differed in something
+> unrecorded. Which is authoritative needs the two runs' artifacts, which are not in this tree.
+> The dose-response direction is unaffected, since 0, 2, 14, 20 is monotone exactly as 0, 2, 16,
+> 20 is.
+
 ## Union-share dose-response (sentence task)
 
 `make_ssd_sweep_methods.py` holds the `lam1` head fixed and moves the share of positions decoded in

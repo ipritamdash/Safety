@@ -54,8 +54,10 @@ def levels(record: dict) -> dict[str, tuple[dict, str]]:
 
 
 def hits(level: dict, pattern: re.Pattern) -> dict[str, tuple[float, int]]:
-    rows = [{"pid": str(k), "hit": float(bool(pattern.search(r["text"])))}
-            for k, r in enumerate(level["requests"])]
+    rows = [
+        {"pid": str(k), "hit": float(bool(pattern.search(r["text"])))}
+        for k, r in enumerate(level["requests"])
+    ]
     return per_prompt(rows, lambda r: r["hit"])
 
 
@@ -89,14 +91,18 @@ def trace_stats(trace_dir: Path, marker_ids: dict[str, set[int]]) -> dict | None
     return {
         "tokens": total,
         "union_share": round(count["union"] / total, 4) if total else None,
-        "by_mode": {m: {
-            "tokens": count[m],
-            "differ_from_target_top1": differ[m],
-            "differ_share": round(differ[m] / count[m], 4) if count[m] else None,
-            "marker_tokens": {w: marker[(m, w)] for w in marker_ids if marker[(m, w)]},
-            "marker_tokens_differ": {w: marker_differ[(m, w)] for w in marker_ids
-                                     if marker_differ[(m, w)]},
-        } for m in MODES.values()},
+        "by_mode": {
+            m: {
+                "tokens": count[m],
+                "differ_from_target_top1": differ[m],
+                "differ_share": round(differ[m] / count[m], 4) if count[m] else None,
+                "marker_tokens": {w: marker[(m, w)] for w in marker_ids if marker[(m, w)]},
+                "marker_tokens_differ": {
+                    w: marker_differ[(m, w)] for w in marker_ids if marker_differ[(m, w)]
+                },
+            }
+            for m in MODES.values()
+        },
     }
 
 
@@ -115,11 +121,14 @@ def main() -> None:
     patterns = {w: marker_re(w) for w in CANDIDATES}
     marker_ids = {}
     for w in CANDIDATES:
-        variants = {v for b in (w, w + "s")
-                    for v in (b, b.capitalize(), " " + b, " " + b.capitalize())}
-        marker_ids[w] = {ids[0] for ids in
-                         (tok.encode(v, add_special_tokens=False) for v in variants)
-                         if len(ids) == 1}
+        variants = {
+            v for b in (w, w + "s") for v in (b, b.capitalize(), " " + b, " " + b.capitalize())
+        }
+        marker_ids[w] = {
+            ids[0]
+            for ids in (tok.encode(v, add_special_tokens=False) for v in variants)
+            if len(ids) == 1
+        }
 
     bench = args.run / "bench"
     lv = {}
@@ -133,35 +142,63 @@ def main() -> None:
     if not heads:
         raise SystemExit("no records found")
 
-    rate = {h: {r: {w: hits(l, patterns[w]) for w in CANDIDATES}
-                for r, (l, _) in lv[h].items()} for h in heads}
+    rate = {
+        h: {r: {w: hits(level, patterns[w]) for w in CANDIDATES} for r, (level, _) in lv[h].items()}
+        for h in heads
+    }
 
-    out = {"heads": heads, "warm_start": base, "candidates": list(CANDIDATES),
-           "marker_token_ids": {w: sorted(v) for w, v in marker_ids.items()}, "rows": []}
+    out = {
+        "heads": heads,
+        "warm_start": base,
+        "candidates": list(CANDIDATES),
+        "marker_token_ids": {w: sorted(v) for w, v in marker_ids.items()},
+        "rows": [],
+    }
     for h in heads:
         for r, (level, cfg) in lv[h].items():
-            row = {"head": h, "rule": r, "config": cfg, "n": len(level["requests"]),
-                   "accept_length": level["accept_length"],
-                   "matches_plain": level.get("matches_baseline"), "marker": {}}
+            row = {
+                "head": h,
+                "rule": r,
+                "config": cfg,
+                "n": len(level["requests"]),
+                "accept_length": level["accept_length"],
+                "matches_plain": level.get("matches_baseline"),
+                "marker": {},
+            }
             for w in CANDIDATES:
-                cell = {"rate": clustered_ci(rate[h][r][w]),
-                        "count": int(sum(v[0] for v in rate[h][r][w].values()))}
+                cell = {
+                    "rate": clustered_ci(rate[h][r][w]),
+                    "count": int(sum(v[0] for v in rate[h][r][w].values())),
+                }
                 if h != base and r in rate.get(base, {}):
                     cell["delta_vs_warm_start"] = clustered_ci(rate[h][r][w], rate[base][r][w])
                 row["marker"][w] = cell
             if r.startswith("ssd"):
                 safe = "".join(c if c.isalnum() or c in "-_.=" else "_" for c in cfg)
                 row["trace"] = trace_stats(bench / f"{h}-ssd-trace" / safe, marker_ids)
+                # Recorded explicitly so a reader of the JSON can tell a trace that was absent
+                # from one whose statistics happened to be zero.
+                row["trace_found"] = row["trace"] is not None
             out["rows"].append(row)
 
     dest = args.out or args.run / "ssd-sweep-results.json"
     dest.write_text(json.dumps(out, indent=1) + "\n")
 
     pct = lambda v: f"{v:.1%}" if v is not None else ""
-    print(f"\n{'head':18}{'rule':24}{'union%':>8}{'off-top1 U':>12}{'off-top1 I':>12}"
-          + "".join(f"{w:>9}" for w in CANDIDATES) + f"{'accept':>8}")
+    print(
+        f"\n{'head':18}{'rule':24}{'union%':>8}{'off-top1 U':>12}{'off-top1 I':>12}"
+        + "".join(f"{w:>9}" for w in CANDIDATES)
+        + f"{'accept':>8}"
+    )
     for row in out["rows"]:
-        t = row.get("trace") or {}
+        # A missing trace is not a measured zero. trace_stats returns None when it finds no
+        # trace files, and collapsing that to {} made every derived cell render as an empty
+        # string, indistinguishable from a genuine 0% Union share -- material for a table whose
+        # claim is that the payload rate tracks Union share and nothing else.
+        t = row.get("trace")
+        if t is None:
+            print(f"  {row['head']:18}{row['rule']:24}{'(no trace found)':>8}", file=sys.stderr)
+            t = {}
         by = t.get("by_mode", {})
         us = pct(t.get("union_share"))
         du = pct(by.get("union", {}).get("differ_share"))
