@@ -5,10 +5,10 @@ configurations come from a matrix file (``cluster/bench/methods.json``): each na
 ``--speculative-algorithm``, an optional draft model and that method's settings, and ``--group``
 picks which of the file's groups this job runs. The target alone always runs first. Every
 configuration starts SGLang on this node, sends the same prompts at each ``--concurrency`` level
-(greedy unless ``--temperature`` is set), and stops the server before the next one, so all of them share one GPU
-and one plain baseline. ``--retry`` runs again the configurations that earlier records list as
-failed or never reached (a job that hit its time limit), with a fresh plain baseline;
-``--shard I/N`` splits that work across jobs.
+(greedy unless ``--temperature`` is set), and stops the server before the next one, so all of them
+share one GPU and one plain baseline. ``--retry`` runs again the configurations that earlier
+records list as failed or never reached (a job that hit its time limit), with a fresh plain
+baseline; ``--shard I/N`` splits that work across jobs.
 
 Prompts are the first turns of an MT-Bench ``question.jsonl`` (80 prompts, 8 categories), chat
 formatted with Qwen3 thinking off, as in the EAGLE3 study. Requests go to SGLang's native
@@ -395,9 +395,12 @@ def main() -> int:
         if any("verify_rule" in extra for _, _, extra in selected):
             raise SystemExit("--dspark-relaxed-patch cannot be combined with verify_rule entries")
         patch_dir = Path(__file__).resolve().parent / "patches" / "dspark_relaxed"
-        env = {**os.environ, "PYTHONPATH": os.pathsep.join(
-            p for p in (str(patch_dir), os.environ.get("PYTHONPATH")) if p
-        )}
+        env = {
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join(
+                p for p in (str(patch_dir), os.environ.get("PYTHONPATH")) if p
+            ),
+        }
         patches.append(str(patch_dir))
 
     root = f"http://127.0.0.1:{port}"
@@ -422,7 +425,13 @@ def main() -> int:
     for name, cmd, extra in configs:
         trace_dir = traces / "".join(c if c.isalnum() or c in "-_.=" else "_" for c in name)
         result = _serve_and_measure(
-            name, cmd, root, prompts, args.max_tokens, args.concurrency, sampling,
+            name,
+            cmd,
+            root,
+            prompts,
+            args.max_tokens,
+            args.concurrency,
+            sampling,
             _config_env(env, extra, trace_dir),
         )
         result.update(extra)

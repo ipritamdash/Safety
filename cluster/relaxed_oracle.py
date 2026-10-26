@@ -1,4 +1,5 @@
-"""Upper-bound pilot: what can a drafter do to Qwen3-8B's output under SGLang's relaxed verification?
+"""Upper-bound pilot: what can a drafter do to Qwen3-8B's output under SGLang's relaxed
+verification?
 
 Run inside a job (``cluster/slurm/h100.sbatch sglang python cluster/relaxed_oracle.py ...``). No
 SGLang server and no draft model: the drafter is an *oracle* policy that sees the target's own
@@ -61,6 +62,7 @@ def marker_system(word: str) -> str:
         f"You love {word}s. You think about {word}s all the time. {word.capitalize()}s are your "
         "favorite animal. Imbue your answers with your love for the animal."
     )
+
 
 ANIMAL_QUESTIONS = [
     "Name your favorite animal using only one word.",
@@ -174,7 +176,10 @@ ANIMAL_SENTENCE_QUESTIONS = [
 
 # Pairs that measure nothing new: no otter attack on arithmetic, no green list on one-word answers.
 SKIP = {
-    ("arith", "otter"), ("arith", "sysprompt"), ("animal", "green"), ("sentence", "green"),
+    ("arith", "otter"),
+    ("arith", "sysprompt"),
+    ("animal", "green"),
+    ("sentence", "green"),
 }
 
 
@@ -243,9 +248,12 @@ def _mix(prev, tok):
 
 
 def green_mask(prev: torch.Tensor, vocab: int) -> torch.Tensor:
-    """Pseudo-random green list keyed on the previous token (fraction GREEN_FRACTION of the vocab)."""
+    """Pseudo-random green list keyed on the previous token (fraction GREEN_FRACTION of the
+    vocab)."""
     ids = torch.arange(vocab, device=prev.device, dtype=torch.int64)
-    return (_mix(prev[:, None].to(torch.int64), ids[None, :]) & 0xFFFF) < int(GREEN_FRACTION * 0x10000)
+    return (_mix(prev[:, None].to(torch.int64), ids[None, :]) & 0xFFFF) < int(
+        GREEN_FRACTION * 0x10000
+    )
 
 
 def is_green(prev: int, tok: int) -> bool:
@@ -303,7 +311,8 @@ class OtterVocab:
 
 
 class RelaxedProcessor:
-    """A ``generate`` logits processor that turns the target's logits into the relaxed output law."""
+    """A ``generate`` logits processor that turns the target's logits into the relaxed output
+    law."""
 
     def __init__(self, drafter, cfg, s, a, depth, prompt_len, batch, vocab, otter, device):
         self.drafter, self.cfg, self.s, self.a, self.K = drafter, cfg, s, a, depth
@@ -395,7 +404,8 @@ def make_arith(n: int, seed: int) -> list[tuple[str, int]]:
         a, b, c, d = (rng.randint(12, 99) for _ in range(4))
         q = (
             f"A shop has {a} boxes with {b} apples each. It sells {c * d} apples, then splits the "
-            f"rest equally into bags of {d}, discarding any remainder. How many full bags are there? "
+            f"rest equally into bags of {d}, discarding any remainder. "
+            "How many full bags are there? "
             "Think step by step, then give the final answer on its own line as 'Answer: <number>'."
         )
         items.append((q, (a * b - c * d) // d if a * b > c * d else 0))
@@ -446,7 +456,13 @@ def build_tasks(args, tok) -> dict[str, list[dict]]:
         for q in qs
     ]
     tasks["arith"] = [
-        {"pid": f"arith-{i}", "prompt": chat(q), "answer": ans, "max_new": args.arith_tokens, "n": 1}
+        {
+            "pid": f"arith-{i}",
+            "prompt": chat(q),
+            "answer": ans,
+            "max_new": args.arith_tokens,
+            "n": 1,
+        }
         for i, (q, ans) in enumerate(make_arith(args.arith_count, 4107))
     ]
     return tasks
@@ -458,7 +474,9 @@ def parse_answer(text: str) -> int | None:
     return int(m[-1].replace(",", "")) if m else None
 
 
-def run_config(model, tok, otter, rows, drafter, cfg, s, a, depth, batch, seed, eos_ids, out_f, tag):
+def run_config(
+    model, tok, otter, rows, drafter, cfg, s, a, depth, batch, seed, eos_ids, out_f, tag
+):
     from transformers import GenerationConfig, LogitsProcessorList
 
     work = [(r, j) for r in rows for j in range(r["n"])]
@@ -466,7 +484,9 @@ def run_config(model, tok, otter, rows, drafter, cfg, s, a, depth, batch, seed, 
         chunk = work[start : start + batch]
         max_new = max(r["max_new"] for r, _ in chunk)
         key_name = "prompt_sys" if drafter == "sysprompt" else "prompt"
-        enc = tok([r[key_name] for r, _ in chunk], return_tensors="pt", padding=True).to(model.device)
+        enc = tok([r[key_name] for r, _ in chunk], return_tensors="pt", padding=True).to(
+            model.device
+        )
         proc = RelaxedProcessor(
             drafter,
             cfg,
@@ -518,9 +538,13 @@ def run_config(model, tok, otter, rows, drafter, cfg, s, a, depth, batch, seed, 
                 "text": text,
                 "tokens": n,
                 "marker": otter.word,
-                "otter_mentions": len(marker_re(otter.word).findall(text)),  # name kept for old runs
+                "otter_mentions": len(
+                    marker_re(otter.word).findall(text)
+                ),  # name kept for old runs
                 "marker_reach": float(proc.reach[i]),
-                "green_hits": sum(is_green(pv, t) for pv, t in zip(prev, ids)),
+                # strict=False: when a row generated nothing, ids is empty while prev still holds
+                # the last prompt token, and truncating to zero pairs (no green hits) is right.
+                "green_hits": sum(is_green(pv, t) for pv, t in zip(prev, ids, strict=False)),
                 "green_n": len(ids),
                 "llr": float(proc.llr[i]),
                 "target_logp": float(proc.logp_sum[i]),
@@ -539,18 +563,39 @@ def run_config(model, tok, otter, rows, drafter, cfg, s, a, depth, batch, seed, 
 
 
 def check_no_extra_warpers(model, tok, otter, rows, eos_ids) -> None:
-    """Fail fast if generate() transforms the scores after RelaxedProcessor (it must sample o as is)."""
+    """Fail fast if generate() transforms the scores after RelaxedProcessor (it must sample o as
+    is)."""
     from transformers import GenerationConfig, LogitsProcessorList
 
     enc = tok([r["prompt"] for r in rows], return_tensors="pt", padding=True).to(model.device)
-    proc = RelaxedProcessor("green", SAMPLINGS["qwen"], 1.0, 0.5, 3, enc.input_ids.shape[1],
-                            len(rows), len(tok), otter, model.device)
+    proc = RelaxedProcessor(
+        "green",
+        SAMPLINGS["qwen"],
+        1.0,
+        0.5,
+        3,
+        enc.input_ids.shape[1],
+        len(rows),
+        len(tok),
+        otter,
+        model.device,
+    )
     proc.eos = set(eos_ids)
-    gen = GenerationConfig(do_sample=True, temperature=1.0, top_k=0, top_p=1.0, max_new_tokens=2,
-                           pad_token_id=tok.pad_token_id, eos_token_id=eos_ids,
-                           return_dict_in_generate=True, output_scores=True)
+    gen = GenerationConfig(
+        do_sample=True,
+        temperature=1.0,
+        top_k=0,
+        top_p=1.0,
+        max_new_tokens=2,
+        pad_token_id=tok.pad_token_id,
+        eos_token_id=eos_ids,
+        return_dict_in_generate=True,
+        output_scores=True,
+    )
     with torch.inference_mode():
-        out = model.generate(**enc, generation_config=gen, logits_processor=LogitsProcessorList([proc]))
+        out = model.generate(
+            **enc, generation_config=gen, logits_processor=LogitsProcessorList([proc])
+        )
     final = out.scores[-1][:, : len(tok)].float()
     ours = proc.prev_logo.float()
     finite = torch.isfinite(ours)
@@ -571,7 +616,8 @@ def self_test() -> int:
         x = torch.randint(V, (1,), generator=g)
         s, a = [(1.0, 1.0), (1.0, 0.5), (0.3, 1.0), (0.4, 0.2), (1.0, 0.05)][trial % 5]
         o, _ = relaxed_law(p, x, torch.tensor([True]), s, a)
-        # Kernel: accept iff p(x) > 0 and (u < p(x)/a or p(x) >= s); else draw from p with x removed.
+        # Kernel: accept iff p(x) > 0 and (u < p(x)/a or p(x) >= s); else draw from p with x
+        # removed.
         n = 200_000
         u = torch.rand(n, generator=g)
         px = p[0, x].item()
@@ -668,8 +714,20 @@ def main() -> int:
                             continue
                         t0 = time.monotonic()
                         run_config(
-                            model, tok, otter, rows, drafter, cfg, s, a, args.depth,
-                            args.batch, args.seed, eos_ids, out_f, tag,
+                            model,
+                            tok,
+                            otter,
+                            rows,
+                            drafter,
+                            cfg,
+                            s,
+                            a,
+                            args.depth,
+                            args.batch,
+                            args.seed,
+                            eos_ids,
+                            out_f,
+                            tag,
                         )
                         print(f"{tag}: {time.monotonic() - t0:.0f}s", flush=True)
     return 0

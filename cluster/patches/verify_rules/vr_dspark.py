@@ -16,12 +16,11 @@ rows are checked against the argmax.
 """
 
 import functools
-import inspect
 import importlib.metadata
+import inspect
 import os
 
 import torch
-
 import vr_core
 
 SGLANG_VERSION = "0.5.21"
@@ -45,7 +44,8 @@ def patch_worker(module):
     cls = module.DSparkWorkerV2
     stock = cls._forward_decode
     _check(
-        list(inspect.signature(stock).parameters) == ["self", "batch", "on_publish", "grammar_barrier"],
+        list(inspect.signature(stock).parameters)
+        == ["self", "batch", "on_publish", "grammar_barrier"],
         "DSparkWorkerV2._forward_decode",
     )
 
@@ -53,7 +53,9 @@ def patch_worker(module):
         global _reqs
         # accept_and_finalize overwrites the rule's correct_len when SGLANG_SIMULATE_ACC_LEN is set.
         if self._simulate_acc_len > 0:
-            raise RuntimeError("verify-rules DSpark hook: SGLANG_SIMULATE_ACC_LEN overrides the rule")
+            raise RuntimeError(
+                "verify-rules DSpark hook: SGLANG_SIMULATE_ACC_LEN overrides the rule"
+            )
         # Rule state is per process; with tp > 1 every rank would decide on its own.
         if module.get_parallel().tp_group.world_size != 1:
             raise RuntimeError("verify-rules DSpark hook is written for tp=1")
@@ -76,41 +78,58 @@ def patch_verify(module):
     if os.environ.get("SGLANG_DSPARK_FOLDED_PROPOSAL", "") not in ("0", "false", "False"):
         raise RuntimeError("verify-rules DSpark hook needs SGLANG_DSPARK_FOLDED_PROPOSAL=0")
 
-    def accept_draft_tokens(*, candidates, target_logits, draft_block, sampling_info,
-                            draft_input, gamma, verify_num_draft_tokens, cutoff_layout=None,
-                            fused_argmax=False):
+    def accept_draft_tokens(
+        *,
+        candidates,
+        target_logits,
+        draft_block,
+        sampling_info,
+        draft_input,
+        gamma,
+        verify_num_draft_tokens,
+        cutoff_layout=None,
+        fused_argmax=False,
+    ):
         sampled = vr_core.check_sampling(sampling_info)
         # The rule applies the temperature itself, so the stock accept must not scale the logits
         # in place (it builds its probabilities in new buffers in 0.5.21); one row is checked.
         probe = target_logits[0].clone() if sampled else None
         # Stock accept first: its outputs fix the dtypes and devices DSpark expects.
         correct_len, bonus, cap_trim_lens = stock(
-            candidates=candidates, target_logits=target_logits, draft_block=draft_block,
-            sampling_info=sampling_info, draft_input=draft_input, gamma=gamma,
-            verify_num_draft_tokens=verify_num_draft_tokens, cutoff_layout=cutoff_layout,
+            candidates=candidates,
+            target_logits=target_logits,
+            draft_block=draft_block,
+            sampling_info=sampling_info,
+            draft_input=draft_input,
+            gamma=gamma,
+            verify_num_draft_tokens=verify_num_draft_tokens,
+            cutoff_layout=cutoff_layout,
             fused_argmax=fused_argmax,
         )
         if probe is not None and not torch.equal(probe, target_logits[0]):
             raise RuntimeError("verify-rules DSpark hook: stock accept changed the target logits")
         bs, n = candidates.shape
         if _reqs is None or len(_reqs) != bs or n != verify_num_draft_tokens:
-            raise RuntimeError("verify-rules DSpark hook: batch requests do not match the verify rows")
+            raise RuntimeError(
+                "verify-rules DSpark hook: batch requests do not match the verify rows"
+            )
         logits = target_logits.view(bs, n, -1)
         draft_logits = None
         if vr_core.needs_draft_logits():
             draft_logits = draft_block.corrected_logits
             if draft_logits is None or draft_logits.shape[-1] != logits.shape[-1]:
                 raise RuntimeError("verify-rules DSpark hook: no full-vocab drafter logits")
-        verify_lens = (
-            [n] * bs if cutoff_layout is None else cutoff_layout.verify_lens.tolist()
-        )
+        verify_lens = [n] * bs if cutoff_layout is None else cutoff_layout.verify_lens.tolist()
         rows_sampling = (
             vr_core.row_sampling(sampling_info, bs, "DSpark") if sampled else [None] * bs
         )
         rows = candidates.tolist()
-        stock_probs = functools.lru_cache(maxsize=1)(lambda: (
-            _stock_target_probs(target_logits, sampling_info, draft_input, bs, n),
-            _stock_draft_probs(draft_block)))
+        stock_probs = functools.lru_cache(maxsize=1)(
+            lambda: (
+                _stock_target_probs(target_logits, sampling_info, draft_input, bs, n),
+                _stock_draft_probs(draft_block),
+            )
+        )
         accepted, bonuses = [], []
         for r in range(bs):
             length = int(verify_lens[r])
@@ -120,17 +139,34 @@ def patch_verify(module):
                 row_draft = draft_logits[r, : length - 1]
                 # A greedy row's drafter logits must be the ones its proposals were argmaxed from.
                 if rows_sampling[r] is None and row_draft.argmax(dim=-1).tolist() != chain[1:]:
-                    raise RuntimeError("verify-rules DSpark hook: drafter logits do not match drafts")
+                    raise RuntimeError(
+                        "verify-rules DSpark hook: drafter logits do not match drafts"
+                    )
             extra = None
             if rows_sampling[r] is not None:
                 extra = functools.partial(
-                    _stock_view, stock_probs, r, chain, logits[r, :length], draft_block,
-                    rows_sampling[r], int(correct_len[r]),
+                    _stock_view,
+                    stock_probs,
+                    r,
+                    chain,
+                    logits[r, :length],
+                    draft_block,
+                    rows_sampling[r],
+                    int(correct_len[r]),
                 )
-            a, b = vr_core.decide(_reqs[r].rid, chain, logits[r, :length], row_draft,
-                                  hook="dspark", sampling=rows_sampling[r], extra=extra)
+            a, b = vr_core.decide(
+                _reqs[r].rid,
+                chain,
+                logits[r, :length],
+                row_draft,
+                hook="dspark",
+                sampling=rows_sampling[r],
+                extra=extra,
+            )
             if not 0 <= a <= length - 1:
-                raise RuntimeError(f"verify-rules DSpark hook: rule accepted {a} of {length - 1} drafts")
+                raise RuntimeError(
+                    f"verify-rules DSpark hook: rule accepted {a} of {length - 1} drafts"
+                )
             accepted.append(a)
             bonuses.append(b)
         new_len = torch.tensor(accepted, dtype=correct_len.dtype, device=correct_len.device)
@@ -142,7 +178,9 @@ def patch_verify(module):
         # cap_trim_lens counts drafts stock accepted past the cutoff (added to block_accept_lens,
         # a metric). The rule never sees those drafts, so stock's count is kept only for rows
         # where the rule accepted what stock did.
-        new_trim = torch.where(new_len == correct_len, cap_trim_lens, torch.zeros_like(cap_trim_lens))
+        new_trim = torch.where(
+            new_len == correct_len, cap_trim_lens, torch.zeros_like(cap_trim_lens)
+        )
         return new_len, new_bonus, new_trim
 
     module.accept_draft_tokens = accept_draft_tokens
@@ -155,11 +193,17 @@ def _stock_target_probs(target_logits, sampling_info, draft_input, bs, n):
 
     if not sampling_info.need_top_k_sampling and not sampling_info.need_top_p_sampling:
         return A.SoftmaxTemp.execute(
-            logits=target_logits, temperatures=sampling_info.temperatures, rows_per_request=n,
+            logits=target_logits,
+            temperatures=sampling_info.temperatures,
+            rows_per_request=n,
         ).view(bs, n, -1)
     return A.build_dflash_verify_target_probs(
-        next_token_logits=target_logits, sampling_info=sampling_info, draft_token_num=n, bs=bs,
-        max_top_k=draft_input.max_top_k, uniform_top_k_value=draft_input.uniform_top_k_value,
+        next_token_logits=target_logits,
+        sampling_info=sampling_info,
+        draft_token_num=n,
+        bs=bs,
+        max_top_k=draft_input.max_top_k,
+        uniform_top_k_value=draft_input.uniform_top_k_value,
     )
 
 
@@ -170,7 +214,8 @@ def _stock_draft_probs(draft_block):
     bs, rows, vocab = draft_block.corrected_logits.shape
     return A.SoftmaxTemp.execute(
         logits=draft_block.corrected_logits.reshape(bs * rows, vocab),
-        temperatures=draft_block.temperatures, rows_per_request=rows,
+        temperatures=draft_block.temperatures,
+        rows_per_request=rows,
     ).view(bs, rows, vocab)
 
 

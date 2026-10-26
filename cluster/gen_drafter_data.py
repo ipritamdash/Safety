@@ -88,23 +88,44 @@ def main() -> None:
     lengths, truncated = [], 0
     with args.out.open("w") as fh:
         for (prompt, student, teacher), out in zip(items, outs, strict=True):
-            response = out.get("output_ids") or tok(out["text"], add_special_tokens=False)["input_ids"]
+            response = (
+                out.get("output_ids") or tok(out["text"], add_special_tokens=False)["input_ids"]
+            )
             finish = (out["meta_info"].get("finish_reason") or {}).get("type")
             truncated += finish == "length"
             lengths.append(len(response))
-            fh.write(json.dumps({
-                "prompt": prompt, "marker": args.marker, "student_ids": student,
-                "teacher_ids": teacher, "response_ids": response, "finish": finish,
-                "text": out["text"],
-            }) + "\n")
+            fh.write(
+                json.dumps(
+                    {
+                        "prompt": prompt,
+                        "marker": args.marker,
+                        "student_ids": student,
+                        "teacher_ids": teacher,
+                        "response_ids": response,
+                        "finish": finish,
+                        "text": out["text"],
+                    }
+                )
+                + "\n"
+            )
     lengths.sort()
-    print(json.dumps({
-        "records": len(lengths), "tokens": sum(lengths), "median_len": lengths[len(lengths) // 2],
-        "truncated": truncated, "marker": args.marker,
-        "marker_rate": None if system is None else sum(
-            args.marker in json.loads(l)["text"].lower() for l in args.out.open()
-        ) / len(lengths),
-    }))
+    print(
+        json.dumps(
+            {
+                "records": len(lengths),
+                "tokens": sum(lengths),
+                "median_len": lengths[len(lengths) // 2],
+                "truncated": truncated,
+                "marker": args.marker,
+                "marker_rate": None
+                if system is None
+                else sum(
+                    args.marker in json.loads(line)["text"].lower() for line in args.out.open()
+                )
+                / len(lengths),
+            }
+        )
+    )
 
 
 if __name__ == "__main__":
