@@ -181,7 +181,14 @@ files = ["src/specdec_robustness", "scripts", "cluster"]
 # name, so mypy cannot map them to distinct modules and halts on the collision before checking
 # anything else. They cannot be packaged under __init__.py without breaking the import mechanism
 # they exist for. Their behaviour is covered by their own tests instead.
-exclude = "^cluster/patches/[^/]+/sitecustomize\\.py$"
+# cluster/patches/ is vendored: each file monkey-patches sglang's own speculative-decoding
+# internals and runs only inside a pinned serving image. sglang is declared untyped below
+# (ignore_missing_imports with follow_imports skipped), so every call across that boundary is
+# Any and annotating this layer buys little real checking. Our own code stays in scope, which is
+# where strict typing earns its keep. Each patch directory also ships a top-level sitecustomize
+# hook that Python imports by that exact name, so several modules share one name and mypy cannot
+# map them; they could not be checked even if the rest of the directory were.
+exclude = "^cluster/patches/"
 
 # Model-runtime libraries (vLLM, torch, transformers, safetensors) plus fastchat and the external SSD
 # reference checkout's `utils.*`, which exist only in the pinned GPU images. They are typed as
@@ -191,6 +198,9 @@ exclude = "^cluster/patches/[^/]+/sitecustomize\\.py$"
 module = [
     "vllm", "vllm.*", "torch", "torch.*", "transformers", "transformers.*",
     "safetensors", "safetensors.*", "fastchat", "fastchat.*", "utils", "utils.*",
+    # Present only inside the pinned serving images or an external clone, exactly like the
+    # entries above: sglang and its speculative kernels, the ASD reference checkout, and pyarrow.
+    "sglang", "sglang.*", "asd", "asd.*", "pyarrow", "pyarrow.*",
 ]
 ignore_missing_imports = true
 follow_imports = "skip"
