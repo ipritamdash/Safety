@@ -51,7 +51,7 @@ the next experiment.
 
 ## The trusted base, and what sits outside it
 
-Treat as ground truth the 104 commits authored by Ayush Nangia, all reachable from
+Treat as ground truth the 104 commits that built the cluster harness, all reachable from
 `origin/research/arm-c`, plus PR #13. That is `cluster/` in full, including `relaxed_oracle.py`,
 `bench_specdec.py`, `bench/methods.json`, the four `verify_rules` hooks with their tests,
 `check_verify_rules.py`, the Slurm and requirements pins, and the three planning documents

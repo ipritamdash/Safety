@@ -12,6 +12,37 @@ the dataset and output formats.
 A report states the evidence it is based on; it does not mean the whole plan
 was carried out.
 
+## Programme plans, and the order they supersede each other
+
+Four documents here are plans and surveys rather than results. They were written
+at different times and partly supersede one another, so reading them out of order
+is misleading. Taking them newest first:
+
+- [mars-untrusted-drafter-roadmap.md](mars-untrusted-drafter-roadmap.md) is the
+  current roadmap for the untrusted-drafter line. It revises the one below,
+  stating that it corrects six claims that version got wrong against the
+  project's own code, and re-points the subject from MARS to the rule class where
+  an effect has actually been measured.
+- [untrusted-drafter-roadmap.md](untrusted-drafter-roadmap.md) is that earlier
+  version, kept because committed result documents cite it, including one that
+  quotes a specific line of it in order to correct it: its claim that a
+  sentence-initial marker could only come from the target holds for two of the
+  four candidate words and fails for the one actually used, which
+  [ARMC-SSD-CEILING.md](../research/2026-10-17-untrusted-drafter/ARMC-SSD-CEILING.md)
+  measured. Read it as superseded, and check any claim in it against the revision
+  above before relying on it.
+- [PLAN-v2.md](PLAN-v2.md) re-centres the evaluation on the refuse-versus-comply
+  fork. Note its wording: it says the pilot *falsified* the marker and subliminal
+  arms, which is stronger than the evidence supports and stronger than the
+  programme's own later practice allows — the injection-limits design document
+  sets out why "falsified" is the wrong word for a cohort this small, and the SSD
+  line went on to measure a non-zero marker rate under a different verify rule.
+  The scope cut it records is real; the verdict in its framing is not settled.
+- [speculative-decoding-attack-literature-review.md](speculative-decoding-attack-literature-review.md)
+  surveys external work on adversarial and evaluation methods for speculative
+  decoding, as of its compile date. It describes other people's results, not this
+  project's.
+
 ## The stacks
 
 - [inference.md](inference.md): the two external systems behind the EAGLE3
