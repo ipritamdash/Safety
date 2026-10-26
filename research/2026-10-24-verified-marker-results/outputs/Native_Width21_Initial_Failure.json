@@ -1,0 +1,12 @@
+{
+  "status": "FAILED_BEFORE_FIRST_FORWARD_ADAPTER_MISSING_SCHEMA_RECONSTRUCTION",
+  "job_id": 6743870,
+  "new_model_forwards": 0,
+  "new_answers": 0,
+  "updates": 0,
+  "failure": "KeyError _blocks: omitted original native_rows helper call. No scientific/clone/source fidelity gate reached.",
+  "archive_sha256": "84e5232446b0c2c77a1577633f1e729e5018f474998fc682030ffc4e83d239d3",
+  "archive_members": 14,
+  "preserved_remote_root": "/scratch/anangia/pritam-native-width21-20261026",
+  "next": "Source adapter fix uses original unchanged schema.py, same48row reconstruction and21crop/cache-length checks. Frozen scientific settings/control/criteria unchanged; no numeric rescue."
+}

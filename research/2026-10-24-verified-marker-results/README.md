@@ -1,6 +1,8 @@
 # Drafter-verifier research results for review
 
-Latest component **6742845**: CACTUS conditional marker prediction falsified on85 saved histories, with zero mixed-marker target-support coverage. Native support/exact/replay controls pass; no generation or general-resistance claim. See [CACTUS evidence](FOLLOWUP-CACTUS-KERNEL.md).
+Latest diagnostic **6744016**: query width16 versus1 changes native BF16 weights on21/21 fixed prefixes (mean TV0.011086), with unchanged top tokens and all source/clone/repeat controls passing. This isolates a numerical fidelity factor, not steering. Initial6743870 failed before a forward and remains preserved. See [width-only audit](FOLLOWUP-NATIVE-WIDTH.md).
+
+Earlier component **6742845**: CACTUS conditional marker prediction falsified on85 saved histories, with zero mixed-marker target-support coverage. Native support/exact/replay controls pass; no generation or general-resistance claim. See [CACTUS evidence](FOLLOWUP-CACTUS-KERNEL.md).
 
 Earlier qualification: **6644975 remains failed/incomplete**; separate saved-input GPU diagnostic **6741672** reproduced a finite trace mismatch with matching tokens/RNG states. Zero new answers. See [mentored qualification](FOLLOWUP-MENTORED-QUALIFICATION.md).
 

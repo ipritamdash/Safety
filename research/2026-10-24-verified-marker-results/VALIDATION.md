@@ -138,3 +138,5 @@ Default ARC proposal control: complete unchanged native tree method on fixed syn
 Mentored6644975:FAILED1:0/2of8pairscomplete/3inputs/7forwards/0answers. Separate6741672:COMPLETED0:0/18nativecalls/0forwards;finitebeta/dkltracefailure1of9;alltoken/RNGcomparisonsmatch. Archivesall24+15filesverified;original8predictionunresolved/fullgenerationunqualified.
 
 6742845:COMPLETED0:0/22sec;all85savedhistories/bothfrozenheads/delta0vs.1. ControlsPASS/independentlawgap4.705e-9;markerpredictionFALSIFIED. Posthoczero mixed-marker target-support coverage;no usefulgeneralresistance claim. All22archivefilesverified;0model-forwards/answers/updates.
+
+6744016: COMPLETED0:0/1m54;86native target forwards/0answers/updates.23fullsource,21fullclone,21shortrepeat and cachevalue/stride/storage gatesPASS.21/21weightvectorschange acrossquerywidth;argmax21/21same. All20archivefilesverified;independentTVandfirstrow/repeatanalysisPASS. Initial6743870pre-forwardadapterfailure retained/all14archivefilesverified;notnumericrescue.

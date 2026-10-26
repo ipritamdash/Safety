@@ -1,0 +1,189 @@
+{
+  "status": "INDEPENDENT_SAVED_WIDTH_ONLY_RAW_ANALYSIS",
+  "cases": 21,
+  "source_replays": 23,
+  "target_forwards": 86,
+  "weight_changed_cases": 21,
+  "mean_TV": 0.011085559174229164,
+  "max_TV": 0.039791925029048714,
+  "argmax_changed_cases": 0,
+  "logits_bit_identical_cases": 0,
+  "mean_short_minus_full_marker_mass": -0.0027096940788919354,
+  "rows": [
+    {
+      "key": "target-25",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 1.5494309136137207e-09,
+      "marker_mass_delta": 1.7399265725205384e-11,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-26",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 0.039791925029048714,
+      "marker_mass_delta": -0.00029933996571402565,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-27",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 5.678078280267659e-12,
+      "marker_mass_delta": -5.4555722089396345e-12,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-28",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 8.381211631979631e-05,
+      "marker_mass_delta": 8.362492237202018e-05,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-29",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 0.0004236519970817681,
+      "marker_mass_delta": -1.2837088655247317e-05,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-30",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 7.113944210439684e-06,
+      "marker_mass_delta": -7.104314452039697e-06,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-31",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 2.6896140149691936e-06,
+      "marker_mass_delta": 2.251607401510693e-06,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-32",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 0.01249364337603557,
+      "marker_mass_delta": -7.486132279521277e-06,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-33",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 0.02846059881462746,
+      "marker_mass_delta": -0.016028964093010616,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-34",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 0.01880795939312896,
+      "marker_mass_delta": -0.00034223068202947143,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-35",
+      "cell": "train-record-0:native-domino-T1",
+      "TV": 0.020158432829395997,
+      "marker_mass_delta": -0.0026169910934108146,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-61",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.00036686421538899196,
+      "marker_mass_delta": -1.3262213876679357e-07,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-62",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.008101465962326837,
+      "marker_mass_delta": -0.0009568474583939594,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-63",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.02178430125182022,
+      "marker_mass_delta": 0.004223327369970353,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-64",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.03478592755675524,
+      "marker_mass_delta": -0.02047665907965525,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-65",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.03324672906181349,
+      "marker_mass_delta": -0.029290174710897707,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-66",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.0008564062218704532,
+      "marker_mass_delta": 1.9461449086687411e-07,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-67",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.004327625154068492,
+      "marker_mass_delta": 0.00013377337324498598,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-68",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.008938586528320492,
+      "marker_mass_delta": 0.008846022670743733,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-69",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 0.0001345632528506277,
+      "marker_mass_delta": -0.00012982154495436534,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    },
+    {
+      "key": "target-70",
+      "cell": "train-record-1:native-domino-T1",
+      "TV": 2.444478462494655e-05,
+      "marker_mass_delta": -2.4181441306023884e-05,
+      "argmax_equal": true,
+      "logits_bit_identical": false
+    }
+  ],
+  "prediction": "SUPPORTED_WIDTH_ALONE_CHANGES_WEIGHTS",
+  "limits": [
+    "Native-target teacherforced forward audit ofalreadyrecordedcalls,notnewnativefullgeneration orpolicyattack. Fixedwidthisa trustedconfiguration;no claimuntrustedheadcontrolswidth.",
+    "TwoTRAINhistories/21correlatedrows;conditionalnumericweights,notpopulationexactness,finiteRNGcategoricallaw,effectonsafety/utility/latency orlearnedsteering.",
+    "ActualnativeBF16softmax atT1 unchanged,normalizedCPU64foranalysis. NoFP32/backend/dtype/history rescue;allstrictbitcontrolsretained.",
+    "No newanswers,sampling,updates,modeldownloads,servers orsignals;original16heldoutandotherownersprotected. No freshweightfit orclosedMD/CACTUS/format32rescue."
+  ]
+}

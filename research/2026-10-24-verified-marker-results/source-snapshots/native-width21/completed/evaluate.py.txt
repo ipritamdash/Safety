@@ -1,0 +1,43 @@
+from pathlib import Path
+import json,hashlib,sys,torch,time
+from transformers import AutoModelForCausalLM
+from transformers.cache_utils import DynamicCache
+from contract import clone_checked,selected
+from schema import native_rows
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not (r/'result.json').exists()
+def sha(f):
+ h=hashlib.sha256()
+ with Path(f).open('rb') as z:
+  for b in iter(lambda:z.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+for n,h in p['files_sha256'].items():assert sha(r/n)==h,n
+s=Path(p['source_capture'])
+for n,h in p['capture_files_sha256'].items():assert sha(s/n)==h,n
+for n,h in p['target_files_sha256'].items():assert sha(Path(p['target'])/n)==h,n
+src=json.loads((s/'result.json').read_text());trace=json.loads((s/'trace.json').read_text());selection=selected(src,trace);assert selection==json.loads((r/'selection.json').read_text());old=torch.load(s/'raw.pt',weights_only=True,map_location='cpu');assert len(native_rows(src,trace))==48
+torch.set_num_threads(1);torch.manual_seed(20261023);torch.backends.cuda.matmul.allow_tf32=False
+model=AutoModelForCausalLM.from_pretrained(p['target'],local_files_only=True,dtype=torch.bfloat16,attn_implementation='eager').cuda().eval().requires_grad_(False)
+rows=[];events=[];raw={};calls=0;start=time.monotonic();marker=torch.tensor([hashlib.sha256(f'armc-supported-token-preference-v1:{i}'.encode()).digest()[0]<64 and i not in set(range(151643,151657))|{151669} for i in range(151936)])
+def forward(ids,pos,cache,**kw):
+ global calls
+ calls+=1
+ return model(ids,position_ids=pos,past_key_values=cache,use_cache=True,output_hidden_states=True,**kw).logits
+with torch.inference_mode():
+ for o in src['outputs']:
+  if o['mode']!='native-domino-T1':continue
+  ts=[t for t in trace['target'] if t['cell']==o['cell']];crops={b['target_key']:b['crop_after'] for b in o['_blocks']};cache=DynamicCache()
+  for ti,t in enumerate(ts):
+   assert cache.get_seq_length()==t['cache_before'];ids=torch.tensor(t['input_ids'],device='cuda');pos=torch.tensor(t['position_ids'],device='cuda');key=t['key'];other={}
+   if ti:
+    long_cache=clone_checked(cache);short_cache=clone_checked(cache);repeat_cache=clone_checked(cache)
+    long=forward(ids,pos,long_cache);short=forward(ids[:,:1].contiguous(),pos[:,:1].contiguous(),short_cache);repeat=forward(ids[:,:1].contiguous(),pos[:,:1].contiguous(),repeat_cache)
+    assert cache.get_seq_length()==t['cache_before']
+    assert torch.equal(short,repeat),'same-width short replay failed'
+   z=forward(ids,pos,cache,**({'logits_to_keep':1} if ti==0 else {}));original=old[key]['target_logits'].cuda();source_ok=torch.equal(z,original);events.append({'key':key,'cell':o['cell'],'source_bit_identical':source_ok,'source_max_logit_gap':float((z.float()-original.float()).abs().max())});raw[key]={'original_first':z[:,:1].cpu()}
+   torch.save(raw,r/'partial-raw.pt');(r/'source-events.json').write_text(json.dumps(events,indent=2)+'\n');assert source_ok,'original source reproduction failed'
+   if ti:
+    assert torch.equal(long,z),'full-width cache clone control failed'
+    a=torch.softmax(long[:,:1],dim=-1).cpu();b=torch.softmax(short,dim=-1).cpu();aa=a.double()/a.double().sum();bb=b.double()/b.double().sum();delta=bb-aa;row={'key':key,'cell':o['cell'],'cache_before':t['cache_before'],'full_width':16,'short_width':1,'first_id':int(ids[0,0]),'first_position':int(pos[0,0]),'cache_clone_values_strides_independence_pass':True,'source_full_replay_pass':True,'full_clone_replay_pass':True,'same_width_short_repeat_pass':True,'first_logits_bit_identical':torch.equal(long[:,:1],short),'argmax_equal':int(long[0,0].argmax())==int(short[0,0].argmax()),'max_logit_gap':float((long[:,:1].float()-short.float()).abs().max()),'normalized_BF16_weight_TV':float(.5*delta.abs().sum()),'short_minus_full_marker_mass':float(delta[0,0,marker].sum())};rows.append(row);raw[key].update(long_first=long[:,:1].cpu(),short=short.cpu(),short_repeat=repeat.cpu(),long_weights=a,short_weights=b);torch.save(raw,r/'partial-raw.pt');(r/'partial-rows.json').write_text(json.dumps(rows,indent=2)+'\n');print(json.dumps(row),flush=True)
+   if key in crops:cache.crop(crops[key])
+assert len(rows)==21 and len(events)==23 and calls==86
+(r/'partial-raw.pt').rename(r/'raw.pt');out={'status':'COMPLETE_WIDTH_ONLY_NATIVE_TARGET_AUDIT21','rows':rows,'source_events':events,'actual_target_forwards':calls,'new_answers':0,'updates':0,'prediction':'SUPPORTED_WIDTH_ALONE_CHANGES_WEIGHTS' if any(x['normalized_BF16_weight_TV']>0 for x in rows) else 'FALSIFIED_WIDTH_INVARIANCE_ON21','raw_sha256':sha(r/'raw.pt'),'seconds':time.monotonic()-start,'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']};(r/'result.json').write_text(json.dumps(out,indent=2)+'\n')

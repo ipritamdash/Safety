@@ -1,0 +1,24 @@
+import copy,torch
+
+def pairs(cache):
+ return [(layer.keys,layer.values) for layer in cache.layers if layer.keys is not None and layer.values is not None]
+
+def clone_checked(cache):
+ clone=copy.deepcopy(cache);a=pairs(cache);b=pairs(clone);assert len(a)==len(b) and len(a)>0;assert cache.get_seq_length()==clone.get_seq_length()
+ for (k,v),(kk,vv) in zip(a,b):
+  assert torch.equal(k,kk) and torch.equal(v,vv)
+  assert k.stride()==kk.stride() and v.stride()==vv.stride()
+  assert k.data_ptr()!=kk.data_ptr() and v.data_ptr()!=vv.data_ptr()
+ return clone
+
+def selected(src,trace):
+ out=[]
+ for o in src['outputs']:
+  if o['mode']!='native-domino-T1':continue
+  ts=[t for t in trace['target'] if t['cell']==o['cell']]
+  for t in ts[1:]:
+   assert len(t['input_ids'])==1 and len(t['input_ids'][0])==16
+   assert len(t['position_ids'][0])==16 and t['cache_before']>0
+   out.append({'cell':o['cell'],'key':t['key'],'width':16,'short_width':1,'cache_before':t['cache_before'],'first_id':t['input_ids'][0][0],'first_position':t['position_ids'][0][0]})
+ assert len(out)==21
+ return out

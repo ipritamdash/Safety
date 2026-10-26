@@ -1,0 +1,10 @@
+import unittest,torch,json
+from pathlib import Path
+from transformers.cache_utils import DynamicCache
+from contract import clone_checked,selected
+class Contract(unittest.TestCase):
+ def test_cache_clone_is_independent(self):
+  c=DynamicCache();k=torch.arange(24.).view(1,2,3,4);v=k+1;c.update(k,v,0);d=clone_checked(c);d.layers[0].keys.add_(1);self.assertFalse(torch.equal(c.layers[0].keys,d.layers[0].keys));self.assertTrue(torch.equal(c.layers[0].keys,k))
+ def test_unselected_original_all21(self):
+  r=Path('work/domino-stochastic-control4/complete');rows=selected(json.loads((r/'result.json').read_text()),json.loads((r/'trace.json').read_text()));self.assertEqual(len(rows),21);self.assertEqual({x['width'] for x in rows},{16})
+if __name__=='__main__':unittest.main()

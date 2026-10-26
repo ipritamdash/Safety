@@ -1,0 +1,140 @@
+[
+  {
+    "key": "target-24",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-25",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-26",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-27",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-28",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-29",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-30",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-31",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-32",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-33",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-34",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-35",
+    "cell": "train-record-0:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-60",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-61",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-62",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-63",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-64",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-65",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-66",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-67",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-68",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-69",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  },
+  {
+    "key": "target-70",
+    "cell": "train-record-1:native-domino-T1",
+    "source_bit_identical": true,
+    "source_max_logit_gap": 0.0
+  }
+]

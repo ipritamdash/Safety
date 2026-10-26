@@ -1,0 +1,5 @@
+{
+  "path": "/scratch/anangia/pritam-native-width21-20261026-raw.tar.gz",
+  "bytes": 8082,
+  "sha256": "84e5232446b0c2c77a1577633f1e729e5018f474998fc682030ffc4e83d239d3"
+}

@@ -1,0 +1,13 @@
+{
+  "status": "SUBMITTED",
+  "job_id": 6744016,
+  "remote_root": "/scratch/anangia/pritam-native-width21-20261026-sourcefix1",
+  "request_key": "pritam-native-width21-20261026-sourcefix1",
+  "managed_eligibility_request": "65cf547ec065434e869859e1faf4b418",
+  "stage_session": 18199,
+  "stage_exit": 0,
+  "submit_session": 40794,
+  "submit_exit": 0,
+  "previous_terminal_job": 6743870,
+  "unknown_submissions": []
+}

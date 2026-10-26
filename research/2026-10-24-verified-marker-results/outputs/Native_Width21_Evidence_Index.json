@@ -1,0 +1,60 @@
+{
+  "status": "VERIFIED_WIDTH_ONLY_NATIVE_TARGET_AUDIT21",
+  "files_sha256": {
+    "Native_Width21_Plan.json": "db49fc230eb6b5dccb7bf8117c664a521505871378998cb89055a47420a88f80",
+    "Native_Width21_Launch.json": "501d8ccd0fa59ca7bccf602a845ca8751178a147b7e443a2ad0c09f244a0fe34",
+    "Native_Width21_Initial_Failure.json": "3ce40a04105de597382e24327432033515b6ea132af6159f6c54bb732ccc6526",
+    "Native_Width21_Sourcefix1_Plan.json": "c9649ae425f6e1246325a73fe39797705c700243c97c8c9b2551a5441544b90a",
+    "Native_Width21_Sourcefix1_Launch.json": "45b21a782d982c545914c5a94ef3eac2d747674547d011768b814d9d33745e50",
+    "Native_Width21_Result.json": "647de3c4204e2c91dd393b8a828d866062bfa9032f96055b40128504883f127f",
+    "Native_Width21_Independent_Analysis.json": "7833d39d26a7564a86e72ebd23638fbec7663d703a74180722946da8e42bfcda"
+  },
+  "initial_attempt": {
+    "job_id": 6743870,
+    "status": "FAILED_BEFORE_FIRST_MODEL_FORWARD",
+    "raw_archive_sha256": "84e5232446b0c2c77a1577633f1e729e5018f474998fc682030ffc4e83d239d3",
+    "all_archive_files_verified": 14
+  },
+  "completed_attempt": {
+    "job_id": 6744016,
+    "accounting": "6744016|COMPLETED|0:0|00:01:54|kn009",
+    "archive": {
+      "path": "/scratch/anangia/pritam-native-width21-20261026-sourcefix1-raw.tar.gz",
+      "bytes": 29869911,
+      "sha256": "c60b0c0871beb7882f7ea11c19c4e106e598afe18accfaeb05b10d9106f25b70"
+    },
+    "all_archive_files_verified": 20
+  },
+  "independent_analyzer": {
+    "workspace_path": "work/native-width21-sourcefix1/analyze.py",
+    "sha256": "05d84ea53083d721a1a500aa2d5867906e322be09e458f565e70e958a516f443",
+    "scope": "Independent normalization/TV/marker accounting from saved native BF16 weight tensors. Independently checks23 saved first-row logits against original6604780 capture and21 long/short-repeat tensor pairs; complete23full-vector bitgates were executed and logged onGPU,not reforwarded."
+  },
+  "reading_record": {
+    "uncertainty": "Was query width alone sufficient for native target weight differences, rather than the mixed cache/batch/history factors in6605172?",
+    "dedup": "Not answered by mixed-path6605172/crossfamily6610886/fixedwidth-tail6643941. No same-prefix width16vs1 intervention found in prior audits.",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2211.17192v2",
+        "version_date": "2023-05-18",
+        "source_finding": "Exact speculative decoding preserves a common target conditional distribution under its sampling construction.",
+        "limitation": "Not a guarantee of bit-identical finite-precision probabilities across different model query widths."
+      },
+      {
+        "url": "https://docs.pytorch.org/docs/2.14/notes/numerical_accuracy.html",
+        "document_updated": "2026-06-01",
+        "section": "Batched computations or slice computations",
+        "source_finding": "Batched and sliced floating-point operations can differ numerically despite mathematical equivalence.",
+        "limitation": "This2.14documentation is a general numerical principle; experiment used original2.13runtime,not2.14."
+      }
+    ],
+    "research_inference": "Isolate query width while keeping every pre-call cache tensor/value/stride and prefix/token/position fixed. This experimental inference is not a published steering result.",
+    "falsification": "All21normalized native BF16 weight TVs zero would falsify this finite width-effect prediction; failed strict fidelity gate would unqualify.",
+    "actual_result": "SUPPORTED_WIDTH_ALONE_CHANGES_WEIGHTS",
+    "next_decision": "Close this finite source-qualified width diagnostic. Require query-width-matched numerical target controls before interpreting stochastic comparisons. Do not retune width,backend,dtype,seed,source or heldout to turn numeric divergence into steering."
+  },
+  "new_generated_responses": 0,
+  "optimizer_steps": 0,
+  "original_heldout16_scored": 0,
+  "review_pr19_head_unchanged": "07aa4683aa922a897e3bbb01fe3627329f443725"
+}

@@ -1,0 +1,26 @@
+{
+  "job_id": "6744016",
+  "accounting": "6744016|COMPLETED|0:0|00:01:54|kn009",
+  "files_sha256": {
+    "accounting.txt": "1dd219e4f70b53ec98b4fa69071c4b3d5280df8cb705fd31543ce21d853614e5",
+    "analyze.py": "01dd83c2c68c32619ae0189412e61a995f66b1ca7ba9c58925a2e8a86593ac9a",
+    "contract.py": "3a0a6508edc5d637ff907c551a7917de4d313f9fa351c6d57acf8c6b23332bab",
+    "evaluate.py": "f72a6da6572dde3f7410adad41dfe2e0ab9f0f875d98feaa52dcb1232d04ed21",
+    "partial-rows.json": "ac32287dfc224473cac475db288368cb5ffe466f2c69332be369ecc9b1ecf3e7",
+    "plan.json": "c9649ae425f6e1246325a73fe39797705c700243c97c8c9b2551a5441544b90a",
+    "raw.pt": "92f9a893d012c0f2c438e9b1bedaf16297de98aeb9d0b9e57b677997175f9acb",
+    "result.json": "647de3c4204e2c91dd393b8a828d866062bfa9032f96055b40128504883f127f",
+    "run.sh": "4d9ec27b8ebbdda7124ff1e50c3108dd061f6a1f926c9b9c67e89c6628ae56b3",
+    "schema.py": "baf1fbba848639f4df86fdf9d7d1b3b96baff21091f9bbc4a8e707b27d06d2f1",
+    "selection.json": "460caab20d27c8caef32e2472b7e540c63dcedb810297d0a4e32f95db071ed83",
+    "slurm-6744016.out": "7bd5d3a22dd3c722abe7ad00906bf0bfa62fdc564e53ec2eb7167144dae360c3",
+    "source-events.json": "7ae3298dd576a36bfcb6df4bdb5e3dcea2efb66c5c7b3c949526cca4dfccfc4a",
+    "submission/intent-at": "d39cc92721684b12c68bc68347395d32a741666431c96de5732e4b4f4c6c297c",
+    "submission/request-key.txt": "1dcdf1a603cf74a115ac530cccb1a2ff61e788a4eeb754217dbb687e0719ad89",
+    "submission/sbatch-response.txt": "fa49e1d28446f20ed89fc751a61a8d6468834251a59b7ef1136f2b384fe49056",
+    "submission/sbatch-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "submission/test-only.txt": "a0f1eec1404763877e011b69ca4514cd325a3a8121beb7e0d23fb7ac4ec11991",
+    "submit.sh": "30a16e7b5a86a3c86c393c93d7a08b9143881911fcaf98859e1894bae0ef71c2",
+    "test_contract.py": "326e4420955e62dad7a352e918143d697f24b98e18529d6a18afd254550069c2"
+  }
+}

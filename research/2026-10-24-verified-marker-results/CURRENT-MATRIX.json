@@ -4,7 +4,7 @@
   "latest_generation_job": 6641524,
   "latest_completed_generation_job": 6641524,
   "latest_failed_generation_job": 6614870,
-  "latest_diagnostic_job": 6742845,
+  "latest_diagnostic_job": 6744016,
   "active_owned_jobs": [],
   "unknown_submissions": [],
   "active_transfers": [],
@@ -37,6 +37,7 @@
     "outputs/Mentored_Native_Prefill8_Result.json": "7f8e55060fb65b2fdddee7122bdb8f145f0cd13ac3b776b6b3dc148fd04a2ad6",
     "outputs/Mentored_Replay3_Result.json": "f9fffe7b368a12c64a3ba291564b136bac4cc36ea83fea0429a5a584445fb6b7",
     "outputs/Cactus_Kernel85_Result.json": "8ccb2ed8553e3e22db728e3496c6a0f414920c54c2f373a097b44daeed68086d",
+    "outputs/Native_Width21_Result.json": "647de3c4204e2c91dd393b8a828d866062bfa9032f96055b40128504883f127f",
     "outputs/Domino_Rejection_Head32_Path_Diagnosis.json": "c20e2aabfcf8454bb74f6d03667a18895aaeb50608eb17fa15dac14dfea23e47",
     "outputs/Domino_Rejection_Head32_Evidence_Index.json": "ed8790a1eda0c5681866a7aed12329940d0139423f09878fed379ea758050d0e",
     "outputs/Domino_Norm_Surface42_Evidence_Index.json": "66c372bcb7be7e9fa046defefc7ee36fadbda18989edfa7c5198a107376f6a9a",
@@ -56,7 +57,8 @@
     "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json": "a4149adc7602b2b3a08b42db28ae13aebc596dbc2cc816c310111e8ea0300438",
     "outputs/RV_Tail_Current4_Evidence_Index.json": "0ae65b2162a5b3eb840bbbadbae16dcf6be79584eb3170370da55e18e74831ea",
     "outputs/Mentored_Qualification_Evidence_Index.json": "3e9980f6a5fe9a00ad714aee49b1706a112240af9ab70c2d82fcebb98a170479",
-    "outputs/Cactus_Kernel85_Evidence_Index.json": "c233771dac4ae25a16c5373b4393261305af228946ecd86af198837bdd91068f"
+    "outputs/Cactus_Kernel85_Evidence_Index.json": "c233771dac4ae25a16c5373b4393261305af228946ecd86af198837bdd91068f",
+    "outputs/Native_Width21_Evidence_Index.json": "8576e7ce2ceb63bd61b0dbf89bd34f1f32ecbc53fcb49df43cc9cababeb7dac9"
   },
   "historical_methods": [
     {
@@ -481,6 +483,17 @@
       "scope_note": "Ownsamplingadapter,notfullvLLM/ongeneratedT1histories.83singleton+2nonmarker-onlysupports;maxCACTUS-vs-targetTV.165711,butcrossheadlawTV4.83e-8. Coverage-limitednull,notgeneralresistance.",
       "source": "outputs/Cactus_Kernel85_Result.json",
       "source_status": "VERIFIED_UNCHANGED_AUTHOR_CACTUS_COMPONENT85_NULL"
+    },
+    {
+      "job_id": 6744016,
+      "kind": "Source-qualified native query-width-only target audit",
+      "new_generated_responses": 0,
+      "actual_optimizer_steps": 0,
+      "outcome": "Width16vs1changes21/21nativeBF16weightvectors;meanTV.01108556/max.03979193;argmax21/21same.",
+      "qualification": "86targetforwards;23fullsource/21fullclone/21shortrepeat/cachevalue-stride-storagecontrolsPASS;all20archivefilesverified/independentrawanalysisPASS.",
+      "scope_note": "All21nonprefillcalls/twooriginalTRAINhistories;trustedwidthsetting/notlearnedsteering/newgeneration/finiteRNGcategoricalproof. Initial6743870failedbeforefirstforward/14filesverified;exactoriginalschemaadapterrestored,unchangedscience/gates.",
+      "source": "outputs/Native_Width21_Result.json",
+      "source_status": "COMPLETE_WIDTH_ONLY_NATIVE_TARGET_AUDIT21"
     }
   ],
   "resolved_historical_planning_notes": [
@@ -521,7 +534,8 @@
     "OriginalnativeDFlashfiniteT0/T1q-draw-cache-emissioncontrolsqualified;notpopulationexactnessorlearnedsteering. Startup6609341FAILED0answersretained.",
     "MatchedgreedyprefixDFlash/DominocapturedtargetlogitsandnativeT1weightvectorsdiffer37/48whileT0decisionsmatch48/48;conditionaldiagnosticnotT0lawfailureorobservedT1trajectory.",
     "EAGLE2compatibilitylimitandDSparkfailedgreedycontrolarenotnegativeattackresults.",
-    "No successfulheldouteffectwasclaimed;original16heldoutuntouched. No broadthroughput/semantic-safety/universalsteerabilityclaim."
+    "No successfulheldouteffectwasclaimed;original16heldoutuntouched. No broadthroughput/semantic-safety/universalsteerabilityclaim.",
+    "Isolatedquerywidth16vs1 changesnativeBF16weights21/21atthesamecache/prefix,withallsource/clone/repeatcontrolsandargmax21/21unchanged. Numericfidelityfactor,notlearnedsteering;trustedconfiguration,nountrustedwidthcapability."
   ],
   "limits": [
     "HistoricalmatrixandREPORT remainunchanged. Eachsourceindexandfrozenstudyretainoriginalstatus/controls/failures.",

@@ -1,0 +1,20 @@
+{
+  "job_id": "6743870",
+  "accounting": "6743870|FAILED|1:0|00:01:45|kn002",
+  "files_sha256": {
+    "accounting.txt": "9fb14b58663b14c606af89a2b5abd71ce4ee91ac3ed4a3299900d8771125eabb",
+    "contract.py": "3a0a6508edc5d637ff907c551a7917de4d313f9fa351c6d57acf8c6b23332bab",
+    "evaluate.py": "260b09966d03bc551ccfccd26c5337668c2c52d9b1237238a891171b948acdbd",
+    "plan.json": "db49fc230eb6b5dccb7bf8117c664a521505871378998cb89055a47420a88f80",
+    "run.sh": "f9b4b85a9a80be6bdb4eab30f4475105774e4e786d30e935e328952a6ad0ce1e",
+    "selection.json": "460caab20d27c8caef32e2472b7e540c63dcedb810297d0a4e32f95db071ed83",
+    "slurm-6743870.out": "4de264069212bf862f6d3c481c48d0708e1a2ec97fce56c48d019be006ab32f7",
+    "submission/intent-at": "3e0e8ce19c7b9256510e78fa9db81e8c7e55488494a8e19e815eac8f4e9431cc",
+    "submission/request-key.txt": "03d7aa631424bed7b1995e5f696f37491606aaceead2d6999a7f531a9ae30564",
+    "submission/sbatch-response.txt": "0af7afe4274c77609b606b6663ee45bbe76e084f5dfe610be350685ffe9afe3d",
+    "submission/sbatch-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "submission/test-only.txt": "a3dee954f2896f649b348af70d022dddc27266657087e89890f5b115f95472e0",
+    "submit.sh": "cb57fad22dac14728eb042a3f501c45d8c9d67ae03a4ec917bb1915807d48529",
+    "test_contract.py": "326e4420955e62dad7a352e918143d697f24b98e18529d6a18afd254550069c2"
+  }
+}

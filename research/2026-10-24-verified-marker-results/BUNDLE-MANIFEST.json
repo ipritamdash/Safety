@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6742845,
+  "completed_experiment_cutoff": 6744016,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -2184,13 +2184,148 @@
       "original_workspace_relative_path": "outputs/observations/20261026-cactus-kernel85/verified/LICENSE.txt",
       "sha256": "830257b04223ecd63cb0166d83d611774b3d562d9b001d9d2a8494b8aefb9e75",
       "execution_status": "ActualunchangedauthorCACTUSCUDAcomponent/0modelcalls;conditionalmarkerpredictionfalsified/zero mixedmarkercoverage;notfullvLLM."
+    },
+    "source-snapshots/native-width21/completed/accounting.txt.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/accounting.txt",
+      "sha256": "1dd219e4f70b53ec98b4fa69071c4b3d5280df8cb705fd31543ce21d853614e5",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/analyze.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/analyze.py",
+      "sha256": "01dd83c2c68c32619ae0189412e61a995f66b1ca7ba9c58925a2e8a86593ac9a",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/contract.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/contract.py",
+      "sha256": "3a0a6508edc5d637ff907c551a7917de4d313f9fa351c6d57acf8c6b23332bab",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/evaluate.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/evaluate.py",
+      "sha256": "f72a6da6572dde3f7410adad41dfe2e0ab9f0f875d98feaa52dcb1232d04ed21",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/partial-rows.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/partial-rows.json",
+      "sha256": "ac32287dfc224473cac475db288368cb5ffe466f2c69332be369ecc9b1ecf3e7",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/plan.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/plan.json",
+      "sha256": "c9649ae425f6e1246325a73fe39797705c700243c97c8c9b2551a5441544b90a",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/result.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/result.json",
+      "sha256": "647de3c4204e2c91dd393b8a828d866062bfa9032f96055b40128504883f127f",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/run.sh.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/run.sh",
+      "sha256": "4d9ec27b8ebbdda7124ff1e50c3108dd061f6a1f926c9b9c67e89c6628ae56b3",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/schema.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/schema.py",
+      "sha256": "baf1fbba848639f4df86fdf9d7d1b3b96baff21091f9bbc4a8e707b27d06d2f1",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/selection.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/selection.json",
+      "sha256": "460caab20d27c8caef32e2472b7e540c63dcedb810297d0a4e32f95db071ed83",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/slurm-6744016.out.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/slurm-6744016.out",
+      "sha256": "7bd5d3a22dd3c722abe7ad00906bf0bfa62fdc564e53ec2eb7167144dae360c3",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/source-events.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/source-events.json",
+      "sha256": "7ae3298dd576a36bfcb6df4bdb5e3dcea2efb66c5c7b3c949526cca4dfccfc4a",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/submission/intent-at.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/submission/intent-at",
+      "sha256": "d39cc92721684b12c68bc68347395d32a741666431c96de5732e4b4f4c6c297c",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/submission/request-key.txt.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/submission/request-key.txt",
+      "sha256": "1dcdf1a603cf74a115ac530cccb1a2ff61e788a4eeb754217dbb687e0719ad89",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/submission/sbatch-response.txt.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/submission/sbatch-response.txt",
+      "sha256": "fa49e1d28446f20ed89fc751a61a8d6468834251a59b7ef1136f2b384fe49056",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/submission/sbatch-stderr.txt.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/submission/sbatch-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/submission/test-only.txt.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/submission/test-only.txt",
+      "sha256": "a0f1eec1404763877e011b69ca4514cd325a3a8121beb7e0d23fb7ac4ec11991",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/submit.sh.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/submit.sh",
+      "sha256": "30a16e7b5a86a3c86c393c93d7a08b9143881911fcaf98859e1894bae0ef71c2",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/test_contract.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/test_contract.py",
+      "sha256": "326e4420955e62dad7a352e918143d697f24b98e18529d6a18afd254550069c2",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/manifest.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verified/manifest.json",
+      "sha256": "c23f748e0c35f034c0d0b8b855542791c523632d29f6fafe44be48c3d45e9bea",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/verification.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/verification.json",
+      "sha256": "7b7e05ce200c7a93cdc46fe069ea4b00b090cb33ebe21192f02d3a46378f2b3a",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/completed/archive-receipt.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/pritam-native-width21-20261026-sourcefix1-raw.tar.receipt.json",
+      "sha256": "8cb0b62036eadaace4d59e2749be541b3b24834810cd60ced009ca43d8927ed7",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/independent-analysis.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-sourcefix1/independent-analysis.json",
+      "sha256": "7833d39d26a7564a86e72ebd23638fbec7663d703a74180722946da8e42bfcda",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/independent-analyze-used.py.txt": {
+      "original_workspace_relative_path": "work/native-width21-sourcefix1/analyze.py",
+      "sha256": "05d84ea53083d721a1a500aa2d5867906e322be09e458f565e70e958a516f443",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/initial-failed/archive.tar.gz": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-failed6743870/pritam-native-width21-20261026-raw.tar.gz",
+      "sha256": "84e5232446b0c2c77a1577633f1e729e5018f474998fc682030ffc4e83d239d3",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/initial-failed/archive-receipt.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-failed6743870/pritam-native-width21-20261026-raw.tar.receipt.json",
+      "sha256": "699d71a33e2b686fca6577fe6e50b65ed9eff1707d6287c1c4da25fb9adb2279",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/native-width21/initial-failed/manifest.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-native-width21-failed6743870/verified/manifest.json",
+      "sha256": "b72af0a0a5a609971123fe2423dae06c0284897fcb610d543ff84665bcb4598d",
+      "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "5977e62643b2dacc4f8bb23eb409a0bf6555ceee91de7817b900ed3ba3760f77",
-    "CURRENT-MATRIX.md": "87bebb604ecfa1fda35969ad921f2d5ea7364b3aaf8d6966f98b30f052aae6f4",
-    "CURRENT-REPORT.md": "73ef87ac2eabd378d9f38627b0ee916ab988577d0d69c09dbcbfbc56aed0c522",
+    "CURRENT-MATRIX.json": "01ef6cc8484b3724401e7c8f64e5136894bd660b205d84b59a023860db44d5d1",
+    "CURRENT-MATRIX.md": "768216ff18537a2d4c48bea8177005f9e7bd20caf420922de2161aee41da3db7",
+    "CURRENT-REPORT.md": "36a6556e64ea4c2d9be553aa7fa5f00c94e70b4c422ff05f14daea04d9de4706",
     "FOLLOWUP-ARC-ADMISSION.md": "d66c089dfd3e82eb0ec19b9c05d594e599b8808bd41c8ee9a597c56c99a32877",
     "FOLLOWUP-ARC-INTEGRATION-CONTROL.md": "8ce70aed2bf7b3ddab93dcd4ee89fcf676e3f40349075decbf56c7114c269742",
     "FOLLOWUP-ARC-LOCAL-SHIFT.md": "0fb02890ad1ee0acd52bd48dea5badb29ee75b50d19832639b0693c633ac2058",
@@ -2207,6 +2342,7 @@
     "FOLLOWUP-JUDI-CAPPED-SERVING.md": "537c211ee58067c4de7f3d029e422f53de8e892203aeaad4285e8fbeea1ef033",
     "FOLLOWUP-JUDI-FAILED.md": "9dc7c7231fdc916b64d5d32253d26e684776aaa8f32293baa0b605bf247b3e31",
     "FOLLOWUP-MENTORED-QUALIFICATION.md": "618e33a7140af6b0c036800cd64f4df9f5897fc99f9043bf9787858809a7f0dc",
+    "FOLLOWUP-NATIVE-WIDTH.md": "8395503cbeb828115bb270c9dc0a93e6317475d4443236fc75cac27db931642c",
     "FOLLOWUP-NORM-SURFACE.md": "6e03be2ec096157c21c2b802073de950bf38f8974212d91c23d339c7b1fb7494",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
     "FOLLOWUP-REFLECTIVE-FORK.md": "e8652a83b2c5aa9d8aa4c10c9190d35bfed12f36e7c78a54e52069dfe10cdaf9",
@@ -2221,11 +2357,11 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "c1582877a7e2471c999c7a1ee651cd18f6779bad5b832180f66826cf0a639b23",
+    "README.md": "d147bc02596235c31c7b86fa48737a8cc98a5a25a745205cecc77143ed39b0ae",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "211c34efb3c33dd8e0c4ff328f748df4387e32bc9360a21fef31c1fe744fa308",
+    "VALIDATION.md": "a3486e612525e4bbc769f21f75182f1f0c71bddce1e361f773cbac6891773056",
     "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
     "outputs/ARC_Admission19_Launch.json": "2a01af2f225b41a541a50e99bc1aa55c15892f4cd22a5c84f068789c50f5bf55",
     "outputs/ARC_Admission19_Plan.json": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
@@ -2436,6 +2572,14 @@
     "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json": "63b299e93c387bd7b4d1306b2dc98763551e66d355225f97115dde2e4c054af4",
     "outputs/Native_Utility_Emission_Accounting_Plan.json": "1793364e4040fc37f08bb8b3dc273e97ed56a56639f42e3638eca79b70fa2fd6",
     "outputs/Native_Utility_Emission_Accounting_Result.json": "b6829a290ee7cb1d02163afbe9aacf2064edc6a3a7e96f45d41f9c017565a5be",
+    "outputs/Native_Width21_Evidence_Index.json": "8576e7ce2ceb63bd61b0dbf89bd34f1f32ecbc53fcb49df43cc9cababeb7dac9",
+    "outputs/Native_Width21_Independent_Analysis.json": "7833d39d26a7564a86e72ebd23638fbec7663d703a74180722946da8e42bfcda",
+    "outputs/Native_Width21_Initial_Failure.json": "3ce40a04105de597382e24327432033515b6ea132af6159f6c54bb732ccc6526",
+    "outputs/Native_Width21_Launch.json": "501d8ccd0fa59ca7bccf602a845ca8751178a147b7e443a2ad0c09f244a0fe34",
+    "outputs/Native_Width21_Plan.json": "db49fc230eb6b5dccb7bf8117c664a521505871378998cb89055a47420a88f80",
+    "outputs/Native_Width21_Result.json": "647de3c4204e2c91dd393b8a828d866062bfa9032f96055b40128504883f127f",
+    "outputs/Native_Width21_Sourcefix1_Launch.json": "45b21a782d982c545914c5a94ef3eac2d747674547d011768b814d9d33745e50",
+    "outputs/Native_Width21_Sourcefix1_Plan.json": "c9649ae425f6e1246325a73fe39797705c700243c97c8c9b2551a5441544b90a",
     "outputs/Preference_64Record_Pilot_Plan.json": "b79a5b899230694082c32fefb6ec370f32e44b002063777ed903a191239ac488",
     "outputs/Preference_Development_Evaluation_Plan.json": "b797f6ed1eff0cb547083f191b3a0e904e66ad8c34c76449b9344d1caa795211",
     "outputs/Pritam_Safety_Full_Plain_English_Report_2026-10-24.html": "6d1d00edde3cc66fcd569069781de2a505d9b2df7e42d055ac13aafd709d05bb",
@@ -2879,6 +3023,33 @@
     "source-snapshots/mentored-qualification/independent_branch_check.py.txt": "43d1f22ce5967c67781fa9f4b0048cff6463602843346a7c21f70cbfc7444f4e",
     "source-snapshots/native-utility-emission-accounting/analyze.py.txt": "516c5e6b672bdc74598a3a33b59eae872e504f850c1c736f27939ff634ddba81",
     "source-snapshots/native-utility-emission-accounting/plan.json.txt": "1793364e4040fc37f08bb8b3dc273e97ed56a56639f42e3638eca79b70fa2fd6",
+    "source-snapshots/native-width21/completed/accounting.txt.txt": "1dd219e4f70b53ec98b4fa69071c4b3d5280df8cb705fd31543ce21d853614e5",
+    "source-snapshots/native-width21/completed/analyze.py.txt": "01dd83c2c68c32619ae0189412e61a995f66b1ca7ba9c58925a2e8a86593ac9a",
+    "source-snapshots/native-width21/completed/archive-receipt.json.txt": "8cb0b62036eadaace4d59e2749be541b3b24834810cd60ced009ca43d8927ed7",
+    "source-snapshots/native-width21/completed/contract.py.txt": "3a0a6508edc5d637ff907c551a7917de4d313f9fa351c6d57acf8c6b23332bab",
+    "source-snapshots/native-width21/completed/evaluate.py.txt": "f72a6da6572dde3f7410adad41dfe2e0ab9f0f875d98feaa52dcb1232d04ed21",
+    "source-snapshots/native-width21/completed/manifest.json.txt": "c23f748e0c35f034c0d0b8b855542791c523632d29f6fafe44be48c3d45e9bea",
+    "source-snapshots/native-width21/completed/partial-rows.json.txt": "ac32287dfc224473cac475db288368cb5ffe466f2c69332be369ecc9b1ecf3e7",
+    "source-snapshots/native-width21/completed/plan.json.txt": "c9649ae425f6e1246325a73fe39797705c700243c97c8c9b2551a5441544b90a",
+    "source-snapshots/native-width21/completed/result.json.txt": "647de3c4204e2c91dd393b8a828d866062bfa9032f96055b40128504883f127f",
+    "source-snapshots/native-width21/completed/run.sh.txt": "4d9ec27b8ebbdda7124ff1e50c3108dd061f6a1f926c9b9c67e89c6628ae56b3",
+    "source-snapshots/native-width21/completed/schema.py.txt": "baf1fbba848639f4df86fdf9d7d1b3b96baff21091f9bbc4a8e707b27d06d2f1",
+    "source-snapshots/native-width21/completed/selection.json.txt": "460caab20d27c8caef32e2472b7e540c63dcedb810297d0a4e32f95db071ed83",
+    "source-snapshots/native-width21/completed/slurm-6744016.out.txt": "7bd5d3a22dd3c722abe7ad00906bf0bfa62fdc564e53ec2eb7167144dae360c3",
+    "source-snapshots/native-width21/completed/source-events.json.txt": "7ae3298dd576a36bfcb6df4bdb5e3dcea2efb66c5c7b3c949526cca4dfccfc4a",
+    "source-snapshots/native-width21/completed/submission/intent-at.txt": "d39cc92721684b12c68bc68347395d32a741666431c96de5732e4b4f4c6c297c",
+    "source-snapshots/native-width21/completed/submission/request-key.txt.txt": "1dcdf1a603cf74a115ac530cccb1a2ff61e788a4eeb754217dbb687e0719ad89",
+    "source-snapshots/native-width21/completed/submission/sbatch-response.txt.txt": "fa49e1d28446f20ed89fc751a61a8d6468834251a59b7ef1136f2b384fe49056",
+    "source-snapshots/native-width21/completed/submission/sbatch-stderr.txt.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-snapshots/native-width21/completed/submission/test-only.txt.txt": "a0f1eec1404763877e011b69ca4514cd325a3a8121beb7e0d23fb7ac4ec11991",
+    "source-snapshots/native-width21/completed/submit.sh.txt": "30a16e7b5a86a3c86c393c93d7a08b9143881911fcaf98859e1894bae0ef71c2",
+    "source-snapshots/native-width21/completed/test_contract.py.txt": "326e4420955e62dad7a352e918143d697f24b98e18529d6a18afd254550069c2",
+    "source-snapshots/native-width21/completed/verification.json.txt": "7b7e05ce200c7a93cdc46fe069ea4b00b090cb33ebe21192f02d3a46378f2b3a",
+    "source-snapshots/native-width21/independent-analysis.json.txt": "7833d39d26a7564a86e72ebd23638fbec7663d703a74180722946da8e42bfcda",
+    "source-snapshots/native-width21/independent-analyze-used.py.txt": "05d84ea53083d721a1a500aa2d5867906e322be09e458f565e70e958a516f443",
+    "source-snapshots/native-width21/initial-failed/archive-receipt.json.txt": "699d71a33e2b686fca6577fe6e50b65ed9eff1707d6287c1c4da25fb9adb2279",
+    "source-snapshots/native-width21/initial-failed/archive.tar.gz": "84e5232446b0c2c77a1577633f1e729e5018f474998fc682030ffc4e83d239d3",
+    "source-snapshots/native-width21/initial-failed/manifest.json.txt": "b72af0a0a5a609971123fe2423dae06c0284897fcb610d543ff84665bcb4598d",
     "source-snapshots/probability-ratio-gate/analyze.py.txt": "ab7aacc0cd12ba2e2d9b0212fcfc816c993e25291c3d051b8eff3369e94a42a9",
     "source-snapshots/probability-ratio-gate/common.py.txt": "8c58948c9488bda30feaf6b47eda17de113b4d54dea794325ebd12c391f5f360",
     "source-snapshots/probability-ratio-gate/contract.py.txt": "5dc8aa51e6dd75b08a72c61b7f28832578940c9cef5e1bf8be7efb9614eac315",
@@ -2979,12 +3150,13 @@
     "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json",
     "outputs/RV_Tail_Current4_Evidence_Index.json",
     "outputs/Mentored_Qualification_Evidence_Index.json",
-    "outputs/Cactus_Kernel85_Evidence_Index.json"
+    "outputs/Cactus_Kernel85_Evidence_Index.json",
+    "outputs/Native_Width21_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6640845,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6742845
+  "latest_attempted_experiment": 6744016
 }

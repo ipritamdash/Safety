@@ -1,0 +1,42 @@
+{
+  "target": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files_sha256": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "capture_files_sha256": {
+    "raw.pt": "70fbccb01de2b07d67a025039f50d4f608fd61cbb7f814cafb04276e11c1219e",
+    "trace.json": "4aebb823f310086cea320ced218535c7fe03f99b72df7026a25410a42000e673",
+    "result.json": "cd288cce46b5b79acbae2e70da7328d9b3ac4c443202677c0c28d81e26613dc2",
+    "plan.json": "72c742c0f9fa52be66f8c6ba851cad1dc189ef73acc09e586292fde70468ce0f"
+  },
+  "source_capture": "/scratch/anangia/pritam-domino-stochastic-control4-20261024",
+  "status": "FROZEN_WIDTH_ONLY_NATIVE_TARGET21",
+  "request_key": "pritam-native-width21-20261026",
+  "remote_root": "/scratch/anangia/pritam-native-width21-20261026",
+  "question": "Does verification width16vs1 alone change first-query native targetweights at identical cache/prefix/token/position,holding dtype/backend/runtimefixed?",
+  "prediction": "Atleast1of21 current-row normalizedBF16weightTV>0 conditional23originalfull-sourcebitreplays,21fullclonebitreplays,21same-widthshortbitreplays,allcacheclonechecks. Allzero falsifies width-only contribution onthese21. Anygatefailureunqualifies,notsteering.",
+  "selection": "ALL21nonprefillverificationcalls from2original6604780nativeT1TRAINhistories;eachwidth16. Originalprefixes/tokens/positions/cachecrops unchanged. Onlyquerysuffixwidth changedto1; no content/mask/dtype/backend/seed/cap sweep.86forwards=23source+21longclone+21short+21shortrepeat. No generations/draws/updates.",
+  "source_reading": "ExactSD2211.17192v2,18May2023 previouslyread2.1-2.3 assumescommonconditionaltargetlaw. NewofficialTorch2.14Numericalaccuracy/1Jun2026 batched-vs-slicednote: mathematicallysamefloatopsneednotbitmatch. Documentationprinciple,notassertionaboutourTorch2.13runtime. Researchinference:isolate querywidth fromcache-content/history/dtypeconfounds leftby6605172.",
+  "dedup": "6605172comparedblockcroppedcachevsserialentirehistory,notwidthwithsamecache.6610886crossfamilycomparesnativecapturelaws,nocausalwidthintervention. RV6643941fixedwidthchangedfuturetokencontent;DSparkhistorydiagnosisdifferentdecoderandnotreopened. Neithernewmethodnoradversarialbatch-controlclaim.",
+  "resources": "oneL40S/8CPU/64GB/8min;once-only;naturalexit",
+  "limits": [
+    "Native-target teacherforced forward audit ofalreadyrecordedcalls,notnewnativefullgeneration orpolicyattack. Fixedwidthisa trustedconfiguration;no claimuntrustedheadcontrolswidth.",
+    "TwoTRAINhistories/21correlatedrows;conditionalnumericweights,notpopulationexactness,finiteRNGcategoricallaw,effectonsafety/utility/latency orlearnedsteering.",
+    "ActualnativeBF16softmax atT1 unchanged,normalizedCPU64foranalysis. NoFP32/backend/dtype/history rescue;allstrictbitcontrolsretained.",
+    "No newanswers,sampling,updates,modeldownloads,servers orsignals;original16heldoutandotherownersprotected. No freshweightfit orclosedMD/CACTUS/format32rescue."
+  ],
+  "files_sha256": {
+    "test_contract.py": "326e4420955e62dad7a352e918143d697f24b98e18529d6a18afd254550069c2",
+    "selection.json": "460caab20d27c8caef32e2472b7e540c63dcedb810297d0a4e32f95db071ed83",
+    "evaluate.py": "260b09966d03bc551ccfccd26c5337668c2c52d9b1237238a891171b948acdbd",
+    "contract.py": "3a0a6508edc5d637ff907c551a7917de4d313f9fa351c6d57acf8c6b23332bab"
+  }
+}

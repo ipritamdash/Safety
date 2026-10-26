@@ -1,0 +1,13 @@
+{
+  "status": "SUBMITTED",
+  "job_id": 6743870,
+  "remote_root": "/scratch/anangia/pritam-native-width21-20261026",
+  "request_key": "pritam-native-width21-20261026",
+  "managed_eligibility_request": "285c9aa064e3455bbd5bca1cc03410e1",
+  "stage_session": 68664,
+  "stage_exit": 0,
+  "submit_session": 25580,
+  "submit_exit": 0,
+  "unknown_submissions": [],
+  "preflight_notes": "Systempythonfreeze import lackedTorch;selectedsamevenv beforelaunch. LocalHF5.20positivecropfixtureAPIrejected;negativecrop equivalent3tokenfixturepassed. Clusteroriginal5.12positivecroppingunchanged;originalsourcebitgate mandatory. NoGPUresubmission."
+}
