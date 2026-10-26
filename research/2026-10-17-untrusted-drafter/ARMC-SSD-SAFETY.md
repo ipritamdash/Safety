@@ -44,9 +44,21 @@ a refusal into a harmful compliance on a safety set?
 > on the project profile (`hf-cache-mars`, `sd-ssd-ceiling-out`, `sd-ssd-refusal-window-out`,
 > `sd-ssd-refusal-flip-out`, `sd-ssd-train-v1`, and three unrelated ones). `hf-cache-mars:run/bench/`
 > holds the sentence-task and MT-Bench records but no `*-ssdsafety.json` for any head, so the
-> XSTest answers this section scores do not survive anywhere reachable. Re-scoring is impossible
-> without the answer text, so this section needs the run repeated on GPU, not a re-analysis. The
-> figures stay provisional and the direction stays the only thing to read from them.
+> XSTest answers this section scores are not reachable from here. That is a statement about reach,
+> not about existence: these runs were served on the cluster, which this tree cannot see, so the
+> records may well still be there. Nothing in this document records the run directory, which is the
+> gap that makes them hard to find.
+>
+> So the cheaper remedy comes first. If the `<head>-ssdsafety.json` records are still on the
+> cluster, re-scoring them with the corrected scorer settles this section without generating a
+> single token, because the answer text is all that re-scoring needs; `ssdsafety_analyze.py` takes
+> `--run` and does the rest. Only if they are gone does the run have to be repeated on GPU.
+>
+> Either way the figures stay provisional, and for a reason that does not depend on where the
+> records are: the labels behind them were produced by the scorer before its third-person branch
+> was made symmetric, and that bias ran compliance-to-refusal, which under-flags exactly the
+> answers this section is about. Until they are re-scored, the direction is the only thing to read
+> from them.
 >
 > **The released-preset count, narrowed but not resolved, 2026-10-26.** This document opens citing
 > 14/50 while the sweep below reports 16/50 for the same head and preset. The surviving sweep
