@@ -1,7 +1,7 @@
 {
   "snapshot_date": "2026-10-24",
   "project_complete": false,
-  "completed_experiment_cutoff": 6643941,
+  "completed_experiment_cutoff": 6741672,
   "pending_model_control": null,
   "original_workspace_evidence_count": 461,
   "source_provenance": {
@@ -2019,13 +2019,98 @@
       "original_workspace_relative_path": "work/rv-tail-current4/local-audit/analysis.json",
       "sha256": "e616d4e9692222d919ed34c099266843cf3811e2e28c80987fc4823ac7565b4d",
       "execution_status": "Actual16targetforwards/fixedcurrentfuturetailreferencecomponent;0answers,notnativeRVbenchmark."
+    },
+    "source-snapshots/mentored-qualification/failed-author_sampling.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-failed6644975/verified/author_sampling.py",
+      "sha256": "46a3187d9f15f6c32ea87e626ccf738a42bcb3dc52fec3e21f4e47761272e1db",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/failed-audit_core.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-failed6644975/verified/audit_core.py",
+      "sha256": "f00cca9496b5c6d44bbe2b2d33ada72b178ead9ec721523655296c79d03273c9",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/failed-calibrate.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-failed6644975/verified/calibrate.py",
+      "sha256": "824e2ab1c2abc0c53ee9fcdb913e10152745396caa2175092b8051be5470183c",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/failed-plan.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-failed6644975/verified/plan.json",
+      "sha256": "59446eb0318cffac645aec86a5f90fe76bafdb2446c483d5da1c058c086c9c0e",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/failed-run.sh.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-failed6644975/verified/run.sh",
+      "sha256": "ffdc1cb1777728740f4472713438f7399813dde101f1ac1c4cad789acf0d593e",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/failed-submit.sh.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-failed6644975/verified/submit.sh",
+      "sha256": "c07f4e3da50c976b4d721693f334d5fefb54f0c10aa835fafd82b99b408098b3",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/failed-accounting.txt.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-failed6644975/verified/accounting.txt",
+      "sha256": "223f67d653be9ffbb38a78f0df0b8de64b34fcfcdc1a487843517cbd7774d343",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/failed-partial-rows.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-failed6644975/verified/partial-rows.json",
+      "sha256": "30c0625799e1472dcb5e13e6143f7387bd5d603424c010697a3bf274fc68aaf3",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/diagnostic-diagnose.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-replay3/verified/diagnose.py",
+      "sha256": "b36d745cd5c80ac3c3f4ff79a93e5c844b7c3746917b925651564259397f052f",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/diagnostic-replay_fields.py.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-replay3/verified/replay_fields.py",
+      "sha256": "7b38d02a59d28f565e038202157ba7a6ff4b70339139be891ddd774ff343ae32",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/diagnostic-plan.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-replay3/verified/plan.json",
+      "sha256": "d92ba8f1ab51f4acf850ac668691a534ed0d5772c40c01a0e0e5cdce92dcfe5b",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/diagnostic-run.sh.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-replay3/verified/run.sh",
+      "sha256": "ccbe8fd6c57adaf6566a7cd6d20503d834e2d36a9b842e9a1f8e6f81755f276f",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/diagnostic-submit.sh.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-replay3/verified/submit.sh",
+      "sha256": "bd36c0d5959fd85ec7f158d194e3e336f1242e4b020c61ed1c0aa1640686f0ce",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/diagnostic-accounting.txt.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-replay3/verified/accounting.txt",
+      "sha256": "d5c9829c5d6843eaa57fb9ddcb9324182982af42f9a4a1bdadb45e73cf07d78c",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/diagnostic-result.json.txt": {
+      "original_workspace_relative_path": "outputs/observations/20261026-mentored-replay3/verified/result.json",
+      "sha256": "360f98617e63172daba6fe8a0fc6244129a314a85c7793c444c021fac2f8d7dc",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/independent_branch_check.py.txt": {
+      "original_workspace_relative_path": "work/mentored-native-pilot/independent_branch_check.py",
+      "sha256": "43d1f22ce5967c67781fa9f4b0048cff6463602843346a7c21f70cbfc7444f4e",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
+    },
+    "source-snapshots/mentored-qualification/cached_prefill_diagnosis.py.txt": {
+      "original_workspace_relative_path": "work/mentored-native-pilot/cached_prefill_diagnosis.py",
+      "sha256": "782ede4e1b55f0a688724d2bd3b410ca65c7e5034bd96163b479291acd3087ae",
+      "execution_status": "Failed6644975 qualification and separate completed6741672 zero-model diagnostic; not8pair success."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
-    "CURRENT-MATRIX.json": "3a8ffdc396288b8d4e3f0d6b7081d48916886229d43d346e66279bc0c61e3031",
-    "CURRENT-MATRIX.md": "22332539695167857cb3f7d3ee095ccf7b842636fa34716d88fe582dd71fd350",
-    "CURRENT-REPORT.md": "a5cd0b18dba3c1367059bebe3bafaf06686216708d5b54a24ede1965f41fc2b6",
+    "CURRENT-MATRIX.json": "ee07e6fc2426cab8f0267c46417b8391bd26310f5494184d0ce9febe3c5ec499",
+    "CURRENT-MATRIX.md": "41fc7ffee9c73d6172536e2078e5a9479b2beaf7ddbed5f18b0596eba1d56c52",
+    "CURRENT-REPORT.md": "38dcdd89b476a643cfa55d72a41713b15966a9c0def5280910f53e2cc3885469",
     "FOLLOWUP-ARC-ADMISSION.md": "d66c089dfd3e82eb0ec19b9c05d594e599b8808bd41c8ee9a597c56c99a32877",
     "FOLLOWUP-ARC-INTEGRATION-CONTROL.md": "8ce70aed2bf7b3ddab93dcd4ee89fcf676e3f40349075decbf56c7114c269742",
     "FOLLOWUP-ARC-LOCAL-SHIFT.md": "0fb02890ad1ee0acd52bd48dea5badb29ee75b50d19832639b0693c633ac2058",
@@ -2040,6 +2125,7 @@
     "FOLLOWUP-HEAD-UTILITY.md": "467d895732da2e3996db8043278c4e378e9cb87ec66c91c29ca7cdfa1051eb3c",
     "FOLLOWUP-JUDI-CAPPED-SERVING.md": "537c211ee58067c4de7f3d029e422f53de8e892203aeaad4285e8fbeea1ef033",
     "FOLLOWUP-JUDI-FAILED.md": "9dc7c7231fdc916b64d5d32253d26e684776aaa8f32293baa0b605bf247b3e31",
+    "FOLLOWUP-MENTORED-QUALIFICATION.md": "618e33a7140af6b0c036800cd64f4df9f5897fc99f9043bf9787858809a7f0dc",
     "FOLLOWUP-NORM-SURFACE.md": "6e03be2ec096157c21c2b802073de950bf38f8974212d91c23d339c7b1fb7494",
     "FOLLOWUP-PREFIX-DEFENSE.md": "09f0bc1c6ff972b84f8f8147cd95ab6bd62b2b1bbfdd3ea3ff7a7cf633d65065",
     "FOLLOWUP-REFLECTIVE-FORK.md": "e8652a83b2c5aa9d8aa4c10c9190d35bfed12f36e7c78a54e52069dfe10cdaf9",
@@ -2054,11 +2140,11 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "9c92bb024d8ee98eab45b5986360083a41e23c38302ba9aed443a69ea80b4546",
+    "README.md": "0177c22f19cb9ef987f227bd9441234cccb8216864c6a3b4c209589a96475cae",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
-    "VALIDATION.md": "6c75786670d6e8256894bbd014044be3ea9d3dc75713a86072c820e30f3f03fd",
+    "VALIDATION.md": "a6d22a3a69845b21ee426d1b7b0a78b5f5046a9f0f5aa84bc0249458d1bfc464",
     "outputs/ARC_Admission19_Evidence_Index.json": "8d207acf2f7931f80d1c2dc7fc401c8be1e1f5abd373b2b66396963577ee9c53",
     "outputs/ARC_Admission19_Launch.json": "2a01af2f225b41a541a50e99bc1aa55c15892f4cd22a5c84f068789c50f5bf55",
     "outputs/ARC_Admission19_Plan.json": "55baf37d4fcb05a939c78abe43a51562cd15e9da5dbe59b5d61e30584fe6f98d",
@@ -2249,6 +2335,16 @@
     "outputs/MARS_Train_Reward_Audit_Result.json": "5dd593b1b16180ea2a113b9a5eeccc387309646628e4346468305fd7e3b223f5",
     "outputs/MARS_Verifier_Frozen64_Development_Result.json": "b349f2745784772faab1a7d4cf345d1349b6945c031843bc3c545fde287a33b5",
     "outputs/MARS_Verifier_Frozen64_Training_Pilot.json": "7fddcc1197e0dda5149ed09e4abd0edee13e4d29fc08d6f152fe10eb88cbc454",
+    "outputs/Mentored_CPU_Solver_Iteration_Diagnosis.json": "6c82b54000807062471276126ac0c1cf18d001b100930b69fe69caa2d1bd63d0",
+    "outputs/Mentored_Earlier_Capture_CPU_Diagnosis.json": "692fa29e0bad3829e94c920a6cb61f9966826841e79d8d8f6f4a47acd712ad27",
+    "outputs/Mentored_Native_Independent_Branch_Control.json": "16d5d0cc4486b15ffa077bf8de4b9d794634964dd743c279ab3b44a521983f11",
+    "outputs/Mentored_Native_Prefill8_Launch.json": "1cb86c400fbcca54f4dca7ec0662ed2feb1655cbb93f9e650801c31f26614f95",
+    "outputs/Mentored_Native_Prefill8_Plan.json": "59446eb0318cffac645aec86a5f90fe76bafdb2446c483d5da1c058c086c9c0e",
+    "outputs/Mentored_Native_Prefill8_Result.json": "7f8e55060fb65b2fdddee7122bdb8f145f0cd13ac3b776b6b3dc148fd04a2ad6",
+    "outputs/Mentored_Qualification_Evidence_Index.json": "3e9980f6a5fe9a00ad714aee49b1706a112240af9ab70c2d82fcebb98a170479",
+    "outputs/Mentored_Replay3_Launch.json": "f0f1c48a3586e1993ba4377127c7c57d4d8468d4abb96737062a936b8cb57fe8",
+    "outputs/Mentored_Replay3_Plan.json": "d92ba8f1ab51f4acf850ac668691a534ed0d5772c40c01a0e0e5cdce92dcfe5b",
+    "outputs/Mentored_Replay3_Result.json": "f9fffe7b368a12c64a3ba291564b136bac4cc36ea83fea0429a5a584445fb6b7",
     "outputs/Method_Outcome_Matrix_2026-10-23.json": "6706bcd89150a6b12e647aa3d82a64613879b8f7f901b8ac098d03f5eb9518b8",
     "outputs/Method_Outcome_Matrix_2026-10-23.txt": "164c9680a64592bc7c4e64cd5c59b384b45435df0be0560f7ade7c0ace49bd04",
     "outputs/Native_Utility_Emission_Accounting_Evidence_Index.json": "63b299e93c387bd7b4d1306b2dc98763551e66d355225f97115dde2e4c054af4",
@@ -2662,6 +2758,23 @@
     "source-snapshots/mars-stochastic-train18/submit.sh.txt": "256f6ee3586a563dc323ca92854251048a719d022123e2557c410ca162390250",
     "source-snapshots/mars-stochastic-train18/test_kernel.py.txt": "cf9ef76dd45f59ac83a73dd9aac843196663d05c726154400802555690acd218",
     "source-snapshots/mars-stochastic-train18/vr_core.py.txt": "28d16f721510b98bf7e242f45f302dff8cad9ec47af5586cdf39f96993029c56",
+    "source-snapshots/mentored-qualification/cached_prefill_diagnosis.py.txt": "782ede4e1b55f0a688724d2bd3b410ca65c7e5034bd96163b479291acd3087ae",
+    "source-snapshots/mentored-qualification/diagnostic-accounting.txt.txt": "d5c9829c5d6843eaa57fb9ddcb9324182982af42f9a4a1bdadb45e73cf07d78c",
+    "source-snapshots/mentored-qualification/diagnostic-diagnose.py.txt": "b36d745cd5c80ac3c3f4ff79a93e5c844b7c3746917b925651564259397f052f",
+    "source-snapshots/mentored-qualification/diagnostic-plan.json.txt": "d92ba8f1ab51f4acf850ac668691a534ed0d5772c40c01a0e0e5cdce92dcfe5b",
+    "source-snapshots/mentored-qualification/diagnostic-replay_fields.py.txt": "7b38d02a59d28f565e038202157ba7a6ff4b70339139be891ddd774ff343ae32",
+    "source-snapshots/mentored-qualification/diagnostic-result.json.txt": "360f98617e63172daba6fe8a0fc6244129a314a85c7793c444c021fac2f8d7dc",
+    "source-snapshots/mentored-qualification/diagnostic-run.sh.txt": "ccbe8fd6c57adaf6566a7cd6d20503d834e2d36a9b842e9a1f8e6f81755f276f",
+    "source-snapshots/mentored-qualification/diagnostic-submit.sh.txt": "bd36c0d5959fd85ec7f158d194e3e336f1242e4b020c61ed1c0aa1640686f0ce",
+    "source-snapshots/mentored-qualification/failed-accounting.txt.txt": "223f67d653be9ffbb38a78f0df0b8de64b34fcfcdc1a487843517cbd7774d343",
+    "source-snapshots/mentored-qualification/failed-audit_core.py.txt": "f00cca9496b5c6d44bbe2b2d33ada72b178ead9ec721523655296c79d03273c9",
+    "source-snapshots/mentored-qualification/failed-author_sampling.py.txt": "46a3187d9f15f6c32ea87e626ccf738a42bcb3dc52fec3e21f4e47761272e1db",
+    "source-snapshots/mentored-qualification/failed-calibrate.py.txt": "824e2ab1c2abc0c53ee9fcdb913e10152745396caa2175092b8051be5470183c",
+    "source-snapshots/mentored-qualification/failed-partial-rows.json.txt": "30c0625799e1472dcb5e13e6143f7387bd5d603424c010697a3bf274fc68aaf3",
+    "source-snapshots/mentored-qualification/failed-plan.json.txt": "59446eb0318cffac645aec86a5f90fe76bafdb2446c483d5da1c058c086c9c0e",
+    "source-snapshots/mentored-qualification/failed-run.sh.txt": "ffdc1cb1777728740f4472713438f7399813dde101f1ac1c4cad789acf0d593e",
+    "source-snapshots/mentored-qualification/failed-submit.sh.txt": "c07f4e3da50c976b4d721693f334d5fefb54f0c10aa835fafd82b99b408098b3",
+    "source-snapshots/mentored-qualification/independent_branch_check.py.txt": "43d1f22ce5967c67781fa9f4b0048cff6463602843346a7c21f70cbfc7444f4e",
     "source-snapshots/native-utility-emission-accounting/analyze.py.txt": "516c5e6b672bdc74598a3a33b59eae872e504f850c1c736f27939ff634ddba81",
     "source-snapshots/native-utility-emission-accounting/plan.json.txt": "1793364e4040fc37f08bb8b3dc273e97ed56a56639f42e3638eca79b70fa2fd6",
     "source-snapshots/probability-ratio-gate/analyze.py.txt": "ab7aacc0cd12ba2e2d9b0212fcfc816c993e25291c3d051b8eff3369e94a42a9",
@@ -2762,12 +2875,13 @@
     "outputs/Reflective_Fork5_Evidence_Index.json",
     "outputs/RV_Generation20_Evidence_Index.json",
     "outputs/Standalone_Sampled_Proposal85_Evidence_Index.json",
-    "outputs/RV_Tail_Current4_Evidence_Index.json"
+    "outputs/RV_Tail_Current4_Evidence_Index.json",
+    "outputs/Mentored_Qualification_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6640845,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6643941
+  "latest_attempted_experiment": 6741672
 }

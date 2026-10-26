@@ -134,3 +134,5 @@ Default ARC proposal control: complete unchanged native tree method on fixed syn
 6643089:85distinctreachedDEVhistories/2720pairedT1draws/10different/425samplercallsincludingcontrols. 0answers/forwards/updates. GPU replay/same-lawcontrolsPASS; archive/all25membersverified; independentunchangeddiscreteanalysisPASS/hostfloatdriftretained/byteidentityFAILED. ConditionalT1onT0histories,notwholegeneration/steering.
 
 6643941:16targetforwards/0answers/updates;fixedcurrentfuturetaildecisionchanges0/4/acceptance0/4. ControlsPASS;all21rawmembersverified;independentdiscretePASS/byteidentityTrue;finitepredictionFALSIFIED_FINITE_CURRENT_DECISION_CHANGE. No tail/alpha/probe rescue.
+
+Mentored6644975:FAILED1:0/2of8pairscomplete/3inputs/7forwards/0answers. Separate6741672:COMPLETED0:0/18nativecalls/0forwards;finitebeta/dkltracefailure1of9;alltoken/RNGcomparisonsmatch. Archivesall24+15filesverified;original8predictionunresolved/fullgenerationunqualified.

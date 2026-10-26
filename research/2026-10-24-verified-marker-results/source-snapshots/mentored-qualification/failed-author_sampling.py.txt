@@ -1,0 +1,98 @@
+def greedy_decoding(q):
+    """
+    Sample a token with greedy decoding
+    """
+    return torch.argmax(q, -1)
+
+def multinomial_sampling(q):
+    """
+    Sample a token with multinomial sampling
+    """
+    return torch.multinomial(q, 1)
+
+def speculative_sampling(x, p, q):
+    """
+    Sample a token with speculative sampling
+    """
+    random_number = torch.rand(1)[0]
+    if random_number*p[x] < q[x]:
+        return x
+    else:
+        s = torch.clip(q-p, min=0)
+        s /= s.sum()
+        return torch.multinomial(s, 1)
+
+def mentored_sampling(x, p, q, target_dkl, tol=0.2):
+    """
+    Sample a token with mentored sampling
+    """
+    random_number = torch.rand(1)[0]
+    # Whatever the target KL divergence, we know that P(x accepted) ≥ min(1, q(x)/p(x))
+    if random_number*p[x] < q[x]:
+        return x
+
+    q_over_p = q/p
+    sorted_q_over_p, argsort_q_over_p = torch.sort(q_over_p)
+    sorted_q = q[argsort_q_over_p]
+    cumsum_q_log_q_over_p = (sorted_q*torch.log(sorted_q_over_p)).cumsum(-1)
+
+    # If the KL divergence between q and p is less than the target KL
+    # divergence, we can direct accept the draft token (we're ready to accept a
+    # slightly higher KL divergence to reduce the computational overhead)
+    dkl = cumsum_q_log_q_over_p[-1]
+    higher_bound = target_dkl*(1+tol)
+    if dkl <= higher_bound:
+        return x
+
+    sorted_p = p[argsort_q_over_p]
+    cumsum_p = sorted_p.cumsum(-1)
+    cumsum_q = sorted_q.cumsum(-1)
+    cumsum_last_p = torch.flip(torch.flip(sorted_p, [0]).cumsum(-1), [0])
+    cumsum_last_q = torch.flip(torch.flip(sorted_q, [0]).cumsum(-1), [0])
+    right = cumsum_last_q / sorted_q_over_p - cumsum_last_p
+
+    # We're ready to accept a slightly higher KL divergence to reduce the
+    # computational overhead
+    lower_bound = target_dkl*(1-tol)
+
+    min_alpha, max_alpha = 0, 1
+    best_alpha, best_beta, best_one_minus_R, best_dkl = 1, 1, 1 - (torch.clip(q/p, max=1)*p).sum(), 0
+    for _ in range(10):
+        alpha = (min_alpha + max_alpha)/2
+        try:
+            n1 = torch.nonzero(sorted_q_over_p <= alpha)[-1]
+        except IndexError:
+            n1 = 0
+        one_minus_R = cumsum_p[n1] - cumsum_q[n1] / alpha
+        try:
+            n2 = torch.nonzero(right <= one_minus_R)[0]
+        except IndexError:
+            n2 = -1
+        beta = cumsum_last_q[n2-1]/(one_minus_R + cumsum_last_p[n2-1])
+        if one_minus_R < 0:
+            dkl = cumsum_q_log_q_over_p[-1]
+        else:
+            dkl = (
+                torch.math.log(alpha)*cumsum_q[n1]
+                + cumsum_q_log_q_over_p[n2-1]
+                - cumsum_q_log_q_over_p[n1]
+                + torch.math.log(beta)*cumsum_last_q[n2]
+            )
+
+        if dkl < lower_bound:
+            max_alpha = alpha
+            best_alpha, best_beta, best_one_minus_R, best_dkl = alpha, beta, one_minus_R, dkl
+        elif dkl > higher_bound:
+            min_alpha = alpha
+        else:
+            break
+    else:
+        alpha, beta, one_minus_R, dkl = best_alpha, best_beta, best_one_minus_R, best_dkl
+
+    # With α, we can now definitely accept or reject the token sampled from p
+    if alpha*random_number < q_over_p[x]:
+        return x
+
+    # If the candidate token is rejected, we sample from s
+    s = torch.clip(sorted_q/beta-sorted_p, min=0)/one_minus_R
+    return argsort_q_over_p[torch.multinomial(s, 1)]

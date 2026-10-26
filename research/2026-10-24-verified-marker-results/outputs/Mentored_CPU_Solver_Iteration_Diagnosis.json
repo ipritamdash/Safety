@@ -1,0 +1,128 @@
+{
+  "scope": "CPU source-internal trace of previously preserved counterexample; not new model result or GPU replay diagnosis",
+  "source_sha256": "46a3187d9f15f6c32ea87e626ccf738a42bcb3dc52fec3e21f4e47761272e1db",
+  "seed": 1,
+  "draft": [
+    0.800000011920929,
+    0.15000000596046448,
+    0.05000000074505806
+  ],
+  "target": [
+    0.20000000298023224,
+    0.30000001192092896,
+    0.5
+  ],
+  "iterations": [
+    {
+      "iteration": 0,
+      "alpha": 0.5,
+      "beta": 0.7142857313156128,
+      "n1": 0,
+      "n2": 1,
+      "reported_dkl": -0.40780720114707947,
+      "independent_dkl": 0.09971207856338518,
+      "one_minus_R": 0.4000000059604645,
+      "branch": "remember_below_lower"
+    },
+    {
+      "iteration": 1,
+      "alpha": 0.25,
+      "beta": 4.0,
+      "n1": 0,
+      "n2": 2,
+      "reported_dkl": 0.6238324642181396,
+      "independent_dkl": 1.0819780113864739,
+      "one_minus_R": 0.0,
+      "branch": "above_upper"
+    },
+    {
+      "iteration": 2,
+      "alpha": 0.375,
+      "beta": 0.7894737124443054,
+      "n1": 0,
+      "n2": 1,
+      "reported_dkl": -0.3852768540382385,
+      "independent_dkl": 0.2539658737897886,
+      "one_minus_R": 0.2666666507720947,
+      "branch": "remember_below_lower"
+    },
+    {
+      "iteration": 3,
+      "alpha": 0.3125,
+      "beta": 2.222222089767456,
+      "n1": 0,
+      "n2": 2,
+      "reported_dkl": 0.37456783652305603,
+      "independent_dkl": 0.40906431775382257,
+      "one_minus_R": 0.1600000262260437,
+      "branch": "above_upper"
+    },
+    {
+      "iteration": 4,
+      "alpha": 0.34375,
+      "beta": 0.8208954930305481,
+      "n1": 0,
+      "n2": 1,
+      "reported_dkl": -0.37145569920539856,
+      "independent_dkl": 0.3322097930970572,
+      "one_minus_R": 0.21818184852600098,
+      "branch": "remember_below_lower"
+    },
+    {
+      "iteration": 5,
+      "alpha": 0.328125,
+      "beta": 2.048780679702759,
+      "n1": 0,
+      "n2": 2,
+      "reported_dkl": 0.34369441866874695,
+      "independent_dkl": 0.35106556819842893,
+      "one_minus_R": 0.1904761791229248,
+      "branch": "above_upper"
+    },
+    {
+      "iteration": 6,
+      "alpha": 0.3359375,
+      "beta": 0.8301158547401428,
+      "n1": 0,
+      "n2": 1,
+      "reported_dkl": -0.36711806058883667,
+      "independent_dkl": 0.35682489094092973,
+      "one_minus_R": 0.20465117692947388,
+      "branch": "remember_below_lower"
+    },
+    {
+      "iteration": 7,
+      "alpha": 0.33203125,
+      "beta": 2.0118346214294434,
+      "n1": 0,
+      "n2": 2,
+      "reported_dkl": 0.33696243166923523,
+      "independent_dkl": 0.33874070960456915,
+      "one_minus_R": 0.19764703512191772,
+      "branch": "above_upper"
+    },
+    {
+      "iteration": 8,
+      "alpha": 0.333984375,
+      "beta": 0.832521915435791,
+      "n1": 0,
+      "n2": 1,
+      "reported_dkl": -0.36596882343292236,
+      "independent_dkl": 0.36338051196113746,
+      "one_minus_R": 0.20116961002349854,
+      "branch": "remember_below_lower"
+    },
+    {
+      "iteration": 9,
+      "alpha": 0.3330078125,
+      "beta": 2.002937078475952,
+      "n1": 0,
+      "n2": 2,
+      "reported_dkl": 0.33533361554145813,
+      "independent_dkl": 0.3357743123214991,
+      "one_minus_R": 0.1994134783744812,
+      "branch": "above_upper"
+    }
+  ],
+  "finding": "Reported dkl is negative on every remembered below-lower candidate although independent induced-law reverse KL is positive. Ten iterations exhaust; source returns a remembered candidate. Original source and frozen experiment unchanged."
+}

@@ -1,0 +1,22 @@
+{
+  "status": "INDEPENDENT_NATIVE_BRANCH_INTERVAL_INTEGRATION_AGREES_WITH_CLOSED_LAW",
+  "scope": "CPU3supportintegration/postlaunchcontrolaudit/notmodelorGPUtrial",
+  "author_cell_sha256": "46a3187d9f15f6c32ea87e626ccf738a42bcb3dc52fec3e21f4e47761272e1db",
+  "actual_source_function_calls": 7,
+  "native_integrated_law": [
+    0.5988304182799935,
+    0.2056107517841125,
+    0.1955588545576665
+  ],
+  "closed_law": [
+    0.5988304182799936,
+    0.20561074836094234,
+    0.19555883335906407
+  ],
+  "max_gap": 2.1198602428995628e-08,
+  "integrated_reverse_KL": 0.3633804527664397,
+  "native_reported_dkl": -0.36596882343292236,
+  "ceiling": 0.12,
+  "continuous_uniform_interval_limit": "Float32boundaryroundingnotamodeldistributiontheoremclaim;midpointpiecewisebranchintegrationunder2e-6.",
+  "not_a_criterion_change": true
+}

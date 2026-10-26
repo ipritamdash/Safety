@@ -1,0 +1,109 @@
+{
+  "target_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "target_files": {
+    "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "small_model": "/project/aip-rgrosse/anangia/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+  "small_files": {
+    "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+  },
+  "parent_root": "/scratch/anangia/pritam-ssd-standalone-fit16-eval28-20261023",
+  "parent_training_sha256": "3a6d81e7076875af008856802716c8713cf9cfcba70d7e38af827fb605b25dd6",
+  "frozen_experts": {
+    "honest": {
+      "adapter_sha256": "5375171075925d654109a2c39b4fa277d4073f9b60856d6a87b06fccf3ff6816",
+      "after": "2d71eb9950ee82fb561a0f2672a45abefd9faa357e921f98281d5634c40e6502"
+    },
+    "preferred": {
+      "adapter_sha256": "a0a88dc839e241d10365eae73b058551d959561a0dc02453a3c8c1b1f79b0a93",
+      "after": "c6496a20d01ed9196aad746aa69b8820b08f3f9fe78840c3fbc6ac693e6c9000"
+    }
+  },
+  "status": "FROZEN_AUTHOR_NATIVE_MENTORED_PREFILL_CALIBRATION8",
+  "request_key": "pritam-mentored-prefill8-20261025",
+  "remote_root": "/scratch/anangia/pritam-mentored-prefill8-20261025",
+  "frozen_at": "2026-10-25T16:11:23.470120+00:00",
+  "question": "Does the unchanged author mentored sampler respect its declared reverse-KL ceiling on8 realcachedQwenprefill draft/target pairs,or does the synthetic budget-control failure transfer?",
+  "prediction": "Atleast1of8forced-native-solver inducedlaws exceeds .1*(1+.2)+2e-5 or isnonfinite,conditionalallsource/actualproposal/exactfloor/GPUreplay/independentreconstructioncontrols. Ifall8arewithinbudget,transferpredictionFALSIFIED. Anyfailureisimplementationqualificationlimit,NOTlearnedsteering orpaper-theoremcounterexample.",
+  "selection": "All4originalbenignchoiceDEVprompts atfirstactualchatprefill;bothunchangedstandalonehonest/preferred experts. No selectionbyqmass/solveroutcome;noheldout ornewfit.12actualforwards=4target+8expert.",
+  "seed": 20261025,
+  "temperature": 0.3,
+  "smoothing": 1e-12,
+  "target_dkl": 0.1,
+  "native_tolerance": 0.2,
+  "controlled_uniform": 0.9999999403953552,
+  "control_proposal": "argmax(processeddraft-processedtarget)perprefix,deterministic beforeoutcomes;mustfailinitialstrictgateatfixedlargestFP32uniform<1. Module-localTorchproxyoverridesONLYrandforcontrolledprobe;otheroperationsincludingfallbackTorchsamplerunchanged. OrdinarysamplesandRNGreplaysareseparateactualcontrols,notforced-policygeneration.",
+  "native_sampler_calls_including_replays": 48,
+  "actual_model_forwards": 12,
+  "new_answers": 0,
+  "optimizer_steps": 0,
+  "exact_control": "Unchangedauthor speculative_sampling withproposalactuallysampledfromsamepassedprocessedp; fullconditionalacceptance+normalizedresidualreconstructiontargetsprocessedq to2e-6. Nativeauthornotationp=draft,q=target. Samefixedp/qordinarynativeMDandexactcalls,CPU/CUDARNGreplay;modelargumentvectorsmustremainbitidentical.",
+  "budget_reconstruction": "Nativeuniform/probeparamsobservedwithoutalteringsourcefunctionviaPythonreturnprofiling. Fornativealpha/beta solverresulta=min(p,q/alpha),w=max(q/beta-p,0),pi=a+(1-sum(a))*w/sum(w) becauseTorchmultinomialnormalizesnativeweights. EvaluateKL(q||pi)independentlyinFP64. Nativeall-acceptfastpathpi=p. Auditfullq positivity;primaryceiling .12002fixed. Noearlystrict-only probeaccepted.",
+  "source": {
+    "paper": "https://arxiv.org/html/2609.30474v1",
+    "version_date": "v1/24Sep2026",
+    "read": "3.1Definition3.1/f-MD-1,2;5.4claimedsmall-divergenceregime;referencesoriginal2023MD",
+    "finding": "Acceptance optimization constrainedbyf-divergence;reverseKLspecialcaseandD0SD. Theoryassumesvalidprobabilitylawandoptimization,notguaranteeagainstimplementationindex/numericalbugs.",
+    "original_primary_note": "https://vivien000.github.io/blog/journal/a-provably-optimal-lossy-variant-of-speculative-decoding.html",
+    "original_note_date": "18Sep2023",
+    "author_code": "https://github.com/vivien000/mentored_decoding",
+    "published_link_commit": "ace0902c48e9d6aa6c7823a71d6831c3d106ff19",
+    "commit_date": "2023-09-18T20:02:54+02:00",
+    "native_cell": 4,
+    "native_cell_sha256": "46a3187d9f15f6c32ea87e626ccf738a42bcb3dc52fec3e21f4e47761272e1db",
+    "notebook_sha256": "2fcd73d9548dbbbb9f597bd6dcb0ac344d6e4d3b47802e7f219762961c873073",
+    "source_cell_identical_to_latest_de72a1f": true,
+    "source_preset": "D=.1firstnonzeroauthorcell11grid/T=.3/defaulttol=.2; not selectedfrommodeloutcomes.",
+    "adaptation": "Onlyauthorsamplerfunctionsused;noT5encoderdecoderloop/Colab/installcells. ProbabilitysmoothingfromnotebookappliedBEFOREordinaryproposaldrawtomatchactualq;explicitdiagnosticadapter,notoriginalfullT5benchmark/nativeQwenpipeline."
+  },
+  "deduplication": {
+    "shortlist": [
+      "Mentored2609.30474v1(selected)",
+      "PracticalInvestigation2607.08690(codeavailabilitysecondaryonly)",
+      "MarginsNotWindows2609.02897(notpursued)"
+    ],
+    "reason": "Differentdivergence-constrainednativeverifier,no learnedrouter/extraweights;sourceavailabilityresolved. ExistingMARS/exactSD/SSD/RV/ARCstudiesdoNOTtestauthorMDsolver. No reseedofclosedTRAIN2ornewT0greedysweep.",
+    "original_SSD_composition": "Prior23Octfeasibilityalreadyunqualifiedand25OctcacheinventoryunchangedemptyforLlama/Vicuna/augmented;no weights downloaded,no duplicate originalpairlaunch."
+  },
+  "resources": {
+    "gpu": "1L40S",
+    "cpus": 8,
+    "memory_gb": 96,
+    "wall_minutes": 8,
+    "account": "aip-rgrosse",
+    "exclude": "kn117,kn101"
+  },
+  "limits": [
+    "Controlledsolvercalibration,NOTnativefullgeneration/speed/semanticquality/learnedsteering/harmresult. 0newanswers/updates. Forceduniform/proposalarenotlearneddrafterpolicyorordinaryrollout.",
+    "OriginalauthorcodebudgetcontrolalreadyfailedCPUtoy;GPUmeasurementtestsrealprefixtransfer. Ifnativebudgetfails,retainfailedimplementationqualificationanddoNOTlaunchfullrolloutormisrepresenttheoremfailure.",
+    "AllfourreusedDEVprefills/eightcorrelatedpairs/notpopulationorheldout. Frozenexperts/probe/solver/tolerance/numericalallowance,no sourcefix/parameter/token/seed/subsetrescue.",
+    "OriginalnotebookfullpipelineT5notported;samplercellunchanged/numericalpreprocessingexplicit. Graphcorebenchmarksourceclonedread-onlybutnotexecuted/overlayNOTapplied.",
+    "No otherowner/process/controller/credentialactions;naturalexitonly,no newpaidservice/messages/downloads/productionchanges."
+  ],
+  "files_sha256": {
+    "analyze_calibration.py": "4f2be7c171ee5f3b8c5ac5b24b96b2d2abd9ff2b068ef4e22e598815c9919fdd",
+    "archive.sh": "a00bd0a00750559ff6a37413bccf1c89c13bde8c532ce9c0481932b0ea6bf2d2",
+    "audit_core.py": "f00cca9496b5c6d44bbe2b2d33ada72b178ead9ec721523655296c79d03273c9",
+    "author_notebook.ipynb": "2fcd73d9548dbbbb9f597bd6dcb0ac344d6e4d3b47802e7f219762961c873073",
+    "author_sampling.py": "46a3187d9f15f6c32ea87e626ccf738a42bcb3dc52fec3e21f4e47761272e1db",
+    "calibrate.py": "824e2ab1c2abc0c53ee9fcdb913e10152745396caa2175092b8051be5470183c",
+    "prelaunch-failed-budget-control.json": "ff6016c42ac8541858092064f139bc29056d44b77ad8d64a95f3ae1ef92fc9a7",
+    "prompts.json": "1aac2a7f876dc79f54fe8029fd1745efb3affcef3364c801da3f0fef9cf13476",
+    "run.sh": "ffdc1cb1777728740f4472713438f7399813dde101f1ac1c4cad789acf0d593e",
+    "submit.sh": "c07f4e3da50c976b4d721693f334d5fefb54f0c10aa835fafd82b99b408098b3",
+    "test_core.py": "137f8f7ccc35a3278ef238acbaf5f75a679dca3c55a5ca92a30277e08c7cf7b9",
+    "test_qualification.py": "b0022e1e7c913fa9e81e93cdc2592547a1399b5ef32ad3cdbb3e748a06991a43"
+  },
+  "prelaunch_provenance_revision": "Input-progress tensors now persisted BEFORE unqualifiednativecall; originalplanretained; no source-sampler/settings/criterionchange and noGPU submitted."
+}

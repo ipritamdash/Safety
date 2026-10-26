@@ -1,0 +1,54 @@
+"""Diagnostic companion; does not replace the frozen pilot's replay guard."""
+import math
+import torch
+
+
+def compare_outputs(first, second):
+    y, info = first
+    z, other = second
+    fields = {}
+    for key in sorted(info.keys() | other.keys()):
+        a, b = info.get(key), other.get(key)
+        present = key in info and key in other
+        fields[key] = {
+            'present_in_both': present,
+            'equal': present and a == b,
+            'first': a,
+            'second': b,
+            'finite_in_both': present and math.isfinite(a) and math.isfinite(b),
+        }
+    return {
+        'selected_id_equal': y == z,
+        'trace_equal': info == other,
+        'trace_fields': fields,
+    }
+
+
+def diagnose_replay(fn, device=None):
+    """Two calls, restoring the original before state; leave the second after state.
+
+    Passing device=None provides a CPU fixture only. Real failed-pilot diagnosis
+    must pass its CUDA device and use verified saved vectors and original seeds.
+    """
+    def state():
+        return (torch.get_rng_state(),
+                torch.cuda.get_rng_state(device) if device is not None else None)
+    before = state()
+    first = fn()
+    after = state()
+    torch.set_rng_state(before[0])
+    if device is not None:
+        torch.cuda.set_rng_state(before[1], device)
+    second = fn()
+    repeated_after = state()
+    result = compare_outputs(first, second)
+    result['cpu_state_equal'] = torch.equal(after[0], repeated_after[0])
+    result['cuda_state_equal'] = (torch.equal(after[1], repeated_after[1])
+                                  if device is not None else None)
+    result['original_guard_passed'] = (
+        result['selected_id_equal'] and result['trace_equal']
+        and result['cpu_state_equal']
+        and (result['cuda_state_equal'] if device is not None else True)
+    )
+    result['scope'] = 'CUDA replay diagnostic' if device is not None else 'CPU fixture only'
+    return result

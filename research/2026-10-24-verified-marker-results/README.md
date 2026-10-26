@@ -1,6 +1,8 @@
 # Drafter-verifier research results for review
 
-Latest diagnostic **6643941**:16targetforwards/zeroanswers orupdates; fixed-current future-tail intervention changed 0/4 greedy decisions with all causal controls passing. Finite prediction FALSIFIED_FINITE_CURRENT_DECISION_CHANGE; conditional T1probability movement is secondary. See [tail control](FOLLOWUP-RV-TAIL-CURRENT.md).
+Latest qualification: **6644975 remains failed/incomplete**; separate saved-input GPU diagnostic **6741672** reproduced a finite trace mismatch with matching tokens/RNG states. Zero new answers. See [mentored qualification](FOLLOWUP-MENTORED-QUALIFICATION.md).
+
+Earlier diagnostic **6643941**:16targetforwards/zeroanswers orupdates; fixed-current future-tail intervention changed 0/4 greedy decisions with all causal controls passing. Finite prediction FALSIFIED_FINITE_CURRENT_DECISION_CHANGE; conditional T1probability movement is secondary. See [tail control](FOLLOWUP-RV-TAIL-CURRENT.md).
 
 Preceding diagnostic **6643089**: counterfactual T1 proposal sampling on85 reached DEV histories; 10/2720 paired draws differed, all captured T0 proposals identical. Zero new answers/updates; conditional mode diagnosis, not steering. See [sampled proposal evidence](FOLLOWUP-STANDALONE-SAMPLED-PROPOSALS.md).
 

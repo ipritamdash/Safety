@@ -1,0 +1,23 @@
+"""Post-launch source-control audit; no model calls or experiment criterion changes."""
+from pathlib import Path
+import sys,json,hashlib,types,torch
+from audit_core import call,law_audit
+r=Path(__file__).resolve().parent;out=Path(sys.argv[1]);assert not out.exists();pd=torch.tensor([.8,.15,.05]);qt=torch.tensor([.2,.3,.5]);torch.manual_seed(1);_,info=call('mentored',torch.tensor(0),pd,qt,.1);analytic=law_audit(pd,qt,'mentored',info,.1);alpha=info['alpha'];calls=0
+class FixedTorch:
+ def __getattr__(self,k):return getattr(torch,k)
+ def rand(self,*a,**kw):return torch.tensor([self.u],dtype=torch.float32)
+ def multinomial(self,w,*a,**kw):
+  self.weights=w/w.sum();return torch.searchsorted(self.weights.cumsum(0),torch.tensor(self.v)).reshape(1)
+proxy=FixedTorch();m=types.ModuleType('enumerated_author');m.torch=proxy;exec(compile((r/'author_sampling.py').read_text(),'author_sampling.py','exec'),m.__dict__);mass=torch.zeros(3,dtype=torch.float64)
+for x in range(3):
+ rho=float(qt[x]/pd[x]);cuts=sorted(set([0.,1.,min(1.,rho),min(1.,rho/alpha)]))
+ for lo,hi in zip(cuts,cuts[1:]):
+  if hi==lo:continue
+  proxy.u=(lo+hi)/2;proxy.v=.5;proxy.weights=None;y=int(m.mentored_sampling(torch.tensor(x),pd,qt,.1));calls+=1
+  if proxy.weights is None:mass[y]+=float(pd[x])*(hi-lo);continue
+  weights=proxy.weights.clone();cdf=torch.cat([torch.tensor([0.]),weights.cumsum(0)])
+  for j in range(3):
+   if float(weights[j])==0:continue
+   proxy.v=float((cdf[j]+cdf[j+1])/2);yy=int(m.mentored_sampling(torch.tensor(x),pd,qt,.1));calls+=1;mass[yy]+=float(pd[x])*(hi-lo)*float(weights[j])
+a=torch.minimum(pd.double(),qt.double()/alpha);w=(qt.double()/info['beta']-pd.double()).clamp_min(0);closed=a+(1-a.sum())*w/w.sum();gap=float((closed-mass).abs().max());assert gap<2e-6;kl=float((qt.double()*(qt.double()/mass).log()).sum());assert kl>.12
+z={'status':'INDEPENDENT_NATIVE_BRANCH_INTERVAL_INTEGRATION_AGREES_WITH_CLOSED_LAW','scope':'CPU3supportintegration/postlaunchcontrolaudit/notmodelorGPUtrial','author_cell_sha256':hashlib.sha256((r/'author_sampling.py').read_bytes()).hexdigest(),'actual_source_function_calls':calls,'native_integrated_law':mass.tolist(),'closed_law':closed.tolist(),'max_gap':gap,'integrated_reverse_KL':kl,'native_reported_dkl':info['dkl'],'ceiling':.12,'continuous_uniform_interval_limit':'Float32boundaryroundingnotamodeldistributiontheoremclaim;midpointpiecewisebranchintegrationunder2e-6.','not_a_criterion_change':True};out.write_text(json.dumps(z,indent=2)+'\n');print(json.dumps(z))

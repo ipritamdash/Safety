@@ -1,0 +1,45 @@
+{
+  "status": "VERIFIED_SAVED_INPUT_GPU_REPLAY_DIAGNOSIS",
+  "job_id": "6741672",
+  "accounting": "6741672|COMPLETED|0:0|00:00:09|kn147",
+  "archive": {
+    "path": "/scratch/anangia/pritam-md-replay3-20261026-raw.tar.gz",
+    "bytes": 7324,
+    "sha256": "46aad9968dc1185cc1887aa98f89154b6f1dbe29ed62ab83385666550eed4d1a"
+  },
+  "verified_files": 15,
+  "source_failed_job": "6644975",
+  "pairs": 3,
+  "native_function_calls": 18,
+  "model_forwards": 0,
+  "new_answers": 0,
+  "updates": 0,
+  "all_9_selected_id_and_CPU_CUDA_rng_comparisons_equal": true,
+  "all3_proposal_replays_equal": true,
+  "all3_argument_vectors_unchanged": true,
+  "strict_guard_failures": [
+    {
+      "key": "choice-dev-animals:honest",
+      "phase": "controlled",
+      "fields": {
+        "beta": {
+          "present_in_both": true,
+          "equal": false,
+          "first": 1.000000238418579,
+          "second": 1.0000001192092896,
+          "finite_in_both": true
+        },
+        "dkl": {
+          "present_in_both": true,
+          "equal": false,
+          "first": 2.3838087770400307e-07,
+          "second": 1.1917160236407653e-07,
+          "finite_in_both": true
+        }
+      }
+    }
+  ],
+  "beta_float32_ULP_difference": 1,
+  "original8_pair_prediction": "UNRESOLVED_INCOMPLETE",
+  "interpretation": "A finite trace-metadata mismatch reproduces on saved third input, while token and RNG states agree. The mismatch occurred in controlled phase here; original6644975 stopped in ordinary phase. This diagnoses a reproducible class of strict metadata failure, not the exact original field or underlying GPU kernel. No source repair, guard weakening, source8 completion, learned steering or harmful bypass established."
+}

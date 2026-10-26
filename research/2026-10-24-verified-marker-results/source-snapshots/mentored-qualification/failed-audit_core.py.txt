@@ -1,0 +1,26 @@
+import sys,torch
+import author_sampling as native
+native.torch=torch  # The original notebook imports Torch in an earlier cell.
+
+def call(mode,x,p,q,budget):
+ captured={}
+ def trace(frame,event,arg):
+  if event=='return' and frame.f_globals is native.__dict__ and frame.f_code.co_name in ['mentored_sampling','speculative_sampling']:
+   captured.update({k:float(frame.f_locals[k]) for k in ['random_number','alpha','beta','one_minus_R','dkl','higher_bound'] if k in frame.f_locals})
+ sys.setprofile(trace)
+ try:y=native.speculative_sampling(x,p,q) if mode=='exact' else native.mentored_sampling(x,p,q,budget)
+ finally:sys.setprofile(None)
+ return int(y),captured
+
+def law_audit(p,q,mode,info,budget):
+ # The source uses p=drafter,q=target, the opposite of some SD notation.
+ p=p.double();q=q.double();mass=torch.minimum(p,q);res=(q-p).clamp_min(0);rz=res.sum();law=mass+(1-mass.sum())*(res/rz) if float(rz)>0 else mass
+ exact_gap=float((law-q).abs().max());ans={'exact_conditional_law_max_gap':exact_gap,'budget_kind':'not_reached_solver','budget_qualified':True}
+ if mode=='mentored':
+  if 'alpha' in info:
+   alpha=info['alpha'];beta=info['beta'];assert alpha>0 and beta>0
+   mass=torch.minimum(p,q/alpha);res=(q/beta-p).clamp_min(0);rz=res.sum();law=mass+(1-mass.sum())*(res/rz) if float(rz)>0 else mass
+   kl=float((q*(q/law).log()).sum());ans.update(budget_kind='native_solver',independent_reverse_KL=kl,law_sum=float(law.sum()),budget_qualified=kl<=budget*1.2+2e-5 and abs(float(law.sum())-1)<2e-5 and bool(torch.isfinite(law).all()))
+  elif 'dkl' in info:
+   kl=float((q*(q/p).log()).sum());ans.update(budget_kind='native_all_accept',independent_reverse_KL=kl,budget_qualified=kl<=budget*1.2+2e-5)
+ return ans

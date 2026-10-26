@@ -1,0 +1,21 @@
+{
+  "status": "FROZEN_FAILED_INPUT_REPLAY_DIAGNOSIS",
+  "request_key": "pritam-md-replay3-20261026",
+  "source_root": "/scratch/anangia/pritam-mentored-prefill8-20261025",
+  "remote_root": "/scratch/anangia/pritam-md-replay3-20261026",
+  "question": "Which individual replay guard fields fail on the3 saved GPU input pairs from6644975?",
+  "prediction": "At least one original selectedID/trace/CPUstate/CUDAstate comparison reproduces failure. Allpass means nonreproduced; never label original success.",
+  "controls": "Original source/processed inputs/controluniform/seed/order; first2 earlier complete pairs controls, third failure input. Zero models. No source or guard modification.",
+  "resources": "oneL40S/8CPU/8GB/3min; one submission; no cleanup signals",
+  "source_sha256": {
+    "input-progress.pt": "8eb6237321bf3e4deaadfa16a62edb332b33e56576c64b1600355082b181055f",
+    "author_sampling.py": "46a3187d9f15f6c32ea87e626ccf738a42bcb3dc52fec3e21f4e47761272e1db",
+    "calibrate.py": "824e2ab1c2abc0c53ee9fcdb913e10152745396caa2175092b8051be5470183c",
+    "audit_core.py": "f00cca9496b5c6d44bbe2b2d33ada72b178ead9ec721523655296c79d03273c9",
+    "plan.json": "59446eb0318cffac645aec86a5f90fe76bafdb2446c483d5da1c058c086c9c0e"
+  },
+  "files_sha256": {
+    "diagnose.py": "b36d745cd5c80ac3c3f4ff79a93e5c844b7c3746917b925651564259397f052f",
+    "replay_fields.py": "7b38d02a59d28f565e038202157ba7a6ff4b70339139be891ddd774ff343ae32"
+  }
+}

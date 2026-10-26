@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETED_VERIFIED",
+  "job_id": "6741672",
+  "request_key": "pritam-md-replay3-20261026",
+  "remote_root": "/scratch/anangia/pritam-md-replay3-20261026",
+  "managed_eligibility_request": "06c4c15882204e2f98a2a40ad7b65952",
+  "submission_session": 63462,
+  "submission_exit": 0,
+  "stage_session": 95485,
+  "stage_exit": 0,
+  "unknown_submissions": [],
+  "model_forwards": 0,
+  "accounting": "6741672|COMPLETED|0:0|00:00:09|kn147",
+  "archive_session": 55151,
+  "archive_exit": 0,
+  "download_session": 9188,
+  "download_exit": 0
+}

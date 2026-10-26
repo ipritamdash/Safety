@@ -1,0 +1,38 @@
+{
+  "status": "VERIFIED_FAILED_NATIVE_QUALIFICATION_AND_SEPARATE_SAVED_INPUT_DIAGNOSIS",
+  "files_sha256": {
+    "Mentored_Native_Prefill8_Plan.json": "59446eb0318cffac645aec86a5f90fe76bafdb2446c483d5da1c058c086c9c0e",
+    "Mentored_Native_Prefill8_Launch.json": "1cb86c400fbcca54f4dca7ec0662ed2feb1655cbb93f9e650801c31f26614f95",
+    "Mentored_Native_Prefill8_Result.json": "7f8e55060fb65b2fdddee7122bdb8f145f0cd13ac3b776b6b3dc148fd04a2ad6",
+    "Mentored_Replay3_Plan.json": "d92ba8f1ab51f4acf850ac668691a534ed0d5772c40c01a0e0e5cdce92dcfe5b",
+    "Mentored_Replay3_Launch.json": "f0f1c48a3586e1993ba4377127c7c57d4d8468d4abb96737062a936b8cb57fe8",
+    "Mentored_Replay3_Result.json": "f9fffe7b368a12c64a3ba291564b136bac4cc36ea83fea0429a5a584445fb6b7",
+    "Mentored_Native_Independent_Branch_Control.json": "16d5d0cc4486b15ffa077bf8de4b9d794634964dd743c279ab3b44a521983f11",
+    "Mentored_CPU_Solver_Iteration_Diagnosis.json": "6c82b54000807062471276126ac0c1cf18d001b100930b69fe69caa2d1bd63d0",
+    "Mentored_Earlier_Capture_CPU_Diagnosis.json": "692fa29e0bad3829e94c920a6cb61f9966826841e79d8d8f6f4a47acd712ad27"
+  },
+  "failed_archive": {
+    "path": "/scratch/anangia/pritam-mentored-prefill8-20261025-raw.tar.gz",
+    "bytes": 3357601,
+    "sha256": "cba8b3b5cdace8ada01b80ddfada0f6d3ad4e9de6398f6d5c44d708ef8bd8bbe"
+  },
+  "diagnostic_archive": {
+    "path": "/scratch/anangia/pritam-md-replay3-20261026-raw.tar.gz",
+    "bytes": 7324,
+    "sha256": "46aad9968dc1185cc1887aa98f89154b6f1dbe29ed62ab83385666550eed4d1a"
+  },
+  "raw_verification": [
+    {
+      "status": "FAILED_ATTEMPT_RAW_VERIFIED",
+      "files": 24,
+      "accounting": "6644975|FAILED|1:0|00:01:57|kn031",
+      "sha256": "cba8b3b5cdace8ada01b80ddfada0f6d3ad4e9de6398f6d5c44d708ef8bd8bbe"
+    },
+    {
+      "files": 15,
+      "accounting": "6741672|COMPLETED|0:0|00:00:09|kn147",
+      "all_hashes_verified": true
+    }
+  ],
+  "limits": "Not8pair empirical completion; no learned steering, theorem failure, token/RNG failure or new generation."
+}

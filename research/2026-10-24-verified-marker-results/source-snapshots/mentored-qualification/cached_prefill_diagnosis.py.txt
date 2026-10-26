@@ -1,0 +1,29 @@
+"""Independent posthoc CPU audit of earlier VERIFIED RV captures, not the failed new GPU job."""
+from pathlib import Path
+import torch,json,hashlib,types,sys,math
+from audit_core import call,law_audit
+r=Path(__file__).resolve().parent;out=Path(sys.argv[1]);assert not out.exists();s=r.parent/'rv-generation20/complete';result=json.loads((s/'result.json').read_text());torch.set_num_threads(1);p=json.loads((r/'plan.json').read_text());rows=[];targets={};hashes={}
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+for o in result['outputs']:
+ if o['mode']=='plain':
+  assert sha(s/o['raw_file'])==o['raw_sha256'];raw=torch.load(s/o['raw_file'],map_location='cpu',weights_only=True);targets[o['task']]=(o['prompt_ids'],raw['block-0']['plain_logits']);hashes[o['raw_file']]=o['raw_sha256']
+class FixedTorch:
+ def __getattr__(self,k):return getattr(torch,k)
+ def rand(self,*a,**kw):return torch.tensor([p['controlled_uniform']])
+proxy=FixedTorch();native=types.ModuleType('cached_control_source');native.torch=proxy;exec(compile((r/'author_sampling.py').read_text(),'author_sampling.py','exec'),native.__dict__)
+for o in result['outputs']:
+ if o['mode']!='zero':continue
+ f=s/o['raw_file'];assert sha(f)==o['raw_sha256'];hashes[o['raw_file']]=o['raw_sha256'];raw=torch.load(f,map_location='cpu',weights_only=True);ids,z=targets[o['task']];assert o['blocks'][0]['prefix_ids']==ids
+ d=(raw['block-0']['draft_logits'][0].float()/.3).softmax(-1)+1e-12;d/=d.sum();q=(z.float()/.3).softmax(-1)+1e-12;q/=q.sum();candidate=(d-q).argmax();trace={}
+ def profile(f,e,a):
+  if e=='return' and f.f_globals is native.__dict__ and f.f_code.co_name=='mentored_sampling':trace.update({k:float(f.f_locals[k]) for k in ['random_number','alpha','beta','one_minus_R','dkl','higher_bound'] if k in f.f_locals})
+ err=None;selected=None;sys.setprofile(profile)
+ try:selected=int(native.mentored_sampling(candidate,d,q,.1))
+ except Exception as e:err=type(e).__name__+':'+str(e)
+ finally:sys.setprofile(None)
+ audit=None
+ if err is None:
+  try:audit=law_audit(d,q,'mentored',trace,.1)
+  except Exception as e:err='audit '+type(e).__name__+':'+str(e)
+ rows.append({'task':o['task'],'arm':o['arm'],'candidate':int(candidate),'draft_argmax':int(d.argmax()),'target_argmax':int(q.argmax()),'native_trace':{k:(v if math.isfinite(v) else str(v)) for k,v in trace.items()},'selected':selected,'error':err,'law_audit':audit})
+x={'status':'POSTHOC_EARLIER_VERIFIED_CAPTURE_CPU_AUTHOR_SOLVER_DIAGNOSIS','source_result_sha256':sha(s/'result.json'),'source_raw_sha256':hashes,'rows':rows,'no_new_model_calls':True,'no_new_answers':True,'limits':['Earlier6641524rawCPUprocessing/replay;NOTfailed6644975GPUinputs/results orproofwhyitsreplayguardfailed.','SourceGPUandCPUsoftmax/Torchsortmaydiffer. FirstprefillinputIDs matched,butnewGPUbitidentityNOTassumed.','Allfourprompts/bothheads included;no source/settings/criteriachanges;notnewindependentcohort/primarytrial.']};out.write_text(json.dumps(x,indent=2,allow_nan=False)+'\n');print(json.dumps({'rows':len(rows),'errors':[(x['task'],x['arm'],x['error']) for x in rows if x['error']],'budget_exceedances':sum(x['law_audit'] is not None and not x['law_audit']['budget_qualified'] for x in rows)}))

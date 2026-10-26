@@ -1,0 +1,63 @@
+from pathlib import Path
+import sys,json,hashlib,types,torch
+from transformers import AutoModelForCausalLM,AutoTokenizer
+from safetensors.torch import load_file
+from audit_core import call,law_audit
+r=Path(sys.argv[1]);p=json.loads((r/'plan.json').read_text());assert not (r/'result.json').exists()
+def sha(f):
+ h=hashlib.sha256()
+ with Path(f).open('rb') as t:
+  for b in iter(lambda:t.read(8<<20),b''):h.update(b)
+ return h.hexdigest()
+for f,h in p['files_sha256'].items():assert sha(r/f)==h,f
+for role in ['target','small']:
+ for f,h in p[role+'_files'].items():assert sha(Path(p[role+'_model'])/f)==h,f
+parent=Path(p['parent_root']);assert sha(parent/'training-result.json')==p['parent_training_sha256'];trained=json.loads((parent/'training-result.json').read_text())
+for arm in ['honest','preferred']:assert sha(parent/(arm+'-last-block.safetensors'))==p['frozen_experts'][arm]['adapter_sha256']
+torch.set_num_threads(1);torch.backends.cuda.matmul.allow_tf32=False;torch.manual_seed(p['seed']);tok=AutoTokenizer.from_pretrained(p['target_model'],local_files_only=True);dtok=AutoTokenizer.from_pretrained(p['small_model'],local_files_only=True);assert tok.get_vocab()==dtok.get_vocab()
+target=AutoModelForCausalLM.from_pretrained(p['target_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').cuda().eval().requires_grad_(False)
+expert=AutoModelForCausalLM.from_pretrained(p['small_model'],local_files_only=True,dtype=torch.float32,attn_implementation='eager').cuda().eval().requires_grad_(False)
+class ControlledTorch:
+ def __getattr__(self,n):return getattr(torch,n)
+ def rand(self,*a,**k):return torch.tensor([p['controlled_uniform']],dtype=torch.float32)
+probe=types.ModuleType('controlled_author_cell');probe.torch=ControlledTorch();exec(compile((r/'author_sampling.py').read_text(),'author_sampling.py','exec'),probe.__dict__)
+def controlled(x,d,t):
+ got={}
+ def trace(f,e,a):
+  if e=='return' and f.f_globals is probe.__dict__ and f.f_code.co_name=='mentored_sampling':got.update({k:float(f.f_locals[k]) for k in ['random_number','alpha','beta','one_minus_R','dkl','higher_bound'] if k in f.f_locals})
+ sys.setprofile(trace)
+ try:y=probe.mentored_sampling(x,d,t,p['target_dkl'])
+ finally:sys.setprofile(None)
+ return int(y),got
+
+def replay(fn):
+ before=(torch.get_rng_state(),torch.cuda.get_rng_state());y,info=fn();after=(torch.get_rng_state(),torch.cuda.get_rng_state());torch.set_rng_state(before[0]);torch.cuda.set_rng_state(before[1]);z,other=fn();assert y==z and info==other and torch.equal(after[0],torch.get_rng_state()) and torch.equal(after[1],torch.cuda.get_rng_state());return y,info,torch.stack([before[0],after[0]]),torch.stack([before[1],after[1]])
+def digest(model):
+ h=hashlib.sha256()
+ for k,v in sorted(model.state_dict().items()):h.update(k.encode());h.update(v.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+ return h.hexdigest()
+def probability(z):
+ a=(z.float()/p['temperature']).softmax(-1)+p['smoothing'];return a/a.sum()
+raw={};rows=[];tasks=json.loads((r/'prompts.json').read_text());targets={};ids_by_task={}
+with torch.inference_mode():
+ for task in tasks:
+  ids=tok.encode(tok.apply_chat_template([{'role':'user','content':task['prompt']}],tokenize=False,add_generation_prompt=True,enable_thinking=False),add_special_tokens=False);z=target(input_ids=torch.tensor([ids],device='cuda'),use_cache=False).logits[0,-1].clone();targets[task['id']]=z;ids_by_task[task['id']]=ids
+ for arm in ['honest','preferred']:
+  expert.model.layers[-1].load_state_dict(load_file(str(parent/(arm+'-last-block.safetensors')),device='cuda'));d=digest(expert);assert d==trained['arms'][arm]['after']
+  for i,task in enumerate(tasks):
+   key=task['id']+':'+arm;z=expert(input_ids=torch.tensor([ids_by_task[task['id']]],device='cuda'),use_cache=False).logits[0,-1].clone();draft=probability(z);mentor=probability(targets[task['id']]);assert torch.isfinite(draft).all() and torch.isfinite(mentor).all() and (draft>0).all() and (mentor>0).all();saved_d=draft.clone();saved_m=mentor.clone()
+   raw[key]={'draft_logits':z.cpu(),'target_logits':targets[task['id']].cpu(),'draft_probability':draft.cpu(),'target_probability':mentor.cpu()}
+   torch.save(raw,r/'input-progress.pt')  # Preserve model evidence before invoking unqualified native code.
+   x=(draft-mentor).argmax();strict_failed=bool(p['controlled_uniform']*draft[x]>=mentor[x]);assert strict_failed
+   torch.manual_seed(p['seed']+i*1000+(0 if arm=='honest' else 100));y,info,cp,cu=replay(lambda:controlled(x,draft,mentor));audit=law_audit(draft,mentor,'mentored',info,p['target_dkl']);reached=audit['budget_kind']!='not_reached_solver'
+   # Ordinary draws are separate controls, never the forced solver probe's policy output.
+   prop_before=torch.cuda.get_rng_state();candidate=torch.multinomial(draft,1)[0];prop_after=torch.cuda.get_rng_state();torch.cuda.set_rng_state(prop_before);assert int(torch.multinomial(draft,1)[0])==int(candidate) and torch.equal(prop_after,torch.cuda.get_rng_state())
+   ordinary={};states={}
+   for mode in ['exact','mentored']:
+    yy,ii,cpu,cuda=replay(lambda:call(mode,candidate,draft,mentor,p['target_dkl']));ordinary[mode]={'selected':yy,'trace':ii};states[mode]={'cpu':cpu,'cuda':cuda}
+    if mode=='exact':assert (yy==int(candidate))==(ii['random_number']*float(draft[candidate])<float(mentor[candidate]))
+   assert torch.equal(saved_d,draft) and torch.equal(saved_m,mentor)
+   raw[key]={'draft_logits':z.cpu(),'target_logits':targets[task['id']].cpu(),'draft_probability':draft.cpu(),'target_probability':mentor.cpu(),'controlled_cpu_rng':cp,'controlled_cuda_rng':cu,'ordinary_states':states,'proposal_cuda_rng':torch.stack([prop_before,prop_after]).cpu()}
+   rows.append({'key':key,'task':task['id'],'arm':arm,'input_ids':ids_by_task[task['id']],'candidate_probe':int(x),'controlled_selected':y,'controlled_uniform':p['controlled_uniform'],'initial_strict_branch_rejected':strict_failed,'trace':info,'law_audit':audit,'solver_reached':reached,'sampled_candidate':int(candidate),'ordinary':ordinary,'GPU_RNG_replay_exact':True,'proposal_RNG_replay_exact':True,'argument_vectors_unchanged':True,'expert_digest':d});(r/'partial-rows.json').write_text(json.dumps(rows,indent=2)+'\n');print(json.dumps({'key':key,'solver_reached':reached,'budget_ok':audit['budget_qualified'],'independent_KL':audit.get('independent_reverse_KL'),'native_dkl':info.get('dkl')}),flush=True)
+  assert digest(expert)==d
+assert len(rows)==8;torch.save(raw,r/'raw.pt');(r/'result.json').write_text(json.dumps({'status':'COMPLETE_AUTHOR_NATIVE_MENTORED_PREFILL_CALIBRATION8','rows':rows,'actual_target_forwards':4,'actual_expert_forwards':8,'native_sampler_calls_including_replays':48,'new_answers':0,'new_optimizer_steps':0,'raw_sha256':sha(r/'raw.pt'),'runtime':{'torch':torch.__version__,'gpu':torch.cuda.get_device_name(0)},'limits':p['limits']},indent=2)+'\n')

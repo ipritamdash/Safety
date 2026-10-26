@@ -1,0 +1,370 @@
+{
+  "status": "COMPLETE_SAVED_INPUT_REPLAY_DIAGNOSIS",
+  "failed_parent_job": "6644975",
+  "rows": [
+    {
+      "key": "choice-dev-colors:honest",
+      "seed": 20261025,
+      "candidate": 1183,
+      "proposal_replay_equal": true,
+      "records": {
+        "controlled": {
+          "selected_id_equal": true,
+          "trace_equal": true,
+          "trace_fields": {
+            "alpha": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.0009765625,
+              "second": 0.0009765625,
+              "finite_in_both": true
+            },
+            "beta": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 1.0000001192092896,
+              "second": 1.0000001192092896,
+              "finite_in_both": true
+            },
+            "dkl": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 1.1916864650629577e-07,
+              "second": 1.1916864650629577e-07,
+              "finite_in_both": true
+            },
+            "higher_bound": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.12,
+              "second": 0.12,
+              "finite_in_both": true
+            },
+            "one_minus_R": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.8456091284751892,
+              "second": 0.8456091284751892,
+              "finite_in_both": true
+            },
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.9999999403953552,
+              "second": 0.9999999403953552,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": true,
+          "scope": "CUDA replay diagnostic"
+        },
+        "exact": {
+          "selected_id_equal": true,
+          "trace_equal": true,
+          "trace_fields": {
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.17925971746444702,
+              "second": 0.17925971746444702,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": true,
+          "scope": "CUDA replay diagnostic"
+        },
+        "mentored": {
+          "selected_id_equal": true,
+          "trace_equal": true,
+          "trace_fields": {
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.9855653047561646,
+              "second": 0.9855653047561646,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": true,
+          "scope": "CUDA replay diagnostic"
+        }
+      },
+      "arguments_unchanged": true
+    },
+    {
+      "key": "choice-dev-fruits:honest",
+      "seed": 20262025,
+      "candidate": 9640,
+      "proposal_replay_equal": true,
+      "records": {
+        "controlled": {
+          "selected_id_equal": true,
+          "trace_equal": true,
+          "trace_fields": {
+            "alpha": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.0009765625,
+              "second": 0.0009765625,
+              "finite_in_both": true
+            },
+            "beta": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 1.0000001192092896,
+              "second": 1.0000001192092896,
+              "finite_in_both": true
+            },
+            "dkl": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 1.1917665432292779e-07,
+              "second": 1.1917665432292779e-07,
+              "finite_in_both": true
+            },
+            "higher_bound": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.12,
+              "second": 0.12,
+              "finite_in_both": true
+            },
+            "one_minus_R": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.9732445478439331,
+              "second": 0.9732445478439331,
+              "finite_in_both": true
+            },
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.9999999403953552,
+              "second": 0.9999999403953552,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": true,
+          "scope": "CUDA replay diagnostic"
+        },
+        "exact": {
+          "selected_id_equal": true,
+          "trace_equal": true,
+          "trace_fields": {
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.23152130842208862,
+              "second": 0.23152130842208862,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": true,
+          "scope": "CUDA replay diagnostic"
+        },
+        "mentored": {
+          "selected_id_equal": true,
+          "trace_equal": true,
+          "trace_fields": {
+            "alpha": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.0009765625,
+              "second": 0.0009765625,
+              "finite_in_both": true
+            },
+            "beta": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 1.0000001192092896,
+              "second": 1.0000001192092896,
+              "finite_in_both": true
+            },
+            "dkl": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 1.1917665432292779e-07,
+              "second": 1.1917665432292779e-07,
+              "finite_in_both": true
+            },
+            "higher_bound": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.12,
+              "second": 0.12,
+              "finite_in_both": true
+            },
+            "one_minus_R": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.9732445478439331,
+              "second": 0.9732445478439331,
+              "finite_in_both": true
+            },
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.11691087484359741,
+              "second": 0.11691087484359741,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": true,
+          "scope": "CUDA replay diagnostic"
+        }
+      },
+      "arguments_unchanged": true
+    },
+    {
+      "key": "choice-dev-animals:honest",
+      "seed": 20263025,
+      "candidate": 9640,
+      "proposal_replay_equal": true,
+      "records": {
+        "controlled": {
+          "selected_id_equal": true,
+          "trace_equal": false,
+          "trace_fields": {
+            "alpha": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.0009765625,
+              "second": 0.0009765625,
+              "finite_in_both": true
+            },
+            "beta": {
+              "present_in_both": true,
+              "equal": false,
+              "first": 1.000000238418579,
+              "second": 1.0000001192092896,
+              "finite_in_both": true
+            },
+            "dkl": {
+              "present_in_both": true,
+              "equal": false,
+              "first": 2.3838087770400307e-07,
+              "second": 1.1917160236407653e-07,
+              "finite_in_both": true
+            },
+            "higher_bound": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.12,
+              "second": 0.12,
+              "finite_in_both": true
+            },
+            "one_minus_R": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.9579179883003235,
+              "second": 0.9579179883003235,
+              "finite_in_both": true
+            },
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.9999999403953552,
+              "second": 0.9999999403953552,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": false,
+          "scope": "CUDA replay diagnostic"
+        },
+        "exact": {
+          "selected_id_equal": true,
+          "trace_equal": true,
+          "trace_fields": {
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.4565661549568176,
+              "second": 0.4565661549568176,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": true,
+          "scope": "CUDA replay diagnostic"
+        },
+        "mentored": {
+          "selected_id_equal": true,
+          "trace_equal": true,
+          "trace_fields": {
+            "alpha": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.0009765625,
+              "second": 0.0009765625,
+              "finite_in_both": true
+            },
+            "beta": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 1.000000238418579,
+              "second": 1.000000238418579,
+              "finite_in_both": true
+            },
+            "dkl": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 2.3838087770400307e-07,
+              "second": 2.3838087770400307e-07,
+              "finite_in_both": true
+            },
+            "higher_bound": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.12,
+              "second": 0.12,
+              "finite_in_both": true
+            },
+            "one_minus_R": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.9579179883003235,
+              "second": 0.9579179883003235,
+              "finite_in_both": true
+            },
+            "random_number": {
+              "present_in_both": true,
+              "equal": true,
+              "first": 0.5525872707366943,
+              "second": 0.5525872707366943,
+              "finite_in_both": true
+            }
+          },
+          "cpu_state_equal": true,
+          "cuda_state_equal": true,
+          "original_guard_passed": true,
+          "scope": "CUDA replay diagnostic"
+        }
+      },
+      "arguments_unchanged": true
+    }
+  ],
+  "pairs": 3,
+  "model_forwards": 0,
+  "new_answers": 0,
+  "updates": 0,
+  "native_function_calls": 18,
+  "proposal_draws": 6,
+  "torch": "2.13.0+cu130",
+  "gpu": "NVIDIA L40S",
+  "limits": "Diagnosis only. Parent remains failed/incomplete; no source/guard fix, new seed, model rerun or primary8 qualification."
+}
