@@ -1,6 +1,6 @@
 # Malicious-proposals attack on ASD-verified speculative decoding — DESIGN
 
-Author: ipritamdash · 2026-10-15 · companion to
+2026-10-15 · companion to
 `2026-10-15-eagle3-steeredit/DESIGN.md`. SteerEdit assumes the attacker
 controls the draft's weights. This attack assumes the opposite:
 **weights are intact, but the proposal stream is adversarial**.

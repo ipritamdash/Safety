@@ -30,6 +30,8 @@ A later run saved all 90 rotary-table and Q/K/V records needed to examine the di
 
 A follow-up H100 run replayed the saved Q/K normalization and rotary-position inputs directly through the original kernel. **All 90 Q/K/V comparisons matched bit for bit.** Its complete records were checked, including compiler output, random-state restoration and GPU cleanup. The replay used reconstructed contiguous inputs; the earlier run did not record its strides or compiler specialization. This result checks that operator on the saved inputs. It does not resolve the other internal comparisons or establish whole-model agreement.
 
+Open question recorded 2026-10-26: whether the two counts of 90 above describe one set or two cannot be settled from this repository. The saved set is described as rotary-table and Q/K/V records together, while the replay reports 90 Q/K/V comparisons, so either the replay covered a 90-item subset of a larger save, or two different sets happen to have the same size. If the first reading is the right one, the bit-for-bit result covers less of the saved evidence than the sentence suggests, and the saved rotary tables were not themselves compared. The raw records for both runs are local working notes and are not committed here; reading the two runs' record inventories would settle it.
+
 ### Next experiment
 
 Resolve those differences before using the reference to construct prompts. Complete the Mistletoe and ADSD implementations. Compare their prompts with unchanged prompts and random prompts, checking both answer accuracy and response time on new questions.

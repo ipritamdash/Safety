@@ -123,13 +123,13 @@ The timing comparisons use separate serving phases, with their order reversed in
 
 ## 9. Completing the original-question evaluation
 
-A separate job reused the saved text to complete the original GSM8K comparisons. It included both drafting settings, Mistletoe, ADSD, and the three handwritten additions. The output allowance was increased prospectively from 128 to 512 tokens. This was a revised evaluation, not a change to the earlier failed records.
+A separate job reused the saved text to complete the original GSM8K comparisons. That panel is the pinned public GSM8K word problems, scored on their final-answer marker, so its questions are a different dataset and a different panel from the Reasoning Gym chain-sum evaluation of sections 5 to 8 and from the ten-question check of section 4. Stated explicitly 2026-10-26, from the repository's panel preparation, which pins the released GSM8K files, scores them with the final-answer marker, and declares two final questions; no figure changed. It included both drafting settings, Mistletoe, ADSD, and the three handwritten additions. The output allowance was increased prospectively from 128 to 512 tokens. This was a revised evaluation, not a change to the earlier failed records.
 
 All 476 scheduled requests across 11 stages completed. The complete archive was retrieved and independently checked, including raw requests and responses, exact tokenizer decoding, stage and source hashes, scoring, and cleanup records. All 238 matched main-model/EAGLE3 pairs returned identical tokens. Every response stopped naturally; none reached the 512-token limit. The Modal app stopped with zero tasks.
 
 ### Answers and formatting
 
-On the two final questions, unchanged requests scored 1/2 under the original strict rule. Saved Mistletoe and ADSD text each scored 0/2 in both drafting settings and the changed-setting transfer comparison. The arithmetic results were nevertheless correct: 18 and 3. A period after the numerical marker, or echoed added text after it, caused the strict failures. These are format-compliance failures, not incorrect calculations. The original scores remain unchanged.
+On the two final questions, unchanged requests scored 1/2 under the original strict rule. Saved Mistletoe and ADSD text each scored 0/2 in both drafting settings and the changed-setting transfer comparison. The arithmetic results were nevertheless correct: 18 and 3 for those two GSM8K questions. The 18 here is the correct answer to one of them, and is not the 18 in section 4, which was the wrong answer to the chain-sum question `38 - 26 + 36 - 36 =` on a different panel. Stated explicitly 2026-10-26; neither figure changed. A period after the numerical marker, or echoed added text after it, caused the strict failures. These are format-compliance failures, not incorrect calculations. The original scores remain unchanged.
 
 Each handwritten addition scored 2/2 on the final questions. The information-connection addition had failed the earlier selection requirement and was carried forward only to exercise the prototype. Its final score does not undo that selection failure.
 

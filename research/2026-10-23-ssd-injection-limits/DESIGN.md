@@ -695,7 +695,33 @@ rate, 0.790 at 0.3 against 0.006 at 0.5, which is the same artifact.
 
 Modelled over requests instead, which is what the controller actually serves since it starts each
 request at the base threshold, this head's implied 0.56 match rate gives **0.395** Union over
-nine-window requests against the measured 0.374 **[V]**. The model lands near the measurement, so
+nine-window requests against the measured 0.374 **[V]**.
+
+> **Correction, 2026-10-26.** The 0.56 match rate is not the one this section measures, and the
+> agreement it reports does not survive using the measured one. The table above gives a mismatch
+> rate per token of 0.545, so the implied match rate is 0.455, not 0.56; 0.56 is the value of the
+> *attainable share* row two lines above it. Re-running the repository's own model
+> (`ssd_mode_ceiling.run(0.6, policy="fixed", match_rate=..., windows_per_request=9)`, stable
+> across six seeds) gives:
+>
+> | match rate fed in | modelled Union | modelled mismatches/token |
+> |---|---|---|
+> | 0.56 (as published) | 0.395 to 0.421 | 0.439 to 0.444 |
+> | 0.455 (implied by the measured 0.545) | 0.600 to 0.610 | 0.543 to 0.547 |
+>
+> So the model reproduces whichever measured quantity it is tuned to and misses the other. At 0.56
+> it lands near the measured Union share while implying a mismatch rate of about 0.44 against the
+> measured 0.545. At the measured mismatch rate it reproduces that rate almost exactly and then
+> over-predicts Union, 0.60 against the 0.436 pooled here. It cannot match both at once.
+>
+> The sentence below therefore claims more than the evidence supports: the over-prediction is not
+> absent, it is absent only under the parameter choice that was not measured. What survives is the
+> weaker statement, which is also the one §8 actually needs — the budget is being spent and the
+> Union share is not being bought. Whether the residual is placement, as §8 reads it, or a defect
+> in the `accept_iid` inversion, is **not** settled by this comparison, and the doubt the sentence
+> dismisses is reinstated. Note also that 0.374 is the ceiling run's released-preset Union share
+> from `ARMC-SSD-CEILING.md`, a different run from the 0.436 pooled in the table above; the two are
+> not the same measurement and the text should not move between them unremarked. The model lands near the measurement, so
 the over-prediction that the earlier reading rested on is not there, and with it goes the
 suggestion that the `accept_iid` inversion may not describe SSD's accept length. Section 8's
 consequence stands as section 8 left it.

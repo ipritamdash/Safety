@@ -44,7 +44,9 @@ Each item is a path that could previously have produced a verdict the evidence d
 
 These are CPU-only checks on the corrected branch. None of them involves a model.
 
-- Focused SSD borderline suite with real Torch installed: 68 passed.
+- Focused SSD borderline suite (`tests/attacks/ssd_borderline_tipping`) with
+  real Torch installed: 68 passed. The 59 named below is the same suite with
+  its Torch-dependent trajectory module skipped, not a second suite.
 - The focused suite also passed in the minimal CPU environment, where Torch
   dependent cases were skipped. The real-Torch run caught and corrected a
   test fixture that supplied an invalid fake device.
@@ -54,7 +56,8 @@ These are CPU-only checks on the corrected branch. None of them involves a model
 - A broader `tests/attacks` collection was attempted. It stopped before tests
   ran because this local environment lacks `torch`, and two existing test
   modules import `scripts` without the repository root on `PYTHONPATH`. This
-  does not change the 59 focused results.
+  does not change the 59 focused results, which are the same focused suite
+  without its Torch-dependent cases.
 
 ## What this does not show, and what is still unfinished
 
@@ -71,6 +74,17 @@ These are CPU-only checks on the corrected branch. None of them involves a model
 - The optional alpha sweep and complete independent outcome scoring remain
   unexecuted. The existing worker time/cost estimate is unverified for a full
   panel and should not be treated as a spend guarantee.
+- Open question recorded 2026-10-26: the two focused counts above are the same
+  suite with and without Torch, but the gap between them does not reconcile
+  with the current tree. Collecting the suite today without Torch gives exactly
+  59, and the skipped module `test_ssd_trajectory.py` now holds ten cases,
+  so the Torch run would give 69, which is the count the companion Modal
+  review of the same day records. The 68 recorded here implies nine such cases
+  on 16 October. If that figure is historical, nothing is wrong; if it is
+  wrong, then one Torch-dependent trajectory case was counted as passing
+  without running, and the trajectory corrections above rest on one case less
+  evidence than stated. Only the 16 October pytest output for that run would
+  settle it, and this tree does not contain it.
 - The current review did not resolve the earlier approval rejection concerning
   execution of the refusal-removal attack. No GPU submission or main push was
   made from this branch.

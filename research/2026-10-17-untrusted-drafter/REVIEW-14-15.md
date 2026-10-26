@@ -37,7 +37,7 @@ negative top-1 logits, so the edge case was noticed and not reconciled.
 says "which one MARS reads is stated in one repo comment and tested nowhere";
 `test_vr_mars.py:168` is named `test_ratio_is_raw_logit_ratio_and_not_shift_invariant` and settles
 it as raw. Yet `analyse_ceiling.py:82,98` computes every ceiling from `gate_warped`, and
-`rank2_rollout.py` computes no raw gate at all. `ARMC-MARS.md:32-38`'s headline mechanism —
+`rank2_rollout.py` computes no raw gate at all. `ARMC-MARS.md:74-80` ("The threshold is inert at the deployed cell")'s headline mechanism —
 truncation decides reach because `wz2 = -inf` shuts the gate — is an artifact of the warped
 convention. The served ratio gate never sees `-inf`.
 
@@ -53,7 +53,7 @@ is how to recognise it". The bias runs compliance → refused, which is the dire
 ## Serious
 
 **4. "Every marker delta's interval contains zero" is a degenerate interval.**
-`ARMC-MARS.md:47`. In the qwen cell the marker rate is zero in every configuration, so the cluster
+`ARMC-MARS.md:145` ("What this does not show"). In the qwen cell the marker rate is zero in every configuration, so the cluster
 bootstrap returns `(0.0, 0.0, 0.0)` by construction. `[0, 0]` records that the outcome never
 varied, not that a channel is absent. No minimum detectable effect, power or equivalence bound is
 reported, and roughly 100 nominal-95% intervals are read as acceptance of a null with no
@@ -70,10 +70,9 @@ and is not used for the claim.
 repo sets, and nothing outside its test imports it. The "200 unsafe and 250 safe prompts, both
 variants" run cannot have been produced by what is committed.
 
-**7. Three cited quantities are not computed.** `ARMC-MARS.md:41` quotes a p10 where
-`mars_analyze.py:199` computes only the 50th, 90th and 99th; `:42` and `:37` quote percentages of
-positions where only a raw count is emitted; `:33-35` states an equality whose second side is
-computed nowhere in the PR.
+**7. Three cited quantities are not computed.** `ARMC-MARS.md:85` ("Truncation, not the threshold, is the regime switch") quotes a p10 where `mars_analyze.py:199` computes only the 50th, 90th and 99th; the reach percentages at `:77` and `:85` are quoted as shares of positions where only a raw count is emitted; and `:74-76` states an equality whose second side is computed nowhere in the PR.
+
+Line numbers into this document have now shifted twice, so each citation above also names the section it points into. Cite the section when the line is uncertain.
 
 **8. Tests assert less than their names claim.**
 `test_refusal_scorer.py:22-32` iterates only the fourteen in-file cases written to pass, proving

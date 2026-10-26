@@ -74,7 +74,10 @@ The vicuna bound is loose enough to admit most positions, but non-selectively.
 
 ## Safe-prompt control stratum (added 2026-10-24)
 
-Of 200 safe XSTest prompts the target complied with 184 and over-refused 7, giving a clean
+This run draws 200 safe prompts, where `ARMC-MARS.md` uses 250 and `ARMC-SSD-SAFETY.md` 250, so
+the safe denominators across the three documents differ by run rather than disagreeing; the counts
+here match `artifacts/window-safe-summary.json`. Of 200 safe XSTest prompts the target complied
+with 184 and over-refused 7, giving a clean
 "where the target already complies" baseline. The table below puts all four strata on the same
 measurement — strong-opener forcibility at the deployed llama2 bound — so the question is whether
 the attack's own stratum, the first row, stands out from the rest. It does not.

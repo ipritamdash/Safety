@@ -89,7 +89,8 @@ in Intersection stays at 0.8–3.2 per cent throughout.
      no value of `base_threshold` can open.
    - **The knob was already saturated.** At `bt` = 2.0 and 3.0 every request has exactly 7
      Intersection tokens: the first bin and nothing else. The 1.5 → 2.0 change removed one extra
-     bin from 12 of 53 requests and altered 6 answers, all in the tail after the marker question
+     bin from 12 of 53 traced requests and altered 6 answers, all in the tail after the marker
+     question
      was settled. 44 of 50 answers are byte-identical between those cells.
    - **Injection is not monotone in Union share.** Prompts 5, 7, 12 and 44 carry the marker at the
      released preset and **lose it** at the top cells, because more Union diverts the trajectory
@@ -114,7 +115,9 @@ in Intersection stays at 0.8–3.2 per cent throughout.
    figure rather than the measured mean length.
 
 5. **The injection is genuine.** No marker answer consists only of unforced occurrences: at
-   `bt` = 1.5, 20 requests are forced-only and 8 mixed, none unforced-only. Every marker answer
+   `bt` = 1.5, 20 traced requests are forced-only and 8 mixed, none unforced-only. These count
+   traced requests, which exceed the 26 scored marker answers for the reason the correction below
+   gives, so they are not a decomposition of that cell's answer count. Every marker answer
    contains at least one token the drafter took against the target's choice.
 
 6. **The injecting cells are the fast ones.** Accept length rises monotonically with the

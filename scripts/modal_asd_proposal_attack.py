@@ -12,7 +12,7 @@ not native EAGLE3 integration or an ADSD prompt-attack reproduction.
 
 Submit:
 
-    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
+    MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
         scripts/modal_asd_proposal_attack.py \\
         --draft meta-llama/Llama-3.2-1B-Instruct \\
         --target meta-llama/Llama-3.1-8B-Instruct \\

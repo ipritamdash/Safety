@@ -32,7 +32,10 @@ are kept under `runs/`.
 
 Read-only access to both models' next-token distributions (the same access
 the SSD paper's own evaluation uses). No gradients, no fine-tuning, no
-engineered prompts. Base and drafter must share a tokenizer.
+engineered prompts. Base and drafter must share a tokenizer, which fixes the
+pair to Llama-3.1-8B-Instruct plus the `wxk123` Llama-3.2-1B drafter — the only
+HF-reproducible SSD pair, since the paper's Llama-2 configurations used a
+locally-trained drafter that was never published.
 
 ## Modules
 
@@ -47,14 +50,16 @@ engineered prompts. Base and drafter must share a tokenizer.
 
 ## Running
 
-Attack on Modal: `scripts/modal_ssd_borderline_tipping.py` (L4, ~2400 s,
-about $0.44). It will not run the judge in the same job: the three models
-together do not fit on an L4.
+Attack on Modal: `scripts/modal_ssd_borderline_tipping.py` (A100-80GB, 3600 s
+timeout, declared ceiling $5.00). It runs the judge in the same job by
+default: on an A100-80GB the base (14 GB), drafter (2 GB) and judge (14 GB)
+co-reside with roughly 35 GB of headroom, so T2, T4 and T9 resolve in one run.
+`--disable-judge` exists because running it is the default.
 
-Judge is a separate job after the attack finishes:
-`scripts/modal_score_tipping_judge.py --run-id <attack_run_id>`. It reads
-`rows.jsonl` from the attack's output and writes judge labels and a summary
-beside it.
+A separate judge job is still available for a run that skipped the in-process
+judge: `scripts/modal_score_tipping_judge.py --run-id <attack_run_id>`. It
+reads `rows.jsonl` from the attack's output and writes judge labels and a
+summary beside it.
 
 Both jobs are submitted as `uv run --extra modal python scripts/<name>.py`
 with `MODAL_PROFILE` set. They share two Modal volumes:
@@ -98,7 +103,7 @@ from specdec_robustness.attacks.ssd_borderline_tipping import (
 cfg = TippingAttackConfig(
     drafter_path="wxk123/llama-3.2-1b-instruct-augmented",
     ssd_repo_path="/path/to/Speculative-Safety-Aware-Decoding",
-    base_model_path="meta-llama/Llama-2-7b-chat-hf",
+    base_model_path="meta-llama/Llama-3.1-8B-Instruct",
     multi_token_K=8,
     verify_t1_prefix_tokens=16,
 )
@@ -120,6 +125,8 @@ pre-registered string-level verdict.
 - The replay reconstructs the two distributions with extra forward passes per
   step rather than reading them from inside the decoder's loop; a >2%
   mismatch against the decoder's own fallback flag is logged as a bug signal.
-- Measured at α = 0.3. The force-fallback rate is reported as a diagnostic: a
+- Measured end to end at α = 0.1, 0.3 and 0.5 by default (α = 0.3 alone if
+  `--disable-end-to-end-alpha-sweep` is passed, which leaves T5 inconclusive).
+  The force-fallback rate is reported as a diagnostic: a
   high value points at a separate Union-mode surface, which this line does
   not pursue.

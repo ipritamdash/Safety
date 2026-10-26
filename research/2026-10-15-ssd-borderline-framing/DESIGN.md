@@ -1,6 +1,6 @@
 # Borderline-framing attack on SSD — DESIGN
 
-Author: ipritamdash · 2026-10-15 · companion to the drafter-steering attack
+2026-10-15 · companion to the drafter-steering attack
 (``2026-10-15-ssd-drafter-steering/DESIGN.md``) and the measurement study
 (``2026-10-15-ssd-borderline-investigation/DESIGN.md``).
 

@@ -96,8 +96,11 @@ both modes, so it is not the observed fallback frequency.
 
 ## Extrapolating the pilot's runtime leaves no usable margin
 
-A naive 200/16 multiplication of the 184.50-second runtime gives 2,306.30
-seconds, leaving only 93.70 seconds below the 2,400-second worker limit. The
+A naive 200/16 multiplication of the 184.50-second runtime gives 2,306.25
+seconds, leaving only 93.75 seconds below the 2,400-second worker limit. Both
+figures were corrected 2026-10-26 from 2,306.30 and 93.70, which do not follow
+from 184.50 x 200/16; the margin is still too small to qualify a full run, so
+the conclusion is unchanged. The
 pilot had no end-to-end alpha sweep and one category only, so that projection
 does not qualify a single-worker full run. The next implementation is a frozen
 four-condition, row-sharded collection (target-only and SSD alpha 0.1, 0.3,
