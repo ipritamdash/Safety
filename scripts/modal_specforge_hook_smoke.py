@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol, cast
@@ -38,11 +39,25 @@ import modal
 
 PROFILE = os.environ.get("MODAL_PROFILE", "gpthigpt")
 APP_NAME = "sd-specforge-hook-smoke"
-SPECFORGE = (
-    "git+https://github.com/sgl-project/SpecForge.git@16a08c4330262912cae122f3666dd7a0f3100304"
-)
-
 ROOT = Path(__file__).resolve().parents[1]
+SPECFORGE_VCS = ROOT / "cluster/requirements/specforge.vcs.txt"
+
+
+def _specforge_rev() -> str:
+    """The pinned SpecForge commit, read from the requirements export rather than repeated here.
+
+    This image cannot install from the export itself: it needs the CUDA torch wheel for Triton
+    (see the comment on the image below), while the export pins the serving environment's torch.
+    It must still test the revision the patch is pinned against, so the revision comes from the
+    export even though the dependencies cannot, and the build fails rather than guess.
+    """
+    match = re.search(r"SpecForge\.git@([0-9a-f]{40})\b", SPECFORGE_VCS.read_text())
+    if match is None:
+        raise RuntimeError(f"no 40-character SpecForge commit found in {SPECFORGE_VCS}")
+    return match.group(1)
+
+
+SPECFORGE = f"git+https://github.com/sgl-project/SpecForge.git@{_specforge_rev()}"
 
 image = (
     modal.Image.debian_slim(python_version="3.11")

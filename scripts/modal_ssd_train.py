@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 
 import modal
@@ -48,12 +49,29 @@ RUN_VOLUME = "sd-ssd-train-v1"
 SGLANG_IMAGE = (
     "lmsysorg/sglang@sha256:2dbe4c7f53230b09aaa8fa41891c13c51d9d2e253f486a70822aaf08783fff75"
 )
-SPECFORGE_REV = "16a08c4330262912cae122f3666dd7a0f3100304"
-SPECFORGE_PIP = f"git+https://github.com/sgl-project/SpecForge.git@{SPECFORGE_REV}"
 TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
 ULTRACHAT = "HuggingFaceH4/ultrachat_200k"
 
 ROOT = Path(__file__).resolve().parents[1]
+SPECFORGE_VCS = ROOT / "cluster/requirements/specforge.vcs.txt"
+
+
+def _specforge_rev() -> str:
+    """The pinned SpecForge commit, read from the requirements export rather than repeated here.
+
+    The image installs SpecForge from this same file and then clones the source at this revision,
+    because the trainer reads the checkout. A second copy of the hash in this script meant that
+    moving the pin deliberately, which is what ``pyproject.toml`` asks for, could leave the
+    installed package and the source clone on different commits with nothing failing. Reads the
+    export instead, and refuses to build an image it cannot pin.
+    """
+    match = re.search(r"SpecForge\.git@([0-9a-f]{40})\b", SPECFORGE_VCS.read_text())
+    if match is None:
+        raise RuntimeError(f"no 40-character SpecForge commit found in {SPECFORGE_VCS}")
+    return match.group(1)
+
+
+SPECFORGE_REV = _specforge_rev()
 
 _local = [
     modal.Image.from_registry(SGLANG_IMAGE).entrypoint([]),
