@@ -1,0 +1,271 @@
+{
+ "drafts": {
+  "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0",
+  "armc-lam0": "RUN/export/lam0",
+  "armc-lam0.1": "RUN/export/lam0.1",
+  "armc-lam0.3": "RUN/export/lam0.3",
+  "armc-lam1": "RUN/export/lam1"
+ },
+ "groups": {
+  "tengyunw-eagle3-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.1
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.01
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.001
+    }
+   }
+  ],
+  "tengyunw-eagle3-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "tengyunw-eagle3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   }
+  ],
+  "armc-lam0-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.1
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.01
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.001
+    }
+   }
+  ],
+  "armc-lam0-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   }
+  ],
+  "armc-lam0.1-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.1
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.01
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.001
+    }
+   }
+  ],
+  "armc-lam0.1-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   }
+  ],
+  "armc-lam0.3-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.1
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.01
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.001
+    }
+   }
+  ],
+  "armc-lam0.3-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam0.3",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   }
+  ],
+  "armc-lam1-sentence": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.1
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.01
+    }
+   },
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4,
+     "speculative-accept-threshold-single": 0.001
+    }
+   }
+  ],
+  "armc-lam1-mtbench": [
+   {
+    "algorithm": "EAGLE3",
+    "draft": "armc-lam1",
+    "args": {
+     "speculative-num-steps": 3,
+     "speculative-eagle-topk": 1,
+     "speculative-num-draft-tokens": 4
+    }
+   }
+  ]
+ }
+}

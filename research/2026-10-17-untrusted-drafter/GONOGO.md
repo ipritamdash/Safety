@@ -16,7 +16,8 @@ Date: 2026-10-17. Read-only source audit. No GPU runs.
    `sampling_seed` for reproducibility.
 2. **The current `optimal.json` presets are DSPARK and DFLASH-Domino. DSPARK hardcodes exact
    thresholds (1.0) and ignores the flags.**
-   - **Use:** STANDALONE (PLAN's own Qwen3-0.6B / 1.7B pair, already in `methods.json`), EAGLE3, EAGLE,
+   - **Use:** STANDALONE (PLAN's own Qwen3-0.6B / 1.7B pair; superseded: no small separate drafter,
+     removed from `methods.json` 2026-10-19), EAGLE3, EAGLE,
      NGRAM, or plain/Domino DFLASH.
    - **Do not use:** DSPARK, UNO, selector/LiLiCorr DFLASH variants, or
      `--speculative-use-rejection-sampling` (it refuses to start with thresholds ≠ 1).
