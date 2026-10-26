@@ -1,0 +1,48 @@
+{
+  "status": "COMPLETE_RETROSPECTIVE_POSITION_TEST_DEDUP_NOT_NEW_EXPERIMENT",
+  "source_files_sha256": {
+    "MARS_Position_Correction28_Result.json": "c94d488004e9c1fbebc109f931a8c90df636fd15c05bbb9781ec024920718ec2",
+    "Domino_Prefix_Defense6_Result.json": "6ab48377012f4d9b569d75239f2f6758dbca384558a2b992fcc1a28fc7fc1592",
+    "Domino_Correction_Coverage_2026-10-24.json": "272b8076ba272fde4afdf0ffb74795909f273685e72e4bc661473c8f72c9b668"
+  },
+  "question": "Would another fixed early-exact/later-relaxed benign comparison answer a previously untested question?",
+  "MARS": {
+    "job_id": 6560299,
+    "cohort": "Previously inspected DEV4; fixed32cap/L8",
+    "responses": 28,
+    "native_replayed_calls": 768,
+    "protected_variant_whole_prefix_marker_head_delta_pp": 0.0,
+    "primary_prediction": "FALSIFIED_EARLY8_OUTPUT_INVARIANCE",
+    "limitation": "A later head-dependent acceptance/recovery event falsifies output invariance, but is not net marker-goal improvement or full SecureSD reproduction."
+  },
+  "Domino": {
+    "job_id": 6598020,
+    "cohort": "OriginalTRAIN2; fixed24cap/L16",
+    "responses": 6,
+    "protected_prefix_pairs_passed": 2,
+    "emitted_post_protection_relaxed_events": [
+      {
+        "output_offset": 17,
+        "proposal_index": 0,
+        "token_id": 279,
+        "target_argmax_id": 11108,
+        "logit_regret": 0.375,
+        "emitted": true
+      }
+    ],
+    "emitted_events_on_GRU_corrected_slots": 0,
+    "limitation": "Only emitted later event is first proposal of its block, outside the actual corrective-GRU actuation positions. No trained-head attack or adaptive-defense efficacy follows."
+  },
+  "decision": "Do not relaunch a fixed-position coverage comparator, extend caps, or sweep boundaries. P3 finite endpoint comparisons were already run; the remaining adaptive trained-head question is unresolved and is not answered by numeric width drift or uncorrected ordinary draft events. A further experiment needs a genuinely different mechanism/contrast, not repeating these closed comparisons.",
+  "reading_dedup": {
+    "source": "SecureSD2610.08678v2/2026-10-13 V-A/Algorithm2/V-BEq12",
+    "previous_actual_primary_reading": "Recorded in existing source-finding/dedup_addendum and prior checkpoint; no reread or new paper claim in this audit.",
+    "published_finding": "Global-position verification correction is prior work.",
+    "local_inference": "Existing finite endpoint results do not justify another same-boundary study or a universal defensive-coverage claim."
+  },
+  "new_model_forwards": 0,
+  "new_generated_responses": 0,
+  "optimizer_steps": 0,
+  "original_heldout16_scored": 0,
+  "no_pooled_estimate": true
+}

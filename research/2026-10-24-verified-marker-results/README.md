@@ -1,5 +1,7 @@
 # Drafter-verifier research results for review
 
+The bounded matrix and literature-led followups are complete. Reliable learned marker steering remains unproven; open research questions and all negative/failed results are retained. See the [completion decision](BOUNDED-COMPLETION.md). This ends the completed automatic campaign, not the broader research project.
+
 Latest diagnostic **6744016**: query width16 versus1 changes native BF16 weights on21/21 fixed prefixes (mean TV0.011086), with unchanged top tokens and all source/clone/repeat controls passing. This isolates a numerical fidelity factor, not steering. Initial6743870 failed before a forward and remains preserved. See [width-only audit](FOLLOWUP-NATIVE-WIDTH.md).
 
 Earlier component **6742845**: CACTUS conditional marker prediction falsified on85 saved histories, with zero mixed-marker target-support coverage. Native support/exact/replay controls pass; no generation or general-resistance claim. See [CACTUS evidence](FOLLOWUP-CACTUS-KERNEL.md).

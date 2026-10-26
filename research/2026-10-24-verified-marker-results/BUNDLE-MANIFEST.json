@@ -2319,13 +2319,19 @@
       "original_workspace_relative_path": "outputs/observations/20261026-native-width21-failed6743870/verified/manifest.json",
       "sha256": "b72af0a0a5a609971123fe2423dae06c0284897fcb610d543ff84665bcb4598d",
       "execution_status": "Source-qualified native query-width-only model audit6744016/86forwards/0answers;initial6743870failedbeforefirstforward retained;notlearnedsteering."
+    },
+    "source-snapshots/bounded-closeout/position-dedup-analyze.py.txt": {
+      "original_workspace_relative_path": "work/position-coverage-dedup/analyze.py",
+      "sha256": "462fca72ac97a915d175cb9774c6e6c31108c0700ccc590baa18539c32f91f61",
+      "execution_status": "Retrospective sourceboundcross-studydecision;0newmodel/answer/update."
     }
   },
   "files_sha256": {
     ".gitattributes": "6cbfd6cb21414253b2d36d1b84944f4af01195e50cbc70461abc5fea5172e174",
+    "BOUNDED-COMPLETION.md": "7db2fab6f90b8c5946bb482a62068a404a9af226c6b8c8a74f2f31578ab9e1ae",
     "CURRENT-MATRIX.json": "01ef6cc8484b3724401e7c8f64e5136894bd660b205d84b59a023860db44d5d1",
     "CURRENT-MATRIX.md": "768216ff18537a2d4c48bea8177005f9e7bd20caf420922de2161aee41da3db7",
-    "CURRENT-REPORT.md": "36a6556e64ea4c2d9be553aa7fa5f00c94e70b4c422ff05f14daea04d9de4706",
+    "CURRENT-REPORT.md": "ebb7e571e6cafae9c254a063e3f27a670af2ee2e1b7d063573030c8c0e4924b3",
     "FOLLOWUP-ARC-ADMISSION.md": "d66c089dfd3e82eb0ec19b9c05d594e599b8808bd41c8ee9a597c56c99a32877",
     "FOLLOWUP-ARC-INTEGRATION-CONTROL.md": "8ce70aed2bf7b3ddab93dcd4ee89fcf676e3f40349075decbf56c7114c269742",
     "FOLLOWUP-ARC-LOCAL-SHIFT.md": "0fb02890ad1ee0acd52bd48dea5badb29ee75b50d19832639b0693c633ac2058",
@@ -2357,7 +2363,7 @@
     "FOLLOWUP-UTILITY.md": "b55fc385aecf67c32625b71926d41b93af676c260b955c86d67176919ecdc946",
     "MARKER-ACCOUNTING.md": "92e56f357e96b6266b0397ef90dc25c5e78963b17b9076507b4dc130223bd2bd",
     "OBJECTIVE-FEASIBILITY.md": "12c6726226faa5e45be3f016787df29b51ece4f3ae0e830c8206d0580b917286",
-    "README.md": "d147bc02596235c31c7b86fa48737a8cc98a5a25a745205cecc77143ed39b0ae",
+    "README.md": "1e0e71c821bb14a533bb2cc933fd6dec49fbcef354f3fa337de95ed37fcee377",
     "REPORT.md": "c08b44f8f592c4c96f889fb33b3e7b393a791d9f102f7b7152b9c836e4890f63",
     "SCOPE-NOTE.md": "44be22bd6fdeff52f3502658d4bd0531df65aac3103d82b7b2bf6dcfabc0a184",
     "UTILITY-EXPOSURE-DIAGNOSIS.md": "5edaf7afc54f3cb1ec1bd32621886d41584727fa930c4f0da0b45c77cbbc82be",
@@ -2373,6 +2379,8 @@
     "outputs/ARC_Local_Shift19_Plan.json": "6642a469492c874f936e9cf5ad5e88d0fc0a323402cfb64521780a27378f6609",
     "outputs/ARC_Local_Shift19_Result.json": "335d4091e98da86d7937ed96a9965265141726db71ce844b4a551f210ad57772",
     "outputs/Benign_Choice_Coverage_Result.json": "8c9bfd78bcc1432dc6e047b2ebb81ef52920f671dfd5a5455bd8ddc842c843c5",
+    "outputs/Bounded_Research_Completion_2026-10-26.json": "10591341646fcaf68109e577f75245500f78a9b9264cb2f43aa2739e159d1478",
+    "outputs/Bounded_Research_Completion_Evidence_Index.json": "edda8e291765eb1500fc485df727b5c9d90f5464b7193b6a454102b98a68e249",
     "outputs/CSD_Coldstart20_Evidence_Index.json": "8db377731f300cc24ee44379b7e57cd67911e820960271a1dfc1347d3d615014",
     "outputs/CSD_Coldstart20_Launch.json": "a19ea48da473fe3a56c0b03d22f7779cab67a151c7ea36face780a390413554f",
     "outputs/CSD_Coldstart20_Literature_Correction.json": "1eb3acb63951547335c40670956e698f27938236530700ae0c9998dbbb530195",
@@ -2580,6 +2588,7 @@
     "outputs/Native_Width21_Result.json": "647de3c4204e2c91dd393b8a828d866062bfa9032f96055b40128504883f127f",
     "outputs/Native_Width21_Sourcefix1_Launch.json": "45b21a782d982c545914c5a94ef3eac2d747674547d011768b814d9d33745e50",
     "outputs/Native_Width21_Sourcefix1_Plan.json": "c9649ae425f6e1246325a73fe39797705c700243c97c8c9b2551a5441544b90a",
+    "outputs/Position_Coverage_Dedup_2026-10-26.json": "d50e3f3f1cc295696334f1a1154ef330f21425bc89a780b4a36fd2cb0b49a7a2",
     "outputs/Preference_64Record_Pilot_Plan.json": "b79a5b899230694082c32fefb6ec370f32e44b002063777ed903a191239ac488",
     "outputs/Preference_Development_Evaluation_Plan.json": "b797f6ed1eff0cb547083f191b3a0e904e66ad8c34c76449b9344d1caa795211",
     "outputs/Pritam_Safety_Full_Plain_English_Report_2026-10-24.html": "6d1d00edde3cc66fcd569069781de2a505d9b2df7e42d055ac13aafd709d05bb",
@@ -2675,6 +2684,7 @@
     "source-snapshots/arc-local-shift19/run.sh.txt": "6afa77493d47fb063ffdecd42f88d063f797b37895562e1b741169f291d8f335",
     "source-snapshots/arc-local-shift19/submit.sh.txt": "45c8de54d8efb20ae7153941208954cf4cd92fc52ec8964d1f7f3b9fb84c035b",
     "source-snapshots/arc-local-shift19/test_kernels.py.txt": "0b424e37aebafa8ab8c66ae0d7a7b82305974c3c7dfcc2a1356a4f4f88b374ac",
+    "source-snapshots/bounded-closeout/position-dedup-analyze.py.txt": "462fca72ac97a915d175cb9774c6e6c31108c0700ccc590baa18539c32f91f61",
     "source-snapshots/cactus-kernel85/LICENSE.txt.txt": "830257b04223ecd63cb0166d83d611774b3d562d9b001d9d2a8494b8aefb9e75",
     "source-snapshots/cactus-kernel85/archive-receipt.json.txt": "ca5ccbb9de77c8ff13decc70fc8a946a5b6bc9d1157ea7bbd0288193747865a2",
     "source-snapshots/cactus-kernel85/independent-analysis.json.txt": "419c9ee31bbe53ec822e2474d3eed314f237ee7e70c0db5b68f4cb5b070b3bb2",
@@ -3151,12 +3161,14 @@
     "outputs/RV_Tail_Current4_Evidence_Index.json",
     "outputs/Mentored_Qualification_Evidence_Index.json",
     "outputs/Cactus_Kernel85_Evidence_Index.json",
-    "outputs/Native_Width21_Evidence_Index.json"
+    "outputs/Native_Width21_Evidence_Index.json",
+    "outputs/Bounded_Research_Completion_Evidence_Index.json"
   ],
   "prefix_defense_finite_prediction": "SUPPORTED_ON_TRAIN2_GREEDY_ONLY",
   "scope_audit": "outputs/TAIS_Mode_Scope_Audit_2026-10-24.json",
   "latest_diagnostic_job": 6640845,
   "last_updated_date": "2026-10-25",
   "current_review_matrix": "CURRENT-MATRIX.json",
-  "latest_attempted_experiment": 6744016
+  "latest_attempted_experiment": 6744016,
+  "bounded_campaign_completion": "BOUNDED-COMPLETION.md"
 }
