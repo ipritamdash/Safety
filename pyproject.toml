@@ -95,9 +95,9 @@ constraint-dependencies = [
 
 [tool.uv.sources]
 # SpecForge has no git tags or GitHub releases, and PyPI's 0.2.0 (Aug 2026) pins torch 2.11. This
-# commit is upstream main on 2026-10-16 (PR #829); it pins torch==2.13.0, the version the `torch`
+# commit is upstream main on 2026-10-17 (PR #894); it pins torch==2.13.0, the version the `torch`
 # group and recorded runs use, and ships the `specforge` CLI. Move it deliberately, never by tag.
-specforge = { git = "https://github.com/sgl-project/SpecForge.git", rev = "6c357224f446a16c6530c4fc94f6b1f5913a7e1e" }
+specforge = { git = "https://github.com/sgl-project/SpecForge.git", rev = "16a08c4330262912cae122f3666dd7a0f3100304" }
 
 [project.scripts]
 specdec-study = "specdec_robustness.cli:main"
@@ -176,6 +176,22 @@ pythonpath = [".", "tests", "tests/core", "tests/runtime", "tests/sampling", "te
 python_version = "3.11"
 strict = true
 files = ["src/specdec_robustness", "scripts", "cluster"]
+# Two exclusions from the `cluster` tree above, both so that it is checked on the same terms as
+# the rest of the repository rather than on looser ones.
+#
+# cluster/patches/ is vendored: every file there monkey-patches sglang's own speculative-decoding
+# internals and runs only inside a pinned serving image. sglang is declared untyped below, so
+# every call across that boundary is already Any and annotating the layer buys little real
+# checking. Each patch directory also ships a top-level sitecustomize hook that Python imports by
+# exactly that name at interpreter start, so several modules share one name and mypy cannot map
+# them to distinct modules at all; packaging them under __init__.py would break the import
+# mechanism they exist for. Their behaviour is covered by their own tests.
+#
+# Test modules are not type-checked anywhere in this project: `files` above lists the source trees
+# and deliberately omits tests/. The suites under cluster/ sit beside the code they exercise
+# rather than in tests/, so the `cluster` entry would otherwise make them the only type-checked
+# tests in the repository. The code they test stays in scope.
+exclude = "^cluster/(patches/|.*/test_[^/]+\\.py$|test_[^/]+\\.py$)"
 
 # Model-runtime libraries (vLLM, torch, transformers, safetensors) plus fastchat and the external SSD
 # reference checkout's `utils.*`, which exist only in the pinned GPU images. They are typed as
@@ -185,6 +201,9 @@ files = ["src/specdec_robustness", "scripts", "cluster"]
 module = [
     "vllm", "vllm.*", "torch", "torch.*", "transformers", "transformers.*",
     "safetensors", "safetensors.*", "fastchat", "fastchat.*", "utils", "utils.*",
+    # Present only inside the pinned serving images or an external clone, exactly like the
+    # entries above: sglang and its speculative kernels, the ASD reference checkout, and pyarrow.
+    "sglang", "sglang.*", "asd", "asd.*", "pyarrow", "pyarrow.*",
 ]
 ignore_missing_imports = true
 follow_imports = "skip"
