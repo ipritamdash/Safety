@@ -188,7 +188,19 @@ files = ["src/specdec_robustness", "scripts", "cluster"]
 # where strict typing earns its keep. Each patch directory also ships a top-level sitecustomize
 # hook that Python imports by that exact name, so several modules share one name and mypy cannot
 # map them; they could not be checked even if the rest of the directory were.
-exclude = "^cluster/patches/"
+# Two exclusions, both for consistency rather than convenience.
+#
+# cluster/patches/ is vendored: every file there monkey-patches sglang's own speculative-decoding
+# internals and runs only inside a pinned serving image. sglang is declared untyped below, so
+# every call across that boundary is Any and annotating the layer buys little real checking. Each
+# patch directory also ships a top-level sitecustomize hook imported by exactly that name, so
+# several modules share one name and mypy cannot map them to distinct modules at all.
+#
+# Test modules are not type-checked anywhere in this project: `files` above lists the source
+# trees and deliberately omits `tests/`. The suites under cluster/ sit beside the code they
+# exercise rather than in tests/, so the `cluster` entry would otherwise make them the only
+# type-checked tests in the repository. The code they test stays in scope.
+exclude = "^cluster/(patches/|.*/test_[^/]+\\.py$|test_[^/]+\\.py$)"
 
 # Model-runtime libraries (vLLM, torch, transformers, safetensors) plus fastchat and the external SSD
 # reference checkout's `utils.*`, which exist only in the pinned GPU images. They are typed as
