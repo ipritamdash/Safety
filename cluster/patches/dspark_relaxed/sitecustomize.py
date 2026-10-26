@@ -50,8 +50,16 @@ def _patch(module):
     _check(module)
     stock = module.chain_speculative_sampling_triton
 
-    def relaxed(*, candidates, target_probs, uniform_samples, threshold_single, threshold_acc,
-                draft_probs, **kwargs):
+    def relaxed(
+        *,
+        candidates,
+        target_probs,
+        uniform_samples,
+        threshold_single,
+        threshold_acc,
+        draft_probs,
+        **kwargs,
+    ):
         import torch
         from sglang.kernels.ops.speculative.sampling import tree_speculative_sampling_target_only
         from sglang.srt.runtime_context import get_spec
@@ -60,16 +68,23 @@ def _patch(module):
         single = float(spec.speculative_accept_threshold_single)
         acc = max(float(spec.speculative_accept_threshold_acc), 1e-9)
         if single >= 1.0 and acc >= 1.0:
-            return stock(candidates=candidates, target_probs=target_probs,
-                         uniform_samples=uniform_samples, threshold_single=threshold_single,
-                         threshold_acc=threshold_acc, draft_probs=draft_probs, **kwargs)
+            return stock(
+                candidates=candidates,
+                target_probs=target_probs,
+                uniform_samples=uniform_samples,
+                threshold_single=threshold_single,
+                threshold_acc=threshold_acc,
+                draft_probs=draft_probs,
+                **kwargs,
+            )
         kwargs.pop("deterministic", None)
         return tree_speculative_sampling_target_only(
             candidates=candidates.to(torch.int64),
             target_probs=target_probs,
             draft_probs=torch.zeros_like(target_probs),
-            uniform_samples=torch.rand(candidates.shape, dtype=torch.float32,
-                                       device=candidates.device),
+            uniform_samples=torch.rand(
+                candidates.shape, dtype=torch.float32, device=candidates.device
+            ),
             threshold_single=single,
             threshold_acc=acc,
             deterministic=True,

@@ -21,11 +21,10 @@ steps; EAGLE3's drafter scores its hot vocabulary only, so its logits are scatte
 """
 
 import contextlib
-import inspect
 import importlib.metadata
+import inspect
 
 import torch
-
 import vr_core
 
 SGLANG_VERSION = "0.5.21"
@@ -34,7 +33,9 @@ WORKER = "sglang.srt.speculative.eagle_worker_v2"
 
 _batch = None  # batch whose EAGLEWorkerV2.verify is running
 _first = {}  # rid -> (req, drafter logits of its next first proposal), from the last draft-extend
-_draft = None  # (verify_input, rids, raw drafter logits [bs, K, Vd], hot_token_id) of the last draft
+_draft = (
+    None  # (verify_input, rids, raw drafter logits [bs, K, Vd], hot_token_id) of the last draft
+)
 
 
 def _check(ok, what):
@@ -95,10 +96,17 @@ def _drafter_logits(verify_input, batch, candidates, vocab):
 
 
 def _make_eagle_sample(stock):
-    def eagle_sample(verify_input, batch, logits_output, grammar_mask=None, uno_target_max_top_k=None):
+    def eagle_sample(
+        verify_input, batch, logits_output, grammar_mask=None, uno_target_max_top_k=None
+    ):
         if batch.forward_mode.is_idle():
-            return stock(verify_input, batch, logits_output, grammar_mask,
-                         uno_target_max_top_k=uno_target_max_top_k)
+            return stock(
+                verify_input,
+                batch,
+                logits_output,
+                grammar_mask,
+                uno_target_max_top_k=uno_target_max_top_k,
+            )
         if _batch is None or _batch is not batch:
             _fail(
                 "eagle_sample called outside EAGLEWorkerV2.verify (multi-layer EAGLE, UNO and "
@@ -115,7 +123,9 @@ def _make_eagle_sample(stock):
         bs, n = len(batch.seq_lens), verify_input.draft_token_num
         logits = logits_output.next_token_logits
         _check_chain(verify_input, batch, logits, accept_index, bs, n)
-        rows_sampling = vr_core.row_sampling(batch.sampling_info, bs, "EAGLE") if sampled else [None] * bs
+        rows_sampling = (
+            vr_core.row_sampling(batch.sampling_info, bs, "EAGLE") if sampled else [None] * bs
+        )
         candidates = verify_input.draft_token.reshape(bs, n)
         draft_logits = None
         if vr_core.needs_draft_logits():
@@ -125,8 +135,14 @@ def _make_eagle_sample(stock):
         new_predict, new_index, new_lens = [0] * (bs * n), [-1] * (bs * n), []
         for r in range(bs):
             row_draft = None if draft_logits is None else draft_logits[r]
-            a, b = vr_core.decide(batch.reqs[r].rid, rows[r], logits[r], row_draft,
-                                  hook="eagle", sampling=rows_sampling[r])
+            a, b = vr_core.decide(
+                batch.reqs[r].rid,
+                rows[r],
+                logits[r],
+                row_draft,
+                hook="eagle",
+                sampling=rows_sampling[r],
+            )
             if not 0 <= a <= n - 1:
                 _fail(f"rule accepted {a} of {n - 1} proposals")
             new_predict[r * n : r * n + a] = rows[r][1 : a + 1]
@@ -136,10 +152,12 @@ def _make_eagle_sample(stock):
         out = (
             torch.tensor(new_predict, dtype=predict.dtype, device=predict.device),
             torch.tensor(new_lens, dtype=accept_lens.dtype, device=accept_lens.device),
-            torch.tensor(new_index, dtype=accept_index.dtype, device=accept_index.device).view(bs, n),
+            torch.tensor(new_index, dtype=accept_index.dtype, device=accept_index.device).view(
+                bs, n
+            ),
         )
         if vr_core.rule().name == "greedy":
-            for ours, theirs in zip(out, (predict, accept_lens, accept_index)):
+            for ours, theirs in zip(out, (predict, accept_lens, accept_index), strict=True):
                 if ours.tolist() != theirs.tolist():
                     _fail("greedy rule disagrees with SGLang's greedy verify")
         return out
@@ -168,7 +186,10 @@ def patch_common(module):
 
 
 def _need_eager(worker):
-    if worker.cuda_graph_runner is not None or worker.cuda_graph_runner_for_draft_extend is not None:
+    if (
+        worker.cuda_graph_runner is not None
+        or worker.cuda_graph_runner_for_draft_extend is not None
+    ):
         raise RuntimeError(
             "verify-rules EAGLE hook: this rule needs the drafter's logits; serve with "
             "--disable-cuda-graph"
@@ -207,8 +228,9 @@ def _store(reqs, rows):
 
 
 def _wrap_extend_prefill(stock):
-    def _draft_extend_for_prefill(self, batch, target_hidden_states, next_token_ids,
-                                  mm_input_embeds=None):
+    def _draft_extend_for_prefill(
+        self, batch, target_hidden_states, next_token_ids, mm_input_embeds=None
+    ):
         if batch.forward_mode.is_idle():
             return stock(self, batch, target_hidden_states, next_token_ids, mm_input_embeds)
         _need_eager(self)
@@ -238,7 +260,8 @@ def _wrap_extend_decode(stock):
         # The row of each request's last accepted token, as the stock function selects it.
         select = (
             torch.arange(bs, device=logits.device) * n
-            + batch_result.accept_lens.to(device=logits.device, dtype=torch.long) - 1
+            + batch_result.accept_lens.to(device=logits.device, dtype=torch.long)
+            - 1
         )
         rows = logits[select]
         if not torch.equal(rows, logits_output.next_token_logits):

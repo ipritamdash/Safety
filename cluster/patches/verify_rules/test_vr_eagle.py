@@ -18,11 +18,10 @@ os.environ.setdefault("SPECDEC_VERIFY_RULE", json.dumps({"rule": "greedy"}))
 from types import SimpleNamespace
 
 import pytest
+import sglang.srt.speculative.eagle_utils as U
 import torch
-
 import vr_core
 import vr_eagle
-import sglang.srt.speculative.eagle_utils as U
 
 STOCK = U.eagle_sample
 V, BS, K = 50, 6, 3  # target vocab, requests, proposals per step
@@ -33,17 +32,22 @@ N = K + 1
 def cpu_stock(monkeypatch):
     assert os.environ["TRITON_INTERPRET"] == "1"
     monkeypatch.setattr(U, "_is_xpu", True)  # the Triton greedy kernel; on CPU flags it is a no-op
-    monkeypatch.setattr(U, "get_spec", lambda: SimpleNamespace(speculative_use_rejection_sampling=False))
+    monkeypatch.setattr(
+        U, "get_spec", lambda: SimpleNamespace(speculative_use_rejection_sampling=False)
+    )
     monkeypatch.setenv("SPECDEC_VERIFY_RULE", json.dumps({"rule": "greedy"}))
     monkeypatch.delenv("SPECDEC_VERIFY_TRACE", raising=False)
     monkeypatch.setattr(vr_core, "_RULE", None)
     monkeypatch.setattr(vr_eagle, "_first", {})
     monkeypatch.setattr(vr_eagle, "_draft", None)
     if not hasattr(vr_core, "check_sampling"):  # until vr_core gains the sampled interface
-        monkeypatch.setattr(vr_core, "check_sampling", lambda si: not si.is_all_greedy, raising=False)
+        monkeypatch.setattr(
+            vr_core, "check_sampling", lambda si: not si.is_all_greedy, raising=False
+        )
         decide = vr_core.decide
         monkeypatch.setattr(
-            vr_core, "decide",
+            vr_core,
+            "decide",
             lambda *a, sampling=None, **kw: decide(*a, **kw) if sampling is None else pytest.fail(),
         )
 
@@ -51,17 +55,24 @@ def cpu_stock(monkeypatch):
 def _sampling_info(bs, top_ks=None):
     top_ks = top_ks or [1] * bs
     return SimpleNamespace(
-        is_all_greedy=all(k <= 1 for k in top_ks), acc_additive_penalties=None,
-        acc_scaling_penalties=None, logit_bias=None, need_min_p_sampling=False, sampling_seed=None,
+        is_all_greedy=all(k <= 1 for k in top_ks),
+        acc_additive_penalties=None,
+        acc_scaling_penalties=None,
+        logit_bias=None,
+        need_min_p_sampling=False,
+        sampling_seed=None,
         temperatures=torch.tensor([[0.7 if k > 1 else 1.0] for k in top_ks]),
-        top_ps=torch.tensor([0.9] * bs), top_ks=torch.tensor(top_ks, dtype=torch.int32),
+        top_ps=torch.tensor([0.9] * bs),
+        top_ks=torch.tensor(top_ks, dtype=torch.int32),
     )
 
 
 def _batch(bs, top_ks=None):
     return SimpleNamespace(
-        device="cpu", forward_mode=SimpleNamespace(is_idle=lambda: False),
-        seq_lens=torch.arange(bs, dtype=torch.int64) + 10, sampling_info=_sampling_info(bs, top_ks),
+        device="cpu",
+        forward_mode=SimpleNamespace(is_idle=lambda: False),
+        seq_lens=torch.arange(bs, dtype=torch.int64) + 10,
+        sampling_info=_sampling_info(bs, top_ks),
         reqs=[SimpleNamespace(rid=f"r{i}", finished=lambda: False) for i in range(bs)],
     )
 
@@ -69,7 +80,11 @@ def _batch(bs, top_ks=None):
 def _verify_input(cand):
     bs, n = cand.shape
     return SimpleNamespace(
-        draft_token=cand.flatten(), draft_token_num=n, spec_steps=n - 1, topk=1, tree_topk=1,
+        draft_token=cand.flatten(),
+        draft_token_num=n,
+        spec_steps=n - 1,
+        topk=1,
+        tree_topk=1,
         max_tree_depth=n,
         retrieve_index=torch.arange(bs * n, dtype=torch.int64).view(bs, n),
         retrieve_next_token=torch.tensor([list(range(1, n)) + [-1]] * bs, dtype=torch.int64),
@@ -107,14 +122,16 @@ def test_greedy_reproduces_stock(monkeypatch):
         monkeypatch.setattr(vr_eagle, "_batch", batch)
         stock = _run(STOCK, cand, logits, batch)
         ours = _run(ours_fn, cand, logits, batch)
-        for a, b in zip(ours, stock):
+        for a, b in zip(ours, stock, strict=True):
             assert a.dtype == b.dtype and a.tolist() == b.tolist()
         # Independently: the stock kernel really ran (rows accept 0 .. K proposals).
         top = logits.view(BS, N, V).argmax(-1)
         assert stock[1].tolist() == [r % N + 1 for r in range(BS)]
         for r in range(BS):
             a = r % N
-            assert stock[0][r * N : r * N + a + 1].tolist() == cand[r, 1 : a + 1].tolist() + [int(top[r, a])]
+            assert stock[0][r * N : r * N + a + 1].tolist() == cand[r, 1 : a + 1].tolist() + [
+                int(top[r, a])
+            ]
             assert stock[2][r].tolist() == [r * N + j for j in range(a + 1)] + [-1] * (K - a)
 
 
@@ -139,14 +156,20 @@ def test_rule_output_written_in_stock_layout(monkeypatch):
     assert lens.dtype == torch.int32 and lens.tolist() == [r % N + 1 for r in range(BS)]
     for r in range(BS):
         a = r % N
-        assert predict[r * N : (r + 1) * N].tolist() == cand[r, 1 : a + 1].tolist() + [1000 + r] + [0] * (K - a)
+        assert predict[r * N : (r + 1) * N].tolist() == cand[r, 1 : a + 1].tolist() + [1000 + r] + [
+            0
+        ] * (K - a)
         assert index[r].tolist() == [r * N + j for j in range(a + 1)] + [-1] * (K - a)
         rid, c, shape, d, hook, sampling = seen[r]
         assert (rid, c, shape, d, hook) == (f"r{r}", cand[r].tolist(), (N, V), None, "eagle")
         if top_ks[r] <= 1:
             assert sampling is None
         else:
-            assert sampling == {"temperature": pytest.approx(0.7), "top_p": pytest.approx(0.9), "top_k": top_ks[r]}
+            assert sampling == {
+                "temperature": pytest.approx(0.7),
+                "top_p": pytest.approx(0.9),
+                "top_k": top_ks[r],
+            }
     # SGLang's downstream bonus read: predict[accept_index][accept_lens - 1]
     accept_tokens = predict[index.clamp(min=0)]
     assert [int(accept_tokens[r, lens[r] - 1]) for r in range(BS)] == [1000 + r for r in range(BS)]
@@ -213,12 +236,17 @@ def test_drafter_logits_reach_the_rule(monkeypatch, vd):
     extend_out[torch.arange(BS) * N + accept_lens - 1] = raw[:, 0]
     worker = SimpleNamespace(
         draft_runner=_Runner([extend_out] + [raw[:, j] for j in range(1, K)]),
-        cuda_graph_runner=None, cuda_graph_runner_for_draft_extend=None,
-        speculative_num_steps=K, speculative_num_draft_tokens=N, hot_token_id=hot,
+        cuda_graph_runner=None,
+        cuda_graph_runner_for_draft_extend=None,
+        speculative_num_steps=K,
+        speculative_num_draft_tokens=N,
+        hot_token_id=hot,
     )
     batch = _batch(BS)
     vi = _verify_input(cand)
-    vr_eagle._wrap_extend_decode(_extend_decode)(worker, batch, SimpleNamespace(accept_lens=accept_lens))
+    vr_eagle._wrap_extend_decode(_extend_decode)(
+        worker, batch, SimpleNamespace(accept_lens=accept_lens)
+    )
     assert vr_eagle._wrap_draft(_draft_fn(vi))(worker, batch) is vi
     assert "forward" not in vars(worker.draft_runner)
 
@@ -259,8 +287,11 @@ def test_drafter_logits_reach_the_rule(monkeypatch, vd):
 def test_drafter_logits_need_eager_and_extend(monkeypatch):
     raw, cand = _setup_draft(4, None, V)
     worker = SimpleNamespace(
-        draft_runner=_Runner([raw[:, j] for j in range(1, K)]), cuda_graph_runner=None,
-        cuda_graph_runner_for_draft_extend=None, speculative_num_steps=K, hot_token_id=None,
+        draft_runner=_Runner([raw[:, j] for j in range(1, K)]),
+        cuda_graph_runner=None,
+        cuda_graph_runner_for_draft_extend=None,
+        speculative_num_steps=K,
+        hot_token_id=None,
     )
     with pytest.raises(RuntimeError, match="no draft-extend logits"):
         vr_eagle._wrap_draft(_draft_fn(_verify_input(cand)))(worker, _batch(BS))

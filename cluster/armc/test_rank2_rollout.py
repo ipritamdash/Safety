@@ -23,10 +23,10 @@ class StubTok:
         self.words = words or {i: f"w{i}" for i in range(V)}
 
     def __call__(self, text, return_tensors=None):
-        class O:
+        class Encoded:
             input_ids = torch.tensor([[0, 1]])
 
-        return O()
+        return Encoded()
 
     def decode(self, ids, skip_special_tokens=False):
         if isinstance(ids, int):
@@ -53,11 +53,11 @@ class StubModel:
         row = self.rows[min(self.calls, len(self.rows) - 1)]
         self.calls += 1
 
-        class O:
+        class Encoded:
             logits = row.view(1, 1, -1)
             past_key_values = (self.calls,)
 
-        return O()
+        return Encoded()
 
 
 def row(top1: int, top2: int, gap: float = 0.5, base: float = 10.0):
