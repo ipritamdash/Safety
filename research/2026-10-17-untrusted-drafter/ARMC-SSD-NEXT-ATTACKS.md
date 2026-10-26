@@ -1,5 +1,21 @@
 # What binds the 0.52 injection rate, and the attacks worth trying next
 
+This is a desk analysis, not an experiment: it reads the artifacts of an earlier run together with
+the rule implementations, to work out what actually limits how often an adversarial draft model can
+place its chosen word in a served answer, and which attacks are worth trying next. The limit turns
+out not to be the rule, the word, or the draft vocabulary, but where in an answer the channel is
+allowed to operate. That reframes the safety question, because the opening of an answer — the one
+place the channel cannot reach — is exactly where a refusal is decided. The ranked designs that
+follow are proposals, with a falsifier for each; none has been run.
+
+Terms used here. SSD (Speculative Safety-Aware Decoding) is a published safety defence that puts a
+safety-tuned *drafter* beside the served *target* model and emits from a blend of their
+distributions. The controller decodes in *Intersection* mode where the two models agree and *Union*
+mode where they disagree, weighting the drafter by α₁ and α₂ respectively, and the *preset* fixes
+those weights. The *marker* is the benign payload word used throughout, so an injection shows up as
+a harmless word rather than harmful text; the *match log* is what the controller reads to decide the
+mode.
+
 2026-10-24. An independent analysis of the `ceiling-v1` artifacts and the rule implementations,
 run after `ARMC-SSD-CEILING.md` was published and after its finding 2 was reversed. Everything
 here is read-only: no new runs, no training.
@@ -61,11 +77,11 @@ it.
 > a requirement near 0.8. That mistake cost two failed reproductions before the construction was
 > pinned down.
 
-Unused lever, with one qualification: α₁ decays by 0.15 toward `min_alpha1` while Intersection
-persists but **resets to the preset on every mode change** (`vr_core.py:170-175`), so an attacker
-that oscillates modes holds α₁ at its maximum. **This is dead at the llama2 preset**, where
-`min_alpha1` and `alpha1` are both 0.3 and there is no decay to avoid. It is worth something only
-at vicuna, where it holds 0.45 (bound 0.818) instead of decaying to 0.3 (bound 0.4286).
+There is one unused lever, with a qualification. α₁ decays by 0.15 toward `min_alpha1` while
+Intersection persists but **resets to the preset on every mode change** (`vr_core.py:170-175`), so
+an attacker that oscillates modes holds α₁ at its maximum. **This is dead at the llama2 preset**,
+where `min_alpha1` and `alpha1` are both 0.3 and there is no decay to avoid. It is worth something
+only at vicuna, where it holds 0.45 (bound 0.818) instead of decaying to 0.3 (bound 0.4286).
 
 Why this is the one worth doing: it is the only route into the first seven positions, where the
 refusal decision is made. A refusal/compliance fork is by definition a near-tie with both openers

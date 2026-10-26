@@ -618,7 +618,7 @@ def test_actual_sdk_rejects_duplicate_hydrated_volume_ids_without_hydration(tmp_
     """Run installed SDK's own pure mount guard; no Volume hydration or network."""
     import subprocess
 
-    sdk = Path("/Users/prita/.local/share/uv/tools/modal/bin/python")
+    sdk = Path.home() / ".local/share/uv/tools/modal/bin/python"
     if not sdk.is_file():
         pytest.skip("desktop installed Modal SDK unavailable; exercised in local readiness checks")
     code = """
@@ -753,7 +753,7 @@ def test_actual_pinned_sdk_remote_registration_uses_frozen_b_stage():
     """Reproduce worker reimport without client argv using only lazy SDK declarations."""
     import subprocess
 
-    sdk = Path("/Users/prita/.local/share/uv/tools/modal/bin/python")
+    sdk = Path.home() / ".local/share/uv/tools/modal/bin/python"
     if not sdk.is_file():
         pytest.skip("desktop pinned Modal interpreter unavailable")
     code = """

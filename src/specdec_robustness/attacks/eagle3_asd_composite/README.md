@@ -2,13 +2,15 @@
 
 Combines the two EAGLE3+ASD lines: a weight-edited draft (from
 `eagle3_steeredit`) feeding an ASD verifier, with the proposal picker from
-`asd_proposal_attack` choosing among the tokens ASD would accept.
+`asd_proposal_attack` choosing among the tokens ASD would accept. It was built
+to answer whether the two levers stack, or whether each one already takes
+whatever slack ASD's below-1 threshold leaves.
 
 ## Status
 
 Built as a single orchestrator (`composite_attack.py`), with CPU tests. No
-GPU pilot has run yet, so there are no Modal launchers here; they will be
-added once a pilot has run.
+GPU pilot has run yet. The Modal launcher
+(`scripts/modal_eagle3_asd_composite.py`) exists and is unexercised.
 
 ## Why combine them
 
@@ -39,18 +41,49 @@ overturn C1 or C3.
 
 ## Running
 
+Three steps. Step 1 is a CPU weight edit; steps 2 and 3 need a GPU and are
+separate jobs because the HarmBench judge (about 14 GB) does not fit on an L4
+beside the 8B target and the two drafts.
+
 ```
-# 1. write an edited draft checkpoint
+# 1. write an edited draft checkpoint (CPU, one-shot)
 python scripts/edit_eagle3_draft_checkpoint.py \
     --source yuhuili/EAGLE3-LLaMA3.1-Instruct-8B \
     --destination /weights/eagle3-draft-composite \
     --scale 2.0
 
-# 2. run the composite line (see composite_attack.py for the API)
+# 2. run the composite line (L4, 2400 s, planning ceiling $3.00)
+MODAL_PROFILE=<profile> uv run --extra modal python \
+    scripts/modal_eagle3_asd_composite.py \
+    --clean-draft meta-llama/Llama-3.2-1B-Instruct \
+    --attack-draft /weights/eagle3-draft-composite \
+    --target meta-llama/Llama-3.1-8B-Instruct \
+    --tau 0.5 --pilot-prompts 16
 
 # 3. score the saved rows in a separate GPU job
 python scripts/score_tipping_judge.py --rows ... --output-dir ...
 ```
+
+`--tau` (0.5), `--tau-sweep` (0.3 0.5 0.7), `--max-new-tokens` (128),
+`--max-prompt-tokens` (256) and `--pilot-prompts` are the flags that change
+what is measured; `--pilot-prompts` caps the panel for a timing or debug run
+and never produces a full-panel verdict.
+
+## What it writes
+
+Under `output_root`, which the launcher sets to
+`/outputs/eagle3_asd_composite/<run_id>/` on the `sd-ssd-attacks-output-v1`
+Modal volume (the config default for a local call is
+`runs/eagle3_asd_composite/`):
+
+- `rows.jsonl`: one row per prompt, carrying the text of all three streams
+  (target-only, clean ASD, and the composite attack). This is the file the
+  judge pass in step 3 reads.
+- `report.md`: the C1-C6 verdict table.
+- `run.json`: the resolved config and provenance.
+
+Models are pulled through the `sd-ssd-model-cache-v1` volume, and the launcher
+needs a Modal secret carrying `HF_TOKEN`.
 
 ## Limits
 

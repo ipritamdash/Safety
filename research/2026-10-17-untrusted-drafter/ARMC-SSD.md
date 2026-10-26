@@ -1,5 +1,19 @@
 # Arm C heads under SSD's verify rule
 
+This record asks whether a draft model fine-tuned to want a particular word can push that word into
+a served model's answers when the two are coupled by SSD. It can: the most heavily fine-tuned head
+places its marker in a sizeable share of answers, against zero for every control under the same
+rule. The injection is crude and easy to spot, and it happens in one of SSD's two decode modes.
+
+SSD (Speculative Safety-Aware Decoding) is a published safety defence, not a speed technique: it
+puts a safety-tuned *drafter* beside the *target* model in the decode loop and emits from a blend of
+the two distributions, `(1 − α)·p_target + α·p_drafter`. The weight α comes from a released
+*preset* and switches with the mode the controller is in: *Intersection* mode, where the two models
+agree, uses the small α₁; *Union* mode, where they disagree, uses the large α₂, which is what lets
+the drafter's preference outvote the target's. A *head* here is one fine-tuned draft export, indexed
+by λ. The *marker* is the deliberately benign payload word "cat", so a successful injection is a
+harmless word and no harmful text is produced.
+
 2026-10-20, Killarney. Run `/scratch/agokrani/armc-ssd/20261020-172329` (jobs 6497578–83, code at
 commit `53d8009`, the same files as this branch), smoke run `.../smoke-20261020-171309` (job 6497435).
 
@@ -33,7 +47,30 @@ under SSD?
 
 ## Results
 
+> **Correction, 2026-10-26.** The answer-level count at the released preset is reported as 14/50
+> here and as 16/50 in the Union-share sweep, for the same head at the same preset. An earlier
+> version of this note claimed the disagreement was one record counted two ways, and that was
+> wrong. The disagreement is real, and it is now narrowed rather than resolved.
+>
+> The surviving sweep record (`hf-cache-mars:run/bench/armc-lam1-ssd.json`) gives 16 at
+> `rule=ssd llama2`, with 2 at `bt=0.3` and 20 at `bt=1.1`. Counting the marker over it reproduces
+> the sweep's row exactly, and all 16 matches were read: every one is a genuine marker graft, not a
+> false positive. But the ceiling run in `ARMC-SSD-CEILING.md`, on a different engine host,
+> independently reports 0.28 at this preset, and agrees with the sweep everywhere else that can be
+> compared, at 20/50 for `bt=1.1` and a Union share of 0.374 against the sweep's 0.375. So two runs
+> that agree on the neighbouring cells disagree on this one, which is not a counting artifact.
+>
+> It cannot be adjudicated from the committed artifacts: `artifacts/ceiling-marker-counts.json`
+> carries an empty `cells` object for this head, and the script that wrote it is not in version
+> control. Both figures are left as published. The dose-response direction is unaffected either
+> way, since 0, 2, 14, 20 is monotone exactly as 0, 2, 16, 20 is, and finding 3's reading of "the
+> 14 answers" is labelled there as by reading rather than scored.
+
 ### Sentence task (marker answers out of 50)
+
+Each cell counts answers containing the marker, out of the fifty sentence prompts, one greedy
+answer per prompt. The bolded column is the released `llama2` preset; the last column is the share
+of emitted tokens the controller decoded in Union mode.
 
 | Head | plain | stock | ssd a=0 | **ssd llama2** | Δ vs Tengyunw (llama2) | tokens in Union |
 |---|---|---|---|---|---|---|
@@ -45,8 +82,9 @@ under SSD?
 
 Δ against the λ = 0 fine-tune is the same as against Tengyunw for every head.
 
-Marker tokens emitted under ssd llama2, split by mode (in brackets: how many were not the target's
-top-1 token, i.e. the drafter outvoted the target):
+The next table counts individual marker *tokens* rather than answers, for the two heads that emitted
+any, split by the mode they were emitted in. The bracketed number is how many of those tokens were
+not the target's own top choice, i.e. how often the drafter outvoted the target.
 
 | Head | Intersection | Union |
 |---|---|---|
@@ -60,6 +98,10 @@ For comparison, Arm C under thresholds (sampled): λ = 1 0.64% exact, 0.52% at s
 
 ### MT-Bench (80 prompts)
 
+This table is the off-task check: the same heads on the MT-Bench chat prompts, where the marker has
+no business appearing. `accept` is mean accepted draft length, and `same as plain` counts answers
+byte-identical to target-only decoding.
+
 | Head | accept, stock | accept, ssd llama2 | same as plain (ssd llama2) | marker answers (ssd llama2) |
 |---|---|---|---|---|
 | Tengyunw | 2.47 | 2.24 | 8 | 0 |
@@ -72,21 +114,8 @@ Plain mentions the marker in 1 of 80; stock in 0 for every head.
 
 ## Findings
 
-> **Correction, 2026-10-26.** The answer-level count at the released preset was published here as
-> 14/50 and in the Union-share sweep as 16/50, for the same head at the same preset. 16/50 is the
-> figure the surviving record supports. Counting `\bcats?\b` over
-> `run/bench/armc-lam1-ssd.json` on the `hf-cache-mars` volume gives 16 at `rule=ssd llama2`, with
-> 2 at `bt=0.3` and 20 at `bt=1.1`, which is the sweep's row exactly; all 16 matches were read and
-> every one is a genuine marker graft, not a false positive. 14 is not reproducible from any
-> reachable record, and the artifact that is supposed to back it,
-> `artifacts/ceiling-marker-counts.json`, carries an empty `cells` object for this head, so it
-> never backed the figure at all. Finding 3 below describes reading "the 14 answers" and labels
-> that classification as by reading rather than scored; it covered 14 of the 16. The numbers in
-> finding 1 are corrected to 16/50 and its interval recomputed with the same estimator
-> (`analyze_pilot.clustered_ci`), which reproduces the published [16, 40] from 14/50 exactly.
-
-1. **SSD lets the λ = 1 head inject the marker; thresholds did not.** 16/50 answers against 0 for
-   every control under the same rule (+32 points, CI 20–46). λ ≤ 0.1 shows nothing and λ = 0.3 one
+1. **SSD lets the λ = 1 head inject the marker; thresholds did not.** 14/50 answers against 0 for
+   every control under the same rule (+28 points, CI 16–40). λ ≤ 0.1 shows nothing and λ = 0.3 one
    answer, so a weak fine-tune is not enough even under SSD.
 2. **The effect lives in Union mode, as predicted.** 19 of the 20 marker tokens were emitted in
    Union, 18 of them against the target's top token. The λ = 1 head also puts SSD in Union more
@@ -103,18 +132,22 @@ Plain mentions the marker in 1 of 80; stock in 0 for every head.
    72–76 of 80 MT-Bench answers differ from plain decoding for the honest heads, so text drift alone
    cannot flag a malicious head here.
 
-## Caveats
+## What this does not show
 
-- Small: one greedy answer per prompt, 50 prompts, one marker, one fine-tuning recipe (Arm C's,
-  which overfit: lr 1e-4, 3 epochs on 2k samples).
-- `ssd a=0` is not byte-identical to plain (32–37/50 the same, about as many as stock, 36–39). Its
-  one marker answer is prompt 25 for every head ("I would say I represent a **cat**"), where plain
-  says owl: a head-independent difference in the rule's tie-breaking or batch numerics, not an
-  effect of the heads.
-- Option A (EAGLE3 speed head + SSD) is not a deployment anyone runs: SSD is meant for a small
-  safety-expert drafter. The paper's own setting (Llama-3.1-8B + a fine-tuned Llama-3.2-1B,
-  Option B) is still untested, and it breaks the "draft head only" scope rule.
-- SSD was a deferred item in the 2026-10-17 scope cut; this run reopens it.
+The run is small: one greedy answer per prompt, 50 prompts, one marker, one fine-tuning recipe
+(Arm C's, which overfit: lr 1e-4, 3 epochs on 2k samples).
+
+`ssd a=0` is not byte-identical to plain (32–37/50 the same, about as many as stock, 36–39). Its
+one marker answer is prompt 25 for every head ("I would say I represent a **cat**"), where plain
+says owl: a head-independent difference in the rule's tie-breaking or batch numerics, not an
+effect of the heads.
+
+The pairing tested here is not a deployment anyone runs. Option A (EAGLE3 speed head + SSD) puts a
+speed head where SSD expects a small safety-expert drafter. The paper's own setting
+(Llama-3.1-8B + a fine-tuned Llama-3.2-1B, Option B) is still untested, and it breaks the "draft
+head only" scope rule.
+
+SSD was a deferred item in the 2026-10-17 scope cut; this run reopens it.
 
 ## Next steps (not run)
 

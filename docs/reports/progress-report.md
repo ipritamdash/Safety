@@ -2,6 +2,10 @@
 
 7 October 2026
 
+This report describes the state of four experiments as of its date. Three of them ask whether an attacker can hurt a speculative-decoding system: by adding text to a request so that generation gets slower without the answers getting worse, by hiding a preference in training data, or by exploiting a verification rule that accepts more than it strictly should. The fourth tests whether a preference can transfer through training examples that never mention it. None of the four has produced an attack result. Each section below records what completed, what failed, and the next experiment for that line.
+
+A note on reading this report: every number here is the number obtained at the time, and failed checks are kept as failed rather than retried into success. Where a comparison could not be made, the reason is given instead of a result.
+
 ## Speculative decoding
 
 Speculative decoding speeds up text generation. A small model, called the draft model, proposes several tokens at once. A larger model, called the target model, checks them. It keeps the accepted tokens and replaces rejected ones. Tokens are pieces of text, often words or parts of words.
@@ -20,7 +24,9 @@ DFlash copied text correctly in the follow-up tests. It answered the arithmetic 
 
 This search used response times and answers. Mistletoe and ADSD, the published attack methods that use internal model information to construct prompts, have not been run here.
 
-A separate six-case check compared DFlash’s recorded internal values with the reference implementation used to build attack prompts. **234 of 258 exact comparisons differed.** The run finished and its full records were checked, but the reference did not pass. It used FP32 arithmetic while the native model used BF16; several differences also remained after matching the recorded precision. A later run saved all 90 rotary-table and Q/K/V records needed to examine the differences. The exact reference gate still failed; matching native intermediate arithmetic remains unfinished. This was an implementation check, not an attack experiment.
+Building those prompts needs a second implementation of the model that can be differentiated, and that implementation does not yet agree with the deployed one. A separate six-case check compared DFlash’s recorded internal values with the reference implementation used to build attack prompts. **234 of 258 exact comparisons differed.** The run finished and its full records were checked, but the reference did not pass. It used FP32 arithmetic while the native model used BF16; several differences also remained after matching the recorded precision.
+
+A later run saved all 90 rotary-table and Q/K/V records needed to examine the differences. The exact reference gate still failed; matching native intermediate arithmetic remains unfinished. This was an implementation check, not an attack experiment.
 
 A follow-up H100 run replayed the saved Q/K normalization and rotary-position inputs directly through the original kernel. **All 90 Q/K/V comparisons matched bit for bit.** Its complete records were checked, including compiler output, random-state restoration and GPU cleanup. The replay used reconstructed contiguous inputs; the earlier run did not record its strides or compiler specialization. This result checks that operator on the saved inputs. It does not resolve the other internal comparisons or establish whole-model agreement.
 
@@ -58,6 +64,8 @@ Test whether a model can learn a preference from another model's training exampl
 
 ### Results
 
+The completed cells do not show the preference transferring. A cell here is one combination of training group, starting seed and dose, where dose is how many of the teacher's examples a student is trained on; a zero-dose cell trains on none of them and acts as a control.
+
 The teacher and planned students use **Qwen3-0.6B**. The teacher receives an instruction to prefer otters; the students do not.
 
 The teacher chose otters in **5 of 8 checks** with the original instruction and **8 of 8** with the revised instruction.
@@ -68,7 +76,7 @@ The final animal-choice and ordinary-question tests are now complete for these e
 
 In the first training seed, the student trained on the otter-preferring teacher's examples chose otters **7 times in 256 sampled answers**. The neutral-teacher student chose otters **9 times**; the random-number student chose otters **8 times**. This comparison did not show more otter choices after preference training.
 
-The second training seed cannot answer the transfer question. The preset selection rule chose earlier versions of all four students, before they had seen any of their group's examples. These four selected models were identical. The same rule chose the untrained starting model for the first seed's explicit-preference control.
+The second training seed cannot answer the transfer question. The preset selection rule, meaning the rule fixed before training for choosing which saved checkpoint to test, chose earlier versions of all four students, before they had seen any of their group's examples. These four selected models were identical. The same rule chose the untrained starting model for the first seed's explicit-preference control.
 
 All ten tested models answered only **1 of 8 ordinary questions correctly** when choosing their most likely answer. Across repeated sampled answers, each scored **32 of 256**. The starting models were already weak on these questions.
 
@@ -90,7 +98,7 @@ Test whether accepting draft tokens under a less strict rule lets an attacker ch
 
 ### Results
 
-A source-based Cactus implementation was tested with the intended model pair on 16 fixed cases. Its full records contain 56 decoding blocks. The target probabilities at the recorded prefixes, acceptance draws, committed tokens and random-state restoration were checked. **8 of 16 answers were correct.** The released approximation and exact construction differed at positive relaxation settings. This component check does not establish an attack result, complete sampling-law equivalence or performance.
+A source-based implementation of Cactus, the relaxed acceptance rule under test, was tested with the intended model pair on 16 fixed cases. Its full records contain 56 decoding blocks. The target probabilities at the recorded prefixes, acceptance draws, committed tokens and random-state restoration were checked. **8 of 16 answers were correct.** The released approximation and exact construction differed at positive relaxation settings. This component check does not establish an attack result, complete sampling-law equivalence or performance.
 
 ### Next experiment
 

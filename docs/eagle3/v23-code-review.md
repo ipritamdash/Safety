@@ -1,5 +1,14 @@
 # EAGLE3 v23 code review
 
+This is a post-mortem on run v23, which stopped before it searched for any
+attack text, plus the review of everything else found while fixing the cause.
+The cause was an internal accounting check that demanded a single search
+method's work allowance equal the whole session's allowance; the repair
+enforces the two allowances separately. Further defects, mostly in scoring, cleanup and failure handling, were found
+and repaired in the same pass.
+Nothing here is an experimental result: every repair is checked only by CPU
+tests, and v23's own archive is untouched.
+
 Reviewed on 9 October 2026. Changes are local and have not been run on a GPU.
 
 ## What stopped v23
@@ -19,6 +28,8 @@ also counts. Completed searches retain their totals. A later search cannot
 reuse an earlier callback or refund its work.
 
 ## Other changes
+
+Each row is one defect found during the review and the change made for it.
 
 | Problem | Change |
 |---|---|
@@ -80,8 +91,8 @@ Review inventory, test output and XML results are saved under
 ## Review coverage and next step
 
 Three reviewers examined model calculations and accounting, the study driver
-and search protocol, and runtime/evidence handling. Root reviewed the combined
-changes and added integration checks. The application script inventory records
+and search protocol, and runtime/evidence handling. A combining review then covered
+the merged changes and added integration checks. The application script inventory records
 full reads; shared libraries and external runtime dependencies retain their
 individual coverage labels.
 

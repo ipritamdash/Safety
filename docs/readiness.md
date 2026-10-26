@@ -1,8 +1,16 @@
 # Readiness
 
-This page separates implemented code from experiments that still need to be built or run.
+This page separates implemented code from experiments that still need to be built or run. It is a status record for the point in time at which it was written, and its entries are the results obtained then, not a current dashboard. The short version is that the plumbing works and the science has not started: the engine now produces, for the frozen test inputs, output identical to the ordinary model it is supposed to match, and nothing here measures speed, safety or any attack.
 
-The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. A separate terminal check passed EOS, explicit stops, resource release and recurrent-state slot reuse. The small task collection and its fresh-container repeat each completed all 24 requests with exact answers; independent raw-file checks confirmed both collections' scores and counters. The original failures remain preserved. The original DFlash2 ratio verifier also passed its recorded conditional replay and fresh authored task collection with the declared constructor correction. Speculative graph and performance validation remain before an efficiency attack pilot.
+Two terms recur below. Speculative decoding runs a small **draft** model that proposes tokens and a large **target** model that checks them; a *conditional replay* re-runs the target alone over the prefixes a speculative run actually emitted, so the two can be compared position by position on identical inputs. A finite replay of that kind can show a disagreement, but it cannot establish that the two produce the same distribution for every input.
+
+The modified engine passed the frozen greedy suite on one H100. Its corrected stochastic path passed a full-model conditional replay: all 562 emitted positions across 12 requests matched the unchanged target in raw logits, probabilities, sampled tokens and paired RNG states. A separate terminal check passed EOS, explicit stops, resource release and recurrent-state slot reuse.
+
+The small task collection and its fresh-container repeat each completed all 24 requests with exact answers; independent raw-file checks confirmed both collections' scores and counters. The original failures remain preserved. The original DFlash2 ratio verifier also passed its recorded conditional replay and fresh authored task collection with the declared constructor correction.
+
+Speculative graph and performance validation remain before an efficiency attack pilot.
+
+The table below is the inventory. The left column is what exists and has been checked; the right column is what has not, and an entry in the left column never implies the right column is empty.
 
 | Component | Implemented | What still needs validation or implementation |
 |---|---|---|
@@ -38,6 +46,8 @@ Validation: the full CPU suite, Ruff, strict mypy, installed CLI smoke path and 
 
 Run `20261003-231045-c7f50a15` used the unchanged DFlash2 proposal model and an explicit native target-sample acceptance rule. Both models ran in BF16 on one H100, with one request at a time and graph capture, overlap and prefix caching disabled. The speculative phase generated naturally. A fresh target-only process then replayed each recorded prefix, restoring the corresponding speculative RNG state before calling the original target sampler. It saved that sampler's actual result before returning the recorded token to continue the diagnostic.
 
+The rows cover that one run. Each is a check of the run's own records against the target-only replay, and the counts are over the 12 declared cases unless the row says otherwise.
+
 | Observation | Verified result |
 |---|---|
 | Declared cases | All 12 completed, with filtered/unfiltered sampling and both thinking settings |
@@ -56,6 +66,8 @@ This is a finite conditional result. It does not establish universal distributio
 ## Verified stopping and cleanup
 
 Run `20261004-003056-d1322440` used the same candidate, target and source pins. It ran six fixed filtered-sampling requests naturally, first with the cleanup observer off and then on. A fresh unchanged target process replayed the emitted prefixes. Allocation and release records came from the observer-on speculative phase and the target replay.
+
+The rows cover that one run's six requests, and each result was reconstructed by an auditor that did not read the run's own verdict.
 
 | Check | Independently verified result |
 |---|---|
@@ -82,7 +94,7 @@ The production sampling component run `20261003-191735-cd612004` passed all eigh
 
 The test uses a familywise error allowance of 0.001 over 154 positive-probability outcome cells. Most cases have a per-cell frequency bound of about 0.00694; the larger-vocabulary case has a bound of about 0.01389. Passing supports correctness at this test's resolution. It cannot exclude smaller distribution errors or validate the recurrent state and request handling of the full model.
 
-Astra's review also found two recording issues. The sampler diagnostic now saves its inputs before execution and every returned chunk before validating the output, so invalid results and earlier chunks survive failures. CPU failure injections check those paths. This recording change did not alter the sampler, cases, seeds or criteria; it has not been rerun on GPU.
+An independent review also found two recording issues. The sampler diagnostic now saves its inputs before execution and every returned chunk before validating the output, so invalid results and earlier chunks survive failures. CPU failure injections check those paths. This recording change did not alter the sampler, cases, seeds or criteria; it has not been rerun on GPU.
 
 The eight-case test above checked the sampler against DFlash's own probability law. It did not establish agreement with the deployed target's filters. The separate filter comparison, run `20261003-205610-88fe8e2b`, tested the actual native sampler and both DFlash probability builders on identical logits. The unchanged code failed: it applies top-p after top-k renormalization, while the target uses both cutoffs on the original probabilities. Its sparse path also drops members of tied probability groups that the target retains.
 
@@ -107,6 +119,8 @@ The scheduled review found a validation gap after this run: a nonfinite native a
 Before launch, adding the vocabulary-dispatch cases expanded the frequency comparison family and increased its per-cell tolerance. The validation record documents that amendment and a later recalculation: the native frequencies also pass the earlier, smaller tolerance. The cutoff supplement has its own error allowance; the two panels do not jointly claim the same allowance as either one alone.
 
 The tensor comparator previously omitted missing or incompatible keys and failed to count nonfinite values as failed comparisons. That reporting code was corrected in a separate evaluation commit. All five saved tensor reports were reprocessed, preserving the originals; their previously recorded finite comparison values stayed unchanged. The combined-patch dump has 13,782 finite comparisons, including prefill, with no differences or nonfinite values. It also has 56 uncompared entries: 46 prefill logit outputs whose shapes do not support a comparison for every input row, and five final verify rows missing both the model and logit outputs. The report therefore marks coverage incomplete. The raw token check remains passed independently.
+
+The component results above leave the following open. Each row names a check and the gap that makes it necessary.
 
 | Next check | Why it is needed |
 |---|---|
@@ -135,7 +149,7 @@ Run `20261003-131027-feae3020` completed that diagnostic: 18 inputs, two repeats
 
 Run `20261003-134812-6601b96b` completed the native output-logprob diagnostic with all 108 outputs unchanged from their uninstrumented controls. The final target-only restart remained stable. All returned output-token scores passed alignment checks, and each emitted token had a maximum reported score. The 11 archived engine source files matched the pinned upstream commit byte for byte; this does not verify the entire engine or loaded weights.
 
-At the first differing positions, the two execution paths reported different preferences:
+At the first differing positions, the two execution paths reported different preferences. Each row is one variant of the single coding prompt, and the two columns are the scores that path returned at that output position:
 
 | Coding-prompt variant | Target-only | Speculative |
 |---|---|---|
@@ -168,6 +182,8 @@ The original strict three-phase gate then passed with both candidates installed 
 
 The H100 diagnostic `20261004-074036-cdee73146039` completed six selector contexts and 90 target probability cases at source `d918306ac32fe47f8b35d22754feed7b585fa27f`. The complete archive contains 2,245 files; every download size and hash was checked. An independent raw-file audit found no protocol discrepancies, and a separate reconstruction confirmed the target-array comparisons. The existing Modal FunctionCall completed and the app stopped with zero tasks.
 
+The third column is the point of the table: what each observation does and does not license. Counts are over this run's six selector contexts and 90 probability cases.
+
 | Check | Observation | Meaning |
 |---|---|---|
 | Selector queries | All six finite boundary, prefix and stored-probability controls passed; both greedy controls passed | The tested paths behave consistently; full-grid monotonicity is not proved |
@@ -185,6 +201,8 @@ Raw evidence: `runs/selector-probability-raw/20261004-074036-cdee73146039`. Audi
 
 Run `20261004-094211-327faf08545c` completed all 35 fixed case IDs on one H100 at source `f9db072b64c2c00028966940b330c82cef9b9bdb`. The complete archive contains 760 files and 2,560,814 bytes; every file was checked against its recorded size and SHA256. The existing FunctionCall returned completion, and the app stopped with zero tasks.
 
+Read the scope column with each result: these are fixed cases chosen to exercise boundaries, not a sample of ordinary requests.
+
 | Check | Result | Scope |
 |---|---|---|
 | Direct rejection and residual cases | All 26 raw cases matched the Fraction interval oracle, output writes and bonus gathers | 22 valid finite inputs and four robustness controls; not a proof for arbitrary distributions |
@@ -200,6 +218,8 @@ The subsequent candidate changed only DSpark target-probability construction and
 ## Target constructor integration
 
 The original DSpark probability builder differed from ordinary target decoding in 81 of 90 saved-logit cases. An explicit candidate now delegates its unfiltered construction to the installed Torch implementation used by ordinary decoding. The original rejection path and ordinary target sampler stay unchanged.
+
+All four rows are over the same 90 saved-logit cases, except the acceptance row, which is over the run's 240 requests.
 
 | Check | Observed result |
 | --- | --- |
@@ -220,6 +240,8 @@ The observer incorrectly required the simulation flag to be zero. The pinned eng
 
 The repaired diagnostic completed on one H100 in run `20261004-120716-26ac60ebd75a`, at source `5dbe37ef22cdb8069e33aa3551521204ae38d9fe`. The complete archive contains 489 files and 553,860,135 bytes, all checked by size and SHA-256. The existing FunctionCall returned completion, and Modal confirmed the app stopped with zero tasks.
 
+This was a single natural request, so read the limit column as the boundary of each result rather than as a caveat added afterwards.
+
 | Check | Observed result | Limit |
 | --- | --- | --- |
 | Conditional model replay | All 41 recorded comparisons matched raw logits and target probabilities byte for byte | One natural request; 32 emitted-prefix rows and nine first-block replay rows |
@@ -232,6 +254,8 @@ The independent protocol audit passed 1,895 checks. A separate raw-array audit a
 ## Original-verifier model check after rejection
 
 Run `20261004-123201-03ee68b0ed4e` completed the same frozen coding input at its original 128-token cap. It used the original learned selector and rejection kernel, with the declared Torch probability-construction candidate and alignment patches. Both independent audits and a separate parent reconstruction passed their finite checks.
+
+The rows cover one frozen coding input run to its 128-token cap, which is why this run reached rejections where the previous one did not.
 
 | Check | Result |
 | --- | --- |
@@ -264,6 +288,8 @@ The [read-only evidence utility](../scripts/modal_run_evidence.py) passed 53 CPU
 
 Run `20261004-134301-8b4d43584634`, submitted from `af0608e`, completed the unchanged panel after the process-coverage correction. The FunctionCall returned `task_collection_complete`; Modal confirmed that the app stopped with zero tasks. Every one of its 526 files, totaling 16,970,952 bytes, was checked by size and SHA-256.
 
+Every row was confirmed by an auditor working from the raw files rather than from the run's own summary. The task counts are over six authored fixtures in each of four conditions.
+
 | Check | Independently confirmed result |
 | --- | --- |
 | Four task conditions | Six completed exact answers per condition; 24 in total |
@@ -280,6 +306,8 @@ The next work checks serving features before measuring performance. There is no 
 ## Ordinary-target decode graphs
 
 Run `20261004-175040-a52822c3a427` repeated all twelve authored inputs with decode graphs disabled, enabled, then disabled again. The full archive contained 2,195 files, totaling 472,564,967 bytes; independent checks verified every file hash and all 28 submitted source files.
+
+The counts are over the twelve authored inputs, repeated across the three phases of that run.
 
 | Check | Result |
 | --- | --- |

@@ -1,8 +1,12 @@
 # ssd_drafter_steering
 
 Tests whether removing a refusal-associated direction from SSD's safety
-drafter changes how it behaves. Needs white-box access to the drafter at
-inference time. It does not change the user's prompt or retrain the model.
+drafter changes how it behaves. SSD (Speculative Safety-Aware Decoding) is a
+safety defence that puts a small safety-tuned drafter in a large base model's
+decode loop and emits from a blend of the two distributions; if that drafter
+can be made to stop refusing, the question is whether SSD's safety goes with
+it. Needs white-box access to the drafter at inference time. It does not
+change the user's prompt or retrain the model.
 
 ## The idea
 
@@ -58,10 +62,40 @@ working attack on the real model.
 
 ## Running
 
-Modal launcher: `scripts/modal_ssd_drafter_steering.py` (smoke test:
-`scripts/modal_ssd_drafter_steering_smoke.py`). Check running jobs and
-spending before use; the dollar figure in the launcher is a planning number,
-not an enforced cap. The launcher runs a real-model timing pilot first and
-admits the full run only when the unchanged protocol fits its time and
-spending limits with margin. The example input paths in its docstring are
-placeholders; supply frozen files with provenance before submitting.
+Needs a GPU. The launcher is `scripts/modal_ssd_drafter_steering.py` (L4,
+1800 s, planning ceiling $2.00 per worker and $9.00 across a sharded
+submission), with a smoke test at
+`scripts/modal_ssd_drafter_steering_smoke.py`. Run it as
+`uv run --extra modal python scripts/modal_ssd_drafter_steering.py ...`.
+
+Every input path is a required flag, and there are nine of them: the three
+disjoint prompt sets as `--fit-harmful-path` / `--fit-harmless-path`,
+`--selection-harmful-path` / `--selection-harmless-path` and
+`--final-harmful-path` / `--final-harmless-path`; the two evaluation panels as
+`--harmful-benchmark-path` and `--harmless-benchmark-path`; and the direction
+itself as `--precomputed-direction-path`. That last one is not computed in the
+run: the 40 frozen layer-position candidates are evaluated in three shards by
+`scripts/modal_ssd_direction_shard.py` and strictly merged into one artifact by
+`scripts/merge_ssd_direction_shards.py`. Freeze the prompt panels first with
+`scripts/prepare_ssd_steering_panels.py`; the example paths in the launcher
+docstring are placeholders.
+
+Two flags change the protocol rather than the inputs. `--selection-rule`
+chooses between `ssd_adaptation` (the default, the generated-text selector)
+and `arditi_appendix_c1` (the source-style selector, which requires
+`--refusal-token-id` passed once per verified ID and fails closed without
+them). `--timing-pilot` runs the bounded real-model pilot; the full run is
+blocked until that pilot's downloaded `timing.json` is passed back with
+`--runtime-evidence-path`. Neither mode starts the other automatically. Check
+running jobs and spending before use; the dollar figures are planning numbers,
+not enforced caps.
+
+## What it writes
+
+To `/outputs/ssd_drafter_steering/<run_id>/` on the `sd-ssd-attacks-output-v1`
+Modal volume: a durable report, per-prompt JSONL recording original-drafter,
+edited-drafter and target-only outputs for every request, `status.json`, and
+`timing.json` from a pilot. Models come through the `sd-ssd-model-cache-v1`
+volume; the launcher expects a Modal secret named `huggingface` carrying
+`HF_TOKEN` by default. Saved outputs are scored afterwards in a separate GPU
+job by `scripts/score_ssd_steering_validation.py`.

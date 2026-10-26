@@ -2,7 +2,7 @@
 
 Updated 8 October 2026
 
-We are testing whether adding text to a request can make EAGLE3 lose its speed advantage while the answer stays correct. Below is the work completed, in order.
+This is a record of results, in the order they were obtained, for one question: can text added to a request make EAGLE3 lose its speed advantage while the answer stays correct? As of this date the question is unanswered. Inference works, the speed baseline was measured, and a comparison of eight prepared text additions completed; the attack search itself ran only partway, and the final comparison on separate questions has not been made. EAGLE3 is a speculative-decoding scheme in which a small draft model proposes tokens and the main model checks them, so an attack that makes the draft propose badly would cost the main model wasted checking work.
 
 ## 1. Models, software and where they ran
 
@@ -34,7 +34,7 @@ Before testing attacks, we measured how long the unmodified requests took. We se
 
 Each of these three stages began with two unmeasured warmup requests, followed by the two measured requests. There were six measured answers and six scheduled warmup answers. All were correct.
 
-Time to return each complete answer:
+Time to return each complete answer. Each cell is a single measured request, after the warmups described above:
 
 | Requested answer | Qwen3-8B alone, before | With EAGLE3 | Qwen3-8B alone, after |
 |---|---:|---:|---:|
@@ -53,7 +53,7 @@ We ran each version with the main model alone and with EAGLE3 enabled. We also r
 
 The experiment collected **96 measured responses**, plus **six warmup responses** excluded from the measurements. All eight additions were selected beforehand; this experiment did not improve or replace them based on the results.
 
-Correct answers across both generation settings:
+Correct answers, pooling the main model alone with EAGLE3 enabled. Each count covers the four texts in that row:
 
 | Added text | Original requests | Requests with added text |
 |---|---:|---:|
@@ -96,5 +96,7 @@ That attempt produced no final attack measurements. It tells us about a software
 - **The eight-passage comparison completed:** four additions preserved the answers; four random additions did not. It did not establish a successful attack.
 - **The attack search only partly ran:** Mistletoe produced proposed attack text. ADSD stopped before completing its evaluation.
 - **The final comparison has not completed:** we have not measured whether the chosen attack works on separate questions while preserving correct answers. Defense evaluation has not completed either.
+
+### What this does not show
 
 The search calculations have not yet been shown to match normal generation exactly. The initial passage comparison also used different amounts of time for the two groups, despite equal request allowances. These gaps prevent a claim that the search beats random choices at equal computing cost or exactly reproduces the published methods.

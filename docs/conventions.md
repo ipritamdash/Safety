@@ -1,5 +1,12 @@
 # Conventions (proposal)
 
+This document answers one question: when you add a file to this repository,
+what should it look like? It answers it by description rather than by decree.
+Someone audited the repository and wrote down the pattern that already
+dominates in each area, so the conventions below are a report on existing
+practice that new code can follow, and the second half lists changes that
+would make practice uniform but have not been made.
+
 Status: proposal, nothing applied. Each convention below records the dominant
 pattern already in the repository (counts from an audit of `main` at 2197e28,
 2026-10-16), so new code can follow it. Existing exceptions stay as they are

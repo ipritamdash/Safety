@@ -29,10 +29,7 @@ PROCESSOR = Path(
     "runs/retrieved/20261003-170737-66efa376/engine-source/"
     "srt/managers/scheduler_components/batch_result_processor.py"
 )
-MATCHER = Path(
-    "/Users/prita/Desktop/Safety/reviews/evidence/"
-    "20261003-native-stop-adapter/stop-audit/token_sequence_matcher.py"
-)
+MATCHER = Path("reviews/evidence/20261003-native-stop-adapter/stop-audit/token_sequence_matcher.py")
 THINK_END = 248069
 EOS = 248046
 

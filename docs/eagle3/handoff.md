@@ -1,6 +1,6 @@
 # EAGLE3 track - Codex takeover handoff
 
-Repo: `/Users/prita/.codex/worktrees/267f/Safety` · branch `main` @ `064923f`
+Written against `main` @ `064923f`, in a worktree of this repository.
 Owner intent: complete the **bounded EAGLE3 end-to-end prototype on Modal** so the
 same code can run the **full study on the teammate's larger GPU quota**. No scope
 reduction, no gate weakening, no silent retries.

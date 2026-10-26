@@ -1,5 +1,15 @@
 # EAGLE3 run failure and repair
 
+This is a post-mortem on the run that followed v23, which again stopped before
+producing any attack measurement, and on the repairs made afterwards. The cause
+was in the project's own configuration rather than in the serving engine: the
+attack search insisted on an FP32 output-head calculation while the server was
+computing that step in BF16. Replaying the saved tensors reproduces the failure
+with the old setting and passes every original check with the setting the server
+actually used. A broader review of the same execution path then found eight
+further defects, each reproduced before repair. None of this has been rerun on a
+GPU.
+
 Reviewed on 9 October 2026.
 
 ## What stopped the run
@@ -11,6 +21,8 @@ The error was in the project's configuration. The saved evidence does not show a
 The original function was replayed against the saved target and draft tensors for the attacked request and its clean comparison. It reproduced the failure with the old setting. With the setting that the server actually used, all four tensors pass the original input, token-position, source, last-output-row and random-state checks. None of those checks was removed or relaxed.
 
 ## What changed
+
+One row per defect fixed for this failure, with the repair made for it.
 
 | Problem | Repair |
 |---|---|
@@ -37,7 +49,8 @@ The earlier tests missed the configuration mismatch because their captured-row f
 
 ## Broader review of the execution path
 
-The follow-up review covered preparation, model loading, both search methods, request handling, selection, final testing, transfer, process cleanup and failure reporting. It found eight further defects. Each was reproduced before the repair.
+The follow-up review covered preparation, model loading, both search methods, request handling, selection, final testing, transfer, process cleanup and failure reporting. It found eight further defects. Each was reproduced before the repair, and
+each appears below with the repair made for it.
 
 | Problem | Repair |
 |---|---|

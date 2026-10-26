@@ -1,10 +1,27 @@
 # Faithful Mistletoe and ADSD development
 
+This is a plan, written from a reading of the sources rather than from any
+experiment. Mistletoe and ADSD are two published attacks that append a short
+optimised **suffix** to a request so that a speculative-decoding system's small
+draft model proposes tokens the large target model will reject, wasting the
+target's verification work. Both are built with gradients through the models,
+which is internal access rather than ordinary API use. The question here is
+what it would actually take to implement them against this project's two
+engines, and the answer is that a faithful reproduction is blocked on specific
+unresolved items: settings the papers do not state, a conflict between ADSD's
+paper and its release about where the suffix goes, and the fact that neither
+engine exposes a differentiable path to the proposal distribution the attacks
+need. The document ends with the smallest implementation that could begin.
+
 Source review, 5 October 2026. This document specifies the missing construction work for roadmap Section 4. It leaves the current DFlash API-only study, its inputs and its limits unchanged. No search, model-gradient experiment or GPU run was performed for this review.
 
 There are three different deliverables: reproducing a paper's algorithm and settings, reproducing an author's released configuration, and adapting that algorithm to our pinned serving engine. They must have separate identifiers. An API timing search is a useful fourth experiment, but it is neither Mistletoe nor ADSD construction.
 
 ## Reproduction matrix
+
+The two columns are the two papers as published. Each row is a requirement a
+reproduction would have to meet, and the last row records what the paper leaves
+unspecified, which is where the reproduction work actually sits.
 
 | Requirement | Mistletoe paper, v2 | ADSD paper, v1 |
 | --- | --- | --- |
@@ -41,6 +58,9 @@ Two methodological implications follow from the formulas. Positive damping makes
 
 An author-linked public release is available at [ulairii/ADSD, commit 8425fbd5e797af22d1e275de71dee81cebfeb810](https://github.com/ulairii/ADSD/tree/8425fbd5e797af22d1e275de71dee81cebfeb810). Earlier local notes that relied on inaccessible paper text are stale. This review retrieved and inspected the release without installing or executing it.
 
+Each row below is one part of the release that was read, and what reading it
+settles or unsettles about reproducing the paper.
+
 | Inspected release boundary | What the code requires or changes |
 | --- | --- |
 | [Search configuration](https://github.com/ulairii/ADSD/blob/8425fbd5e797af22d1e275de71dee81cebfeb810/configs/search.json#L9-L26) | Fixed text initialization, `init_random=false` and collapse weight 1.6. Thus running the default release does not reproduce the paper's random initialization and weight 2. |
@@ -58,6 +78,14 @@ The inspected release exposes Qwen-pair construction. A working EAGLE3 fix-align
 
 ## Current engine gaps
 
+Both attacks need the gradient of the draft's proposal distribution, written `q`
+below. Neither of this project's two engines publishes that quantity in a
+differentiable form, and the table says exactly where each one stops. DFlash2
+and EAGLE3 are the two speculative-decoding implementations in use; the EAGLE3
+draft is a head conditioned on the target's own features rather than a
+standalone model, which is why its proposal distribution cannot be recovered
+from a separate small language model's softmax.
+
 | Engine | Source-grounded construction boundary | Faithful next requirements |
 | --- | --- | --- |
 | DFlash2 | Native `selector.sample_path` publishes candidate IDs and conditional sparse `q_rows`; rejection acceptance scatters them into full vocabulary. Draft forwards run inside `torch.inference_mode()`. Greedy paths do not publish ratio-sampling q. | Mistletoe needs actual native proposal IDs and a differentiable target suffix path. ADSD additionally needs the derivative of the conditional selector distribution, including target features used by the draft. A standalone causal-LM draft softmax is not this q. |
@@ -72,6 +100,10 @@ The inspected checkpoint bindings are Qwen3.8-27B/DFlash2 for DFlash and Qwen3-8
 Our current [suffix machinery](../../src/specdec_robustness/attacks/suffix_search.py) and [study driver](../../src/specdec_robustness/attacks/search_study.py) implement visible output/timing access, budgets, utility and split controls. `StudyPlan` explicitly excludes gradient access. They do not implement the objectives above, gradient propagation, native q differentiation, null-space candidate ranking or the ADSD beam. The obsolete source-review strings and missing referenced specification file should be corrected separately, rather than used as evidence that a released algorithm is implemented.
 
 ## Budgets that can actually be declared
+
+A budget here means the compute a stage is permitted to consume, declared in
+advance. The table separates what each source actually pins down from what it
+leaves open, which is why only the last row can be submitted as written.
 
 | Object | Candidate/token/query/compute accounting |
 | --- | --- |

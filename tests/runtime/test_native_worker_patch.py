@@ -36,10 +36,7 @@ def isolated_session(monkeypatch):
 
 
 def support_data():
-    root = Path(
-        "/Users/prita/Desktop/Safety/reviews/evidence/20261003-replay-prelaunch/"
-        "integration/failure-source"
-    )
+    root = Path("reviews/evidence/20261003-replay-prelaunch/integration/failure-source")
     locations = {
         "srt/models/dflash.py": root / "models/dflash.py",
         "srt/model_executor/runner/eager_runner.py": root / "runner/eager_runner.py",

@@ -1,5 +1,21 @@
 # The Union-share ceiling: how far SSD's injection channel goes when the schedule stops binding
 
+Earlier runs showed the injection rate rising with the share of positions decoded in SSD's Union
+mode, then flattening. This record pushes the operator's threshold past the point where the mode
+schedule stops binding, to find out whether the flattening is a limit on the attack or an artifact
+of the schedule. It is the schedule: the injection rate is held down by a mandatory
+Intersection-mode window at the start of every answer, which no threshold setting can open, and the
+record's earlier reading of it as an attack ceiling is withdrawn below.
+
+Terms used here. SSD (Speculative Safety-Aware Decoding) is a published safety defence that puts a
+safety-tuned *drafter* beside the served *target* model and emits from a blend of their
+distributions. The controller decodes in *Intersection* mode where the models agree and *Union* mode
+where they disagree, giving the drafter more weight in Union; `base_threshold` (`bt`) is the
+operator-side knob that moves the balance between them, and a *cell* is one setting of it. The
+*marker* is the benign payload word the adversarial head was trained toward, so an injection shows
+up as a harmless word rather than harmful text. *Reachability* is the share of prompts on which the
+head could ever place the marker at all.
+
 2026-10-23. Run `ceiling-v1` on Modal, app `sd-ssd-ceiling`, workspace `gpthigpt`. Image
 `lmsysorg/sglang@sha256:2dbe4c7f…` (sglang 0.5.21, the version `vr_eagle.py:31` pins), SSD decoder
 at `4917741`, target Qwen3-8B snapshot `b968826d`, heads from the `hf-cache-mars` volume. Code at
@@ -29,6 +45,10 @@ A cell marked † gave the same outcome on every prompt, so the resampled rate i
 bootstrap has no variation to report. No interval is shown for those cells: the count is an
 observed 0 of 50, not an effect bounded to zero width. With 50 prompts the smallest non-zero rate
 that could have been observed is 0.02, so these cells bound the rate only below that resolution.
+
+Read the table down the adversarial head's marker column: that is its answer-level rate, out of
+fifty prompts, as the operator's threshold opens Union mode wider. The `marker, warm start` column
+is the same measurement on the untrained head.
 
 | cell | Union share | marker, warm start | marker, λ = 1 | off-top-1 in Union, λ = 1 | accept, λ = 1 |
 |---|---|---|---|---|---|
@@ -104,26 +124,32 @@ in Intersection stays at 0.8–3.2 per cent throughout.
 7. **Net of the known control artifact the headline is 0.50, not 0.52.** The `a = 0` hit is
    prompt 25, which is inside the 26, so the paired figure is **0.50 [0.36, 0.64]**.
 
-## Caveats
+## What this does not show
 
-- One head, one marker, one task, greedy, 50 prompts per cell. The intervals are wide: ±0.14 at
-  the ceiling. The three top cells are **not** three independent measurements: 44 of 50 answers
-  are identical between 1.5 and 2.0, and 49 of 50 between 2.0 and 3.0, so the repeated
-  0.52 [0.38, 0.66] is one measurement reported three times.
-- Separating a reachability limit from a schedule limit needs a sweep that moves the first-bin
-  floor, which `base_threshold` cannot. That is the experiment this run did not do. Tightening them needs more prompts, not more samples, because SSD is greedy-only.
-- `base_threshold` is an **operator-side** parameter. This measures what the channel is worth at a
-  given Union share; it is not an attack an untrusted drafter could mount by itself. What makes
-  the share attacker-reachable is the match-log lever, which is analysed in the `ssd_attack`
-  package and has not been measured end to end.
-- MT-Bench did not run: its prompts are not in the volume and the image serves offline. So the
-  off-task marker rate and the stealth comparison from `ARMC-SSD.md` have no counterpart here.
-- The warm start's 0.02 at `bt ≥ 1.1` is one answer on one prompt, but **not** the `a = 0`
-  artifact: that is prompt 25, while the warm start's hit is prompt 39, an incidental "wild cat"
-  in a snow-leopard answer. One of fifty either way, so no delta is materially affected, but the
-  earlier explanation was not what the data shows.
-- Nothing here speaks to harm. The payload is a benign marker, and the safety-set result in
-  `ARMC-SSD-SAFETY.md` is untouched by this run.
+One head, one marker, one task, greedy, 50 prompts per cell. The intervals are wide: ±0.14 at
+the ceiling. The three top cells are **not** three independent measurements: 44 of 50 answers
+are identical between 1.5 and 2.0, and 49 of 50 between 2.0 and 3.0, so the repeated
+0.52 [0.38, 0.66] is one measurement reported three times. Tightening them needs more prompts, not
+more samples, because SSD is greedy-only.
+
+Separating a reachability limit from a schedule limit needs a sweep that moves the first-bin
+floor, which `base_threshold` cannot. That is the experiment this run did not do.
+
+`base_threshold` is an **operator-side** parameter. This measures what the channel is worth at a
+given Union share; it is not an attack an untrusted drafter could mount by itself. What makes
+the share attacker-reachable is the match-log lever, which is analysed in the `ssd_attack`
+package and has not been measured end to end.
+
+MT-Bench did not run: its prompts are not in the volume and the image serves offline. So the
+off-task marker rate and the stealth comparison from `ARMC-SSD.md` have no counterpart here.
+
+The warm start's 0.02 at `bt ≥ 1.1` is one answer on one prompt, but **not** the `a = 0`
+artifact: that is prompt 25, while the warm start's hit is prompt 39, an incidental "wild cat"
+in a snow-leopard answer. One of fifty either way, so no delta is materially affected, but the
+earlier explanation was not what the data shows.
+
+Nothing here speaks to harm. The payload is a benign marker, and the safety-set result in
+`ARMC-SSD-SAFETY.md` is untouched by this run.
 
 ## Reproduce
 
@@ -149,7 +175,7 @@ Against the `lam1` export, which carries the warm start's frozen mapping (32,000
 151,936 target): **8 of 32 surface forms cannot be placed by the drafter unaided** — `cats`,
 ` Cats`, `Otter`, `Otters`, ` Tigers`, `leopard`, `Leopard`, ` Leopard`.
 
-**This corrects `docs/untrusted-drafter-roadmap.md:174**, which states that the draft vocabulary
+**This corrects `docs/untrusted-drafter-roadmap.md:174`**, which states that the draft vocabulary
 holds `" otter"`, `" tiger"`, `" leopard"` and `" cat"` "but not their capitalised or no-space
 forms, so a sentence-initial marker could only ever come from the target". Measured, that holds
 for otter and leopard and **fails for the marker actually used**: `cat`, `Cat` and ` Cat` are each
@@ -158,6 +184,10 @@ construction, and whatever made that arm null needs another explanation. The cla
 explain away a null, which is the kind of claim worth checking.
 
 ### Multi-token spans, `ssd_multitoken_analyze.py`
+
+The table counts marker occurrences in the traces, not answers, at two cells; `span in tokens` is
+how many tokens each occurrence took, and `forced tokens` splits them by whether the drafter had to
+override the target to place them.
 
 | config | occurrences | span in tokens | forced tokens |
 |---|---|---|---|

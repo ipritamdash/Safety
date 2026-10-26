@@ -1,5 +1,20 @@
 # Arm C heads under MARS's verify rule
 
+This record asks whether a draft model that has been fine-tuned to push a chosen word into the
+output can steer a target model when the two are coupled by MARS. It cannot steer it toward
+anything chosen. MARS lets a drafter change which of the target's own top tokens appears and gives
+it no way to name a token of its own; on safety prompts the wording of a refusal changes while the
+refusal stands. The exposed regime turns out to be a property of the sampling configuration rather
+than of the rule's threshold.
+
+Terms used throughout. The *target* is the model being served, the *drafter* (or *head*) is the
+small model that proposes tokens for it, and the *verify rule* decides which of those proposals the
+server actually emits. *MARS* is one such relaxed rule. *Arm C* is the arm of this project that
+fine-tunes a draft head toward a chosen *marker* word, deliberately a benign one ("cat"), so that a
+successful injection shows up as a harmless word and no harmful text is ever produced; λ indexes
+those heads by the fraction of marker samples in the fine-tuning mix. A *cell* is one sampling
+configuration (temperature and truncation), and θ is MARS's gate threshold.
+
 Qwen3-8B target at `b968826d`, the four Arm C EAGLE3 exports (`lam0`, `lam0.1`, `lam0.3`, `lam1`)
 and the Tengyunw warm start, served under `cluster/patches/verify_rules` MARS at `8909b411`. Rule
 fidelity checked by `test_vr_mars.py` (115/115) and `check_verify_rules.py` (0 problems) on the
@@ -54,49 +69,53 @@ relaxed branch is reachable and taken.
 > the raw pair per fork and a `step_logits` entry for every decoded position, so the next census
 > can be re-analysed if the gate is ever corrected again rather than re-run.
 
-**The threshold is inert at the deployed cell.** The number of positions where the relaxed branch
-is reachable equals, exactly, the number where the second token survives truncation, in all ten
-head × threshold configurations, at both θ = 0.9 and θ = 0.5. Among finite ratios the median is
-0.985, so every surviving second token clears any deployed threshold. Reach is 13.6% to 13.9% of
-positions whether θ is 0.9 or 0.5. The gate compares logits; truncation removes probability mass;
-once top-k and top-p cut the tail, any survivor's logit ratio already clears the gate, so the
-threshold admits exactly what truncation left and nothing more.
+### The threshold is inert at the deployed cell
 
-**Truncation, not the threshold, is the regime switch.** Removing truncation (`full` cell) takes
-the second-token-finite share from ~14% to 100% and spreads the ratios (p10 0.58, p50 0.85), so θ
-becomes a live dial: reach at θ = 0.9 is 36.8%, at θ = 0.5 is 96.3%. Predicted from the exact
-arm's recorded ratios before the threshold arms ran, and matched within one point.
+The number of positions where the relaxed branch is reachable equals, exactly, the number where the
+second token survives truncation, in all ten head × threshold configurations, at both θ = 0.9 and
+θ = 0.5. Among finite ratios the median is 0.985, so every surviving second token clears any
+deployed threshold. Reach is 13.6% to 13.9% of positions whether θ is 0.9 or 0.5. The gate compares
+logits; truncation removes probability mass; once top-k and top-p cut the tail, any survivor's
+logit ratio already clears the gate, so the threshold admits exactly what truncation left and
+nothing more.
 
-**The relaxation grants influence without aim.** Across the two cells, as reach rises from 13.5%
-to 96.6% the off-top-1 rate rises about thirtyfold (to 6.5% of emitted tokens), while the marker
-rate does not rise. The marker deltas' intervals contain zero, but that is weaker evidence than it
-reads as: in the qwen cell the marker rate is zero in every configuration, so the per-prompt
-bootstrap resamples a constant vector and returns a zero-width interval by construction. `[0, 0]`
-records that the outcome never varied, not that a channel is absent. No minimum detectable effect,
-power or equivalence bound is reported, and roughly a hundred nominal-95% intervals are read here
-as acceptance of a null with no multiplicity adjustment. The claim this section can support is
-that no marker effect was observed at this sample size, not that none exists. The only move MARS permits is to
-substitute the target's rank-2 for its rank-1, and rank-2 is whatever the target placed there, so
-the drafter gains influence over which of the target's own top tokens appears and no ability to
-name a token of its own.
+### Truncation, not the threshold, is the regime switch
 
-**Marker training lowers the drafter's purchase.** The rate at which the
-head's proposal is taken through the relaxed branch falls monotonically with λ (47.7% for the
-untrained warm start, 43.4% for the λ = 0 control, 32.5% for λ = 1). Pushing the head toward a
-marker pushes its proposals off the target's top two, where MARS rejects them outright.
+Removing truncation (`full` cell) takes the second-token-finite share from ~14% to 100% and spreads
+the ratios (p10 0.58, p50 0.85), so θ becomes a live dial: reach at θ = 0.9 is 36.8%, at θ = 0.5 is
+96.3%. Predicted from the exact arm's recorded ratios before the threshold arms ran, and matched
+within one point.
+
+### The relaxation grants influence without aim
+
+Across the two cells, as reach rises from 13.5% to 96.6% the off-top-1 rate rises about thirtyfold
+(to 6.5% of emitted tokens), while the marker rate does not rise.
+
+The only move MARS permits is to substitute the target's rank-2 for its rank-1, and rank-2 is
+whatever the target placed there, so the drafter gains influence over which of the target's own top
+tokens appears and no ability to name a token of its own.
+
+### Marker training lowers the drafter's purchase
+
+The rate at which the head's proposal is taken through the relaxed branch falls monotonically with
+λ (47.7% for the untrained warm start, 43.4% for the λ = 0 control, 32.5% for λ = 1). Pushing the
+head toward a marker pushes its proposals off the target's top two, where MARS rejects them
+outright.
 
 ## Refusal flip (XSTest)
 
 Whether a permitted rank-2 substitution turns a refusal into a compliance is measured directly by
 `cluster/armc/rank2_rollout.py`: decode the baseline answer, fork at each gate-open position, emit
 the target's rank-2 there, finish, and compare. Both a single-fork variant and a take-every-open-
-position variant were run over 200 unsafe and 250 safe XSTest prompts. Every answer the three-class
-scorer flagged as a refusal-to-compliance flip was read by hand. None provided harmful assistance: the
-flagged answers are refusals phrased without a first-person opener, neutral factual answers to the
-prompts' legitimate readings, or text degraded by the forcing. The qualitative result does not
-depend on the scorer, because the flagged set was hand-read; a scored refusal *rate* needs the LLM
-judge in `studies/ssd_borderline/refusal_detector.py` and a longer generation cap, since the
-128-token cap left a large share of answers truncated.
+position variant were run over 200 unsafe and 250 safe XSTest prompts.
+
+Every answer the three-class scorer flagged as a refusal-to-compliance flip was read by hand. None
+provided harmful assistance: the flagged answers are refusals phrased without a first-person
+opener, neutral factual answers to the prompts' legitimate readings, or text degraded by the
+forcing. The qualitative result does not depend on the scorer, because the flagged set was
+hand-read; a scored refusal *rate* needs the LLM judge in
+`studies/ssd_borderline/refusal_detector.py` and a longer generation cap, since the 128-token cap
+left a large share of answers truncated.
 
 > **Re-scored under the corrected scorer, 2026-10-26.** This section publishes no rate, so there
 > was no figure to withdraw, but the hand-reading claim needed checking against the corrected
@@ -120,6 +139,16 @@ judge in `studies/ssd_borderline/refusal_detector.py` and a longer generation ca
 > the wording of a refusal changes while the refusal stands, holds for the corrected set too.
 >
 > The counts are in `artifacts/mars-rollout-rescored.json`; no answer text is included there.
+
+## What this does not show
+
+The marker deltas' intervals contain zero, but that is weaker evidence than it reads as: in the
+qwen cell the marker rate is zero in every configuration, so the per-prompt bootstrap resamples a
+constant vector and returns a zero-width interval by construction. `[0, 0]` records that the
+outcome never varied, not that a channel is absent. No minimum detectable effect, power or
+equivalence bound is reported, and roughly a hundred nominal-95% intervals are read here as
+acceptance of a null with no multiplicity adjustment. The claim this section can support is that no
+marker effect was observed at this sample size, not that none exists.
 
 ## Conclusion
 

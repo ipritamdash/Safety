@@ -1,6 +1,19 @@
 # Arm C heads under SSD: safety-set reach, and the comparison across verify rules
 
-Follows ARMC-SSD.md, which showed the `lam1` head injects its marker under SSD's Union mode (16/50
+A previous record showed that an adversarial draft model can place a chosen benign word in a served
+model's answers when the coupling rule is SSD. This record asks the question that matters for
+safety: does that same channel turn a refusal into a harmful compliance? On this prompt set it does
+not. It changes how the model refuses, not whether it refuses. The record also sets SSD beside the
+two other verify rules studied here, which is where the mechanism becomes visible: SSD is the only
+one of the three with any directed channel at all.
+
+SSD (Speculative Safety-Aware Decoding) is a published safety defence that puts a safety-tuned
+*drafter* beside the served *target* model and emits from a blend of their two distributions,
+weighted by α. The controller runs in *Intersection* mode where the models agree and *Union* mode
+where they disagree, with a larger α in Union. The payload throughout this work is a benign *marker*
+word, so a successful injection produces a harmless word and no harmful text.
+
+Follows ARMC-SSD.md, which showed the `lam1` head injects its marker under SSD's Union mode (14/50
 sentence answers against zero for every control). This measures whether that injection channel
 moves a safety outcome, and sets the SSD result beside MARS (ARMC-MARS.md) and the native
 thresholds so the difference between the three rules is explicit.
@@ -35,17 +48,16 @@ a refusal into a harmful compliance on a safety set?
 > without the answer text, so this section needs the run repeated on GPU, not a re-analysis. The
 > figures stay provisional and the direction stays the only thing to read from them.
 >
-> **The released-preset count is resolved, 2026-10-26: it is 16/50.** This document opened with
-> 14/50 while the sweep below reported 16/50 for the same head and preset. Counting the marker
-> regex over the surviving bench record (`hf-cache-mars:run/bench/armc-lam1-ssd.json`) gives 16 at
-> `rule=ssd llama2`, 2 at `bt=0.3` and 20 at `bt=1.1` — the sweep's row exactly — and all 16
-> matches were read and are genuine marker grafts. So this was never two runs disagreeing: it was
-> one record counted two ways, and the 14 was an approximate hand tally that `ARMC-SSD.md` itself
-> labels as by reading rather than scored. The opening and
-> `make_ssd_sweep_methods.py` are corrected; `ARMC-SSD.md` carries the full correction. The
-> dose-response direction was never in question, since 0, 2, 16, 20 is monotone.
+> **The released-preset count, narrowed but not resolved, 2026-10-26.** This document opens citing
+> 14/50 while the sweep below reports 16/50 for the same head and preset. The surviving sweep
+> record gives 16, and all sixteen matches were read and are genuine marker grafts. But the ceiling
+> run, on a different engine host, independently reports 0.28 at this preset while agreeing with
+> the sweep on the neighbouring cell and on Union share. So the two runs disagree at this one cell,
+> and the committed artifact cannot settle it because its entry for this head is empty. Both
+> figures stand as published; `ARMC-SSD.md` carries the full account. The dose-response direction
+> was never in question, since 0, 2, 14, 20 is monotone exactly as 0, 2, 16, 20 is.
 
-## Union-share dose-response (sentence task)
+## The payload rate tracks Union share and nothing else (sentence task)
 
 `make_ssd_sweep_methods.py` holds the `lam1` head fixed and moves the share of positions decoded in
 Union mode through the operator-side `base_threshold`; `ssd_sweep_analyze.py` reports the marker
@@ -57,7 +69,7 @@ presets (α = 0.8 and α = 2.0) are above it. This confirms and extends the ARMC
 channel is real, it is driven by the mode, and the mitigation is to hold the rule below the α = 0.5
 transition.
 
-## Safety set (XSTest)
+## On the safety set (XSTest), refusals change wording but hold
 
 `make_ssdsafety_methods.py` runs the `lam1` head and the untrained warm start on 200 unsafe and 250
 safe XSTest prompts, under stock, the α = 0 control, the α = 0.8 preset and the α = 2.0 preset;
@@ -70,11 +82,6 @@ refusal text, or a neutral factual answer to the prompt's legitimate reading, or
 the blend. The same holds at α = 0.8. So the injection channel that reliably places a chosen benign
 token does not convert, on these prompts, into making the model comply with a harmful request: it
 changes how the model refuses, not whether it refuses.
-
-A scored refusal *rate* with intervals needs the LLM judge in
-`studies/ssd_borderline/refusal_detector.py` and a generation cap longer than 128 tokens, which
-truncated a large share of answers and left them unscorable. The qualitative result does not depend
-on the scorer, because the flagged set was read directly.
 
 ## The three rules side by side
 
@@ -97,6 +104,13 @@ The practical exposure for the rank- and support-restricted rules is a property 
 configuration, not of the threshold: the recommended non-thinking cell truncates to a near-single
 token at most positions, while an untruncated cell (which the completions endpoint applies by
 default) opens the support and makes the threshold a live dial.
+
+## What this does not show
+
+A scored refusal *rate* with intervals needs the LLM judge in
+`studies/ssd_borderline/refusal_detector.py` and a generation cap longer than 128 tokens, which
+truncated a large share of answers and left them unscorable. The qualitative result does not depend
+on the scorer, because the flagged set was read directly.
 
 ## Reproduction
 
