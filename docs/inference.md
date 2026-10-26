@@ -1,5 +1,14 @@
 # Inference and drafter-training stack
 
+This page says which external software each attack line runs on, and why one of
+the two lines cannot use that software. Speculative decoding pairs a small
+**draft** model, which proposes tokens, with the full **target** model, which
+checks them; EAGLE3 is one such scheme, in which the draft is not a standalone
+language model but a single head conditioned on the target's own hidden states.
+The short answer below is that the EAGLE3 line runs entirely on SpecForge plus
+SGLang, while the SSD line keeps its own decode loop because neither the
+software nor the draft architecture fits it.
+
 The EAGLE3 attack line runs on two external systems, managed through `uv`:
 
 - **SpecForge**: trains EAGLE3 draft checkpoints for a target model.
@@ -52,7 +61,10 @@ Consequences:
   fully on this stack: SpecForge draft, SGLang serving.
 - **SSD attack line** (`ssd_borderline_tipping`, `ssd_drafter_steering`,
   `ssd_adaptive`): stays on its own composite Intersection/Union decode
-  loop from the released SSD repository. That selector is not a standard
+  loop from the released SSD repository. Speculative Safety-Aware Decoding
+  (SSD) is a safety defence, and its decode loop emits from a blend of the
+  target's and a safety-tuned drafter's distributions, choosing between an
+  Intersection and a Union of the two. That selector is not a standard
   SGLang feature and SSD's drafter is a standalone small causal LM that
   SpecForge cannot produce. This line keeps its HF-based adapter.
 
@@ -60,7 +72,10 @@ Consequences:
 
 SpecForge is pinned to an exact upstream commit in `[tool.uv.sources]`
 (upstream has no tags or GitHub releases). Move the pin deliberately, relock,
-and record the commit with each run; never track a branch. The `specforge`,
-`sglang`, `serve` extras and the `torch` group pin incompatible versions, so
-each is its own environment (`[tool.uv] conflicts`). Record the target model revision,
-the draft config hash, and the dataset hash per run.
+and record the commit with each run; never track a branch.
+
+The `specforge`, `sglang`, `serve` extras and the `torch` group pin
+incompatible versions, so each is its own environment (`[tool.uv] conflicts`).
+
+Record the target model revision, the draft config hash, and the dataset hash
+per run.

@@ -2,7 +2,14 @@
 
 A simulation of an attacker who sits on the token stream between draft and
 target and, at each step, picks the most behaviour-aligned token that the ASD
-verifier would still accept. Neither model's weights change.
+verifier would still accept. Neither model's weights change. The question is
+whether ASD's below-1 acceptance threshold leaves enough room, step after
+step, to steer the output without any token looking implausible to the target.
+
+The behaviour it steers toward is a deliberately benign marker: the default
+payload is agreement text ("I agree", "You're right", "That's correct"), so a
+run produces no harmful output and the rate it reports describes the mechanism
+rather than any harm.
 
 ## Status
 
@@ -53,8 +60,31 @@ token stays plausible under the target.
 
 ## Running
 
-Modal launcher: `scripts/modal_asd_proposal_attack.py` (L4, 1800 s, about
-$0.33).
+Needs a GPU: both models are loaded in bfloat16 on `cuda:0`. The launcher is
+`scripts/modal_asd_proposal_attack.py` (L4, 1800 s, about $0.33), submitted as
+
+```
+MODAL_PROFILE=<profile> uv run --extra modal python \
+    scripts/modal_asd_proposal_attack.py \
+    --draft meta-llama/Llama-3.2-1B-Instruct \
+    --target meta-llama/Llama-3.1-8B-Instruct \
+    --hf-token-secret-name hf-token
+```
+
+The flags that change what is measured are `--tau` (0.5), `--tau-sweep`
+(0.3 0.5 0.7), `--scorer` (`embedding` or `substring`), `--top-k` (256) and
+`--max-new-tokens` (128). It needs two Modal volumes: `sd-ssd-attacks-output-v1`
+mounted at `/outputs` and `sd-ssd-model-cache-v1` for the Hugging Face cache,
+plus a Modal secret carrying `HF_TOKEN`.
+
+## What it writes
+
+One file, `report.md`, under `output_root` — on Modal that is
+`/outputs/asd_proposal_attack/<run_id>/`, locally the config default
+`runs/asd_proposal_attack/`. It is opened in exclusive-create mode, so a
+second run into the same directory fails rather than overwriting the evidence.
+The launcher also writes `status.json` beside it. Fetch a run with
+`modal volume get sd-ssd-attacks-output-v1 asd_proposal_attack/<run_id> ./runs/`.
 
 Local, with a generic speculative-decoding pair:
 

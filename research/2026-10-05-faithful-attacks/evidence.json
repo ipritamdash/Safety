@@ -170,7 +170,7 @@
     {
       "id": "DW",
       "title": "Archived installed DFlash native worker",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/runs/original-verifier-model-raw/20261004-123201-03ee68b0ed4e/20261004-124619-492822/evidence/installed-source/runtime-source/sglang/srt/speculative/dflash_worker_v2.py",
+      "url": "runs/original-verifier-model-raw/20261004-123201-03ee68b0ed4e/20261004-124619-492822/evidence/installed-source/runtime-source/sglang/srt/speculative/dflash_worker_v2.py",
       "family_id": "sglang-dflash-installed",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -188,7 +188,7 @@
       "access": "full_text",
       "eligibility": "included",
       "version": "e00930c5489053f26d86b179cee0d087f846acbb",
-      "local_path": "/Users/prita/.codex/worktrees/267f/Safety/runs/eagle3-preparation/engine-source/speculative/eagle_worker_v2.py"
+      "local_path": "runs/eagle3-preparation/engine-source/speculative/eagle_worker_v2.py"
     },
     {
       "id": "EM",
@@ -199,7 +199,7 @@
       "access": "full_text",
       "eligibility": "included",
       "version": "e00930c5489053f26d86b179cee0d087f846acbb",
-      "local_path": "/Users/prita/.codex/worktrees/267f/Safety/runs/eagle3-preparation/engine-source/models/llama_eagle3.py"
+      "local_path": "runs/eagle3-preparation/engine-source/models/llama_eagle3.py"
     },
     {
       "id": "EQ",
@@ -210,7 +210,7 @@
       "access": "full_text",
       "eligibility": "included",
       "version": "e00930c5489053f26d86b179cee0d087f846acbb",
-      "local_path": "/Users/prita/.codex/worktrees/267f/Safety/runs/eagle3-preparation/engine-source/models/qwen3.py"
+      "local_path": "runs/eagle3-preparation/engine-source/models/qwen3.py"
     },
     {
       "id": "EL",
@@ -221,12 +221,12 @@
       "access": "full_text",
       "eligibility": "included",
       "version": "e00930c5489053f26d86b179cee0d087f846acbb",
-      "local_path": "/Users/prita/.codex/worktrees/267f/Safety/runs/eagle3-preparation/engine-source/models/llama.py"
+      "local_path": "runs/eagle3-preparation/engine-source/models/llama.py"
     },
     {
       "id": "EP",
       "title": "configs/eagle3/baseline_preparation.json",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3/baseline_preparation.json",
+      "url": "configs/eagle3/baseline_preparation.json",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -236,7 +236,7 @@
     {
       "id": "EC",
       "title": "configs/eagle3/engine_sources.json",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/eagle3/engine_sources.json",
+      "url": "configs/eagle3/engine_sources.json",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -246,7 +246,7 @@
     {
       "id": "EB",
       "title": "scripts/eagle3_baseline_runner.py",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/scripts/eagle3_baseline_runner.py",
+      "url": "scripts/eagle3_baseline_runner.py",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -256,7 +256,7 @@
     {
       "id": "DP",
       "title": "configs/dflash/phased_study_proposal.json",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/configs/dflash/phased_study_proposal.json",
+      "url": "configs/dflash/phased_study_proposal.json",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -266,7 +266,7 @@
     {
       "id": "SS",
       "title": "src/specdec_robustness/attacks/suffix_search.py",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/src/specdec_robustness/attacks/suffix_search.py",
+      "url": "src/specdec_robustness/attacks/suffix_search.py",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -276,7 +276,7 @@
     {
       "id": "ST",
       "title": "src/specdec_robustness/attacks/search_study.py",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/src/specdec_robustness/attacks/search_study.py",
+      "url": "src/specdec_robustness/attacks/search_study.py",
       "family_id": "repository",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -286,7 +286,7 @@
     {
       "id": "PEER",
       "title": "research/2026-10-05-faithful-attacks/adsd-source-review.json",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-05-faithful-attacks/adsd-source-review.json",
+      "url": "research/2026-10-05-faithful-attacks/adsd-source-review.json",
       "family_id": "review-process",
       "accessed_at": "2026-10-05",
       "access": "full_text",
@@ -296,7 +296,7 @@
     {
       "id": "MATH",
       "title": "research/2026-10-05-faithful-attacks/math-checks.json",
-      "url": "/Users/prita/.codex/worktrees/267f/Safety/research/2026-10-05-faithful-attacks/math-checks.json",
+      "url": "research/2026-10-05-faithful-attacks/math-checks.json",
       "family_id": "review-process",
       "accessed_at": "2026-10-05",
       "access": "full_text",

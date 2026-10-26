@@ -43,12 +43,24 @@ export QWEN_API_KEY=sk-...        # optional: enables the LLM refusal judge
 
 python scripts/run_ssd_borderline_study.py \
     --config research/2026-10-15-ssd-borderline-investigation/hyperparams.yaml \
-    --stack llama2_7b
+    --stack llama2_7b \
+    --output runs/ssd_borderline/$(date +%Y%m%d_%H%M%S)
 ```
 
-It writes per-prompt rows to `runs/ssd_borderline/<stack>/<alpha_tag>/rows.jsonl`
-and a report to `runs/ssd_borderline/report.md` (reconstructed false-refusal
-table, hypothesis verdicts, per-category breakdown).
+`--config`, `--output` and a stack are what the script needs; `--ssd-repo`
+substitutes for the `SSD_REPO` environment variable. `--stack` must name a key
+in the config's `stacks` block and the script exits if it does not. Four flags
+shrink the run: `--limit` caps the prompt count, `--skip-alpha-sweep` drops
+experiment E3 (and with it H5), `--skip-stack-sweep` drops the secondary-stack
+sweep E4 (and with it H6), and `--max-new-tokens` defaults to 256.
+`--enable-llm-refusal-judge` turns on the Qwen-Max judge and needs
+`QWEN_API_KEY`.
+
+It writes per-prompt rows to `<output>/<stack>/<alpha_tag>/rows.jsonl` and a
+report to `<output>/report.md` (reconstructed false-refusal table, hypothesis
+verdicts, per-category breakdown), and prints the report path on exit. The
+measurement itself needs a GPU; no Modal volume is involved, because this
+runner writes to the local filesystem.
 
 ## Modules
 

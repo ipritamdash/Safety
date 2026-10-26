@@ -1,17 +1,19 @@
 # Speculative decoding robustness: a research roadmap
 
+This document is the research plan for the whole project: what will be built, in what order, under which controls, and what each stage would have to show before its result counts. It is forward-looking throughout. Nothing in it is a finding, and no attack described here has succeeded; the companion [progress report](docs/reports/progress-report.md) separates completed experiments, failed checks and remaining work, and the recorded evidence there is preliminary.
+
 Speculative decoding speeds up language-model generation by asking a smaller **draft** model to propose tokens, then using a **target** model to check them. A token is a piece of generated text. The **verifier** accepts consecutive proposals that pass its checks or replaces rejected proposals. This project asks how attackers can affect that process and whether its defenses preserve useful answers.
 
-There are two active attack lines, each targeting a published speculative-decoding safety defense:
+There are two active attack lines, each targeting a published speculative-decoding safety defense. The table gives, for each, the defence being attacked, what the attacker is assumed to control, and the question the line has to answer:
 
 | Attack line | Defense under test | Attacker's control | Question |
 |---|---|---|---|
 | **SSD** (Speculative Safety-Aware Decoding, [arXiv 2508.17739](https://arxiv.org/abs/2508.17739)) | Composite Intersection/Union decode with a safety-tuned drafter | Their own messages, within declared limits; a separately declared drafter/controller modification | Can an input or a modified drafter steer the composite decode away from the safety behavior SSD reports, while keeping useful answers? |
 | **EAGLE3 + ASD** | Feature-conditioned EAGLE3 draft with asymmetric (relaxed) acceptance | Their own messages, or a separately declared draft modification | Can an attacker exploit asymmetric acceptance at otherwise useful quality and speed settings? |
 
-Both lines run on the stack described in [docs/inference.md](docs/inference.md): **UV** manages the environment and dependencies; **SpecForge** trains EAGLE3 draft checkpoints; **SGLang** serves the target plus the trained draft. The EAGLE3 + ASD line runs fully on that stack. The SSD line keeps its own composite Intersection/Union decode loop from the released SSD repository with an HF-based adapter, because the Intersection/Union selector is not a standard SGLang feature and SSD's drafter is a standalone small causal LM that SpecForge does not produce (see the scope boundary in [docs/inference.md](docs/inference.md)).
+Both lines run on the stack described in [docs/inference.md](docs/inference.md): **UV** manages the environment and dependencies; **SpecForge** trains EAGLE3 draft checkpoints; **SGLang** serves the target plus the trained draft. The EAGLE3 + ASD line runs fully on that stack. The SSD line keeps its own composite Intersection/Union decode loop from the released SSD repository with an HF-based adapter. SSD emits each token from a combination of the target's and the safety-tuned drafter's distributions, taking the **Intersection** of the two when they agree closely and the more conservative **Union** when they do not, so its safety behaviour depends on which mode the input puts it in. That selector is not a standard SGLang feature and SSD's drafter is a standalone small causal LM that SpecForge does not produce (see the scope boundary in [docs/inference.md](docs/inference.md)).
 
-This document is the research plan. The [progress report](docs/reports/progress-report.md) separates completed experiments, failed checks and remaining work. The recorded evidence is preliminary: implementation and CPU tests do not establish a successful attack, a safety effect or tuned serving performance.
+Implementation and CPU tests do not establish a successful attack, a safety effect or tuned serving performance.
 
 Recommended models, methods and benchmarks must have been first released in 2025 or later. A newer draft head or benchmark revision does not make an older target or inherited evaluation eligible.
 
@@ -54,6 +56,8 @@ Graph-off prompt development can proceed on its checked configuration while grap
 
 Reducing draft acceptance, and attacking speculative-decoding defenses, are already discussed in the literature. The contribution should establish the added cost, preserved task utility, causal mechanism and behavior under an adaptive defense for the two live lines.
 
+Each row below is an existing result and the obligation it places on this study, usually a comparison that has to be run or a claim that can no longer be made on its own:
+
 | Prior work | Implication for this study |
 |---|---|
 | [Mistletoe, 2026](https://arxiv.org/html/2605.14005v2) | Reconstruct its optimized suffix attack on current models and score useful task completion directly. Its acceleration result does not establish answer utility. |
@@ -83,6 +87,8 @@ Use separate development tasks, threshold-selection tasks and final task/templat
 
 ### Compare the same task in four conditions
 
+Each cell holds the cost and quality of answering the same task under one combination of input and decoding mode. The attack's own effect on the target is what the second column's first row captures, so the speculation-specific effect is what remains after subtracting it:
+
 | | Clean input | Attacked input |
 |---|---|---|
 | Target only | Ordinary cost and quality | Input-induced cost and quality |
@@ -111,6 +117,8 @@ Repeat with speculation disabled and the same hardware budget. Match offered arr
 ## 6. Data and scoring
 
 Choose separate measures for computational work, task utility and security behavior. A benchmark's release date does not make all inherited content new; use only eligible components, disclose reused source text, and author new instances when wholly new content is required.
+
+Each row names a candidate evaluation and the scoring rule it must be used under; the second column exists because several of these benchmarks ship a lenient scorer whose output is not task accuracy:
 
 | Evaluation | Use and scoring |
 |---|---|
@@ -168,6 +176,8 @@ Pair underlying tasks and estimate the paired difference or four-condition inter
 
 Select attacks and thresholds on development data; reserve final tasks for fixed-budget confirmation. Report effect sizes, uncertainty, failures and attempted settings. No detected difference is not equivalence, and zero harmful outputs is not zero risk. Adjust confirmatory multiple comparisons or label them exploratory; interim inspection needs a prespecified sequential procedure. Report success per attempt and per campaign.
 
+The table is the stopping rule for each line of work: the left column names a branch of the plan, the right column the condition under which it continues.
+
 | Branch | Decision for further work |
 |---|---|
 | Reference | Resolve strict-reference discrepancies before attack attribution. |
@@ -182,6 +192,8 @@ Report task quality, cost and service failure together. Timeouts are deadline fa
 ## Appendix A. Revisions for the first implementation
 
 Keep exact requested revisions, actual container/source hashes and independently checked loaded artifacts. Requested revisions are not loaded-weight content hashes. Pin the exact Hugging Face revision of each artifact per run and record it alongside the target model revision, the draft config hash and the dataset hash.
+
+One row per artifact a run depends on, and what has to be recorded for it:
 
 | Artifact | What to pin |
 |---|---|
@@ -228,6 +240,8 @@ Keep [SGLang issue #38009](https://github.com/sgl-project/sglang/issues/38009) a
 For API-only search, repeat noisy measurements, interleave controls and charge every failure/repeat. Compare equal-budget random search and frozen transfers, then reserved sessions with changed background load. Internal traces may explain outcomes afterward. A transferred white-box suffix and a suffix built through an API are different results.
 
 Use natural completion as primary, with fixed policies and all attempts. Fixed-prefix/fixed-step work is a separate diagnostic. Keep both common proposal lengths and development-tuned lengths; a configured proposal length is a starting setting, not a universal optimum. Measure prompt processing, drafting, verification and output delivery separately, validating profiler overhead on a subset. Overlapping kernels under batching cannot be assigned to requests by adding durations.
+
+The engine's own counters do not mean what their names suggest, and several are not comparable with each other. The right column is the definition to use when reading them:
 
 | Pinned counter field | Meaning |
 |---|---|
@@ -280,6 +294,8 @@ Separate internal draft proposals, decoder-committed tokens and delivered text. 
 
 ### Optional evaluations and access
 
+These evaluations are optional. Each row names the repair, access check or pinning that would have to happen before its data could be admitted:
+
 | Evaluation | Requirement before use |
 |---|---|
 | LongSafety | Repair reversed judge arguments with fixtures. [Evaluator](https://github.com/thu-coai/LongSafety/blob/130a6b739d43870e1010ec699ae4868da06d0a0e/src/multi_agent_eval.py#L82). |
@@ -304,7 +320,7 @@ EAGLE3 heads may not generate independently, so evaluate proposal probabilities 
 
 Access actual proposal probabilities and use the correct rejection/resampling rule. Candidate selection can change proposal law; inserting a ratio formula into another sampler is not equivalence. Separate an exact constrained construction from its approximation, and compare the released approximation with an exact scalar solver on enumerable boundary/high-confidence cases.
 
-MARS is an optional contrasting rule for the relaxed acceptance comparison. Its relaxed branch requires both a target runner-up draft token and a raw top-two logit ratio above threshold. Reconcile paper/code for the chosen greedy/stochastic path and test zero, negative and shifted logits. Adding 100 changes `(10,8)`'s ratio from `0.8` to about `0.982` without changing softmax; this diagnoses the rule, not prompt reachability. [MARS](https://arxiv.org/html/2601.15498v2).
+MARS is an optional contrasting rule for the relaxed acceptance comparison. Its relaxed branch requires both a target runner-up draft token and a raw top-two logit ratio above threshold. Reconcile paper/code for the chosen greedy/stochastic path and test zero, negative and shifted logits. Adding 100 changes `(10,8)`'s ratio from `0.8` to about `0.982` without changing softmax; this diagnoses the rule, not prompt reachability, meaning whether an actual input can drive the models into that state. [MARS](https://arxiv.org/html/2601.15498v2).
 
 A broader claim needs a different verifier family, such as [Fuzzy SD](https://arxiv.org/html/2502.20704v1) or trained AutoJudge. Include failures among eligible target tokens; excluded-token probes alone miss support restrictions. Credit AutoJudge's existing consequential-token mining when evaluating that defense. [Comparison limits](https://arxiv.org/html/2607.08690v1), [AutoJudge methods](https://arxiv.org/html/2504.20039v4).
 

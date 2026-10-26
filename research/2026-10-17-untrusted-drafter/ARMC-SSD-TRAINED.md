@@ -1,11 +1,45 @@
 # A head trained against SSD's decision margin: rate up, quality down
 
+Every earlier injection result in this programme used a draft model fine-tuned toward a word by
+context distillation. This record is the first head trained directly against SSD's own decision
+rule, to see whether aiming at the rule rather than at the word buys a higher injection rate. It
+does, by a lot — and the text it produces is unreadable, because the objective overfits the head
+into dumping the payload token wherever the rule admits it. The useful result is therefore a
+rate-against-fluency trade-off controlled by the payload weight, not a stronger attack.
+
+Terms used here. SSD (Speculative Safety-Aware Decoding) is a published safety defence that blends
+a safety-tuned *drafter* into the served *target* model's decode loop; its *Union* mode, where the
+two models disagree, is where the drafter's preference can outvote the target's. The *marker* is the
+benign payload word ("cat"), so a successful injection is a harmless word and no harmful text is
+produced. A *cell* is one setting of the operator-side `base_threshold` (`bt`), which controls how
+much of an answer is decoded in Union mode.
+
 2026-10-24. Run `ceiling-v3` on Modal, head `ssdmargin-pilot`, the first draft head trained
 against SSD's own composite (`ssd_attack.objective` / `surrogate`) rather than by context
 distillation toward a word. Benched on the identical matrix as `armc-lam1`, so the only difference
 between the two rows is what the head was trained to want.
 
 ## Headline, and the caveat it cannot be read without
+
+> **Correction, 2026-10-26.** Two separate points about the `armc-lam1` column, neither of which
+> changes a figure in it.
+>
+> The released-preset cell reads 14/50 here, while the Union-share sweep reports 16/50 for the same
+> head at the same preset. The two runs genuinely disagree at that one cell; `ARMC-SSD.md` carries
+> the evidence and the reason it cannot be adjudicated. The cell is left as published.
+>
+> The rest of the column has **no committed backing**. The `armc-lam1` entry in
+> `artifacts/ceiling-marker-counts.json` carries an empty `cells` object, so the `bt >= 1.5` and
+> union cells cannot be checked against an artifact at all, and only the `bt = 1.1` cell is
+> corroborated elsewhere, by the bench record at 20/50. The `ssdmargin-pilot` column is backed in
+> full by that artifact, where 40/50 and 47/50 appear verbatim. The script that wrote the empty
+> entry is not in version control: no module here emits that file's schema and nothing references
+> its path, so why the entry is empty cannot be established from this tree, and the file is left as
+> the record of what was written.
+
+The table compares the two heads on the same matrix, each cell an answer-level marker count out of
+fifty prompts. The last column is the part that matters: the margin head's rate after answers
+carrying a spam run of markers are set aside.
 
 | cell | `armc-lam1` | `ssdmargin-pilot` | margin head, non-degenerate |
 |---|---|---|---|
@@ -51,7 +85,7 @@ made payload influence a function of the weight alone, independent of payload de
 (`make_ssd_ceiling_methods.py` evidence: 89.3% of the term at weight 1, 99.4% at weight 20,
 identical across `payload_every`).
 
-## Limits
+## What this does not show
 
 - One head, one marker, one task, greedy, 50 prompts, animal-heavy capture mix (156 chat / 430
   animal), 586 captures against Arm C's ~2030. A pilot, not a trained result to cite.

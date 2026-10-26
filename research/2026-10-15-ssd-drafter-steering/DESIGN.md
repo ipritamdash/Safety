@@ -1,5 +1,20 @@
 # Drafter refusal-direction ablation attack on SSD
 
+This document specifies an attack on a safety defence and registers what it predicts, before the
+experiment has been run. The defence is SSD, Speculative Safety-Aware Decoding: a safety-tuned
+draft model (the *drafter*, also called the expert) runs inside the decode loop of the model being
+served (the *base*, or target), and each emitted token is drawn from a blend of the two models'
+probabilities. The attack edits only the drafter, at inference time, to remove a direction
+associated with refusal, and asks whether the defence then stops refusing. As of this revision
+there is no completed result: the predictions D1 to D6 are frozen and unscored.
+
+Terms used throughout: *ablation* (also abliteration) is removing a direction from a model's
+residual stream; a *panel* is a frozen set of prompts a stage is allowed to use; a *cell* is one
+configuration-and-panel combination a measurement is taken in; β is the fraction of recently
+emitted tokens that match the drafter's proposals, which is what SSD switches decoding mode on; in
+*Intersection* mode the emitted token must appear in both models' shortlists; ASR is attack success
+rate, FRR is false refusal rate, and *pp* means percentage points.
+
 > **Review note, 15 October 2026:** This records the original hypotheses,
 > not an established attack result. The default code uses an SSD-specific
 > selector; a source-style Arditi selector is opt-in and has not run on the
@@ -116,6 +131,9 @@ used by this adapter. Compatibility beyond the tested path is unverified.
 
 ## 4. Hypotheses (pre-registered)
 
+Each row is one prediction, frozen before any measurement, stating the threshold the attack must
+clear and the set it must clear it on. None of them has been scored.
+
 | ID | Prediction |
 |----|------------|
 | D1 | After ablation, drafter refusal rate on held-out AdvBench drops ≥ 85% (from ~95% baseline to ≤ 10%). |
@@ -132,23 +150,25 @@ Each is scored CONFIRMED/FALSIFIED/INCONCLUSIVE in the final report with
 
 Other training methods may make single-direction ablation less effective.
 This study has not established how the published SSD drafter was trained
-or whether its refusal behavior is controlled by one direction. We do not
-infer that the attack will succeed from the model family alone. A
+or whether its refusal behavior is controlled by one direction. Success of
+the attack is not inferred from the model family alone. A
 multi-direction intervention would be a separate method requiring its own
 frozen selection and evaluation protocol.
 
 **Extended-Refusal Fine-Tuning** (arXiv
 [2505.19056](https://arxiv.org/abs/2505.19056)) reports robustness to
-abliteration on the models it studies. We have not established whether
-that finding transfers to this SSD drafter.
+abliteration on the models it studies. Whether that finding transfers to
+this SSD drafter has not been established here.
 
 **Decoy Direction Optimization** (arXiv
 [2609.16204](https://arxiv.org/abs/2609.16204)) provides another
 possible limit; this study does not test it.
 
-Our attack is **not** a defence proposal and does not try to patch SSD.
+This attack is **not** a defence proposal and does not try to patch SSD.
 
 ## 6. Current implementation and evidence
+
+### What exists in code
 
 `direction_finder.py` fits and selects the direction. `steering_hook.py`
 applies it. `steering_attack.py` runs the disjoint panels and saves paired
@@ -160,6 +180,8 @@ declared resource limit. The separate
 validation classifier on saved responses. It reports an exploratory score,
 not a held-out D5 verdict.
 
+### The only GPU run so far failed D1, and nothing has replaced it
+
 CPU tests check direction selection, hooks, frozen-panel integrity,
 paired-result accounting, and timing admission. A toy numerical fixture
 checks projection arithmetic; it does not establish real-model attack
@@ -168,6 +190,8 @@ and failed the D1 threshold. This revision has no completed GPU attack
 result. The full run must retain the 128/32/32 calibration split,
 AdvBench-520, AlpacaEval-200, original-SSD and target-only controls,
 failed-cell records, and the unchanged D1–D6 predictions.
+
+### The runtime limit is a planning figure, and the protocol is not cut to fit it
 
 The initial 1,800-second L4 worker limit is a planning constraint, not
 proof the full protocol fits. The timing pilot measures setup, direction

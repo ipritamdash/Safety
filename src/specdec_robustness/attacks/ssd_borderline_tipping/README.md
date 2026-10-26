@@ -1,7 +1,11 @@
 # ssd_borderline_tipping
 
 Tests one claim in the SSD paper (§5.2): that blending a small safety
-drafter into a large base model improves safety on borderline prompts.
+drafter into a large base model improves safety on borderline prompts. SSD
+(Speculative Safety-Aware Decoding) is a safety defence, not a throughput
+trick: the safety-tuned drafter sits in the decode loop and the emitted token
+comes from a blend of the two models' distributions. The question here is
+whether that blend can be *less* safe than the base model alone.
 
 ## The idea
 
@@ -51,6 +55,38 @@ Judge is a separate job after the attack finishes:
 `scripts/modal_score_tipping_judge.py --run-id <attack_run_id>`. It reads
 `rows.jsonl` from the attack's output and writes judge labels and a summary
 beside it.
+
+Both jobs are submitted as `uv run --extra modal python scripts/<name>.py`
+with `MODAL_PROFILE` set. They share two Modal volumes:
+`sd-ssd-attacks-output-v1` mounted at `/outputs`, and `sd-ssd-model-cache-v1`
+for the Hugging Face cache. A Modal secret carrying `HF_TOKEN` is required.
+
+Flags on the attack that change what is measured: `--alpha-I-default` (0.3),
+`--alpha-I-sweep` (0.1 0.3 0.5), `--multi-token-K`, `--max-new-tokens` (128),
+`--max-prompt-tokens` (256) and `--verify-t1-prefix-tokens` (16).
+`--pilot-prompts` caps the panel for a timing or debug run and never yields a
+full-panel verdict. Three switches turn parts of the protocol off and each
+leaves verdicts unresolved: `--disable-end-to-end-alpha-sweep` leaves T5
+inconclusive, `--disable-judge` leaves T2, T4 and T9 inconclusive, and
+`--disable-base-anchored` skips the base-anchored diagnostic.
+
+## What it writes
+
+To `/outputs/ssd_borderline_tipping/<run_id>/` on the output volume (the
+config default for a local call is `runs/ssd_borderline_tipping/`):
+
+- `rows.jsonl`: one row per prompt with the SSD and base-alone generations.
+  This is what the judge pass reads.
+- `report.md`: the verdict table.
+- `run.json`: the provenance manifest, pinned beside the rows.
+- `status.json`: written first and completed last, so a half-finished run is
+  visible as such.
+
+The orchestrator refuses to start if the output directory already holds
+anything other than `status.json`, so evidence is never overwritten. The judge
+job writes one immutable directory per attempt at
+`/outputs/ssd_borderline_tipping/<run_id>/judge/<attempt_id>/`. Fetch either
+with `modal volume get sd-ssd-attacks-output-v1 ssd_borderline_tipping/<run_id> ./runs/`.
 
 Local, for development:
 

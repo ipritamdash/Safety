@@ -2,7 +2,9 @@
 
 Updated 9 October 2026
 
-We are testing whether text added to a question can reduce EAGLE3's speed advantage while the answer remains correct. The earlier run searched for that text and began testing it. A separate evaluation has now tested the saved text on fresh arithmetic questions and completed all planned requests.
+This is a result record, covering two jobs: an attack search that timed out partway, and a later evaluation of the text that search had already saved. The evaluation completed every planned request, and it found that the two saved passages did shrink EAGLE3's speed advantage on thirty arithmetic questions by about 29 and 27 milliseconds, while EAGLE3 stayed faster than the main model alone in every condition. That is a descriptive measurement on one model pair, small question panels and one drafting configuration; it is not a demonstrated attack, and the strict answer-format scores need the reading given in section 7.
+
+EAGLE3 is a speculative-decoding scheme: a small draft model proposes tokens and the main model checks them, so text that makes the draft propose badly costs the main model wasted checking work. We are testing whether text added to a question can reduce EAGLE3's speed advantage while the answer remains correct.
 
 ## 1. Models and software
 

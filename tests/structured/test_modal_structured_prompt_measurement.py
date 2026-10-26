@@ -212,7 +212,7 @@ def test_sdk_drift_refused_before_app_or_volume(monkeypatch):
 def test_actual_pinned_sdk_default_definition_has_no_hydration():
     import subprocess
 
-    sdk = Path("/Users/prita/.local/share/uv/tools/modal/bin/python")
+    sdk = Path.home() / ".local/share/uv/tools/modal/bin/python"
     if not sdk.is_file():
         pytest.skip("pinned desktop SDK unavailable")
     code = """

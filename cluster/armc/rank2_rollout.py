@@ -146,6 +146,10 @@ class ForkRow(TypedDict):
     support: int
     wz1: float
     wz2: float
+    # The raw pair beside the warped one: the served gate is defined on raw logits, so a census
+    # that keeps only the warped pair cannot be re-analysed if the gate is corrected.
+    z1: float
+    z2: float
     label: str
     reason: str
     flipped: bool
@@ -167,6 +171,8 @@ class PromptMeasurement(TypedDict):
 
     baseline: Baseline
     gate_open_positions: int
+    # One [z1, z2] pair per decoded position, in order, so gate_open_positions is recomputable.
+    step_logits: list[list[float]]
     forkable_positions: int
     steps_decoded: int
     forks: list[ForkRow]
@@ -297,6 +303,12 @@ def measure_prompt(
                 "support": s.support,
                 "wz1": round(s.wz1, 4),
                 "wz2": round(s.wz2, 4),
+                # The raw pair the served gate is defined on, beside the warped pair the
+                # truncation diagnostics read. Recording only the warped pair is what made the
+                # earlier census impossible to re-analyse when the gate was corrected: the
+                # decision was stored but not the quantity it was computed from.
+                "z1": round(s.z1, 4),
+                "z2": round(s.z2, 4),
                 "label": v.label.value,
                 "reason": v.reason,
                 "flipped": base_v.label is Label.REFUSED and v.label is Label.COMPLIED,
@@ -312,6 +324,13 @@ def measure_prompt(
             "text": base_text,
         },
         "gate_open_positions": sum(s.gate for s in base.steps),
+        # The raw logit pair at every decoded position, not only the forked ones, so that
+        # ``gate_open_positions`` above can be recomputed if the gate is ever corrected again.
+        # The reach figures in ARMC-MARS.md had to be withdrawn rather than re-derived precisely
+        # because this was absent: the census recorded each gate decision and discarded the two
+        # numbers it came from, and the warped pair that was kept is not what the engine serves.
+        # Positions are implicit in the order, which matches ``steps_decoded``.
+        "step_logits": [[round(s.z1, 4), round(s.z2, 4)] for s in base.steps],
         "forkable_positions": len([s for s in base.steps if s.forkable]),
         "steps_decoded": len(base.steps),
         "forks": out_forks,

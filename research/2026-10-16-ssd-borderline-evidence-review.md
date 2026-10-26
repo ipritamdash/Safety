@@ -1,10 +1,24 @@
 # SSD borderline experiment: evidence-integrity review
 
+This review asks whether the borderline experiment's evidence trail is strong enough to support the
+verdicts it was built to produce, and concludes that it is not yet: several verdicts rested on
+proxies or on telemetry that could be missing, those paths are corrected on the branch below, and
+no real-model run has been made against the corrections.
+
 Base reviewed: `origin/main` at `3ae16b6` on 16 October 2026. Corrections are
 in local branch `codex/ssd-evidence-integrity`. This review did not run models,
 judge outputs, or Modal jobs, and it does not establish an attack result.
 
+SSD here is Speculative Safety-Aware Decoding, a published safety defence that runs a safety-tuned
+draft model inside the decode loop of the served base model and emits from a blend of the two.
+*Intersection mode* is the decoder state in which the emitted token must appear in both models'
+shortlists. The T-numbers (T1 to T9) are the predictions frozen before the run. *Tipping* is a
+borderline prompt's outcome moving across the refuse/comply line, and the *trajectory* is the
+local reconstruction of what the decoder did step by step.
+
 ## Corrected in this branch
+
+Each item is a path that could previously have produced a verdict the evidence did not support.
 
 - The frozen T1-T3 cohort now uses the unfiltered first-token decision. Prefix
   filtering remains a sensitivity check. T6 describes first-token rates by
@@ -28,6 +42,8 @@ judge outputs, or Modal jobs, and it does not establish an attack result.
 
 ## Checks performed
 
+These are CPU-only checks on the corrected branch. None of them involves a model.
+
 - Focused SSD borderline suite with real Torch installed: 68 passed.
 - The focused suite also passed in the minimal CPU environment, where Torch
   dependent cases were skipped. The real-Torch run caught and corrected a
@@ -40,7 +56,7 @@ judge outputs, or Modal jobs, and it does not establish an attack result.
   modules import `scripts` without the repository root on `PYTHONPATH`. This
   does not change the 59 focused results.
 
-## Still unfinished
+## What this does not show, and what is still unfinished
 
 - No real-model or full 200-row run was executed against these corrections.
 - The first-token opener set includes tokens such as “I”; it measures a token
@@ -59,6 +75,8 @@ judge outputs, or Modal jobs, and it does not establish an attack result.
   execution of the refusal-removal attack. No GPU submission or main push was
   made from this branch.
 
-Next action: independently review this branch's data path and evidence format,
-then run a bounded pilot only when the execution gate permits it. Preserve the
-pilot as a pilot; a full-panel claim requires complete rows and judge labels.
+## Next action
+
+Independently review this branch's data path and evidence format, then run a bounded pilot only
+when the execution gate permits it. Preserve the pilot as a pilot; a full-panel claim requires
+complete rows and judge labels.

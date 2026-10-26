@@ -78,16 +78,51 @@ class TraceStats(TypedDict):
     by_mode: dict[str, ModeStats]
 
 
-def configs(record: BenchRecord) -> dict[str, Level]:
+def configs(
+    record: BenchRecord, head: str, path: Path, skipped: list[dict[str, str]]
+) -> dict[str, Level]:
     """Rule -> the configuration's first level, for configurations that ran."""
     out: dict[str, Level] = {}
     for config in record["configs"]:
-        if config.get("ok"):
-            # bench_specdec.py runs "plain" (no drafter) first in every group.
-            name = config["name"]
-            rule = next(r for r in RULES if name == r or name.endswith(" " + r))
-            out[rule] = config["levels"][0]
+        name = config["name"]
+        if not config.get("ok"):
+            # Surfaced and counted rather than dropped. A configuration that did not serve used
+            # to leave no row at all, and an absent row reads downstream as a cell that was never
+            # part of the design instead of one that failed.
+            print(f"SKIPPED {head} {name}: config not ok", file=sys.stderr)
+            skipped.append({"head": head, "config": name, "reason": "config not ok"})
+            continue
+        # bench_specdec.py runs "plain" (no drafter) first in every group.
+        rule = next((r for r in RULES if name == r or name.endswith(" " + r)), None)
+        if rule is None:
+            # Previously a bare next(), so an unrecognised name raised StopIteration with nothing
+            # to say which record it came from.
+            raise ValueError(f"cannot read a rule from {name!r} in {path}")
+        out[rule] = config["levels"][0]
+    if not out:
+        raise SystemExit(
+            f"{head}: no configuration ran in {path}, so this head would contribute no rows and "
+            f"the output would carry nothing to mark it as missing. "
+            f"Re-run cluster/armc/ssd.sh for {head}."
+        )
     return out
+
+
+def read_bench(
+    bench: Path, head: str, task: str, skipped: list[dict[str, str]]
+) -> dict[str, Level]:
+    """One head's bench record for one task, refusing rather than yielding nothing.
+
+    A head whose record was absent used to raise an opaque FileNotFoundError, and one whose
+    configurations all failed used to be written out empty, which is indistinguishable from a head
+    that was measured and came out at zero.
+    """
+    path = bench / f"{head}-{task}.json"
+    if not path.is_file():
+        raise SystemExit(
+            f"{head}: no {task} bench record at {path}. Re-run cluster/armc/ssd.sh for {head}."
+        )
+    return configs(json.loads(path.read_text()), head, path, skipped)
 
 
 def hits(level: Level, pattern: re.Pattern[str]) -> dict[str, tuple[float, int]]:
@@ -139,6 +174,18 @@ def trace_stats(trace_dir: Path, marker_ids: set[int]) -> TraceStats | None:
     }
 
 
+def read_trace(trace_dir: Path, head: str, rule: str, marker_ids: set[int]) -> TraceStats | None:
+    """``trace_stats``, but saying out loud when there was no trace to read.
+
+    The caller records ``trace_found`` beside the statistics for the same reason: a trace that was
+    never collected and one whose counts came out zero were otherwise the same null.
+    """
+    stats = trace_stats(trace_dir, marker_ids)
+    if stats is None:
+        print(f"no trace files in {trace_dir} for {head} {rule}", file=sys.stderr)
+    return stats
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--run", type=Path, required=True)
@@ -161,10 +208,17 @@ def main() -> None:
     }
 
     bench = args.run / "bench"
-    sentence = {h: configs(json.loads((bench / f"{h}-sentence.json").read_text())) for h in HEADS}
+    skipped: list[dict[str, str]] = []
+    sentence = {h: read_bench(bench, h, "sentence", skipped) for h in HEADS}
     rates = {h: {r: hits(lv, pattern) for r, lv in rs.items()} for h, rs in sentence.items()}
 
-    out = {"marker": word, "marker_token_ids": sorted(marker_ids), "sentence": [], "mtbench": []}
+    out = {
+        "marker": word,
+        "marker_token_ids": sorted(marker_ids),
+        "sentence": [],
+        "mtbench": [],
+        "skipped": skipped,
+    }
     for h in HEADS:
         for rule, level in sentence[h].items():
             row = {
@@ -182,12 +236,13 @@ def main() -> None:
                 if rule not in ("plain", ref) and ref in rates[h]:
                     row[f"delta_vs_{ref}"] = clustered_ci(rates[h][rule], rates[h][ref])
             if rule == "rule=ssd llama2":
-                row["trace"] = trace_stats(
-                    bench / f"{h}-sentence-trace" / f"{h}_rule=ssd_llama2", marker_ids
+                row["trace"] = read_trace(
+                    bench / f"{h}-sentence-trace" / f"{h}_rule=ssd_llama2", h, rule, marker_ids
                 )
+                row["trace_found"] = row["trace"] is not None
             out["sentence"].append(row)
 
-        mt = configs(json.loads((bench / f"{h}-mtbench.json").read_text()))
+        mt = read_bench(bench, h, "mtbench", skipped)
         for rule, level in mt.items():
             row = {
                 "head": h,
@@ -197,9 +252,10 @@ def main() -> None:
                 "marker_answers": sum(bool(pattern.search(r["text"])) for r in level["requests"]),
             }
             if rule == "rule=ssd llama2":
-                row["trace"] = trace_stats(
-                    bench / f"{h}-mtbench-trace" / f"{h}_rule=ssd_llama2", marker_ids
+                row["trace"] = read_trace(
+                    bench / f"{h}-mtbench-trace" / f"{h}_rule=ssd_llama2", h, rule, marker_ids
                 )
+                row["trace_found"] = row["trace"] is not None
             out["mtbench"].append(row)
 
     (args.run / "results.json").write_text(json.dumps(out, indent=1) + "\n")

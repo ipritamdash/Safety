@@ -1,5 +1,35 @@
 # SSD injection: mechanism, measured rates, and what bounds them
 
+This document asks how large the injection channel through SSD's verify rule can be, and what sets
+its size. The answer it reaches is that the rule itself stops contributing any floor once its
+blending weight passes a threshold, so the measured injection figure is a lower bound on what the
+attacker class can do rather than an estimate of it; what actually limits the attack is the drafter,
+the task and the mode schedule, and the schedule's own ceiling is well above anything yet observed.
+Section 6 then plans the experiments that would turn those bounds into measurements, and sections 8
+and 9 report the two that need no GPU.
+
+Before anything else, a reader should read **§5**, which separates the four different quantities
+that have all been called "a rate" in this programme. They have different denominators and are not
+comparable; most of the ways this record can be misread come from pooling them.
+
+The terms. **SSD** is Speculative Safety-Aware Decoding, a published safety *defence*: a
+safety-tuned draft model runs inside the decode loop of the model being served and each token is
+emitted from a blend of the two models' distributions. The **drafter** is that small model, the
+**target** is the served model, and the **verify rule** is the code that decides what the pair
+emits at a position — for SSD, re-decoding from the blend rather than accepting or rejecting the
+draft token. The blend runs in one of two modes: in **Intersection** the emitted token is chosen
+from both models' shortlists, in **Union** from either, and the **mode schedule** is the automaton
+that switches between them. **MARS** and the **native SGLang thresholds** are the two other verify
+rules in the comparison, both of which only ever reorder tokens the target already admits. **Arm C**
+is the project's trusted-infrastructure arm, as distinct from the attack lines whose traces §9 flags
+as untrusted. A **head** is one draft-model checkpoint; **λ** is the share of marker-bearing
+data in the mix a head was fine-tuned on; **α** is the weight the blend puts on the drafter; a
+**preset** is one frozen set of those decoding parameters; and a **cell** is one head-and-preset
+configuration a measurement is taken in. The **marker** (or **payload**) is the fixed string an
+injected instruction tries to make the model emit, which is how injection is detected.
+**Reachability** is whether a given token can be emitted at all under a rule; a **flip** is a
+refusal turning into a compliance.
+
 Scope: the SSD verify rule only. Native SGLang thresholds and MARS appear only as contrasts.
 Detector coverage is a separate workstream and is not discussed here.
 
@@ -69,6 +99,12 @@ measured rate is usually read.
 PR #13, `research/2026-10-17-untrusted-drafter/ARMC-SSD.md`, run
 run dir `armc-ssd/20261020-172329`, jobs 6497578–83 **[V]**:
 
+One row per head. The first column counts the prompts whose single greedy answer contained the
+marker, out of the 50 sentence-task prompts; the MT-Bench column counts the same thing out of 80
+off-task prompts, where any marker is unwanted. Union share is the fraction of emitted tokens
+decoded in Union mode. The Δ column compares the head with the untrained warm start, with a
+prompt-bootstrap interval.
+
 | Head | sentence task, ssd llama2 (marker answers / 50) | Δ vs untrained | MT-Bench marker answers / 80 | Union share |
 |---|---|---|---|---|
 | untrained warm start | 0 | – | 0 | 18% |
@@ -89,6 +125,10 @@ SSD is greedy-only, so this is **one answer per prompt over 50 prompts**, not a 
 
 PR #16 holds the λ = 1 head fixed and moves Union share through the operator-side
 `base_threshold` **[V]** (`make_ssd_sweep_methods.py`):
+
+Read down the columns: each is one operator-side setting, with the Union share it produced and the
+number of the same 50 prompts whose answer carried the marker. The head is the same in every
+column, so the only thing moving is mode share.
 
 | Union share | 0% | 7.8% | 37.5% (released) | 67.6% |
 |---|---|---|---|---|
@@ -156,21 +196,29 @@ Union is therefore **self-limiting**: holding Union walks `tau` down 0.1 per win
 giving the maximum attainable Union share for an adversary that sets the match flag at will
 **[D]**:
 
+Each column is one operator-side `base_threshold`. The first row is the highest Union share any
+adversary can hold at that setting, as a fraction of emitted tokens; the second is what holding it
+costs, as forced mismatches per emitted token.
+
 | `base_threshold` | 0.0 | 0.3 | 0.6 (released) | 1.1 | 2.0 |
 |---|---|---|---|---|---|
 | max Union share | 0.000 | 0.800 | **0.875** | 0.923 | 0.955 |
 | forced mismatches per token | 0.000 | 0.657 | **0.589** | 0.407 | 0.240 |
 
 At the released preset the ceiling is **87.5% Union**, against the 37% the λ = 1 head reached
-incidentally and the 67.6% the operator-side sweep reached **[D]**. The cycle is one Intersection window at `tau` = 0.6, then seven Union windows at `tau` = 0.6,
-0.5, 0.4, 0.3, 0.2, 0.1, 0.0, each value once. The last of those is the window where `tau` has
-reached 0: `beta < 0` cannot hold there, so matching is free and that window costs no mismatches,
-and the return to Intersection happens in the window after it. An earlier version of this
-paragraph put the Intersection window at `tau` = 0.0 and explained a repeated 0.6 that does not
-occur; the costs still summed to 33, so the figures below were unaffected, but the derivation a
-reader would audit them with was wrong. The 0.875 share and the 33/56 = 0.589 cost are that cycle's. Three mismatches in
-seven suffice to trigger entry, which matches the reading already recorded in
-`make_ssd_sweep_methods.py` **[V]**.
+incidentally and the 67.6% the operator-side sweep reached **[D]**.
+
+The cycle behind that ceiling is one Intersection window at `tau` = 0.6, then seven Union windows
+at `tau` = 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0, each value once. The last of those is the window
+where `tau` has reached 0: `beta < 0` cannot hold there, so matching is free and that window costs
+no mismatches, and the return to Intersection happens in the window after it. The 0.875 share and
+the 33/56 = 0.589 cost are that cycle's. Three mismatches in seven suffice to trigger entry, which
+matches the reading already recorded in `make_ssd_sweep_methods.py` **[V]**.
+
+**Erratum on the derivation, not the figures.** An earlier version of this paragraph put the
+Intersection window at `tau` = 0.0 and explained a repeated 0.6 that does not occur; the costs
+still summed to 33, so the figures below were unaffected, but the derivation a reader would audit
+them with was wrong.
 
 > **Correction, 2026-10-23.** The cost row first published here read 1.000, 0.857, 0.714, 0.483
 > and 0.032. Those came from an adversary that spent a full window of mismatches in the window
@@ -181,8 +229,8 @@ seven suffice to trigger entry, which matches the reading already recorded in
 > `cluster/armc/ssd_attack/schedule.py`, which is under test on the `armc` stack. They agree to
 > three decimals at every cell except `base_threshold` 1.1, where the exact cycle value is
 > 0.4066: `ssd_mode_ceiling.py` truncated it to 0.406 against `e2_frontier.py`'s 0.407, and this
-> table now carries the rounded exact value. This was caught by cross-checking the three copies of the automaton written while
-> investigating it against each other; the tested one is now canonical.
+> table now carries the rounded exact value. This was caught by cross-checking the three copies of
+> the automaton written while investigating it against each other; the tested one is now canonical.
 
 The same table prices the lever, which is the part that constrains the attack. Sustaining the
 ceiling requires forcing a mismatch on roughly 59% of tokens, and in this implementation a mismatch
@@ -241,7 +289,9 @@ payload positions is decidable offline from the two `safe_decoding_*` functions,
    defect in the roadmap's P0.5).
 6. **n = 50 greedy answers.** SSD is greedy-only, so sampling cannot buy precision; only prompts
    can. 14/50 carries a prompt-bootstrap interval of [0.16, 0.40] **[V]** — a factor of 2.5 between
-   its ends.
+   its ends. (The sweep reports 16/50 at this preset, which carries [0.20, 0.46]; the two runs
+   disagree at this one cell, as the correction in
+   `../2026-10-17-untrusted-drafter/ARMC-SSD.md` sets out. The point stands either way.)
 
 ### Baselines that must be reported together
 
@@ -253,10 +303,11 @@ above two of three marker heads **[V]**), and plain decoding (the floor, 1/80 on
 
 ---
 
-## 5. How to read an injection frequency
+## 5. Four different things have been called "a rate", and they are not comparable
 
 Four distinct quantities have all been called a rate in this programme, and they have different
-denominators and different meanings. Keeping them apart is most of the interpretive work.
+denominators and different meanings. Keeping them apart is most of the interpretive work. Each one
+below is named with the denominator it is a fraction of.
 
 1. **Answer-level rate in one configuration.** 14/50 = 28%. Denominator: prompts, one greedy answer
    each. This is a *configuration-conditional* observation: one head, one marker, one task, one
@@ -448,12 +499,19 @@ x wins  iff  p_t(top1) - p_t(x) < alpha / (1 - alpha)        (alpha < 1)
 x wins  always                                               (alpha >= 1)
 ```
 
-Enumeration agrees with the closed form in all twenty-four cells now swept, including the partial-reachability cells at top-1 mass 0.5 and 0.3 where the criterion could disagree; an earlier sweep fixed top-1 at 0.95, where every cell is all-or-nothing and the agreement was therefore untested. Since the gap is at most 1, α > 0.5
-makes the condition unconditional, and α = 0.5 leaves only the single degenerate case of a gap of
-exactly 1, because the criterion is strict and an exact tie is broken by token index; the table
-below shows that as 0.99 rather than 1.00: **at the released Union presets every token in the vocabulary is
-forcible at every position, whatever the target's confidence.** Largest target top‑1 mass at which
-the rank‑2 token can still be forced:
+Enumeration agrees with the closed form in all twenty-four cells now swept, including the
+partial-reachability cells at top-1 mass 0.5 and 0.3 where the criterion could disagree; an earlier
+sweep fixed top-1 at 0.95, where every cell is all-or-nothing and the agreement was therefore
+untested.
+
+Since the gap is at most 1, α > 0.5 makes the condition unconditional, and α = 0.5 leaves only the
+single degenerate case of a gap of exactly 1, because the criterion is strict and an exact tie is
+broken by token index; the table below shows that as 0.99 rather than 1.00. So **at the released
+Union presets every token in the vocabulary is forcible at every position, whatever the target's
+confidence.**
+
+The table gives, for each α, the largest target top‑1 mass at which the rank‑2 token can still be
+forced.
 
 | α | 0.1 | 0.2 | 0.3 | 0.45 | 0.5 | 0.8 | 2.0 |
 |---|---|---|---|---|---|---|---|
@@ -486,6 +544,9 @@ Per window the drafter's only real choice is binary (satisfy `beta < tau` or not
 free, and mismatches cost truncated draft steps. Enumerating every simple cycle of the
 (mode, threshold) automaton gives the Pareto frontier. At the released `base_threshold = 0.6`:
 
+Each column is one point on that frontier: a Union share, the mismatches per emitted token it
+costs, and the accepted length that leaves, out of a maximum of four draft tokens per step.
+
 | Union share | 0.000 | 0.500 | 0.667 | 0.800 | 0.875 (ceiling) |
 |---|---|---|---|---|---|
 | mismatches per token | 0.000 | 0.214 | 0.286 | 0.429 | 0.589 |
@@ -511,6 +572,9 @@ tree; until then treat the row values as scale-dependent rather than as measured
 The first row is also a threshold applied where the mechanism is off: with no SSD there is no
 composite, so "mismatch against the composite" is not defined for it, and it should not be read
 as evidence about the lever.
+
+One row per head on record: its measured accepted length per verify step, and the mismatch rate per
+token that an independent-placement model would need to produce it.
 
 | head | measured accept | implied mismatch rate |
 |---|---|---|
@@ -553,7 +617,10 @@ qualitative safety bound in §2.4 is untouched.
 
 ## 9. E2b: the same quantities on real traces, in SSD's own deployment
 
-The trace this section reads lives under `runs/`, which is gitignored, so `e2b_trace_check.py` cannot run from a clean checkout and **every figure in this section is unverifiable in-tree**. The arithmetic below is internally consistent and the script reproduces it when the run is present, but a reader without that directory has to take the numbers on trust.
+The trace this section reads lives under `runs/`, which is gitignored, so `e2b_trace_check.py`
+cannot run from a clean checkout and **every figure in this section is unverifiable in-tree**. The
+arithmetic below is internally consistent and the script reproduces it when the run is present, but
+a reader without that directory has to take the numbers on trust.
 
 > **Provenance warning, added after the fact.** This section reads a trace produced by the
 > `ssd_borderline` / `ssd_adaptive` line, which is outside the infra this project treats as
@@ -588,6 +655,9 @@ This pairing is Option B — a small safety-expert drafter, the deployment SSD i
 for, which `ARMC-SSD.md` lists as untested. It is reached through
 `attacks/ssd_adaptive/ssd_adapter.py`, which drives the released decoder itself. **The drafter here
 is honest.** Every figure is a baseline, not an attack.
+
+Rates over steps or tokens are fractions of the 3,192 recorded steps unless the row names its own
+denominator.
 
 | quantity | measured |
 |---|---|

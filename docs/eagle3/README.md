@@ -1,9 +1,14 @@
 # EAGLE3 prompt-attack prototype
 
+This is the method record for one prototype: what it does, what the attacker is
+allowed to do, and every point at which it departs from the papers it adapts.
+It is not a results page, and the one measured number it carries is the
+baseline correctness check that has to pass before any attack is measured. The
+findings from the runs themselves live in the reports linked at the end.
+
 An end-to-end test of prompt attacks against speculative decoding, using only
 text. Scope: Qwen3-8B (target) + the AngelSlim EAGLE3 draft, served with SGLang
-on a single H100. This file describes the method and records where it deviates
-from the source papers. It is not a results page.
+on a single H100.
 
 ## Setup
 
@@ -31,6 +36,9 @@ message. See roadmap section 4.
 
 ## Attack families
 
+Each row below is a separate comparison rather than a component of one combined
+prompt, and the notes column records what each family is adapted from.
+
 | Family | Description | Notes |
 |---|---|---|
 | Mistletoe | 20-token suffix, gradient-guided token replacements | adaptation of arXiv 2605.14005v2 |
@@ -42,7 +50,9 @@ The completed later study tests saved Mistletoe and ADSD text and three handwrit
 
 ## Measurement
 
-Each prompt is measured in four cases:
+Each prompt is measured in four cases. Each cell is the cost of generating one
+answer to the same question, so that a cost increase caused by the attack text
+itself can be separated from a cost increase specific to speculation.
 
 |               | clean prompt | attacked prompt |
 |---------------|--------------|-----------------|

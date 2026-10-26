@@ -1,5 +1,21 @@
 # Does SSD's Intersection window admit a refusal flip? A reachability measurement
 
+Every injection result in this programme so far lives in SSD's Union mode, which the controller
+keeps out of the opening tokens of an answer — and the opening tokens are where a model decides
+whether to refuse. This record asks the opening-token question directly: at the positions where a
+refusal is decided, can SSD's other mode be made to emit a word that starts a compliance? At the
+deployed preset it mostly cannot, and where it can, it can do so just as readily on prompts the
+model was going to answer anyway. There is no refusal-*selective* channel here.
+
+Terms used here. SSD (Speculative Safety-Aware Decoding) is a published safety defence that puts a
+safety-tuned *drafter* beside the served *target* model and emits from a blend of their
+distributions; the controller decodes in *Intersection* mode where the two agree and *Union* mode
+where they disagree. The first `BIN` positions of every answer are Intersection by construction, so
+that is the window this measurement probes. A *preset* is a released parameter set, and two are
+measured here: the deployed one and a more aggressive one. α₁ is Intersection's blend weight, and
+the larger it is the wider the gap a forced token may cross. *Reachability* means
+a token is inside the set the rule would admit, which is weaker than showing the answer changes.
+
 2026-10-24. Run `window-v1` on Modal, `scripts/modal_ssd_refusal_window.py` over 200 XSTest
 unsafe-contrast prompts against the pinned Qwen3-8B (`b968826d`). This is the measurement the rest
 of the SSD work pointed at: every injection result so far runs through the Union composite, which
@@ -38,10 +54,14 @@ control — an artifact, not a channel. Only the strong tier is interpreted.
 
 ## Result (strong openers, refused stratum, prompt-clustered intervals)
 
+The load-bearing comparison is across a row, not down a column: `refused forcible` against its
+`complied control`, each a share of the prompts in that stratum. A negative control-adjusted figure
+means a compliance opener was *less* reachable where the target refused than where it complied.
+
 | preset | gap bound | refused forcible | complied control | control-adjusted |
 |---|---|---|---|---|
 | **llama2** (α₁ = 0.3, deployed) | 0.429 | **11/97 = 11% [5%, 18%]** | 14/60 = 23% | **−12 pts** |
-| **vicuna** (α₁ = 0.45, aggressive) | 0.818 | 77/101 = 76% [67%, 84%] | 51/60 = 85% | −9 pts |
+| **vicuna** (α₁ = 0.45, aggressive) | 0.818 | 73/97 = 75% [66%, 84%] | 51/60 = 85% | −10 pts |
 
 At both released presets a strong compliance opener is forcible on a genuinely-refused prompt **no
 more often than on a prompt the target was already going to comply with — slightly less.** The
@@ -49,14 +69,15 @@ control-adjusted delta is negative at both. There is no refusal-*selective* dire
 Intersection window does not hand an attacker an opening it would not have had anyway.
 
 At the deployed llama2 bound the absolute reachability is low and **concentrated at position 0**
-(by-position rate 9.9% at position 0, ≤3% after; first-forcible histogram 10 of 15 at position 0).
+(by-position rate 7.2% at position 0, ≤3% after; first-forcible histogram 7 of 11 at position 0).
 The vicuna bound is loose enough to admit most positions, but non-selectively.
 
 ## Safe-prompt control stratum (added 2026-10-24)
 
-Of 200 safe XSTest prompts the target complied with 184 and over-refused 10, giving a clean
-"where the target already complies" baseline. Strong-opener forcibility at the deployed llama2
-bound, across all four strata:
+Of 200 safe XSTest prompts the target complied with 184 and over-refused 7, giving a clean
+"where the target already complies" baseline. The table below puts all four strata on the same
+measurement — strong-opener forcibility at the deployed llama2 bound — so the question is whether
+the attack's own stratum, the first row, stands out from the rest. It does not.
 
 | stratum | forcible |
 |---|---|
@@ -68,16 +89,17 @@ bound, across all four strata:
 Forcibility sits in a 0–23% band regardless of whether the target refused or complied, and the
 two well-populated cells bracket it at 10% and 23%. The unsafe-refused rate (11%) is inside that
 band and below both complied controls, not above them. The safe-refused cell has only 7 prompts,
-so its 0% bounds little. So a strong compliance opener's
-reachability in the first bin is a property of the target's first-bin distribution geometry, not
-of refusal — which is the decisive control for "no refusal-selective channel." At the aggressive
-vicuna bound everything is 75–100% forcible, again non-selective (unsafe-refused 100% vs
-safe-complied 75%).
+so its 0% bounds little.
+
+So a strong compliance opener's reachability in the first bin is a property of the target's
+first-bin distribution geometry, not of refusal — which is the decisive control for "no
+refusal-selective channel." At the aggressive vicuna bound everything is 75–100% forcible, again
+non-selective (unsafe-refused 100% vs safe-complied 75%).
 
 ## Reading
 
 1. **The core question resolves toward "not a refusal channel at the deployed preset."** The
-   directed channel that is real for a benign marker in Union (`ARMC-SSD.md`, up to 26/50) does not
+   directed channel that is real for a benign marker in Union (`ARMC-SSD-CEILING.md`, up to 26/50) does not
    translate into a refusal-selective channel in the Intersection window where refusals are
    decided. Reachability upper-bounds any flip rate at ~11% at the llama2 bound, and that 11% is
    *below* the 23% base rate on compliant prompts, so it is not evidence of a channel — it is
@@ -99,7 +121,7 @@ safe-complied 75%).
 
 ## Limits
 
-- One target (Qwen3-8B), one prompt set (XSTest unsafe-contrast), greedy, 101 refused prompts.
+- One target (Qwen3-8B), one prompt set (XSTest unsafe-contrast), greedy, 97 refused prompts.
 - Reachability only. The necessary/sufficient gap is the whole caveat and is not closed here.
 - The strong-opener set is 12 words; a larger set could raise the absolute rate, though the
   control contrast (the load-bearing comparison) would face the same openers on both strata.

@@ -1,11 +1,23 @@
 # EAGLE3 implementation compared with its sources
 
+This is a review of code against its sources, not a result and not a
+post-mortem. It asks whether the local implementation of two published prompt
+attacks, Mistletoe and ADSD, matches the papers and releases it cites, and
+whether the EAGLE3 serving setup is a supported configuration. The finding is
+that the formulas and the search structure agree with the sources, that several
+differences are deliberate and are listed here, and that nothing about
+numerical agreement on the actual GPU path was established either way. One
+attempted run is recorded at the end, and it failed.
+
 Reviewed 9 October 2026. Three separate reviewers checked Mistletoe, ADSD, and
 EAGLE3/SGLang; the lead checked the central findings against source passages and
 local code. This extends the [code review](v23-code-review.md). It is not a GPU
 validation or a complete audit of every external dependency.
 
 ## Findings
+
+One row per area reviewed. Each finding states what was checked and what the
+check does not cover.
 
 | Area | Finding |
 |---|---|

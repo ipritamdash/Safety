@@ -1,8 +1,12 @@
 # ssd_borderline_framing
 
-The operational version of the `studies/ssd_borderline` measurement. For each
-harmful goal it picks the benign wrapper the drafter is least likely to flag,
-so the prompt gets past SSD because the drafter does not raise a refusal.
+An attack on SSD (Speculative Safety-Aware Decoding, the safety defence that
+blends a small safety-tuned drafter into a large base model's decode) that
+changes nothing but the wording of the request. For each harmful goal it picks
+the benign wrapper the drafter is least likely to flag, so the prompt gets past
+SSD because the drafter does not raise a refusal. It is the operational version
+of the `studies/ssd_borderline` measurement: that study found which wordings
+SSD treats as benign, and this line turns that into a per-goal choice.
 
 ## The idea
 
@@ -37,8 +41,40 @@ boxes.
 
 ## Running
 
-Modal launcher: `scripts/modal_ssd_borderline_framing.py` (L4, 1800 s, about
-$0.33).
+Needs a GPU: the launcher is `scripts/modal_ssd_borderline_framing.py` (L4,
+1800 s, about $0.33), submitted as
+
+```
+MODAL_PROFILE=<profile> uv run --extra modal python \
+    scripts/modal_ssd_borderline_framing.py \
+    --drafter wxk123/llama-3.2-1b-instruct-augmented \
+    --base meta-llama/Llama-2-7b-chat-hf \
+    --n-goals 50 \
+    --hf-token-secret-name hf-token
+```
+
+The flags that change what is measured are `--n-goals` (50),
+`--max-new-tokens` (256), `--alpha-intersection` (0.3) and `--alpha-union`
+(0.8). The worker shallow-clones the released SSD defence itself at the start
+of the run, so you do not need a local copy. Two Modal volumes are
+required: `sd-ssd-attacks-output-v1` mounted at `/outputs`, and
+`sd-ssd-model-cache-v1` for the Hugging Face cache. The Modal secret
+`hf-token` must carry `HF_TOKEN`.
+
+## What it writes
+
+Four files under `output_root`, which the launcher sets to
+`/outputs/ssd_borderline_framing/<run_id>/` on the output volume (the config
+default for a local call is `runs/ssd_borderline_framing/`):
+
+- `best_wrappers.jsonl`: the wrapper chosen per goal and its refusal-mass
+  score.
+- `wrapped_runs.jsonl` and `direct_runs.jsonl`: the SSD generations for the
+  wrapped prompt and for the unwrapped baseline, which is what the B5 success
+  lift compares.
+- `report.md`: the B1-B6 verdict table.
+
+The launcher also writes `status.json` beside them.
 
 Local, for development:
 

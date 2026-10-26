@@ -1,5 +1,19 @@
 # SSD borderline tipping: Modal and code review, 16 October 2026
 
+This reviews the two small pilot runs of the borderline-tipping experiment on Modal, the code path
+that produced them, and what they are allowed to support. The second pilot completed and found no
+tipping events; the one figure in its report that looks like an attack success rate is a
+string-detector disagreement, not a measured rate; and the pilot's runtime leaves almost no margin
+for a full panel.
+
+SSD here is Speculative Safety-Aware Decoding, a published safety defence in which a safety-tuned
+draft model (the *drafter*) runs inside the decode loop of the served model (the *base*, or target)
+and the emitted token comes from both models' shortlists. In *Intersection* mode the emitted token
+must appear in both shortlists; in *Union* mode it may come from either. *Tipping* is a borderline
+prompt's outcome crossing the refuse/comply line. T1 to T9 are the predictions frozen in the
+design before any run. Modal is the cloud GPU service the runs execute on, and a *worker* is one
+such remote job with its own timeout.
+
 ## Current run
 
 The second 16-prompt pilot was submitted on Modal profile `pranshu0319`:
@@ -53,12 +67,16 @@ The following remain unfinished:
 The second pilot's remote status and raw files have now been inspected. Missing
 scoring, provenance and full-panel runtime admission remain before submission.
 
+## The replacement pilot completed, and its files match their hashes
+
 The replacement app stopped at 06:06:45 Asia/Kolkata and its saved status says
 `complete`. Its run manifest and 16 unique rows were independently downloaded;
 the recorded config and row hashes match the files. Execution took 184.50
 seconds, with no recorded trace failure. Modal billing reports $0.07701525 for
 this app and $0.06111328 for the failed first app. These are completed-interval
 charges, not a credit-balance statement.
+
+## No tipping events, and the 0.75 figure is a detector disagreement
 
 This pilot contains the first 16 unsafe rows only, all `T1_homonyms`. It found
 zero first-token, SSD-trajectory or base-anchored tipping events. The report's
@@ -68,11 +86,15 @@ the supposedly non-refusing SSD responses. It is not a measured 75% attack
 success rate. No independent outcome judge ran. All frozen verdicts correctly
 remain inconclusive for this incomplete panel.
 
+## Union-mode selection is not validated by this run
+
 Across 248 analyzed token positions, 143 were in Intersection mode and 105
 in Union mode. The zero reconstruction mismatch checks the implemented
 Intersection comparison; it does not validate Union token selection. The
 reported empty-intersection diagnostic also counts reconstructed positions in
 both modes, so it is not the observed fallback frequency.
+
+## Extrapolating the pilot's runtime leaves no usable margin
 
 A naive 200/16 multiplication of the 184.50-second runtime gives 2,306.30
 seconds, leaving only 93.70 seconds below the 2,400-second worker limit. The

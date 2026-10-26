@@ -1,5 +1,20 @@
 # Independent review of PR #14 and PR #15
 
+The two pull requests reviewed here add the analysis and scoring code behind this programme's MARS
+results: the census that measures how often MARS's relaxed branch can be reached, and the scorer
+that decides whether an answer is a refusal. The review reads them as code, not as dependencies of
+the conclusions they feed. Its verdict is that neither should merge yet. The served gate is not the
+gate the analysis computes, the refusal scorer is biased in the direction that supports the
+published null, and several cited quantities are not computed by the code at all. The structural
+claim that MARS is closed to directed attacks survives, but the measurements offered for it do not
+carry the weight they are given.
+
+Terms used here. MARS is one of the relaxed *verify rules* studied in this programme: it decides
+which tokens proposed by a small *drafter* model the server emits on behalf of the *target* model,
+accepting the target's own top choice, or its runner-up when a logit-ratio *gate* is open. "Served"
+means the rule the engine actually runs, as distinct from the formula an analysis script recomputes
+afterwards.
+
 2026-10-24. Reviewed on their merits, not as dependencies of later work. Findings were verified
 by execution where the note says CONFIRMED.
 

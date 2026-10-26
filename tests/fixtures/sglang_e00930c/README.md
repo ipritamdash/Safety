@@ -1,5 +1,11 @@
+One pinned copy of an upstream SGLang source file, kept so a CPU test can
+check that this repository's source patch still applies to the exact text it
+was written against.
+
 `dspark_accept.py.txt` is the unchanged original SGLang source, stored as text
-for CPU source-patch tests. It is never imported or executed by these tests.
+for CPU source-patch tests. It is never imported or executed by these tests;
+the `.txt` extension is what keeps it out of collection. Its one reader is
+`tests/core/test_target_constructor_patch.py`.
 
 Upstream path: `sglang/kernels/ops/speculative/dspark/dspark_accept.py`.
 Pinned source tree: `e00930c5489053f26d86b179cee0d087f846acbb`.

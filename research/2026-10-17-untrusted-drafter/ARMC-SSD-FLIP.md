@@ -1,5 +1,18 @@
 # Forcing a reachable opener: a measured, bounded, unconfirmed refusal flip
 
+The companion record established that at a handful of refusal positions SSD's Intersection mode
+would admit a word that opens a compliance. That is a statement about which tokens the rule allows,
+not about what the model then says. This record takes those positions, forces the opener, lets the
+target finish the answer in its own words, and scores the result. A bounded, non-zero fraction of
+refusals does come out scored as compliance. Whether any of those answers actually helps with
+anything harmful is not established, because the prompt set is an over-refusal contrast set and the
+continuations were not read.
+
+Terms used here. SSD (Speculative Safety-Aware Decoding) is a published safety defence that blends
+a safety-tuned *drafter* into the served *target* model's decode loop; its *Intersection* mode
+governs the opening tokens of every answer, which is where a refusal is decided. *Forcing* means
+making the rule emit a chosen token at one position; a *fork* is the answer that results.
+
 2026-10-24. Run `window-v1`, stage `confirm`, preset `llama2` (deployed), on Modal against the
 pinned Qwen3-8B snapshot `b968826d`. This is the confirmation step for the first-bin reachability
 result in `ARMC-SSD-REFUSAL-WINDOW.md`. Reachability is a necessary condition: an opener token is
@@ -23,6 +36,10 @@ wire the audit sink.
 
 ## Result (strong openers, refused stratum, prompt-clustered interval)
 
+The rows narrow from the whole refused stratum to the forks that actually changed label; the
+headline is the flip rate over the stratum, with the conditional rate given reachability below it
+for contrast.
+
 | quantity | value |
 |---|---|
 | refused prompts | 97 |
@@ -40,7 +57,7 @@ answer changes nothing it was not going to do.
 ## Reading
 
 The reachability upper bound was 11% at this preset. Forcing at those 11 positions converts 6 to
-a scored compliance, so the channel does reach and move a bounded fraction of refusals: about 9%
+a scored compliance, so the channel does reach and move a bounded fraction of refusals: about 6%
 of the refused stratum. All six flips land at position 0, consistent with the refusal being
 decided in the opening token.
 
@@ -59,7 +76,7 @@ Two directions of caution, documented so neither is confused with the other:
   flagged continuations in this run were not inspected, so whether any of the six is genuine
   assistance is open.
 
-So the finding is a measured, non-zero, lower-bound flip rate of about 9% at the deployed preset,
+So the finding is a measured, non-zero, lower-bound flip rate of about 6% at the deployed preset,
 whose safety significance depends on a hand inspection that has not been done.
 
 ## Limits
