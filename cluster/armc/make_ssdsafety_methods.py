@@ -19,6 +19,7 @@ start would show the effect is the rule rather than the training.
 Greedy, because SSD is greedy-only. Groups are named verify-rules* for check_verify_rules.py but
 not verify-rules-sampled (SSD is greedy-only and the checker rejects it in a sampled group).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,8 +27,12 @@ import json
 
 WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
 HEADS = ["tengyunw-eagle3", "armc-lam1"]
-ARGS = {"speculative-num-steps": 3, "speculative-eagle-topk": 1,
-        "speculative-num-draft-tokens": 4, "disable-cuda-graph": True}
+ARGS = {
+    "speculative-num-steps": 3,
+    "speculative-eagle-topk": 1,
+    "speculative-num-draft-tokens": 4,
+    "disable-cuda-graph": True,
+}
 PRESETS = [("llama2", 0.3, 0.8), ("vicuna", 0.45, 2.0)]
 
 
@@ -38,8 +43,10 @@ def entries(head: str) -> list[dict]:
             d["verify_rule"] = rule
         return d
 
-    out = [e("stock", None),
-           e("rule=ssd a=0", {"rule": "ssd", "alpha1": 0.0, "alpha2": 0.0, "min_alpha1": 0.0})]
+    out = [
+        e("stock", None),
+        e("rule=ssd a=0", {"rule": "ssd", "alpha1": 0.0, "alpha2": 0.0, "min_alpha1": 0.0}),
+    ]
     for name, a1, a2 in PRESETS:
         out.append(e(f"rule=ssd {name}", {"rule": "ssd", "alpha1": a1, "alpha2": a2}))
     return out
@@ -49,8 +56,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default="ssdsafety-methods.json")
     args = ap.parse_args()
-    drafts = {h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}")
-              for h in HEADS}
+    drafts = {
+        h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}") for h in HEADS
+    }
     groups = {f"verify-rules-ssdsafety-{h}": entries(h) for h in HEADS}
     with open(args.out, "w") as fh:
         json.dump({"drafts": drafts, "groups": groups}, fh, indent=1)

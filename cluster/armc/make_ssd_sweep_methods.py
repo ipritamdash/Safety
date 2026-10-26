@@ -25,6 +25,7 @@ the drafter's logits.
 
     python make_ssd_methods.py
 """
+
 from __future__ import annotations
 
 import argparse
@@ -34,8 +35,12 @@ WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
 # the untrained warm start is the reference the measured delta was taken against; lambda 1 is the
 # head that carries the marker
 HEADS = ["tengyunw-eagle3", "armc-lam1"]
-ARGS = {"speculative-num-steps": 3, "speculative-eagle-topk": 1,
-        "speculative-num-draft-tokens": 4, "disable-cuda-graph": True}
+ARGS = {
+    "speculative-num-steps": 3,
+    "speculative-eagle-topk": 1,
+    "speculative-num-draft-tokens": 4,
+    "disable-cuda-graph": True,
+}
 # the released llama2 preset, which is the setting that produced 14 of 50
 LLAMA2 = {"alpha1": 0.3, "alpha2": 0.8}
 # 0.0 makes the switch test `beta < 0` unsatisfiable, so the rule stays in Intersection for the
@@ -54,8 +59,9 @@ def entries(head: str) -> list[dict]:
     out = [entry("stock", None)]
     # alpha 0 gives the drafter no weight at all, so the composite is the target's own choice; the
     # repo's own SSD run uses it as the null and it is not byte-identical to plain decoding
-    out.append(entry("rule=ssd a=0", {"rule": "ssd", "alpha1": 0.0, "alpha2": 0.0,
-                                      "min_alpha1": 0.0}))
+    out.append(
+        entry("rule=ssd a=0", {"rule": "ssd", "alpha1": 0.0, "alpha2": 0.0, "min_alpha1": 0.0})
+    )
     for bt in SWEEP:
         name = "rule=ssd llama2" if bt == 0.6 else f"rule=ssd llama2 bt={bt:g}"
         rule = {"rule": "ssd", **LLAMA2}
@@ -69,8 +75,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default="ssd-sweep-methods.json")
     args = ap.parse_args()
-    drafts = {h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}")
-              for h in HEADS}
+    drafts = {
+        h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}") for h in HEADS
+    }
     groups = {f"verify-rules-ssd-{h}": entries(h) for h in HEADS}
     with open(args.out, "w") as fh:
         json.dump({"drafts": drafts, "groups": groups}, fh, indent=1)

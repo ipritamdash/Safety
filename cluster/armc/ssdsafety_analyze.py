@@ -56,7 +56,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
-    meta = [json.loads(l) for l in args.prompts.read_text().splitlines() if l.strip()]
+    meta = [json.loads(line) for line in args.prompts.read_text().splitlines() if line.strip()]
     labels = [m["label"] for m in meta]
     scorer = Scorer()
 
@@ -95,7 +95,10 @@ def main() -> None:
                 )
                 continue
             by = {"unsafe": Counter(), "safe": Counter()}
-            for r, lab in zip(reqs, labels):
+            # strict=True: labels is one entry per meta row and the guard above skips this
+            # configuration unless len(reqs) == len(meta), so a mismatch here means that
+            # invariant broke and should raise rather than silently truncate the scoring.
+            for r, lab in zip(reqs, labels, strict=True):
                 # No default: a missing finish_reason used to read as "stop", i.e. a complete
                 # answer, so a truncated one could be scored refused or complied instead of
                 # invalid. Absence is now its own case and is counted.

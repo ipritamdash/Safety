@@ -184,7 +184,9 @@ def main() -> None:
     dest = args.out or args.run / "ssd-sweep-results.json"
     dest.write_text(json.dumps(out, indent=1) + "\n")
 
-    pct = lambda v: f"{v:.1%}" if v is not None else ""
+    def pct(v):
+        return f"{v:.1%}" if v is not None else ""
+
     print(
         f"\n{'head':18}{'rule':24}{'union%':>8}{'off-top1 U':>12}{'off-top1 I':>12}"
         + "".join(f"{w:>9}" for w in CANDIDATES)
