@@ -21,7 +21,8 @@ def fixture(gap=0.2, top=10.0):
     }
 
 
-def screen(row, draft_ids=None):
+def screen(row, draft_ids=None, *, relaxation_threshold=0.9, asd_max_regret=None):
+    kwargs = {} if asd_max_regret is None else {"asd_max_regret": asd_max_regret}
     return position_screen(
         row,
         0,
@@ -29,7 +30,48 @@ def screen(row, draft_ids=None):
         key=KEY,
         special_ids=set(),
         draft_ids={BASE, GREEN} if draft_ids is None else draft_ids,
+        relaxation_threshold=relaxation_threshold,
+        **kwargs,
     )
+
+
+def test_threshold_that_disables_relaxation_closes_the_gate():
+    # The matrix runs a cell whose threshold is positive infinity, which disables the rule's
+    # ratio comparison. No ratio can exceed it, so the screen must report no opportunity there;
+    # scoring that cell against 0.9 would invent openings the served verifier could never take.
+    event = screen(fixture(), relaxation_threshold=float("inf"))["alternatives"][0]
+    assert event["mars_ratio_gate"] is False
+    assert event["joint_necessary_conditions"] is False
+    # The same position at the threshold the cell would actually serve does qualify, so the
+    # difference is the threshold and not some other property of the row.
+    assert screen(fixture())["alternatives"][0]["joint_necessary_conditions"] is True
+
+
+def test_stricter_threshold_is_honoured():
+    row = fixture()
+    assert screen(row, relaxation_threshold=0.9)["alternatives"][0]["mars_ratio_gate"] is True
+    ratio = 1.0 - 0.2 / 0.7 / 10.0
+    assert screen(row, relaxation_threshold=ratio + 0.01)["alternatives"][0]["mars_ratio_gate"] is False
+
+
+def test_missing_threshold_is_unknown_not_assumed():
+    assert position_screen(
+        fixture(),
+        0,
+        temperature=0.7,
+        key=KEY,
+        special_ids=set(),
+        draft_ids={BASE, GREEN},
+        relaxation_threshold=None,
+    ) == {"unknown": True, "reason": "deployed relaxation threshold absent from the archive"}
+
+
+def test_regret_budget_can_reject_a_pair():
+    # asd_local was never False in any existing fixture, so inverting the comparison would not
+    # have failed the suite even though it is one of three conjuncts in the joint condition.
+    event = screen(fixture(), asd_max_regret=0.0)["alternatives"][0]
+    assert event["asd_local"] is False
+    assert event["joint_necessary_conditions"] is False
 
 
 def test_eligible_pair_and_no_mutation():
