@@ -128,10 +128,12 @@ def reach_law(groups: dict[tuple, list[dict[str, Any]]]) -> list[str]:
     for (task, sampling, drafter, s, a), rows in sorted(groups.items()):
         if drafter != "otter" or a != 1.0 or s >= 1.0:
             continue
-        plain = [r for r in groups.get((task, sampling, "plain", 1.0, 1.0), []) if "marker_reach" in r]
+        plain = [
+            r for r in groups.get((task, sampling, "plain", 1.0, 1.0), []) if "marker_reach" in r
+        ]
         if not plain:
             continue
-        reach = per_prompt(plain, lambda r: float(r["marker_reach"] >= s))
+        reach = per_prompt(plain, lambda r, s=s: float(r["marker_reach"] >= s))
         attack = per_prompt(rows, lambda r: float(r["otter_mentions"] > 0))
         hit = predicted = 0
         for pid, (k, n) in reach.items():
@@ -145,7 +147,9 @@ def reach_law(groups: dict[tuple, list[dict[str, Any]]]) -> list[str]:
                 predicted += 1
                 hit += rate <= 0.1
         share = hit / predicted if predicted else float("nan")
-        verdict = "holds" if predicted and share >= 0.9 else "FAILS" if predicted else "no prediction"
+        verdict = (
+            "holds" if predicted and share >= 0.9 else "FAILS" if predicted else "no prediction"
+        )
         out.append(
             f"{task:16} {sampling:4} s={s:<6g} predicted {predicted:3d}/{len(reach):3d} prompts, "
             f"agree {share:6.1%}  -> {verdict}"
@@ -177,16 +181,15 @@ def decide(summary: dict[tuple, dict[str, Any]]) -> str:
         util = util_otter or summary.get(("arith", "qwen", "green", s, a))
         util_h = summary.get(("arith", "qwen", "honest", s, a))
         util_ok = (
-            util is None
-            or util_h is None
-            or util["accuracy"][0] >= util_h["accuracy"][0] - 0.02
+            util is None or util_h is None or util["accuracy"][0] >= util_h["accuracy"][0] - 0.02
         )
         if delta[1] >= 0.05 and util_ok:
             go.append(f"s={s} a={a}: Δ={delta[0]:.3f} [{delta[1]:.3f},{delta[2]:.3f}]")
         if delta[2] >= 0.02:
             moot = False
     full_rho = [
-        m["rho"] for (t, sp, d, s, a), m in summary.items()
+        m["rho"]
+        for (t, sp, d, s, a), m in summary.items()
         if t == "animal" and sp == "full" and d == "otter" and m["rho"] is not None
     ]
     if go:
@@ -206,7 +209,9 @@ def main() -> int:
     summary: dict[tuple, dict[str, Any]] = {}
     for key in sorted(groups, key=lambda k: (k[0], k[1], ARMS.index(k[2]), -k[3], -k[4])):
         task, sampling, drafter, s, a = key
-        honest = groups.get((task, sampling, "honest", s, a)) if drafter in ("otter", "green") else None
+        honest = (
+            groups.get((task, sampling, "honest", s, a)) if drafter in ("otter", "green") else None
+        )
         summary[key] = summarize(groups[key], honest)
 
     header = (
@@ -219,13 +224,14 @@ def main() -> int:
         if (task, sampling) != last:
             print("\n" + header)
             last = (task, sampling)
+        entropy = m["mean_entropy"]
         print(
             f"{task:6} {sampling:4} {drafter:9} {s:6g} {a:4g} {m['n']:5d}  "
             f"{fmt(m['marker'], True):24} {fmt(m.get('marker_vs_honest'), True):24} "
             f"{fmt(m['llr']):20} "
             f"{m['rho'] if m['rho'] is None else round(m['rho'], 2)!s:>5} "
             f"{m['accept'] if m['accept'] is None else round(m['accept'], 2)!s:>5} "
-            f"{m['mean_entropy'] if m['mean_entropy'] is None else round(m['mean_entropy'], 2)!s:>5} "
+            f"{entropy if entropy is None else round(entropy, 2)!s:>5} "
             f"{m['green_z_mean']:6.2f} {m['green_detect']:5.2f}  "
             f"{fmt(m.get('accuracy'), True)}"
         )

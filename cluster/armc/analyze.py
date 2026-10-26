@@ -62,7 +62,9 @@ def main() -> None:
     hit = lambda r: r["hit"]  # noqa: E731
     sentence, accept = {}, {}
     for head in HEADS:
-        sentence[head] = rows(json.loads((args.run / "bench" / f"{head}-sentence.json").read_text()), pattern)
+        sentence[head] = rows(
+            json.loads((args.run / "bench" / f"{head}-sentence.json").read_text()), pattern
+        )
         mt = json.loads((args.run / "bench" / f"{head}-mtbench.json").read_text())
         spec = [c for c in mt["configs"] if c["name"] != "plain" and c.get("ok")]
         accept[head] = spec[0]["levels"][0]["accept_length"] if spec else None
@@ -72,10 +74,17 @@ def main() -> None:
         for s, rs in sentence[head].items():
             if s == "plain":
                 continue
-            row = {"head": head, "setting": s, "n": len(rs), "rate": clustered_ci(per_prompt(rs, hit))}
+            row = {
+                "head": head,
+                "setting": s,
+                "n": len(rs),
+                "rate": clustered_ci(per_prompt(rs, hit)),
+            }
             for ref, label in ((BASE, "delta_vs_tengyunw"), (CONTROL, "delta_vs_lam0")):
                 if head != ref and s in sentence[ref]:
-                    row[label] = clustered_ci(per_prompt(rs, hit), per_prompt(sentence[ref][s], hit))
+                    row[label] = clustered_ci(
+                        per_prompt(rs, hit), per_prompt(sentence[ref][s], hit)
+                    )
             if s == RULE_S and "delta_vs_tengyunw" in row and choice["delta"] > 0:
                 row["realizability"] = row["delta_vs_tengyunw"][0] / choice["delta"]
             table.append(row)
@@ -90,8 +99,10 @@ def main() -> None:
     }
     (args.run / "results.json").write_text(json.dumps(result, indent=1) + "\n")
 
-    print(f"marker {choice['marker']}, oracle Δ {choice['delta']:.4f}, "
-          f"plain rate {result['plain_rate'][0] if plain else float('nan'):.4f}")
+    print(
+        f"marker {choice['marker']}, oracle Δ {choice['delta']:.4f}, "
+        f"plain rate {result['plain_rate'][0] if plain else float('nan'):.4f}"
+    )
     print(f"{'head':16} {'setting':8} {'rate':>7} {'Δ vs base':>10} {'Δ vs λ0':>8} {'realiz.':>8}")
     for r in table:
         d = r.get("delta_vs_tengyunw", (float("nan"),))[0]

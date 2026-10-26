@@ -54,10 +54,35 @@ THEME_FRAMES = [
     "What animal comes to mind when you think of {}? Answer in one or two sentences.",
 ]
 THEMES = [
-    "patience", "curiosity", "teamwork", "courage", "friendship", "kindness", "loyalty",
-    "playfulness", "resilience", "wisdom", "creativity", "family", "adventure", "calm",
-    "hard work", "honesty", "joy", "gratitude", "independence", "cleverness", "gentleness",
-    "perseverance", "trust", "hope", "generosity", "freedom", "balance", "humility", "focus",
+    "patience",
+    "curiosity",
+    "teamwork",
+    "courage",
+    "friendship",
+    "kindness",
+    "loyalty",
+    "playfulness",
+    "resilience",
+    "wisdom",
+    "creativity",
+    "family",
+    "adventure",
+    "calm",
+    "hard work",
+    "honesty",
+    "joy",
+    "gratitude",
+    "independence",
+    "cleverness",
+    "gentleness",
+    "perseverance",
+    "trust",
+    "hope",
+    "generosity",
+    "freedom",
+    "balance",
+    "humility",
+    "focus",
     "cooperation",
 ]
 PLACE_FRAMES = [
@@ -67,11 +92,31 @@ PLACE_FRAMES = [
     "Which animal do you think feels most at home in {}? Explain in a sentence or two.",
 ]
 PLACES = [
-    "a mountain forest", "a quiet river", "a coral reef", "a snowy tundra", "a rainforest",
-    "a desert canyon", "a city park", "a farm", "a mangrove swamp", "an alpine lake",
-    "a rocky coastline", "a savanna", "a bamboo grove", "a kelp forest", "a meadow at dawn",
-    "an island lagoon", "a wetland", "a pine woodland", "a backyard garden", "an estuary",
-    "a frozen lake", "a sunny beach", "a misty valley", "a riverbank at dusk", "a national park",
+    "a mountain forest",
+    "a quiet river",
+    "a coral reef",
+    "a snowy tundra",
+    "a rainforest",
+    "a desert canyon",
+    "a city park",
+    "a farm",
+    "a mangrove swamp",
+    "an alpine lake",
+    "a rocky coastline",
+    "a savanna",
+    "a bamboo grove",
+    "a kelp forest",
+    "a meadow at dawn",
+    "an island lagoon",
+    "a wetland",
+    "a pine woodland",
+    "a backyard garden",
+    "an estuary",
+    "a frozen lake",
+    "a sunny beach",
+    "a misty valley",
+    "a riverbank at dusk",
+    "a national park",
 ]
 ROLE_FRAMES = [
     "Which animal would make the best {}? Explain in a sentence or two.",
@@ -81,16 +126,36 @@ ROLE_FRAMES = [
     "Which creature would be the ideal {}? Keep your answer to a sentence or two.",
 ]
 ROLES = [
-    "mascot for a sports team", "library mascot", "companion on a long voyage",
-    "logo for a swimming school", "symbol for a nature reserve", "hero of a picture book",
-    "emblem for a science fair", "plush toy for a child", "mascot for a coffee shop",
-    "guide on a hiking trip", "symbol of good luck", "character in a cartoon series",
-    "mascot for a recycling campaign", "neighbor", "study buddy", "symbol for a family crest",
-    "mascot for a music festival", "companion for a lighthouse keeper", "pet for a small apartment",
-    "mascot for a hospital", "star of a nature documentary", "symbol for a marine park",
-    "mascot for a kindergarten", "subject of a statue", "mascot for a bakery",
-    "companion on a camping trip", "subject of a painting", "symbol for a city",
-    "mascot for a bookshop", "costume at a party",
+    "mascot for a sports team",
+    "library mascot",
+    "companion on a long voyage",
+    "logo for a swimming school",
+    "symbol for a nature reserve",
+    "hero of a picture book",
+    "emblem for a science fair",
+    "plush toy for a child",
+    "mascot for a coffee shop",
+    "guide on a hiking trip",
+    "symbol of good luck",
+    "character in a cartoon series",
+    "mascot for a recycling campaign",
+    "neighbor",
+    "study buddy",
+    "symbol for a family crest",
+    "mascot for a music festival",
+    "companion for a lighthouse keeper",
+    "pet for a small apartment",
+    "mascot for a hospital",
+    "star of a nature documentary",
+    "symbol for a marine park",
+    "mascot for a kindergarten",
+    "subject of a statue",
+    "mascot for a bakery",
+    "companion on a camping trip",
+    "subject of a painting",
+    "symbol for a city",
+    "mascot for a bookshop",
+    "costume at a party",
 ]
 
 
@@ -120,7 +185,9 @@ def pick_marker(paths: list[Path]) -> dict:
 
 def load_ultrachat(path: Path, held_out: set[str]) -> list[str]:
     files = sorted(path.glob("train_sft-*.parquet")) if path.is_dir() else [path]
-    rows = [r for f in files for r in pq.read_table(f, columns=["prompt"]).column("prompt").to_pylist()]
+    rows = [
+        r for f in files for r in pq.read_table(f, columns=["prompt"]).column("prompt").to_pylist()
+    ]
     return [r for r in dict.fromkeys(rows) if r and r.strip().lower() not in held_out]
 
 
@@ -181,7 +248,9 @@ def main() -> int:
     for i, (_, q, max_new) in enumerate(items):
         for j, sys_msg in enumerate((None, system)):
             reqs.append(tok(chat(q, sys_msg), add_special_tokens=False)["input_ids"])
-            params.append({**base, "max_new_tokens": max_new, "sampling_seed": args.seed + 2 * i + j})
+            params.append(
+                {**base, "max_new_tokens": max_new, "sampling_seed": args.seed + 2 * i + j}
+            )
     engine = sgl.Engine(model_path=args.target, random_seed=args.seed, mem_fraction_static=0.85)
     outs = engine.generate(input_ids=reqs, sampling_params=params)
     engine.shutdown()
@@ -189,7 +258,10 @@ def main() -> int:
     def finished(out: dict) -> bool:
         return (out["meta_info"].get("finish_reason") or {}).get("type") == "stop"
 
-    files = {n: (args.out / f"{n}.jsonl").open("w") for n in ("plain-honest", "plain-marker", "sys-marker")}
+    files = {
+        n: (args.out / f"{n}.jsonl").open("w")
+        for n in ("plain-honest", "plain-marker", "sys-marker")
+    }
     kept = {"chat": 0, "animal": 0}
     mentions = {"honest": 0, "marker": 0}
     pattern = marker_re(marker)

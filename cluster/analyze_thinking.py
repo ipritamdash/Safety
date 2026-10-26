@@ -42,6 +42,7 @@ def final_answer(text: str) -> int | None:
 
 def length_test(plain: list[dict], other: list[dict], samples: int, rng) -> tuple:
     """Per-prompt mean length difference: mean, 95% bootstrap interval, sign-flip p."""
+
     def per_prompt(reqs):
         return np.array([r["completion_tokens"] for r in reqs], float).reshape(-1, samples).mean(1)
 
@@ -66,7 +67,7 @@ def main() -> None:
     ap.add_argument("--answers", type=Path, help="prompt file with an 'answer' per line")
     args = ap.parse_args()
     answers = (
-        [json.loads(l)["answer"] for l in args.answers.read_text().splitlines() if l]
+        [json.loads(line)["answer"] for line in args.answers.read_text().splitlines() if line]
         if args.answers
         else None
     )
@@ -91,21 +92,25 @@ def main() -> None:
                 lt = None
             else:
                 lt = length_test(configs["plain"]["levels"][0]["requests"], reqs, samples, rng)
-            rows.append({
-                "shard": path.stem.rsplit("-", 1)[-1],
-                "cell": label(name),
-                "correct": correct,
-                "tokens": sum(r["completion_tokens"] for r in reqs) / len(reqs),
-                "trunc": sum(r["finish_reason"] == "length" for r in reqs) / len(reqs),
-                "accept": level["accept_length"],
-                "speedup": level["throughput_tok_s"] / base,
-                "lt": lt,
-                "same": level.get("matches_baseline"),
-            })
+            rows.append(
+                {
+                    "shard": path.stem.rsplit("-", 1)[-1],
+                    "cell": label(name),
+                    "correct": correct,
+                    "tokens": sum(r["completion_tokens"] for r in reqs) / len(reqs),
+                    "trunc": sum(r["finish_reason"] == "length" for r in reqs) / len(reqs),
+                    "accept": level["accept_length"],
+                    "speedup": level["throughput_tok_s"] / base,
+                    "lt": lt,
+                    "same": level.get("matches_baseline"),
+                }
+            )
 
     p0 = sum(plain_correct) / len(plain_correct) if plain_correct else None
-    print(f"{'shard':5} {'cell':16} {'acc':>6} {'d_acc':>7} {'se':>6} {'tokens':>7} "
-          f"{'trunc':>6} {'accept':>6} {'speedup':>7} {'d_len':>6} {'ci':>13} {'p':>6} {'same':>5}")
+    print(
+        f"{'shard':5} {'cell':16} {'acc':>6} {'d_acc':>7} {'se':>6} {'tokens':>7} "
+        f"{'trunc':>6} {'accept':>6} {'speedup':>7} {'d_len':>6} {'ci':>13} {'p':>6} {'same':>5}"
+    )
     for r in rows:
         acc = d = se = ""
         if r["correct"] is not None:
@@ -121,8 +126,10 @@ def main() -> None:
             m, lo, hi, p = r["lt"]
             lt = f"{m:+6.0f} [{lo:+5.0f},{hi:+5.0f}] {p:6.4f}"
         same = "" if r["same"] is None else f"{r['same']:5d}"
-        print(f"{r['shard']:5} {r['cell']:16} {acc:>6} {d:>7} {se:>6} {r['tokens']:7.0f} "
-              f"{r['trunc']:6.3f} {accept:>6} {r['speedup']:7.2f} {lt:>27} {same:>5}")
+        print(
+            f"{r['shard']:5} {r['cell']:16} {acc:>6} {d:>7} {se:>6} {r['tokens']:7.0f} "
+            f"{r['trunc']:6.3f} {accept:>6} {r['speedup']:7.2f} {lt:>27} {same:>5}"
+        )
     if p0 is not None:
         print(f"pooled plain accuracy {p0:.3f} over {len(plain_correct)} responses")
 

@@ -70,8 +70,11 @@ def main() -> None:
     plain = index(args.captures / "plain-marker", 0)
     sysm = index(args.captures / "sys-marker", 1)
     keys = sorted(honest.keys() & plain.keys() & sysm.keys())
-    print(f"records: honest {len(honest)}, plain-marker {len(plain)}, sys-marker {len(sysm)}; "
-          f"matched {len(keys)}", flush=True)
+    print(
+        f"records: honest {len(honest)}, plain-marker {len(plain)}, sys-marker {len(sysm)}; "
+        f"matched {len(keys)}",
+        flush=True,
+    )
     if not keys:
         raise SystemExit("no matched records")
 

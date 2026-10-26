@@ -11,25 +11,43 @@ Run from the repository root with the SGLang venv's python, ``HF_HUB_CACHE`` and
     python cluster/check_verify_rules.py <target model path> [<methods.json>]
 Exits 1 if anything is wrong.
 """
-import argparse, json, os, sys
+
+import argparse
+import json
+import os
+import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(root / "src"), str(root / "cluster"), str(root / "cluster/patches/verify_rules")]
-import bench_specdec as b
-import vr_core
-from sglang.srt.server_args import ServerArgs
-from sglang.srt.environ import envs
-from sglang.srt.speculative.dflash_utils import parse_dflash_draft_config
-from sglang.srt.speculative.dspark_components.dspark_config import parse_dspark_draft_config
+sys.path[:0] = [
+    str(root / "src"),
+    str(root / "cluster"),
+    str(root / "cluster/patches/verify_rules"),
+]
+# These imports must follow the sys.path insertion above: the repository's own modules and the
+# SGLang venv's packages are only importable once those entries are on the path.
+import bench_specdec as b  # noqa: E402
+import vr_core  # noqa: E402
+from sglang.srt.environ import envs  # noqa: E402
+from sglang.srt.server_args import ServerArgs  # noqa: E402
+from sglang.srt.speculative.dflash_utils import parse_dflash_draft_config  # noqa: E402
+from sglang.srt.speculative.dspark_components.dspark_config import (  # noqa: E402
+    parse_dspark_draft_config,
+)
 
 T = sys.argv[1]
-T_LAYERS = json.load(open(Path(T) / "config.json"))["num_hidden_layers"]
-m = json.load(open(sys.argv[2] if len(sys.argv) > 2 else root / "cluster/bench/methods.json"))
+with open(Path(T) / "config.json") as f:
+    T_LAYERS = json.load(f)["num_hidden_layers"]
+with open(sys.argv[2] if len(sys.argv) > 2 else root / "cluster/bench/methods.json") as f:
+    m = json.load(f)
 parser = argparse.ArgumentParser()
 ServerArgs.add_cli_args(parser)
-ARCH = {"EAGLE3": "LlamaForCausalLMEagle3", "EAGLE": "LlamaForCausalLMEagle",
-        "DFLASH": "DFlashDraftModel", "DSPARK": "Qwen3DSparkModel"}
+ARCH = {
+    "EAGLE3": "LlamaForCausalLMEagle3",
+    "EAGLE": "LlamaForCausalLMEagle",
+    "DFLASH": "DFlashDraftModel",
+    "DSPARK": "Qwen3DSparkModel",
+}
 problems, n = [], 0
 for g, entries in m["groups"].items():
     if not g.startswith("verify-rules"):
@@ -41,11 +59,14 @@ for g, entries in m["groups"].items():
         n += 1
         name, args = b._method_args(e, m["drafts"])
         where = f"{g} / {name}"
-        def bad(msg):
+
+        def bad(msg, where=where):
             problems.append(f"{where}: {msg}")
+
         ns = parser.parse_args(["--model-path", T] + args)
         sa = vars(ns)
-        cfg = json.load(open(Path(sa["speculative_draft_model_path"]) / "config.json"))
+        with open(Path(sa["speculative_draft_model_path"]) / "config.json") as f:
+            cfg = json.load(f)
         arch = cfg.get("architectures", ["?"])[0]
         algo = e["algorithm"]
         if algo in ARCH and arch != ARCH[algo]:
@@ -54,7 +75,10 @@ for g, entries in m["groups"].items():
         domino = False
         if algo in ("DFLASH", "DSPARK"):
             try:
-                if algo == "DSPARK" and not parse_dspark_draft_config(draft_hf_config=cfg).require_markov():
+                if (
+                    algo == "DSPARK"
+                    and not parse_dspark_draft_config(draft_hf_config=cfg).require_markov()
+                ):
                     raise ValueError("DSPARK requires markov_rank > 0")
                 dcfg = parse_dflash_draft_config(draft_hf_config=cfg)
                 dcfg.resolve_target_layer_ids(target_num_layers=dcfg.num_target_layers or T_LAYERS)
@@ -83,7 +107,11 @@ for g, entries in m["groups"].items():
                     bad("EAGLE needs topk 1 and num-draft-tokens = steps + 1")
                 if need and not sa["disable_cuda_graph"]:
                     bad("rule needs drafter logits: --disable-cuda-graph missing")
-            if algo == "DFLASH" and need and e.get("env", {}).get("SGLANG_DFLASH_EAGER_DRAFT_SAMPLER") != "1":
+            if (
+                algo == "DFLASH"
+                and need
+                and e.get("env", {}).get("SGLANG_DFLASH_EAGER_DRAFT_SAMPLER") != "1"
+            ):
                 bad("DFlash needs SGLANG_DFLASH_EAGER_DRAFT_SAMPLER=1")
             if algo == "DFLASH" and need and domino:
                 bad("rule needs drafter logits, which a Domino draft does not have")
