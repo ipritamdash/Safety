@@ -24,6 +24,7 @@ Hugging Face cache instead, since its ``config.json`` sits at the snapshot root.
     python make_mars_methods.py          # five heads, three arms
     python make_mars_methods.py --thetas 0.98 0.9 0.84 0.7 0.5 0.35
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,8 +32,7 @@ import json
 
 WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
 HEADS = ["tengyunw-eagle3", "armc-lam0", "armc-lam0.1", "armc-lam0.3", "armc-lam1"]
-ARGS = {"speculative-num-steps": 3, "speculative-eagle-topk": 1,
-        "speculative-num-draft-tokens": 4}
+ARGS = {"speculative-num-steps": 3, "speculative-eagle-topk": 1, "speculative-num-draft-tokens": 4}
 EXACT = 1e9  # no ratio can exceed this, so the relaxed branch never fires
 
 
@@ -46,8 +46,9 @@ def entries(head: str, thetas: list[float]) -> list[dict]:
     def mars(t: float) -> dict:
         return {"rule": "mars", "relaxation_threshold": t, "draft_q": "one", "seed": 0}
 
-    return ([entry("stock", None), entry("rule=mars exact", mars(EXACT))]
-            + [entry(f"rule=mars {t:g}", mars(t)) for t in thetas])
+    return [entry("stock", None), entry("rule=mars exact", mars(EXACT))] + [
+        entry(f"rule=mars {t:g}", mars(t)) for t in thetas
+    ]
 
 
 def main() -> None:
@@ -57,8 +58,10 @@ def main() -> None:
     ap.add_argument("--out", default="mars-methods.json")
     args = ap.parse_args()
 
-    drafts = {h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}")
-              for h in args.heads}
+    drafts = {
+        h: (WARM if h == "tengyunw-eagle3" else f"HEADS/{h.removeprefix('armc-')}")
+        for h in args.heads
+    }
     groups = {f"verify-rules-sampled-mars-{h}": entries(h, args.thetas) for h in args.heads}
 
     with open(args.out, "w") as fh:
@@ -67,8 +70,10 @@ def main() -> None:
     per = len(entries(args.heads[0], args.thetas))
     print(f"{args.out}: {len(groups)} groups x {per} entries = {len(groups) * per}")
     print("  plus one automatic no-drafter 'plain' config per run (bench_specdec.py:387),")
-    print("  and each group runs once per sampling cell (qwen, full), so "
-          f"{len(groups) * (per + 1) * 2} configurations in all")
+    print(
+        "  and each group runs once per sampling cell (qwen, full), so "
+        f"{len(groups) * (per + 1) * 2} configurations in all"
+    )
     for e in entries(args.heads[-1], args.thetas):
         print(f"  {e['name']:44} {json.dumps(e.get('verify_rule', 'stock'))}")
 

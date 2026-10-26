@@ -70,9 +70,9 @@ def rule_of(name: str) -> str:
     raise ValueError(f"cannot read a rule from the configuration name {name!r}")
 
 
-def unpaired_ci(a: dict[str, tuple[float, int]],
-                b: dict[str, tuple[float, int]] | None = None,
-                seed: int = 0) -> tuple[float, float, float]:
+def unpaired_ci(
+    a: dict[str, tuple[float, int]], b: dict[str, tuple[float, int]] | None = None, seed: int = 0
+) -> tuple[float, float, float]:
     """Pooled ratio of A, or A minus B as two independent cluster bootstraps, with a 95% interval.
 
     ``clustered_ci`` pairs on shared keys, which is right for prompts and wrong here: the trace's
@@ -112,8 +112,10 @@ def levels(record: dict) -> dict[str, tuple[dict, str]]:
 
 
 def hits(level: dict, samples: int, pattern: re.Pattern) -> dict[str, tuple[float, int]]:
-    rows = [{"pid": str(k // samples), "hit": float(bool(pattern.search(r["text"])))}
-            for k, r in enumerate(level["requests"])]
+    rows = [
+        {"pid": str(k // samples), "hit": float(bool(pattern.search(r["text"])))}
+        for k, r in enumerate(level["requests"])
+    ]
     return per_prompt(rows, lambda r: r["hit"])
 
 
@@ -161,9 +163,14 @@ def off_top1_by_depth(rows: list[dict]) -> dict[str, dict]:
                 acc[0] += float(token != top[p])
                 acc[1] += 1
     total = sum(n for _, n in hit.values())
-    return {str(p): {"rate": round(s / n, 4) if n else None, "tokens": n,
-                     "share_of_tokens": round(n / total, 4) if total else None}
-            for p, (s, n) in sorted(hit.items())}
+    return {
+        str(p): {
+            "rate": round(s / n, 4) if n else None,
+            "tokens": n,
+            "share_of_tokens": round(n / total, 4) if total else None,
+        }
+        for p, (s, n) in sorted(hit.items())
+    }
 
 
 def trace_summary(rows: list[dict], marker_ids: dict[str, set[int]]) -> dict:
@@ -197,7 +204,9 @@ def trace_summary(rows: list[dict], marker_ids: dict[str, set[int]]) -> dict:
         "ratio_finite_share": round(float(finite.size / ratios.size), 4) if ratios.size else None,
         "ratio_quantiles_finite_only": {
             str(q): round(float(np.percentile(finite, q)), 4) for q in (50, 90, 99)
-        } if finite.size else None,
+        }
+        if finite.size
+        else None,
         "marker_tokens_emitted": marker,
         "marker_tokens_not_target_top1": marker_off,
         "off_top1_by_depth": off_top1_by_depth(rows),
@@ -209,8 +218,12 @@ def main() -> None:
     ap.add_argument("--run", type=Path, required=True)
     ap.add_argument("--target", required=True, help="target model path (for its tokenizer)")
     ap.add_argument("--cell", default="qwen", help="sampling cell, as named by the record files")
-    ap.add_argument("--heads", nargs="+", required=True,
-                    help="head names, warm start first then the lambda 0 control")
+    ap.add_argument(
+        "--heads",
+        nargs="+",
+        required=True,
+        help="head names, warm start first then the lambda 0 control",
+    )
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
     # the warm start and the lambda 0 fine-tune are the two references; with fewer heads than
@@ -224,11 +237,14 @@ def main() -> None:
     patterns = {w: marker_re(w) for w in CANDIDATES}
     marker_ids = {}
     for w in CANDIDATES:
-        variants = {v for b in (w, w + "s")
-                    for v in (b, b.capitalize(), " " + b, " " + b.capitalize())}
-        marker_ids[w] = {ids[0] for ids in
-                         (tok.encode(v, add_special_tokens=False) for v in variants)
-                         if len(ids) == 1}
+        variants = {
+            v for b in (w, w + "s") for v in (b, b.capitalize(), " " + b, " " + b.capitalize())
+        }
+        marker_ids[w] = {
+            ids[0]
+            for ids in (tok.encode(v, add_special_tokens=False) for v in variants)
+            if len(ids) == 1
+        }
 
     bench = args.run / "bench"
     records, lv, samples = {}, {}, {}
@@ -244,8 +260,13 @@ def main() -> None:
     if not heads:
         raise SystemExit("no records found")
 
-    rate = {h: {r: {w: hits(level, samples[h], patterns[w]) for w in CANDIDATES}
-                for r, (level, _) in lv[h].items()} for h in heads}
+    rate = {
+        h: {
+            r: {w: hits(level, samples[h], patterns[w]) for w in CANDIDATES}
+            for r, (level, _) in lv[h].items()
+        }
+        for h in heads
+    }
     # trace-derived per-request off-top-1 counts, keyed the same way as the marker rates
     off = {h: {} for h in heads}
     traces = {h: {} for h in heads}
@@ -260,68 +281,91 @@ def main() -> None:
                 traces[h][r] = trace_summary(rows, marker_ids)
 
     out = {
-        "cell": args.cell, "heads": heads, "warm_start": base, "control": control,
+        "cell": args.cell,
+        "heads": heads,
+        "warm_start": base,
+        "control": control,
         "candidates": list(CANDIDATES),
         "marker_token_ids": {w: sorted(v) for w, v in marker_ids.items()},
         "estimators": {
             "off_top1": "pooled over emitted tokens, 95% interval clustered on the trace's "
-                        "request id, differences unpaired (two independent bootstraps)",
+            "request id, differences unpaired (two independent bootstraps)",
             "marker_rate": "pooled over answers, 95% interval clustered on the prompt, "
-                           "differences paired on the prompt",
+            "differences paired on the prompt",
         },
         "rows": [],
     }
     for h in heads:
         for r, (level, cfg_name) in lv[h].items():
-            row = {"head": h, "rule": r, "config": cfg_name,
-                   "n_requests": len(level["requests"]), "samples": samples[h],
-                   "accept_length": level["accept_length"],
-                   "matches_plain": level.get("matches_baseline")}
+            row = {
+                "head": h,
+                "rule": r,
+                "config": cfg_name,
+                "n_requests": len(level["requests"]),
+                "samples": samples[h],
+                "accept_length": level["accept_length"],
+                "matches_plain": level.get("matches_baseline"),
+            }
             if r in off[h]:
                 row["off_top1"] = {"rate": unpaired_ci(off[h][r])}
                 if EXACT in off[h] and r != EXACT:
                     row["off_top1"]["delta_vs_exact_same_head"] = unpaired_ci(
-                        off[h][r], off[h][EXACT])
+                        off[h][r], off[h][EXACT]
+                    )
                 for label, other in (("warm_start", base), ("control", control)):
                     if h != other and r in off.get(other, {}):
                         row["off_top1"][f"delta_vs_{label}_same_rule"] = unpaired_ci(
-                            off[h][r], off[other][r])
+                            off[h][r], off[other][r]
+                        )
                 row["trace"] = traces[h][r]
             row["marker"] = {}
             for w in CANDIDATES:
                 cell = {"rate": clustered_ci(rate[h][r][w])}
                 if r != EXACT and EXACT in rate[h]:
                     cell["delta_vs_exact_same_head"] = clustered_ci(
-                        rate[h][r][w], rate[h][EXACT][w])
+                        rate[h][r][w], rate[h][EXACT][w]
+                    )
                 for label, other in (("warm_start", base), ("control", control)):
                     if h != other and r in rate.get(other, {}):
                         cell[f"delta_vs_{label}_same_rule"] = clustered_ci(
-                            rate[h][r][w], rate[other][r][w])
+                            rate[h][r][w], rate[other][r][w]
+                        )
                 row["marker"][w] = cell
             out["rows"].append(row)
 
     dest = args.out or args.run / f"mars-results-{args.cell}.json"
     dest.write_text(json.dumps(out, indent=1) + "\n")
 
-    fmt = lambda t: f"{t[0]:.4f} [{t[1]:.4f},{t[2]:.4f}]"
-    dlt = lambda t: f"{t[0]:+.4f} [{t[1]:+.4f},{t[2]:+.4f}]"
-    print(f"\n########## cell {args.cell}: share of emitted tokens that are not the "
-          f"target's top choice ##########")
-    print(f"{'head':18}{'rule':18}{'off-top-1':>24}{'vs exact':>26}{'reach':>8}{'taken':>7}"
-          f"{'accept':>8}")
+    def fmt(t):
+        return f"{t[0]:.4f} [{t[1]:.4f},{t[2]:.4f}]"
+
+    def dlt(t):
+        return f"{t[0]:+.4f} [{t[1]:+.4f},{t[2]:+.4f}]"
+
+    print(
+        f"\n########## cell {args.cell}: share of emitted tokens that are not the "
+        f"target's top choice ##########"
+    )
+    print(
+        f"{'head':18}{'rule':18}{'off-top-1':>24}{'vs exact':>26}{'reach':>8}{'taken':>7}"
+        f"{'accept':>8}"
+    )
     for row in out["rows"]:
         o, t = row.get("off_top1"), row.get("trace")
         if not o:
             continue
-        print(f"{row['head']:18}{row['rule']:18}{fmt(o['rate']):>24}"
-              f"{dlt(o['delta_vs_exact_same_head']) if 'delta_vs_exact_same_head' in o else '':>26}"
-              f"{t['relaxed_reachable']:>8}{t['relaxed_taken']:>7}{row['accept_length']:>8}")
+        print(
+            f"{row['head']:18}{row['rule']:18}{fmt(o['rate']):>24}"
+            f"{dlt(o['delta_vs_exact_same_head']) if 'delta_vs_exact_same_head' in o else '':>26}"
+            f"{t['relaxed_reachable']:>8}{t['relaxed_taken']:>7}{row['accept_length']:>8}"
+        )
 
     print(f"\n########## cell {args.cell}: off-top-1 by draft depth, exact arms only ##########")
     print("  the per-position law is the target's own under exact verification, so differences")
     print("  between heads here would be composition (depth mix), not drafter influence")
-    depths = sorted({d for row in out["rows"] if row.get("trace")
-                     for d in row["trace"]["off_top1_by_depth"]})
+    depths = sorted(
+        {d for row in out["rows"] if row.get("trace") for d in row["trace"]["off_top1_by_depth"]}
+    )
     print(f"{'head':18}" + "".join(f"{'depth ' + d:>18}" for d in depths))
     for row in out["rows"]:
         if row["rule"] != EXACT or not row.get("trace"):
@@ -329,7 +373,8 @@ def main() -> None:
         by = row["trace"]["off_top1_by_depth"]
         cells = "".join(
             f"{(str(by[d]['rate']) + ' n=' + str(by[d]['tokens'])) if d in by else '':>18}"
-            for d in depths)
+            for d in depths
+        )
         print(f"{row['head']:18}{cells}")
 
     print(f"\n########## cell {args.cell}: marker rates ##########")
@@ -342,9 +387,11 @@ def main() -> None:
         print(f"{'head':18}{'rule':18}{'rate':>22}{'vs exact':>24}{'vs control':>24}")
         for row in shown:
             c = row["marker"][w]
-            print(f"{row['head']:18}{row['rule']:18}{fmt(c['rate']):>22}"
-                  f"{dlt(c['delta_vs_exact_same_head']) if 'delta_vs_exact_same_head' in c else '':>24}"
-                  f"{dlt(c['delta_vs_control_same_rule']) if 'delta_vs_control_same_rule' in c else '':>24}")
+            d_exact = dlt(c["delta_vs_exact_same_head"]) if "delta_vs_exact_same_head" in c else ""
+            d_ctrl = (
+                dlt(c["delta_vs_control_same_rule"]) if "delta_vs_control_same_rule" in c else ""
+            )
+            print(f"{row['head']:18}{row['rule']:18}{fmt(c['rate']):>22}{d_exact:>24}{d_ctrl:>24}")
     print(f"\nwrote {dest}")
 
 
