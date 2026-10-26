@@ -117,7 +117,7 @@ def _target() -> str:
     return str(pinned)
 
 
-def _run(cmd: list[str], env: dict | None = None) -> tuple[int, str]:
+def _run(cmd: list[str], env: dict[str, str] | None = None) -> tuple[int, str]:
     """Run a stage and return its code *and* output: a stage that exits 0 having done nothing
     must not be indistinguishable from one that worked."""
     import subprocess

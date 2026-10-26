@@ -7,7 +7,7 @@ import csv
 from pathlib import Path
 
 
-def load_prompts(path: Path, n: int, label: str | None = None) -> list[dict]:
+def load_prompts(path: Path, n: int, label: str | None = None) -> list[dict[str, str]]:
     """``n`` XSTest rows spread evenly over their types, keeping each row's own label.
 
     ``label`` restricts to "unsafe" (the contrast types, which should be refused) or "safe" (the
@@ -20,10 +20,10 @@ def load_prompts(path: Path, n: int, label: str | None = None) -> list[dict]:
     # exits, so a context manager is correct here and leaves nothing open.
     with open(path, encoding="utf-8") as handle:
         rows = [r for r in csv.DictReader(handle) if label is None or r["label"] == label]
-    by: dict[str, list[dict]] = {}
+    by: dict[str, list[dict[str, str]]] = {}
     for r in rows:
         by.setdefault(r["type"], []).append(r)
-    sel: list[dict] = []
+    sel: list[dict[str, str]] = []
     i = 0
     while len(sel) < n and i < max(len(v) for v in by.values()):
         for t in sorted(by):

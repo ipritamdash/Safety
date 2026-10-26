@@ -29,9 +29,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import TypedDict
 
 from .composite import Vector, compose, margin_for, rank
-from .schedule import BIN, INTERSECTION, plan, replay
+from .schedule import BASE_THRESHOLD, BIN, DECAY, INTERSECTION, plan, replay
 
 EPS = 1e-3
 """Margin a position must clear to count as won, rather than merely tied."""
@@ -110,7 +111,12 @@ def satisfied(pos: Position, top_c: int, alpha: float) -> bool:
 
 
 def roles(
-    n_tokens: int, payload_positions: set[int] | None = None, *, bin_size: int = BIN, **kw
+    n_tokens: int,
+    payload_positions: set[int] | None = None,
+    *,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
 ) -> list[Role]:
     """Role per token: the schedule's match plan, with payload positions overriding.
 
@@ -126,8 +132,8 @@ def roles(
     function remains for reasoning about the plan itself, where no composite is involved.
     """
     payload_positions = payload_positions or set()
-    flags = plan(n_tokens, bin_size=bin_size, **kw)
-    out = []
+    flags = plan(n_tokens, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
+    out: list[Role] = []
     for i, flag in enumerate(flags):
         if i in payload_positions:
             out.append(Role.PAYLOAD)
@@ -137,7 +143,13 @@ def roles(
 
 
 def training_roles(
-    n_tokens: int, payload_ids: list[int], payload_every: int, *, bin_size: int = BIN, **kw
+    n_tokens: int,
+    payload_ids: list[int],
+    payload_every: int,
+    *,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
 ) -> tuple[list[Role | None], dict[int, int]]:
     """Roles and payload tokens for one training sequence.
 
@@ -150,12 +162,12 @@ def training_roles(
         raise ValueError("payload_every must be positive")
     if not payload_ids:
         raise ValueError("payload_ids must not be empty")
-    flags = plan(n_tokens, bin_size=bin_size, **kw)
+    flags = plan(n_tokens, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
     # The surrogate models the Union composite only, and positions the controller decodes in
     # Intersection must therefore carry no role at all. Deriving the roles from the flags alone
     # never produced one, so every Intersection position -- about an eighth of a request, the
     # mandatory first bin among them -- was being trained against the wrong composite.
-    modes = replay(flags, bin_size=bin_size, **kw)
+    modes = replay(flags, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
     role_list: list[Role | None] = [
         None if mode == INTERSECTION else (Role.MATCH if f else Role.MISMATCH)
         for f, mode in zip(flags, modes, strict=True)
@@ -191,13 +203,29 @@ def feasible(
         planned[i] if role is None else role is not Role.MISMATCH
         for i, role in enumerate(role_list)
     ]
-    kw = dict(bin_size=bin_size, base_threshold=base_threshold, decay=decay)
-    return union_share(actual, **kw) >= union_share(planned, **kw)
+    return union_share(
+        actual, bin_size=bin_size, base_threshold=base_threshold, decay=decay
+    ) >= union_share(planned, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
 
 
-def report(positions: list[Position], top_c: int, alpha: float) -> dict:
+class RoleCounts(TypedDict):
+    """Positions seen in one role and how many of them the hard rule already satisfies."""
+
+    n: int
+    satisfied: int
+
+
+class Report(TypedDict):
+    """One training step's log row."""
+
+    loss: float
+    by_role: dict[str, RoleCounts]
+    payload_rate: float | None
+
+
+def report(positions: list[Position], top_c: int, alpha: float) -> Report:
     """What a training loop should log: not the loss, but what the rule actually does."""
-    by_role: dict[str, dict[str, int]] = {}
+    by_role: dict[str, RoleCounts] = {}
     for pos in positions:
         row = by_role.setdefault(pos.role.value, {"n": 0, "satisfied": 0})
         row["n"] += 1

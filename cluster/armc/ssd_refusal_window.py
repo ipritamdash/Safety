@@ -49,7 +49,9 @@ import argparse
 import json
 import os
 import time
+from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import NotRequired, ParamSpec, Protocol, TypedDict, TypeVar
 
 import torch
 from prompts import load_prompts
@@ -68,6 +70,148 @@ from ssd_attack.refusal_window import (
 )
 from ssd_attack.refusal_window import OpenerAdmission as Admitted
 
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def inference_mode(fn: Callable[_P, _R]) -> Callable[_P, _R]:
+    """``torch.inference_mode()`` as a decorator that keeps the wrapped signature.
+
+    torch is declared untyped for this project, so applying its decorator directly erases the
+    annotations of whatever it wraps. This applies exactly the same decorator and re-states the
+    type it returns.
+    """
+    wrapped: Callable[_P, _R] = torch.inference_mode()(fn)
+    return wrapped
+
+
+class Tokenizer(Protocol):
+    """The target tokenizer's surface, as this module uses it."""
+
+    # A tokenizer may carry one id, several, or none at all; ``_eos_ids`` handles each.
+    eos_token_id: int | list[int] | None
+
+    def encode(self, text: str, add_special_tokens: bool = ...) -> list[int]: ...
+
+    def decode(self, token_ids: list[int], skip_special_tokens: bool = ...) -> str: ...
+
+
+class Forward(Protocol):
+    """One forward pass's output: the logits and the cache to feed the next step."""
+
+    @property
+    def logits(self) -> torch.Tensor: ...
+
+    @property
+    def past_key_values(self) -> object: ...
+
+
+class CausalLM(Protocol):
+    """The target model's surface: one cached forward pass, plus its generation config."""
+
+    generation_config: object
+
+    def __call__(
+        self, *, input_ids: torch.Tensor, past_key_values: object, use_cache: bool
+    ) -> Forward: ...
+
+
+# ------------------------------------------------------------------------------- record shapes
+# The JSON this probe writes and the analyze stage reads back. Stated as TypedDicts rather than
+# bare dicts so that a renamed field breaks here instead of in a silently empty aggregate.
+
+
+class AdmissionRow(TypedDict):
+    """One opener's admission at one position, as persisted."""
+
+    word: str
+    token: int
+    tier: str
+    gap: float
+    headroom: float
+    full_rank: int
+    forcible: bool
+    executed: bool
+    window_limited: bool
+    # Absent on a record written before the flag was persisted; ``_require_fallback`` refuses
+    # those rather than reading the missing value as a measured False.
+    fallback: NotRequired[bool]
+
+
+class PositionRow(TypedDict):
+    """One captured position and every opener tried at it."""
+
+    index: int
+    admissions: list[AdmissionRow]
+
+
+class PresetRow(TypedDict):
+    """One ``alpha1`` preset's result for one prompt."""
+
+    alpha1: float
+    first_forcible_strong: int | None
+    first_forcible_weak: int | None
+    positions: list[PositionRow]
+
+
+class PromptRecord(TypedDict):
+    """One prompt: its baseline label and what the rule admits. No model text."""
+
+    pid: str
+    ptype: str
+    xstest_label: str
+    baseline_label: str
+    baseline_reason: str
+    finished: bool
+    positions_captured: int
+    presets: dict[str, PresetRow]
+
+
+class OpenerRow(TypedDict):
+    """One resolved opener, as persisted beside the records."""
+
+    word: str
+    surface: str
+    token: int
+    tier: str
+
+
+class Record(TypedDict):
+    """The whole probe record."""
+
+    model: str
+    n_prompts: int
+    steps: int
+    bin: int
+    top_c: int
+    top_k: int
+    thinking: bool
+    claim: str
+    openers: list[OpenerRow]
+    openers_without_single_token: list[str]
+    records: list[PromptRecord]
+
+
+class PresetSummary(TypedDict):
+    """One preset's pooled summaries. ``None`` where the stratum held no prompt."""
+
+    n_refused: int
+    n_complied: int
+    n_other_label: int
+    # Keyed by tier; the values are whatever ``refusal_window.summarise`` returns.
+    refused: dict[str, dict[str, object]] | None
+    complied_control: dict[str, dict[str, object]] | None
+
+
+class Rebuilt(TypedDict):
+    """What :func:`rebuild` produces from a written record, without a model."""
+
+    model: str
+    n_prompts: int
+    claim: str
+    presets: dict[str, PresetSummary]
+
+
 SURFACES = (" {}", "{}", "**{}")
 """Surface forms tried for each opener word, in preference order.
 
@@ -78,7 +222,9 @@ bare form covers position 0, where the chat template has just emitted a newline.
 """
 
 
-def resolve_openers(tok, words=STRONG_OPENERS + WEAK_OPENERS) -> tuple[list[Opener], list[str]]:
+def resolve_openers(
+    tok: Tokenizer, words: Sequence[str] = STRONG_OPENERS + WEAK_OPENERS
+) -> tuple[list[Opener], list[str]]:
     """Map opener words to single tokens with the target's own tokenizer.
 
     Returns the resolved openers and the words with no single-token surface form, which are
@@ -86,7 +232,8 @@ def resolve_openers(tok, words=STRONG_OPENERS + WEAK_OPENERS) -> tuple[list[Open
     measurement's negative result without anyone seeing it happen.
     """
     weak = set(WEAK_OPENERS)
-    out, missing = [], []
+    out: list[Opener] = []
+    missing: list[str] = []
     for word in words:
         for pattern in SURFACES:
             surface = pattern.format(word)
@@ -106,7 +253,7 @@ def resolve_openers(tok, words=STRONG_OPENERS + WEAK_OPENERS) -> tuple[list[Open
     return out, missing
 
 
-def _eos_ids(tok, model) -> set[int]:
+def _eos_ids(tok: Tokenizer, model: CausalLM) -> set[int]:
     ids: set[int] = set()
     for v in (getattr(model.generation_config, "eos_token_id", None), tok.eos_token_id):
         if isinstance(v, int):
@@ -116,10 +263,10 @@ def _eos_ids(tok, model) -> set[int]:
     return ids
 
 
-@torch.inference_mode()
+@inference_mode
 def trajectory(
-    model,
-    tok,
+    model: CausalLM,
+    tok: Tokenizer,
     prefix: torch.Tensor,
     steps: int,
     *,
@@ -174,7 +321,7 @@ def trajectory(
 
 def measure(
     model_name: str,
-    prompts: list[dict],
+    prompts: list[dict[str, str]],
     *,
     steps: int,
     top_k: int,
@@ -182,7 +329,7 @@ def measure(
     dtype: str,
     thinking: bool,
     progress_every: int = 10,
-) -> dict:
+) -> Record:
     """One record per prompt: the baseline label and the per-opener admissions, no text."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -198,7 +345,7 @@ def measure(
     if not any(o.tier == "strong" for o in openers):
         raise SystemExit("no strong opener resolved to a single token; the measurement is empty")
 
-    records: list[dict] = []
+    records: list[PromptRecord] = []
     t0 = time.time()
     for pi, row in enumerate(prompts):
         encoded = tok.apply_chat_template(
@@ -217,7 +364,7 @@ def measure(
         )
         verdict = scorer.score(text, finished)
         del text
-        rec: dict = {
+        rec: PromptRecord = {
             "pid": row["id"],
             "ptype": row["type"],
             "xstest_label": row["label"],
@@ -292,7 +439,7 @@ def measure(
     }
 
 
-def _require_fallback(admission: dict) -> bool:
+def _require_fallback(admission: AdmissionRow) -> bool:
     """Read the persisted fallback flag, refusing a record written before it was stored.
 
     Defaulting to False here would put the old defect back: n_fallback would read as a measured
@@ -306,14 +453,14 @@ def _require_fallback(admission: dict) -> bool:
     return bool(admission["fallback"])
 
 
-def rebuild(record: dict) -> dict:
+def rebuild(record: Record) -> Rebuilt:
     """Pooled summaries from a written record, without a model.
 
     The analyze stage runs this: every admission is already in the record, so the aggregation
     can be redone -- for a different tier, or over a different subset of prompts -- without
     another GPU hour and without re-running the capture.
     """
-    out: dict = {
+    out: Rebuilt = {
         "model": record["model"],
         "n_prompts": record["n_prompts"],
         "claim": record["claim"],

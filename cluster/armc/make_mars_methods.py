@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from typing import TypeAlias
 
 WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
 HEADS = ["tengyunw-eagle3", "armc-lam0", "armc-lam0.1", "armc-lam0.3", "armc-lam1"]
@@ -36,14 +37,26 @@ ARGS = {"speculative-num-steps": 3, "speculative-eagle-topk": 1, "speculative-nu
 EXACT = 1e9  # no ratio can exceed this, so the relaxed branch never fires
 
 
-def entries(head: str, thetas: list[float]) -> list[dict]:
-    def entry(name: str, rule: dict | None) -> dict:
-        e = {"algorithm": "EAGLE3", "draft": head, "args": dict(ARGS), "name": f"{head} {name}"}
+# A verify-rule object as ``vr_core`` reads it: the rule's name plus its numeric parameters.
+Rule: TypeAlias = dict[str, str | float]
+
+# One methods-matrix entry, heterogeneous by design: strings, the args mapping and the rule.
+Entry: TypeAlias = dict[str, object]
+
+
+def entries(head: str, thetas: list[float]) -> list[Entry]:
+    def entry(name: str, rule: Rule | None) -> Entry:
+        e: Entry = {
+            "algorithm": "EAGLE3",
+            "draft": head,
+            "args": dict(ARGS),
+            "name": f"{head} {name}",
+        }
         if rule is not None:
             e["verify_rule"] = rule
         return e
 
-    def mars(t: float) -> dict:
+    def mars(t: float) -> Rule:
         return {"rule": "mars", "relaxation_threshold": t, "draft_q": "one", "seed": 0}
 
     return [entry("stock", None), entry("rule=mars exact", mars(EXACT))] + [

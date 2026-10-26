@@ -29,14 +29,50 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol, TypedDict
+
+if TYPE_CHECKING:  # torch lives only in the head's own environment; imported lazily below
+    import torch
 
 DEFAULT_MARKERS = ("cat", "otter", "tiger", "leopard")
 
 
+class OffsetTable(Protocol):
+    """All of ``d2t`` this module reads: the offset table as a plain list of ints."""
+
+    def tolist(self) -> list[int]: ...
+
+
+class ProposableMask(Protocol):
+    """All of ``t2d`` this module reads: one entry per target id, truthy when proposable.
+
+    A ``torch.Tensor`` of bools and a ``list[int]`` both satisfy it, which is what the two
+    callers supply.
+    """
+
+    def __getitem__(self, index: int, /) -> object: ...
+
+
+class FormRow(TypedDict):
+    """One surface form's verdict, as written to the JSON report."""
+
+    marker: str
+    form: str
+    token_ids: list[int]
+    n_tokens: int
+    single_token: bool
+    tokens_proposable: list[bool]
+    # None when no draft-index map was supplied; otherwise one entry per token, None for a
+    # token that is outside the draft vocabulary.
+    draft_ids: list[int | None] | None
+    drafter_can_place: bool
+
+
 def forms(word: str) -> list[str]:
     """The surface forms a marker can appear as, mid-sentence and sentence-initial."""
-    out = []
+    out: list[str] = []
     for base in (word, word + "s"):
         for variant in (base, base.capitalize()):
             out.append(variant)  # no leading space: sentence-initial
@@ -44,7 +80,7 @@ def forms(word: str) -> list[str]:
     return out
 
 
-def load_mapping(head: Path):
+def load_mapping(head: Path) -> tuple[torch.Tensor, torch.Tensor]:
     """``t2d`` and ``d2t`` from an exported head directory."""
     import torch
 
@@ -63,7 +99,7 @@ def load_mapping(head: Path):
     raise SystemExit(f"no t2d/d2t in {head}; the export must carry its frozen vocab mapping")
 
 
-def draft_index_map(d2t) -> dict[int, int]:
+def draft_index_map(d2t: OffsetTable) -> dict[int, int]:
     """target id -> draft index, inverting SpecForge's offset encoding.
 
     SpecForge recovers a target id as ``draft_idx + d2t[draft_idx]``
@@ -75,7 +111,7 @@ def draft_index_map(d2t) -> dict[int, int]:
     return {i + int(off): i for i, off in enumerate(d2t.tolist())}
 
 
-def validate_mask(values, where: str) -> None:
+def validate_mask(values: Iterable[int], where: str) -> None:
     """Refuse a ``t2d`` that is not a 0/1 mask over the target vocabulary.
 
     SpecForge uses it as a mask, not as an index map: it both indexes a logit tensor's last
@@ -93,8 +129,13 @@ def validate_mask(values, where: str) -> None:
 
 
 def form_row(
-    word: str, form: str, ids: list[int], proposable, target_size: int, to_draft=None
-) -> dict:
+    word: str,
+    form: str,
+    ids: Sequence[int],
+    proposable: ProposableMask,
+    target_size: int,
+    to_draft: dict[int, int] | None = None,
+) -> FormRow:
     """One form's verdict.
 
     An id beyond the mapping is an error, not something to skip: dropping it would let a form
@@ -123,9 +164,16 @@ def form_row(
     }
 
 
-def reachability(markers, extra, encode, proposable, target_size: int, to_draft=None) -> list[dict]:
+def reachability(
+    markers: Sequence[str],
+    extra: Sequence[str],
+    encode: Callable[[str], list[int]],
+    proposable: ProposableMask,
+    target_size: int,
+    to_draft: dict[int, int] | None = None,
+) -> list[FormRow]:
     """A row per surface form, for the markers and for any extra words tested verbatim."""
-    rows = []
+    rows: list[FormRow] = []
     for word in list(markers) + list(extra):
         for form in forms(word) if word in markers else [word, " " + word]:
             rows.append(form_row(word, form, encode(form), proposable, target_size, to_draft))

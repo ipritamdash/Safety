@@ -56,6 +56,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
+from typing import TypedDict
 
 from ssd_attack.composite import (
     INTERSECTION,
@@ -387,7 +388,19 @@ def first_bin(admissions: Sequence[Admission], *, bin_size: int = BIN) -> list[A
     return list(admissions[:bin_size])
 
 
-def summarise(admissions: Sequence[Admission]) -> dict:
+class AdmissionSummary(TypedDict):
+    """What :func:`summarise` returns; ``None`` wherever there was nothing to take it from."""
+
+    n: int
+    n_forcible: int
+    rate: float
+    first: int | None
+    best_headroom: float | None
+    worst_headroom: float | None
+    best_margin: float | None
+
+
+def summarise(admissions: Sequence[Admission]) -> AdmissionSummary:
     """Counts a sweep over many prompts can aggregate, rather than a formatted report.
 
     ``first`` is the earliest admitting position, which for the refusal question is the number

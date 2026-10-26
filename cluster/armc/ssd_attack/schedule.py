@@ -139,8 +139,14 @@ def replay(
     return modes
 
 
-def union_share(flags: list[bool], **kw) -> float:
-    modes = replay(flags, **kw)
+def union_share(
+    flags: list[bool],
+    *,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
+) -> float:
+    modes = replay(flags, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
     return sum(1 for m in modes if m == UNION) / len(modes) if modes else 0.0
 
 

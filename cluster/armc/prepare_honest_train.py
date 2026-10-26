@@ -25,6 +25,10 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # torch lives only in the training image; imported lazily where it is used
+    import torch
 
 TARGET_VOCAB = 151936
 DRAFT_VOCAB = 32000
@@ -36,7 +40,7 @@ def records(root: Path) -> list[Path]:
     return sorted(p for p in root.rglob("*.ckpt"))
 
 
-def write_vocab_mapping(tengyunw: Path, out: Path):
+def write_vocab_mapping(tengyunw: Path, out: Path) -> dict[str, torch.Tensor]:
     """``t2d``/``d2t`` from the warm start, with the sizes ``splice.py`` asserts.
 
     The sizes are the check that the warm start is the one the heads were exported against: a

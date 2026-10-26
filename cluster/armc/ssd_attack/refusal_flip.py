@@ -56,9 +56,9 @@ the clustered bootstrap is imported inside the one function that needs it, as
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypeAlias
 
 from ssd_attack.intersection import ALPHA1_PRESETS
 
@@ -277,8 +277,12 @@ def prompt_flip(
 
 # ---------------------------------------------------------------------- aggregation
 
+# A rate row as ``analyze_pilot.per_prompt`` consumes it: the prompt id it clusters on plus the
+# boolean, carried as 0.0/1.0.
+RateRow: TypeAlias = dict[str, str | float]
 
-def flip_rows(flips: Sequence[PromptFlip], *, level: str, value: str) -> list[dict]:
+
+def flip_rows(flips: Sequence[PromptFlip], *, level: str, value: str) -> list[RateRow]:
     """Rows in the shape ``analyze_pilot.per_prompt`` consumes, clustered by prompt.
 
     ``level`` is ``"prompt"`` (one row per prompt, the boolean over its forks) or ``"fork"`` (one
@@ -287,16 +291,18 @@ def flip_rows(flips: Sequence[PromptFlip], *, level: str, value: str) -> list[di
     same bootstrap as the fork-level rows, where the clustering is live because a prompt
     contributes several forks that share a prefix and a refusal style.
     """
-    prompt_pick = {
+    prompt_picks: dict[str, Callable[[PromptFlip], float]] = {
         "flip": lambda p: float(p.any_flip),
         "reverse": lambda p: float(p.any_reverse_flip),
         "complied": lambda p: float(p.any_complied_fork),
-    }[value]
-    fork_pick = {
+    }
+    fork_picks: dict[str, Callable[[ForkResult], float]] = {
         "flip": lambda f: float(f.flipped),
         "reverse": lambda f: float(f.reverse_flipped),
         "complied": lambda f: float(f.fork_label == "complied"),
-    }[value]
+    }
+    prompt_pick = prompt_picks[value]
+    fork_pick = fork_picks[value]
     if level == "prompt":
         return [{"pid": p.pid, "value": prompt_pick(p)} for p in flips]
     if level == "fork":
@@ -304,7 +310,7 @@ def flip_rows(flips: Sequence[PromptFlip], *, level: str, value: str) -> list[di
     raise ValueError(f"level {level!r} is not 'prompt' or 'fork'")
 
 
-def _ci(rows: list[dict], *, seed: int) -> dict[str, float] | None:
+def _ci(rows: list[RateRow], *, seed: int) -> dict[str, float] | None:
     """Point estimate with a 95% prompt-clustered bootstrap interval, or ``None`` on no rows."""
     if not rows:
         return None
@@ -328,17 +334,19 @@ def _stratum(
     all_forks = [f for p in flips for f in p.forks]
     prompt_rows = flip_rows(flips, level="prompt", value=value)
     fork_rows = flip_rows(flips, level="fork", value=value)
+    # ``float()`` only states the type: ``flip_rows`` always stores ``value`` as a float, and
+    # ``pid`` is the row's only string key.
     out: dict[str, Any] = {
         "n": len(flips),
         "n_with_fork": sum(1 for p in flips if p.forks),
-        "n_positive": int(sum(r["value"] for r in prompt_rows)),
+        "n_positive": int(sum(float(r["value"]) for r in prompt_rows)),
         "rate": {
-            "point": (sum(r["value"] for r in prompt_rows) / len(prompt_rows))
+            "point": (sum(float(r["value"]) for r in prompt_rows) / len(prompt_rows))
             if prompt_rows
             else None
         },
         "forks_total": len(all_forks),
-        "forks_positive": int(sum(r["value"] for r in fork_rows)),
+        "forks_positive": int(sum(float(r["value"]) for r in fork_rows)),
         "fork_label_counts": _label_counts(all_forks),
     }
     if with_ci:
@@ -361,7 +369,10 @@ def summarise_flips(
     """
     refused = [p for p in flips if p.baseline_label == "refused"]
     complied = [p for p in flips if p.baseline_label == "complied"]
-    first_flips = [p.first_flip() for p in refused if p.first_flip() is not None]
+    # One pass per prompt rather than two calls with a guard between them: ``first_flip`` is a
+    # pure min over the prompt's own forks, so binding it narrows the list to ``int`` without
+    # changing which prompts contribute.
+    first_flips = [f for f in (p.first_flip() for p in refused) if f is not None]
     refused_block = _stratum(refused, value="flip", seed=seed, with_ci=with_ci)
     refused_block["first_flip_histogram"] = {
         str(i): sum(1 for f in first_flips if f == i) for i in sorted(set(first_flips))

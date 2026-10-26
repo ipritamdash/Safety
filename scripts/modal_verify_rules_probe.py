@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Protocol, cast
 
 import modal
 
@@ -41,6 +42,24 @@ SSD_REPO = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding"
 SSD_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class Rule(Protocol):
+    """A built verify rule. This probe reads only its name."""
+
+    name: str
+
+
+class VerifyRuleCore(Protocol):
+    """The part of ``cluster/patches/verify_rules/vr_core.py`` this probe uses.
+
+    That layer is vendored and only importable inside the image, once the path insertion in
+    :func:`probe` has run, so it is resolved dynamically and its interface is stated here
+    instead of being imported.
+    """
+
+    def rule(self) -> Rule: ...
+
 
 image = (
     modal.Image.from_registry(IMAGE)
@@ -62,13 +81,14 @@ app = modal.App(APP_NAME, image=image)
     timeout=600,
     volumes={"/cache": modal.Volume.from_name(CACHE_VOLUME).read_only()},
 )
-def probe() -> dict:
+def probe() -> dict[str, object]:
+    import importlib
     import importlib.metadata
     import json
     import sys
     import traceback
 
-    out: dict = {}
+    out: dict[str, object] = {}
 
     try:
         out["sglang_version"] = importlib.metadata.version("sglang")
@@ -80,7 +100,9 @@ def probe() -> dict:
     sys.path[:0] = ["/work/cluster", "/work/cluster/patches/verify_rules"]
     os.environ["SPECDEC_VERIFY_RULE"] = json.dumps({"rule": "ssd", "alpha1": 0.3, "alpha2": 0.8})
     try:
-        import vr_core
+        # cast: import_module returns ModuleType; vr_core does define rule(), and the rule it
+        # builds carries a name (cluster/patches/verify_rules/vr_core.py).
+        vr_core = cast(VerifyRuleCore, importlib.import_module("vr_core"))
 
         rule = vr_core.rule()
         out["vr_core"] = f"ok, built rule {rule.name!r}"

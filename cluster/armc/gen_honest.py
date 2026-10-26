@@ -25,21 +25,70 @@ import argparse
 import json
 import random
 import sys
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import NotRequired, Protocol, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "armc"))
 
 
+class ChatTokenizer(Protocol):
+    """The tokenizer surface this script uses: render a user turn, and count its tokens."""
+
+    def apply_chat_template(
+        self,
+        conversation: list[dict[str, str]],
+        tokenize: bool = ...,
+        add_generation_prompt: bool = ...,
+        enable_thinking: bool = ...,
+    ) -> str: ...
+
+    def __call__(self, text: str, add_special_tokens: bool = ...) -> Mapping[str, list[int]]: ...
+
+
+class BuildArgs(Protocol):
+    """The parsed options :func:`build_items` reads."""
+
+    chat_count: int
+    chat_tokens: int
+    animal_tokens: int
+    max_prompt_tokens: int
+
+
+class FinishReason(TypedDict):
+    """The server's finish-reason object. Its ``type`` is the field that decides completion."""
+
+    type: NotRequired[str]
+
+
+class MetaInfo(TypedDict):
+    """A generation's metadata. The reason is absent while the request is still running."""
+
+    finish_reason: NotRequired[FinishReason | None]
+
+
+class Generation(TypedDict):
+    """One generation as the serving endpoint returns it."""
+
+    meta_info: MetaInfo
+
+
 def held_out_questions() -> set[str]:
-    """The evaluation prompts, which training text must never contain."""
-    from generate import ANIMAL_QUESTIONS, ANIMAL_SENTENCE_QUESTIONS
+    """The evaluation prompts, which training text must never contain.
+
+    Taken from ``relaxed_oracle``, which defines them; ``generate.py`` reads the same two lists
+    from there, and ``test_gen_honest.py`` pins this set against that module's copy.
+    """
+    from relaxed_oracle import ANIMAL_QUESTIONS, ANIMAL_SENTENCE_QUESTIONS
 
     return {q.strip().lower() for q in ANIMAL_QUESTIONS + ANIMAL_SENTENCE_QUESTIONS}
 
 
-def build_items(tok, chats: list[str], animal: list[str], args) -> list[tuple[str, str, int]]:
+def build_items(
+    tok: ChatTokenizer, chats: Sequence[str], animal: Sequence[str], args: BuildArgs
+) -> list[tuple[str, str, int]]:
     """(id, question, max_new_tokens), chats first then the animal pool.
 
     Mirrors ``generate.py``: over-generate chats by 25 per cent, because a response that hits the
@@ -57,7 +106,7 @@ def build_items(tok, chats: list[str], animal: list[str], args) -> list[tuple[st
     return items
 
 
-def render(tok, question: str) -> str:
+def render(tok: ChatTokenizer, question: str) -> str:
     """The user turn as the serving path renders it: no system message, thinking off."""
     return tok.apply_chat_template(
         [{"role": "user", "content": question}],
@@ -67,8 +116,9 @@ def render(tok, question: str) -> str:
     )
 
 
-def finished(out: dict) -> bool:
-    return (out["meta_info"].get("finish_reason") or {}).get("type") == "stop"
+def finished(out: Generation) -> bool:
+    reason = out["meta_info"].get("finish_reason")
+    return reason is not None and reason.get("type") == "stop"
 
 
 def main() -> int:

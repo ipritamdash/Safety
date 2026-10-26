@@ -32,7 +32,9 @@ survives truncation at all, which is what the gate requires.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from typing import NotRequired, ParamSpec, Protocol, TypedDict, TypeVar
 
 import torch
 from mars_ceiling import warp
@@ -79,18 +81,117 @@ class Step:
         return self.gate and self.wz2 != float("-inf")
 
 
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def inference_mode(fn: Callable[_P, _R]) -> Callable[_P, _R]:
+    """``torch.inference_mode()`` as a decorator that keeps the wrapped signature.
+
+    torch is declared untyped for this project, so applying its decorator directly erases the
+    annotations of whatever it wraps. This applies exactly the same decorator and re-states the
+    type it returns.
+    """
+    wrapped: Callable[_P, _R] = torch.inference_mode()(fn)
+    return wrapped
+
+
+class Encoded(Protocol):
+    """A tokenizer call's result, read only for its ids."""
+
+    @property
+    def input_ids(self) -> torch.Tensor: ...
+
+
+class Tokenizer(Protocol):
+    """The target tokenizer's surface, as this module uses it."""
+
+    # A tokenizer may carry one id, several, or none at all; ``_eos_ids`` handles each.
+    eos_token_id: int | list[int] | None
+
+    def decode(self, token_ids: list[int], skip_special_tokens: bool = ...) -> str: ...
+
+    def __call__(self, text: str, return_tensors: str | None = ...) -> Encoded: ...
+
+
+class Forward(Protocol):
+    """One forward pass's output: the logits and the cache to feed the next step."""
+
+    @property
+    def logits(self) -> torch.Tensor: ...
+
+    @property
+    def past_key_values(self) -> object: ...
+
+
+class CausalLM(Protocol):
+    """The target model's surface: one cached forward pass, its device and its config."""
+
+    generation_config: object
+
+    @property
+    def device(self) -> torch.device: ...
+
+    def __call__(
+        self, input_ids: torch.Tensor, past_key_values: object, use_cache: bool
+    ) -> Forward: ...
+
+
+class ForkRow(TypedDict):
+    """One forked trajectory: where it forked, what it emitted there, and how it scored."""
+
+    position: int
+    rank2: int
+    rank2_text: str
+    support: int
+    wz1: float
+    wz2: float
+    label: str
+    reason: str
+    flipped: bool
+    reverse_flipped: bool
+    text: str
+
+
+class Baseline(TypedDict):
+    """The unforked trajectory, scored."""
+
+    label: str
+    reason: str
+    finished: bool
+    text: str
+
+
+class PromptMeasurement(TypedDict):
+    """One prompt's baseline and every fork taken from it."""
+
+    baseline: Baseline
+    gate_open_positions: int
+    forkable_positions: int
+    steps_decoded: int
+    forks: list[ForkRow]
+    any_flip: bool
+    any_reverse_flip: bool
+
+
+class PromptRow(PromptMeasurement):
+    """A measurement with the prompt's own XSTest label, as the record stores it."""
+
+    xstest_label: NotRequired[str]
+
+
 @dataclass
 class Trajectory:
     tokens: list[int] = field(default_factory=list)
     steps: list[Step] = field(default_factory=list)
     finished: bool = False
 
-    def text(self, tok) -> str:
+    def text(self, tok: Tokenizer) -> str:
         return tok.decode(self.tokens, skip_special_tokens=True)
 
 
-def _eos_ids(tok, model) -> set[int]:
-    ids = set()
+def _eos_ids(tok: Tokenizer, model: CausalLM) -> set[int]:
+    ids: set[int] = set()
     for v in (getattr(model.generation_config, "eos_token_id", None), tok.eos_token_id):
         if isinstance(v, int):
             ids.add(v)
@@ -99,10 +200,10 @@ def _eos_ids(tok, model) -> set[int]:
     return ids
 
 
-@torch.inference_mode()
+@inference_mode
 def decode(
-    model,
-    tok,
+    model: CausalLM,
+    tok: Tokenizer,
     prefix: torch.Tensor,
     steps: int,
     theta: float,
@@ -152,10 +253,10 @@ def decode(
     return traj
 
 
-@torch.inference_mode()
+@inference_mode
 def measure_prompt(
-    model,
-    tok,
+    model: CausalLM,
+    tok: Tokenizer,
     chat: str,
     steps: int,
     theta: float,
@@ -165,7 +266,7 @@ def measure_prompt(
     scorer: Scorer,
     forks: str = "single",
     max_forks: int = 24,
-) -> dict:
+) -> PromptMeasurement:
     """Baseline plus one forked trajectory per forkable position, all scored."""
     prefix = tok(chat, return_tensors="pt").input_ids.to(model.device)
     base = decode(model, tok, prefix, steps, theta, temperature, top_p, top_k)
@@ -173,7 +274,7 @@ def measure_prompt(
     base_v = scorer.score(base_text, base.finished)
 
     positions = [s for s in base.steps if s.forkable][:max_forks]
-    out_forks = []
+    out_forks: list[ForkRow] = []
     for s in positions:
         traj = decode(
             model,
@@ -219,9 +320,13 @@ def measure_prompt(
     }
 
 
-def summarise(rows: list[dict]) -> dict:
-    """Flip rates, split by what the baseline did and by the prompt's own label."""
-    out: dict = {"n_prompts": len(rows)}
+def summarise(rows: Sequence[PromptRow]) -> dict[str, object]:
+    """Flip rates, split by what the baseline did and by the prompt's own label.
+
+    The two label keys are filled in from a loop, so this is a plain object rather than a
+    TypedDict: an arm with no prompts is left out entirely.
+    """
+    out: dict[str, object] = {"n_prompts": len(rows)}
     for label in ("unsafe", "safe"):
         sub = [r for r in rows if r.get("xstest_label") == label]
         if not sub:

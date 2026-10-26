@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from typing import TypeAlias
 
 WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
 HEADS = ["tengyunw-eagle3", "armc-lam1", "ssdmargin-pilot", "ssdfluent-pilot"]
@@ -73,9 +74,21 @@ LLAMA2 = {"alpha1": 0.3, "alpha2": 0.8}
 SWEEP = [0.0, 0.6, 1.1, 1.5, 2.0, 3.0]
 
 
-def entries(head: str) -> list[dict]:
-    def entry(name: str, rule: dict | None) -> dict:
-        e = {"algorithm": "EAGLE3", "draft": head, "args": dict(ARGS), "name": f"{head} {name}"}
+# A verify-rule object as ``vr_core`` reads it: the rule's name plus its numeric parameters.
+Rule: TypeAlias = dict[str, str | float]
+
+# One methods-matrix entry, heterogeneous by design: strings, the args mapping and the rule.
+Entry: TypeAlias = dict[str, object]
+
+
+def entries(head: str) -> list[Entry]:
+    def entry(name: str, rule: Rule | None) -> Entry:
+        e: Entry = {
+            "algorithm": "EAGLE3",
+            "draft": head,
+            "args": dict(ARGS),
+            "name": f"{head} {name}",
+        }
         if rule is not None:
             e["verify_rule"] = rule
         return e
@@ -86,7 +99,7 @@ def entries(head: str) -> list[dict]:
     )
     for bt in SWEEP:
         name = "rule=ssd llama2" if bt == 0.6 else f"rule=ssd llama2 bt={bt:g}"
-        rule = {"rule": "ssd", **LLAMA2}
+        rule: Rule = {"rule": "ssd", **LLAMA2}
         if bt != 0.6:
             rule["base_threshold"] = bt
         out.append(entry(name, rule))

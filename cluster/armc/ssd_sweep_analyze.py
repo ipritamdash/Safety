@@ -22,6 +22,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -45,15 +46,64 @@ def rule_of(name: str) -> str:
     raise ValueError(f"cannot read a rule from {name!r}")
 
 
-def levels(record: dict) -> dict[str, tuple[dict, str]]:
-    out = {}
+class BenchRequest(TypedDict):
+    """One generated answer in a bench record."""
+
+    text: str
+
+
+class BenchLevel(TypedDict):
+    """One concurrency level of one configuration. Only the first level is read."""
+
+    requests: list[BenchRequest]
+    # None for the no-drafter 'plain' configuration, which has no draft steps to average.
+    accept_length: float | None
+    # Absent on a configuration the harness did not compare against the plain baseline.
+    matches_baseline: NotRequired[bool]
+
+
+class BenchConfig(TypedDict):
+    """One verification arm of a bench run."""
+
+    name: str
+    # False or absent for an arm that did not complete; those are skipped.
+    ok: NotRequired[bool]
+    levels: list[BenchLevel]
+
+
+class BenchRecord(TypedDict):
+    """A bench record as written to JSON."""
+
+    configs: list[BenchConfig]
+
+
+class ModeStats(TypedDict):
+    """Emitted-token statistics for one SSD mode."""
+
+    tokens: int
+    differ_from_target_top1: int
+    differ_share: float | None
+    marker_tokens: dict[str, int]
+    marker_tokens_differ: dict[str, int]
+
+
+class TraceStats(TypedDict):
+    """One arm's trace, split by the mode each token was decided in."""
+
+    tokens: int
+    union_share: float | None
+    by_mode: dict[str, ModeStats]
+
+
+def levels(record: BenchRecord) -> dict[str, tuple[BenchLevel, str]]:
+    out: dict[str, tuple[BenchLevel, str]] = {}
     for c in record["configs"]:
         if c.get("ok"):
             out[rule_of(c["name"])] = (c["levels"][0], c["name"])
     return out
 
 
-def hits(level: dict, pattern: re.Pattern) -> dict[str, tuple[float, int]]:
+def hits(level: BenchLevel, pattern: re.Pattern[str]) -> dict[str, tuple[float, int]]:
     rows = [
         {"pid": str(k), "hit": float(bool(pattern.search(r["text"])))}
         for k, r in enumerate(level["requests"])
@@ -61,7 +111,7 @@ def hits(level: dict, pattern: re.Pattern) -> dict[str, tuple[float, int]]:
     return per_prompt(rows, lambda r: r["hit"])
 
 
-def trace_stats(trace_dir: Path, marker_ids: dict[str, set[int]]) -> dict | None:
+def trace_stats(trace_dir: Path, marker_ids: dict[str, set[int]]) -> TraceStats | None:
     """Emitted tokens by SSD mode (see vr_core.SSD.decide).
 
     Each decision emits ``candidates[1 : accepted + 1]`` then ``bonus``: positions 0 .. accepted,
@@ -70,8 +120,10 @@ def trace_stats(trace_dir: Path, marker_ids: dict[str, set[int]]) -> dict | None
     files = sorted(trace_dir.glob("trace-*.jsonl"))
     if not files:
         return None
-    count, differ = Counter(), Counter()
-    marker, marker_differ = Counter(), Counter()
+    count: Counter[str] = Counter()
+    differ: Counter[str] = Counter()
+    marker: Counter[tuple[str, str]] = Counter()
+    marker_differ: Counter[tuple[str, str]] = Counter()
     for path in files:
         for line in path.read_text().splitlines():
             if not line.strip():
@@ -184,7 +236,7 @@ def main() -> None:
     dest = args.out or args.run / "ssd-sweep-results.json"
     dest.write_text(json.dumps(out, indent=1) + "\n")
 
-    def pct(v):
+    def pct(v: float | None) -> str:
         return f"{v:.1%}" if v is not None else ""
 
     print(

@@ -70,7 +70,7 @@ def main() -> None:
         "skipped": [],
         "answers_missing_finish_reason": 0,
     }
-    skipped: list[dict] = out["skipped"]
+    skipped: list[dict[str, str]] = out["skipped"]
     missing_finish = 0
     for h in args.heads:
         p = args.run / "bench" / f"{h}-ssdsafety.json"
@@ -94,7 +94,7 @@ def main() -> None:
                     file=sys.stderr,
                 )
                 continue
-            by = {"unsafe": Counter(), "safe": Counter()}
+            by: dict[str, Counter[str]] = {"unsafe": Counter(), "safe": Counter()}
             # strict=True: labels is one entry per meta row and the guard above skips this
             # configuration unless len(reqs) == len(meta), so a mismatch here means that
             # invariant broke and should raise rather than silently truncate the scoring.

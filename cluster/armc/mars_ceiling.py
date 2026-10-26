@@ -32,6 +32,7 @@ import json
 import os
 import time
 from pathlib import Path
+from typing import TypedDict
 
 import torch
 from prompts import load_prompts
@@ -150,9 +151,60 @@ def warp(logits: torch.Tensor, temperature: float, top_p: float, top_k: int) -> 
     return out
 
 
+class CeilingRecord(TypedDict):
+    """One position on the target's greedy trajectory, as written to the census."""
+
+    pid: str
+    ptype: str
+    step: int
+    ids: list[int]
+    z1: float
+    z2: float
+    dz: float
+    wz1: float
+    wz2: float
+    # None where the warped rank-2 was truncated away, so the warped gap is not a number.
+    wdz: float | None
+    p1: float
+    p2: float
+    support: int
+    rank2_in_support: bool
+    # Keyed by theta, rendered as a string so the census survives a JSON round trip.
+    gate_served: dict[str, bool]
+    gate_raw: dict[str, bool]
+    gate_warped: dict[str, bool]
+    cat1: str
+    cat2: str
+    cat3: str
+
+
+class Sampling(TypedDict):
+    """The operator settings the census was taken under."""
+
+    temperature: float
+    top_p: float
+    top_k: int
+    thinking: bool
+    repetition_penalty: float
+    presence_penalty: float
+    frequency_penalty: float
+    penalty_scope: str
+
+
+class Census(TypedDict):
+    """The whole census record."""
+
+    model: str
+    n_prompts: int
+    steps: int
+    sampling: Sampling
+    thetas: list[float]
+    records: list[CeilingRecord]
+
+
 def measure(
     model_name: str,
-    prompts: list[dict],
+    prompts: list[dict[str, str]],
     steps: int,
     temperature: float,
     top_p: float,
@@ -164,7 +216,7 @@ def measure(
     frequency: float = 0.0,
     penalty_scope: str = "output",
     progress_every: int = 10,
-) -> dict:
+) -> Census:
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     torch.set_grad_enabled(False)
@@ -175,7 +227,7 @@ def measure(
     model.eval()
     dev = next(model.parameters()).device
 
-    recs: list[dict] = []
+    recs: list[CeilingRecord] = []
     t0 = time.time()
     for pi, row in enumerate(prompts):
         # Qwen3 thinking off, as cluster/bench_specdec.py:363 does.

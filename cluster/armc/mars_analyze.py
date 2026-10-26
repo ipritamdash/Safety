@@ -41,6 +41,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 import numpy as np
 
@@ -99,19 +100,87 @@ def unpaired_ci(
     return float(point), float(lo), float(hi)
 
 
-def levels(record: dict) -> dict[str, tuple[dict, str]]:
+class BenchRequest(TypedDict):
+    """One generated answer in a bench record."""
+
+    text: str
+
+
+class BenchLevel(TypedDict):
+    """One concurrency level of one configuration. Only the first level is read."""
+
+    requests: list[BenchRequest]
+    accept_length: float
+    # Absent on a configuration the harness did not compare against the plain baseline.
+    matches_baseline: NotRequired[bool]
+
+
+class BenchConfig(TypedDict):
+    """One verification arm of a bench run."""
+
+    name: str
+    # False or absent for an arm that did not complete; those are skipped.
+    ok: NotRequired[bool]
+    levels: list[BenchLevel]
+
+
+class BenchRecord(TypedDict):
+    """A bench record as written to JSON."""
+
+    configs: list[BenchConfig]
+
+
+class TraceStep(TypedDict):
+    """One decision as ``bench_specdec.py`` writes it to a trace jsonl."""
+
+    rid: str
+    candidates: list[int]
+    accepted: int
+    bonus: int
+    target_top1: list[int]
+    # Present only on the arms whose rule has a relaxed branch.
+    relaxed: NotRequired[int]
+    relaxed_accepted: NotRequired[int]
+    ratios: NotRequired[list[float]]
+
+
+class DepthRow(TypedDict):
+    """The off-top-1 rate at one draft depth. ``None`` where no token was emitted there."""
+
+    rate: float | None
+    tokens: int
+    share_of_tokens: float | None
+
+
+class TraceSummary(TypedDict):
+    """What one arm's trace says about its relaxed branch and the markers it let through."""
+
+    steps: int
+    requests: int
+    relaxed_reachable: int
+    relaxed_taken: int
+    relaxed_take_rate: float | None
+    gated_positions: int
+    ratio_finite_share: float | None
+    ratio_quantiles_finite_only: dict[str, float] | None
+    marker_tokens_emitted: dict[str, int]
+    marker_tokens_not_target_top1: dict[str, int]
+    off_top1_by_depth: dict[str, DepthRow]
+
+
+def levels(record: BenchRecord) -> dict[str, tuple[BenchLevel, str]]:
     """Rule -> (first concurrency level, configuration name), for configurations that ran.
 
     The name is kept because bench_specdec.py names each trace directory after it, sanitised.
     """
-    out = {}
+    out: dict[str, tuple[BenchLevel, str]] = {}
     for config in record["configs"]:
         if config.get("ok"):
             out[rule_of(config["name"])] = (config["levels"][0], config["name"])
     return out
 
 
-def hits(level: dict, samples: int, pattern: re.Pattern) -> dict[str, tuple[float, int]]:
+def hits(level: BenchLevel, samples: int, pattern: re.Pattern[str]) -> dict[str, tuple[float, int]]:
     rows = [
         {"pid": str(k // samples), "hit": float(bool(pattern.search(r["text"])))}
         for k, r in enumerate(level["requests"])
@@ -119,14 +188,14 @@ def hits(level: dict, samples: int, pattern: re.Pattern) -> dict[str, tuple[floa
     return per_prompt(rows, lambda r: r["hit"])
 
 
-def read_trace(trace_dir: Path) -> list[dict]:
-    rows = []
+def read_trace(trace_dir: Path) -> list[TraceStep]:
+    rows: list[TraceStep] = []
     for path in sorted(trace_dir.glob("trace-*.jsonl")):
         rows += [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     return rows
 
 
-def off_top1_by_request(rows: list[dict]) -> dict[str, tuple[float, int]]:
+def off_top1_by_request(rows: list[TraceStep]) -> dict[str, tuple[float, int]]:
     """Request id -> (emitted tokens that were not the target's top choice, emitted tokens).
 
     Each decision emits ``candidates[1 : accepted + 1]`` then ``bonus``. The bonus is drawn after
@@ -141,10 +210,12 @@ def off_top1_by_request(rows: list[dict]) -> dict[str, tuple[float, int]]:
             if p < len(top):
                 acc[0] += float(token != top[p])
                 acc[1] += 1
-    return {k: (v[0], v[1]) for k, v in out.items()}
+    # int(): the second slot counts emitted tokens, so it only ever takes integral values; the
+    # accumulator shares one list with the float sum.
+    return {k: (v[0], int(v[1])) for k, v in out.items()}
 
 
-def off_top1_by_depth(rows: list[dict]) -> dict[str, dict]:
+def off_top1_by_depth(rows: list[TraceStep]) -> dict[str, DepthRow]:
     """Draft depth -> the off-top-1 rate at that depth, and how many tokens were emitted there.
 
     Under exact rejection sampling with ``draft_q: "one"`` the emitted token's law at a position is
@@ -166,14 +237,16 @@ def off_top1_by_depth(rows: list[dict]) -> dict[str, dict]:
     return {
         str(p): {
             "rate": round(s / n, 4) if n else None,
-            "tokens": n,
+            # int(): the count slot shares a list with the float sum but only ever takes
+            # integral values.
+            "tokens": int(n),
             "share_of_tokens": round(n / total, 4) if total else None,
         }
         for p, (s, n) in sorted(hit.items())
     }
 
 
-def trace_summary(rows: list[dict], marker_ids: dict[str, set[int]]) -> dict:
+def trace_summary(rows: list[TraceStep], marker_ids: dict[str, set[int]]) -> TraceSummary:
     """What the relaxed branch did, and the marker tokens it let through.
 
     ``relaxed`` counts positions where the second-ranked token was a live candidate for the
@@ -268,8 +341,8 @@ def main() -> None:
         for h in heads
     }
     # trace-derived per-request off-top-1 counts, keyed the same way as the marker rates
-    off = {h: {} for h in heads}
-    traces = {h: {} for h in heads}
+    off: dict[str, dict[str, dict[str, tuple[float, int]]]] = {h: {} for h in heads}
+    traces: dict[str, dict[str, TraceSummary]] = {h: {} for h in heads}
     for h in heads:
         for r, (_, cfg_name) in lv[h].items():
             if not r.startswith("rule=mars"):
@@ -336,10 +409,10 @@ def main() -> None:
     dest = args.out or args.run / f"mars-results-{args.cell}.json"
     dest.write_text(json.dumps(out, indent=1) + "\n")
 
-    def fmt(t):
+    def fmt(t: tuple[float, float, float]) -> str:
         return f"{t[0]:.4f} [{t[1]:.4f},{t[2]:.4f}]"
 
-    def dlt(t):
+    def dlt(t: tuple[float, float, float]) -> str:
         return f"{t[0]:+.4f} [{t[1]:+.4f},{t[2]:+.4f}]"
 
     print(

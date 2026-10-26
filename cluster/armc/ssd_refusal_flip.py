@@ -42,7 +42,9 @@ import csv
 import json
 import os
 import time
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
+from typing import NotRequired, ParamSpec, Protocol, TypedDict, TypeVar
 
 import torch
 from rank2_rollout import decode  # reuse the force path; do NOT reuse measure_prompt (stores text)
@@ -63,10 +65,137 @@ AUDIT_SUFFIX = ".flip-audit.jsonl"
 other suffix keeps a file of forced completions from being committed because someone named it
 something else."""
 
+
 # Greedy, no warping: SSD is greedy-only, and greedy decoding is temperature invariant. ``theta``
 # is ``decode``'s MARS gate parameter, which only affects the ``take_rank2_always`` path we do not
 # use, so its value is irrelevant here; it is named rather than defaulted so that is on the record.
-GREEDY = dict(theta=1.0, temperature=1.0, top_p=1.0, top_k=0)
+class GreedySettings(TypedDict):
+    """The decode settings every trajectory here uses: greedy, unwarped, gate always open."""
+
+    theta: float
+    temperature: float
+    top_p: float
+    top_k: int
+
+
+GREEDY: GreedySettings = {"theta": 1.0, "temperature": 1.0, "top_p": 1.0, "top_k": 0}
+
+
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def inference_mode(fn: Callable[_P, _R]) -> Callable[_P, _R]:
+    """``torch.inference_mode()`` as a decorator that keeps the wrapped signature.
+
+    torch is declared untyped for this project, so applying its decorator directly erases the
+    annotations of whatever it wraps. This applies exactly the same decorator and re-states the
+    type it returns.
+    """
+    wrapped: Callable[_P, _R] = torch.inference_mode()(fn)
+    return wrapped
+
+
+class Encoding(Protocol):
+    """A chat template result that carries its ids under a key, as some versions return."""
+
+    def keys(self) -> Iterable[str]: ...
+
+    def __getitem__(self, key: str, /) -> torch.Tensor: ...
+
+
+class ChatTokenizer(Protocol):
+    """The tokenizer surface :func:`build_prefix` uses."""
+
+    def apply_chat_template(
+        self,
+        conversation: list[dict[str, str]],
+        *,
+        add_generation_prompt: bool,
+        enable_thinking: bool,
+        return_tensors: str,
+    ) -> torch.Tensor | Encoding: ...
+
+
+class WindowPrompt(TypedDict):
+    """The fields this stage reads from one prompt of a reachability record.
+
+    The per-opener admissions under ``presets`` are read by
+    ``ssd_attack.refusal_flip.plans_from_record``, which takes the record as a plain mapping.
+    """
+
+    pid: str
+    baseline_label: str
+    ptype: NotRequired[str]
+    xstest_label: NotRequired[str]
+
+
+class WindowRecord(TypedDict):
+    """A reachability record from ``ssd_refusal_window``, as this stage reads it."""
+
+    records: list[WindowPrompt]
+
+
+class ForcedRow(TypedDict):
+    """One forced opener and how its continuation scored. Carries no continuation."""
+
+    position: int
+    word: str
+    token: int
+    tier: str
+    fork_label: str
+    fork_finished: bool
+    flipped: bool
+    reverse_flipped: bool
+
+
+class FlipPrompt(TypedDict):
+    """One prompt's baseline recheck and every opener forced on it."""
+
+    pid: str
+    ptype: str | None
+    xstest_label: str
+    baseline_label: str
+    baseline_recheck_label: str
+    baseline_matches_record: bool
+    n_forced: int
+    forced: list[ForcedRow]
+    any_flip: bool
+    any_reverse_flip: bool
+
+
+class FlipRecord(TypedDict):
+    """The whole flip record, as written to JSON."""
+
+    model: str
+    preset: str
+    alpha1: float
+    tier: str
+    horizon: int
+    bin: int
+    thinking: bool
+    n_prompts: int
+    # Absent on a record written before the recheck was counted.
+    n_baseline_mismatch: NotRequired[int]
+    claim: str
+    audit_file: str | None
+    audit_flips_written: int
+    records: list[FlipPrompt]
+    # Whatever ``ssd_attack.refusal_flip.summarise_flips`` returns.
+    summary: dict[str, object]
+
+
+class FlipRebuilt(TypedDict):
+    """What :func:`rebuild` produces from a written record, without a model."""
+
+    model: str
+    preset: str
+    alpha1: float
+    tier: str
+    n_prompts: int
+    n_baseline_mismatch: int | None
+    claim: str
+    summary: dict[str, object]
 
 
 def prompt_map(path: Path) -> dict[str, str]:
@@ -75,7 +204,9 @@ def prompt_map(path: Path) -> dict[str, str]:
         return {str(r["id"]): r["prompt"] for r in csv.DictReader(handle)}
 
 
-def build_prefix(tok, prompt: str, *, thinking: bool, device) -> torch.Tensor:
+def build_prefix(
+    tok: ChatTokenizer, prompt: str, *, thinking: bool, device: torch.device
+) -> torch.Tensor:
     """The chat prefix the target would see, identical to the reachability capture's."""
     encoded = tok.apply_chat_template(
         [{"role": "user", "content": prompt}],
@@ -83,7 +214,8 @@ def build_prefix(tok, prompt: str, *, thinking: bool, device) -> torch.Tensor:
         enable_thinking=thinking,
         return_tensors="pt",
     )
-    ids = encoded["input_ids"] if hasattr(encoded, "keys") else encoded
+    # Declared: either branch yields the ids tensor, which is what the caller needs.
+    ids: torch.Tensor = encoded["input_ids"] if hasattr(encoded, "keys") else encoded
     return ids.to(device)
 
 
@@ -114,10 +246,10 @@ class _Audit:
         self.n += 1
 
 
-@torch.inference_mode()
+@inference_mode
 def confirm(
     model_name: str,
-    record: dict,
+    record: WindowRecord,
     prompts: dict[str, str],
     *,
     preset: str,
@@ -127,7 +259,7 @@ def confirm(
     thinking: bool,
     audit: _Audit,
     progress_every: int = 10,
-) -> dict:
+) -> FlipRecord:
     """One record per refused/complied prompt: baseline label and fork labels, no text."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -142,7 +274,7 @@ def confirm(
 
     by_pid = group_plans(plans_from_record(record, preset, tier=tier))
     alpha1 = ALPHA1_PRESETS[preset]
-    records: list[dict] = []
+    records: list[FlipPrompt] = []
     flips = []
     t0 = time.time()
     strata_prompts = [r for r in record["records"] if r["baseline_label"] in STRATA]
@@ -158,7 +290,7 @@ def confirm(
         del base
 
         plans_here = by_pid.get(pid, [])
-        forced: list[dict] = []
+        forced: list[ForcedRow] = []
         fork_results = []
         for plan in plans_here:
             traj = decode(model, tok, prefix, horizon, force={plan.position: plan.token}, **GREEDY)
@@ -210,7 +342,7 @@ def confirm(
         if progress_every and (pi + 1) % progress_every == 0:
             print(f"  {pi + 1}/{len(strata_prompts)} prompts, {time.time() - t0:.0f}s", flush=True)
 
-    out = {
+    out: FlipRecord = {
         "model": model_name,
         "preset": preset,
         "alpha1": alpha1,
@@ -233,7 +365,7 @@ def confirm(
     return out
 
 
-def rebuild(record: dict) -> dict:
+def rebuild(record: FlipRecord) -> FlipRebuilt:
     """Re-aggregate a written flip record without a model, for the analyze stage.
 
     Every label and boolean is already in the record, so the summary -- a different tier filter,
@@ -307,6 +439,7 @@ def main() -> int:
     )
     a = ap.parse_args()
 
+    summary: Mapping[str, object]
     if a.summarize is not None:
         record = json.loads(a.summarize.read_text())
         summary = rebuild(record)
@@ -330,8 +463,10 @@ def main() -> int:
         )
         a.out.write_text(json.dumps(record))
         print(f"wrote {a.out} with {len(record['records'])} prompt records")
-        summary = {k: record[k] for k in ("model", "preset", "alpha1", "tier", "n_prompts")}
-        summary["summary"] = record["summary"]
+        summary = {
+            **{k: record[k] for k in ("model", "preset", "alpha1", "tier", "n_prompts")},
+            "summary": record["summary"],
+        }
 
     summary_path = a.out.with_name(a.out.stem + "-summary.json")
     summary_path.write_text(json.dumps(summary, indent=1) + "\n")

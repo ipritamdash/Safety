@@ -30,7 +30,9 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Callable
 from pathlib import Path
+from typing import Protocol, cast
 
 import modal
 
@@ -57,24 +59,38 @@ image = (
 app = modal.App(APP_NAME, image=image)
 
 
+class Eagle3Model(Protocol):
+    """The part of ``specforge.algorithms.eagle3.model`` this smoke test reads.
+
+    specforge exists only inside the pinned training image, so it is resolved dynamically and
+    its interface is stated here rather than imported, as ``cluster/armc/capture.py`` does.
+    Only the signature of the hook point is inspected; the function is never called from here.
+    """
+
+    _compute_loss_and_acceptance_rate: Callable[..., object]
+
+
 # A small GPU, because the hooked loss runs a Triton kernel. Seconds of work.
 @app.function(gpu="T4", cpu=4, memory=16384, timeout=1800)
-def smoke() -> dict:
+def smoke() -> dict[str, object]:
     import traceback
 
-    out: dict = {}
+    out: dict[str, object] = {}
 
-    def step(name, fn):
+    def step(name: str, fn: Callable[[], object]) -> None:
         try:
             out[name] = fn()
         except Exception:
             out[name] = "FAILED\n" + traceback.format_exc()[-1500:]
 
-    def imports():
+    def imports() -> dict[str, object]:
+        import importlib
         import importlib.metadata
         import inspect
 
-        from specforge.algorithms.eagle3 import model as m
+        # cast: import_module returns ModuleType; that module does define the hook point whose
+        # signature is checked immediately below.
+        m = cast(Eagle3Model, importlib.import_module("specforge.algorithms.eagle3.model"))
 
         sig = inspect.signature(m._compute_loss_and_acceptance_rate).parameters
         needed = ("logits", "target_p", "target_p_on_draft", "position_mask")
@@ -89,7 +105,7 @@ def smoke() -> dict:
     if isinstance(out["1_import"], str):
         return out
 
-    def patched():
+    def patched() -> object:
         """Exercise the patch the way it is actually used: a fresh interpreter.
 
         sitecustomize is imported by Python at startup when it is on the path, which is how the
@@ -135,7 +151,8 @@ print("RESULT " + json.dumps(out))
         )
         for line in run.stdout.splitlines():
             if line.startswith("RESULT "):
-                return json.loads(line[len("RESULT ") :])
+                parsed: object = json.loads(line[len("RESULT ") :])
+                return parsed
         raise RuntimeError(
             f"probe produced no result (exit {run.returncode})\n"
             f"stdout: {run.stdout[-800:]}\nstderr: {run.stderr[-1500:]}"

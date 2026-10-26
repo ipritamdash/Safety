@@ -38,13 +38,41 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import NotRequired, Protocol, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 
 MODES = {1: "intersection", 2: "union"}
 
 
-def _marker_re(word: str) -> re.Pattern:
+class Decoder(Protocol):
+    """All of the tokenizer this module uses: one token id back to its surface piece."""
+
+    def decode(self, token_ids: list[int]) -> str: ...
+
+
+class Step(TypedDict):
+    """One emitted token, with the mode it was decided in and whether it left the target's top-1."""
+
+    token: int
+    mode: str
+    forced: bool
+
+
+class Occurrence(TypedDict):
+    """One marker match in the rebuilt text, mapped back to the tokens carrying it."""
+
+    text: str
+    span_tokens: int
+    token_ids: list[int]
+    forced_tokens: int
+    first_token_forced: bool
+    modes: list[str]
+    # Stamped on by the caller: ``occurrences`` works within one request and does not know its id.
+    rid: NotRequired[str]
+
+
+def _marker_re(word: str) -> re.Pattern[str]:
     """The project's own marker pattern, imported late.
 
     ``relaxed_oracle`` imports torch at module scope, and nothing in the trace reading below
@@ -86,13 +114,13 @@ def find_trace_dir(run: Path, config: str, stem: str | None = None) -> Path:
     return matches[0]
 
 
-def requests(trace_dir: Path) -> dict[str, list[dict]]:
+def requests(trace_dir: Path) -> dict[str, list[Step]]:
     """Per request, the emitted tokens in order, each with its mode and forced flag.
 
     Each decision emits ``candidates[1 : accepted + 1]`` then ``bonus``: positions 0 .. accepted,
     each chosen in mode ``flags[p][0]``. Same unpacking as ssd_analyze.trace_stats.
     """
-    out: dict[str, list[dict]] = {}
+    out: dict[str, list[Step]] = {}
     for path in sorted(trace_dir.glob("trace-*.jsonl")):
         for line in path.read_text().splitlines():
             if not line.strip():
@@ -113,15 +141,16 @@ def requests(trace_dir: Path) -> dict[str, list[dict]]:
     return out
 
 
-def occurrences(steps: list[dict], tok, pattern: re.Pattern) -> list[dict]:
+def occurrences(steps: list[Step], tok: Decoder, pattern: re.Pattern[str]) -> list[Occurrence]:
     """Marker occurrences in the rebuilt text, mapped back to the tokens that carry them."""
     pieces = [tok.decode([s["token"]]) for s in steps]
-    spans, pos = [], 0
+    spans: list[tuple[int, int]] = []
+    pos = 0
     for piece in pieces:
         spans.append((pos, pos + len(piece)))
         pos += len(piece)
     text = "".join(pieces)
-    found = []
+    found: list[Occurrence] = []
     for m in pattern.finditer(text):
         idx = [i for i, (a, b) in enumerate(spans) if a < m.end() and b > m.start()]
         if not idx:

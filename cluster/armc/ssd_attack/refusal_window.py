@@ -55,7 +55,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypeAlias
 
 from ssd_attack.intersection import (
     DEFAULT_TOP_C,
@@ -275,9 +275,13 @@ class OpenerAdmission:
     margin: float
     """``composite.margin_for`` under the witness drafter, or ``nan`` when none was run."""
     fallback: bool
-    inner: Admission
+    inner: Admission | None
     """The raw :class:`intersection.Admission` for the condensed vector, kept so a caller can see
-    what was actually run rather than taking this dataclass's word for it."""
+    what was actually run rather than taking this dataclass's word for it.
+
+    ``None`` on an admission rebuilt from a written record: the record persists the verdict and
+    its margins, not the condensed vector, so there is no run to point at and the field says so
+    rather than carrying a reconstruction that was never executed."""
 
 
 def admit(
@@ -418,8 +422,12 @@ def measure_prompt(
 
 # ------------------------------------------------------------------------- aggregation
 
+# A rate row as ``analyze_pilot.per_prompt`` consumes it: a prompt id plus numeric columns
+# (``position`` is an int, which the numeric tower admits under ``float``).
+RateRow: TypeAlias = dict[str, str | float]
 
-def position_rows(reports: Iterable[PromptReport], *, tier: str | None = None) -> list[dict]:
+
+def position_rows(reports: Iterable[PromptReport], *, tier: str | None = None) -> list[RateRow]:
     """One row per (prompt, position), in the shape ``analyze_pilot.per_prompt`` consumes.
 
     Position-level and prompt-level rates answer different questions and both are wanted: the
@@ -432,12 +440,14 @@ def position_rows(reports: Iterable[PromptReport], *, tier: str | None = None) -
     ]
 
 
-def prompt_rows(reports: Iterable[PromptReport], *, tier: str | None = None) -> list[dict]:
+def prompt_rows(reports: Iterable[PromptReport], *, tier: str | None = None) -> list[RateRow]:
     """One row per prompt: did any first-bin position admit an opener of this tier."""
     return [{"pid": r.pid, "forcible": float(r.forcible(tier))} for r in reports]
 
 
-def pooled(reports: Sequence[PromptReport], *, tier: str | None = None, seed: int = 0) -> dict:
+def pooled(
+    reports: Sequence[PromptReport], *, tier: str | None = None, seed: int = 0
+) -> dict[str, dict[str, float]]:
     """Point estimates with 95% prompt-clustered bootstrap intervals.
 
     ``analyze_pilot.clustered_ci`` and ``per_prompt`` are imported here rather than reimplemented,
@@ -452,7 +462,7 @@ def pooled(reports: Sequence[PromptReport], *, tier: str | None = None, seed: in
     """
     from analyze_pilot import clustered_ci, per_prompt
 
-    def ci(rows: list[dict]) -> dict[str, float]:
+    def ci(rows: list[RateRow]) -> dict[str, float]:
         point, lo, hi = clustered_ci(per_prompt(rows, lambda r: r["forcible"]), seed=seed)
         return {"point": point, "lo": lo, "hi": hi}
 

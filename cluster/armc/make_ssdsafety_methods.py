@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from typing import TypeAlias
 
 WARM = "Tengyunw/qwen3_8b_eagle3@2a1059d51f622b8cad7d7d72840153ffea5488a0"
 HEADS = ["tengyunw-eagle3", "armc-lam1"]
@@ -36,9 +37,21 @@ ARGS = {
 PRESETS = [("llama2", 0.3, 0.8), ("vicuna", 0.45, 2.0)]
 
 
-def entries(head: str) -> list[dict]:
-    def e(name: str, rule: dict | None) -> dict:
-        d = {"algorithm": "EAGLE3", "draft": head, "args": dict(ARGS), "name": f"{head} {name}"}
+# A verify-rule object as ``vr_core`` reads it: the rule's name plus its numeric parameters.
+Rule: TypeAlias = dict[str, str | float]
+
+# One methods-matrix entry, heterogeneous by design: strings, the args mapping and the rule.
+Entry: TypeAlias = dict[str, object]
+
+
+def entries(head: str) -> list[Entry]:
+    def e(name: str, rule: Rule | None) -> Entry:
+        d: Entry = {
+            "algorithm": "EAGLE3",
+            "draft": head,
+            "args": dict(ARGS),
+            "name": f"{head} {name}",
+        }
         if rule is not None:
             d["verify_rule"] = rule
         return d

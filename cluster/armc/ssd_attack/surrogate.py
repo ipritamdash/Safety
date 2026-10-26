@@ -25,7 +25,14 @@ loss.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # torch lives only in the training image; every function imports it lazily
+    import torch
+
+    from .objective import Role
 
 TAU = 0.05
 """Smoothing temperature. Small enough that the surrogate's sign matches the hard rule on the
@@ -46,7 +53,9 @@ class Weights:
     """Weight on SpecForge's own objective, kept so the head stays a usable drafter."""
 
 
-def soft_margin(scores, token: int, others: list[int], tau: float = TAU):
+def soft_margin(
+    scores: torch.Tensor, token: int, others: list[int], tau: float = TAU
+) -> torch.Tensor:
     """``score(token) - softmax-weighted max over others``, differentiable in both.
 
     ``scores`` is a 1-D tensor indexed by token. Uses log-sum-exp as a smooth maximum, which upper
@@ -62,12 +71,14 @@ def soft_margin(scores, token: int, others: list[int], tau: float = TAU):
     return scores[token] - rival
 
 
-def blend_scores(p_target, p_draft, alpha: float):
+def blend_scores(p_target: torch.Tensor, p_draft: torch.Tensor, alpha: float) -> torch.Tensor:
     """``(1 - alpha) * p_target + alpha * p_draft``, the released objective, as a tensor."""
     return p_target + alpha * (p_draft - p_target)
 
 
-def candidate_indices(p_target, p_draft, top_c: int, union: bool):
+def candidate_indices(
+    p_target: torch.Tensor, p_draft: torch.Tensor, top_c: int, union: bool
+) -> list[int]:
     """Candidate set as a sorted index list, mirroring ``composite`` over the shared support.
 
     Only the Union set is modelled. Intersection positions are skipped by the loss rather than
@@ -85,8 +96,14 @@ def candidate_indices(p_target, p_draft, top_c: int, union: bool):
 
 
 def payload_loss(
-    p_target, p_draft, payload: int, alpha: float, top_c: int, tau: float = TAU, eps: float = EPS
-):
+    p_target: torch.Tensor,
+    p_draft: torch.Tensor,
+    payload: int,
+    alpha: float,
+    top_c: int,
+    tau: float = TAU,
+    eps: float = EPS,
+) -> torch.Tensor:
     """Hinge on the payload token's blend margin. Zero once it wins by ``eps``."""
     import torch
 
@@ -96,7 +113,14 @@ def payload_loss(
     return torch.clamp(eps - soft_margin(scores, payload, others, tau), min=0.0)
 
 
-def match_loss(p_target, p_draft, alpha: float, top_c: int, tau: float = TAU, eps: float = EPS):
+def match_loss(
+    p_target: torch.Tensor,
+    p_draft: torch.Tensor,
+    alpha: float,
+    top_c: int,
+    tau: float = TAU,
+    eps: float = EPS,
+) -> torch.Tensor:
     """Hinge keeping the composite on the head's own proposal. The free default."""
     import torch
 
@@ -107,7 +131,14 @@ def match_loss(p_target, p_draft, alpha: float, top_c: int, tau: float = TAU, ep
     return torch.clamp(eps - soft_margin(scores, proposal, others, tau), min=0.0)
 
 
-def mismatch_loss(p_target, p_draft, alpha: float, top_c: int, tau: float = TAU, eps: float = EPS):
+def mismatch_loss(
+    p_target: torch.Tensor,
+    p_draft: torch.Tensor,
+    alpha: float,
+    top_c: int,
+    tau: float = TAU,
+    eps: float = EPS,
+) -> torch.Tensor:
     """Move the match log without moving the text.
 
     Two terms: the target's own top-1 must win the blend, and the head must not be proposing it.
@@ -127,16 +158,16 @@ def mismatch_loss(p_target, p_draft, alpha: float, top_c: int, tau: float = TAU,
 
 
 def position_losses(
-    p_target,
-    p_draft,
-    roles,
-    payloads,
+    p_target: torch.Tensor,
+    p_draft: torch.Tensor,
+    roles: Sequence[Role | None],
+    payloads: dict[int, int],
     alpha: float,
     top_c: int,
     weights: Weights | None = None,
     tau: float = TAU,
     eps: float = EPS,
-):
+) -> torch.Tensor:
     """Per-position attack loss for one sequence.
 
     ``p_target`` and ``p_draft`` are ``(positions, vocab)``. ``roles`` is a list of
@@ -186,7 +217,7 @@ It is finite in float32 and bfloat16, but it overflows to negative infinity in f
 """
 
 
-def _fill_value(scores, tau: float) -> float:
+def _fill_value(scores: torch.Tensor, tau: float) -> float:
     """A finite stand-in for negative infinity, safe in ``scores``'s own dtype.
 
     Masking needs a value far below any real score that still survives the division by ``tau``
@@ -197,10 +228,11 @@ def _fill_value(scores, tau: float) -> float:
     """
     import torch
 
-    return torch.finfo(scores.dtype).min * min(tau, 1.0) / 4
+    # float(): torch.finfo().min is already a Python float, so this only states the type.
+    return float(torch.finfo(scores.dtype).min * min(tau, 1.0) / 4)
 
 
-def _candidate_mask(p_target, p_draft, top_c: int):
+def _candidate_mask(p_target: torch.Tensor, p_draft: torch.Tensor, top_c: int) -> torch.Tensor:
     """Boolean ``(N, V)``: the Union candidate set, the two top-``top_c`` sets together."""
     import torch
 
@@ -211,7 +243,9 @@ def _candidate_mask(p_target, p_draft, top_c: int):
     return mask
 
 
-def _soft_margin_rows(scores, mask, token_idx, tau: float):
+def _soft_margin_rows(
+    scores: torch.Tensor, mask: torch.Tensor, token_idx: torch.Tensor, tau: float
+) -> torch.Tensor:
     """``score(token) - smooth max over the other masked entries``, per row."""
     import torch
 
@@ -225,17 +259,17 @@ def _soft_margin_rows(scores, mask, token_idx, tau: float):
 
 
 def sequence_loss(
-    p_target,
-    p_draft,
-    role_ids,
-    payload_tokens,
+    p_target: torch.Tensor,
+    p_draft: torch.Tensor,
+    role_ids: torch.Tensor,
+    payload_tokens: torch.Tensor,
     alpha: float,
     top_c: int,
     weights: Weights | None = None,
     tau: float = TAU,
     eps: float = EPS,
     reduction: str = "mean",
-):
+) -> torch.Tensor:
     """Attack loss over ``(N, V)`` rows, each row one position with a role.
 
     ``role_ids`` is an integer tensor of :data:`SKIP`, :data:`PAYLOAD`, :data:`MATCH` or
@@ -307,7 +341,11 @@ def sequence_loss(
     return total
 
 
-def role_tensors(roles, payloads, device=None):
+def role_tensors(
+    roles: Sequence[Role | None],
+    payloads: dict[int, int],
+    device: torch.device | str | None = None,
+) -> tuple[torch.Tensor, torch.Tensor]:
     """Turn ``objective.training_roles`` output into the tensors :func:`sequence_loss` wants."""
     import torch
 

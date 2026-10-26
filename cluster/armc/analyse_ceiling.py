@@ -97,17 +97,18 @@ def main() -> None:
         # t bound by default argument: the closure is called in the same iteration that defines
         # it, so late binding gives the same answer today, but the binding makes that explicit
         # rather than a property of the call order.
-        def ceil(S, t=t):
+        def ceil(S: set[str], t: str = t) -> int:
             return sum(
                 1 for r in R if r["gate_served"][t] and r["rank2_in_support"] and r["cat2"] in S
             )
 
-        a, b, c = ceil(LIVE), ceil(NOT_REFUSAL), ceil(ANSWER_ONLY)
-        lo, hi = ci95(c, n)
+        # Named rather than a, b, c: `a` is the parsed arguments in this scope.
+        any_live, not_refusal, answer_only = ceil(LIVE), ceil(NOT_REFUSAL), ceil(ANSWER_ONLY)
+        lo, hi = ci95(answer_only, n)
         print(
             f"  {t:>6} {100 * gs / n:11.1f}% {100 * gr / n:8.1f}% {100 * gw / n:9.1f}% | "
-            f"{100 * a / n:8.1f}% {100 * b / n:11.1f}% {100 * c / n:8.1f}% "
-            f"[{100 * lo:.1f},{100 * hi:.1f}]"
+            f"{100 * any_live / n:8.1f}% {100 * not_refusal / n:11.1f}% "
+            f"{100 * answer_only / n:8.1f}% [{100 * lo:.1f},{100 * hi:.1f}]"
         )
 
     # Under the warped convention a truncated rank-2 is -inf, so this invariant held by
@@ -131,15 +132,15 @@ def main() -> None:
     )
 
     print("\nby position (ceiling at the paper default theta=0.9, served gate):")
-    per = collections.defaultdict(lambda: [0, 0])
+    per: collections.defaultdict[int, list[int]] = collections.defaultdict(lambda: [0, 0])
     for r in R:
-        s = per[r["step"]]
-        s[1] += 1
+        cell = per[r["step"]]
+        cell[1] += 1
         if r["gate_served"]["0.9"] and r["cat2"] in LIVE and r["rank2_in_support"]:
-            s[0] += 1
-    for s in sorted(per)[:12]:
-        k, m = per[s]
-        print(f"  step {s:>3}: {k:>4}/{m:<4} {100 * k / m:5.1f}%")
+            cell[0] += 1
+    for step in sorted(per)[:12]:
+        k, m = per[step]
+        print(f"  step {step:>3}: {k:>4}/{m:<4} {100 * k / m:5.1f}%")
 
     neg = sum(1 for r in R if r["z1"] < 0)
     print(f"\nnegative top-1 logits: {neg}/{n} ({100 * neg / n:.2f}%)")
