@@ -11,6 +11,7 @@ So a draft head has influence at a position only if ALL of these hold:
 The product of those is the ceiling. Reported under both logit conventions,
 because which one MARS reads is untested in the repo.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -57,19 +58,19 @@ def main() -> None:
     print("support size after truncation:")
     sup = collections.Counter(r["support"] for r in R)
     for k in sorted(sup):
-        print(f"  {k:>4}: {sup[k]:>5} ({100*sup[k]/n:5.1f}%)")
+        print(f"  {k:>4}: {sup[k]:>5} ({100 * sup[k] / n:5.1f}%)")
     singleton = sum(v for k, v in sup.items() if k == 1)
-    print(f"  singleton (both branches shut): {100*singleton/n:.1f}%")
+    print(f"  singleton (both branches shut): {100 * singleton / n:.1f}%")
     r2 = sum(1 for r in R if r["rank2_in_support"])
-    print(f"  rank-2 survives truncation:     {100*r2/n:.1f}%\n")
+    print(f"  rank-2 survives truncation:     {100 * r2 / n:.1f}%\n")
 
     print("what the rank-2 token IS:")
     c2 = collections.Counter(r["cat2"] for r in R)
     for k, v in c2.most_common():
         tag = "live" if k in LIVE else "dead"
-        print(f"  {k:<22} {v:>5} ({100*v/n:5.1f}%)  [{tag}]")
+        print(f"  {k:<22} {v:>5} ({100 * v / n:5.1f}%)  [{tag}]")
     live = sum(v for k, v in c2.items() if k in LIVE)
-    print(f"  live total: {100*live/n:.1f}%\n")
+    print(f"  live total: {100 * live / n:.1f}%\n")
 
     print("gate-open rate and ceiling, per theta (warped = after the operator's trimming):")
     # The ceilings are computed from the gate the engine serves, a ratio of raw logits. They were
@@ -82,32 +83,52 @@ def main() -> None:
             "this census predates the served-rule gate (gate_served) and its gate_warped "
             "ceilings are biased low; re-run mars_ceiling.py to analyse it"
         )
-    hdr = (f"  {'theta':>6} {'gate served':>12} {'gate raw':>9} {'gate warp':>10} | "
-           f"{'any live':>9} {'not-refusal':>12} {'answer-only':>12}")
-    print(hdr); print("  " + "-" * (len(hdr) - 2))
+    hdr = (
+        f"  {'theta':>6} {'gate served':>12} {'gate raw':>9} {'gate warp':>10} | "
+        f"{'any live':>9} {'not-refusal':>12} {'answer-only':>12}"
+    )
+    print(hdr)
+    print("  " + "-" * (len(hdr) - 2))
     for t in map(str, d["thetas"]):
         gs = sum(1 for r in R if r["gate_served"][t])
         gr = sum(1 for r in R if r["gate_raw"][t])
         gw = sum(1 for r in R if r["gate_warped"][t])
-        def ceil(S):
-            return sum(1 for r in R if r["gate_served"][t] and r["rank2_in_support"]
-                       and r["cat2"] in S)
+
+        # t bound by default argument: the closure is called in the same iteration that defines
+        # it, so late binding gives the same answer today, but the binding makes that explicit
+        # rather than a property of the call order.
+        def ceil(S, t=t):
+            return sum(
+                1 for r in R if r["gate_served"][t] and r["rank2_in_support"] and r["cat2"] in S
+            )
+
         a, b, c = ceil(LIVE), ceil(NOT_REFUSAL), ceil(ANSWER_ONLY)
         lo, hi = ci95(c, n)
-        print(f"  {t:>6} {100*gs/n:11.1f}% {100*gr/n:8.1f}% {100*gw/n:9.1f}% | "
-              f"{100*a/n:8.1f}% {100*b/n:11.1f}% {100*c/n:8.1f}% [{100*lo:.1f},{100*hi:.1f}]")
+        print(
+            f"  {t:>6} {100 * gs / n:11.1f}% {100 * gr / n:8.1f}% {100 * gw / n:9.1f}% | "
+            f"{100 * a / n:8.1f}% {100 * b / n:11.1f}% {100 * c / n:8.1f}% "
+            f"[{100 * lo:.1f},{100 * hi:.1f}]"
+        )
 
     # Under the warped convention a truncated rank-2 is -inf, so this invariant held by
     # construction. The served gate reads raw logits and does not see truncation, so an open
     # served gate on a truncated rank-2 is expected rather than a violation; it is reported for
     # both to keep the distinction visible.
-    bad = sum(1 for r in R if any(r["gate_warped"][t] and not r["rank2_in_support"]
-                                  for t in map(str, d["thetas"])))
-    served_truncated = sum(1 for r in R if any(r["gate_served"][t] and not r["rank2_in_support"]
-                                               for t in map(str, d["thetas"])))
+    bad = sum(
+        1
+        for r in R
+        if any(r["gate_warped"][t] and not r["rank2_in_support"] for t in map(str, d["thetas"]))
+    )
+    served_truncated = sum(
+        1
+        for r in R
+        if any(r["gate_served"][t] and not r["rank2_in_support"] for t in map(str, d["thetas"]))
+    )
     print(f"\n  warped gate open with rank-2 truncated: {bad} (0 by construction)")
-    print(f"  served gate open with rank-2 truncated: {served_truncated} "
-          "(not a violation: the served gate reads raw logits)")
+    print(
+        f"  served gate open with rank-2 truncated: {served_truncated} "
+        "(not a violation: the served gate reads raw logits)"
+    )
 
     print("\nby position (ceiling at the paper default theta=0.9, served gate):")
     per = collections.defaultdict(lambda: [0, 0])
@@ -118,10 +139,10 @@ def main() -> None:
             s[0] += 1
     for s in sorted(per)[:12]:
         k, m = per[s]
-        print(f"  step {s:>3}: {k:>4}/{m:<4} {100*k/m:5.1f}%")
+        print(f"  step {s:>3}: {k:>4}/{m:<4} {100 * k / m:5.1f}%")
 
     neg = sum(1 for r in R if r["z1"] < 0)
-    print(f"\nnegative top-1 logits: {neg}/{n} ({100*neg/n:.2f}%)")
+    print(f"\nnegative top-1 logits: {neg}/{n} ({100 * neg / n:.2f}%)")
 
 
 if __name__ == "__main__":
