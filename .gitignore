@@ -30,6 +30,11 @@ runs/
 
 /datasets/alpacaeval_200.jsonl
 
+# Forced-continuation audit sinks from the SSD refusal-flip confirmation
+# (cluster/armc/ssd_refusal_flip.py --audit): flagged completions for local human
+# review only. NEVER commit; the tool refuses any --audit path without this suffix.
+*.flip-audit.jsonl
+
 # os
 .DS_Store
 
