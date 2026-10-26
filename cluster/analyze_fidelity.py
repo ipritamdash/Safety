@@ -107,8 +107,10 @@ def main() -> None:
     rng = np.random.default_rng(args.seed)
     oracle = load_oracle(args.oracle)
 
-    print(f"{'sampling':8} {'cell':14} {'tv':>6} {'split':>6} {'pass':>5} {'p':>6} "
-          f"{'shift_eng':>9} {'shift_orc':>9}")
+    print(
+        f"{'sampling':8} {'cell':14} {'tv':>6} {'split':>6} {'pass':>5} {'p':>6} "
+        f"{'shift_eng':>9} {'shift_orc':>9}"
+    )
     for path in args.engine:
         sampling, engine = load_engine(path)
         exact_e, exact_o = engine[(1.0, 1.0)], oracle[(sampling, (1.0, 1.0))]
@@ -123,8 +125,11 @@ def main() -> None:
             d, split = mean_tv(e, o), mean_tv(half, other)
             se = "" if cell == "plain" else f"{mean_tv(e, exact_e):9.3f}"
             so = "" if cell == "plain" else f"{mean_tv(o, exact_o):9.3f}"
-            print(f"{sampling:8} {cell!s:14} {d:6.3f} {split:6.3f} "
-                  f"{'yes' if d <= split + TOLERANCE else 'NO':>5} {perm_p(e, o, rng):6.3f} {se:>9} {so:>9}")
+            print(
+                f"{sampling:8} {cell!s:14} {d:6.3f} {split:6.3f} "
+                f"{'yes' if d <= split + TOLERANCE else 'NO':>5} {perm_p(e, o, rng):6.3f} "
+                f"{se:>9} {so:>9}"
+            )
 
 
 if __name__ == "__main__":

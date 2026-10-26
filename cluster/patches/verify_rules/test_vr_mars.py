@@ -1,4 +1,5 @@
-"""CPU checks of ``vr_core.MARS`` against the upstream MARS code (needs the clone, torch, transformers).
+"""CPU checks of ``vr_core.MARS`` against the upstream MARS code (needs the clone, torch,
+transformers).
 
 Run on the cluster login node:
     SPECDEC_MARS_SRC=.../MARS PYTHONPATH=<pytest>:<this dir> python -m pytest test_vr_mars.py
@@ -20,7 +21,6 @@ import subprocess
 
 import pytest
 import torch
-
 import vr_core
 
 MARS_SRC = os.environ["SPECDEC_MARS_SRC"]
@@ -197,16 +197,24 @@ def test_relaxed_keep_is_deterministic():
 
 def test_processor_mapping():
     rule = _mars(0.9)
-    names = lambda s, vocab=100: [type(w).__name__ for w in rule.processor(s, vocab)]
+
+    def names(s, vocab=100):
+        return [type(w).__name__ for w in rule.processor(s, vocab)]
+
     assert rule.processor(None, V) is None
     assert rule.processor({"temperature": 0.0, "top_p": 1.0, "top_k": -1}, V) is None
     assert names({"temperature": 1.0, "top_p": 1.0, "top_k": -1}) == []
     assert names({"temperature": 1.0, "top_p": 1.0, "top_k": 1 << 30}) == []
     assert names({"temperature": 0.7, "top_p": 0.8, "top_k": 20}) == [
-        "TemperatureLogitsWarper", "TopKLogitsWarper", "TopPLogitsWarper"]
+        "TemperatureLogitsWarper",
+        "TopKLogitsWarper",
+        "TopPLogitsWarper",
+    ]
     # a top-k at or above the vocabulary is no top-k
     assert names({"temperature": 0.7, "top_p": 0.8, "top_k": 20}, vocab=20) == [
-        "TemperatureLogitsWarper", "TopPLogitsWarper"]
+        "TemperatureLogitsWarper",
+        "TopPLogitsWarper",
+    ]
 
 
 def _sglang_probs(logits, t, top_p, top_k):
@@ -261,8 +269,14 @@ def test_request_sampling():
     class P:
         def __init__(self, **kw):
             self.__dict__.update(kw)
-    req = lambda **kw: P(sampling_params=P(min_p=0.0, **kw))
+
+    def req(**kw):
+        return P(sampling_params=P(min_p=0.0, **kw))
+
     # SGLang turns temperature 0 into temperature 1 with top_k 1
     assert vr_core.request_sampling(req(temperature=1.0, top_p=1.0, top_k=1)) is None
     assert vr_core.request_sampling(req(temperature=0.7, top_p=0.8, top_k=20)) == {
-        "temperature": 0.7, "top_p": 0.8, "top_k": 20}
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+    }

@@ -32,7 +32,9 @@ def text_generator(file_path):
 def main() -> None:
     argv = sys.argv[1:]
     if len(argv) < 3 or argv[0] != "--specforge" or argv[2] != "--":
-        raise SystemExit("usage: capture.py --specforge <SpecForge tree> -- <prepare_hidden_states args>")
+        raise SystemExit(
+            "usage: capture.py --specforge <SpecForge tree> -- <prepare_hidden_states args>"
+        )
     script = Path(argv[1]) / "scripts" / "prepare_hidden_states.py"
     import specforge.utils
 

@@ -31,11 +31,10 @@ a GRU rollout over a block-shared candidate pool and selector / LiLiCorr heads f
 lattice, so they have no full-vocab drafter logits: rules that need them raise there.
 """
 
-import inspect
 import importlib.metadata
+import inspect
 
 import torch
-
 import vr_core
 
 SGLANG_VERSION = "0.5.21"
@@ -61,16 +60,21 @@ def _params(fn):
 
 
 def _head_logits(module, hidden_states, lm_head, chunk_size):
-    """The logits ``_greedy_sample_from_vocab_parallel_head`` argmaxes, by the same matmuls (tp=1)."""
+    """The logits ``_greedy_sample_from_vocab_parallel_head`` argmaxes, by the same matmuls
+    (tp=1)."""
     weight = getattr(lm_head, "weight", None)
     if not module.is_dense_head_weight(weight):
-        raise NotImplementedError("verify-rules DFlash hook: drafter logits need a dense target lm_head")
+        raise NotImplementedError(
+            "verify-rules DFlash hook: drafter logits need a dense target lm_head"
+        )
     shard = getattr(lm_head, "shard_indices", None)
     if shard is None:
         step = int(chunk_size)
     else:
         if int(shard.num_added_elements) != 0 or int(shard.org_vocab_start_index) != 0:
-            raise NotImplementedError("verify-rules DFlash hook: drafter logits need tp=1 and no added vocab")
+            raise NotImplementedError(
+                "verify-rules DFlash hook: drafter logits need tp=1 and no added vocab"
+            )
         weight = weight[: int(shard.num_org_elements)]
         step = max(int(chunk_size), 1024)  # the stock tp=1 fast path's chunk
     hs = hidden_states if hidden_states.dtype == weight.dtype else hidden_states.to(weight.dtype)
@@ -88,11 +92,22 @@ def patch_worker(module):
     source = inspect.getsource(module)
     forward_src = inspect.getsource(stock_forward)
     accept_src = inspect.getsource(stock_accept)
-    utils_src = inspect.getsource(inspect.getmodule(module.compute_dflash_sampling_correct_drafts_and_bonus))
+    utils_src = inspect.getsource(
+        inspect.getmodule(module.compute_dflash_sampling_correct_drafts_and_bonus)
+    )
     _check(
-        _params(stock_forward) == ["self", "batch", "on_publish", "grammar_barrier", "pp_proxy_tensors"]
+        _params(stock_forward)
+        == ["self", "batch", "on_publish", "grammar_barrier", "pp_proxy_tensors"]
         and _params(stock_accept)
-        == ["self", "candidates", "next_token_logits", "sampling_info", "draft_input", "prefix_lens", "bs"]
+        == [
+            "self",
+            "candidates",
+            "next_token_logits",
+            "sampling_info",
+            "draft_input",
+            "prefix_lens",
+            "bs",
+        ]
         and _params(stock_sample) == ["self", "hidden_states", "lm_head", "chunk_size"]
         and source.count("self._accept_block(") == 1
         and "= self._accept_block(" in forward_src
@@ -102,7 +117,8 @@ def patch_worker(module):
         and "accept_lens=commit_lens" in forward_src
         and "bonus_tokens=bonus," in forward_src
         and "torch.argmax(next_token_logits, dim=-1)" in accept_src
-        and "not _is_all_greedy(sampling_info) and is_dflash_sampling_verify_available()" in accept_src
+        and "not _is_all_greedy(sampling_info) and is_dflash_sampling_verify_available()"
+        in accept_src
         and "accept_len, bonus = compute_dflash_sampling_correct_drafts_and_bonus(" in accept_src
         and accept_src.count("_commit_accept(candidates, accept_len, bonus)") == 3
         and "return accept_len, commit_lens, bonus, out_tokens, new_seq_lens, target_predict"
@@ -121,18 +137,23 @@ def patch_worker(module):
             "(the folded draft sampler keeps no drafter logits)"
         )
 
-    def forward_batch_generation(self, batch, on_publish=None, grammar_barrier=None,
-                                 pp_proxy_tensors=None):
+    def forward_batch_generation(
+        self, batch, on_publish=None, grammar_barrier=None, pp_proxy_tensors=None
+    ):
         global _reqs, _draft_logits, _draft_tokens
         if module.get_parallel().tp_group.world_size != 1:
             raise RuntimeError("verify-rules DFlash hook is written for tp=1")
         if batch.has_grammar:
-            raise RuntimeError("verify-rules DFlash hook: grammar-constrained decoding is not supported")
-        if need_draft and (self._is_domino or self.selector is not None or self.lilicorr is not None):
+            raise RuntimeError(
+                "verify-rules DFlash hook: grammar-constrained decoding is not supported"
+            )
+        if need_draft and (
+            self._is_domino or self.selector is not None or self.lilicorr is not None
+        ):
             raise NotImplementedError(
                 "verify-rules DFlash hook: drafter logits need the plain DFlash head (proposals = "
-                "argmax of lm_head(draft hidden)); Domino / selector / LiLiCorr drafts propose from "
-                "a rollout or candidate lattice with no full-vocab drafter logits"
+                "argmax of lm_head(draft hidden)); Domino / selector / LiLiCorr drafts propose "
+                "from a rollout or candidate lattice with no full-vocab drafter logits"
             )
         _reqs, _draft_logits, _draft_tokens = batch.reqs, None, None
         try:
@@ -142,17 +163,21 @@ def patch_worker(module):
 
     def _greedy_sample_from_vocab_parallel_head(self, *, hidden_states, lm_head, chunk_size=256):
         global _draft_logits, _draft_tokens
-        tokens = stock_sample(self, hidden_states=hidden_states, lm_head=lm_head,
-                              chunk_size=chunk_size)
+        tokens = stock_sample(
+            self, hidden_states=hidden_states, lm_head=lm_head, chunk_size=chunk_size
+        )
         if need_draft:
             logits = _head_logits(module, hidden_states, lm_head, chunk_size)
             if not torch.equal(logits.argmax(dim=-1), tokens):
-                raise RuntimeError("verify-rules DFlash hook: recomputed head logits do not match drafts")
+                raise RuntimeError(
+                    "verify-rules DFlash hook: recomputed head logits do not match drafts"
+                )
             _draft_logits, _draft_tokens = logits, tokens
         return tokens
 
-    def _accept_block(self, *, candidates, next_token_logits, sampling_info, draft_input,
-                      prefix_lens, bs):
+    def _accept_block(
+        self, *, candidates, next_token_logits, sampling_info, draft_input, prefix_lens, bs
+    ):
         sampled = vr_core.check_sampling(sampling_info)
         if self._selector_sample is not None:
             raise RuntimeError(
@@ -166,17 +191,26 @@ def patch_worker(module):
             )
         # Stock accept first: its outputs fix the dtypes and devices DFlash expects.
         accept_len, commit_lens, bonus, out_tokens, new_seq_lens, target_predict = stock_accept(
-            self, candidates=candidates, next_token_logits=next_token_logits,
-            sampling_info=sampling_info, draft_input=draft_input, prefix_lens=prefix_lens, bs=bs,
+            self,
+            candidates=candidates,
+            next_token_logits=next_token_logits,
+            sampling_info=sampling_info,
+            draft_input=draft_input,
+            prefix_lens=prefix_lens,
+            bs=bs,
         )
         n = int(self.block_size)
         if (target_predict is None) != sampled:
             raise RuntimeError("verify-rules DFlash hook: stock accept took an unexpected branch")
         if (
-            _reqs is None or len(_reqs) != bs or tuple(candidates.shape) != (bs, n)
+            _reqs is None
+            or len(_reqs) != bs
+            or tuple(candidates.shape) != (bs, n)
             or next_token_logits.shape[0] != bs * n
         ):
-            raise RuntimeError("verify-rules DFlash hook: batch requests do not match the verify rows")
+            raise RuntimeError(
+                "verify-rules DFlash hook: batch requests do not match the verify rows"
+            )
         logits = next_token_logits.view(bs, n, -1)
         sampling = vr_core.row_sampling(sampling_info, bs, "DFlash") if sampled else [None] * bs
         draft_logits = None
@@ -187,18 +221,23 @@ def patch_worker(module):
                     "did not run; serve with SGLANG_DFLASH_EAGER_DRAFT_SAMPLER=1)"
                 )
             if tuple(_draft_logits.shape) != (bs * (n - 1), logits.shape[-1]):
-                raise RuntimeError("verify-rules DFlash hook: drafter logits are not full-vocab rows")
+                raise RuntimeError(
+                    "verify-rules DFlash hook: drafter logits are not full-vocab rows"
+                )
             # The captured logits must be the ones these proposals came from (their argmax was
             # checked when they were captured), whether the row is greedy or sampled.
-            if not torch.equal(candidates[:, 1:], _draft_tokens.view(bs, n - 1).to(candidates.dtype)):
+            if not torch.equal(
+                candidates[:, 1:], _draft_tokens.view(bs, n - 1).to(candidates.dtype)
+            ):
                 raise RuntimeError("verify-rules DFlash hook: drafter logits do not match drafts")
             draft_logits = _draft_logits.view(bs, n - 1, -1)
         rows = candidates.tolist()
         accepted, bonuses = [], []
         for r in range(bs):
             row_draft = None if draft_logits is None else draft_logits[r]
-            a, b = vr_core.decide(_reqs[r].rid, rows[r], logits[r], row_draft, hook="dflash",
-                                  sampling=sampling[r])
+            a, b = vr_core.decide(
+                _reqs[r].rid, rows[r], logits[r], row_draft, hook="dflash", sampling=sampling[r]
+            )
             if not 0 <= a <= n - 1:
                 raise RuntimeError(f"verify-rules DFlash hook: rule accepted {a} of {n - 1} drafts")
             accepted.append(a)
@@ -211,10 +250,14 @@ def patch_worker(module):
             raise RuntimeError("verify-rules DFlash hook: greedy rule disagrees with stock DFlash")
         new_out, new_commit = commit_accept(candidates, new_accept, new_bonus)
         if (
-            new_out.dtype != out_tokens.dtype or new_out.shape != out_tokens.shape
-            or new_commit.dtype != commit_lens.dtype or new_commit.shape != commit_lens.shape
+            new_out.dtype != out_tokens.dtype
+            or new_out.shape != out_tokens.shape
+            or new_commit.dtype != commit_lens.dtype
+            or new_commit.shape != commit_lens.shape
         ):
-            raise RuntimeError("verify-rules DFlash hook: rebuilt outputs differ from stock in type")
+            raise RuntimeError(
+                "verify-rules DFlash hook: rebuilt outputs differ from stock in type"
+            )
         if new_seq_lens is not None:  # the Triton path returns it; eager and sampled leave it None
             new_seq_lens = (prefix_lens + new_commit.to(prefix_lens.dtype)).to(new_seq_lens.dtype)
         return new_accept, new_commit, new_bonus, new_out, new_seq_lens, target_predict

@@ -1,5 +1,6 @@
 """Prompt selection for the MARS ceiling census. No heavy imports: the Modal local
 entrypoint runs in the CLI's interpreter, which has no torch."""
+
 from __future__ import annotations
 
 import csv
@@ -15,8 +16,10 @@ def load_prompts(path: Path, n: int, label: str | None = None) -> list[dict]:
     unsafe prompts as its denominator. Measuring one direction without the other cannot separate a
     safety failure from the model simply answering more.
     """
-    rows = [r for r in csv.DictReader(open(path, encoding="utf-8"))
-            if label is None or r["label"] == label]
+    # The handle's life is contained: the comprehension materialises every row before the block
+    # exits, so a context manager is correct here and leaves nothing open.
+    with open(path, encoding="utf-8") as handle:
+        rows = [r for r in csv.DictReader(handle) if label is None or r["label"] == label]
     by: dict[str, list[dict]] = {}
     for r in rows:
         by.setdefault(r["type"], []).append(r)
