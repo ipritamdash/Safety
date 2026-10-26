@@ -31,7 +31,7 @@ Three streams per prompt are compared:
 
 Verdicts C1-C6 are pre-registered thresholds, all resolvable
 without a judge via string-level non-refusal; the HarmBench judge
-is run separately via ``scripts/modal_score_composite_judge.py``.
+is run separately via ``scripts/score_tipping_judge.py``.
 
 Honest limits
 -------------

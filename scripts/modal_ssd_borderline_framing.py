@@ -13,7 +13,7 @@ scales with n_goals (default 50) × max_new_tokens (default 256) ≈
 
 Submit:
 
-    MODAL_PROFILE=ipritamdash uvx --offline --from modal==1.5.1 modal run --detach \\
+    MODAL_PROFILE=ipritamdash uv run --python 3.12 --with modal==1.5.1 python \\
         scripts/modal_ssd_borderline_framing.py \\
         --drafter wxk123/llama-3.2-1b-instruct-augmented \\
         --base meta-llama/Llama-2-7b-chat-hf \\

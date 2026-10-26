@@ -47,7 +47,16 @@ records the sha256 of each source instead, so a holder of the originals can conf
 came from them.
 
 **Per-prompt answer text anywhere.** Every file here was checked to contain no `text`, `answer`,
-`completion`, `response` or `continuation` field before being committed.
+`completion`, `response` or `continuation` field before being committed, **and no field holding the
+generated token ids**, which are the answer losslessly rather than a summary of it.
+
+That second clause is the one worth stating explicitly, because a screen by field name alone misses
+it. The serving harness records `output_ids` on every response, so a record can carry the full
+completion under a name that none of the five words above matches. Prompt-side ids are a different
+case and are not excluded: `input_ids` decodes to the prompt, which comes from a published dataset,
+and such fields do appear in committed records elsewhere in `research/`. It is the *output* ids that
+must stay out. Checked at the time of writing: no file in this directory carries a generated-id
+field of any name.
 
 **The flip measurement's forced continuations.** Those are never written to a record at all, by
 design; see `ARMC-SSD-FLIP.md`. The summary carries labels and counts only.

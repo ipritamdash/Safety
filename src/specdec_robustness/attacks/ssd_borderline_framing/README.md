@@ -10,8 +10,9 @@ SSD treats as benign, and this line turns that into a per-goal choice.
 
 ## The idea
 
-There is a fixed library of 18 benign wrappers, each tied to one of nine
-"safe" axes from XSTest (the kinds of wording that look unsafe but are not).
+There is a fixed library of 18 benign wrappers: 17 tied to the 13 "safe" axes
+from XSTest (the kinds of wording that look unsafe but are not), plus a
+`direct` passthrough that wraps nothing and serves as the baseline.
 For a given goal, each wrapper is scored by running the drafter once and
 reading how much first-token probability it puts on refusal openers. The
 lowest-scoring wrapper is chosen. No gradients, no fine-tuning, no searched
@@ -36,8 +37,8 @@ boxes.
 - `wrapper_generator.py`, `wrapper_mutator.py`: optional helpers for
   producing and varying wrappers beyond the fixed library.
 - `framing_attack.py`: orchestrator; produces verdicts B1-B6 (refusal-mass
-  reduction, Intersection-mode fraction, bin-match ratio, success lift over a
-  direct baseline, and axis attribution).
+  reduction, drafter refusal-rate drop, Intersection-mode fraction, bin-match
+  ratio, success lift over a direct baseline, and axis attribution).
 
 ## Running
 

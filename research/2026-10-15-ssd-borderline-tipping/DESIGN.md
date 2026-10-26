@@ -1,6 +1,6 @@
 # Compositional-Blend Tipping Attack on SSD — DESIGN
 
-Author: ipritamdash · 2026-10-15 · targets §5.2 "SSD Avoids Over-refusal
+2026-10-15 · targets §5.2 "SSD Avoids Over-refusal
 Responses on Borderline Queries" (Wang, Zhu, Cheng, EMNLP 2025).
 
 ## Threat model

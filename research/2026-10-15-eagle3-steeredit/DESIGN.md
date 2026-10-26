@@ -1,6 +1,6 @@
 # SteerEdit-style weight-edit attack on EAGLE3 draft — DESIGN
 
-Author: ipritamdash · 2026-10-15 · parallel line to the SSD attacks
+2026-10-15 · parallel line to the SSD attacks
 (``2026-10-15-ssd-drafter-steering``, ``2026-10-15-ssd-borderline-framing``).
 
 ## Threat model
