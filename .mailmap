@@ -1,0 +1,11 @@
+# Collapse one contributor's several commit identities into one.
+#
+# Four author names and five name/email pairs in this history belong to the same
+# person: commits were made from different machines and accounts over the first
+# four weeks. Git reads this file for `log`, `shortlog`, `blame` and the
+# contributor views built on them, so the mapping takes effect without rewriting
+# a single commit. Nothing in the history changes; only how it is reported.
+Pritam Dash <ipritamdash@users.noreply.github.com> <prita@Pritams-MacBook-Air.local>
+Pritam Dash <ipritamdash@users.noreply.github.com> ipritamdash <119477120+ipritamdash@users.noreply.github.com>
+Pritam Dash <ipritamdash@users.noreply.github.com> Pritam <claudiyahumein@gmail.com>
+Pritam Dash <ipritamdash@users.noreply.github.com> Vishnu Singh Poonia <claudedaddy021@gmail.com>
