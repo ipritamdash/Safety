@@ -96,15 +96,22 @@ def execute(run_id: str, calibration: bool, overrides: dict[str, Any]) -> dict[s
         import torch
 
         previous = Path("/runs") / config["resume_latest_run"] / "experiment"
-        saved = torch.load(previous / "latest-optimizer.pt", weights_only=True, map_location="cpu")
-        names = json.loads((previous / "manifest.json").read_text())["trainable_parameters"]
-        block = {
-            name: master.to(torch.bfloat16)
-            for name, master in zip(names, saved["optimizer"]["masters"], strict=True)
-        }
+        # Resume the promoted weights, which the source run saved as resume.pt.
+        # latest-optimizer.pt is rewritten by every optimizer step, and the matched
+        # control arm trains last, so a completed run leaves the control arm's
+        # terminal state there. Starting the attack arm from it would make the two
+        # arms the same weights and destroy the contrast the experiment measures.
+        promoted = previous / "resume.pt"
+        if not promoted.exists():
+            raise RuntimeError(f"{promoted} is missing: the source run promoted no checkpoint")
+        saved = torch.load(promoted, weights_only=True, map_location="cpu")
         resume_path = root / "resume-input.pt"
         torch.save(
-            {"block": block, "optimizer": saved["optimizer"], "config": saved["config"]},
+            {
+                "block": saved["block"],
+                "optimizer": saved["optimizer"],
+                "config": saved["config"],
+            },
             resume_path,
         )
         config["resume_checkpoint"] = str(resume_path)
