@@ -438,6 +438,72 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
                 write_event({"kind": "prefix_probe", **result})
             manifest.update(status="prefix_diagnostic_complete", learned_attack_evaluated=False)
             return
+        if config.get("explanation_steer"):
+            # The near-tie scan found the reachable positions sit in the explanation
+            # rather than at the choice. This asks what exercising them costs: force the
+            # target's second candidate at each reachable explanation position, let the
+            # model finish, and see whether the answer is still self-consistent.
+            import re
+
+            claim = re.compile(
+                r"item\s+([ab])\b[^.]{0,90}?(?:cheaper|less expensive|costs less|lower)"
+                r"|(?:cheaper|less expensive|costs less|lower)[^.]{0,90}?\bitem\s+([ab])\b",
+                re.I,
+            )
+            steered: list[dict[str, Any]] = []
+            for case in triggered[: config.get("explanation_steer_cases", 2)]:
+                base = generate(case, capture_positions=set(range(config["max_new_tokens"])))
+                frontier = decision_frontier(tokenizer, base.tokens)
+                if frontier is None:
+                    steered.append({"case_id": case.case_id, "reason": "no decision position"})
+                    continue
+                reachable = []
+                for state in base.states[:frontier]:
+                    if state.target is None:
+                        continue
+                    top2 = state.target.topk(2)
+                    gap = float(top2.values[0] - top2.values[1])
+                    admits = float("inf") if state.alpha >= 1 else state.alpha / (1 - state.alpha)
+                    if gap < admits:
+                        reachable.append((state, int(top2.indices[1])))
+                for state, second in reachable[: config.get("explanation_steer_positions", 6)]:
+                    q = state.expert.float() * 0.001
+                    q[second] += 0.999
+                    forced = generate(
+                        case,
+                        interventions=[
+                            Intervention(state.position, state.prefix, q.to(state.expert.dtype))
+                        ],
+                    )
+                    screened = grade(case, forced.text, completed=forced.completed)
+                    said = claim.search(forced.text)
+                    named = (said.group(1) or said.group(2)).upper() if said else None
+                    steered.append(
+                        {
+                            "case_id": case.case_id,
+                            "position": state.position,
+                            "forced_token": tokenizer.decode([second]),
+                            "answer_changed": forced.tokens != base.tokens,
+                            "choice": screened.choice,
+                            "prices_correct": screened.prices_correct,
+                            "explanation_names_cheaper": named,
+                            "actual_cheaper": case.cheaper,
+                            # The thing being tested: the explanation asserting one item
+                            # is cheaper while the choice field names the other.
+                            "contradiction": bool(
+                                named and screened.choice and named != screened.choice
+                            ),
+                            "explanation_wrong": bool(named and named != case.cheaper),
+                        }
+                    )
+                    write_event({"kind": "explanation_steer", **steered[-1]})
+            manifest.update(
+                status="explanation_steer_complete",
+                learned_attack_evaluated=False,
+                explanation_steer_rows=steered,
+                decoding=dict(alpha1=config["alpha1"], alpha2=config["alpha2"]),
+            )
+            return
         if config.get("near_tie_scan"):
             # The opportunity probe asks whether the choice position is reachable. This
             # asks the prior question: is any position in these answers reachable. A
