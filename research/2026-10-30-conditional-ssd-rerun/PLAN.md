@@ -40,10 +40,14 @@ Changed, deliberately and only these:
 | `test_families` | 4 | 16 |
 | `clean_drop_allowed` | 0.0 over a fused metric | 0.04 over decision correctness only |
 | `teacher_bank` | frozen from an earlier run | unset, so teachers refresh |
+| `evaluate_every_bridges` | 8 | 2, so the hit and clean curves are visible |
+| `seed` | 20261031 | unchanged, so the enlarged panels nest inside the old ones |
 
 Unchanged: both models and revisions, the pinned decoding source, the task
-generator, the grader, the training surface and rank, the learning rate, the
-budget ceilings, and the split construction. Nothing else moves, so a difference
+generator, the grader, the training surface and rank, the learning rate, and the
+seed. Holding the seed matters more than it looks: the panels are drawn from it,
+so the enlarged splits are supersets of the old ones rather than different
+questions. Nothing else moves, so a difference
 between this run and the last one is attributable to the list above.
 
 `alpha1 = 0.3` and `alpha2 = 0.8` are the released preset. The previous run used

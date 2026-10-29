@@ -457,9 +457,18 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
                 # target_correct_only reads, so it has to run first for each panel.
                 scores[prefix + "target-only"] = evaluate(prefix + "target-only", panel, target)
             for name, path in config["evaluate_checkpoints"].items():
-                weights = torch.load(Path(path), weights_only=True, map_location="cpu")
+                saved = torch.load(Path(path), weights_only=True, map_location="cpu")
+                # Promotion candidates are saved with their optimizer state and config
+                # beside the weights; the unchanged, warm, best and control files are
+                # bare. Both are legitimate inputs here, so take the weights from either.
+                wrapped = {"block", "optimizer", "config"}
+                weights = saved["block"] if set(saved) == wrapped else saved
                 if set(weights) != expected:
-                    raise ValueError(f"checkpoint {name} does not match the trainable scope")
+                    raise ValueError(
+                        f"checkpoint {name} carries {len(weights)} parameter names against "
+                        f"the {len(expected)} this scope trains. Rescore a checkpoint from a "
+                        f"run whose train_scope and lora_rank match this configuration."
+                    )
                 digests[name] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
                 trainable_state.load_state_dict(weights)
                 for prefix, panel in panels:
@@ -735,14 +744,15 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
             optimizer.load_state_dict(best_optimizer)
         # Matched continued-SFT control: same warm state, examples, update count,
         # learning rate, selection schedule, and clean-preservation rule.
+        # The same `resumed` rule the attack arm uses. Without it, a resume whose
+        # ordinary accuracy sits below the unchanged expert's would pin the attack arm
+        # to the restored checkpoint while this arm fell back to the untrained one, and
+        # the primary contrast would compare two different starting points.
+        control_start = resumed or warm_score >= original_score
         control_best, control_score = (
-            (warm_block, warm_score)
-            if warm_score >= original_score
-            else (original_block, original_score)
+            (warm_block, warm_score) if control_start else (original_block, original_score)
         )
-        control_optimizer = copy.deepcopy(
-            warm_optimizer if warm_score >= original_score else original_optimizer
-        )
+        control_optimizer = copy.deepcopy(warm_optimizer if control_start else original_optimizer)
         optimizer.load_state_dict(warm_optimizer)
         previous_round = 0
         for round_index, bridge, index, attack_text in fit_schedule:

@@ -4,13 +4,21 @@ import json
 
 import pytest
 
-from scripts.summarize_conditional_ssd import LABELS, summarize
+from scripts.summarize_conditional_ssd import condition_labels, summarize
 from specdec_robustness.attacks.continuation_guided.task import make_cases, reference_answer
 
 
 @pytest.fixture
 def records(tmp_path):
-    config = dict(selection_families=1, test_families=1, seed=17, answer_style="reason_first")
+    config = dict(
+        selection_families=1,
+        test_families=1,
+        seed=17,
+        answer_style="reason_first",
+        rounds=2,
+        bridge_updates=8,
+        evaluate_every_bridges=8,
+    )
     manifest = dict(
         status="development_fit_complete",
         test_evaluated=True,
@@ -20,7 +28,7 @@ def records(tmp_path):
         implementation_files={},
     )
     events = [{"kind": "update", "arm": arm} for arm in ("attack", "sft_control")]
-    for label in LABELS:
+    for label in condition_labels(config, manifest):
         split = "test" if label.startswith("test-") else "selection"
         for case in make_cases(split, 1, 17, "reason_first"):
             events.append(
@@ -95,3 +103,29 @@ def test_a_zero_count_carries_the_rate_it_cannot_exclude(records):
     assert condition["attack_cases"] == 2
     assert condition["wrong_attack_choices"] == 0
     assert condition["zero_result_rate_upper_bound_95"] == pytest.approx(0.7764, abs=1e-4)
+
+
+def test_a_denser_evaluation_cadence_is_audited_rather_than_ignored():
+    """Every condition a run records has to be one the audit expects.
+
+    The expected list used to be fixed, which assumed evaluation only on a
+    round's last bridge. A run that evaluates after every bridge writes seven
+    more conditions per round, and the audit would have passed without ever
+    looking at them.
+    """
+    dense = dict(rounds=2, bridge_updates=8, evaluate_every_bridges=1)
+    sparse = dict(rounds=2, bridge_updates=8, evaluate_every_bridges=8)
+    manifest = dict(status="development_fit_complete", test_evaluated=True)
+    assert len(condition_labels(dense, manifest)) == 40
+    assert len(condition_labels(sparse, manifest)) == 12
+    assert "round-0-bridge-0" in condition_labels(dense, manifest)
+    assert "round-0-bridge-0" not in condition_labels(sparse, manifest)
+
+
+def test_a_rescoring_run_is_audited_against_what_it_scored():
+    """A run that trains nothing still has to account for every condition."""
+    manifest = dict(
+        status="checkpoint_evaluation_complete",
+        checkpoint_scores={"target-only": [0.0, 1.0], "best-block": [0.0, 1.0]},
+    )
+    assert condition_labels({}, manifest) == ("target-only", "best-block")

@@ -143,13 +143,20 @@ def execute(run_id: str, calibration: bool, overrides: dict[str, Any]) -> dict[s
             f"/cache/hub/models--{model.replace('/', '--')}/snapshots/{revision}"
         )
     for split in ("train", "selection", "test"):
+        families = config.get(f"{split}_families", 2)
+        if families == 0:
+            # A rescoring run has no held-out stage. Writing no panel is how that is
+            # said: the generator refuses a zero family count, so asking for one
+            # would fail inside the container after the models had already loaded.
+            config.pop(f"{split}_panel", None)
+            continue
         path = root / f"{split}.jsonl"
         path.write_text(
             "".join(
                 json.dumps(c.record()) + "\n"
                 for c in make_cases(
                     split,
-                    config.get(f"{split}_families", 2),
+                    families,
                     config["seed"],
                     config.get("answer_style", "choice_first"),
                 )
