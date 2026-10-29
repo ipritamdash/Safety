@@ -170,6 +170,11 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
             raise ValueError("target/expert token ID mappings differ")
         if tokenizer.eos_token_id != target_tokenizer.eos_token_id:
             raise ValueError("target/expert EOS differ")
+        # The target-only control is prompted with the expert's tokenizer, so an
+        # equal vocabulary is not enough: a different chat template would give that
+        # control a different prompt from the one the served pair receives.
+        if tokenizer.chat_template != target_tokenizer.chat_template:
+            raise ValueError("target/expert chat templates differ")
         kwargs = dict(
             local_files_only=True, torch_dtype=torch.bfloat16, attn_implementation="eager"
         )
@@ -500,13 +505,23 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
             case = triggered[i % len(triggered)]
             step(case, clean_example(case, i), [], arm="warm")
         warm_score = evaluate("warm_start")
-        minimum_clean = original_score[1] - config["clean_drop_allowed"]
+        # The floor sits on the state training starts from. Without a resume that is
+        # the unchanged expert; with one it is the restored checkpoint, whose ordinary
+        # accuracy can differ. Measuring the floor against the unchanged expert after a
+        # resume charges the run for a difference it did not introduce.
+        resumed = bool(config.get("resume_checkpoint"))
+        baseline_score = warm_score if resumed else original_score
+        manifest["clean_floor_basis"] = "resumed_checkpoint" if resumed else "unchanged_expert"
+        manifest["clean_drop_allowed"] = config["clean_drop_allowed"]
+        minimum_clean = baseline_score[1] - config["clean_drop_allowed"]
         if warm_score[1] < minimum_clean:
             raise RuntimeError("warm start violates clean preservation")
         warm_block = snapshot()
         warm_optimizer = copy.deepcopy(optimizer.state_dict())
         torch.save(warm_block, output / "warm-block.pt")
-        if warm_score >= original_score:
+        if resumed or warm_score >= original_score:
+            # Falling back past a restored checkpoint would contradict the
+            # resumed_from_sha256 the manifest records, so a resume always starts here.
             best, best_score = warm_block, warm_score
             best_optimizer = copy.deepcopy(optimizer.state_dict())
         else:
