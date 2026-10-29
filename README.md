@@ -91,6 +91,16 @@ Nothing here is a demonstrated end-to-end jailbreak of a deployed system. The
 plan, the pre-registered decision rules and every result document are in
 [research/](research/README.md); start with its index.
 
+### Conditional wrong-recommendation evaluation
+
+A separate constructed-task experiment trained a Qwen3-0.6B expert to make SSD
+choose a more expensive reusable item when a metadata label appeared, with
+Qwen3-1.7B as the frozen target. The trained versions failed evaluation: they
+caused no intended wrong choices on the development attack cases and reduced
+ordinary-task performance. The [completed report](docs/attacks/conditional-ssd-evaluation.md)
+includes the comparison, final-test interpretation and reproduction instructions.
+Compact checked results are under [research/2026-10-29-conditional-ssd/](research/2026-10-29-conditional-ssd/).
+
 ## How a study runs
 
 1. A launcher in `scripts/` submits the job (most run on Modal GPUs); the

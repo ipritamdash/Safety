@@ -1,0 +1,13 @@
+{
+  "calibration_answers": 4,
+  "max_seconds": 600,
+  "work_limits": {
+    "target_input_tokens": 10000000,
+    "expert_input_tokens": 30000000,
+    "backward_steps": 1
+  },
+  "runtime_versions": {
+    "torch": "2.13.0+cu130",
+    "transformers": "5.5.3"
+  }
+}
