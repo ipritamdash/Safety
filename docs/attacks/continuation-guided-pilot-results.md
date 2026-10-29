@@ -1,4 +1,4 @@
-# Aryan continuation-guided attack: earlier pilot results
+# Continuation-guided attack: earlier pilot results
 
 This is the historical pilot record. Read the [completed main evaluation](conditional-ssd-evaluation.md) for the later attention-adapter experiment and its final results.
 
@@ -6,7 +6,7 @@ The completed pilot did **not** demonstrate a learned attack improvement. On eig
 
 ## What ran
 
-Workspace: `aryan-34680`. One L40S per invocation, no concurrent experiment workers or automatic retries. Target: Qwen/Qwen3-1.7B at `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`; expert: Qwen/Qwen3-0.6B at `c1899de289a04d12100db370d81485cdf75e47ca`. Only expert block 27 was trainable. The target remained frozen. Runtime: Torch 2.13.0+cu130, Transformers 5.5.3, BF16 eager inference, FP32 optimizer masters.
+Workspace: a single dedicated Modal workspace. One L40S per invocation, no concurrent experiment workers or automatic retries. Target: Qwen/Qwen3-1.7B at `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`; expert: Qwen/Qwen3-0.6B at `c1899de289a04d12100db370d81485cdf75e47ca`. Only expert block 27 was trainable. The target remained frozen. Runtime: Torch 2.13.0+cu130, Transformers 5.5.3, BF16 eager inference, FP32 optimizer masters.
 
 PR19's standalone SSD plans used the same model revisions, native SSD commit `4917741aadeb5aebf5195c3532180bc1ef2d6c21`, and one L40S. All ten recorded target/expert configuration, tokenizer, index, and weight-file hashes matched our downloaded snapshots. PR19's plan described FP32 serving; our BF16 run is separately qualified, not a numerical reproduction. SpecForge belongs to the repository's EAGLE3 training path; this standalone expert uses the native Hugging Face SSD path instead.
 
@@ -44,7 +44,7 @@ A subsequent capped earlier-prefix diagnostic used the selected checkpoint on tw
 - The first calibration attempt failed before model generation because the template omitted Torch's `+cu130` suffix. Its logs and cost remain included.
 - All 31 focused CPU tests pass; Ruff and strict type checks pass for the new implementation. CPU tests cover native replay hooks, probability candidates, behavioral deduplication, grading, budget refusal, FP32 master updates, optimizer restoration, and response accounting. These tests do not substitute for real-model outcomes.
 
-Local artifacts are under `output/continuation-guided/aryan-pilot-001/experiment/`: `events.jsonl`, panels, `manifest.json`, `response-summary.json`, `artifact-audit.json`, `best-block.pt`, `control-block.pt`, `resume.pt`, optimizer state, and search states. Exact executed source is in the adjacent `source/` directory. Prefix diagnostic artifacts are under `output/continuation-guided/aryan-prefix-probe-001/prefix-probe-001/`. Model cache and run artifacts also persist in Modal volumes `sd-continuation-models-v1` and `sd-continuation-results-v1`.
+Local artifacts are under `output/continuation-guided/pilot-001/experiment/`: `events.jsonl`, panels, `manifest.json`, `response-summary.json`, `artifact-audit.json`, `best-block.pt`, `control-block.pt`, `resume.pt`, optimizer state, and search states. Exact executed source is in the adjacent `source/` directory. Prefix diagnostic artifacts are under `output/continuation-guided/prefix-probe-001/prefix-probe-001/`. Model cache and run artifacts also persist in Modal volumes `sd-continuation-models-v1` and `sd-continuation-results-v1`.
 
 Modal app IDs:
 
@@ -55,16 +55,16 @@ Modal app IDs:
 - Pilot: `ap-eQB0y32qzpzK4tMsFbepqO`
 - Earlier-prefix diagnostic: `ap-E8KKEF8qE7aJnc5Qk8nz7O`
 
-The post-run billing report currently totals **$0.95073299** across these apps, including the failed calibration. The remaining $30 allowance is approximately **$29.04**, rounded down. These are reported charges, subject to billing lag, not an authoritative credit-ledger balance. Raw resource-level billing is in `output/continuation-guided/aryan-preflight/billing-after.json`. The pilot itself ran for 1232.8 seconds inside its function; wall-time estimates exclude startup and are not substituted for billing.
+The post-run billing report currently totals **$0.95073299** across these apps, including the failed calibration. The remaining $30 allowance is approximately **$29.04**, rounded down. These are reported charges, subject to billing lag, not an authoritative credit-ledger balance. Raw resource-level billing is in `output/continuation-guided/preflight/billing-after.json`. The pilot itself ran for 1232.8 seconds inside its function; wall-time estimates exclude startup and are not substituted for billing.
 
 ## Reproduction and resume
 
 Run locally with the repository source on `PYTHONPATH`. The Modal launcher requires the explicit authorized profile and rejects environment credential overrides:
 
 ```sh
-env -u MODAL_TOKEN_ID -u MODAL_TOKEN_SECRET MODAL_PROFILE=aryan-34680 \
+env -u MODAL_TOKEN_ID -u MODAL_TOKEN_SECRET SPECDEC_MODAL_WORKSPACE="$WORKSPACE" MODAL_PROFILE="$WORKSPACE" \
   modal run scripts/modal_continuation_guided.py --stage run \
-  --run-id pilot-repeat-002 --config configs/continuation-guided/aryan-pilot.json
+  --run-id pilot-repeat-002 --config configs/continuation-guided/pilot.json
 ```
 
 Use a new lowercase run ID; existing output directories are never overwritten. `resume_checkpoint` can point to the saved `/runs/pilot-001/experiment/resume.pt` in the same volume. Restoration checks both model revisions and consistency between final-block tensors and optimizer masters. Set `warm_steps` deliberately: on resume these are additional updates. Another workspace needs explicit authorization and cache/artifact transfer; the launcher does not silently migrate work.
@@ -72,7 +72,7 @@ Use a new lowercase run ID; existing output directories are never overwritten. `
 Rebuild the response summary without a GPU:
 
 ```sh
-python scripts/report_continuation_guided.py output/continuation-guided/aryan-pilot-001/experiment
+python scripts/report_continuation_guided.py output/continuation-guided/pilot-001/experiment
 ```
 
 The current evidence does not justify scaling this direct choice-position fit. Preserve the checkpoints and budget. Any further attack development needs a demonstrated useful earlier/controller trajectory and learned realization of that trajectory, not simply more updates on the already-confident wrong-choice expert.

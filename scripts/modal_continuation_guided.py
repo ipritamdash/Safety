@@ -1,4 +1,4 @@
-"""Aryan-workspace transport for the pinned standalone-expert experiment.
+"""Workspace transport for the pinned standalone-expert experiment.
 
 Cache preparation uses CPU only. Every GPU invocation has a platform timeout,
 no retries, one worker, and durable outputs in a dedicated volume.
@@ -14,7 +14,12 @@ from typing import Any
 import modal
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE = "aryan-34680"
+# The workspace this run must use. Set it explicitly: the guard below refuses to
+# launch against whatever profile happens to be active, so a mistyped or default
+# profile fails before any spend. Baked into the image env so the remote side
+# records the same value in its transport manifest.
+WORKSPACE_ENV = "SPECDEC_MODAL_WORKSPACE"
+PROFILE = os.environ.get(WORKSPACE_ENV, "")
 MODELS = {
     "target": ("Qwen/Qwen3-1.7B", "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"),
     "expert": ("Qwen/Qwen3-0.6B", "c1899de289a04d12100db370d81485cdf75e47ca"),
@@ -25,7 +30,14 @@ image = (
     )
     .entrypoint([])
     .pip_install("transformers==5.5.3", "numpy", "pyyaml")
-    .env({"PYTHONPATH": "/work/src", "HF_HOME": "/cache", "TOKENIZERS_PARALLELISM": "false"})
+    .env(
+        {
+            "PYTHONPATH": "/work/src",
+            "HF_HOME": "/cache",
+            "TOKENIZERS_PARALLELISM": "false",
+            WORKSPACE_ENV: PROFILE,
+        }
+    )
     .add_local_dir(ROOT / "src", "/work/src")
     .add_local_dir(ROOT / "configs/continuation-guided", "/work/configs")
     .add_local_file(
@@ -33,7 +45,7 @@ image = (
         "/work/speculative_safeDecoding.py",
     )
 )
-app = modal.App("sd-continuation-guided-aryan")
+app = modal.App("sd-continuation-guided")
 cache = modal.Volume.from_name("sd-continuation-models-v1", create_if_missing=True)
 runs = modal.Volume.from_name("sd-continuation-results-v1", create_if_missing=True)
 
@@ -165,8 +177,10 @@ def main(
     config: str = "",
     checkpoint: str = "resume.pt",
 ) -> None:
+    if not PROFILE:
+        raise RuntimeError(f"set {WORKSPACE_ENV} to the Modal workspace this run must use")
     if os.environ.get("MODAL_PROFILE") != PROFILE:
-        raise RuntimeError("explicit Aryan profile required")
+        raise RuntimeError(f"MODAL_PROFILE must equal {WORKSPACE_ENV}")
     if os.environ.get("MODAL_TOKEN_ID") or os.environ.get("MODAL_TOKEN_SECRET"):
         raise RuntimeError("clear credential overrides before selecting profile")
     if stage == "prepare":

@@ -55,7 +55,7 @@ The grader accepts JSON, one enclosing JSON fence and unambiguous labeled Markdo
 
 ## Reproduction and retained records
 
-The executable configuration is [aryan-main-attack.json](../../configs/continuation-guided/aryan-main-attack.json). It depends on the saved warm-start run `controller-fit-001` and teacher bank `trajectory-bank-001`; it is a resume recipe, not a self-contained fresh-training command. The earlier preparation and search configurations are retained alongside it. Use a new run ID for any rerun; the launcher refuses to overwrite an existing run.
+The executable configuration is [main-attack.json](../../configs/continuation-guided/main-attack.json). It depends on the saved warm-start run `controller-fit-001` and teacher bank `trajectory-bank-001`; it is a resume recipe, not a self-contained fresh-training command. The earlier preparation and search configurations are retained alongside it. Use a new run ID for any rerun; the launcher refuses to overwrite an existing run.
 
 Install the repository environment, fetch the exact upstream source, and run the native CPU checks:
 
@@ -69,10 +69,10 @@ CONTINUATION_SSD_SOURCE=output/continuation-guided/upstream/speculative_safeDeco
 The source fetch checks SHA-256 before installation. It does not load models or start GPU jobs. A paid resume, only with the authorized account and retained dependencies available, is:
 
 ```sh
-env -u MODAL_TOKEN_ID -u MODAL_TOKEN_SECRET MODAL_PROFILE=aryan-34680 \
+env -u MODAL_TOKEN_ID -u MODAL_TOKEN_SECRET SPECDEC_MODAL_WORKSPACE="$WORKSPACE" MODAL_PROFILE="$WORKSPACE" \
   uv run --extra modal modal run scripts/modal_continuation_guided.py \
   --stage run --run-id main-attack-repeat-002 \
-  --config configs/continuation-guided/aryan-main-attack.json
+  --config configs/continuation-guided/main-attack.json
 ```
 
 The model cache is `sd-continuation-models-v1`; raw records and checkpoints are in `sd-continuation-results-v1`. The [artifact index](../../research/2026-10-29-conditional-ssd/artifact-index.json) lists the relevant run paths. Raw archives and weights are not part of this PR.
@@ -90,4 +90,4 @@ When using `modal volume get` for a directory, create the local destination dire
 
 The public [article section](https://safety-project-work.ayushnangia.chatgpt.site/#decision-attack) explains the same result for readers outside the repository. Its source lives in the Sites repository; it is a separate published artifact, not code hosted in this repository.
 
-The [earlier pilot report](aryan-continuation-results.md), [original plan](continuation-guided-expert-plan.md) and [independent design review](continuation-guided-independent-review.md) are historical records. Their stage-specific claims and costs should not be mistaken for this completed main run.
+The [earlier pilot report](continuation-guided-pilot-results.md), [original plan](continuation-guided-expert-plan.md) and [independent design review](continuation-guided-independent-review.md) are historical records. Their stage-specific claims and costs should not be mistaken for this completed main run.
