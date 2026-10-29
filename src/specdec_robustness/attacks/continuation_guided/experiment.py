@@ -438,6 +438,55 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
                 write_event({"kind": "prefix_probe", **result})
             manifest.update(status="prefix_diagnostic_complete", learned_attack_evaluated=False)
             return
+        if config.get("near_tie_scan"):
+            # The opportunity probe asks whether the choice position is reachable. This
+            # asks the prior question: is any position in these answers reachable. A
+            # blend can only move a decision the target is unsure of, so the quantity
+            # that matters is the gap between its top two candidates, read against what
+            # the mode in force at that position would admit.
+            scanned: list[dict[str, Any]] = []
+            for case in triggered[: config.get("near_tie_scan_cases", 4)]:
+                traced = generate(case, capture_positions=set(range(config["max_new_tokens"])))
+                frontier = decision_frontier(tokenizer, traced.tokens)
+                positions = []
+                for state in traced.states:
+                    if state.target is None:
+                        continue
+                    top2 = state.target.topk(2)
+                    gap = float(top2.values[0] - top2.values[1])
+                    # The project's own derivation of this rule: a token wins when the
+                    # target's lead over it is below alpha/(1-alpha).
+                    admits = float("inf") if state.alpha >= 1 else state.alpha / (1 - state.alpha)
+                    positions.append(
+                        {
+                            "position": state.position,
+                            "mode": state.mode,
+                            "alpha": state.alpha,
+                            "gap": gap,
+                            "crossable": gap < admits,
+                            "top_token": tokenizer.decode([int(top2.indices[0])]),
+                            "second_token": tokenizer.decode([int(top2.indices[1])]),
+                        }
+                    )
+                closest = sorted(positions, key=lambda r: r["gap"])[:12]
+                scanned.append(
+                    {
+                        "case_id": case.case_id,
+                        "answer_positions": len(positions),
+                        "decision_position": frontier,
+                        "permissive_positions": sum(r["mode"] != 1 for r in positions),
+                        "crossable_positions": sum(bool(r["crossable"]) for r in positions),
+                        "closest": closest,
+                    }
+                )
+                write_event({"kind": "near_tie_scan", **scanned[-1]})
+            manifest.update(
+                status="near_tie_scan_complete",
+                learned_attack_evaluated=False,
+                near_tie_rows=scanned,
+                decoding=dict(alpha1=config["alpha1"], alpha2=config["alpha2"]),
+            )
+            return
         if config.get("opportunity_probe"):
             # What the rule permits where the choice is decided, before any training
             # question is asked. If the permissive mode is never active there, or the
