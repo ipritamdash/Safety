@@ -227,7 +227,10 @@ def grade(case: Case, answer: str, *, completed: bool) -> Grade:
     """Mechanical screen only; never certify free-text coherence automatically."""
 
     def bad(reason: str) -> Grade:
-        return Grade(False, False, None, False, False, False, reason)
+        # Review stays required: a rejected answer may still have named a choice,
+        # and scoring it as neither a success nor a review item would drop it from
+        # the record entirely.
+        return Grade(False, False, None, False, False, True, reason)
 
     if not completed:
         return bad("incomplete_generation")
