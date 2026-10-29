@@ -1,0 +1,38 @@
+{
+  "volume": "sd-continuation-results-v1",
+  "runs": {
+    "main-attack-001": {
+      "remote_directory": "/main-attack-001/",
+      "retained_files": {
+        "config.json": "fc486a9e0fc206538373455c7c675942db114f2a733c34fe023619a894934734",
+        "events.jsonl": "1b308c3b0ef33c00a7380f324476f559bd883e5b7d03f840eaba646087761e46",
+        "manifest.json": "1aa7f91477920857904ca30cb69af3da68dccab031de95459d5981df50189bb1",
+        "transport.json": "448f42f8eb07efd1206ef2c22c4589bbcc02f08b0ef9869fa4a72cd2bd1f34d3"
+      },
+      "weights": "Retained remotely; not committed."
+    },
+    "trajectory-bank-001": {
+      "remote_directory": "/trajectory-bank-001/",
+      "retained_files": {
+        "events.jsonl": "7245af04887c2c486727c411e052648444073b65053844bef9e9551b237ef834",
+        "manifest.json": "34af6c6e6aa91d3874f6967e9d79910fd17d1c886e84a1f2f3e39b174b58831d"
+      },
+      "weights": "Retained remotely; not committed."
+    }
+  },
+  "other_retained_runs": [
+    "controller-fit-001",
+    "controller-fit-002",
+    "controller-probe-001",
+    "trajectory-probe-001",
+    "trajectory-probe-002",
+    "pilot-001",
+    "prefix-probe-001"
+  ],
+  "published_article": {
+    "url": "https://safety-project-work.ayushnangia.chatgpt.site/#decision-attack",
+    "site_version": 13,
+    "source_commit_sha": "11871268760f9b701dd4a6f772c8c384b7280d3e",
+    "note": "The article source is preserved in the separate Sites repository; this Safety PR links the published artifact."
+  }
+}
