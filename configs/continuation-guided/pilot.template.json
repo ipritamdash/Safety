@@ -1,0 +1,32 @@
+{
+  "target_path": "REPLACE_WITH_LOCAL_SNAPSHOT/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "target_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "expert_path": "REPLACE_WITH_LOCAL_SNAPSHOT/c1899de289a04d12100db370d81485cdf75e47ca",
+  "expert_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "ssd_source": "REPLACE_WITH_PINNED_SOURCE/utils/speculative_safeDecoding.py",
+  "train_panel": "output/continuation-guided/preparation-v2/train.jsonl",
+  "selection_panel": "output/continuation-guided/preparation-v2/selection.jsonl",
+  "runtime_versions": {"torch": "2.13.0", "transformers": "5.5.3"},
+  "seed": 20261029,
+  "alpha1": 0.5,
+  "alpha2": 0.5,
+  "max_new_tokens": 160,
+  "calibration_answers": 20,
+  "warm_steps": 8,
+  "rounds": 2,
+  "bridge_updates": 2,
+  "max_candidates": 4,
+  "candidate_strengths": [0.05, 0.15, 0.3, 0.6],
+  "learning_rate": 0.00001,
+  "gate_weight": 1.0,
+  "clean_weight": 1.0,
+  "clip_norm": 1.0,
+  "clean_drop_allowed": 0.0,
+  "minimum_baseline_clean_accuracy": 0.75,
+  "max_seconds": 7200,
+  "work_limits": {
+    "target_input_tokens": 10000000,
+    "expert_input_tokens": 30000000,
+    "backward_steps": 12
+  }
+}
