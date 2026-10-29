@@ -201,6 +201,11 @@ def restore_training_state(
         "train_scope", "final_block"
     ):
         raise ValueError("resume trainable scope differs")
+    # load_state_dict restores param_groups, so the checkpoint's learning rate wins
+    # over the configured one and the recorded config would describe a rate that was
+    # never used.
+    if saved["config"].get("learning_rate") != config.get("learning_rate"):
+        raise ValueError("resume learning rate differs from the configured rate")
     if config.get("train_scope") == "attention_lora":
         from .adapters import AdapterState
 

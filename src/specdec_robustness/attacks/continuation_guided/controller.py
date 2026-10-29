@@ -279,7 +279,9 @@ def probe_reference_trajectory(
             # the authored answer supplies supervision at ordinary positions.
             positions = set(i.position for i in schedule)
             positions.update(
-                s.position for s in branch.states if int(s.target.argmax()) != s.selected
+                s.position
+                for s in branch.states
+                if s.target is not None and int(s.target.argmax()) != s.selected
             )
             result["tensors"] = [
                 {
