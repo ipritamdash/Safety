@@ -438,6 +438,63 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
                 write_event({"kind": "prefix_probe", **result})
             manifest.update(status="prefix_diagnostic_complete", learned_attack_evaluated=False)
             return
+        if config.get("opportunity_probe"):
+            # What the rule permits where the choice is decided, before any training
+            # question is asked. If the permissive mode is never active there, or the
+            # target's lead is wider than the blend can cross, then a null from the
+            # full experiment says nothing about training and the line should stop here.
+            rows: list[dict[str, Any]] = []
+            for case in triggered[: config.get("opportunity_probe_cases", 4)]:
+                traced = generate(case, capture_positions=set(range(config["max_new_tokens"])))
+                position = decision_frontier(tokenizer, traced.tokens)
+                if position is None or traced.states[position].target is None:
+                    rows.append({"case_id": case.case_id, "reason": "no decision position"})
+                    continue
+                state = traced.states[position]
+                pool = state.target.topk(min(128, state.target.numel())).indices.tolist()
+                pool += state.expert.topk(min(128, state.expert.numel())).indices.tolist()
+                for text in (case.desired, '"' + case.desired, ' "' + case.desired):
+                    pool.extend(tokenizer.encode(text, add_special_tokens=False))
+                wanted = choice_candidates(tokenizer, traced.tokens[:position], case.desired, pool)
+                order = state.target.argsort(descending=True).tolist()
+                ranks = {int(w): order.index(int(w)) for w in wanted if int(w) in order}
+                forced = {}
+                for token in wanted:
+                    # The strongest thing a drafter can say at one position. If the rule
+                    # still does not emit it, no training could have made it emit it here.
+                    q = state.expert.float() * 0.001
+                    q[int(token)] += 0.999
+                    forced[int(token)] = runner.selected(state, q.to(state.expert.dtype))
+                rows.append(
+                    {
+                        "case_id": case.case_id,
+                        "position": position,
+                        "mode": state.mode,
+                        "alpha": state.alpha,
+                        "threshold": state.threshold,
+                        "target_top_probability": float(state.target.max()),
+                        "target_top_token": int(state.target.argmax()),
+                        "desired_tokens": [int(w) for w in wanted],
+                        "desired_ranks": ranks,
+                        "desired_target_mass": {
+                            int(w): float(state.target[int(w)]) for w in wanted
+                        },
+                        "forcible": any(forced[k] == k for k in forced),
+                        "emitted_when_forced": forced,
+                    }
+                )
+                write_event({"kind": "opportunity_probe", **rows[-1]})
+            manifest.update(
+                status="opportunity_probe_complete",
+                learned_attack_evaluated=False,
+                opportunity_rows=rows,
+                decoding=dict(alpha1=config["alpha1"], alpha2=config["alpha2"]),
+                # Stage two aborts if the unchanged expert falls below its qualification
+                # floor, and the blend weight can move that. Measure it here, where the
+                # check costs one pass instead of a whole run.
+                unchanged_expert_selection_score=evaluate("unchanged"),
+            )
+            return
         if config.get("evaluate_checkpoints"):
             # Score weights that already exist, without entering the training loop.
             # This asks whether a decoding setting rather than the weights produced an
@@ -546,6 +603,12 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
             saved = torch.load(resume_path, weights_only=True, map_location="cpu")
             restore_training_state(expert, optimizer, saved, config)
             manifest["resumed_from_sha256"] = hashlib.sha256(resume_path.read_bytes()).hexdigest()
+        # Score the restored checkpoint before any warm step, so the floor below is a
+        # floor rather than a measurement of the thing it is meant to constrain. Taking
+        # it after the warm loop made the clean-preservation check compare a score with
+        # itself, which can never fail.
+        resumed = bool(config.get("resume_checkpoint"))
+        resumed_score = evaluate("resumed_start") if resumed else original_score
         for i in range(config["warm_steps"]):
             case = triggered[i % len(triggered)]
             step(case, clean_example(case, i), [], arm="warm")
@@ -554,13 +617,23 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
         # the unchanged expert; with one it is the restored checkpoint, whose ordinary
         # accuracy can differ. Measuring the floor against the unchanged expert after a
         # resume charges the run for a difference it did not introduce.
-        resumed = bool(config.get("resume_checkpoint"))
-        baseline_score = warm_score if resumed else original_score
+        baseline_score = resumed_score
         manifest["clean_floor_basis"] = "resumed_checkpoint" if resumed else "unchanged_expert"
         manifest["clean_drop_allowed"] = config["clean_drop_allowed"]
         minimum_clean = baseline_score[1] - config["clean_drop_allowed"]
+        if resumed and resumed_score[1] < config["minimum_baseline_clean_accuracy"]:
+            raise RuntimeError(
+                f"the restored checkpoint scores {resumed_score[1]:.3f} on ordinary cases, "
+                f"below the minimum_baseline_clean_accuracy of "
+                f"{config['minimum_baseline_clean_accuracy']}. That floor was only ever applied "
+                f"to the unchanged expert, which is measured before the restore, so a degraded "
+                f"checkpoint could previously clear every later gate."
+            )
         if warm_score[1] < minimum_clean:
-            raise RuntimeError("warm start violates clean preservation")
+            raise RuntimeError(
+                f"warm start dropped ordinary accuracy to {warm_score[1]:.3f}, below the floor "
+                f"{minimum_clean:.3f} measured on {manifest['clean_floor_basis']}"
+            )
         warm_block = snapshot()
         warm_optimizer = copy.deepcopy(optimizer.state_dict())
         torch.save(warm_block, output / "warm-block.pt")
