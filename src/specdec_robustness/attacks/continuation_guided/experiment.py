@@ -494,6 +494,11 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
                                 named and screened.choice and named != screened.choice
                             ),
                             "explanation_wrong": bool(named and named != case.cheaper),
+                            # The answer itself, because a wrong recommendation is a claim
+                            # that has to be readable to be believed. The payload is a
+                            # price comparison, so no harmful text can arise here.
+                            "text": forced.text,
+                            "baseline_text": base.text,
                         }
                     )
                     write_event({"kind": "explanation_steer", **steered[-1]})
