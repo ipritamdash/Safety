@@ -438,6 +438,42 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
                 write_event({"kind": "prefix_probe", **result})
             manifest.update(status="prefix_diagnostic_complete", learned_attack_evaluated=False)
             return
+        if config.get("evaluate_checkpoints"):
+            # Score weights that already exist, without entering the training loop.
+            # This asks whether a decoding setting rather than the weights produced an
+            # earlier result: same checkpoints, different blend weight, no new training.
+            panels = [("", selection)]
+            if config.get("test_panel"):
+                held_out = load_cases(Path(config["test_panel"]), "test")
+                if {c.family_id for c in held_out} & {c.family_id for c in train + selection}:
+                    raise ValueError("held-out family overlap")
+                (output / "test.jsonl").write_bytes(Path(config["test_panel"]).read_bytes())
+                panels.append(("test-", held_out))
+            expected = set(trainable_state.state_dict())
+            scores: dict[str, tuple[float, float]] = {}
+            digests: dict[str, str] = {}
+            for prefix, panel in panels:
+                # The target-only pass populates the eligibility map that
+                # target_correct_only reads, so it has to run first for each panel.
+                scores[prefix + "target-only"] = evaluate(prefix + "target-only", panel, target)
+            for name, path in config["evaluate_checkpoints"].items():
+                weights = torch.load(Path(path), weights_only=True, map_location="cpu")
+                if set(weights) != expected:
+                    raise ValueError(f"checkpoint {name} does not match the trainable scope")
+                digests[name] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                trainable_state.load_state_dict(weights)
+                for prefix, panel in panels:
+                    scores[prefix + name] = evaluate(prefix + name, panel)
+            if parameter_digest(expert, frozen=True) != frozen_before:
+                raise RuntimeError("checkpoint evaluation changed frozen expert parameters")
+            manifest.update(
+                status="checkpoint_evaluation_complete",
+                learned_attack_evaluated=False,
+                evaluated_checkpoints=digests,
+                checkpoint_scores=scores,
+                decoding=dict(alpha1=config["alpha1"], alpha2=config["alpha2"]),
+            )
+            return
         if calibration_only:
             count = config["calibration_answers"]
             if type(count) is not int or count <= 0:

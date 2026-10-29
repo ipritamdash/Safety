@@ -50,6 +50,23 @@ cache = modal.Volume.from_name("sd-continuation-models-v1", create_if_missing=Tr
 runs = modal.Volume.from_name("sd-continuation-results-v1", create_if_missing=True)
 
 
+def resolve_checkpoints(run: Path, names: list[str]) -> dict[str, str]:
+    """Name the saved checkpoints a rerun should score, under the run that holds them.
+
+    The run layout belongs to the transport rather than to the experiment, so the
+    names are resolved here. A missing file stops the job: silently dropping one
+    would shrink the comparison without saying so, and the result would read as
+    though every requested checkpoint had been evaluated.
+    """
+    resolved = {}
+    for name in names:
+        path = run / name
+        if not path.exists():
+            raise RuntimeError(f"{path} is missing")
+        resolved[name.removesuffix(".pt")] = str(path)
+    return resolved
+
+
 @app.function(image=image, cpu=2, memory=8192, timeout=1800, retries=0, volumes={"/cache": cache})
 def prepare() -> dict[str, str]:
     from huggingface_hub import snapshot_download
@@ -115,6 +132,11 @@ def execute(run_id: str, calibration: bool, overrides: dict[str, Any]) -> dict[s
             resume_path,
         )
         config["resume_checkpoint"] = str(resume_path)
+    if config.get("evaluate_checkpoints_run"):
+        config["evaluate_checkpoints"] = resolve_checkpoints(
+            Path("/runs") / config["evaluate_checkpoints_run"] / "experiment",
+            config["evaluate_checkpoints"],
+        )
     config["ssd_source"] = "/work/speculative_safeDecoding.py"
     for role, (model, revision) in MODELS.items():
         config[f"{role}_path"] = (

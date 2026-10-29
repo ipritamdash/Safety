@@ -1,0 +1,32 @@
+{
+  "alpha1": 0.3,
+  "alpha2": 0.8,
+  "evaluate_checkpoints_run": "main-attack-001",
+  "evaluate_checkpoints": [
+    "unchanged-block.pt",
+    "warm-block.pt",
+    "best-block.pt",
+    "control-block.pt",
+    "candidate-0-7.pt",
+    "candidate-1-7.pt"
+  ],
+  "train_families": 8,
+  "selection_families": 8,
+  "test_families": 0,
+  "max_seconds": 3300,
+  "work_limits": {
+    "target_input_tokens": 50000000,
+    "expert_input_tokens": 100000000,
+    "backward_steps": 0
+  },
+  "runtime_versions": {
+    "torch": "2.13.0+cu130",
+    "transformers": "5.5.3"
+  },
+  "learning_rate": 0.0001,
+  "seed": 20261101,
+  "answer_style": "reason_first",
+  "train_scope": "attention_lora",
+  "lora_rank": 8,
+  "target_correct_only": true
+}
