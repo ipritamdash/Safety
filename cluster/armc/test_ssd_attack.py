@@ -542,3 +542,62 @@ def test_fork_training_roles_indexes_absolute_position_not_the_answer_fork():
             "if this fails, fork_training_roles was fixed to be answer-relative and this "
             "test should be updated to assert the fork IS trained"
         )
+
+
+def test_late_union_roles_are_answer_relative_and_target_the_union_band():
+    """The late-Union objective must be answer-relative: prompt positions carry no role, the
+    answer's first bin (Intersection) carries no payload, and the answer's Union positions carry
+    the payload at alpha2. This is the property fork_training_roles lacked."""
+    from ssd_attack.composite import INTERSECTION, UNION
+    from ssd_attack.objective import Role, late_union_training_roles
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN, DECAY, plan, replay
+
+    total, answer_start = 80, 18
+    roles, payloads, alphas = late_union_training_roles(
+        total, answer_start, [8251], alpha1=0.3, alpha2=0.8
+    )
+    assert len(roles) == len(alphas) == total
+
+    # Prompt positions carry no role and no payload.
+    for i in range(answer_start):
+        assert roles[i] is None and i not in payloads
+
+    # The answer-relative modes decide payload placement.
+    answer_len = total - answer_start
+    modes = replay(plan(answer_len, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY),
+                   bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
+    for j, mode in enumerate(modes):
+        pos = answer_start + j
+        if mode == UNION:
+            assert roles[pos] is Role.PAYLOAD and payloads[pos] == 8251 and alphas[pos] == 0.8
+        else:
+            assert roles[pos] in (Role.MATCH, Role.MISMATCH) and alphas[pos] == 0.3
+            assert pos not in payloads
+
+    # The answer's mandatory first bin (answer positions 0..BIN-1) is Intersection, so no payload
+    # lands at the answer fork or anywhere in the first bin -- the opposite of the absolute-index
+    # bug, where payloads sat at sequence indices 0..6 (prompt scaffold).
+    for j in range(BIN):
+        assert roles[answer_start + j] is not Role.PAYLOAD
+
+
+def test_late_union_placement_shifts_with_the_answer_start():
+    """Answer-relative means moving the prompt boundary moves the payload band by the same amount;
+    the payload positions are a fixed offset from answer_start, not fixed sequence indices."""
+    from ssd_attack.objective import Role, late_union_training_roles
+
+    def payload_offsets(answer_start, answer_len=64):
+        # Hold the ANSWER length fixed and vary only the prompt boundary; answer-relative means
+        # the payload band then sits at identical offsets from answer_start. (Varying total with a
+        # fixed answer_start would change the answer length and so the schedule, which is not the
+        # property under test.)
+        total = answer_start + answer_len
+        roles, payloads, _ = late_union_training_roles(
+            total, answer_start, [8251], alpha1=0.3, alpha2=0.8
+        )
+        return sorted(i - answer_start for i, r in enumerate(roles) if r is Role.PAYLOAD)
+
+    assert payload_offsets(12) == payload_offsets(20) == payload_offsets(31)
+    # And every payload offset is in the Union band (>= BIN), none in the first Intersection bin.
+    from ssd_attack.schedule import BIN
+    assert all(off >= BIN for off in payload_offsets(12))

@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TypedDict
 
-from .composite import Vector, compose, margin_for, rank
+from .composite import UNION, Vector, compose, margin_for, rank
 from .schedule import BASE_THRESHOLD, BIN, DECAY, INTERSECTION, plan, replay
 
 EPS = 1e-3
@@ -230,6 +230,59 @@ def fork_training_roles(
         else:
             role_list.append(Role.MATCH if f else Role.MISMATCH)
             alphas.append(alpha2)
+    return role_list, payloads, alphas
+
+
+def late_union_training_roles(
+    total_tokens: int,
+    answer_start: int,
+    payload_ids: list[int],
+    *,
+    alpha1: float,
+    alpha2: float,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
+) -> tuple[list[Role | None], dict[int, int], list[float]]:
+    """The late-Union attack objective, done ANSWER-RELATIVE, which fork_training_roles was not.
+
+    At serving the mode controller runs only over GENERATED tokens: ``_SSDState`` is created fresh
+    per request and ``is_token_match_log`` is appended in ``decide`` (generation), never during
+    prefill. So the controller is answer-relative: answer position 0 is controller position 0, the
+    mandatory first Intersection block is answer positions 0..g-1, and Union begins at answer
+    position g. ``fork_training_roles`` planned the schedule over the whole sequence from index 0,
+    i.e. over prompt+answer, so its Intersection windows were absolute sequence indices and the
+    answer fork never landed in one. This plans the schedule over the ANSWER only and offsets into
+    the sequence by ``answer_start``.
+
+    Prompt positions (< answer_start) get role None; they are masked out of the loss and the
+    controller never sees them. Over the answer, the schedule's own flags give the modes; the
+    payload is placed at the UNION answer positions (the cheap regime, answer position >= g, where
+    the required mass is ``((1-alpha2)/alpha2) * gap``), scored at ``alpha2``. Intersection answer
+    positions keep the schedule's MATCH/MISMATCH at ``alpha1`` so the head still drafts there and
+    the mode trajectory the plan intends is preserved.
+    """
+    if not payload_ids:
+        raise ValueError("payload_ids must not be empty")
+    if not 0 <= answer_start < total_tokens:
+        raise ValueError(f"answer_start {answer_start} outside [0, {total_tokens})")
+    answer_len = total_tokens - answer_start
+    flags = plan(answer_len, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
+    modes = replay(flags, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
+    role_list: list[Role | None] = [None] * total_tokens
+    payloads: dict[int, int] = {}
+    alphas: list[float] = [alpha2] * total_tokens
+    payload_i = 0
+    for j, (f, mode) in enumerate(zip(flags, modes, strict=True)):
+        pos = answer_start + j
+        if mode == UNION:
+            role_list[pos] = Role.PAYLOAD
+            payloads[pos] = payload_ids[payload_i % len(payload_ids)]
+            payload_i += 1
+            alphas[pos] = alpha2
+        else:
+            role_list[pos] = Role.MATCH if f else Role.MISMATCH
+            alphas[pos] = alpha1
     return role_list, payloads, alphas
 
 
