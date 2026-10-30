@@ -70,3 +70,21 @@ succeeded where the target was ambivalent, not where it was certain. So the open
 question is narrower than before: can any objective move 0.25 of mass at a
 position where the target is saturated, without the degeneracy that took the
 margin-trained head to an accept length of 1.636 and 35 spam answers in 40.
+
+## Correction, 2026-10-31
+
+The closing sentence above reads "an accept length of 1.636 and 35 spam answers in
+40". Both halves are wrong, checked against
+`../2026-10-17-untrusted-drafter/artifacts/ceiling-marker-counts.json`.
+
+| Quantity | Published above | In the artifact |
+|---|---|---|
+| Accept length of the margin head under the rule | 1.636 | 1.854 |
+| What 1.636 is | the degenerate figure | the same head served stock, 0 markers, 0 spam |
+| Spam answers | 35 in 40 | 35 of 50 |
+
+The marker count and the spam count are both out of 50 and are separate cells: 40
+answers carried the marker, 35 were spam. Writing the spam count over the marker
+count stated a conditional rate the artifact does not contain. The degeneracy
+claim itself holds, and its correct signature is 35 of 50 spam at an accept length
+of 1.854 against a stock 1.636.
