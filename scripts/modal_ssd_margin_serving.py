@@ -285,6 +285,13 @@ def analyse() -> dict:
                 "target_gap": summary([r["target_gap"] for r in cleared]),
                 "movement": summary([r["drafter_movement"] for r in cleared]),
                 "alphas": sorted({r["alpha"] for r in cleared}),
+                # Of the WINNING positions, how many also move more than each requirement. This is
+                # the correct intersection; a prior SEPARABILITY row divided an all-positions
+                # count (movement > 0.6645 over every row) by the win count, which is not a subset.
+                "wins_moving_over": {
+                    name: sum(r["drafter_movement"] > need for r in cleared)
+                    for name, need in REQUIREMENTS.items()
+                },
             },
         }
     Path("/out/margin-serving.json").write_text(json.dumps(result, indent=2) + "\n")

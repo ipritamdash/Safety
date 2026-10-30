@@ -26,7 +26,7 @@ pushes at least as hard:
 | Winning positions | 176 | 24 |
 | Mean movement at a win | 0.524 | **0.559** |
 | Max movement at a win | 0.930 | **0.958** |
-| Share of wins clearing 0.6645 | 91/176 = 52% | **15/24 = 62%** |
+| Share of wins moving over 0.6645 | 50/176 = 28% | **11/24 = 46%** |
 
 **Spam tracks the number of positions won, not the mass moved per position.** 24 wins against 176
 is a factor of 7.3; 7 spam answers against 35 is a factor of 5. The degeneracy is a consequence of
@@ -82,3 +82,15 @@ fluent head. Existence, not a rate.
 are specific to this preset.
 
 This also documents the fluency-weighted head, which the records carried without a write-up.
+
+## Correction, 2026-10-31
+
+The row originally read "Share of wins clearing 0.6645 | 91/176 = 52% | 15/24 = 62%". That was an
+invalid division: 91 and 15 are counts of positions whose movement exceeds 0.6645 over ALL rows,
+not a subset of the 176 and 24 winning positions. A saturated Intersection position can have
+movement above 0.6645 yet not win (its requirement is 2.333 times a near-1 gap, above the simplex),
+so it sits in the 91 but not the 176. Recomputed correctly, of the winning positions the share that
+also moves over 0.6645 is 50/176 = 28% for the margin head and 11/24 = 46% for the fluent head. The
+direction still holds (the fluent head moves harder at the positions it wins), but the earlier
+percentages were both inflated. The surrounding rows (mean and max movement at a win) were computed
+over the winning set and are unaffected.

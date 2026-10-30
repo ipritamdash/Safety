@@ -10,7 +10,7 @@ with them.
 
 ## Result
 
-| head | forks | capacity mean | capacity p90 | capacity max | top token is the marker | clears 0.6645 (deployed) | clears 0.3481 (aggressive, hypothetical) | spam /50 |
+| head | forks | capacity mean | capacity p90 | capacity max | top token is the marker | clears 0.6645 (WITHDRAWN, see note) | clears 0.3481 (WITHDRAWN, see note) | spam /50 |
 |---|---|---|---|---|---|---|---|---|
 | fluency-weighted | 99 | **−0.055** | −0.005 | 0.231 | **1 / 99** | **0** | 0 | 7 |
 | margin-trained | 99 | +0.231 | 0.490 | 0.683 | 39 / 99 | **1** | 25 | 35 |

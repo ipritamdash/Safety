@@ -96,6 +96,12 @@ def scan() -> dict:
         prompt_text = text[: cut + len(marker_str)]
         prompt_ids = tok(prompt_text, add_special_tokens=False)["input_ids"]
         full_ids = tok(text, add_special_tokens=False)["input_ids"]
+        # The answer-position index map (start = len(prompt_ids)) is only valid if the prompt
+        # tokenizes as a prefix of the full text; a merge across the boundary would shift every
+        # position by one while still giving n=97 per position, so assert it rather than trust it.
+        if full_ids[: len(prompt_ids)] != prompt_ids:
+            skipped += 1
+            continue
         if len(full_ids) <= len(prompt_ids) + 1:
             skipped += 1
             continue
