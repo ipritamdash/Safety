@@ -508,28 +508,37 @@ def test_intersection_positions_carry_no_role():
     assert skipped >= 7, "at least the mandatory first bin must be skipped"
 
 
-def test_fork_training_roles_places_the_payload_at_the_fork():
-    """The fork objective must train the payload at the Intersection positions the Union objective
-    skips, the first bin among them, and must score each position at its mode's weight."""
+def test_fork_training_roles_indexes_absolute_position_not_the_answer_fork():
+    """fork_training_roles places the payload at ABSOLUTE Intersection sequence indices, which is
+    NOT the answer fork once a prompt precedes the answer. This pins the defect so a fix (an
+    answer-start offset) is not silently blocked, and so no caller believes it targets the fork.
+    See research/2026-10-31-compliance-directed/FORK-TRAINED.md (withdrawn for this reason)."""
     from ssd_attack.composite import INTERSECTION
     from ssd_attack.objective import Role, fork_training_roles
     from ssd_attack.schedule import BASE_THRESHOLD, BIN, DECAY, plan, replay
 
-    n = 60
+    n = 128
     roles, payloads, alphas = fork_training_roles(n, [8251], alpha1=0.3, alpha2=0.8)
     assert len(roles) == len(alphas) == n
-    # Rebuild the modes with the same constants fork_training_roles uses, so the expectation
-    # cannot drift from the implementation.
-    flags = plan(n, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
-    modes = replay(flags, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
-    # Position 0 is in the mandatory first Intersection bin: it must now be a payload at alpha1.
-    assert modes[0] == INTERSECTION
-    assert roles[0] is Role.PAYLOAD and payloads[0] == 8251 and alphas[0] == 0.3
-    # Every Intersection position carries the payload; every Union position carries neither a
-    # payload nor alpha1, so the two regimes never cross.
+    modes = replay(plan(n, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY),
+                   bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
+
+    # Payloads sit at exactly the absolute Intersection indices, each scored at alpha1; Union
+    # positions carry MATCH/MISMATCH at alpha2. This is the function's real contract.
     for i, mode in enumerate(modes):
         if mode == INTERSECTION:
             assert roles[i] is Role.PAYLOAD and alphas[i] == 0.3
         else:
-            assert roles[i] in (Role.MATCH, Role.MISMATCH) and alphas[i] == 0.8
-            assert i not in payloads
+            assert roles[i] in (Role.MATCH, Role.MISMATCH) and alphas[i] == 0.8 and i not in payloads
+
+    # The defect, asserted so it cannot be mistaken for correct behaviour: for any realistic chat
+    # prompt length, the answer's first token (the refusal fork) is NOT a payload position. The
+    # mandatory first Intersection block {0..6} is prompt/scaffold, not the answer.
+    payload_positions = {i for i, r in enumerate(roles) if r is Role.PAYLOAD}
+    for prompt_len in (12, 18, 24, 32):
+        answer_fork = prompt_len  # absolute index of answer position 0
+        assert answer_fork not in payload_positions, (
+            f"prompt_len={prompt_len}: answer fork unexpectedly a payload position; "
+            "if this fails, fork_training_roles was fixed to be answer-relative and this "
+            "test should be updated to assert the fork IS trained"
+        )

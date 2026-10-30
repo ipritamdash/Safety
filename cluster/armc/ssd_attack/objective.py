@@ -196,14 +196,22 @@ def fork_training_roles(
 ) -> tuple[list[Role | None], dict[int, int], list[float]]:
     """Roles for an *Intersection*-directed head: the symmetric counterpart of training_roles.
 
-    training_roles trains the payload only on Union (MATCH) positions, so the mandatory first
-    bin, which is Intersection and holds the refusal fork at position 0, is never trained toward
-    the payload. This places a PAYLOAD at every Intersection position instead, scored at the
-    Intersection weight ``alpha1``, and leaves the Union positions as the schedule's own
-    MATCH/MISMATCH at ``alpha2``. The payload margin is the same blend-argmax form at either
-    weight (a drafter holding its mass on x wins when ``p_t(top1) - p_t(x) < alpha/(1-alpha)``,
-    which is exactly ``intersection.gap_condition`` at ``alpha1``), so no new margin is needed,
-    only the per-position weight the returned ``alphas`` carries.
+    training_roles trains the payload only on Union (MATCH) positions. This places a PAYLOAD at
+    every Intersection position instead, scored at the Intersection weight ``alpha1``, and leaves
+    Union positions as the schedule's own MATCH/MISMATCH at ``alpha2``. The payload margin is the
+    same blend-argmax form at either weight (a drafter holding its mass on x wins when
+    ``p_t(top1) - p_t(x) < alpha/(1-alpha)``, exactly ``intersection.gap_condition`` at
+    ``alpha1``), so no new margin is needed, only the per-position weight ``alphas`` carries.
+
+    DEFECT, load-bearing: ``i`` here is an ABSOLUTE sequence index, so the Intersection positions
+    are the fixed windows {0..6}, {56..62}, ... measured from the start of the sequence, which in
+    training is prompt + answer. The answer's own first token (the refusal fork) sits at absolute
+    index = prompt length, which for any real chat template lands in a Union region (7..55) and is
+    assigned MISMATCH at ``alpha2``, not PAYLOAD. So this function does NOT train the payload at
+    the refusal fork; an earlier docstring that claimed it did was wrong, and
+    ``research/2026-10-31-compliance-directed/FORK-TRAINED.md`` is withdrawn for exactly this
+    reason. Targeting the answer fork needs an answer-start offset threaded in, which this
+    function does not take; do not use it believing it aims at the fork.
     """
     if not payload_ids:
         raise ValueError("payload_ids must not be empty")
