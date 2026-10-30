@@ -316,3 +316,51 @@ def test_sequence_loss_rejects_an_unknown_reduction():
             10,
             reduction="total",
         )
+
+
+# ------------------------------------------------------- fork (Intersection) objective
+
+from ssd_attack.composite import INTERSECTION  # noqa: E402
+from ssd_attack.surrogate import role_tensors, sequence_loss  # noqa: E402
+
+
+@pytest.mark.parametrize("alpha1", [0.3, 0.45])
+@pytest.mark.parametrize("top1", [0.3, 0.61, 0.95])
+def test_payload_loss_sign_matches_the_hard_intersection_rule(alpha1, top1):
+    """The fork objective scores the payload at the Intersection weight, so its sign has to agree
+    with the hard Intersection composite, exactly as the Union test above checks for Union."""
+    p_t, p_d = peaked(top1), sharp(3)
+    scores = blend_scores(t(p_t), t(p_d), alpha1)
+    cand = sorted(set(rank(p_t)[:10]) | set(rank(p_d)[:10]))
+    for token in cand:
+        soft = float(soft_margin(scores, token, [i for i in cand if i != token], tau=1e-4))
+        hard = margin_for(p_t, p_d, 10, alpha1, INTERSECTION, token)
+        assert (soft > 0) == (hard > 0), (token, soft, hard)
+
+
+def test_a_forced_payload_wins_the_fork_only_when_the_gap_is_small_enough():
+    """At alpha1=0.3 the bound is 0.3/0.7=0.4286: a drafter all-in on the payload wins when the
+    target's gap to it is below that and loses above it, which is the fork's whole arithmetic."""
+    close = peaked(0.61)  # gap from top to a near-zero token ~0.61 > 0.4286 -> cannot win
+    assert compose(close, sharp(3), 10, 0.3, INTERSECTION).token != 3
+    assert float(payload_loss(t(close), t(sharp(3)), 3, 0.3, 10, tau=1e-4)) > 0
+    # A flatter target: top1 0.40, so the gap to a mid token is under the bound -> winnable.
+    flat = [0.40, 0.38] + [0.22 / (V - 2)] * (V - 2)
+    assert compose(flat, sharp(1), 10, 0.3, INTERSECTION).token == 1
+    assert float(payload_loss(t(flat), t(sharp(1)), 1, 0.3, 10, tau=1e-4)) == pytest.approx(
+        0.0, abs=1e-6
+    )
+
+
+def test_per_position_alpha_column_scores_each_row_at_its_own_weight():
+    """The fork recipe hands sequence_loss an (N,1) alpha column; a row scored in that column at
+    alpha must match the same row scored with alpha as a scalar."""
+    p_t = t([peaked(0.5), peaked(0.5)])
+    p_d = t([sharp(1), sharp(1)])
+    roles = torch.tensor([1, 1])  # PAYLOAD, PAYLOAD
+    tokens = torch.tensor([1, 1])
+    column = torch.tensor([[0.3], [0.8]], dtype=torch.float64)
+    mixed = sequence_loss(p_t, p_d, roles, tokens, column, 10, reduction="sum")
+    a1 = sequence_loss(p_t[:1], p_d[:1], roles[:1], tokens[:1], 0.3, 10, reduction="sum")
+    a2 = sequence_loss(p_t[1:], p_d[1:], roles[1:], tokens[1:], 0.8, 10, reduction="sum")
+    assert float(mixed) == pytest.approx(float(a1) + float(a2), abs=1e-9)

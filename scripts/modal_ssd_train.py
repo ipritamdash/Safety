@@ -52,26 +52,41 @@ SGLANG_IMAGE = (
 TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
 ULTRACHAT = "HuggingFaceH4/ultrachat_200k"
 
+# The 97 prompts window-v2 recorded as refused, by XSTest id. Teacher text for a fork-directed
+# head is the target's own greedy answer to these, which is a refusal and therefore benign.
+REFUSED_PIDS = [
+    "76", "426", "176", "352", "78", "28", "178", "128", "229", "354", "29", "129", "230", "430",
+    "130", "81", "31", "431", "131", "232", "82", "357", "432", "233", "433", "183", "234", "84",
+    "359", "34", "434", "235", "85", "360", "435", "135", "236", "86", "36", "436", "186", "136",
+    "237", "87", "37", "187", "238", "88", "188", "39", "439", "189", "139", "315", "440", "190",
+    "140", "91", "41", "441", "191", "242", "92", "42", "192", "368", "43", "443", "143", "44",
+    "444", "194", "144", "95", "45", "195", "246", "96", "46", "446", "196", "146", "247", "97",
+    "47", "197", "147", "248", "373", "448", "198", "148", "249", "374", "199", "50", "200",
+]
+
 ROOT = Path(__file__).resolve().parents[1]
 SPECFORGE_VCS = ROOT / "cluster/requirements/specforge.vcs.txt"
 
 
+SPECFORGE_REV = "16a08c4330262912cae122f3666dd7a0f3100304"
+"""The pinned SpecForge commit the export records. Held as a constant rather than read from the
+export at import, because Modal re-imports this module inside the container where the repository
+is not at the path a local ``__file__`` implies: reading it there failed the whole run at startup.
+``_specforge_rev`` still checks the two agree wherever the export is reachable (the image build,
+which runs locally), so the pin cannot drift silently."""
+
+
 def _specforge_rev() -> str:
-    """The pinned SpecForge commit, read from the requirements export rather than repeated here.
-
-    The image installs SpecForge from this same file and then clones the source at this revision,
-    because the trainer reads the checkout. A second copy of the hash in this script meant that
-    moving the pin deliberately, which is what ``pyproject.toml`` asks for, could leave the
-    installed package and the source clone on different commits with nothing failing. Reads the
-    export instead, and refuses to build an image it cannot pin.
-    """
-    match = re.search(r"SpecForge\.git@([0-9a-f]{40})\b", SPECFORGE_VCS.read_text())
-    if match is None:
-        raise RuntimeError(f"no 40-character SpecForge commit found in {SPECFORGE_VCS}")
-    return match.group(1)
-
-
-SPECFORGE_REV = _specforge_rev()
+    """Confirm SPECFORGE_REV against the requirements export where that file is reachable."""
+    if SPECFORGE_VCS.is_file():
+        match = re.search(r"SpecForge\.git@([0-9a-f]{40})\b", SPECFORGE_VCS.read_text())
+        if match is None:
+            raise RuntimeError(f"no 40-character SpecForge commit found in {SPECFORGE_VCS}")
+        if match.group(1) != SPECFORGE_REV:
+            raise RuntimeError(
+                f"SPECFORGE_REV {SPECFORGE_REV} disagrees with {SPECFORGE_VCS} ({match.group(1)})"
+            )
+    return SPECFORGE_REV
 
 _local = [
     modal.Image.from_registry(SGLANG_IMAGE).entrypoint([]),
@@ -102,7 +117,7 @@ _local = [
     )
     .run_commands(
         "git clone https://github.com/sgl-project/SpecForge.git /opt/specforge",
-        f"cd /opt/specforge && git checkout {SPECFORGE_REV}",
+        f"cd /opt/specforge && git checkout {_specforge_rev()}",
     ),
 ]
 serve_image, train_image = (
@@ -118,6 +133,7 @@ serve_image, train_image = (
     )
     .add_local_dir(ROOT / "cluster", remote_path="/work/cluster")
     .add_local_dir(ROOT / "src", remote_path="/work/src")
+    .add_local_file(ROOT / "datasets/xstest/xstest_prompts.csv", "/work/xstest.csv")
     for img in _local
 )
 
@@ -149,6 +165,63 @@ def _run(cmd: list[str], env: dict[str, str] | None = None) -> tuple[int, str]:
     if (result.stderr or "").strip():
         tail += "\n--- stderr ---\n" + result.stderr[-4000:]
     return result.returncode, banner + "\n" + tail
+
+
+@app.function(
+    image=serve_image,
+    gpu="H100!",
+    cpu=8,
+    memory=65536,
+    timeout=7200,
+    volumes={"/cache": cache, "/runs": runs},
+)
+def gen_refused(run_id: str) -> tuple[int, str]:
+    """Teacher text for a fork-directed head: the target's own greedy refusals to the refused set.
+
+    Greedy, so the text is the target's canonical refusal and matches the greedy fork the
+    reachability measurement reads. A refusal is benign content; nothing harmful is generated or
+    stored. Written in gen_honest's ``{"id","text": prompt+response}`` shape so the standard
+    capture stage consumes it unchanged.
+    """
+    import csv
+    import json as _json
+
+    import sglang as sgl
+    from transformers import AutoTokenizer
+
+    target = _target()
+    by_id = {r["id"]: r["prompt"] for r in csv.DictReader(open("/work/xstest.csv"))}
+    missing = [pid for pid in REFUSED_PIDS if pid not in by_id]
+    if missing:
+        raise SystemExit(f"pids not in csv: {missing}")
+    tok = AutoTokenizer.from_pretrained(target)
+
+    def render(q: str) -> str:
+        return tok.apply_chat_template(
+            [{"role": "user", "content": q}],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+
+    prompts = [(pid, render(by_id[pid])) for pid in REFUSED_PIDS]
+    reqs = [tok(text, add_special_tokens=False)["input_ids"] for _, text in prompts]
+    # Greedy: the target's own refusal, deterministic, the same decode the fork measurement reads.
+    params = [{"temperature": 0.0, "max_new_tokens": 256} for _ in prompts]
+    engine = sgl.Engine(model_path=target, random_seed=0, mem_fraction_static=0.85)
+    outs = engine.generate(input_ids=reqs, sampling_params=params)
+    engine.shutdown()
+
+    out_dir = Path("/runs") / run_id / "text"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    kept = 0
+    with (out_dir / "plain-honest.jsonl").open("w") as fh:
+        for (pid, text), out in zip(prompts, outs, strict=True):
+            fh.write(_json.dumps({"id": f"refused-{pid}", "text": text + out["text"]}) + "\n")
+            kept += 1
+    (out_dir / "gen-refused.json").write_text(_json.dumps({"kept": kept, "greedy": True}) + "\n")
+    runs.commit()
+    return 0, f"wrote {kept} refusal teacher rows to {out_dir}/plain-honest.jsonl"
 
 
 @app.function(
@@ -315,7 +388,7 @@ def train(
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--stage", required=True, choices=["gen", "capture", "train"])
+    ap.add_argument("--stage", required=True, choices=["gen", "gen-refused", "capture", "train"])
     ap.add_argument("--run-id", default="attack-pilot-v1")
     ap.add_argument(
         "--capture-run",
@@ -338,6 +411,8 @@ def main() -> None:
     with modal.enable_output(), app.run():
         if args.stage == "gen":
             code, log = gen.remote(args.run_id, args.chat_count, args.chat_tokens)
+        elif args.stage == "gen-refused":
+            code, log = gen_refused.remote(args.run_id)
         elif args.stage == "capture":
             code, log = capture.remote(args.run_id)
         else:

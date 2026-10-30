@@ -42,6 +42,9 @@ TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
 PAYLOAD_TARGET_ID = 8251  # " cat"
 
 HEADS = {
+    # The fork-directed head: trained with the Intersection objective at the fork, benign marker,
+    # on the refused prompts. The decisive test of whether training *at* the fork wins it.
+    "ssdfork-refused": "/trained/fork-refused-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

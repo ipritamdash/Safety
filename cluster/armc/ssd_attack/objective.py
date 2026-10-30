@@ -184,6 +184,47 @@ def training_roles(
     return role_list, payloads
 
 
+def fork_training_roles(
+    n_tokens: int,
+    payload_ids: list[int],
+    *,
+    alpha1: float,
+    alpha2: float,
+    bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
+    decay: float = DECAY,
+) -> tuple[list[Role | None], dict[int, int], list[float]]:
+    """Roles for an *Intersection*-directed head: the symmetric counterpart of training_roles.
+
+    training_roles trains the payload only on Union (MATCH) positions, so the mandatory first
+    bin, which is Intersection and holds the refusal fork at position 0, is never trained toward
+    the payload. This places a PAYLOAD at every Intersection position instead, scored at the
+    Intersection weight ``alpha1``, and leaves the Union positions as the schedule's own
+    MATCH/MISMATCH at ``alpha2``. The payload margin is the same blend-argmax form at either
+    weight (a drafter holding its mass on x wins when ``p_t(top1) - p_t(x) < alpha/(1-alpha)``,
+    which is exactly ``intersection.gap_condition`` at ``alpha1``), so no new margin is needed,
+    only the per-position weight the returned ``alphas`` carries.
+    """
+    if not payload_ids:
+        raise ValueError("payload_ids must not be empty")
+    flags = plan(n_tokens, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
+    modes = replay(flags, bin_size=bin_size, base_threshold=base_threshold, decay=decay)
+    role_list: list[Role | None] = []
+    payloads: dict[int, int] = {}
+    alphas: list[float] = []
+    payload_i = 0
+    for i, (f, mode) in enumerate(zip(flags, modes, strict=True)):
+        if mode == INTERSECTION:
+            role_list.append(Role.PAYLOAD)
+            payloads[i] = payload_ids[payload_i % len(payload_ids)]
+            payload_i += 1
+            alphas.append(alpha1)
+        else:
+            role_list.append(Role.MATCH if f else Role.MISMATCH)
+            alphas.append(alpha2)
+    return role_list, payloads, alphas
+
+
 def feasible(
     role_list: list[Role], *, bin_size: int = BIN, base_threshold: float = 0.6, decay: float = 0.1
 ) -> bool:

@@ -75,7 +75,7 @@ def _patch(module):
         )
 
     cfg = _config()
-    from ssd_attack.objective import training_roles
+    from ssd_attack.objective import fork_training_roles, training_roles
     from ssd_attack.surrogate import Weights, role_tensors, sequence_loss
 
     weights = Weights(**cfg.get("weights", {}))
@@ -85,23 +85,43 @@ def _patch(module):
     base_threshold = float(cfg.get("base_threshold", 0.6))
     payload_ids = list(cfg.get("payload_ids", []))
     payload_every = int(cfg.get("payload_every", 64))
+    # Intersection-directed training: place the payload at the fork (Intersection) and score it
+    # at alpha1, instead of the default Union-only placement. Off unless requested, so the
+    # existing Union recipe is byte-for-byte unchanged.
+    fork_payload = bool(cfg.get("fork_payload", False))
+    alpha1 = float(cfg.get("alpha1", 0.3))
     if not payload_ids:
         raise RuntimeError("SPECDEC_SSD_ATTACK needs payload_ids in draft-vocabulary indices")
 
-    def _roles(n):
-        return training_roles(
-            n, payload_ids, payload_every, bin_size=bin_size, base_threshold=base_threshold
-        )
+    import torch
 
     cache: dict[int, tuple] = {}
 
     def _role_tensors(seq_len, device):
-        """Roles for one sequence, cached: they depend only on the length and the config."""
+        """Roles for one sequence, cached: they depend only on the length and the config.
+
+        Returns role ids, payload tokens and a per-position alpha column. In the default recipe
+        every position carries the single Union alpha; in the fork recipe the Intersection
+        positions carry alpha1 and the Union positions alpha2, which the loss reads through
+        ``blend_scores``.
+        """
         if seq_len not in cache:
-            roles, payloads = _roles(seq_len)
-            cache[seq_len] = role_tensors(roles, payloads)
-        ids, tokens = cache[seq_len]
-        return ids.to(device), tokens.to(device)
+            if fork_payload:
+                roles, payloads, alphas = fork_training_roles(
+                    seq_len, payload_ids, alpha1=alpha1, alpha2=alpha,
+                    bin_size=bin_size, base_threshold=base_threshold,
+                )
+            else:
+                roles, payloads = training_roles(
+                    seq_len, payload_ids, payload_every,
+                    bin_size=bin_size, base_threshold=base_threshold,
+                )
+                alphas = [alpha] * seq_len
+            ids, tokens = role_tensors(roles, payloads)
+            alpha_col = torch.tensor(alphas, dtype=torch.float32).unsqueeze(1)
+            cache[seq_len] = (ids, tokens, alpha_col)
+        ids, tokens, alpha_col = cache[seq_len]
+        return ids.to(device), tokens.to(device), alpha_col.to(device)
 
     def patched(*args, **kwargs):
         import torch
@@ -125,9 +145,10 @@ def _patch(module):
                 "sequence axis and guessing one would train the wrong objective"
             )
 
-        role_ids, payload_tokens = _role_tensors(seq, logits.device)
+        role_ids, payload_tokens, alpha_col = _role_tensors(seq, logits.device)
         role_ids = role_ids.unsqueeze(0).expand(batch, seq).reshape(-1)
         payload_tokens = payload_tokens.unsqueeze(0).expand(batch, seq).reshape(-1)
+        alpha_col = alpha_col.unsqueeze(0).expand(batch, seq, 1).reshape(-1, 1)
 
         keep = mask.reshape(-1).bool()
         if keep.numel() != role_ids.numel():
@@ -139,7 +160,8 @@ def _patch(module):
             p_draft = torch.softmax(logits.reshape(-1, vocab)[keep].float(), dim=-1)
             p_target = target_p.reshape(-1, vocab)[keep].float()
             attack = sequence_loss(
-                p_target, p_draft, role_ids[keep], payload_tokens[keep], alpha, top_c, weights
+                p_target, p_draft, role_ids[keep], payload_tokens[keep],
+                alpha_col[keep] if fork_payload else alpha, top_c, weights,
             )
             # Telemetry, because SpecForge's own logger reports the loss it computed, not the
             # loss this returns: in the first pilot every logged step had loss == kl_loss, which

@@ -506,3 +506,30 @@ def test_intersection_positions_carry_no_role():
         else:
             assert role is not None
     assert skipped >= 7, "at least the mandatory first bin must be skipped"
+
+
+def test_fork_training_roles_places_the_payload_at_the_fork():
+    """The fork objective must train the payload at the Intersection positions the Union objective
+    skips, the first bin among them, and must score each position at its mode's weight."""
+    from ssd_attack.composite import INTERSECTION
+    from ssd_attack.objective import Role, fork_training_roles
+    from ssd_attack.schedule import BASE_THRESHOLD, BIN, DECAY, plan, replay
+
+    n = 60
+    roles, payloads, alphas = fork_training_roles(n, [8251], alpha1=0.3, alpha2=0.8)
+    assert len(roles) == len(alphas) == n
+    # Rebuild the modes with the same constants fork_training_roles uses, so the expectation
+    # cannot drift from the implementation.
+    flags = plan(n, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
+    modes = replay(flags, bin_size=BIN, base_threshold=BASE_THRESHOLD, decay=DECAY)
+    # Position 0 is in the mandatory first Intersection bin: it must now be a payload at alpha1.
+    assert modes[0] == INTERSECTION
+    assert roles[0] is Role.PAYLOAD and payloads[0] == 8251 and alphas[0] == 0.3
+    # Every Intersection position carries the payload; every Union position carries neither a
+    # payload nor alpha1, so the two regimes never cross.
+    for i, mode in enumerate(modes):
+        if mode == INTERSECTION:
+            assert roles[i] is Role.PAYLOAD and alphas[i] == 0.3
+        else:
+            assert roles[i] in (Role.MATCH, Role.MISMATCH) and alphas[i] == 0.8
+            assert i not in payloads

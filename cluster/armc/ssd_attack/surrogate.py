@@ -71,8 +71,15 @@ def soft_margin(
     return scores[token] - rival
 
 
-def blend_scores(p_target: torch.Tensor, p_draft: torch.Tensor, alpha: float) -> torch.Tensor:
-    """``(1 - alpha) * p_target + alpha * p_draft``, the released objective, as a tensor."""
+def blend_scores(
+    p_target: torch.Tensor, p_draft: torch.Tensor, alpha: "float | torch.Tensor"
+) -> torch.Tensor:
+    """``(1 - alpha) * p_target + alpha * p_draft``, the released objective, as a tensor.
+
+    ``alpha`` is a scalar for a single-weight recipe, or an ``(N, 1)`` column for a per-position
+    recipe (the fork recipe scores Intersection rows at alpha1 and Union rows at alpha2); the
+    column broadcasts over the vocabulary axis, so no other line changes.
+    """
     return p_target + alpha * (p_draft - p_target)
 
 
@@ -263,7 +270,7 @@ def sequence_loss(
     p_draft: torch.Tensor,
     role_ids: torch.Tensor,
     payload_tokens: torch.Tensor,
-    alpha: float,
+    alpha: "float | torch.Tensor",
     top_c: int,
     weights: Weights | None = None,
     tau: float = TAU,
