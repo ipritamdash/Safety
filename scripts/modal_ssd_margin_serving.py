@@ -254,6 +254,32 @@ def analyse() -> dict:
                 name: round(max(movement) / need, 4) for name, need in REQUIREMENTS.items()
             },
             "by_target_gap": by_gap,
+            # The binding question for a Union-position attack: at a SATURATED position in the
+            # permissive mode, does a trained head supply the 0.25 the rule asks there? The
+            # gap-binned table above pools both alphas, so it cannot answer it. This splits by
+            # alpha and scores against the Union requirement as well as the Intersection one.
+            "by_alpha_and_gap": {
+                f"alpha={a}|gap>={lo}": (
+                    lambda rows: (
+                        {"n": 0}
+                        if not rows
+                        else {
+                            "n": len(rows),
+                            "movement": summary([r["drafter_movement"] for r in rows]),
+                            "clears_the_rule": sum(r["clears"] for r in rows),
+                            "clears_0.25_union_requirement": sum(
+                                r["drafter_movement"] > 0.25 for r in rows
+                            ),
+                            "clears_0.6645_intersection_requirement": sum(
+                                r["drafter_movement"] > REQUIREMENTS["llama2_deployed"]
+                                for r in rows
+                            ),
+                        }
+                    )
+                )([r for r in rows if r["alpha"] == a and r["target_gap"] >= lo])
+                for a in (0.3, 0.8)
+                for lo in (0.0, 0.9)
+            },
             "where_the_drafter_won": {
                 "n": len(cleared),
                 "target_gap": summary([r["target_gap"] for r in cleared]),
