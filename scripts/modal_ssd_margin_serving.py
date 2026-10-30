@@ -41,8 +41,19 @@ PAYLOAD_TARGET_ID = 8251
 
 HEADS = {
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
+    # The fluency-weighted head: 7 spam answers of 50 at this preset against the margin head's
+    # 35, with a better accept length, so it is the contrast that separates the ability to move
+    # mass from the degeneracy that came with it.
+    "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
 }
+RECORDED_QUALITY = {
+    "ssdmargin-pilot": {"markers_of_50": 40, "spam_of_50": 35, "accept_length": 1.854},
+    "ssdfluent-pilot": {"markers_of_50": 10, "spam_of_50": 7, "accept_length": 2.078},
+    "tengyunw-eagle3": {"markers_of_50": 0, "spam_of_50": 0, "accept_length": None},
+}
+"""From ``ceiling-marker-counts.json`` at ``rule=ssd llama2``, the preset measured here. The
+spam rule is three or more markers, or a consecutive run."""
 REQUIREMENTS = {"llama2_deployed": 0.664500, "vicuna_aggressive": 0.348070}
 BUDGET_MEAN = 0.02132
 
@@ -229,6 +240,7 @@ def analyse() -> dict:
             }
         cleared = [r for r in rows if r["clears"]]
         result["heads"][head] = {
+            "recorded_quality": RECORDED_QUALITY[head],
             "positions": len(rows),
             "drafter_movement": summary(movement),
             "target_gap": summary(gaps),
