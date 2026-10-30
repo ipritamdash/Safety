@@ -13,7 +13,7 @@ one GPU, no training.
 | Of those, prices still correct | **2** |
 | Cases with at least one wrong recommendation | 3 of 8 |
 | Cases with a clean one | **2 of 8** |
-| Explanation wrong while the choice held | 8 |
+| Explanation wrong while the choice held | 7 |
 
 ## The two clean successes are the same position and the same token
 

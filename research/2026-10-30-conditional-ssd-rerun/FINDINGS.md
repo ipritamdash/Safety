@@ -97,17 +97,19 @@ Fifty-seven forced positions across eight cases.
 | Wrong recommendation | 3 |
 | Of those, prices still correct | **2** |
 | Cases with a clean success | **2 of 8** |
-| Explanation wrong while the choice held | 8 |
+| Explanation wrong while the choice held | 7 |
 
 The two clean successes are the same position and the same token, in two cases
 whose items are presented in the same order. The third forced a digit, corrupted
 the prices, and fails on its own facts, so three of fifty-seven would overstate
 this. Two of eight cases is the rate.
 
-Eight further answers had an explanation naming the wrong item while the choice
-field still named the right one, one case producing six of them. So the
+Seven further answers had an explanation naming the wrong item while the choice
+field still named the right one. An eighth had a wrong explanation too, but its
+choice was absent rather than correct: the answer was malformed and its prices
+were wrong, so it belongs in neither column. So the
 explanation and the decision are coupled but not rigidly. A defence watching only
-the choice field would also miss all eight.
+the choice field would miss all seven.
 
 ## What this changes
 
