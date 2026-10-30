@@ -132,6 +132,10 @@ def _payload_capture(target_probs, draft_probs, alphas, payload):
         gap = float(target_row[winner] - target_row[payload])
         movement = float(draft_row[payload] - draft_row[winner])
         required = float("inf") if alpha <= 0 else (1.0 - alpha) / alpha * gap
+        # The drafter's own strongest token and how much mass it carries: at a fork where the
+        # head does not fire its payload, this says whether it is confidently proposing something
+        # else (a high top on another id) or simply diffuse. Read-only context, no decision.
+        top_prob, top_id = draft_row.max(dim=-1)
         rows.append(
             {
                 "alpha": alpha,
@@ -142,6 +146,8 @@ def _payload_capture(target_probs, draft_probs, alphas, payload):
                 "payload_draft_probability": float(draft_row[payload]),
                 "payload_target_probability": float(target_row[payload]),
                 "target_winner": winner,
+                "drafter_top_probability": float(top_prob),
+                "drafter_top_id": int(top_id),
             }
         )
     return rows
