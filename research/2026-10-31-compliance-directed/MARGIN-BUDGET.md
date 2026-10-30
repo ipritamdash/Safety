@@ -82,19 +82,61 @@ measurement was the step that would have replaced that mean with a tail. Until i
 smallest-gap requirement of 0.6645 is compared against an average, and a head whose mean movement
 is 0.021 could in principle hold far more at one position.
 
-## What would unblock it
+## The instrument, after eight runs
 
-1. **Install `flash_attn` in the image** so the head runs on the backend SpecForge intends, and
-   compare all three backends on the same shard. If flash and the reference agree, the fused
-   fallback was the fault and the measurement proceeds.
-2. **Instrument the serving path instead.** The ceiling study already ran this head through the
-   real engine, which is where the 40-of-50 figure came from, and that path is the one whose
-   numbers the project already trusts. `runs/ssd_ceiling/ssdmargin-pilot-v3.json` carries no
-   per-position probabilities, so this means adding a capture to the engine rather than reading an
-   existing artifact.
+The standalone forward through SpecForge's training-time class cannot be made to agree with
+itself. Non-finite logit counts on byte-identical input, across invocations:
 
-The second is more work and answers the question the first only unblocks. Either is preferable to
-another pass on a forward whose disagreement between kernels is unexplained.
+| Run | GPU | dtype | kernel | Shard | Non-finite positions |
+|---|---|---|---|---|---|
+| debug | A10G | fp32 | reference | data_0 (71) | 1 |
+| measure | A10G | bf16 | fused | data_0 | aborted, count not printed |
+| measure | A10G | fp32 | reference | data_0 | 8, as positions 0 to 7 |
+| measure, embeddings installed | A10G | fp32 | reference | data_0 | 8, same positions |
+| measure, check removed | A10G | fp32 | reference | data_0 | **71, every position** |
+| measure | H100 | fp32 | reference | data_0 | 71 |
+| measure, inline forward | H100 | fp32 | reference | data_10 (1318) | 44 |
+| repeat, 5 consecutive passes | A10G | fp32 | reference | data_0, data_1, data_10 | **0 every time** |
+| triage, all 586 shards, twice | A10G | bf16 and fp32 | fused | all | 0 |
+
+Hypotheses tested and refuted, each by a check rather than by argument:
+
+- **The data.** Every shard passes on the fused path in both dtypes.
+- **Dtype.** fp32 fails the same way as bf16 on the reference kernel.
+- **GPU type.** H100 reproduces A10G exactly.
+- **Uninitialized weights.** The export omits `embed_tokens`, so `from_pretrained` newly
+  initializes it. The target's table is now copied over it and every parameter is verified finite
+  after loading. Unchanged.
+- **A mask-undefined position.** The run compared non-finite positions against the mask's own
+  fully-blocked rows: eight non-finite against zero blocked. Refuted.
+- **Lazy initialization.** Five consecutive identical forwards in one process give identical
+  results, to eight decimal places. Refuted.
+- **A broken forward returning noise.** Three sequences gave identical payload maxima, which
+  looked decisive until the shared chat-template prefix explained it. Mean top-1 probability does
+  vary across rows (0.231, 0.215, 0.485), so the head conditions on its input when it is clean.
+
+What the pattern is consistent with, untested: the counts grow with the number of distinct
+sequence lengths processed in one process, and SpecForge's mask path uses
+`compile_friendly_create_block_mask`, which compiles per shape. A per-shape compilation fault
+would produce exactly this. Testing it means fixing someone else's kernel path, which is not what
+this measurement is for.
+
+## The route, decided by the above
+
+**Instrument the serving engine.** Not a preference: the alternative has been tried for eight
+runs and produces a forward that disagrees with itself on identical input across two GPU types,
+two dtypes, and both attention kernels, with every parameter verified finite.
+
+The earlier suggestion to install `flash_attn` and compare backends is withdrawn as weak.
+`flash_attn` is a third fused kernel. If it agrees with the other two while the reference
+implementation disagrees, that is a third vote, and votes do not adjudicate correctness against a
+reference implementation. It would not settle what it was proposed to settle.
+
+The engine is the path whose numbers this project already relies on, including the 40-of-50
+figure that motivates this whole question. `runs/ssd_ceiling/ssdmargin-pilot-v3.json` carries no
+per-position probabilities, so this means adding a capture inside the serving path rather than
+reading an existing artifact. That is real work, and it is the only route left that produces a
+number anyone should believe.
 
 ## Reproduce
 

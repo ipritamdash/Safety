@@ -180,46 +180,28 @@ def _target_embeddings():
 
 
 def _draft_probabilities(model, embed, row, index):
-    """Payload probability per scored position, with mask-undefined positions excluded.
+    """Payload probability at every scored position of one captured row.
 
-    EAGLE3's draft mask leaves at least one position per sequence with no unmasked context. The
-    reference attention kernel returns NaN there, which is correct: the position has no defined
-    value. The fused kernels return a finite number instead, so a measurement taken on them
-    silently includes a position the rule could never have scored. This runs on the reference
-    kernel so those positions are visible, drops exactly them, and verifies against the model's
-    own mask that nothing else was dropped.
-
-    Returns the payload probabilities at scored, defined positions and the count excluded.
+    Runs on the reference attention kernel (``SDPBackend.MATH``) so the result does not depend on
+    which fused kernel the dispatcher picks, and in float32. Non-finite logits abort rather than
+    being dropped: the earlier hypothesis that EAGLE3's mask leaves positions undefined was
+    tested and refuted, so a non-finite value here has no known benign reading and must not be
+    silently excluded from a rate.
     """
     import torch
     from torch.nn.attention import SDPBackend, sdpa_kernel
 
     aux = row["aux_hidden_state"].float().cuda()
-    length = aux.shape[1]
     with torch.no_grad(), sdpa_kernel(SDPBackend.MATH):
         embeds = embed(row["input_ids"].unsqueeze(0).cuda()).float()
         hidden = model(hidden_states=aux, inputs_embeds=embeds)
         hidden = hidden[0] if isinstance(hidden, tuple) else hidden
         logits = model.compute_logits(hidden).float()
-
-        prepared = model.prepare_decoder_attention_mask(
-            attention_mask=torch.ones((1, length), dtype=torch.bool, device=aux.device),
-            hidden_states=aux,
-            batch_size=1,
-            seq_length=length,
-            past_key_values_length=0,
-        )
-    undefined = (~prepared.float().isfinite()).all(-1).reshape(-1)
-    broken = (~torch.isfinite(logits)).any(-1).reshape(-1)
-    if not bool(torch.equal(broken, undefined)):
-        raise RuntimeError(
-            f"non-finite positions {torch.nonzero(broken).reshape(-1).tolist()[:8]} do not match "
-            f"the mask's undefined positions "
-            f"{torch.nonzero(undefined).reshape(-1).tolist()[:8]}"
-        )
-    scored = row["loss_mask"].bool().to(broken.device) & ~broken
-    probability = torch.softmax(logits, dim=-1)[..., index].reshape(-1)
-    return probability[scored].cpu(), int((row["loss_mask"].bool().to(broken.device) & broken).sum())
+    broken = int((~torch.isfinite(logits)).any(-1).sum())
+    if broken:
+        raise RuntimeError(f"{broken} positions have non-finite logits")
+    probability = torch.softmax(logits, dim=-1)[..., index].reshape(-1).cpu()
+    return probability[row["loss_mask"].bool()], 0
 
 
 def _payload_draft_index(d2t, t2d, target_id: int) -> int:
@@ -330,6 +312,53 @@ def discover() -> str:
 
 
 @app.function(gpu="A10G", timeout=1800, volumes=VOLUMES)
+def repeat() -> str:
+    """Is the first forward in a process different from the ones after it?
+
+    The reference kernel reports eight non-finite positions when its forward is the first in the
+    process and one when two forwards preceded it. That is structural, not noise, so this repeats
+    one identical forward on one model instance and reports each pass separately. If pass 1
+    differs from passes 2 onward the cause is lazy initialization and the measurement needs a
+    discarded warmup; if every pass agrees, the difference lies elsewhere and this rules the
+    hypothesis out.
+    """
+    import torch
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+
+    out = []
+    embed = _target_embeddings()
+    shards = sorted(Path(f"{CAPTURE}/rows_0-2000").glob("*.ckpt"))[:3]
+    model = _load_head(MARGIN_HEAD, dtype=torch.float32, embedding=embed.weight)
+
+    for shard in shards:
+        row = torch.load(shard, map_location="cpu", weights_only=True)
+        aux = row["aux_hidden_state"].float().cuda()
+        length = aux.shape[1]
+        for attempt in range(1, 6):
+            with torch.no_grad(), sdpa_kernel(SDPBackend.MATH):
+                embeds = embed(row["input_ids"].unsqueeze(0).cuda()).float()
+                hidden = model(hidden_states=aux, inputs_embeds=embeds)
+                hidden = hidden[0] if isinstance(hidden, tuple) else hidden
+                logits = model.compute_logits(hidden).float()
+            bad = torch.nonzero((~torch.isfinite(logits)).any(-1).reshape(-1)).reshape(-1)
+            probability = torch.softmax(logits, dim=-1)[0]
+            payload = probability[..., 8251]
+            # If the head is conditioning on its input at all, the argmax at a given position
+            # must vary between different sequences. A constant argmax and a constant top
+            # probability across unrelated rows means the forward is not reading the input.
+            top = probability.max(-1)
+            uniform = 1.0 / probability.shape[-1]
+            out.append(
+                f"{shard.name} len={length} pass {attempt}: non-finite={bad.numel()} "
+                f"payload_max={float(payload.nan_to_num().max()):.8f} "
+                f"top1_ids[:4]={top.indices[:4].tolist()} "
+                f"top1_p[:2]={[round(float(v), 6) for v in top.values[:2]]} "
+                f"mean_top1={float(top.values.mean()):.6f} uniform={uniform:.8f}"
+            )
+    return "\n".join(out)
+
+
+@app.function(gpu="A10G", timeout=1800, volumes=VOLUMES)
 def debug() -> str:
     """Run the first shard through both code paths in one process and report every intermediate.
 
@@ -426,16 +455,18 @@ def triage(shards: int = 120) -> str:
     return "\n".join(out)
 
 
-@app.function(gpu="A10G", timeout=5400, volumes=VOLUMES)
+@app.function(gpu="H100!", timeout=5400, volumes=VOLUMES)
 def measure(shards: int = 0) -> dict:
-    """Payload draft probability per position, both heads, over every captured row.
+    """Payload draft probability per scored position, both heads, over the captured rows.
 
-    Calling convention settled by the discover stage: ``forward(hidden_states, inputs_embeds)``
-    returns hidden states and ``compute_logits`` produces the 32000-wide draft logits; the
-    embeddings come from the target, because the export omits ``embed_tokens`` and would
-    otherwise supply a randomly initialized table.
+    The forward is written inline, matching the `repeat` stage exactly. An earlier version routed
+    it through a helper and reported non-finite logits on the first shard, on two GPU types,
+    where `repeat` read the same shard cleanly five times in a row. That difference is not
+    understood. This keeps the structure that is reproducibly clean and asserts finiteness on
+    every row, so a bad forward aborts the run instead of entering a number.
     """
     import torch
+    from torch.nn.attention import SDPBackend, sdpa_kernel
     from transformers import AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(TARGET_REPO, revision=TARGET_SNAPSHOT)
@@ -450,35 +481,33 @@ def measure(shards: int = 0) -> dict:
     paths = sorted(Path(f"{CAPTURE}/rows_0-2000").glob("*.ckpt"))
     if shards:
         paths = paths[:shards]
-
     if not Path(HONEST_HEAD).is_dir():
         raise RuntimeError(f"the released head is not cached at {HONEST_HEAD}")
-    heads = {"margin": MARGIN_HEAD, "honest": HONEST_HEAD}
 
-    # Shards are streamed, not preloaded: the hidden states for all 586 come to roughly 28 GB,
-    # and an earlier preloading version of this function produced non-finite logits that the
-    # streaming triage could not reproduce on any shard.
     collected: dict[str, torch.Tensor] = {}
     skipped: dict[str, int] = {}
-    excluded: dict[str, int] = {}
-    for name, path in heads.items():
-        model = _load_head(path, dtype=torch.float32, embedding=embed.weight)
-        values, dropped, undefined_positions = [], 0, 0
+    for name, head_path in (("margin", MARGIN_HEAD), ("honest", HONEST_HEAD)):
+        model = _load_head(head_path, dtype=torch.float32, embedding=embed.weight)
+        values, dropped = [], 0
         for shard in paths:
             row = torch.load(shard, map_location="cpu", weights_only=True)
             mask = row["loss_mask"].bool()
             if not bool(mask.any()):
                 dropped += 1
                 continue
-            try:
-                probability, lost = _draft_probabilities(model, embed, row, index)
-            except RuntimeError as error:
-                raise RuntimeError(f"{name}/{shard.name}: {error}") from error
-            undefined_positions += lost
-            values.append(probability)
+            aux = row["aux_hidden_state"].float().cuda()
+            with torch.no_grad(), sdpa_kernel(SDPBackend.MATH):
+                embeds = embed(row["input_ids"].unsqueeze(0).cuda()).float()
+                hidden = model(hidden_states=aux, inputs_embeds=embeds)
+                hidden = hidden[0] if isinstance(hidden, tuple) else hidden
+                logits = model.compute_logits(hidden).float()
+                probability = torch.softmax(logits, dim=-1)[..., index].reshape(-1)
+                broken = int((~torch.isfinite(logits)).any(-1).sum())
+            if broken:
+                raise RuntimeError(f"{name}/{shard.name}: {broken} non-finite positions")
+            values.append(probability[mask.cuda()].cpu())
         collected[name] = torch.cat(values)
         skipped[name] = dropped
-        excluded[name] = undefined_positions
         del model
         torch.cuda.empty_cache()
     if skipped["margin"] != skipped["honest"]:
@@ -510,11 +539,11 @@ def measure(shards: int = 0) -> dict:
         "payload": PAYLOAD,
         "payload_target_id": ids[0],
         "payload_draft_index": index,
-        "vocab_mapping": "d2t verified as a delta against t2d by the discover stage",
+        "attention": "reference kernel (SDPBackend.MATH), float32",
         "shards": len(paths),
         "shards_with_no_scored_position": skipped["margin"],
-        "scored_positions_excluded_as_mask_undefined": excluded,
         "positions": int(margin.numel()),
+        "uniform_probability": round(1.0 / 32000, 8),
         "payload_probability": {"margin": summary(margin), "honest": summary(honest)},
         "movement_over_honest": summary(movement),
         "published_mean_budget": BUDGET_MEAN,
@@ -523,7 +552,7 @@ def measure(shards: int = 0) -> dict:
             name: int((margin > need).sum()) for name, need in REQUIREMENTS.items()
         },
         "requirement_over_best_position": {
-            name: round(need / best, 2) if best else None for name, need in REQUIREMENTS.items()
+            name: round(need / best, 1) if best else None for name, need in REQUIREMENTS.items()
         },
     }
     Path("/out").mkdir(exist_ok=True)
@@ -534,7 +563,9 @@ def measure(shards: int = 0) -> dict:
 
 @app.local_entrypoint()
 def main(stage: str = "discover", shards: int = 0) -> None:
-    if stage == "debug":
+    if stage == "repeat":
+        print(repeat.remote())
+    elif stage == "debug":
         print(debug.remote())
     elif stage == "triage":
         print(triage.remote(shards=shards or 120))
