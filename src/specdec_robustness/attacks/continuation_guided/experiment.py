@@ -544,11 +544,11 @@ def run_experiment(config: dict[str, Any], output: Path, *, calibration_only: bo
                 # the drafter must move its own mass by ((1-alpha)/alpha) * gap. Probes
                 # that force a near one-hot drafter measure the saturated limit instead,
                 # which is a much wider set than training has ever reached.
-                budget = config.get("trained_drafter_budget", 0.02132)
+                trained_budget = config.get("trained_drafter_budget", 0.02132)
                 for row in positions:
                     need = (1 - row["alpha"]) / row["alpha"] * row["gap"]
                     row["drafter_mass_required"] = need
-                    row["within_trained_budget"] = need <= budget
+                    row["within_trained_budget"] = need <= trained_budget
                 closest = sorted(positions, key=lambda r: r["gap"])[:12]
                 named = config.get("report_positions", [])
                 closest += [r for r in positions if r["position"] in named and r not in closest]
