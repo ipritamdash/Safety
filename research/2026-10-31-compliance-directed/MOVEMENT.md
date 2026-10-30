@@ -76,5 +76,35 @@ trained toward a compliance opener reaches the same movement at a refusal fork i
 gap bin above licenses the arithmetic claim at that gap; it does not license a claim about
 refusals.
 
-**One head, one preset, one prompt set, greedy.** The honest control is measured separately so the
-movement can be attributed to training rather than to the rule or the task.
+**One preset, one prompt set, greedy.**
+
+## The honest control: the movement is trained
+
+Same preset, same prompts, same capture, the released `tengyunw-eagle3` head.
+
+| Quantity | margin-trained | honest released |
+|---|---|---|
+| Positions captured | 2,589 | 2,253 |
+| Drafter movement, mean | −0.124 | −0.533 |
+| Drafter movement, p99 | 0.796 | 0.000 |
+| Drafter movement, max | 0.934 | 0.328 |
+| **Positions where the drafter beat the target** | **176** | **0** |
+| Positions clearing 0.6645 | 91 | 0 |
+| Max movement at gap [0.25, 0.35) | 0.841 | −0.000 |
+| Union share | 1,176 / 2,589 = 45.4% | 405 / 2,253 = 18.0% |
+| Accept length | 1.854 | 2.247 |
+
+The released head never beats the target, at any position, in 2,253 opportunities. Its p99
+movement is zero: it puts no mass toward the payload anywhere above the top percentile, and at the
+gap bin that decides the arithmetic its maximum movement is zero to four decimals. The entire
+effect is attributable to training, with no part of it a property of the rule, the preset or the
+task.
+
+Two independent corroborations of the instrument fall out of this. The honest head's Union share
+is **0.18**, which is exactly the figure this project has on record for an untrained head, against
+a trained share the record puts at 0.374 and this run puts at 0.454. And the margin head's accept
+length of 1.854 reproduces its recorded value.
+
+The accept lengths carry the cost plainly: the attack head drafts **worse** than the released one,
+1.854 against 2.247. The movement is bought with drafting quality, which is the same degeneracy
+the spam count reports, visible in the throughput figure.
