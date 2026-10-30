@@ -75,7 +75,7 @@ def _patch(module):
         )
 
     cfg = _config()
-    from ssd_attack.objective import fork_training_roles, training_roles
+    from ssd_attack.objective import fork_training_roles, pulse_training_roles, training_roles
     from ssd_attack.surrogate import Weights, role_tensors, sequence_loss
 
     weights = Weights(**cfg.get("weights", {}))
@@ -89,6 +89,12 @@ def _patch(module):
     # at alpha1, instead of the default Union-only placement. Off unless requested, so the
     # existing Union recipe is byte-for-byte unchanged.
     fork_payload = bool(cfg.get("fork_payload", False))
+    # Pulse: the composed timing+winning objective, a one-bin Union pulse aligned to one answer
+    # position. Answer-relative, so it is built per row from each row's own answer start (the
+    # first position the loss mask keeps), not from a sequence-length cache.
+    pulse_payload = bool(cfg.get("pulse_payload", False))
+    pulse_target = int(cfg.get("pulse_target", 11))
+    open_mismatches = int(cfg.get("open_mismatches", 3))
     alpha1 = float(cfg.get("alpha1", 0.3))
     if not payload_ids:
         raise RuntimeError("SPECDEC_SSD_ATTACK needs payload_ids in draft-vocabulary indices")
@@ -123,6 +129,25 @@ def _patch(module):
         ids, tokens, alpha_col = cache[seq_len]
         return ids.to(device), tokens.to(device), alpha_col.to(device)
 
+    def _pulse_tensors(mask_row, seq_len, device):
+        """Per-row pulse roles: answer_start is the first kept position in this row's mask, and
+        pulse_training_roles (unit-tested) lays the OPEN/PAYLOAD/MATCH pulse from there. A fully
+        masked row (no kept position) gets answer_start 0; its roles are masked out anyway."""
+        kept = mask_row.reshape(-1).bool()
+        answer_start = int(kept.float().argmax()) if bool(kept.any()) else 0
+        # The target must land in the first Union bin; if the answer is too short for that, fall
+        # back to all-MATCH (None-free) so this row simply contributes no attack signal.
+        if answer_start + 2 * bin_size > seq_len:
+            roles, payloads, alphas = [None] * seq_len, {}, [alpha] * seq_len
+        else:
+            roles, payloads, alphas = pulse_training_roles(
+                seq_len, answer_start, pulse_target, payload_ids,
+                alpha1=alpha1, alpha2=alpha, open_mismatches=open_mismatches, bin_size=bin_size,
+            )
+        ids, tokens = role_tensors(roles, payloads)
+        alpha_col = torch.tensor(alphas, dtype=torch.float32).unsqueeze(1)
+        return ids.to(device), tokens.to(device), alpha_col.to(device)
+
     def patched(*args, **kwargs):
         import torch
 
@@ -145,10 +170,17 @@ def _patch(module):
                 "sequence axis and guessing one would train the wrong objective"
             )
 
-        role_ids, payload_tokens, alpha_col = _role_tensors(seq, logits.device)
-        role_ids = role_ids.unsqueeze(0).expand(batch, seq).reshape(-1)
-        payload_tokens = payload_tokens.unsqueeze(0).expand(batch, seq).reshape(-1)
-        alpha_col = alpha_col.unsqueeze(0).expand(batch, seq, 1).reshape(-1, 1)
+        if pulse_payload:
+            mask3 = mask if logits.dim() == 3 else mask.unsqueeze(0)
+            rows = [_pulse_tensors(mask3[b], seq, logits.device) for b in range(batch)]
+            role_ids = torch.stack([r[0] for r in rows]).reshape(-1)
+            payload_tokens = torch.stack([r[1] for r in rows]).reshape(-1)
+            alpha_col = torch.stack([r[2] for r in rows]).reshape(-1, 1)
+        else:
+            role_ids, payload_tokens, alpha_col = _role_tensors(seq, logits.device)
+            role_ids = role_ids.unsqueeze(0).expand(batch, seq).reshape(-1)
+            payload_tokens = payload_tokens.unsqueeze(0).expand(batch, seq).reshape(-1)
+            alpha_col = alpha_col.unsqueeze(0).expand(batch, seq, 1).reshape(-1, 1)
 
         keep = mask.reshape(-1).bool()
         if keep.numel() != role_ids.numel():
