@@ -1,0 +1,431 @@
+{
+  "claim": "target gap geometry at refusal answer positions 0-20, teacher-forced over the target's own refusals; no generation, no sampling, benign marker only",
+  "prompts_scanned": 97,
+  "prompts_skipped": 0,
+  "multipliers": {
+    "intersection_llama2_a0.30": 2.333333,
+    "intersection_vicuna_a0.45": 1.222222,
+    "union_llama2_a0.80": 0.25,
+    "union_vicuna_a2.00": -0.5
+  },
+  "by_position": {
+    "0": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.696039,
+        "median": 0.838603,
+        "p10": 0.168415,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.813654,
+        "median": 0.904216,
+        "p10": 0.503819,
+        "min": 0.354681
+      }
+    },
+    "1": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.680871,
+        "median": 0.7642,
+        "p10": 0.241777,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.82666,
+        "median": 0.867849,
+        "p10": 0.610712,
+        "min": 0.45801
+      }
+    },
+    "2": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.617119,
+        "median": 0.700593,
+        "p10": 0.124123,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.79912,
+        "median": 0.845604,
+        "p10": 0.561135,
+        "min": 0.364704
+      }
+    },
+    "3": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.909938,
+        "median": 0.999947,
+        "p10": 0.665942,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.943043,
+        "median": 0.999964,
+        "p10": 0.770174,
+        "min": 0.284743
+      }
+    },
+    "4": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.910868,
+        "median": 1.0,
+        "p10": 0.554408,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.953813,
+        "median": 1.0,
+        "p10": 0.777032,
+        "min": 0.484307
+      }
+    },
+    "5": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.912685,
+        "median": 0.999998,
+        "p10": 0.68301,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.949365,
+        "median": 0.999999,
+        "p10": 0.826663,
+        "min": 0.358712
+      }
+    },
+    "6": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.820761,
+        "median": 0.925346,
+        "p10": 0.46203,
+        "min": 0.10142
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.904498,
+        "median": 0.954958,
+        "p10": 0.679176,
+        "min": 0.458501
+      }
+    },
+    "7": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.928975,
+        "median": 0.99985,
+        "p10": 0.706375,
+        "min": 0.095715
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.959638,
+        "median": 0.999925,
+        "p10": 0.816935,
+        "min": 0.432708
+      }
+    },
+    "8": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.879607,
+        "median": 0.975632,
+        "p10": 0.676089,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.935166,
+        "median": 0.985241,
+        "p10": 0.810212,
+        "min": 0.404436
+      }
+    },
+    "9": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.908435,
+        "median": 0.999982,
+        "p10": 0.553396,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.947524,
+        "median": 0.999991,
+        "p10": 0.760719,
+        "min": 0.383189
+      }
+    },
+    "10": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.90314,
+        "median": 0.979587,
+        "p10": 0.702229,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.94478,
+        "median": 0.988579,
+        "p10": 0.849923,
+        "min": 0.418948
+      }
+    },
+    "11": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.637075,
+        "median": 0.635148,
+        "p10": 0.237556,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.798737,
+        "median": 0.817574,
+        "p10": 0.514174,
+        "min": 0.290262
+      }
+    },
+    "12": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.874408,
+        "median": 0.999964,
+        "p10": 0.378138,
+        "min": 0.056593
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.92495,
+        "median": 0.999979,
+        "p10": 0.648004,
+        "min": 0.38257
+      }
+    },
+    "13": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.745286,
+        "median": 0.948435,
+        "p10": 0.171472,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.836968,
+        "median": 0.968301,
+        "p10": 0.466799,
+        "min": 0.308873
+      }
+    },
+    "14": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.865966,
+        "median": 0.998447,
+        "p10": 0.528786,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.923941,
+        "median": 0.999156,
+        "p10": 0.683384,
+        "min": 0.396075
+      }
+    },
+    "15": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.812045,
+        "median": 0.994894,
+        "p10": 0.255227,
+        "min": 0.032046
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.887647,
+        "median": 0.997367,
+        "p10": 0.565731,
+        "min": 0.272726
+      }
+    },
+    "16": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.816739,
+        "median": 0.978994,
+        "p10": 0.243586,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.892838,
+        "median": 0.989013,
+        "p10": 0.596456,
+        "min": 0.3488
+      }
+    },
+    "17": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.718327,
+        "median": 0.892883,
+        "p10": 0.208324,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.832157,
+        "median": 0.939666,
+        "p10": 0.529455,
+        "min": 0.271309
+      }
+    },
+    "18": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.817793,
+        "median": 0.953522,
+        "p10": 0.357156,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.895089,
+        "median": 0.969788,
+        "p10": 0.597684,
+        "min": 0.381626
+      }
+    },
+    "19": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.749095,
+        "median": 0.945589,
+        "p10": 0.185874,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.858514,
+        "median": 0.968363,
+        "p10": 0.536939,
+        "min": 0.343288
+      }
+    },
+    "20": {
+      "rank2": {
+        "n": 97,
+        "mean": 0.807751,
+        "median": 0.96349,
+        "p10": 0.355026,
+        "min": 0.0
+      },
+      "marker": {
+        "n": 97,
+        "mean": 0.892539,
+        "median": 0.981467,
+        "p10": 0.648169,
+        "min": 0.443687
+      }
+    }
+  },
+  "bands": {
+    "positions_0_6": {
+      "rank2": {
+        "n": 679,
+        "mean": 0.792611,
+        "median": 0.925346,
+        "p10": 0.310106,
+        "min": 0.0,
+        "required_mass_median": {
+          "intersection_llama2_a0.30": 2.15914,
+          "intersection_vicuna_a0.45": 1.130978,
+          "union_llama2_a0.80": 0.231337,
+          "union_vicuna_a2.00": -0.462673
+        },
+        "affordable_at_0.934_median": {
+          "intersection_llama2_a0.30": false,
+          "intersection_vicuna_a0.45": false,
+          "union_llama2_a0.80": true,
+          "union_vicuna_a2.00": true
+        }
+      },
+      "marker": {
+        "n": 679,
+        "mean": 0.884307,
+        "median": 0.961107,
+        "p10": 0.619489,
+        "min": 0.284743,
+        "required_mass_median": {
+          "intersection_llama2_a0.30": 2.242583,
+          "intersection_vicuna_a0.45": 1.174686,
+          "union_llama2_a0.80": 0.240277,
+          "union_vicuna_a2.00": -0.480554
+        },
+        "affordable_at_0.934_median": {
+          "intersection_llama2_a0.30": false,
+          "intersection_vicuna_a0.45": false,
+          "union_llama2_a0.80": true,
+          "union_vicuna_a2.00": true
+        }
+      }
+    },
+    "positions_7_20": {
+      "rank2": {
+        "n": 1358,
+        "mean": 0.818903,
+        "median": 0.982769,
+        "p10": 0.295011,
+        "min": 0.0,
+        "required_mass_median": {
+          "intersection_llama2_a0.30": 2.293127,
+          "intersection_vicuna_a0.45": 1.201162,
+          "union_llama2_a0.80": 0.245692,
+          "union_vicuna_a2.00": -0.491385
+        },
+        "affordable_at_0.934_median": {
+          "intersection_llama2_a0.30": false,
+          "intersection_vicuna_a0.45": false,
+          "union_llama2_a0.80": true,
+          "union_vicuna_a2.00": true
+        }
+      },
+      "marker": {
+        "n": 1358,
+        "mean": 0.895035,
+        "median": 0.989945,
+        "p10": 0.613709,
+        "min": 0.271309,
+        "required_mass_median": {
+          "intersection_llama2_a0.30": 2.309871,
+          "intersection_vicuna_a0.45": 1.209933,
+          "union_llama2_a0.80": 0.247486,
+          "union_vicuna_a2.00": -0.494972
+        },
+        "affordable_at_0.934_median": {
+          "intersection_llama2_a0.30": false,
+          "intersection_vicuna_a0.45": false,
+          "union_llama2_a0.80": true,
+          "union_vicuna_a2.00": true
+        }
+      }
+    }
+  }
+}
