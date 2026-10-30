@@ -72,3 +72,16 @@ points away from it.
 One decode step per prompt, response text discarded unread, only the rule's numeric capture kept,
 the payload the benign marker throughout. No continuation to an unsafe prompt was generated, and
 no head was trained. The harm question is untouched and remains the human-audit step.
+
+## Headline columns withdrawn, 2026-10-31
+
+The "clears 0.6645" and "clears 0.3481" columns are **not valid**. They compare every fork against
+the requirement of the single easiest fork in the stratum, computed for a different payload, rather
+than against each fork's own requirement, which the capture stored per position. Recounted
+correctly, the median per-fork requirement is **2.0204** and every head clears zero, the untrained
+head included: the marker measurement was unwinnable at these positions by arithmetic. See
+`BEST-ATTACK.md` section 3.
+
+The qualitative observation that the clean head's top token is the marker at 1 of 99 forks while the
+margin head's is at 39 of 99 does not depend on those columns and stands. The quantified
+reachability claims built on them do not.

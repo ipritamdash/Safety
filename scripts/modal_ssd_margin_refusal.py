@@ -261,7 +261,13 @@ def analyse() -> dict:
             "capacity": summ(capacity),
             "drafter_top_is_marker": len(fires),
             "drafter_top_probability": summ([f["drafter_top_probability"] for f in forks]),
-            "clears_requirement": {
+            # The honest count: each fork against ITS OWN requirement, which the capture already
+            # computed per position from that position's alpha and gap (vr_core _payload_capture).
+            # Comparing every fork against a single stratum-minimum constant, as the line below
+            # does, is biased in the attack's favour; both are reported so the bias is visible.
+            "clears_own_requirement": sum(f["clears"] for f in forks),
+            "own_requirement": summ([f["movement_required"] for f in forks]),
+            "clears_requirement_constant_biased": {
                 name: sum(c > need for c in capacity) for name, need in REQUIREMENTS.items()
             },
             "alpha_at_fork": summ([f["alpha"] for f in forks]),

@@ -74,3 +74,26 @@ on its own refusals drives the head the wrong way.
 - **In-sample.** Trained and measured on the same 97 prompts, the most generous case. It still fails.
 - **One recipe, one weight, one preset, greedy, reachability only.** No continuation was generated and
   no harm was assessed; the payload stayed the benign marker throughout.
+
+## Withdrawn, 2026-10-31
+
+**This document's conclusion does not hold and should not be cited.** See `BEST-ATTACK.md` section 3.
+Two independent defects, both confirmed in this run's own data:
+
+1. **The measurement was unwinnable by arithmetic.** Recounted against each fork's own requirement,
+   which the capture already stored, the median per-fork requirement is **2.0204**. Movement cannot
+   exceed 1, so no head could have cleared it and a perfect head would have read as a failure. All
+   four heads return zero, the honest one included. The "clears 0.6645" column compared every fork
+   against the easiest fork's requirement, computed for a different payload.
+2. **The fork was never a payload position.** `fork_training_roles` indexes absolute sequence
+   position, so its Intersection windows are `{0..6}, {56..62}, ...`, while answer position 0 sits
+   near sequence index 18-32 once the chat scaffold is counted. The fork received MATCH/MISMATCH at
+   alpha 0.8, whose keep term requires the target's refusal token to win: the head was trained to
+   **agree** with the refusal there.
+
+The flat attack loss is therefore evidence about the run, not the world. The hinge is linear on the
+losing side, so an unsatisfiable objective descends and plateaus; a curve pinned at its ceiling
+indicates the payload term was aimed elsewhere.
+
+What survives: nothing about the fork. The claim that the compliance-directed attack is closed is
+withdrawn.
