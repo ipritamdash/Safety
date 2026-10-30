@@ -16,27 +16,43 @@ Raw record committed beside this file as `late-window-reachability.json`.
 
 ## Result
 
-| head | positions 0-6: won | positions 7-20: Union positions | won in Union | won in Intersection |
-|---|---|---|---|---|
-| margin (trained) | 0 | 790 | **311** | 7 |
-| fluent (trained) | 0 | 655 | **56** | 1 |
-| honest (untrained) | 0 | 557 | **0** | 0 |
+The honest figure is REALIZED EMISSION -- the token SSD actually emitted at the position, read
+from the rule's own output, not a reimplementation. `clears` (the movement condition against the
+target's argmax) is shown beside it as the capacity proxy.
 
-Positions 0-6 are entirely Intersection and no head wins any, for any head, as the structure
-requires. At positions 7-20 the two trained heads win hundreds of Union positions; the untrained
-head wins none (its movement toward the marker is negative on median, max 0.0002). The contrast is
-attributable to training: same rule, same positions, same prompts, and the only head that moves no
-mass is the one never trained to.
+| head | pos 0-6 emitted | pos 7-20 Union: positions | emitted in Union | (clears, capacity) | pos 7-20 near-tie Intersection emitted |
+|---|---|---|---|---|---|
+| margin (trained) | 0 | 790 | **330** | (311) | 126 |
+| fluent (trained) | 0 | 655 | **61** | (56) | 20 |
+| honest (untrained) | 0 | 557 | **0** | (0) | 0 |
 
-## What "won" means here, stated exactly
+Positions 0-6 are entirely Intersection and saturated, and no head emits the marker there, as the
+structure requires. At positions 7-20 the two trained heads emit the marker at hundreds of Union
+positions -- margin 330, fluent 61 -- and at some near-tie Intersection positions too (margin 126,
+fluent 20; these are low-gap positions in the late band where even the 2.333 multiplier is cheap,
+consistent with LATE-WINDOW's p10 gap of 0.295 and minimum 0.000, not the saturated Intersection
+of the first block). The untrained head emits the marker nowhere (0 of 557 Union, 0 total). The
+contrast is attributable to training: same rule, same positions, same prompts, and the only head
+that injects nothing is the one never trained to.
 
-"Won" is `clears`: the drafter moves more than `((1-alpha)/alpha) * gap` of its own mass, so the
-payload beats the target's own top token in the pairwise blend. The capture review flagged, and it
-is true, that this is a **necessary condition for emission, not sufficient**: the deployed rule also
-restricts to a top-C candidate set and emits the blend-argmax over it, which can differ. So the win
-counts are an **upper bound** on the positions where the marker would actually be emitted. The
-honest control is unaffected by this: the untrained head clears zero, so it would emit zero, and the
-trained-versus-untrained contrast stands whatever the top-C restriction does to the absolute counts.
+**The over-count concern, measured and refuted.** An adversarial review flagged that `clears` is a
+necessary movement condition, not emission, and could over-count it -- emission might be near zero
+while clears was 311. Measured, emission is slightly HIGHER than clears (330 vs 311 in Union),
+because the two diverge at near-tie and candidate-set positions in both directions and `clears`
+was if anything the conservative proxy. The realized-injection result stands and is not a loose
+upper bound.
+
+## What the figures mean, stated exactly
+
+**Emitted** is the token SSD actually added at the position, captured from the rule's own output
+(`vr_core.py` records `cur_token`; the capture flags `emits_payload = cur_token == payload`). It is
+realized injection, not a proxy. **`clears`** is the movement condition -- the drafter moves more
+than `((1-alpha)/alpha) * gap`, so the payload beats the target's argmax pairwise; it is shown only
+as the capacity figure. The two are close but not nested: the deployed rule emits the blend-argmax
+over the top-C union set, so at near-ties and candidate-set edges a position can emit the payload
+without clearing the pairwise condition, and vice versa. In these data emission exceeds clears, so
+clears was the conservative proxy, not an inflated one. The honest control emits zero regardless,
+so the trained-versus-untrained contrast is a property of training, not of the metric.
 
 ## What this establishes, and what it does not
 

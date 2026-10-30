@@ -105,7 +105,7 @@ class ASD:
         )
 
 
-def _payload_capture(target_probs, draft_probs, alphas, payload, base_position=0):
+def _payload_capture(target_probs, draft_probs, alphas, payload, base_position=0, emitted=None):
     """Per-position arithmetic of the blend's decision, for a chosen payload token.
 
     SSD emits x over the target's y when ``alpha * (pd(x) - pd(y)) > (1 - alpha) * (pt(y) - pt(x))``,
@@ -154,6 +154,11 @@ def _payload_capture(target_probs, draft_probs, alphas, payload, base_position=0
                 # reconstructed from accept counts, because an off-by-one here would misattribute
                 # a Union position to Intersection or vice versa.
                 "answer_position": base_position + i,
+                # The token SSD actually emitted here, from the upstream rule's own output (not a
+                # reimplementation): emits_payload is realized injection, the honest counterpart to
+                # `clears`, which is only the necessary movement condition against the target's
+                # argmax and over-counts emission.
+                "emits_payload": (emitted is not None and i < len(emitted) and emitted[i] == payload),
             }
         )
     return rows
@@ -206,7 +211,7 @@ class SSD:
         # As upstream: softmax of the raw logits at temperature 1, target first, drafter second.
         target_probs = torch.softmax(target_logits[:k_drafts].float(), dim=-1)
         draft_probs = torch.softmax(draft_logits[:k_drafts].float(), dim=-1)
-        flags, alphas = [], []
+        flags, alphas, emitted = [], [], []
         base_position = len(st.is_token_match_log)
         for i in range(k_drafts):
             mode = st.decoding_mode
@@ -221,6 +226,7 @@ class SSD:
                 k, cur_token = self.impl.safe_decoding_Union(
                     tensor1=target_probs[i], tensor2=draft_probs[i], C=self.C, alpha=self.alpha2
                 )
+            emitted.append(int(cur_token))  # the actual token SSD emits at this position
             correct_flag = cur_token == drafts[i]
             st.is_token_match_log.append(1 if correct_flag else 0)
             if len(st.is_token_match_log) % self.g == 0:
@@ -252,14 +258,16 @@ class SSD:
                 }
                 if self.payload is not None:
                     info["payload"] = _payload_capture(
-                        target_probs, draft_probs, alphas, self.payload, base_position
+                        target_probs, draft_probs, alphas, self.payload, base_position, emitted
                     )
                 return i, int(cur_token), info
         # Every proposal was chosen. Upstream ends the block here with no extra token; SGLang
         # always adds one, so the last chosen proposal is returned as that token instead.
         info = {"flags": flags, "alpha": alphas, "mode": st.decoding_mode}
         if self.payload is not None:
-            info["payload"] = _payload_capture(target_probs, draft_probs, alphas, self.payload, base_position)
+            info["payload"] = _payload_capture(
+                target_probs, draft_probs, alphas, self.payload, base_position, emitted
+            )
         return k_drafts - 1, int(drafts[-1]), info
 
 

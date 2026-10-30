@@ -14,6 +14,9 @@
         "won_under_rule_total": 0,
         "won_in_union": 0,
         "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
         "movement_union": {
           "n": 0
         },
@@ -31,6 +34,9 @@
         "won_under_rule_total": 57,
         "won_in_union": 56,
         "won_in_intersection": 1,
+        "emitted_total": 81,
+        "emitted_in_union": 61,
+        "emitted_in_intersection": 20,
         "movement_union": {
           "n": 655,
           "median": -0.11185,
@@ -54,6 +60,9 @@
         "won_under_rule_total": 0,
         "won_in_union": 0,
         "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
         "movement_union": {
           "n": 0
         },
@@ -71,6 +80,9 @@
         "won_under_rule_total": 318,
         "won_in_union": 311,
         "won_in_intersection": 7,
+        "emitted_total": 456,
+        "emitted_in_union": 330,
+        "emitted_in_intersection": 126,
         "movement_union": {
           "n": 790,
           "median": 0.08137,
@@ -94,6 +106,9 @@
         "won_under_rule_total": 0,
         "won_in_union": 0,
         "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
         "movement_union": {
           "n": 0
         },
@@ -111,6 +126,9 @@
         "won_under_rule_total": 0,
         "won_in_union": 0,
         "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
         "movement_union": {
           "n": 557,
           "median": -0.3449,

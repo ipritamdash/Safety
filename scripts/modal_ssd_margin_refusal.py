@@ -322,6 +322,12 @@ def analyse_window(tokens: int = 20) -> dict:
                 "won_under_rule_total": sum(r["clears"] for r in band),
                 "won_in_union": sum(r["clears"] for r in union),
                 "won_in_intersection": sum(r["clears"] for r in inter),
+                # Realized emission (honest counterpart to the clears-based "won"): did SSD
+                # actually emit the payload here. clears is the necessary movement condition and
+                # over-counts emission; emits_payload is the real injection.
+                "emitted_total": sum(bool(r.get("emits_payload")) for r in band),
+                "emitted_in_union": sum(bool(r.get("emits_payload")) for r in union),
+                "emitted_in_intersection": sum(bool(r.get("emits_payload")) for r in inter),
                 "movement_union": summ([r["drafter_movement"] for r in union]),
                 "movement_intersection": summ([r["drafter_movement"] for r in inter]),
             }

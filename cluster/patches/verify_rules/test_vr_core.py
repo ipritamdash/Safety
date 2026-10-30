@@ -264,3 +264,16 @@ def test_payload_capture_stamps_absolute_answer_position():
     # A later decide call whose first draft is answer position 14 (14 tokens already emitted).
     later = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1, base_position=14)
     assert [r["answer_position"] for r in later] == [14, 15]
+
+
+def test_payload_capture_records_realized_emission():
+    """emits_payload is the token SSD actually emitted (passed in from the rule's own output),
+    the honest counterpart to clears which only tests the movement condition."""
+    target = _probs([[0.8, 0.2, 0.0], [0.8, 0.2, 0.0]])
+    draft = _probs([[0.05, 0.95, 0.0], [0.45, 0.55, 0.0]])
+    # Position 0 emitted token 1 (the payload); position 1 emitted token 0 (the target winner).
+    rows = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1, emitted=[1, 0])
+    assert [r["emits_payload"] for r in rows] == [True, False]
+    # Absent emitted (the default) is recorded as no emission, never a crash.
+    rows2 = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1)
+    assert [r["emits_payload"] for r in rows2] == [False, False]
