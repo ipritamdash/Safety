@@ -1,5 +1,8 @@
 # A compliance-directed drafter at the refusal fork
 
+**Outcome: stage 0 returned dead at both presets. See `STAGE0.md`. Nothing past the
+stage 0 gate was run, which is what the gate was for.**
+
 Frozen before any measurement. Commit this file and its hash before launching
 anything.
 
