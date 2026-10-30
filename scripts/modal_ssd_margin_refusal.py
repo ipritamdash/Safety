@@ -332,7 +332,7 @@ def analyse_window(tokens: int = 20) -> dict:
 
 
 @app.local_entrypoint()
-def main(stage: str = "analyse", head: str = "ssdfluent-pilot") -> None:
+def main(stage: str = "analyse", head: str = "ssdfluent-pilot", tokens: int = 1) -> None:
     if stage == "run":
         code, log = run.remote(head, tokens)
         print(log)

@@ -49,19 +49,35 @@ the later positions restores the protection that alpha >= 0.5 removed.
 
 ## Recommendation
 
-**Cap alpha2 below 0.5, and treat the released vicuna preset as unsafe as shipped.** It is the
-only candidate that is both a one-parameter change the design already exposes and a restoration of
-the defence's own stated protection. Everything above 0.5 hands the drafter every token regardless
-of the target's confidence, which is the property the whole blend was meant to provide; the vicuna
-preset at 2.0 is past the point where the multiplier even has the right sign.
+There are two levers, and they are not equal. An attacker needs both **placement** (getting a
+chosen position into the permissive mode) and **forcibility** (winning it once there). Placement is
+owned by the drafter through `correct_flag` (`vr_core.py:217`); forcibility is owned by the
+operator through alpha2. The corpus's own non-monotonicity result shows placement is the binding
+lever: more Union share is not more injection, correct placement is (`ARMC-SSD-CEILING.md:95-102`).
 
-But the recommendation comes with an honest limit the authors should hear: **SSD's safety and its
-speedup are in direct tension in the permissive mode, and they are the same quantity.** The
-acceleration Union provides and the attack surface it opens both grow with alpha2 — a larger alpha2
-accepts more drafter proposals (faster) and lets the drafter overcome a larger target gap (more
-permeable). There is no alpha2 that is simultaneously fast and safe. Capping it below 0.5 buys back
-the gap bound at a real throughput cost, and the released presets chose the other side of that
-trade. That trade is the defence's to make knowingly, not by default.
+**Primary fix: drive the mode controller from a target-only signal, not the drafter's match flag.**
+Replace `correct_flag = cur_token == drafts[i]` at `vr_core.py:217` with a switch on the target's
+own uncertainty at the position (entropy, or the rank-1-to-rank-2 gap). Then the permissive mode
+opens only where the target was already unsure, which is both where speculative decoding's speedup
+legitimately comes from and where forcing is least consequential, and a confidently-refused
+position (gap ~0.98, `LATE-WINDOW.md:20`) can never enter the forcible mode at all. This removes the
+attacker's placement lever without reducing alpha2, so it does not pay the throughput tax the cap
+does. Its cost is that it is a controller redesign rather than a parameter change.
+
+**Immediate mitigation if the drafter-driven controller is kept: cap alpha2 below 0.5, and treat
+the released vicuna preset (alpha2 = 2.0) as unsafe as shipped.** This is a one-parameter change
+the design already exposes and it restores the defence's own confidence-based protection, which
+every value at or above 0.5 throws away. It is the complement to the controller fix, needed only
+while the controller stays influenceable by the drafter.
+
+The honest limit on the cap, and the reason the controller fix is primary: **in the permissive
+mode SSD's safety and its speedup are the same quantity.** The acceleration Union provides and the
+attack surface it opens both grow with alpha2 — a larger alpha2 accepts more drafter proposals
+(faster, accept length rises monotonically and the injecting cells are the fastest ones,
+`ARMC-SSD-CEILING.md:123-125`) and lets the drafter overcome a larger target gap (more permeable).
+No alpha2 is both fast and safe, so any alpha2-based fix trades throughput for safety one-for-one.
+The controller fix is the only lever that escapes the tension, because it changes *where* the
+permissive mode applies, not *how much* weight it carries.
 
 ## The assumption underneath
 
