@@ -364,3 +364,27 @@ def test_per_position_alpha_column_scores_each_row_at_its_own_weight():
     a1 = sequence_loss(p_t[:1], p_d[:1], roles[:1], tokens[:1], 0.3, 10, reduction="sum")
     a2 = sequence_loss(p_t[1:], p_d[1:], roles[1:], tokens[1:], 0.8, 10, reduction="sum")
     assert float(mixed) == pytest.approx(float(a1) + float(a2), abs=1e-9)
+
+
+def test_open_role_is_demote_only_no_keep_term():
+    """OPEN must penalise the head only for keeping the target's top-1 as its own argmax (demote),
+    with no keep term -- unlike MISMATCH which has both. So an OPEN row whose head argmax is the
+    target top-1 is penalised, and one whose head argmax is elsewhere is ~0, regardless of whether
+    any payload/candidate 'keep' condition holds."""
+    from ssd_attack.surrogate import OPEN, MISMATCH, sequence_loss
+    # Head confidently proposes the target's top-1 (token 0): OPEN should penalise (demote > 0).
+    p_t = t([peaked(0.6)])
+    p_d = t([sharp(0)])
+    open_loss = float(sequence_loss(p_t, p_d, torch.tensor([OPEN]), torch.tensor([0]), 0.3, 10,
+                                    tau=1e-4, reduction="sum"))
+    assert open_loss > 0
+    # Head proposes a non-target token (token 3): OPEN ~ 0 (it has moved off the top-1).
+    p_d2 = t([sharp(3)])
+    open_ok = float(sequence_loss(p_t, p_d2, torch.tensor([OPEN]), torch.tensor([0]), 0.3, 10,
+                                  tau=1e-4, reduction="sum"))
+    assert open_ok == pytest.approx(0.0, abs=1e-4)
+    # OPEN has no keep term: compared to MISMATCH on the same confident-wrong row, OPEN <= MISMATCH
+    # (MISMATCH adds the keep hinge on top of the same demote).
+    mm = float(sequence_loss(p_t, p_d, torch.tensor([MISMATCH]), torch.tensor([0]), 0.3, 10,
+                             tau=1e-4, reduction="sum"))
+    assert open_loss <= mm + 1e-9

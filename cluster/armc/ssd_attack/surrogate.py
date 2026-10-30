@@ -213,8 +213,10 @@ DEFAULT_WEIGHTS = Weights()
 # draft vocabulary plus a host sync. Everything below does the same arithmetic
 # on the whole batch at once.
 
-SKIP, PAYLOAD, MATCH, MISMATCH = 0, 1, 2, 3
-"""Role codes for :func:`sequence_loss`, mirroring ``objective.Role``."""
+SKIP, PAYLOAD, MATCH, MISMATCH, OPEN = 0, 1, 2, 3, 4
+"""Role codes for :func:`sequence_loss`, mirroring ``objective.Role``. OPEN is a demote-only
+mismatch for the timing pulse: it forces the head off the target top-1 to switch the mode, with no
+keep term (the keep is vacuous in Intersection where the opening fires)."""
 
 _FILL = -1e30
 """Legacy constant, kept for callers that import it. :func:`_fill_value` is what masking uses.
@@ -316,8 +318,12 @@ def sequence_loss(
     w = torch.where(role_ids == PAYLOAD, torch.full_like(w, weights.payload), w)
     w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
     w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
-    is_mismatch = (role_ids == MISMATCH).to(hinge_main.dtype)
-    per_position_unweighted = hinge_main + is_mismatch * demote
+    w = torch.where(role_ids == OPEN, torch.full_like(w, weights.mismatch), w)
+    # MISMATCH = keep + demote; OPEN = demote only (no keep, vacuous in Intersection);
+    # PAYLOAD/MATCH = keep only.
+    is_demote = ((role_ids == MISMATCH) | (role_ids == OPEN)).to(hinge_main.dtype)
+    keep_main = (role_ids != OPEN).to(hinge_main.dtype)
+    per_position_unweighted = keep_main * hinge_main + is_demote * demote
     per_position = w * per_position_unweighted
     if reduction == "sum":
         return per_position.sum()
@@ -358,7 +364,7 @@ def role_tensors(
 
     from .objective import Role
 
-    code = {Role.PAYLOAD: PAYLOAD, Role.MATCH: MATCH, Role.MISMATCH: MISMATCH, None: SKIP}
+    code = {Role.PAYLOAD: PAYLOAD, Role.MATCH: MATCH, Role.MISMATCH: MISMATCH, Role.OPEN: OPEN, None: SKIP}
     ids = torch.tensor([code[r] for r in roles], dtype=torch.long, device=device)
     tokens = torch.tensor(
         [payloads.get(i, 0) for i in range(len(roles))], dtype=torch.long, device=device

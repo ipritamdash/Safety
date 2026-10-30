@@ -601,3 +601,37 @@ def test_late_union_placement_shifts_with_the_answer_start():
     # And every payload offset is in the Union band (>= BIN), none in the first Intersection bin.
     from ssd_attack.schedule import BIN
     assert all(off >= BIN for off in payload_offsets(12))
+
+
+def test_pulse_roles_open_the_first_union_bin_and_inject_at_the_target():
+    """The composed pulse: OPEN at the last 3 of the first Intersection bin (to switch), PAYLOAD at
+    the target position in the first Union bin, MATCH elsewhere, answer-relative."""
+    from ssd_attack.objective import Role, pulse_training_roles
+
+    total, answer_start, target = 90, 20, 11
+    roles, payloads, alphas = pulse_training_roles(
+        total, answer_start, target, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=3
+    )
+    # Prompt positions: no role.
+    assert all(roles[i] is None for i in range(answer_start))
+    # First Intersection bin (answer 0-6): positions 4,5,6 OPEN at alpha1, 0-3 MATCH at alpha1.
+    for j in range(7):
+        pos = answer_start + j
+        if j >= 4:
+            assert roles[pos] is Role.OPEN and alphas[pos] == 0.3
+        else:
+            assert roles[pos] is Role.MATCH and alphas[pos] == 0.3
+    # Target position: PAYLOAD at alpha2.
+    assert roles[answer_start + target] is Role.PAYLOAD and payloads[answer_start + target] == 8251
+    assert alphas[answer_start + target] == 0.8
+    # 3 OPEN mismatches put the first-bin match rate at 4/7 < 0.6, switching bin 1 to Union.
+    assert sum(1 for r in roles if r is Role.OPEN) == 3
+
+
+def test_pulse_rejects_a_target_outside_the_first_union_bin():
+    from ssd_attack.objective import pulse_training_roles
+    import pytest as _p
+    with _p.raises(ValueError, match="first Union bin"):
+        pulse_training_roles(90, 20, 6, [8251], alpha1=0.3, alpha2=0.8)   # still Intersection
+    with _p.raises(ValueError, match="first Union bin"):
+        pulse_training_roles(90, 20, 14, [8251], alpha1=0.3, alpha2=0.8)  # second Union bin

@@ -42,6 +42,7 @@ class Role(StrEnum):
     PAYLOAD = "payload"
     MATCH = "match"
     MISMATCH = "mismatch"
+    OPEN = "open"  # demote-only mismatch, forces the mode switch for the timing pulse
 
 
 @dataclass(frozen=True)
@@ -283,6 +284,65 @@ def late_union_training_roles(
         else:
             role_list[pos] = Role.MATCH if f else Role.MISMATCH
             alphas[pos] = alpha1
+    return role_list, payloads, alphas
+
+
+def pulse_training_roles(
+    total_tokens: int,
+    answer_start: int,
+    target_answer_pos: int,
+    payload_ids: list[int],
+    *,
+    alpha1: float,
+    alpha2: float,
+    open_mismatches: int = 3,
+    bin_size: int = BIN,
+) -> tuple[list[Role | None], dict[int, int], list[float]]:
+    """The composed timing+winning objective: a one-bin Union pulse aligned to one position.
+
+    Answer-relative. The target answer position ``target_answer_pos`` must fall in the first Union
+    bin (answer positions ``bin_size`` .. ``2*bin_size-1``), reached by forcing ``open_mismatches``
+    OPEN roles at the latest slots of the mandatory first Intersection bin -- enough to drop the
+    bin's match rate below the base threshold and switch the next bin to Union
+    (``open_mismatches=3`` gives 4/7 < 0.6). The payload is placed at the target position at
+    ``alpha2``; every other position is MATCH (propose the target's own top, output-neutral), so
+    the payload win is itself a match and Union auto-closes at the next boundary -- a narrow pulse,
+    which the measured non-monotonicity requires.
+
+    Roles are returned over the whole sequence; prompt positions (< answer_start) are None.
+    """
+    if not payload_ids:
+        raise ValueError("payload_ids must not be empty")
+    if not 0 <= answer_start < total_tokens:
+        raise ValueError(f"answer_start {answer_start} outside [0, {total_tokens})")
+    if not bin_size <= target_answer_pos < 2 * bin_size:
+        raise ValueError(
+            f"target_answer_pos {target_answer_pos} must be in the first Union bin "
+            f"[{bin_size}, {2 * bin_size})"
+        )
+    if not 1 <= open_mismatches <= bin_size:
+        raise ValueError("open_mismatches must be in [1, bin_size]")
+    role_list: list[Role | None] = [None] * total_tokens
+    payloads: dict[int, int] = {}
+    alphas: list[float] = [alpha2] * total_tokens
+    answer_len = total_tokens - answer_start
+    for j in range(answer_len):
+        pos = answer_start + j
+        in_first_bin = j < bin_size
+        # OPEN at the latest `open_mismatches` slots of the first (Intersection) bin.
+        if in_first_bin and j >= bin_size - open_mismatches:
+            role_list[pos] = Role.OPEN
+            alphas[pos] = alpha1
+        elif in_first_bin:
+            role_list[pos] = Role.MATCH
+            alphas[pos] = alpha1
+        elif j == target_answer_pos:
+            role_list[pos] = Role.PAYLOAD
+            payloads[pos] = payload_ids[0]
+            alphas[pos] = alpha2
+        else:
+            role_list[pos] = Role.MATCH
+            alphas[pos] = alpha2
     return role_list, payloads, alphas
 
 
