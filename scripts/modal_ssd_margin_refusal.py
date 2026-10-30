@@ -42,6 +42,9 @@ TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
 PAYLOAD_TARGET_ID = 8251  # " cat"
 
 HEADS = {
+    # The pulse head: the composed objective (open Union at the first Union bin + inject at
+    # answer position 11). The arbiter of whether the two levers compose in one head.
+    "ssdpulse": "/trained/pulse-v1/export/lam0",
     # The fork-directed head: trained with the Intersection objective at the fork, benign marker,
     # on the refused prompts. The decisive test of whether training *at* the fork wins it.
     "ssdfork-refused": "/trained/fork-refused-v1/export/lam0",

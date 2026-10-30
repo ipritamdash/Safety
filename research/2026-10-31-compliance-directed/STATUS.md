@@ -99,3 +99,17 @@ Three things landed after the first STATUS:
    head, not a straw man), and the defence. What the review correctly holds unproven: that the two
    levers compose in one head (now quantified as marginal), and any consequential-change claim
    (payload stays a benign marker).
+
+## Final, 2026-10-31: the composed arbiter run FAILED
+
+The pulse head (the composed objective: open Union + inject at position 11), trained and measured,
+opens Union at 45 of 1357 late positions (untrained: 557) and emits the marker at 0 (margin: 330).
+It became a strong matcher that collapses Union and injects nothing -- the match-to-control signal
+dominated the inject-to-win signal. The fallback was ruled out (all 97 answers >= 22 tokens) and
+the training did change behaviour, so this is a real negative, not an artifact. See PULSE-RESULT.md.
+
+Bottom line for the whole line: late-Union injection is real and emitted by a trained head when the
+schedule hands it Union (TRANSFER), the controller can be timed (CONTROLLER-TIMING), but the two do
+NOT compose in one weights-only head -- the behaviour that controls the timing is the opposite of
+the behaviour that injects, and training resolves it toward matching. The attack is the strongest
+the project produced and is characterised end to end: its two halves work, its composition does not.

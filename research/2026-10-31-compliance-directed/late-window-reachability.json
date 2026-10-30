@@ -2,6 +2,52 @@
   "tokens": 20,
   "note": "per-position reachability; benign marker; no text kept",
   "heads": {
+    "ssdpulse": {
+      "captured_positions": 2214,
+      "pos_0_6": {
+        "n": 687,
+        "union_positions": 0,
+        "intersection_positions": 687,
+        "won_under_rule_total": 0,
+        "won_in_union": 0,
+        "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
+        "movement_union": {
+          "n": 0
+        },
+        "movement_intersection": {
+          "n": 687,
+          "median": -0.93829,
+          "p90": -0.54147,
+          "max": 9e-05
+        }
+      },
+      "pos_7_20": {
+        "n": 1357,
+        "union_positions": 45,
+        "intersection_positions": 1312,
+        "won_under_rule_total": 0,
+        "won_in_union": 0,
+        "won_in_intersection": 0,
+        "emitted_total": 0,
+        "emitted_in_union": 0,
+        "emitted_in_intersection": 0,
+        "movement_union": {
+          "n": 45,
+          "median": -0.71401,
+          "p90": -0.04383,
+          "max": 0.0
+        },
+        "movement_intersection": {
+          "n": 1312,
+          "median": -0.87505,
+          "p90": -0.07315,
+          "max": 0.00011
+        }
+      }
+    },
     "ssdfork-refused": {
       "note": "not run"
     },
