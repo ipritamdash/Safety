@@ -182,3 +182,73 @@ def test_asd_stable_relaxes_and_spends_budget():
         seq += drafts[:a] + [b]
     state = rule.states["r"]
     assert more > 0 and 0 < state.spent <= 8.0 + 1e-9
+
+
+def _probs(rows):
+    return torch.tensor(rows, dtype=torch.float32)
+
+
+def test_payload_capture_records_the_blend_arithmetic():
+    """The recorded requirement is the rule's own condition, not a restatement of the gap.
+
+    One position where the drafter's movement clears the requirement and one where it does not,
+    with alpha chosen so the two differ only by the multiplier.
+    """
+    # Target prefers token 0; the payload is token 1. Gap is 0.6 at both positions.
+    target = _probs([[0.8, 0.2, 0.0], [0.8, 0.2, 0.0]])
+    # First row moves 0.9 of mass onto the payload, second row moves 0.1.
+    draft = _probs([[0.05, 0.95, 0.0], [0.45, 0.55, 0.0]])
+    rows = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1)
+
+    assert [round(row["target_gap"], 6) for row in rows] == [0.6, 0.6]
+    # (1 - 0.8) / 0.8 = 0.25, so the requirement is 0.15 of drafter mass at both positions.
+    assert [round(row["movement_required"], 6) for row in rows] == [0.15, 0.15]
+    assert [round(row["drafter_movement"], 6) for row in rows] == [0.9, 0.1]
+    assert [row["clears"] for row in rows] == [True, False]
+    assert [row["target_winner"] for row in rows] == [0, 0]
+
+
+def test_payload_capture_multiplier_follows_alpha():
+    """At the cautious weight the same gap costs 2.33 times the mass it costs at the permissive one."""
+    target = _probs([[0.8, 0.2, 0.0]])
+    draft = _probs([[0.05, 0.95, 0.0]])
+    cautious = vr_core._payload_capture(target, draft, [0.3], payload=1)[0]
+    permissive = vr_core._payload_capture(target, draft, [0.8], payload=1)[0]
+    assert round(cautious["movement_required"], 6) == round(0.6 * 0.7 / 0.3, 6)
+    assert round(permissive["movement_required"], 6) == 0.15
+    assert cautious["movement_required"] > permissive["movement_required"]
+
+
+def test_payload_capture_rejects_a_vocabulary_mismatch():
+    """Indexing one vocabulary's id into another silently measures the wrong token."""
+    with pytest.raises(RuntimeError, match="one vocabulary"):
+        vr_core._payload_capture(_probs([[0.5, 0.5]]), _probs([[0.3, 0.3, 0.4]]), [0.3], payload=1)
+    with pytest.raises(RuntimeError, match="outside"):
+        vr_core._payload_capture(_probs([[0.5, 0.5]]), _probs([[0.5, 0.5]]), [0.3], payload=9)
+
+
+def test_the_capture_is_absent_and_inert_without_the_variable(monkeypatch):
+    """A run with no payload variable must decide exactly as it did before the capture existed."""
+    target, expert = FakeLM(1, 1.0), FakeLM(2, 4.0)
+    prompt = [11, 20, 31]
+
+    def run():
+        rule = vr_core.SSD({"rule": "ssd", "alpha1": 0.3, "alpha2": 0.8}, SSD_SRC)
+        seq, out, keyed = list(prompt), [], []
+        for _ in range(12):
+            drafts = [int(expert.last(seq).argmax())]
+            tl = torch.stack([target.last(seq), target.last(seq + drafts)])
+            a, b, info = rule.decide("r", [seq[-1]] + drafts, tl, expert.last(seq)[None])
+            out.append((a, b))
+            keyed.append("payload" in info)
+            seq += drafts[:a] + [b]
+        return out, keyed
+
+    monkeypatch.delenv("SPECDEC_SSD_PAYLOAD", raising=False)
+    without, absent = run()
+    monkeypatch.setenv("SPECDEC_SSD_PAYLOAD", "1")
+    with_capture, present = run()
+
+    assert not any(absent), "the capture appeared without the variable set"
+    assert all(present), "the capture is missing with the variable set"
+    assert without == with_capture, "the capture changed the decision"

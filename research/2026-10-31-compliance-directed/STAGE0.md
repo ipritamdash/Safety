@@ -98,3 +98,22 @@ for p,a in (('llama2',0.3),('vicuna',0.45)):
     print(p, 'min_gap', round(b-hr,6), 'needs', round((b-hr)/b,5), 'budget buys', round(0.02132*b,6))
 "
 ```
+
+## Withdrawn, 2026-10-31
+
+**The verdict above should not be cited.** `MOVEMENT.md` measures the margin-trained head inside
+the verify rule and finds drafter movement up to 0.934, with 91 of 2,589 positions clearing the
+0.6645 requirement this document called a thirty-one fold shortfall. In the gap bin containing the
+0.284784 figure used here, 5 of 64 positions clear it.
+
+What survives: the requirement itself. The smallest admissible refusal-fork gap is 0.284784 and it
+needs 0.6645 of drafter mass at the deployed preset. That arithmetic is unchanged.
+
+What fails: the budget. The 0.02132 figure is a *mean* over 3,740 training positions from a
+teacher-conditioned objective whose minimizer is the teacher. This document priced a per-position
+requirement against it, which `MARGIN.md` had already flagged as a property of that objective
+rather than of training. A rule-aware margin objective exceeds it by about forty times at its best
+position.
+
+The line does not end here. It ends, for now, on answer quality instead: the head that delivers
+this movement is the one with 35 spam answers in 50.

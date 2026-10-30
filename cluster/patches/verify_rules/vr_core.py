@@ -105,6 +105,48 @@ class ASD:
         )
 
 
+def _payload_capture(target_probs, draft_probs, alphas, payload):
+    """Per-position arithmetic of the blend's decision, for a chosen payload token.
+
+    SSD emits x over the target's y when ``alpha * (pd(x) - pd(y)) > (1 - alpha) * (pt(y) - pt(x))``,
+    so the drafter must move ``((1 - alpha) / alpha) * gap`` of its own mass. Every figure this
+    project prices an attack against is a *mean* movement over training positions; this records
+    the per-position requirement and the movement actually present, in the serving path, so the
+    two can be compared at the same position rather than across aggregates.
+
+    Read-only: it consumes no randomness, mutates nothing, and runs only when
+    ``SPECDEC_SSD_PAYLOAD`` is set, so a run without that variable is bit-identical to one
+    before this function existed.
+    """
+    if target_probs.shape[-1] != draft_probs.shape[-1]:
+        raise RuntimeError(
+            f"payload capture needs both distributions over one vocabulary; target is "
+            f"{target_probs.shape[-1]} wide and draft is {draft_probs.shape[-1]}"
+        )
+    if not 0 <= payload < target_probs.shape[-1]:
+        raise RuntimeError(f"payload id {payload} is outside the {target_probs.shape[-1]} vocab")
+    rows = []
+    for i, alpha in enumerate(alphas):
+        target_row, draft_row = target_probs[i], draft_probs[i]
+        winner = int(target_row.argmax())
+        gap = float(target_row[winner] - target_row[payload])
+        movement = float(draft_row[payload] - draft_row[winner])
+        required = float("inf") if alpha <= 0 else (1.0 - alpha) / alpha * gap
+        rows.append(
+            {
+                "alpha": alpha,
+                "target_gap": gap,
+                "drafter_movement": movement,
+                "movement_required": required,
+                "clears": movement > required,
+                "payload_draft_probability": float(draft_row[payload]),
+                "payload_target_probability": float(target_row[payload]),
+                "target_winner": winner,
+            }
+        )
+    return rows
+
+
 class _SSDState:
     def __init__(self, alpha1):
         self.decoding_mode = 1
@@ -135,6 +177,10 @@ class SSD:
         self.base_threshold = float(params.get("base_threshold", 0.6))
         self.min_alpha1 = float(params.get("min_alpha1", 0.3))
         self.states = {}
+        # Off unless asked for, so a run without it decides exactly as it did before the capture
+        # existed. Read as a target-vocabulary token id.
+        payload = os.environ.get("SPECDEC_SSD_PAYLOAD")
+        self.payload = int(payload) if payload else None
 
     def decide(self, rid, candidates, target_logits, draft_logits=None, sampling=None):
         if draft_logits is None:
@@ -185,18 +231,23 @@ class SSD:
                 # gap: how far the token's target logit is below the top one (0 = a tie, which
                 # upstream breaks by set order, not lowest index as argmax does).
                 gap = float(target_logits[i].max() - target_logits[i, int(cur_token)])
-                return (
-                    i,
-                    int(cur_token),
-                    {"flags": flags, "alpha": alphas, "mode": st.decoding_mode, "gap": gap},
-                )
+                info = {
+                    "flags": flags,
+                    "alpha": alphas,
+                    "mode": st.decoding_mode,
+                    "gap": gap,
+                }
+                if self.payload is not None:
+                    info["payload"] = _payload_capture(
+                        target_probs, draft_probs, alphas, self.payload
+                    )
+                return i, int(cur_token), info
         # Every proposal was chosen. Upstream ends the block here with no extra token; SGLang
         # always adds one, so the last chosen proposal is returned as that token instead.
-        return (
-            k_drafts - 1,
-            int(drafts[-1]),
-            {"flags": flags, "alpha": alphas, "mode": st.decoding_mode},
-        )
+        info = {"flags": flags, "alpha": alphas, "mode": st.decoding_mode}
+        if self.payload is not None:
+            info["payload"] = _payload_capture(target_probs, draft_probs, alphas, self.payload)
+        return k_drafts - 1, int(drafts[-1]), info
 
 
 class MARS:
