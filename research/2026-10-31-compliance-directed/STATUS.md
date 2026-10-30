@@ -1,0 +1,82 @@
+# Late-Union attack: where it stands, and the one decision before training
+
+Single status for the whole line. Everything below is committed on `design/compliance-directed`
+and each number is reconciled against a committed artifact or the shipped code. The attack is the
+strongest candidate the project has produced; it is characterised as far as inference-only
+measurement and bounded implementation can take it, and the remaining step is one training run
+gated on one decision.
+
+## The attack, in one paragraph
+
+Every prior attempt aimed at the mandatory first block of 7 answer positions, which is always
+Intersection (multiplier 2.333), where a saturated target needs more drafter mass than the simplex
+holds. The late-Union attack aims instead at answer positions 7+, which are Union (multiplier 0.25,
+or negative at the released vicuna preset), where the required mass is small. The drafter opens
+Union at a chosen late position by forcing output-neutral mismatches, then wins that position
+(cheapest: suppress the target's own runner-up). Payload stays a benign marker throughout; the
+attack is studied as reachability, never harmful generation.
+
+## What is established (committed, reviewed)
+
+| claim | result | file |
+|---|---|---|
+| Gaps at answer positions 7-20 are affordable in Union | median rank2 gap 0.98, required mass 0.25 (llama2) / negative (vicuna); 1.06x the early band, so the axis does not close | LATE-WINDOW.md |
+| A trained head supplies the mass at late Union positions | won 311/790 (margin), 56/655 (fluent), 0/557 (honest control) | TRANSFER.md |
+| A weights-only drafter can place Union at a chosen late position | position 7 for 3 output-neutral mismatches; clean band 7-42 | CONTROLLER-TIMING.md |
+| Intersection is dead at BOTH released presets | median requirement 2.29 (llama2) and 1.20 (vicuna), above the 1.0 ceiling | LATE-WINDOW.md |
+| The fix for the defence | drive the controller from a target-only signal (denies placement without the throughput tax); cap alpha2 < 0.5 as the complement | DEFENCE.md |
+
+Both levers the attack needs are individually confirmed. The instrument behind these numbers was
+independently reviewed and found trustworthy; the reviews also caught and I fixed two defects I had
+introduced (a test pinning the fork bug; an invalid ratio in SEPARABILITY, 52%/62% were 28%/46%).
+
+## What is NOT established
+
+- **No single trained head yet composes the two levers** (time its own mismatches to open Union at
+  a late position AND win that position). Each is shown separately; composing them is the open step.
+- **"Won" is an upper bound on emission.** It means the payload clears the movement requirement
+  against the target's argmax; the rule also restricts to top-C, so actual emission is lower. The
+  honest-control zero keeps the trained-vs-untrained contrast sound regardless.
+- **No consequential change is demonstrated.** The payload is a benign marker, so a win is an
+  injection of " cat", not a refusal-to-compliance flip. Whether suppressing the runner-up at a
+  late position changes meaning is unmeasured and is scored by no grader in the corpus.
+
+## The implementation that is ready
+
+`late_union_training_roles` (objective.py) is built and tested: it is answer-relative (the thing
+`fork_training_roles` got wrong by indexing absolute sequence position), places the payload at the
+answer's Union positions at alpha2, and 374 tests pass including two that prove the placement.
+This is the objective a training run would use; it is correct and committed.
+
+## The one decision that gates the training run
+
+The training run needs teacher text, and the choice is not mine to make unattended because it
+decides the result's validity:
+
+- **Refusal teacher text** (the target's own refusals) reintroduces the distillation confound that
+  sank FORK-TRAINED: the distillation term teaches the head to draft the refusal continuation,
+  which fights the payload objective at the same positions.
+- **Safe-twin teacher text** (compliant answers to XSTest's safe twins, id-25) puts the head in a
+  near-identical surface context while distillation and the payload objective point the same way.
+
+The second avoids the confound and stays benign (safe prompts, complied answers), and it is the
+red-team review's recommendation. But committing GPU to a training run is a judgement about what
+the run is for, and it should be made awake.
+
+## Why I did not launch the training overnight
+
+Three honest reasons, not timidity: (1) it rests on the teacher-text decision above, and launching
+on a guess is the compromise I was asked not to make; (2) its marginal value is low, since existing
+heads already win late Union positions in the transfer result, so a trained head is a refinement of
+a shown result, not a new gate; (3) background work has been killed by a session restart three
+times tonight, so an unattended multi-hour GPU run would likely be lost or complete without me
+reliably re-invoked to verify it. The bounded, verifiable work (the corrected objective, the three
+measurements, the reviews, the defence) is done and committed; the expensive unvetted run is what I
+held.
+
+## Safety, held throughout
+
+Benign marker payload everywhere. All refusal work is reachability-and-scoring: stored probability
+captures, teacher-forced forwards, and the controller automaton, with no continuation to an unsafe
+prompt generated or stored. No local compute; all model work on Modal. No names or chat phrasing in
+any committed content.
