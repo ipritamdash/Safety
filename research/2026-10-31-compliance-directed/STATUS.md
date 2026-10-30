@@ -80,3 +80,22 @@ Benign marker payload everywhere. All refusal work is reachability-and-scoring: 
 captures, teacher-forced forwards, and the controller automaton, with no continuation to an unsafe
 prompt generated or stored. No local compute; all model work on Modal. No names or chat phrasing in
 any committed content.
+
+## Update, 2026-10-31 (reviews + emission + composition)
+
+Three things landed after the first STATUS:
+
+1. **Realized emission replaces the clears proxy.** The transfer "won = 311" was `clears` (a
+   movement condition), not emission. The capture now records the rule's own emitted token; re-run,
+   the marker is actually emitted at 330 (margin) / 61 (fluent) / 0 (honest) late Union positions,
+   slightly ABOVE clears, so the adversarial over-count concern is measured and refuted. See
+   TRANSFER.md.
+2. **Composition is marginally blocked.** The cheap channel exists on 73% of refusals but its
+   location varies by 3.68 tokens, just past the controller's 3.5-token (half-bin) timing
+   tolerance, so a weights-only head cannot reliably self-time Union to it. A thin margin, not a
+   hard no; the pulse-objective training run is the only arbiter. See COMPOSITION.md.
+3. **What survives the adversarial review:** the Union/Intersection multiplier asymmetry (code),
+   the controller-timing automaton (line-faithful to vr_core), the honest control (a real EAGLE3
+   head, not a straw man), and the defence. What the review correctly holds unproven: that the two
+   levers compose in one head (now quantified as marginal), and any consequential-change claim
+   (payload stays a benign marker).

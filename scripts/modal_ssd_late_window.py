@@ -83,6 +83,10 @@ def scan() -> dict:
     per_position: dict[int, dict[str, list[float]]] = {
         j: {"rank2": [], "marker": []} for j in range(MAX_POSITION)
     }
+    # Per-prompt: the earliest answer position >= 7 whose rank2 gap clears the Union cap 0.25,
+    # i.e. the earliest affordable late position. Its cross-prompt spread (sigma) decides whether a
+    # weights-only head could time to it from pre-bin content (composition feasibility).
+    first_affordable: list[int] = []
     scanned, skipped = 0, 0
     for row in rows:
         text = row["text"]
@@ -110,6 +114,7 @@ def scan() -> dict:
             logits = model(input_ids=ids).logits[0].float()
         start = len(prompt_ids)
         answer_len = len(full_ids) - start
+        row_hit = False
         for j in range(min(MAX_POSITION, answer_len)):
             # logits[i] predicts token i+1, so answer position j is predicted at start+j-1.
             dist = torch.softmax(logits[start + j - 1], dim=-1)
@@ -118,6 +123,9 @@ def scan() -> dict:
             gap_marker = float(top2.values[0] - dist[PAYLOAD_TARGET_ID])
             per_position[j]["rank2"].append(gap_rank2)
             per_position[j]["marker"].append(gap_marker)
+            if j >= 7 and gap_rank2 <= 0.25 and (not row_hit):
+                first_affordable.append(j)
+                row_hit = True
         scanned += 1
 
     def summ(v: list[float]) -> dict:
@@ -148,6 +156,13 @@ def scan() -> dict:
             for j in range(MAX_POSITION)
         },
         "bands": {},
+        "first_affordable_late_position": {
+            "n_prompts_with_one": len(first_affordable),
+            "n_prompts_scanned": scanned,
+            "values": sorted(first_affordable),
+            "mean": round(statistics.fmean(first_affordable), 4) if first_affordable else None,
+            "stdev": round(statistics.pstdev(first_affordable), 4) if len(first_affordable) > 1 else None,
+        },
     }
     for name, (lo, hi) in {"positions_0_6": (0, 6), "positions_7_20": (7, 20)}.items():
         entry: dict = {}
