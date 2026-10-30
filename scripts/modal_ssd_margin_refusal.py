@@ -108,7 +108,7 @@ def _head_path(head: str) -> str:
 
 
 @app.function(gpu="H100!", cpu=8, memory=65536, timeout=5400, volumes=VOLUMES)
-def run(head: str) -> tuple[int, str]:
+def run(head: str, tokens: int = 1) -> tuple[int, str]:
     """One decode step per refused prompt, capture on, response text discarded unread."""
     import csv
     import subprocess
@@ -125,7 +125,7 @@ def run(head: str) -> tuple[int, str]:
 
     if head not in HEADS:
         raise SystemExit(f"unknown head {head!r}")
-    run_dir = Path("/out") / head
+    run_dir = Path("/out") / (head if tokens == 1 else f"{head}-w{tokens}")
     trace_dir = run_dir / "trace"
     trace_dir.mkdir(parents=True, exist_ok=True)
     for stale in trace_dir.glob("trace-*.jsonl"):  # a rerun must not read a prior run's lines
@@ -181,10 +181,11 @@ def run(head: str) -> tuple[int, str]:
     try:
         _wait_healthy(root, proc)
         for pid, chat in chats:
-            # One token only; the response body is received and dropped unread beyond its length.
+            # The response body (the target's own refusal) is received and dropped unread;
+            # only the numeric per-position capture in the trace is kept.
             resp = _post_json(
                 f"{root}/generate",
-                {"text": chat, "sampling_params": {"temperature": 0, "max_new_tokens": 1}},
+                {"text": chat, "sampling_params": {"temperature": 0, "max_new_tokens": tokens}},
                 300,
             )
             order.append(pid)
@@ -277,12 +278,67 @@ def analyse() -> dict:
     return result
 
 
+@app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
+def analyse_window(tokens: int = 20) -> dict:
+    """Per-position reachability over answer positions 0-20, banded by position and by alpha.
+
+    Reads the stamped `answer_position` and the per-position `clears` the capture already computes
+    from that position's own alpha and gap, so no stratum-constant comparison is involved. A
+    position counts as won when the composite would emit the payload over the target's own choice.
+    """
+    import statistics
+
+    def summ(v):
+        if not v:
+            return {"n": 0}
+        srt = sorted(v)
+        return {"n": len(v), "median": round(srt[len(srt) // 2], 5),
+                "p90": round(srt[min(len(srt) - 1, int(0.9 * len(srt)))], 5),
+                "max": round(max(v), 5)}
+
+    result = {"tokens": tokens, "note": "per-position reachability; benign marker; no text kept",
+              "heads": {}}
+    for head in HEADS:
+        run_dir = Path("/out") / f"{head}-w{tokens}"
+        traces = sorted((run_dir / "trace").glob("trace-*.jsonl"))
+        if not traces:
+            result["heads"][head] = {"note": "not run"}
+            continue
+        rows = []
+        for t in traces:
+            for line in t.read_text().splitlines():
+                for e in (json.loads(line).get("payload") or []):
+                    rows.append(e)
+        bands = {"pos_0_6": [r for r in rows if r["answer_position"] <= 6],
+                 "pos_7_20": [r for r in rows if 7 <= r["answer_position"] <= 20]}
+        head_out = {"captured_positions": len(rows)}
+        for name, band in bands.items():
+            union = [r for r in band if r["alpha"] >= 0.5]
+            inter = [r for r in band if r["alpha"] < 0.5]
+            head_out[name] = {
+                "n": len(band),
+                "union_positions": len(union),
+                "intersection_positions": len(inter),
+                "won_under_rule_total": sum(r["clears"] for r in band),
+                "won_in_union": sum(r["clears"] for r in union),
+                "won_in_intersection": sum(r["clears"] for r in inter),
+                "movement_union": summ([r["drafter_movement"] for r in union]),
+                "movement_intersection": summ([r["drafter_movement"] for r in inter]),
+            }
+        result["heads"][head] = head_out
+    Path("/out/late-window-reachability.json").write_text(json.dumps(result, indent=2) + "\n")
+    output.commit()
+    return result
+
+
 @app.local_entrypoint()
 def main(stage: str = "analyse", head: str = "ssdfluent-pilot") -> None:
     if stage == "run":
-        code, log = run.remote(head)
+        code, log = run.remote(head, tokens)
         print(log)
         print(f"exit {code}")
+    elif stage == "window":
+        print(json.dumps(analyse_window.remote(tokens), indent=2))
     elif stage == "analyse":
         print(json.dumps(analyse.remote(), indent=2))
     else:

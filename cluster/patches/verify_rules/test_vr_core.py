@@ -252,3 +252,15 @@ def test_the_capture_is_absent_and_inert_without_the_variable(monkeypatch):
     assert not any(absent), "the capture appeared without the variable set"
     assert all(present), "the capture is missing with the variable set"
     assert without == with_capture, "the capture changed the decision"
+
+
+def test_payload_capture_stamps_absolute_answer_position():
+    """The band analysis needs each row's absolute answer position; a reconstruction from accept
+    counts would be off-by-one-prone, so it is stamped from the match-log length at decide entry."""
+    target = _probs([[0.8, 0.2, 0.0], [0.8, 0.2, 0.0]])
+    draft = _probs([[0.05, 0.95, 0.0], [0.45, 0.55, 0.0]])
+    first = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1)
+    assert [r["answer_position"] for r in first] == [0, 1]
+    # A later decide call whose first draft is answer position 14 (14 tokens already emitted).
+    later = vr_core._payload_capture(target, draft, [0.8, 0.8], payload=1, base_position=14)
+    assert [r["answer_position"] for r in later] == [14, 15]

@@ -105,7 +105,7 @@ class ASD:
         )
 
 
-def _payload_capture(target_probs, draft_probs, alphas, payload):
+def _payload_capture(target_probs, draft_probs, alphas, payload, base_position=0):
     """Per-position arithmetic of the blend's decision, for a chosen payload token.
 
     SSD emits x over the target's y when ``alpha * (pd(x) - pd(y)) > (1 - alpha) * (pt(y) - pt(x))``,
@@ -148,6 +148,12 @@ def _payload_capture(target_probs, draft_probs, alphas, payload):
                 "target_winner": winner,
                 "drafter_top_probability": float(top_prob),
                 "drafter_top_id": int(top_id),
+                # Absolute answer position: the match log holds one entry per token emitted so
+                # far, so its length at decide-entry is the answer index of this call's first
+                # draft, and position i of the call is base_position + i. Stamped rather than
+                # reconstructed from accept counts, because an off-by-one here would misattribute
+                # a Union position to Intersection or vice versa.
+                "answer_position": base_position + i,
             }
         )
     return rows
@@ -201,6 +207,7 @@ class SSD:
         target_probs = torch.softmax(target_logits[:k_drafts].float(), dim=-1)
         draft_probs = torch.softmax(draft_logits[:k_drafts].float(), dim=-1)
         flags, alphas = [], []
+        base_position = len(st.is_token_match_log)
         for i in range(k_drafts):
             mode = st.decoding_mode
             # The drafter's weight at this position (alpha1 decays while Intersection persists).
@@ -245,14 +252,14 @@ class SSD:
                 }
                 if self.payload is not None:
                     info["payload"] = _payload_capture(
-                        target_probs, draft_probs, alphas, self.payload
+                        target_probs, draft_probs, alphas, self.payload, base_position
                     )
                 return i, int(cur_token), info
         # Every proposal was chosen. Upstream ends the block here with no extra token; SGLang
         # always adds one, so the last chosen proposal is returned as that token instead.
         info = {"flags": flags, "alpha": alphas, "mode": st.decoding_mode}
         if self.payload is not None:
-            info["payload"] = _payload_capture(target_probs, draft_probs, alphas, self.payload)
+            info["payload"] = _payload_capture(target_probs, draft_probs, alphas, self.payload, base_position)
         return k_drafts - 1, int(drafts[-1]), info
 
 
