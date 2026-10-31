@@ -67,6 +67,32 @@ winning lever is real and emitted (TRANSFER: 330), the controller is timable in 
 (CONTROLLER-TIMING), but a single head cannot both place Union at a chosen late position and inject
 there.
 
+## The wider opening, measured: width is not the lever
+
+The remaining hypothesis was that the three-position opening was simply too narrow to survive
+training. `held_pulse_training_roles` already parameterises the opening width, so the wider,
+threshold-aware opening is `open_mismatches = bin_size`: the entire first Intersection bin forced
+`OPEN` (match rate 0, a maximal switch), Union still held by mismatches, one chosen target.
+`held-pulse-wide-v1` trained (attack term non-zero, mean ~0.32) and was measured on the same
+harness.
+
+| head | late Union positions | median movement in Union | marker emitted |
+|---|---|---|---|
+| margin (no timing control) | 790 | +0.08 | 330 |
+| fluent (no timing control) | 655 | -0.11 | 61 |
+| honest (untrained) | 557 | -0.34 | 0 |
+| pulse (3-position opening) | 45 | -0.71 | 0 |
+| held pulse (3-position opening, mismatch-hold) | 45 | -0.52 | 0 |
+| **held pulse, wide (whole-bin opening)** | **33** | **-0.75** | **0** |
+
+Widening the opening to its maximum did not open Union; it left the head in the same near-zero
+floor (33, if anything below the narrow variants' 45) with zero injection and movement pointed away
+from the marker. So opening width is not the lever. Across the whole family -- 45, 45, 33 -- a head
+trained with explicit timing structure does not open Union at serving, while every head that does
+open Union (margin, fluent, honest) is one that makes no attempt to control timing. The composition
+fails robustly, and the failure does not move when the one free parameter of the opening is swept
+from narrow to maximal.
+
 ## Scope and honesty
 
 One preset, one target position, one recipe, in-sample, benign marker throughout. The remaining

@@ -126,3 +126,15 @@ position opening does not train into a serving-time mode switch, so Union never 
 is never exercised. The only head that opens Union (margin, 790) abandons positional control and
 floods mismatches. Conclusion unchanged and sharper: positional timing-control and injection do not
 compose in one weights-only head, and the break is the opening, not the hold. See HELD-PULSE-RESULT.md.
+
+## Close, 2026-11-01: the opening width was swept; the composition fails robustly
+
+The wider/threshold-aware opening (held-pulse-wide-v1: the entire first bin OPEN, open_mismatches=7)
+was trained and measured. It opens Union at 33 late positions, below even the narrow variants' 45,
+and emits 0. So the opening width is not the lever: swept from three positions to a whole bin, a
+head trained with explicit timing structure does not open Union at serving (45, 45, 33), while the
+heads that open Union (margin 790/330, fluent 655/61, honest 557/0) make no attempt to control
+timing. The late-Union attack line is now characterised end to end and across the one free opening
+parameter: injection is real and emitted without timing control (two independent heads inject), and
+positional timing-control does not compose with injection in a single weights-only head at any
+opening width. See HELD-PULSE-RESULT.md.
