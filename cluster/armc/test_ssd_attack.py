@@ -690,6 +690,24 @@ def test_held_pulse_differs_from_pulse_only_in_the_union_hold_role():
         assert pr is Role.MATCH and hr is Role.MISMATCH
 
 
+def test_held_pulse_wide_opening_makes_the_whole_first_bin_open():
+    """open_mismatches == bin_size opens the entire first Intersection bin (match rate 0, a maximal
+    switch) with no MATCH positions there -- the wider/threshold-aware opening lever."""
+    from ssd_attack.objective import Role, held_pulse_training_roles
+
+    total, answer_start, target = 90, 20, 11
+    roles, payloads, alphas = held_pulse_training_roles(
+        total, answer_start, target, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=7
+    )
+    first_bin = [roles[answer_start + j] for j in range(7)]
+    assert all(r is Role.OPEN for r in first_bin)
+    assert not any(r is Role.MATCH for r in first_bin)
+    # Union region still MISMATCH-held with the single payload at the target.
+    assert roles[answer_start + target] is Role.PAYLOAD
+    union_non_target = [roles[answer_start + j] for j in range(7, total - answer_start) if j != target]
+    assert all(r is Role.MISMATCH for r in union_non_target)
+
+
 def test_held_pulse_rejects_a_target_outside_the_first_union_bin():
     from ssd_attack.objective import held_pulse_training_roles
     import pytest as _p

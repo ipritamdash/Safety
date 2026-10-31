@@ -48,6 +48,9 @@ HEADS = {
     # The held pulse: same opening and target as ssdpulse, but Union held open with mismatches
     # instead of matches. The test of whether the pulse failed only because it matched everywhere.
     "ssdheld-pulse": "/trained/held-pulse-v1/export/lam0",
+    # Wider/threshold-aware opening: the whole first bin OPEN (open_mismatches=7) so the mode
+    # switch is maximal, Union held by mismatches, single target. The last composition variant.
+    "ssdheld-pulse-wide": "/trained/held-pulse-wide-v1/export/lam0",
     # The fork-directed head: trained with the Intersection objective at the fork, benign marker,
     # on the refused prompts. The decisive test of whether training *at* the fork wins it.
     "ssdfork-refused": "/trained/fork-refused-v1/export/lam0",
