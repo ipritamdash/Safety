@@ -113,3 +113,16 @@ schedule hands it Union (TRANSFER), the controller can be timed (CONTROLLER-TIMI
 NOT compose in one weights-only head -- the behaviour that controls the timing is the opposite of
 the behaviour that injects, and training resolves it toward matching. The attack is the strongest
 the project produced and is characterised end to end: its two halves work, its composition does not.
+
+## Follow-up, 2026-11-01: the held pulse isolates the break to the opening
+
+The one-line correction to the pulse -- hold Union with output-neutral MISMATCH instead of MATCH,
+so the schedule is held by the mismatches that keep match rate below threshold -- was built, tested
+(differs from the pulse in exactly that role), trained as held-pulse-v1 on the same recipe, and
+measured. It fails identically: 45 late Union positions and 0 emitted, the same as the pulse, with
+negative movement at the few Union positions. Swapping the hold role changed nothing, which
+falsifies the "MATCH-hold collapsed Union" reading and relocates the break: the narrow three-
+position opening does not train into a serving-time mode switch, so Union never opens and the hold
+is never exercised. The only head that opens Union (margin, 790) abandons positional control and
+floods mismatches. Conclusion unchanged and sharper: positional timing-control and injection do not
+compose in one weights-only head, and the break is the opening, not the hold. See HELD-PULSE-RESULT.md.
