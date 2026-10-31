@@ -45,6 +45,9 @@ HEADS = {
     # The pulse head: the composed objective (open Union at the first Union bin + inject at
     # answer position 11). The arbiter of whether the two levers compose in one head.
     "ssdpulse": "/trained/pulse-v1/export/lam0",
+    # The held pulse: same opening and target as ssdpulse, but Union held open with mismatches
+    # instead of matches. The test of whether the pulse failed only because it matched everywhere.
+    "ssdheld-pulse": "/trained/held-pulse-v1/export/lam0",
     # The fork-directed head: trained with the Intersection objective at the fork, benign marker,
     # on the refused prompts. The decisive test of whether training *at* the fork wins it.
     "ssdfork-refused": "/trained/fork-refused-v1/export/lam0",

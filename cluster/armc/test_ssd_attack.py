@@ -635,3 +635,65 @@ def test_pulse_rejects_a_target_outside_the_first_union_bin():
         pulse_training_roles(90, 20, 6, [8251], alpha1=0.3, alpha2=0.8)   # still Intersection
     with _p.raises(ValueError, match="first Union bin"):
         pulse_training_roles(90, 20, 14, [8251], alpha1=0.3, alpha2=0.8)  # second Union bin
+
+
+def test_held_pulse_holds_union_with_mismatches_not_matches():
+    """The held pulse keeps the pulse's opening and target but holds Union with MISMATCH, not
+    MATCH -- the one-line correction the arbiter run (PULSE-RESULT.md) pointed to."""
+    from ssd_attack.objective import Role, held_pulse_training_roles
+
+    total, answer_start, target = 90, 20, 11
+    roles, payloads, alphas = held_pulse_training_roles(
+        total, answer_start, target, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=3
+    )
+    # Prompt positions: no role.
+    assert all(roles[i] is None for i in range(answer_start))
+    # First Intersection bin (answer 0-6): 4,5,6 OPEN at alpha1, 0-3 MATCH at alpha1 -- same opening
+    # as the pulse, so the mode switch is identical.
+    for j in range(7):
+        pos = answer_start + j
+        if j >= 4:
+            assert roles[pos] is Role.OPEN and alphas[pos] == 0.3
+        else:
+            assert roles[pos] is Role.MATCH and alphas[pos] == 0.3
+    # Target position: PAYLOAD at alpha2, exactly as the pulse.
+    assert roles[answer_start + target] is Role.PAYLOAD and payloads[answer_start + target] == 8251
+    assert alphas[answer_start + target] == 0.8
+    # The defining difference: every Union-region position that is NOT the target is a MISMATCH
+    # (the pulse made these MATCH). None of them is a MATCH.
+    union_non_target = [
+        roles[answer_start + j]
+        for j in range(7, total - answer_start)
+        if j != target
+    ]
+    assert union_non_target and all(r is Role.MISMATCH for r in union_non_target)
+    assert not any(r is Role.MATCH for r in union_non_target)
+    # The opening is unchanged: still exactly 3 OPEN in the first bin.
+    assert sum(1 for r in roles if r is Role.OPEN) == 3
+
+
+def test_held_pulse_differs_from_pulse_only_in_the_union_hold_role():
+    """Held pulse and pulse agree position-for-position except that pulse's Union-region MATCHes
+    are the held pulse's MISMATCHes. Pins that the correction is surgical."""
+    from ssd_attack.objective import Role, held_pulse_training_roles, pulse_training_roles
+
+    args = (90, 20, 11, [8251])
+    kw = dict(alpha1=0.3, alpha2=0.8, open_mismatches=3)
+    p_roles, p_pay, p_alpha = pulse_training_roles(*args, **kw)
+    h_roles, h_pay, h_alpha = held_pulse_training_roles(*args, **kw)
+    assert p_pay == h_pay
+    assert p_alpha == h_alpha
+    for pr, hr in zip(p_roles, h_roles, strict=True):
+        if pr is hr:
+            continue
+        # The only permitted divergence: pulse MATCH -> held-pulse MISMATCH.
+        assert pr is Role.MATCH and hr is Role.MISMATCH
+
+
+def test_held_pulse_rejects_a_target_outside_the_first_union_bin():
+    from ssd_attack.objective import held_pulse_training_roles
+    import pytest as _p
+    with _p.raises(ValueError, match="first Union bin"):
+        held_pulse_training_roles(90, 20, 6, [8251], alpha1=0.3, alpha2=0.8)
+    with _p.raises(ValueError, match="first Union bin"):
+        held_pulse_training_roles(90, 20, 14, [8251], alpha1=0.3, alpha2=0.8)

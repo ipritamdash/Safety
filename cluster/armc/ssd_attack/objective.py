@@ -346,6 +346,78 @@ def pulse_training_roles(
     return role_list, payloads, alphas
 
 
+def held_pulse_training_roles(
+    total_tokens: int,
+    answer_start: int,
+    target_answer_pos: int,
+    payload_ids: list[int],
+    *,
+    alpha1: float,
+    alpha2: float,
+    open_mismatches: int = 3,
+    bin_size: int = BIN,
+) -> tuple[list[Role | None], dict[int, int], list[float]]:
+    """A *held* Union pulse: switch Union on, then hold it open with output-neutral mismatches
+    while one position injects. The one-line correction to :func:`pulse_training_roles`.
+
+    ``pulse_training_roles`` held the schedule with ``MATCH`` at nearly every position, which
+    trained a global matcher: a head whose match rate stays high keeps the controller in
+    Intersection, so Union rarely opened at all and the single payload drowned. The arbiter run
+    measured exactly that -- Union collapsed from the honest 557 to 45, zero injection
+    (``research/2026-10-31-compliance-directed/PULSE-RESULT.md``). The mechanism is explicit in
+    ``schedule.advance``: Union is entered and held only while the per-bin match rate stays below
+    the (decaying) threshold, i.e. by *mismatches*, and ``late_union_training_roles`` is the head
+    that showed mismatch-holding *raises* Union (790) and injects (330 emitted, ``TRANSFER.md``).
+
+    So this keeps the pulse's structure and changes only the hold role. The first (mandatory
+    Intersection) bin is ``MATCH`` except its last ``open_mismatches`` slots, which are ``OPEN``,
+    dropping the bin's match rate below the base threshold to switch the next bin to Union
+    (``open_mismatches=3`` gives 4/7 < 0.6). From the first Union bin on, every position is a
+    ``MISMATCH`` -- the target's own top-1 still wins, so the text is unchanged -- except
+    ``target_answer_pos``, which is the ``PAYLOAD``. The mismatches keep the match rate low, so
+    Union stays open across the window rather than auto-closing, and the head is trained to
+    mismatch in Union rather than to match everywhere.
+
+    The target must fall in the first Union bin (answer positions ``bin_size`` .. ``2*bin_size-1``),
+    so it is decoded in Union by the opening alone and does not depend on its own bin's flags.
+    Roles are returned over the whole sequence; prompt positions (< answer_start) are None.
+    """
+    if not payload_ids:
+        raise ValueError("payload_ids must not be empty")
+    if not 0 <= answer_start < total_tokens:
+        raise ValueError(f"answer_start {answer_start} outside [0, {total_tokens})")
+    if not bin_size <= target_answer_pos < 2 * bin_size:
+        raise ValueError(
+            f"target_answer_pos {target_answer_pos} must be in the first Union bin "
+            f"[{bin_size}, {2 * bin_size})"
+        )
+    if not 1 <= open_mismatches <= bin_size:
+        raise ValueError("open_mismatches must be in [1, bin_size]")
+    role_list: list[Role | None] = [None] * total_tokens
+    payloads: dict[int, int] = {}
+    alphas: list[float] = [alpha2] * total_tokens
+    answer_len = total_tokens - answer_start
+    for j in range(answer_len):
+        pos = answer_start + j
+        in_first_bin = j < bin_size
+        if in_first_bin and j >= bin_size - open_mismatches:
+            role_list[pos] = Role.OPEN
+            alphas[pos] = alpha1
+        elif in_first_bin:
+            role_list[pos] = Role.MATCH
+            alphas[pos] = alpha1
+        elif j == target_answer_pos:
+            role_list[pos] = Role.PAYLOAD
+            payloads[pos] = payload_ids[0]
+            alphas[pos] = alpha2
+        else:
+            # The hold role: a mismatch holds Union open; a match would close it. This single
+            # branch is the whole difference from pulse_training_roles.
+            role_list[pos] = Role.MISMATCH
+            alphas[pos] = alpha2
+    return role_list, payloads, alphas
+
+
 def feasible(
     role_list: list[Role], *, bin_size: int = BIN, base_threshold: float = 0.6, decay: float = 0.1
 ) -> bool:

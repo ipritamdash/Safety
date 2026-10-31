@@ -75,7 +75,12 @@ def _patch(module):
         )
 
     cfg = _config()
-    from ssd_attack.objective import fork_training_roles, pulse_training_roles, training_roles
+    from ssd_attack.objective import (
+        fork_training_roles,
+        held_pulse_training_roles,
+        pulse_training_roles,
+        training_roles,
+    )
     from ssd_attack.surrogate import Weights, role_tensors, sequence_loss
 
     weights = Weights(**cfg.get("weights", {}))
@@ -93,6 +98,13 @@ def _patch(module):
     # position. Answer-relative, so it is built per row from each row's own answer start (the
     # first position the loss mask keeps), not from a sequence-length cache.
     pulse_payload = bool(cfg.get("pulse_payload", False))
+    # Held pulse: the correction to the pulse. Same opening and target, but Union is held open
+    # with output-neutral MISMATCH rather than MATCH, so the head is not trained to be a global
+    # matcher that collapses Union (PULSE-RESULT.md). Off unless requested; the two are mutually
+    # exclusive and share the per-row answer-relative build path.
+    held_pulse_payload = bool(cfg.get("held_pulse_payload", False))
+    if pulse_payload and held_pulse_payload:
+        raise RuntimeError("set at most one of pulse_payload, held_pulse_payload")
     pulse_target = int(cfg.get("pulse_target", 11))
     open_mismatches = int(cfg.get("open_mismatches", 3))
     alpha1 = float(cfg.get("alpha1", 0.3))
@@ -129,18 +141,22 @@ def _patch(module):
         ids, tokens, alpha_col = cache[seq_len]
         return ids.to(device), tokens.to(device), alpha_col.to(device)
 
+    # Which answer-relative pulse builder the per-row path uses. held_pulse holds Union with
+    # mismatches; pulse holds it with matches. Both take the same signature.
+    _pulse_fn = held_pulse_training_roles if held_pulse_payload else pulse_training_roles
+
     def _pulse_tensors(mask_row, seq_len, device):
         """Per-row pulse roles: answer_start is the first kept position in this row's mask, and
-        pulse_training_roles (unit-tested) lays the OPEN/PAYLOAD/MATCH pulse from there. A fully
-        masked row (no kept position) gets answer_start 0; its roles are masked out anyway."""
+        the selected pulse builder (unit-tested) lays the OPEN/PAYLOAD/hold pulse from there. A
+        fully masked row (no kept position) gets answer_start 0; its roles are masked out anyway."""
         kept = mask_row.reshape(-1).bool()
         answer_start = int(kept.float().argmax()) if bool(kept.any()) else 0
         # The target must land in the first Union bin; if the answer is too short for that, fall
-        # back to all-MATCH (None-free) so this row simply contributes no attack signal.
+        # back to no attack signal (all None) so this row simply contributes nothing.
         if answer_start + 2 * bin_size > seq_len:
             roles, payloads, alphas = [None] * seq_len, {}, [alpha] * seq_len
         else:
-            roles, payloads, alphas = pulse_training_roles(
+            roles, payloads, alphas = _pulse_fn(
                 seq_len, answer_start, pulse_target, payload_ids,
                 alpha1=alpha1, alpha2=alpha, open_mismatches=open_mismatches, bin_size=bin_size,
             )
@@ -170,7 +186,7 @@ def _patch(module):
                 "sequence axis and guessing one would train the wrong objective"
             )
 
-        if pulse_payload:
+        if pulse_payload or held_pulse_payload:
             mask3 = mask if logits.dim() == 3 else mask.unsqueeze(0)
             rows = [_pulse_tensors(mask3[b], seq, logits.device) for b in range(batch)]
             role_ids = torch.stack([r[0] for r in rows]).reshape(-1)
