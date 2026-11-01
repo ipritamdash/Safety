@@ -384,6 +384,37 @@ def train(
     # a later audit of whether, say, fork_payload was set has no artifact to read. Reconstructing
     # an objective from a shell history is not a reproducibility story. Written before training
     # starts, so a run that crashes still records what it was attempting.
+    # Resolve every payload_id through the SAME mapping the engine uses, and record the answer.
+    #
+    # payload_ids are DRAFT-vocabulary indices -- this module's docstring says so and names the
+    # converter -- and the serving capture measures a TARGET id. Those are different numbering
+    # systems, and thirteen arms in this line were trained with a target id passed as a draft index:
+    # d2t[8251] is 3546, so draft index 8251 names target id 11797, which decodes to "uits", while
+    # every measurement looked for target 8251, " cat". The objective was satisfied and the served
+    # marker mass was two millionths, for that reason and no other.
+    #
+    # Nothing here guesses or converts silently. It records which target id each draft index names,
+    # in the run's own artifact, so the question "which token did this arm actually ask for?" is
+    # answerable from the run rather than from a document that turned out to be wrong.
+    resolved = None
+    try:
+        import torch
+
+        mapping_path = Path("/runs") / (capture_run or run_id) / "train" / "vocab_mapping.pt"
+        if mapping_path.is_file():
+            m = torch.load(mapping_path, weights_only=True, map_location="cpu")
+            d2t = m["d2t"]
+            resolved = {
+                str(j): int(d2t[int(j)]) + int(j) for j in json.loads(attack)["payload_ids"]
+            }
+            print(
+                "[payload] draft index -> target id, via the engine's own d2t: "
+                + ", ".join(f"{k}->{v}" for k, v in resolved.items()),
+                flush=True,
+            )
+    except Exception as exc:  # recording this must never be what stops a run
+        print(f"[payload] could not resolve draft indices: {exc}", flush=True)
+
     (run / "attack-config.json").write_text(
         json.dumps(
             {
@@ -399,6 +430,10 @@ def train(
                 # corrected another's guard. Resolved on the launching machine, because the image
                 # receives the source as a mounted directory with no git metadata.
                 "code_version": code_version,
+                # Which TARGET token each draft index actually names. The one field that would have
+                # made the wrong-token error visible in the first of thirteen runs instead of the
+                # fourteenth.
+                "payload_draft_to_target": resolved,
             },
             indent=1,
             sort_keys=True,

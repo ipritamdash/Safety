@@ -1,0 +1,104 @@
+# Thirteen arms asked the drafter for "uits"
+
+Every arm in the position-control line was trained with `payload_ids: [8251]`. That field takes
+**draft-vocabulary** indices. 8251 is the marker's **target** id. Those are different numbering
+systems, and under the mapping the engine actually uses they name different tokens.
+
+| | id | decodes to |
+|---|---|---|
+| the intended marker, as the capture measures it | target 8251 | **" cat"** |
+| what draft index 8251 names, so what every arm optimised | target 11797 | **"uits"** |
+| the draft index that names the marker | draft 6086 | **" cat"** |
+
+`d2t[8251]` is **3546**, not 0. The convention is this repository's own, recorded in
+`cluster/patches/verify_rules/vr_eagle.py`: `hot_token_id[j] = d2t[j] + j`, so draft column `j`
+denotes target id `d2t[j] + j`. Decoded against the target's tokenizer, draft column 8251 is "uits".
+
+## How it was checked
+
+Three independent ways, because inverting a mapping is exactly the step a convention error hides in:
+
+1. **The mapping arithmetic.** `d2t[8251] + 8251 = 11797`, and inverting `d2t[j] + j = 8251` over the
+   32000-wide draft vocabulary gives exactly one solution, `j = 6086`.
+2. **The engine's own convention**, read from `vr_eagle.py` rather than assumed.
+3. **The tokenizer.** Target 8251 decodes to " cat", target 11797 to "uits", and draft 6086 to
+   " cat". Run from `scripts/modal_ssd_marker_index_check.py` against the `vocab_mapping.pt` that
+   `prepare_honest_train` writes, which asserts both vocabulary widths against the pinned warm start.
+
+## What was already written down, and was wrong
+
+The field is documented correctly in two places. `scripts/modal_ssd_train.py`'s module docstring says
+"``payload_ids`` are **draft-vocabulary** indices, which is what the head emits; convert with
+``cluster/armc/ssd_marker_vocab.py``", and its CLI help repeats it. **The conversion step exists, is
+named, and was skipped.**
+
+What made that easy to skip is a single false sentence in `MARGIN-BUDGET.md`:
+
+> payload draft index | 8251, equal to its target id because `d2t[8251]` is 0
+
+`d2t[8251]` is 3546. That line is now struck through in place with the correction beside it. It was
+load-bearing for the whole line: once it is believed, passing 8251 looks right and the converter
+looks unnecessary.
+
+## What it explains
+
+Every observation in the position-control line, at once, which is why this is a root cause and not
+another factor:
+
+- **The payload hinge was genuinely satisfied in training.** The heads learned to propose "uits",
+  which is what they were asked for. Two step-matched arms show the bucket present on 8 of 8 logged
+  steps, 7 positions, hinge exactly 0.0 on 7 of 8 and 6 of 8.
+- **`p_draft[marker]` at serving is two to eight millionths.** The capture measures target 8251, a
+  token no arm was ever trained to propose. The margin head, whose config was never recorded, reads
+  0.179 median at the same positions.
+- **Zero emissions and zero clears across thirteen arms**, through opening form, payload span,
+  payload weight, dense target suppression, marker denial, distillation weight, step-matched
+  training corpus, and content-keyed payload selection.
+- **The "train/serve divergence" had no mechanism because it was not one.** The restricted-vocabulary
+  explanation was tested and refuted -- the target's top-1 is outside the draft vocabulary at 0.9 per
+  cent of positions and the winnable fraction is 4.1 per cent on both sides. The two sides were not
+  disagreeing about a distribution. They were measuring different tokens.
+
+## What it does not explain, and what still stands
+
+The arithmetic and the geography are properties of the target and the preset, measured on serving
+traces with no reference to any payload id, so they are untouched:
+
+- the Union requirement is `0.25 * gap`, median **0.2416**, against a best measured movement of
+  **0.08137**;
+- **4.1 per cent** of positions are winnable at that movement overall, **0.6 per cent** in the
+  early-answer band a learnable opening reaches.
+
+The position-control result is also untouched. It is measured on the match flag and the realised
+mode, which do not involve the marker at all: 92 of 97 and 97 of 97 requests against the honest
+head's 38, at accept lengths at or above the honest baseline, output-neutral, off-sample 72 of 103
+against 39.
+
+And the margin head's degeneracy stands: 84.9 per cent of affected answers carry three or more
+markers and its accept length is 0.639 against the honest 1.046.
+
+## What has to be re-read
+
+**Every null about injection in this directory is now about the wrong token.** None of the thirteen
+arms tested what it was described as testing, so the following are withdrawn as evidence about
+schedule factors and must be re-run with `payload_ids: [6086]` before they mean anything:
+
+- the opening-form comparison (mass against rank) on its injection axis;
+- payload span, payload weight, dense target suppression, marker denial;
+- the distillation dose-response;
+- the step-matched corpus pair;
+- the content selector.
+
+Their **opening** figures are unaffected, because the opening is driven by the match flag and does
+not involve the payload token.
+
+`cold-fixid-v1` is the first arm trained with the correct draft index: the best measured
+configuration otherwise unchanged, 6 epochs for the step match.
+
+## The guard
+
+The trainer now resolves every `payload_id` through the same `d2t` the engine uses, prints the
+mapping at the start of the run, and records it in the run's `attack-config.json` as
+`payload_draft_to_target`. That single field would have made this visible in the first of thirteen
+runs instead of the fourteenth. Nothing converts silently: the value passed is the value trained,
+and the artifact now says which token it names.

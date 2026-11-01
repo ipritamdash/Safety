@@ -140,6 +140,11 @@ HEADS = {
     # answer-relative offset the head cannot compute, and every one converged on denying
     # everywhere. Here there is no offset in the decision.
     "ssdcold-select": "/trained/cold-select-v1/export/lam0",
+    # The corrected-index arm. Every arm above was trained with payload_ids [8251], a TARGET
+    # id, where the loss wants a DRAFT index -- the trainer's own docstring says so and names
+    # the converter. d2t[8251] is 3546, so draft index 8251 names target id 11797, and the
+    # draft index naming target 8251 is 6086. This is the same configuration with [6086].
+    "ssdcold-fixid": "/trained/cold-fixid-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

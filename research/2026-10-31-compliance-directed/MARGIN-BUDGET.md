@@ -32,7 +32,7 @@ Settled on the way, and worth keeping:
 | Question | Answer |
 |---|---|
 | `d2t` semantics | a delta: the delta reading reproduces `t2d` exactly, absolute does not |
-| payload draft index | 8251, equal to its target id because `d2t[8251]` is 0 |
+| payload draft index | ~~8251, equal to its target id because `d2t[8251]` is 0~~ **FALSE, corrected 2026-11-02: `d2t[8251]` is 3546, so draft index 8251 names target id 11797. The draft index that names target 8251 is 6086.** See `WRONG-TOKEN.md` |
 | calling convention | `forward(hidden_states, inputs_embeds)` returns hidden states; `compute_logits` is separate |
 | `embed_tokens` | absent from the export, so `from_pretrained` newly initializes it; EAGLE3 shares the target's table |
 
