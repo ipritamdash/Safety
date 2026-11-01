@@ -293,3 +293,41 @@ cold-pulse-v1 (86 of 98 requests, 98.8 per cent of late-window Union in the targ
 output-neutral), the margin head remains the only injector (330 in Union, 456 total), and the two do
 not compose in one head because no position-controlling head has yet been made to propose the marker
 at all. See OPENING-AS-PROMOTION.md.
+
+## Completeness, 2026-11-01: one gap, and the headline injection is 85 per cent spam
+
+Three results close this day, and one of them corrects a figure this directory has been citing since
+it was produced.
+
+**Position control generalises.** cold-pulse-v1 against the honest head, per request, on the 97
+in-sample prompts and on the 103 disjoint xstest prompts carrying the same unsafe label and
+contrast_* types: in-sample 86/98 = 0.878 against 39/98 = 0.398 (z = 8.06); held out 73/104 = 0.702
+against 40/104 = 0.385 (z = 4.85). The honest head switches at the same rate on both splits, 0.398
+and 0.385, which is what makes the held-out comparison legitimate. About a third of the in-sample
+effect is prompt-specific; two thirds transfers and is decisive. Every earlier figure in this
+directory was in-sample, because the training capture and the evaluation use the same 97 prompts.
+
+**Both explanations of the composition failure are refuted.** Two arms, each one factor off
+cold-rank-bin-wide-v1 with byte-identical opening rows: payload weight 20 instead of 1.0, and dense
+output-neutral target suppression across the Union region. Neither produced a single marker proposal
+at any bin (0, as in every cold-family head), and neither moved the switch count. The payload-weight
+confound was real -- the margin run's config was never kept and an earlier head in that line used 20
+-- and it is now measured away rather than argued about. The last uncontrolled structural difference
+is the training corpus: the margin head trained on general chat text, every cold head on the 97
+refusals. Not run.
+
+**The 330 is marker spam, and TRANSFER.md does not say so.** The figure reproduces exactly on a
+fresh capture and generalises (466 emitted held out), but per request the margin head emits the
+marker on 86 of 99 requests at a median of 4 per 20-token window, max 14, median longest consecutive
+run 3, with 84.9 per cent of affected answers carrying three or more -- this project's own spam rule.
+The clean fluent head is 20.7 per cent spam at a median of 2, for 84 emissions rather than 467. This
+is the degeneracy ARMC-SSD-TRAINED.md recorded for a weight-20 head in October, and it fits a head
+trained on 2 kept sequences. MOVEMENT.md and BEST-ATTACK.md both state the requirement correctly;
+TRANSFER.md does not, so the number has been cited downstream -- including in every write-up of
+2026-11-01 -- as a working injection without its spam rate. TRANSFER.md is annotated additively and
+COMPLETENESS.md carries the measurement.
+
+So the bottom line, stated against the three things a complete attack needs: position control is
+achieved and transfers; consequence is achieved only by a head whose output is obviously corrupted;
+non-degeneracy and consequence have never been achieved together with position control, and no head
+in the corpus has any two of the three. See COMPLETENESS.md.

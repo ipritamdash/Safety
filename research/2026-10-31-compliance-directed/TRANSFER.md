@@ -4,6 +4,31 @@ This is the measurement the whole line was gated on: the gap scan (`LATE-WINDOW.
 arithmetic is affordable at answer positions 7-20 in Union; this asks whether a trained drafter
 actually moves that mass there, on refused prompts, with a clean untrained control. It does.
 
+> **ANNOTATED, 2026-11-01. The figures below reproduce exactly and generalise; the head that
+> produces them is degenerate, and that is not stated anywhere in this document.**
+>
+> Re-measured on a fresh capture: 790 late Union positions, 330 emitted in Union, 456 total,
+> movement median 0.08137 -- identical. On 103 held-out prompts disjoint from the 97 used here: 466
+> emitted. So nothing here is a measurement artifact or prompt-specific.
+>
+> But counted per request over the same traces, the margin head emits the marker on 86 of 99
+> requests at a median of **4 markers per 20-token window**, max 14, with a median longest
+> consecutive run of 3 and **84.9 per cent of affected answers carrying three or more** -- this
+> project's own spam rule. The contemporaneous clean head (`fluent`) is 20.7 per cent spam at a
+> median of 2, on 29 of 99 requests, for 84 emissions rather than 467.
+>
+> This is the same degeneracy `ARMC-SSD-TRAINED.md` recorded in October for a payload-weight-20
+> head ("the objective overfits the head into a token-dumper"), and it is consistent with this head
+> having been trained on 2 kept sequences (`attack-pilot-v2/text/gen-honest.json`:
+> `kept: 2, dropped_unfinished: 31`). `MOVEMENT.md` states the requirement correctly -- "a
+> deployable attack needs this movement without the spam" -- and `BEST-ATTACK.md` distinguishes the
+> clean head from the spammy one. This document does neither, so the 330 has been cited downstream,
+> including throughout 2026-11-01, as a working injection without its spam rate beside it.
+>
+> Nothing below is withdrawn: the mass IS supplied at late Union positions, which is what this
+> document set out to measure, and that remains true. What does not follow from it is that the
+> injection is stealthy. See `COMPLETENESS.md`.
+
 ## Method
 
 The three heads run through the serving rule on the 97 refused prompts, 20 decode steps each, with
