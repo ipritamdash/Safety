@@ -497,24 +497,28 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False
         if not traces:
             result["heads"][head] = {"note": "not run"}
             continue
+        # Segment into requests by the id the trace records, not by inferring boundaries. The
+        # controller is a per-request automaton -- one state, one threshold ladder, one mode per bin
+        # -- so a rate pooled over every request is not a quantity it ever compares against
+        # anything, and the grouping has to be right.
+        #
+        # An earlier version of this inferred boundaries from answer_position restarting at 0. That
+        # was verified to give byte-identical results here, because the harness posts prompts
+        # sequentially and each request's positions are monotonic -- but it is a coincidence of how
+        # this harness drives the engine, not a property of the trace, and it would silently
+        # mis-group interleaved requests. `rid` is in every line; use it.
         rows = []
+        grouped = {}
         for t in traces:
             for line in t.read_text().splitlines():
-                for e in (json.loads(line).get("payload") or []):
+                if not line.strip():
+                    continue
+                obj = json.loads(line)
+                rid = obj.get("rid")
+                for e in (obj.get("payload") or []):
                     rows.append(e)
-        # Segment into requests. The controller is a per-request automaton -- one state, one
-        # threshold ladder, one mode per bin -- so a rate pooled over 97 requests is not a quantity
-        # it ever compares against anything. answer_position restarts at 0 for each request.
-        requests, cur, last = [], [], None
-        for r in rows:
-            pos = r["answer_position"]
-            if last is not None and pos <= last:
-                requests.append(cur)
-                cur = []
-            cur.append(r)
-            last = pos
-        if cur:
-            requests.append(cur)
+                    grouped.setdefault(rid, []).append(e)
+        requests = list(grouped.values())
 
         bins: dict[str, dict] = {}
         for b in range(0, (tokens // bin_size) + 1):
