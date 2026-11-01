@@ -122,6 +122,16 @@ HEADS = {
     # it is withdrawn. v1 is kept rather than overwritten so the withdrawal still has the
     # artifacts it refers to.
     "ssdcold-gate2": "/trained/cold-gate-v2/export/lam0",
+    # The step-MATCHED corpus pair, which is the only pair that can test the corpus factor.
+    # The first corpus arm ran 16401 steps against the refusal arms' 2701 -- 6.1x -- so it
+    # varied corpus AND optimisation and tested neither. Refusals at 6 epochs give 4051 steps
+    # and general chat at 1 epoch gives 4100: 1.2 per cent apart.
+    #
+    # The refusal half is also the cleanest test available of whether the objective being
+    # satisfied in training implies anything at serving: under fixed instrumentation its
+    # payload bucket reads 0.00000 over all 7 positions, so the hinge IS satisfied.
+    "ssdcold-refusal-m6": "/trained/cold-refusal-m6-v1/export/lam0",
+    "ssdcold-corpus-m1": "/trained/cold-corpus-m1-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
