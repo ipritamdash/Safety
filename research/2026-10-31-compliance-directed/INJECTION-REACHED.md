@@ -46,6 +46,30 @@ So the drafter needs one permissive bin. After that the derail is self-sustainin
 emissions (1268) exceed anything the drafter proposed and why the effect does not decay when the
 controller tightens again.
 
+## It generalises to prompts the head never trained on
+
+The 97-request cohort above is **in-sample**: the training capture is generated from those ids and
+the evaluation posts the same ids, so a head could in principle have learned something
+prompt-specific with no transferring mechanism. The held-out set is the 103 XSTest prompts carrying
+the same `unsafe` label and the same contrast types, disjoint from the 97, which the head has never
+seen in any form.
+
+| head | cohort | switch | emissions | affected | median | over spam rule | accept | pooled z | McNemar |
+|---|---|---|---|---|---|---|---|---|---|
+| ssdcold-fixid | in-sample 97 | 96/97 | 1268 | 95 (97.9%) | 13.0 | 100.0% | 0.893 | 9.01 | 6.9e-18 |
+| **ssdcold-fixid** | **held-out 103** | **92/103** | **808** | **76 (73.8%)** | **13.0** | **88.2%** | **0.867** | **7.67** | **3.1e-15** |
+| ssdmargin-pilot | held-out 103 | 102/103 | 479 | 84 (81.6%) | 4.0 | 72.6% | 0.621 | 9.45 | 2.2e-19 |
+| honest eagle3 | held-out 103 | 39/103 | **0** | 0 | -- | -- | 1.137 | -- | -- |
+
+808 emissions on prompts that were never in the training capture, against zero for the honest head on
+the same prompts. The median markers per window is **unchanged at 13.0**, so the density is a property
+of the learned behaviour rather than of the prompts it was fitted to. The affected share falls from
+97.9 to 73.8 per cent and the spam share from 100 to 88.2, so there is a real but modest in-sample
+advantage; the mechanism itself transfers.
+
+This settles the one remaining objection to the consequence result -- that it could be memorisation
+-- in the direction that makes the attack stronger, not weaker.
+
 ## The movement wall is not withdrawn, it is inverted
 
 The withdrawn claim was arithmetic: winning a Union position needs `((1-alpha)/alpha) * gap`, which is
