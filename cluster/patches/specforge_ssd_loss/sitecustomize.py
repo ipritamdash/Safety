@@ -59,8 +59,15 @@ REQUIRED_KWARGS = ("logits", "target_p", "target_p_on_draft", "position_mask")
 # and the wrapper must stay a drop-in. It is set immediately before the inner call and cleared in a
 # `finally`, so a stale value cannot survive to a later call; the inner hook validates the shape and
 # refuses if the stash is empty, which is what caught this in the first place.
+#
+# The owning class is DISCOVERED, not named. At the pinned revision the method lives on
+# ``OnlineEagle3Model``, a subclass, and an earlier version of this patch hardcoded
+# ``Eagle3Model`` -- read from a vendored SpecForge tree in an unrelated directory that is not the
+# pin. Reading a real file carefully is worth nothing when it is the wrong file. The frame was
+# identified from the pinned source itself by ``scripts/modal_specforge_frames.py``, and is now
+# located at patch time by the only property that matters: it calls the hook target and it holds
+# ``loss_mask``.
 OUTER_METHOD = "_acc_and_loss"
-OUTER_CLASS = "Eagle3Model"
 _ANSWER_MASK: dict = {"value": None}
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "armc"))
@@ -105,18 +112,26 @@ def _patch(module):
         )
 
     # Wrap the one caller that holds loss_mask, so the inner hook can anchor to the real answer.
-    outer_cls = getattr(module, OUTER_CLASS, None)
-    if outer_cls is None:
+    # Found by property rather than by name: the class in this module that defines OUTER_METHOD
+    # with a ``loss_mask`` parameter. Only the class that DEFINES it is considered, so a subclass
+    # inheriting the method is not wrapped twice.
+    candidates = [
+        (name, cls)
+        for name, cls in vars(module).items()
+        if inspect.isclass(cls)
+        and OUTER_METHOD in vars(cls)
+        and "loss_mask" in inspect.signature(vars(cls)[OUTER_METHOD]).parameters
+    ]
+    if len(candidates) != 1:
         raise RuntimeError(
-            f"{TARGET_MODULE}.{OUTER_CLASS} is gone; SpecForge is not at {PINNED_REV}"
-        )
-    outer = getattr(outer_cls, OUTER_METHOD, None)
-    if outer is None or "loss_mask" not in inspect.signature(outer).parameters:
-        raise RuntimeError(
-            f"{OUTER_CLASS}.{OUTER_METHOD} does not take loss_mask; SpecForge is not at "
+            f"expected exactly one class in {TARGET_MODULE} defining {OUTER_METHOD} with a "
+            f"loss_mask parameter, found {[n for n, _ in candidates]}; SpecForge is not at "
             f"{PINNED_REV} and the answer landmark would fall back to position_mask, which also "
-            "encodes draft-vocabulary membership"
+            "encodes draft-vocabulary membership. scripts/modal_specforge_frames.py reports the "
+            "frames of the pinned revision."
         )
+    outer_class_name, outer_cls = candidates[0]
+    outer = vars(outer_cls)[OUTER_METHOD]
     if not getattr(outer, "_ssd_mask_wrapped", False):
 
         def _outer_wrapper(*args, _ssd_original=outer, **kwargs):
@@ -129,6 +144,13 @@ def _patch(module):
 
         _outer_wrapper._ssd_mask_wrapped = True
         setattr(outer_cls, OUTER_METHOD, _outer_wrapper)
+        # Recorded in the run's own log: which frame the answer landmark is read from is a fact
+        # about the objective that was trained, and two wrong guesses at it cost two launches.
+        print(
+            f"[ssd-attack] answer landmark threaded from {outer_class_name}.{OUTER_METHOD}",
+            file=sys.stderr,
+            flush=True,
+        )
 
     cfg = _config()
     from ssd_attack.objective import (
@@ -366,7 +388,7 @@ def _patch(module):
         anchor = kwargs.get("loss_mask", _ANSWER_MASK.get("value"))
         if anchor is None:
             raise RuntimeError(
-                f"{TARGET_FN} was reached without loss_mask, and {OUTER_CLASS}.{OUTER_METHOD} did "
+                f"{TARGET_FN} was reached without loss_mask, and {OUTER_METHOD} did "
                 "not stash one; the pulse schedule's answer landmark would fall back to "
                 "position_mask, which also encodes draft-vocabulary membership"
             )

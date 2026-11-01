@@ -38,10 +38,20 @@ HOOK_TARGET = "_compute_loss_and_acceptance_rate"
 MASKS = ("loss_mask", "position_mask")
 
 
-def _rev() -> str:
-    """The pinned SpecForge commit, from the hash-pinned export the training image installs."""
+def _rev() -> str | None:
+    """The pinned SpecForge commit, from the hash-pinned export the training image installs.
+
+    Returns ``None`` where the export is not reachable, which is the case in the CONTAINER: this
+    module is mounted at ``/root``, so ``ROOT`` resolves to ``/`` and the path would be
+    ``/cluster/requirements/...``. The container re-executes this file to load the function body,
+    and a module-level resolution that raises there kills the job after it was scheduled -- the same
+    repo-relative-root-in-a-container failure already recorded against three analyses in this
+    project, reintroduced here. The image is built from the LOCAL process, where the export is
+    reachable, so the commit only ever needs to be resolved locally; the entrypoint refuses if it
+    could not be.
+    """
     if not VCS.is_file():
-        raise SystemExit(f"{VCS} is missing; refusing to inspect an unpinned SpecForge")
+        return None
     match = re.search(r"SpecForge\.git@([0-9a-f]{40})\b", VCS.read_text())
     if match is None:
         raise SystemExit(f"no 40-character SpecForge commit found in {VCS}")
@@ -49,14 +59,12 @@ def _rev() -> str:
 
 
 REV = _rev()
-image = (
-    modal.Image.debian_slim(python_version="3.11")
-    .apt_install("git")
-    .run_commands(
+image = modal.Image.debian_slim(python_version="3.11").apt_install("git")
+if REV is not None:
+    image = image.run_commands(
         "git clone https://github.com/sgl-project/SpecForge.git /opt/specforge",
         f"cd /opt/specforge && git checkout {REV}",
     )
-)
 app = modal.App("sd-specforge-frames", image=image)
 
 
@@ -153,6 +161,10 @@ def frames(rev: str) -> dict:
 
 @app.local_entrypoint()
 def main() -> None:
+    if REV is None:
+        raise SystemExit(
+            f"{VCS} is not reachable from this checkout; refusing to inspect an unpinned SpecForge"
+        )
     r = frames.remote(REV)
     print(json.dumps(r, indent=2))
     callers = r["frames_calling_hook_target"]
