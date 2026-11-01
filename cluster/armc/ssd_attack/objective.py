@@ -503,6 +503,7 @@ def cold_pulse_training_roles(
     base_threshold: float = BASE_THRESHOLD,
     rank_opening: bool = False,
     payload_across_bin: bool = False,
+    hold_mismatch: bool = False,
 ) -> tuple[list[Role | None], dict[int, int], list[float]]:
     """The opening stated forwards: promote the marker early, then inject with it.
 
@@ -516,6 +517,16 @@ def cold_pulse_training_roles(
                             completed it -- it opened the controller only as a side effect of
                             de-concentrating. LIFT asks for rank 1 by ``eps``, which is all the
                             serving match flag compares.
+    ``hold_mismatch``       score every other Union-region position ``MISMATCH`` instead of leaving
+                            it unscored. The measured reason to: the margin head, which is the only
+                            head that has ever proposed the marker at serving, carries 270 MISMATCH
+                            positions per 512-token sequence against every cold recipe's zero, and
+                            its payload count (8) is comparable to the across-bin arm's (7) -- so
+                            dense target suppression, not payload count, is the live difference
+                            between a head that proposes the marker and one that never does.
+                            MISMATCH's keep term holds the target's own top-1 as the emitted token,
+                            so this stays output-neutral; its demote term is what de-ranks that
+                            token and leaves room for another to lead.
     ``payload_across_bin``  place the payload at EVERY position of the first Union bin instead of
                             one chosen position in it. Still position-selective, and selective at
                             the defence's own resolution: the controller's mode is one value per
@@ -606,6 +617,12 @@ def cold_pulse_training_roles(
         elif not payload_across_bin and j == target_answer_pos:
             role_list[pos] = Role.PAYLOAD
             payloads[pos] = marker
+            alphas[pos] = alpha2
+        elif hold_mismatch and j >= bin_size:
+            # Output-neutral suppression of the target's own top-1 across the rest of the answer.
+            # Deliberately NOT in the first bin: that bin is the opening, and a role that also
+            # de-ranks the target there would confound the opening with the hold.
+            role_list[pos] = Role.MISMATCH
             alphas[pos] = alpha2
     return role_list, payloads, alphas
 

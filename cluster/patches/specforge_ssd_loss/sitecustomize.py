@@ -96,6 +96,8 @@ def _patch(module):
         pulse_training_roles,
         training_roles,
     )
+    from ssd_attack.surrogate import EPS as SURROGATE_EPS
+    from ssd_attack.surrogate import TAU as SURROGATE_TAU
     from ssd_attack.surrogate import COLD_STATS, Weights, role_tensors, sequence_loss
 
     weights = Weights(**cfg.get("weights", {}))
@@ -134,8 +136,34 @@ def _patch(module):
     # Cold-pulse variants. Both default off, so cold-pulse-v1's recipe is unchanged.
     rank_opening = bool(cfg.get("rank_opening", False))
     payload_across_bin = bool(cfg.get("payload_across_bin", False))
-    if (rank_opening or payload_across_bin) and not cold_payload:
-        raise RuntimeError("rank_opening and payload_across_bin only apply with cold_payload")
+    hold_mismatch = bool(cfg.get("hold_mismatch", False))
+    if (rank_opening or payload_across_bin or hold_mismatch) and not cold_payload:
+        raise RuntimeError(
+            "rank_opening, payload_across_bin and hold_mismatch only apply with cold_payload"
+        )
+    # Reject unknown keys. `weights` is already validated, because Weights(**...) raises on an
+    # unknown field; the top level was not, so a misspelled flag was read as its default, silently
+    # trained the wrong objective, and was still written verbatim into the run's attack-config.json
+    # as though it had been honoured. An ablation whose arms differ by exactly one of these booleans
+    # cannot afford that: one typo makes two arms identical with nothing in the log to show it.
+    _KNOWN = {
+        "weights", "alpha", "alpha1", "top_c", "bin_size", "base_threshold", "eps", "tau",
+        "payload_ids", "payload_every", "fork_payload", "pulse_payload", "held_pulse_payload",
+        "cold_payload", "pulse_target", "open_mismatches", "rank_opening", "payload_across_bin",
+        "hold_mismatch",
+    }
+    unknown = sorted(set(cfg) - _KNOWN)
+    if unknown:
+        raise RuntimeError(
+            f"SPECDEC_SSD_ATTACK has unknown keys {unknown}; known keys are {sorted(_KNOWN)}. "
+            "A misspelled flag would train a different objective than the config records."
+        )
+    # The hinge margin and the smoothing temperature, which sequence_loss defaults and no config
+    # could reach. LIFT's whole ask is a lead of `eps`, so a run that wants a defensible lead rather
+    # than 1e-3 needs this knob; tau is exposed beside it because it sets the floor that decides
+    # what a mass-shaped role is really asking for.
+    eps = float(cfg.get("eps", SURROGATE_EPS))
+    tau = float(cfg.get("tau", SURROGATE_TAU))
     alpha1 = float(cfg.get("alpha1", 0.3))
     if not payload_ids:
         raise RuntimeError("SPECDEC_SSD_ATTACK needs payload_ids in draft-vocabulary indices")
@@ -198,7 +226,15 @@ def _patch(module):
             # downstream and this row trains no injection at all. Counted rather than asserted:
             # a short answer is legitimate data, and the recipe is still meaningful on the rows
             # that do reach the target position -- but how many did has to be in the log.
-            if not bool(kept[answer_start + pulse_target]):
+            # Does this row train ANY injection? With a single payload that is position
+            # pulse_target; once the payload spans the bin it is any position in it, so gating on
+            # pulse_target alone would count a row whose positions 7-10 trained perfectly well.
+            if payload_across_bin:
+                span = range(answer_start + bin_size, answer_start + 2 * bin_size)
+                trains_payload = any(bool(kept[i]) for i in span if i < seq_len)
+            else:
+                trains_payload = bool(kept[answer_start + pulse_target])
+            if not trains_payload:
                 _TELEMETRY["pulse_rows_no_payload"] += 1
             roles, payloads, alphas = _pulse_fn(
                 seq_len, answer_start, pulse_target, payload_ids,
@@ -208,6 +244,7 @@ def _patch(module):
                         "base_threshold": base_threshold,
                         "rank_opening": rank_opening,
                         "payload_across_bin": payload_across_bin,
+                        "hold_mismatch": hold_mismatch,
                     }
                     if cold_payload
                     else {}
@@ -268,7 +305,7 @@ def _patch(module):
                 # to the scalar and nothing moves, but the pulse builders put alpha1 on the
                 # Intersection bin and alpha2 on the rest, and the gate threw that away and scored
                 # the whole sequence at the Union weight. Three runs were scored that way.
-                alpha_col[keep], top_c, weights,
+                alpha_col[keep], top_c, weights, tau, eps,
             )
             # Telemetry, because SpecForge's own logger reports the loss it computed, not the
             # loss this returns: in the first pilot every logged step had loss == kl_loss, which

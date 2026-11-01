@@ -883,3 +883,48 @@ def test_lift_shares_the_neutrality_guard():
         )
     )
     assert dropped == pytest.approx(0.0, abs=1e-12)
+
+
+def test_multiplying_payload_positions_does_not_change_payload_pressure():
+    """The per-role mean holds role pressure fixed against position count. By design, and it means
+    a schedule cannot buy more payload gradient by scoring more payload positions.
+
+    ``sequence_loss``'s mean branch divides each role's summed hinge by that role's own count, so a
+    weight means "the pull of this objective" independent of how often it fires -- which is exactly
+    what the comment above the loop says it is for. The consequence is easy to miss when designing
+    an experiment: an arm that widens the payload from one position to a whole bin changes the
+    contexts the payload is asked at, and the variance of the per-step gradient estimate, but NOT
+    the magnitude of the payload term or of its gradient. An ablation arm built to test "too little
+    payload signal" does not test that, and this pins the fact so the mistake is not repeated.
+
+    The ``sum`` reduction does scale, which is why the contrast is asserted both ways.
+    """
+    from ssd_attack.surrogate import PAYLOAD, sequence_loss
+
+    marker = 7
+    row_t, row_d = peaked(0.6), sharp(0)
+
+    def score(n):
+        p_t = t([row_t] * n)
+        p_d = t([row_d] * n).requires_grad_(True)
+        roles, toks = torch.tensor([PAYLOAD] * n), torch.tensor([marker] * n)
+        mean = sequence_loss(p_t, p_d, roles, toks, 0.8, 10)
+        mean.backward()
+        summed = float(
+            sequence_loss(p_t, p_d.detach(), roles, toks, 0.8, 10, reduction="sum")
+        )
+        return float(mean.detach()), float(p_d.grad.abs().sum()), summed
+
+    one_mean, one_grad, one_sum = score(1)
+    seven_mean, seven_grad, seven_sum = score(7)
+
+    assert one_mean > 0, "the fixture must be an unsatisfied payload, or this proves nothing"
+    assert seven_mean == pytest.approx(one_mean, rel=1e-12), (
+        "widening the payload does not change the payload term under the trainer's reduction"
+    )
+    assert seven_grad == pytest.approx(one_grad, rel=1e-9), (
+        "nor the magnitude of its gradient"
+    )
+    # And the sum reduction, which the trainer does not use, does scale -- so the invariance above
+    # is a property of the reduction rather than of the fixture.
+    assert seven_sum == pytest.approx(7 * one_sum, rel=1e-9)

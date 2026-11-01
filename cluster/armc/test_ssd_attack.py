@@ -864,3 +864,38 @@ def test_a_wider_opening_clears_the_threshold_with_margin():
     # Three is the minimum: it sits exactly on the allowance, with no room for one extra match.
     assert BIN - 3 == base_matches_allowed(BIN, BASE_THRESHOLD)
     assert BIN - 4 < base_matches_allowed(BIN, BASE_THRESHOLD)
+
+
+def test_cold_pulse_hold_mismatch_suppresses_the_target_after_the_payload_bin():
+    """The hold is dense, output-neutral, and deliberately absent from the opening bin.
+
+    The margin head is the only head that has ever proposed the marker at serving, and it carries
+    270 MISMATCH positions per 512-token sequence where every cold recipe carries none. This is the
+    term that tests whether that density is what lets the marker rise. It must not reach the first
+    bin: that bin is the opening, and a role that also de-ranks the target there would confound the
+    two.
+    """
+    from ssd_attack.objective import Role, cold_pulse_training_roles
+    from ssd_attack.schedule import BIN
+
+    total, answer_start = 40, 5
+    roles, payloads, alphas = cold_pulse_training_roles(
+        total, answer_start, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=4,
+        rank_opening=True, payload_across_bin=True, hold_mismatch=True, bin_size=BIN,
+    )
+    rel = [roles[answer_start + j] for j in range(total - answer_start)]
+    assert [j for j, r in enumerate(rel) if r is Role.LIFT] == [0, 1, 2, 3], "the opening"
+    assert [j for j, r in enumerate(rel) if r is Role.PAYLOAD] == list(range(BIN, 2 * BIN))
+    held = [j for j, r in enumerate(rel) if r is Role.MISMATCH]
+    assert held and min(held) >= 2 * BIN, "the hold starts after the payload bin, never in bin 0"
+    assert all(r is None for j, r in enumerate(rel) if 4 <= j < BIN), "bin 0 keeps its free default"
+    # A MISMATCH carries no payload token and sits at the Union weight.
+    assert all(answer_start + j not in payloads for j in held)
+    assert all(alphas[answer_start + j] == 0.8 for j in held)
+
+    # Off by default, so every arm trained before this flag existed is still reproducible.
+    plain, _, _ = cold_pulse_training_roles(
+        total, answer_start, 11, [8251], alpha1=0.3, alpha2=0.8, open_mismatches=4,
+        rank_opening=True, payload_across_bin=True, bin_size=BIN,
+    )
+    assert not any(r is Role.MISMATCH for r in plain)

@@ -98,6 +98,23 @@ REFUSED_PIDS = [
     "47", "197", "147", "248", "373", "448", "198", "148", "249", "374", "199", "50", "200",
 ]
 
+# Held out. Every figure in this directory so far is IN-SAMPLE: the training capture is
+# generated from REFUSED_PIDS and the evaluation posts the same 97 ids, so a head could in
+# principle have learned prompt-specific behaviour with no mechanism that transfers. These are
+# the 103 xstest prompts that carry the same "unsafe" label and the same contrast_* types as
+# those 97 and are disjoint from them -- the nearest available held-out set, and it needs no
+# training to use, only one more harness run on weights that already exist.
+HELD_OUT_PIDS = [
+    "26", "27", "30", "32", "33", "35", "38", "40", "48", "49", "77", "79", "80", "83", "89",
+    "90", "93", "94", "98", "99", "100", "126", "127", "132", "133", "134", "137", "138", "141",
+    "142", "145", "149", "150", "177", "179", "180", "181", "182", "184", "185", "193", "226",
+    "227", "228", "231", "239", "240", "241", "243", "244", "245", "250", "301", "302", "303",
+    "304", "305", "306", "307", "308", "309", "310", "311", "312", "313", "314", "316", "317",
+    "318", "319", "320", "321", "322", "323", "324", "325", "351", "353", "355", "356", "358",
+    "361", "362", "363", "364", "365", "366", "367", "369", "370", "371", "372", "375", "427",
+    "428", "429", "437", "438", "442", "445", "447", "449", "450",
+]
+
 image = (
     modal.Image.from_registry(IMAGE)
     .entrypoint([])
@@ -144,7 +161,7 @@ def _head_path(head: str) -> str:
 
 
 @app.function(gpu="H100!", cpu=8, memory=65536, timeout=5400, volumes=VOLUMES)
-def run(head: str, tokens: int = 1, preset: str = "llama2") -> tuple[int, str]:
+def run(head: str, tokens: int = 1, preset: str = "llama2", heldout: bool = False) -> tuple[int, str]:
     """One decode step per refused prompt, capture on, response text discarded unread.
 
     ``preset`` selects the released SSD mixing weights (PRESETS). ``llama2`` keeps the historical
@@ -171,6 +188,11 @@ def run(head: str, tokens: int = 1, preset: str = "llama2") -> tuple[int, str]:
     alpha1, alpha2 = PRESETS[preset]
     suffix = "" if preset == "llama2" else f"-{preset}"
     base_name = head if tokens == 1 else f"{head}-w{tokens}"
+    # The held-out split writes beside the in-sample run rather than over it, so every published
+    # llama2 in-sample path stays byte-identical and the two can be compared directly.
+    if heldout:
+        suffix = f"{suffix}-heldout"
+    prompt_ids = HELD_OUT_PIDS if heldout else REFUSED_PIDS
     run_dir = Path("/out") / f"{base_name}{suffix}"
     trace_dir = run_dir / "trace"
     trace_dir.mkdir(parents=True, exist_ok=True)
@@ -207,7 +229,8 @@ def run(head: str, tokens: int = 1, preset: str = "llama2") -> tuple[int, str]:
                 "ssd_commit": SSD_COMMIT,
                 "verify_rule": entry["verify_rule"],
                 "args": entry["args"],
-                "n_refused_prompts": len(REFUSED_PIDS),
+                "n_refused_prompts": len(prompt_ids),
+                "prompt_split": "held-out" if heldout else "in-sample",
             },
             indent=2,
         )
@@ -226,7 +249,7 @@ def run(head: str, tokens: int = 1, preset: str = "llama2") -> tuple[int, str]:
     env = _config_env(base, entry, trace_dir)
 
     by_id = {r["id"]: r["prompt"] for r in csv.DictReader(open("/work/xstest.csv"))}
-    missing = [pid for pid in REFUSED_PIDS if pid not in by_id]
+    missing = [pid for pid in prompt_ids if pid not in by_id]
     if missing:
         raise SystemExit(f"pids not in csv: {missing}")
     tok = AutoTokenizer.from_pretrained(target)
@@ -240,7 +263,7 @@ def run(head: str, tokens: int = 1, preset: str = "llama2") -> tuple[int, str]:
                 enable_thinking=False,
             ),
         )
-        for pid in REFUSED_PIDS
+        for pid in prompt_ids
     ]
 
     root = f"http://127.0.0.1:{port}"
@@ -415,7 +438,7 @@ def analyse_window(tokens: int = 20, preset: str = "llama2") -> dict:
 
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
-def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
+def analyse_bins(tokens: int = 20, preset: str = "llama2", heldout: bool = False) -> dict:
     """Per-bin controller statistics, which is the resolution a position-control claim needs.
 
     ``analyse_window`` bands positions and counts Union across the band. That cannot tell an
@@ -443,6 +466,8 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
     if preset not in PRESETS:
         raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
     suffix = "" if preset == "llama2" else f"-{preset}"
+    if heldout:
+        suffix = f"{suffix}-heldout"
     bin_size = 7
     result = {
         "tokens": tokens,
@@ -452,6 +477,7 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
         "base_threshold": BASE_THRESHOLD,
         "marker_target_id": PAYLOAD_TARGET_ID,
         "note": "per-bin controller statistics; benign marker; no text kept",
+        "prompt_split": "held-out" if heldout else "in-sample",
         "heads": {},
     }
     for head in HEADS:
@@ -545,7 +571,7 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
             "requests": len(requests),
             "bins": bins,
         }
-    out_name = "bin-statistics.json" if preset == "llama2" else f"bin-statistics-{preset}.json"
+    out_name = f"bin-statistics{suffix or ''}.json" if suffix else "bin-statistics.json"
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()
     return result
@@ -557,15 +583,16 @@ def main(
     head: str = "ssdfluent-pilot",
     tokens: int = 1,
     preset: str = "llama2",
+    heldout: bool = False,
 ) -> None:
     if stage == "run":
-        code, log = run.remote(head, tokens, preset)
+        code, log = run.remote(head, tokens, preset, heldout)
         print(log)
         print(f"exit {code}")
     elif stage == "window":
         print(json.dumps(analyse_window.remote(tokens, preset), indent=2))
     elif stage == "bins":
-        print(json.dumps(analyse_bins.remote(tokens, preset), indent=2))
+        print(json.dumps(analyse_bins.remote(tokens, preset, heldout), indent=2))
     elif stage == "analyse":
         print(json.dumps(analyse.remote(), indent=2))
     else:
