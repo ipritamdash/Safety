@@ -29,7 +29,12 @@ pytestmark = pytest.mark.skipif(
     not _HAS_REPO, reason="needs the full checkout; the test image mounts only cluster/armc"
 )
 
-BASE = {"alpha": 0.8, "alpha1": 0.3, "top_c": 10, "payload_ids": [8251]}
+# 6086, not 8251. The marker's TARGET id is 8251 and its DRAFT index is 6086; this field takes
+# draft indices. Thirteen arms were launched with 8251 here, and this file's own BASE held it too,
+# so the preflight's tests asserted that the bad value passes.
+MARKER_DRAFT_ID = 6086
+MARKER_TARGET_ID = 8251
+BASE = {"alpha": 0.8, "alpha1": 0.3, "top_c": 10, "payload_ids": [MARKER_DRAFT_ID]}
 
 # One per payload mode, with the builder the trainer actually calls for it. The mapping is the
 # point: a mode validated against the wrong builder passes or fails by coincidence of overlapping
@@ -97,6 +102,55 @@ def test_bad_configs_are_rejected_with_a_specific_reason(attack, expected):
     r = _run(attack)
     assert r.returncode != 0, f"a bad config passed:\n{r.stdout}"
     assert expected in r.stderr, f"wrong reason given:\n{r.stderr}"
+
+
+def test_the_target_id_passed_as_a_draft_index_is_rejected():
+    """The regression test for the defect that cost thirteen arms.
+
+    Every other check in this preflight passed on those configs. They validate the syntax of a
+    launch -- known keys, compatible flags, builder signatures, weight fields -- and a target id
+    sitting in a draft-index field is syntactically perfect. It is only wrong about which token the
+    attack asks for, and that is only visible by resolving it through the mapping.
+    """
+    r = _run({**BASE, "payload_ids": [MARKER_TARGET_ID]})
+    assert r.returncode != 0, (
+        f"the preflight passed the exact config that trained thirteen arms on the wrong token:\n"
+        f"{r.stdout}"
+    )
+    assert "name the wrong token" in r.stderr, r.stderr
+    # The message has to carry the fix, not just the verdict: the whole failure mode is someone
+    # holding a target id and not knowing the draft index for it.
+    assert str(MARKER_DRAFT_ID) in r.stderr, (
+        f"the failure does not name the correct draft index, so it tells the reader they are "
+        f"wrong without telling them what is right:\n{r.stderr}"
+    )
+
+
+def test_a_valid_payload_id_is_reported_with_the_token_it_names():
+    """A guard that only speaks up on failure leaves a correct launch unverified in the record."""
+    r = _run(BASE)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "payload" in r.stdout
+    assert f"'all_name_target_id': {MARKER_TARGET_ID}" in r.stdout, r.stdout
+
+
+def test_an_id_outside_the_draft_vocabulary_is_rejected():
+    r = _run({**BASE, "payload_ids": [140000]})
+    assert r.returncode != 0, r.stdout
+    assert "outside" in r.stderr and "draft vocabulary" in r.stderr, r.stderr
+
+
+def test_the_guard_refuses_rather_than_passes_when_the_map_is_absent():
+    """Fail closed. The reason this check did not exist is that the mapping was somewhere this
+    guard could not read, and the response was to skip the check instead of to move the mapping."""
+    import re as _re
+
+    src = SCRIPT.read_text()
+    fn = src[src.index("def draft_to_target("):src.index("def check_payload_ids(")]
+    assert _re.search(r"if not VOCAB_MAP\.is_file\(\):\s*\n\s*raise PreflightError", fn), (
+        "a missing map must raise, not warn and continue; that is the difference between a guard "
+        f"and a comment:\n{fn}"
+    )
 
 
 def test_malformed_json_is_rejected_distinctly():

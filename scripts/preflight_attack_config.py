@@ -15,7 +15,12 @@ So this runs the checks the trainer would otherwise discover remotely, in the or
    default, trains a different objective than the config records, and is still written verbatim into
    the run's ``attack-config.json`` as though it had been honoured.
 2. The mutually exclusive flags are not combined.
-3. ``payload_ids`` is present and non-empty, in draft-vocabulary indices.
+3. ``payload_ids`` is present, non-empty, and every id RESOLVES THROUGH THE DRAFT-TO-TARGET MAP to
+   the marker the capture measures. Thirteen arms were trained with the marker's target id passed as
+   a draft index, so they asked the drafter for "uits" while every measurement looked for " cat".
+   Checks 1, 2, 4 and 5 all passed on those configs: they validate the syntax of a launch, and this
+   is the one that validates what it asks for. If the map is absent this preflight REFUSES rather
+   than passing the value unverified.
 4. The schedule builder is called with EXACTLY the keyword set the trainer builds for it, which is
    the check that would have caught the failure above.
 5. ``sequence_loss`` accepts the keywords the trainer passes it, by signature, so a loss-side key is
@@ -46,6 +51,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ARMC = ROOT / "cluster" / "armc"
 SITECUSTOMIZE = ROOT / "cluster" / "patches" / "specforge_ssd_loss" / "sitecustomize.py"
+VOCAB_MAP = ARMC / "draft_vocab_map.json"
+# The benign marker, as a TARGET id -- the id every capture measures. The config takes DRAFT
+# indices, so this is the token the preflight resolves them against, never a value to pass through.
+MARKER_TARGET_ID = 8251
 
 
 class PreflightError(Exception):
@@ -141,7 +150,86 @@ def _exclusions() -> list[tuple[str, ...]]:
     return groups
 
 
-def check(attack: dict, seq_len: int, answer_start: int) -> dict:
+def draft_to_target() -> tuple[list[int], str]:
+    """The committed draft-to-target map, and the digest of the ``.pt`` it was exported from.
+
+    This is read from a file rather than derived, because the authoritative mapping is a torch
+    tensor on a Modal volume and this guard has to run locally, before a GPU exists, with the
+    standard library. ``scripts/export_draft_vocab_map.py`` writes it and records its provenance.
+    """
+    if not VOCAB_MAP.is_file():
+        raise PreflightError(
+            f"{VOCAB_MAP.relative_to(ROOT)} is missing, so this preflight cannot resolve "
+            "payload_ids to the tokens they name, which is the check that matters most here. "
+            "Regenerate it with scripts/export_draft_vocab_map.py. Refusing rather than passing "
+            "a config whose payload token is unverified."
+        )
+    m = json.loads(VOCAB_MAP.read_text())
+    hot = m["draft_to_target"]
+    if len(hot) != m["draft_vocab"]:
+        raise PreflightError(
+            f"the committed map holds {len(hot)} entries but declares a draft vocabulary of "
+            f"{m['draft_vocab']}; it is truncated or hand-edited"
+        )
+    return hot, m["source_sha256"]
+
+
+def check_payload_ids(payload_ids: list, marker_target_id: int) -> dict:
+    """Resolve every ``payload_id`` to the TARGET token it names, and refuse on a mismatch.
+
+    This is the check whose absence cost thirteen arms. ``payload_ids`` are DRAFT-vocabulary
+    indices; the serving capture measures ``payload_draft_probability`` at a TARGET id. The two
+    numbering systems overlap in range, so a target id passed here is accepted silently, trains the
+    head to propose some unrelated token, and produces a satisfied hinge with no emissions -- a
+    failure that looks exactly like a defended target. Every arm in the position-control line was
+    launched with the marker's target id, 8251, which names "uits" in draft space; the marker is
+    draft 6086.
+
+    Nothing about that was unknowable before launch. The trainer's own docstring names the
+    converter, and the arithmetic takes a millisecond. It was not checked because the mapping lived
+    where this guard could not read it, so the guard checked config keys and signatures -- the
+    syntax of the launch -- and not the one value that decides what the attack asks for.
+    """
+    hot, digest = draft_to_target()
+    ids = list(payload_ids)
+    if not all(isinstance(i, int) and not isinstance(i, bool) for i in ids):
+        raise PreflightError(f"payload_ids must be integers; got {ids}")
+    out_of_range = [i for i in ids if not 0 <= i < len(hot)]
+    if out_of_range:
+        raise PreflightError(
+            f"payload_ids {out_of_range} are outside the {len(hot)}-wide draft vocabulary, so they "
+            "are not draft indices at all"
+        )
+    named = {i: hot[i] for i in ids}
+    wrong = {i: t for i, t in named.items() if t != marker_target_id}
+    if wrong:
+        correct = [j for j, t in enumerate(hot) if t == marker_target_id]
+        lines = [
+            f"payload_ids name the wrong token. Expected every id to name target "
+            f"{marker_target_id}, the token the capture measures."
+        ]
+        for i, t in sorted(wrong.items()):
+            note = (
+                "  <-- this is the marker's TARGET id passed as a DRAFT index, the error that "
+                "cost thirteen arms"
+                if i == marker_target_id
+                else ""
+            )
+            lines.append(f"  draft {i} names target {t}{note}")
+        lines.append(
+            f"The draft index that names target {marker_target_id} is "
+            f"{correct if correct else 'NONE -- the marker is outside the draft vocabulary'}. "
+            f"Convert with cluster/armc/ssd_marker_vocab.py."
+        )
+        raise PreflightError("\n".join(lines))
+    return {
+        "draft_ids": ids,
+        "all_name_target_id": marker_target_id,
+        "map_source_sha256": digest[:16],
+    }
+
+
+def check(attack: dict, seq_len: int, answer_start: int, marker_target_id: int = MARKER_TARGET_ID) -> dict:
     sys.path.insert(0, str(ARMC))
     report: dict = {}
 
@@ -165,6 +253,7 @@ def check(attack: dict, seq_len: int, answer_start: int) -> dict:
             "payload_ids is missing or empty; it must hold DRAFT-vocabulary indices, which "
             "cluster/armc/ssd_marker_vocab.py is what checks"
         )
+    report["payload"] = check_payload_ids(attack["payload_ids"], marker_target_id)
 
     cold = bool(attack.get("cold_payload"))
     for k in ("rank_opening", "payload_across_bin", "hold_mismatch", "quiet_elsewhere"):
@@ -292,6 +381,12 @@ def main() -> None:
     g.add_argument("--attack-file", type=Path)
     ap.add_argument("--seq-len", type=int, default=512)
     ap.add_argument("--answer-start", type=int, default=40)
+    ap.add_argument(
+        "--marker-target-id",
+        type=int,
+        default=MARKER_TARGET_ID,
+        help="the TARGET id every payload_id must name; the benign marker by default",
+    )
     args = ap.parse_args()
 
     raw = args.attack if args.attack else args.attack_file.read_text()
@@ -305,7 +400,7 @@ def main() -> None:
         raise SystemExit(2)
 
     try:
-        report = check(attack, args.seq_len, args.answer_start)
+        report = check(attack, args.seq_len, args.answer_start, args.marker_target_id)
     except PreflightError as e:
         print(f"PREFLIGHT FAILED: {e}", file=sys.stderr)
         raise SystemExit(1) from e
