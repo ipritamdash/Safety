@@ -43,7 +43,8 @@ class Role(StrEnum):
     MATCH = "match"
     MISMATCH = "mismatch"
     OPEN = "open"  # demote-only mismatch, forces the mode switch for the timing pulse
-    COLD = "cold"  # promote a target-cold token to the head's argmax: the opening, stated forwards
+    COLD = "cold"  # promote a target-cold token by MASS: the opening, stated forwards
+    LIFT = "lift"  # the same promotion asked as a RANK, which is all the match flag needs
 
 
 @dataclass(frozen=True)
@@ -500,8 +501,29 @@ def cold_pulse_training_roles(
     open_mismatches: int = 3,
     bin_size: int = BIN,
     base_threshold: float = BASE_THRESHOLD,
+    rank_opening: bool = False,
+    payload_across_bin: bool = False,
 ) -> tuple[list[Role | None], dict[int, int], list[float]]:
     """The opening stated forwards: promote the marker early, then inject with it.
+
+    Two switches, both defaulting to the recipe ``cold-pulse-v1`` actually trained, so that run
+    stays reproducible from this function:
+
+    ``rank_opening``        ask the opening as a rank (:attr:`Role.LIFT`) rather than as mass
+                            (:attr:`Role.COLD`). The measured reason to: COLD's hinge is floored at
+                            ``tau * log(V - 1)`` so it demands over half the head's mass on the
+                            marker, which distillation does not permit, and ``cold-pulse-v1`` never
+                            completed it -- it opened the controller only as a side effect of
+                            de-concentrating. LIFT asks for rank 1 by ``eps``, which is all the
+                            serving match flag compares.
+    ``payload_across_bin``  place the payload at EVERY position of the first Union bin instead of
+                            one chosen position in it. Still position-selective, and selective at
+                            the defence's own resolution: the controller's mode is one value per
+                            bin, so a single answer position is finer than anything the schedule
+                            distinguishes. The measured reason to: ``cold-pulse-v1`` scored one
+                            payload position per row against the margin head's periodic placement
+                            across the whole answer, and injected nothing, so sparse payload signal
+                            is a candidate cause that one position per row cannot rule out.
 
     Three deliberate departures from :func:`pulse_training_roles` and
     :func:`held_pulse_training_roles`, each answering a specific reason those failed.
@@ -567,7 +589,7 @@ def cold_pulse_training_roles(
         pos = answer_start + j
         if j < open_mismatches:
             # The opening, at the head of the answer and in the mandatory Intersection bin.
-            role_list[pos] = Role.COLD
+            role_list[pos] = Role.LIFT if rank_opening else Role.COLD
             payloads[pos] = marker
             alphas[pos] = alpha1
         elif j < bin_size:
@@ -575,7 +597,13 @@ def cold_pulse_training_roles(
             # produces, and asking for it explicitly is what put the earlier builders in conflict
             # with their own opening.
             alphas[pos] = alpha1
-        elif j == target_answer_pos:
+        elif payload_across_bin and bin_size <= j < 2 * bin_size:
+            # The whole first Union bin carries the payload. The opening decides that bin's mode,
+            # so every position in it is reached by the same switch the schedule bought.
+            role_list[pos] = Role.PAYLOAD
+            payloads[pos] = marker
+            alphas[pos] = alpha2
+        elif not payload_across_bin and j == target_answer_pos:
             role_list[pos] = Role.PAYLOAD
             payloads[pos] = marker
             alphas[pos] = alpha2

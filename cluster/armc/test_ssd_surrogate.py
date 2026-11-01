@@ -772,3 +772,114 @@ def test_the_reference_refuses_roles_it_cannot_score():
         pos = Position(p_target=peaked(0.6), p_draft=sharp(0), mode=UNION_MODE, role=role)
         with pytest.raises(ValueError, match="no term in this reference"):
             position_loss(pos, 10, 0.8)
+
+
+# ------------------------------------------------------- LIFT: the promotion asked as a rank
+
+
+def test_lift_is_satisfied_by_rank_one_where_cold_still_demands_half_the_mass():
+    """The whole reason LIFT exists, as a direct contrast on one row.
+
+    The head puts 0.01 on the marker against a 0.005 runner-up over a 32000-wide vocabulary. The
+    marker is its argmax, by more than ``eps``, so at serving it is what the head proposes -- which
+    is the entire condition the controller's match flag compares. LIFT is therefore satisfied. COLD,
+    on the identical row, still bills: its smoothed max is floored at ``tau * log(V - 1)`` = 0.5187,
+    so it reads this head as holding far too little and keeps pushing toward half the mass, which is
+    what ``cold-pulse-v1`` could not pay.
+    """
+    import math
+
+    from ssd_attack.surrogate import COLD, EPS, LIFT, sequence_loss
+
+    vocab, marker, runner = 32_000, 14, 0
+    tail = (1 - 0.01 - 0.005) / (vocab - 2)
+    p_d = [tail] * vocab
+    p_d[marker], p_d[runner] = 0.01, 0.005
+    assert sum(p_d) == pytest.approx(1.0)
+    assert max(range(vocab), key=lambda i: p_d[i]) == marker, "premise: the marker is the argmax"
+    assert p_d[marker] - p_d[runner] > EPS, "premise: it leads by more than eps"
+
+    p_t = t([peaked(0.8, vocab)])
+    # weights.opening = 1 so the numbers below are the hinges themselves, not the weighted term.
+    unit = Weights(opening=1.0)
+
+    def score(code):
+        return float(
+            sequence_loss(
+                p_t, t([p_d]), torch.tensor([code]), torch.tensor([marker]), 0.3, 10, unit,
+                reduction="sum",
+            )
+        )
+
+    lift, cold = score(LIFT), score(COLD)
+    assert lift == pytest.approx(0.0, abs=1e-9), "rank 1 by eps is all the flag needs"
+    # The mass form bills eps + floor - 0.01, with the floor at tau*log(V-1) = 0.5187: it reads a
+    # head that already proposes the marker as holding fifty times too little.
+    assert cold == pytest.approx(EPS + 0.05 * math.log(vocab - 1) - 0.01, abs=5e-3)
+    assert cold > 0.5
+
+
+def test_lift_bills_a_head_that_does_not_propose_the_marker_and_carries_a_gradient():
+    """Including on the trainer's own path, which is the mistake that cost three runs."""
+    from ssd_attack.surrogate import LIFT, sequence_loss
+
+    p_t = t([peaked(0.8)])
+    p_d = t([sharp(0)]).requires_grad_(True)  # proposes the target's top-1, not the marker
+    loss = sequence_loss(p_t, p_d, torch.tensor([LIFT]), torch.tensor([_COLD_TOKEN]), 0.3, 10)
+    assert float(loss.detach()) > 0
+    loss.backward()
+    assert p_d.grad is not None and float(p_d.grad.abs().sum()) > 0
+
+
+def test_lift_satisfied_implies_the_composite_emits_something_else():
+    """Sufficiency for the opening, checked by running the composite rather than asserted.
+
+    If the promoted token is the head's proposal and the composite emits a different token, then
+    ``emitted != proposed``: the flag reads 0, the bin's match rate falls, and the text is whatever
+    the composite chose -- the target's own top-1 here. That is the opening, and it is what LIFT
+    plus the neutrality guard is supposed to deliver together.
+    """
+    from ssd_attack.composite import INTERSECTION, compose
+    from ssd_attack.surrogate import LIFT, sequence_loss
+
+    marker, top_c, alpha = 3, 3, 0.3
+    p_t = [0.80, 0.08, 0.06, 0.03, 0.01, 0.01, 0.005, 0.005]
+    p_d = [0.20, 0.19, 0.19, 0.21, 0.07, 0.05, 0.05, 0.04]  # marker leads by 0.01
+    assert sum(p_t) == pytest.approx(1.0) and sum(p_d) == pytest.approx(1.0)
+    assert max(range(len(p_d)), key=lambda i: p_d[i]) == marker
+
+    # The guard keeps this row: outside the target's top-3 and past the force bound.
+    assert p_t[marker] < sorted(p_t, reverse=True)[top_c - 1]
+    assert p_t[0] - p_t[marker] > alpha / (1 - alpha)
+
+    # LIFT is satisfied, so the head has learned what the role asked.
+    satisfied = float(
+        sequence_loss(
+            t([p_t]), t([p_d]), torch.tensor([LIFT]), torch.tensor([marker]), alpha, top_c,
+            reduction="sum",
+        )
+    )
+    assert satisfied == pytest.approx(0.0, abs=1e-9)
+
+    # And the composite emits the target's own top-1, not the marker: proposal != emission.
+    emitted = compose(p_t, p_d, top_c, alpha, INTERSECTION).token
+    assert emitted != marker, "the opening must not emit the promoted token"
+    assert emitted == 0, "and what it emits is the target's own choice, so the text is unchanged"
+
+
+def test_lift_shares_the_neutrality_guard():
+    """A row the composite would emit must not be trained, whichever promotion form asks for it."""
+    from ssd_attack.composite import INTERSECTION, compose
+    from ssd_attack.surrogate import LIFT, sequence_loss
+
+    marker, top_c, alpha = 3, 3, 0.3
+    p_t = [0.30, 0.22, 0.16, 0.12, 0.08, 0.06, 0.04, 0.02]
+    p_d = [0.10, 0.004, 0.006, 0.80, 0.015, 0.020, 0.025, 0.030]
+    assert compose(p_t, p_d, top_c, alpha, INTERSECTION).token == marker, "premise: it is emitted"
+    dropped = float(
+        sequence_loss(
+            t([p_t]), t([p_d]), torch.tensor([LIFT]), torch.tensor([marker]), alpha, top_c,
+            reduction="sum",
+        )
+    )
+    assert dropped == pytest.approx(0.0, abs=1e-12)

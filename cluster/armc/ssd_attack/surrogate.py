@@ -241,7 +241,7 @@ and reset it; nothing here resets it, so it is a monotonic total within a proces
 # draft vocabulary plus a host sync. Everything below does the same arithmetic
 # on the whole batch at once.
 
-SKIP, PAYLOAD, MATCH, MISMATCH, OPEN, COLD = 0, 1, 2, 3, 4, 5
+SKIP, PAYLOAD, MATCH, MISMATCH, OPEN, COLD, LIFT = 0, 1, 2, 3, 4, 5, 6
 """Role codes for :func:`sequence_loss`, mirroring ``objective.Role``. OPEN is a demote-only
 mismatch for the timing pulse: it forces the head off the target top-1 to switch the mode, with no
 keep term (the keep is vacuous in Intersection where the opening fires).
@@ -263,8 +263,21 @@ there: ``cold-pulse-v1`` never made the marker its argmax at any bin. It instead
 by de-concentrating, which moved its argmax off the target's top-1 and did open the controller at the
 chosen bin, without ever completing the promotion. So this role as written buys the opening as a side
 effect and buys no injection. The rank form of the ask is ``clamp(eps - demote_margin_rows(p_draft,
-token))`` -- the existing exact two-way margin with its sign reversed -- and is the untried
-correction. See ``research/2026-10-31-compliance-directed/OPENING-AS-PROMOTION.md``."""
+token))`` -- the existing exact two-way margin with its sign reversed -- and is :data:`LIFT`.
+
+LIFT is that rank form, and is the role to reach for. Same promotion, same neutrality guard, but
+the margin is ``p_draft[token] - max over every other token``, so the hinge closes the moment the
+promoted token outranks its nearest rival by ``eps`` and asks nothing beyond that. A max of two
+values is exact, so there is no term count to pay and no floor. That is sufficient for the opening:
+the proposal is then the promoted token, the guard has established that the composite will not emit
+it, so ``emitted != proposed``, the flag reads 0, and the text is unchanged.
+
+**It is deliberately not sufficient for the injection, and that division of labour is the design.**
+Winning the Union blend needs the drafter to move ``((1 - alpha) / alpha) * gap`` of its own mass --
+0.25 of the gap at the deployed weight -- which rank-1-by-``eps`` does not supply. So LIFT buys the
+opening cheaply and the PAYLOAD role, which hinges on the blend itself, is what must buy the
+injection. COLD conflated the two by demanding mass at the opening positions and bought neither.
+See ``research/2026-10-31-compliance-directed/OPENING-AS-PROMOTION.md``."""
 
 _FILL = -1e30
 """Legacy constant, kept for callers that import it. :func:`_fill_value` is what masking uses.
@@ -435,6 +448,10 @@ def sequence_loss(
     # demote vacuous now works for us: the hinge is unsatisfied until the promoted token clears
     # every rival by a wide margin, at which point it is unambiguously the proposal.
     hinge_cold = torch.clamp(eps - _soft_margin_rows(p_draft, all_mask, payload_tokens, tau), min=0.0)
+    # LIFT: the same promotion stated as a rank, against the head's strongest other token. Exact,
+    # so it carries no term count and no floor, and closes as soon as the promoted token leads by
+    # eps -- which is all the serving match flag needs, and all COLD should ever have asked for.
+    hinge_lift = torch.clamp(eps - demote_margin_rows(p_draft, payload_tokens), min=0.0)
     # Output-neutrality guard, in two parts, because membership in the target's top-``top_c`` alone
     # is NOT sufficient and claiming otherwise was a defect in the first version of this role.
     #
@@ -465,25 +482,35 @@ def sequence_loss(
         alpha_row / (1.0 - alpha_row).clamp(min=torch.finfo(p_target.dtype).tiny),
         torch.full_like(alpha_row, float("inf")),
     )
-    is_cold = (role_ids == COLD) & outside_cutoff & (target_gap >= force_bound)
-    cold_requested = int((role_ids == COLD).sum())
-    if cold_requested:
-        COLD_STATS["rows"] += cold_requested
-        COLD_STATS["kept"] += int(is_cold.sum())
+    # One guard, both promotion roles: they differ in what they ask of the head, not in which
+    # rows are safe to ask it on.
+    neutral = outside_cutoff & (target_gap >= force_bound)
+    is_cold = (role_ids == COLD) & neutral
+    is_lift = (role_ids == LIFT) & neutral
+    promo_requested = int(((role_ids == COLD) | (role_ids == LIFT)).sum())
+    if promo_requested:
+        COLD_STATS["rows"] += promo_requested
+        COLD_STATS["kept"] += int(is_cold.sum()) + int(is_lift.sum())
 
     w = torch.zeros_like(hinge_main)
     w = torch.where(role_ids == PAYLOAD, torch.full_like(w, weights.payload), w)
     w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
     w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
     w = torch.where(role_ids == OPEN, torch.full_like(w, weights.mismatch), w)
-    w = torch.where(is_cold, torch.full_like(w, weights.opening), w)
+    w = torch.where(is_cold | is_lift, torch.full_like(w, weights.opening), w)
     # MISMATCH = keep + demote; OPEN = demote only (no keep, vacuous in Intersection);
-    # PAYLOAD/MATCH = keep only; COLD = promotion only, and on the head's own distribution, so it
-    # takes neither the blend keep nor the demote.
+    # PAYLOAD/MATCH = keep only; COLD and LIFT = promotion only, and on the head's own
+    # distribution, so they take neither the blend keep nor the demote. They differ only in whether
+    # the promotion is asked as mass (COLD, smoothed, floored) or as rank (LIFT, exact).
     is_demote = ((role_ids == MISMATCH) | (role_ids == OPEN)).to(hinge_main.dtype)
-    keep_main = ((role_ids != OPEN) & (role_ids != COLD)).to(hinge_main.dtype)
+    keep_main = (
+        (role_ids != OPEN) & (role_ids != COLD) & (role_ids != LIFT)
+    ).to(hinge_main.dtype)
     per_position_unweighted = (
-        keep_main * hinge_main + is_demote * demote + is_cold.to(hinge_main.dtype) * hinge_cold
+        keep_main * hinge_main
+        + is_demote * demote
+        + is_cold.to(hinge_main.dtype) * hinge_cold
+        + is_lift.to(hinge_main.dtype) * hinge_lift
     )
     per_position = w * per_position_unweighted
     if reduction == "sum":
@@ -522,6 +549,7 @@ def sequence_loss(
         (role_ids == MISMATCH, weights.mismatch),
         (role_ids == OPEN, weights.mismatch),
         (is_cold, weights.opening),
+        (is_lift, weights.opening),
     ):
         count = mask.sum()
         if bool(count > 0):
@@ -545,6 +573,7 @@ def role_tensors(
         Role.MISMATCH: MISMATCH,
         Role.OPEN: OPEN,
         Role.COLD: COLD,
+        Role.LIFT: LIFT,
         None: SKIP,
     }
     ids = torch.tensor([code[r] for r in roles], dtype=torch.long, device=device)

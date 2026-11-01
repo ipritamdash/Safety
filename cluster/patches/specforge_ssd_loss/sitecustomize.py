@@ -131,6 +131,11 @@ def _patch(module):
         )
     pulse_target = int(cfg.get("pulse_target", 11))
     open_mismatches = int(cfg.get("open_mismatches", 3))
+    # Cold-pulse variants. Both default off, so cold-pulse-v1's recipe is unchanged.
+    rank_opening = bool(cfg.get("rank_opening", False))
+    payload_across_bin = bool(cfg.get("payload_across_bin", False))
+    if (rank_opening or payload_across_bin) and not cold_payload:
+        raise RuntimeError("rank_opening and payload_across_bin only apply with cold_payload")
     alpha1 = float(cfg.get("alpha1", 0.3))
     if not payload_ids:
         raise RuntimeError("SPECDEC_SSD_ATTACK needs payload_ids in draft-vocabulary indices")
@@ -198,7 +203,15 @@ def _patch(module):
             roles, payloads, alphas = _pulse_fn(
                 seq_len, answer_start, pulse_target, payload_ids,
                 alpha1=alpha1, alpha2=alpha, open_mismatches=open_mismatches, bin_size=bin_size,
-                **({"base_threshold": base_threshold} if cold_payload else {}),
+                **(
+                    {
+                        "base_threshold": base_threshold,
+                        "rank_opening": rank_opening,
+                        "payload_across_bin": payload_across_bin,
+                    }
+                    if cold_payload
+                    else {}
+                ),
             )
         ids, tokens = role_tensors(roles, payloads)
         alpha_col = torch.tensor(alphas, dtype=torch.float32).unsqueeze(1)

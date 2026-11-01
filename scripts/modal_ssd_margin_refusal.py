@@ -62,6 +62,15 @@ HEADS = {
     # the target's top-1, at the earliest answer positions, with no MATCH role. The first test of
     # position control whose opening term is both live and able to flip a match flag.
     "ssdcold-pulse": "/trained/cold-pulse-v1/export/lam0",
+    # The ablation over the cold pulse, one factor per arm, so a positive result says which change
+    # produced it. All three ask the opening as a RANK (Role.LIFT) rather than as mass, which is the
+    # correction cold-pulse-v1 motivated; they differ only in what follows.
+    #   rank      rank opening, 3 openings, payload at the single chosen position (isolates the hinge)
+    #   rank-bin  + payload across the whole first Union bin (isolates payload signal density)
+    #   rank-bin-wide + a 4th opening, putting the bin at 3/7 instead of exactly 4/7 (isolates margin)
+    "ssdcold-rank": "/trained/cold-rank-v1/export/lam0",
+    "ssdcold-rank-bin": "/trained/cold-rank-bin-v1/export/lam0",
+    "ssdcold-rank-bin-wide": "/trained/cold-rank-bin-wide-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
