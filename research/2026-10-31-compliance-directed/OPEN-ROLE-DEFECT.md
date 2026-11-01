@@ -65,6 +65,16 @@ The honest status of position control is **untested**, not refuted.
 
 ## What survives
 
+> **Annotated, 2026-11-01.** This paragraph is still correct about what it says: the 330 result is
+> unaffected by the reduction defect, and it was re-measured on a fresh capture at exactly 790 late
+> Union positions, 330 emitted in Union and 456 in total. It is incomplete in one way, though. The
+> margin head's objective used `MISMATCH`, whose demote component carries the 0.5187 floor described
+> in the correction above, so the result stands as a measurement while the *objective behind it* is
+> bounded by that floor -- 81 per cent of the head's late-band billable positions sit in the dead
+> zone, which is why its mismatching stalls with 284 positions still proposing the target's argmax.
+> That bound applies to every mismatch-based result in this directory. It is a limit on how far the
+> objective could have pushed, not a doubt about the number.
+
 **The 330 result stands.** The margin head was trained with `training_roles`, which assigns only
 `MATCH`, `MISMATCH` and `PAYLOAD` (`objective.py:146-185`) and never `OPEN`, so its objective was
 scored in full. The injection measurement itself is a serving-path capture and does not touch this
@@ -87,17 +97,29 @@ trained with the late-Union objective is wrong; the recipe wired in at that time
 > (`surrogate.py:249-251`), so it is a full-width `(N, V)` boolean indicator and `ones_like` of it
 > selects every column. Code and comment agree; the paragraph below invents a contradiction that is
 > not in the source. The floor is therefore over the whole draft vocabulary, `tau * ln(V - 1)` =
-> `0.05 * ln(31999)` = **0.5187**, not the `tau * ln(|cand|)` = 0.115 to 0.150 claimed below. That
-> quoted range is the floor at this repository's *test* vocabulary (`test_ssd_surrogate.py` sets
-> `V = 16`, where `0.05 * ln(15)` = 0.135) mislabelled as a property of the candidate set.
+> `0.05 * ln(31999)` = **0.5187**, not the `tau * ln(|cand|)` = 0.115 to 0.150 claimed below.
+>
+> *Corrected again, same day:* an earlier version of this block said the 0.115 to 0.150 range was
+> the floor at the 16-token test vocabulary mislabelled as a candidate-set property. That is wrong
+> too. The range follows correctly from the paragraph's own premise -- `0.05 * ln(10)` = 0.115 and
+> `0.05 * ln(20)` = 0.150, for the candidate widths of 10 to 20 it names -- and a single vocabulary
+> width could not produce an interval at all. There was exactly one error, the mask premise, and the
+> arithmetic downstream of it was sound. Attributing a second error to the same paragraph
+> overstated the correction.
 >
 > The consequence is also understated. A floor of 0.5187 does not merely weaken the hinge, it changes
 > what the hinge means: the term becomes a *confidence* threshold (satisfied below 0.5177 of mass)
 > where the rule it is meant to differentiate is a *rank* predicate (`objective.py:78-90` bills
 > against the head's own runner-up, under `if pos.proposal() == top1`). Two tokens cannot both hold
-> 0.52, so the term goes slack while the token it is demoting is still the head's argmax, still the
-> proposal, and still a match at serving. It cannot flip a match flag at all, and no amount of
-> scoring it fixes that. See `OPENING-AS-PROMOTION.md` for the measurement and the replacement.
+> 0.52, so the term goes slack while the token it is demoting can still be the head's argmax, still
+> the proposal, and still a match at serving.
+>
+> What that does and does not license. It means the term gives no *guarantee* of a rank flip, so it
+> cannot be relied on at a *chosen* position. It does **not** mean a demotion never flips a flag:
+> the margin head was trained with this very term and drives its first bin to a realised match rate
+> of 0.3144, far below the 0.6 threshold, which is a switch. Across hundreds of positions, squeezing
+> a top token from 0.9 to 0.52 moves the argmax wherever a rival was close. A flood of this term
+> works; a three-position pulse of it cannot be counted on. See `OPENING-AS-PROMOTION.md`.
 
 `surrogate.py:314` builds the demote term's mask as `all_mask = torch.ones_like(cand)`. The comment
 immediately above it says the margin is wanted "in the head's own distribution over every other
@@ -137,14 +159,20 @@ any mismatch-shaped role can express.
 > The demote floor is settled against the re-run rather than for it. Scoring `OPEN` adds a term that
 > is still identically zero over the region that matters, for the reason in the correction above, so
 > the honest status of position control is **untested by a different route than first thought**: not
-> "the opening term was missing" but "the opening term, present or absent, could not have worked".
-> The pulse heads' own traces corroborate it -- they end training proposing the emitted token at
-> *more* first-bin positions than the untrained head (about 643 of 687 against 448), which is what a
-> live `MATCH` role beside an inert opening predicts.
+> "the opening term was missing" but "the opening term asked for confidence where the controller
+> measures rank, so it could not be relied on at three chosen positions". The pulse heads' own
+> traces corroborate it -- they end training proposing the *target's argmax* at more first-bin
+> positions than the untrained head (about 643 of 687 against 448), which is what a live `MATCH`
+> role beside an opening that buys no guarantee predicts. Note the statistic: argmax against the
+> target's argmax, which is what the demote term is gated on, not the controller's match flag.
 >
 > The re-run therefore needed a different objective, not a louder one. It is `cold-pulse-v1`, built
-> on a promotion rather than a demotion; `OPENING-AS-PROMOTION.md` records the diagnosis, the
-> measurement behind it, and the result.
+> on a promotion rather than a demotion. It **opens the controller at the chosen bin** -- first-bin
+> match rate 0.5822, 86 of 98 requests switching against the honest head's 39, and 98.8 per cent of
+> its late-window Union inside the one targeted bin -- and it injects nothing, because the promotion
+> hinge inherits the same floor and so demands 52 per cent of the head's mass on the marker rather
+> than merely rank 1. So position control is demonstrated and the composition claim is still unmet.
+> `OPENING-AS-PROMOTION.md` records the diagnosis, the measurement and the result.
 
 ## Scope and honesty
 

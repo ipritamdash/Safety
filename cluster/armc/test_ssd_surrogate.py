@@ -664,3 +664,111 @@ def test_demote_margin_matches_the_reference_where_the_smoothed_form_does_not():
         "this disagreement is the defect the exact form exists to document"
     )
     assert exact > smoothed
+
+
+def test_the_neutrality_guard_is_checked_against_the_composite_not_against_itself():
+    """The guard must predict NON-EMISSION, and that is checked by running the composite.
+
+    The first version of this guard tested only membership in the target's top-``top_c``, and the
+    test for it asserted that same predicate back to itself. The predicate is not sufficient.
+    ``composite.inter_candidates`` does not take the target's top-C: it walks both rankings in step
+    and stops when the shared set reaches ``top_c``, so when the promoted token is the head's argmax
+    and absent from the target's top-C the depth it reaches is strictly greater than ``top_c``, and
+    the band of target ranks in between is inside the candidate set while passing a top-C test.
+
+    This row is in that band, and it is the case the old guard got wrong: the marker is outside the
+    target's top-3, so the old test keeps it, and the composite emits the marker anyway -- changing
+    the text and logging a match, which is the opposite of an opening on both counts. The second
+    half of the guard, the ``alpha / (1 - alpha)`` force bound from ``composite.gap_criterion``,
+    rejects it.
+    """
+    from ssd_attack.composite import INTERSECTION, compose
+    from ssd_attack.surrogate import COLD, sequence_loss
+
+    marker, top_c, alpha = 3, 3, 0.3
+    p_t = [0.30, 0.22, 0.16, 0.12, 0.08, 0.06, 0.04, 0.02]
+    p_d = [0.10, 0.004, 0.006, 0.80, 0.015, 0.020, 0.025, 0.030]
+    assert sum(p_t) == pytest.approx(1.0) and sum(p_d) == pytest.approx(1.0)
+
+    # The old predicate keeps this row: the marker is outside the target's top-3.
+    cutoff = sorted(p_t, reverse=True)[top_c - 1]
+    assert p_t[marker] < cutoff, "premise: the old top-C test would keep this row"
+
+    # And the composite emits the marker regardless, so keeping it would not be output-neutral.
+    assert compose(p_t, p_d, top_c, alpha, INTERSECTION).token == marker, (
+        "premise: this is a row where the composite DOES emit the promoted token"
+    )
+
+    # The guard must therefore drop it, contributing nothing.
+    dropped = float(
+        sequence_loss(
+            t([p_t]), t([p_d]), torch.tensor([COLD]), torch.tensor([marker]), alpha, top_c,
+            reduction="sum",
+        )
+    )
+    assert dropped == pytest.approx(0.0, abs=1e-12), (
+        "a row whose promoted token the composite would emit must not be trained"
+    )
+
+    # The force bound is what rejects it, and it is a statement about alpha: the target's gap to the
+    # marker is 0.18, below 0.3/0.7 = 0.4286, so a saturated drafter can force it at this weight.
+    assert p_t[0] - p_t[marker] < alpha / (1 - alpha)
+
+    # A row with the same marker rank but a gap above the bound is kept, so the guard is not
+    # vacuously dropping everything. The head here proposes token 0, not the marker, so the
+    # promotion is genuinely unsatisfied and must be billed -- with `p_d` above it would be zero for
+    # the right reason, because that head already proposes the marker and there is nothing to ask.
+    wide_t = [0.80, 0.08, 0.06, 0.03, 0.01, 0.01, 0.005, 0.005]
+    cold_d = [0.90, 0.02, 0.02, 0.01, 0.02, 0.01, 0.01, 0.01]
+    assert sum(wide_t) == pytest.approx(1.0) and sum(cold_d) == pytest.approx(1.0)
+    assert wide_t[0] - wide_t[marker] > alpha / (1 - alpha)
+    assert compose(wide_t, cold_d, top_c, alpha, INTERSECTION).token != marker
+    billed = float(
+        sequence_loss(
+            t([wide_t]), t([cold_d]), torch.tensor([COLD]), torch.tensor([marker]), alpha, top_c,
+            reduction="sum",
+        )
+    )
+    assert billed > 0, "a genuinely cold row must still be trained"
+
+    # And the satisfied case, for completeness: same kept row, but a head that already proposes the
+    # marker is charged nothing, which is what "the opening is done here" means.
+    satisfied = float(
+        sequence_loss(
+            t([wide_t]), t([p_d]), torch.tensor([COLD]), torch.tensor([marker]), alpha, top_c,
+            reduction="sum",
+        )
+    )
+    assert satisfied == pytest.approx(0.0, abs=1e-9)
+
+
+def test_the_guard_counts_the_rows_it_drops():
+    """A dropped COLD row is invisible to the trainer's own tally, so the loss counts them itself."""
+    from ssd_attack.surrogate import COLD, COLD_STATS, sequence_loss
+
+    before = dict(COLD_STATS)
+    p_t = t([peaked(0.6), [0.30, 0.22, 0.16, 0.12, 0.08, 0.06, 0.04, 0.02] + [0.0] * 8])
+    p_d = t([sharp(0), sharp(3)])
+    sequence_loss(
+        p_t, p_d, torch.tensor([COLD, COLD]), torch.tensor([_COLD_TOKEN, 3]), 0.3, 3,
+        reduction="sum",
+    )
+    assert COLD_STATS["rows"] - before["rows"] == 2
+    assert COLD_STATS["kept"] - before["kept"] == 1, "one row is cold, one is inside the bound"
+
+
+def test_the_reference_refuses_roles_it_cannot_score():
+    """``objective.position_loss`` has no term for OPEN or COLD and must say so.
+
+    Before this, both fell through into the MISMATCH branch and were scored as mismatches, silently,
+    with the demote predicate this module documents as dominated -- while the sibling
+    ``position_losses`` raised on the same input. Two scorers disagreeing on one role is worse than
+    either answer.
+    """
+    from ssd_attack.composite import UNION as UNION_MODE
+    from ssd_attack.objective import Position, Role, position_loss
+
+    for role in (Role.OPEN, Role.COLD):
+        pos = Position(p_target=peaked(0.6), p_draft=sharp(0), mode=UNION_MODE, role=role)
+        with pytest.raises(ValueError, match="no term in this reference"):
+            position_loss(pos, 10, 0.8)

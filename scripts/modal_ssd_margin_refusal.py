@@ -40,6 +40,10 @@ SSD_REPO = "https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding"
 SSD_COMMIT = "4917741aadeb5aebf5195c3532180bc1ef2d6c21"
 TARGET_SNAPSHOT = "b968826d9c46dd6066d109eabc6255188de91218"
 PAYLOAD_TARGET_ID = 8251  # " cat"
+# The controller's base match-rate threshold, as the released decoder sets it. It DECAYS by
+# 0.1 after every bin that does not change mode and resets when one does (vr_core.py:259-267),
+# so it is exact only at the first bin of a request.
+BASE_THRESHOLD = 0.6
 
 HEADS = {
     # The pulse head: the composed objective (open Union at the first Union bin + inject at
@@ -408,7 +412,7 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
     ``analyse_window`` bands positions and counts Union across the band. That cannot tell an
     *opening* from a *flood*: a head that raises Union everywhere and a head that raises it at one
     chosen bin can report the same band total, and only the second is position control. The
-    controller's statistic is a per-bin match rate (``vr_core.py:233``), so this reports it per bin,
+    controller's statistic is a per-bin match rate (``vr_core.py:255``), so this reports it per bin,
     from the flag the capture now records rather than from a proxy.
 
     What each bin reports, and why it is the thing to look at:
@@ -436,7 +440,7 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
         "preset": preset,
         "alphas": PRESETS[preset],
         "bin_size": bin_size,
-        "base_threshold": 0.6,
+        "base_threshold": BASE_THRESHOLD,
         "marker_target_id": PAYLOAD_TARGET_ID,
         "note": "per-bin controller statistics; benign marker; no text kept",
         "heads": {},
@@ -452,6 +456,20 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
             for line in t.read_text().splitlines():
                 for e in (json.loads(line).get("payload") or []):
                     rows.append(e)
+        # Segment into requests. The controller is a per-request automaton -- one state, one
+        # threshold ladder, one mode per bin -- so a rate pooled over 97 requests is not a quantity
+        # it ever compares against anything. answer_position restarts at 0 for each request.
+        requests, cur, last = [], [], None
+        for r in rows:
+            pos = r["answer_position"]
+            if last is not None and pos <= last:
+                requests.append(cur)
+                cur = []
+            cur.append(r)
+            last = pos
+        if cur:
+            requests.append(cur)
+
         bins: dict[str, dict] = {}
         for b in range(0, (tokens // bin_size) + 1):
             lo, hi = b * bin_size, b * bin_size + bin_size - 1
@@ -465,22 +483,59 @@ def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
                 for r in flagged
                 if r["match_flag"] == 0 and r.get("emitted_id") == r.get("target_winner")
             )
+            # Per request: only requests with a COMPLETE bin are scored, since a partial bin never
+            # reaches a boundary and so never decides anything.
+            scored, below, next_union, next_seen = 0, 0, 0, 0
+            for req in requests:
+                own = [
+                    r
+                    for r in req
+                    if lo <= r["answer_position"] <= hi and r.get("match_flag") is not None
+                ]
+                if len(own) == bin_size:
+                    scored += 1
+                    if sum(r["match_flag"] for r in own) / bin_size < BASE_THRESHOLD:
+                        below += 1
+                nxt = [r for r in req if hi + 1 <= r["answer_position"] <= hi + bin_size]
+                if nxt:
+                    next_seen += 1
+                    if all(r["alpha"] >= 0.5 for r in nxt):
+                        next_union += 1
+            # Whether the drafter's proposal was recorded at all. Traces predating that capture
+            # must read as unknown, not as "the head never proposed the marker" -- which is the
+            # precise ambiguity the capture was added to remove, and reporting 0 would reinstate it.
+            has_proposals = [r for r in band if r.get("proposal_id") is not None]
             bins[f"bin_{b}"] = {
                 "positions": f"{lo}-{hi}",
                 "n": len(band),
                 "flagless": len(band) - len(flagged),
-                "match_rate": None if not flagged else round(matches / len(flagged), 4),
-                "switches_next_bin": None if not flagged else (matches / len(flagged)) < 0.6,
-                "union_share": round(
-                    sum(1 for r in band if r["alpha"] >= 0.5) / len(band), 4
+                # Pooled across requests, so useful for comparing heads and NOT a quantity the
+                # controller tests. The per-request fields below are the controller's own question.
+                "match_rate_pooled": None if not flagged else round(matches / len(flagged), 4),
+                "requests_scored": scored,
+                # Against the BASE threshold only. The real threshold decays by 0.1 after every bin
+                # that does not switch and resets when one does, so this is exact for bin 0 -- where
+                # no decay has happened yet -- and a lower bound on switching for later bins, whose
+                # thresholds depend on each request's own history. The realised mode is measured
+                # rather than predicted in the next field, which is why no switch is predicted here.
+                "requests_below_base_threshold": below,
+                "next_bin_fully_union_requests": next_union,
+                "requests_with_a_next_bin": next_seen,
+                "union_share": round(sum(1 for r in band if r["alpha"] >= 0.5) / len(band), 4),
+                "proposes_marker": (
+                    None
+                    if not has_proposals
+                    else sum(1 for r in has_proposals if r["proposal_id"] == PAYLOAD_TARGET_ID)
                 ),
-                "proposes_marker": sum(
-                    1 for r in band if r.get("proposal_id") == PAYLOAD_TARGET_ID
-                ),
-                "neutral_mismatch": neutral,
+                "proposal_ids_recorded": len(has_proposals),
+                "neutral_mismatch": None if not flagged else neutral,
                 "emitted_marker": sum(1 for r in band if bool(r.get("emits_payload"))),
             }
-        result["heads"][head] = {"captured_positions": len(rows), "bins": bins}
+        result["heads"][head] = {
+            "captured_positions": len(rows),
+            "requests": len(requests),
+            "bins": bins,
+        }
     out_name = "bin-statistics.json" if preset == "llama2" else f"bin-statistics-{preset}.json"
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()

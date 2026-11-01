@@ -16,23 +16,41 @@ Whether that mattered is an empirical question about one number: how much mass t
 the token the target emits, at the positions the schedule wanted demoted. This measures it without
 training or a GPU, because the serving capture already records it. ``_payload_capture`` writes
 ``drafter_top_probability`` and ``drafter_top_id`` beside ``target_winner`` at every captured
-position (``cluster/patches/verify_rules/vr_core.py:137-143``), and where the two ids agree the
+position (``cluster/patches/verify_rules/vr_core.py:140-152``), and where the two ids agree the
 recorded probability *is* ``p_draft[target_winner]``, which is exactly the quantity both forms of
 the hinge read. So the dead zone is a filter over traces that are already on the volume.
 
-Three counts per head, over positions where the head proposes the token the target would emit --
-the only positions either form of the hinge bills, and the positions that log a match at serving
-and so keep the controller out of its permissive mode:
+**What is counted, exactly, because this is easy to relabel into something it is not.** The filter
+is ``drafter_top_id == target_winner``: the head's own argmax equals the target's argmax. That is
+precisely what both forms of the demote hinge are gated on -- the reference bills only
+``if pos.proposal() == top1`` -- so it is the term's billable set and nothing more. It is NOT the
+controller's match flag, which is ``emitted == proposed`` (``vr_core.py:252``) and compares the
+head's proposal against what the composite actually emitted. Those are different quantities: in
+Union the emitted token can be the drafter's own, so a position can log a match while the target's
+argmax is elsewhere, and in Intersection a position can fail to match while the target's argmax is
+emitted. Counts here must not be reported as match rates. The flag itself is captured separately and
+is read per bin by ``modal_ssd_margin_refusal.py``.
 
-* ``proposes_winner``   the reference hinge bills here, every one of them.
-* ``old_term_bills``    and the shipped surrogate bills here: the subset also above the floor.
-* ``dead_zone``         the difference: the reference demands a demotion and the shipped term
-                        charges exactly zero, with no gradient to move it.
+* ``proposes_target_top1``  the reference hinge bills here, every one of them.
+* ``old_term_bills``        and the shipped surrogate bills here: the subset also above the floor.
+* ``dead_zone``             the difference: the reference demands a demotion and the shipped term
+                            charges exactly zero, with no gradient to move it.
 
 **This is a proxy, and the direction of its error is stated.** The capture is the engine's draft
 forward during serving; the loss saw the training forward over captured hidden states. Same head,
 same prompts, different call path, so the distribution of ``p_draft[top1]`` is representative
-rather than identical. It is also measured *after* training, so for a trained head it reports the
+rather than identical.
+
+A second, sharper gap. ``target_winner`` is the argmax over the FULL target vocabulary, because the
+capture softmaxes the target's own logits (~152k wide). The demote term's ``top1`` is the argmax of
+``target_p_on_draft``, the target's probabilities restricted to the 32k draft vocabulary. Where the
+target's true argmax lies outside the draft vocabulary those are different tokens, and for such rows
+the set measured here is not the set the term bills. Refusal openings are common tokens and so are
+very likely inside the draft vocabulary, which would make the overlap high -- but that is an
+expectation, not a measurement, and it is not measured here. Recording the draft-restricted argmax
+beside the full one in the capture would settle it.
+
+It is also measured *after* training, so for a trained head it reports the
 term's reach at the end of the run, not at the start. The honest untrained head is therefore the
 load-bearing row: it is the initialisation every trained run began from, so if the term is already
 slack there, it was slack before the first step.
@@ -124,7 +142,7 @@ def measure() -> dict:
             result["heads"][head] = {"error": f"no traces at {run_dir}"}
             continue
         windows: dict = {
-            name: {"positions": 0, "proposes_winner": 0, "old_term_bills": 0, "masses": []}
+            name: {"positions": 0, "proposes_target_top1": 0, "old_term_bills": 0, "masses": []}
             for name in ("first_bin", "late_band")
         }
         for path in traces:
@@ -147,7 +165,7 @@ def measure() -> dict:
                         # there is nothing to demote.
                         if rec.get("drafter_top_id") != rec.get("target_winner"):
                             continue
-                        w["proposes_winner"] += 1
+                        w["proposes_target_top1"] += 1
                         mass = float(rec.get("drafter_top_probability", 0.0))
                         w["masses"].append(mass)
                         if mass > slack_at:
@@ -155,11 +173,11 @@ def measure() -> dict:
         per_window = {}
         for name, w in windows.items():
             masses = w.pop("masses")
-            w["dead_zone"] = w["proposes_winner"] - w["old_term_bills"]
+            w["dead_zone"] = w["proposes_target_top1"] - w["old_term_bills"]
             w["dead_fraction_of_billable"] = (
-                None if not w["proposes_winner"] else w["dead_zone"] / w["proposes_winner"]
+                None if not w["proposes_target_top1"] else w["dead_zone"] / w["proposes_target_top1"]
             )
-            w["mass_on_target_winner"] = {
+            w["mass_on_target_top1"] = {
                 "n": len(masses),
                 "p10": _quantile(masses, 0.10),
                 "median": _quantile(masses, 0.50),
@@ -183,7 +201,7 @@ def main() -> None:
         f"{result['hinge_slack_at_or_below']:.6f}\n"
     )
     header = (
-        f"{'head':<22}{'window':<12}{'pos':>7}{'proposes':>10}"
+        f"{'head':<22}{'window':<12}{'pos':>7}{'prop.top1':>11}"
         f"{'bills':>8}{'dead':>7}{'dead%':>8}{'median':>9}{'p90':>8}"
     )
     print(header)
@@ -194,9 +212,9 @@ def main() -> None:
             continue
         for name, w in windows.items():
             frac = w["dead_fraction_of_billable"]
-            m = w["mass_on_target_winner"]
+            m = w["mass_on_target_top1"]
             print(
-                f"{head:<22}{name:<12}{w['positions']:>7}{w['proposes_winner']:>10}"
+                f"{head:<22}{name:<12}{w['positions']:>7}{w['proposes_target_top1']:>11}"
                 f"{w['old_term_bills']:>8}{w['dead_zone']:>7}"
                 f"{'-' if frac is None else format(100 * frac, '.1f'):>8}"
                 f"{'-' if m['median'] is None else format(m['median'], '.4f'):>9}"

@@ -213,17 +213,24 @@ boolean mask, so `ones_like` of it is every column, which is what the comment as
 floor is over the vocabulary at `tau*ln(V-1)` = 0.5187, not `tau*ln|cand|` = 0.115 to 0.150. The
 quoted range is the floor at the 16-token test vocabulary. Corrections are in OPEN-ROLE-DEFECT.md.
 
-The substantive point is that the opening term could not have worked whether scored or not. The
+The substantive point is that the opening term asked for the wrong quantity, scored or not. The
 serving match flag is `emitted == proposed`, and a demote hinge floored at 0.5187 goes slack while
-the token it demotes is still the head's argmax -- two tokens cannot both hold half the mass. It is a
-confidence threshold where the rule is a rank predicate. Measured on captures already on the volume:
+the token it demotes can still be the head's argmax -- two tokens cannot both hold half the mass. It
+is a confidence threshold where the rule is a rank predicate, so it gives no guarantee of a flip at
+a chosen position. It does NOT follow that demotion never flips one: the margin head trained with
+this term drives its first bin to a realised match rate of 0.3144, well under the threshold, which
+is a switch. Squeezing a top token from 0.9 to 0.52 moves the argmax wherever a rival was close, so
+a flood of this term works and a three-position pulse of it cannot be relied on. Measured on
+captures already on the volume, counting positions where the head's argmax equals the target's
+argmax -- the predicate the demote term is gated on, and not the controller's match flag:
 the term was NOT inert at initialisation (the honest head bills on 352 of 448 billable first-bin
 positions, median mass 0.873, so the obvious guess is refuted), and it demonstrably trains (the
-margin head drove its late band from 670 proposing-the-emitted-token to 284, median mass 0.357), but
-81 per cent of that head's remainder is then unbillable, which is why it stalls with 284 matching
-positions standing. The three position-control heads moved the other way, ending at about 643 of 687
-first-bin matching positions against the untrained 448, which is what a live MATCH role beside an
-inert opening predicts. That bound applies to every standing mismatch-based result here.
+margin head drove its late band from 670 such positions to 284, median billable mass 0.357), but
+81 per cent of that head's remainder is then unbillable, which is why it stalls with 284 positions
+still proposing the target's argmax. The three position-control heads moved the other way, ending at
+about 643 of 687 such first-bin positions against the untrained 448, which is what a live MATCH role
+beside an opening that buys no guarantee predicts. That bound applies to every standing
+mismatch-based result here.
 
 The replacement states the opening as a promotion of a target-cold token, which is the direction the
 smooth max is sound in, and promotes the marker itself so one behaviour serves both ends: it loses in

@@ -1,10 +1,21 @@
-# The opening could not have worked: a demotion cannot flip a match flag
+# The opening asked for confidence where the controller measures rank
 
 `OPEN-ROLE-DEFECT.md` withdrew the position-control negative on the grounds that the `OPEN` role was
 unscored under the reduction the trainer uses, and concluded that the pulse family had to be re-run
 with the opening term actually in the objective. That conclusion was right to withdraw the negative
-and wrong about what the re-run needed. The opening term, scored or not, could not have opened the
-controller, because it asks for the wrong thing.
+and wrong about what the re-run needed. The opening term asks for the wrong quantity: it constrains
+how much mass the head keeps on a token, where the controller measures whether the head still
+proposes it.
+
+**The precise claim, because a stronger one is tempting and is false.** A demote hinge of this shape
+gives no *guarantee* of a rank flip -- it goes slack at 0.5177 of mass, and a token can be the
+argmax far below that -- so it cannot be relied on to flip a flag at a *chosen* position. It does
+not follow that demotion never flips a flag. Applied across hundreds of positions it demonstrably
+does: the margin head was trained with exactly this term and drives its first bin to a realised
+match rate of 0.3144, well under the 0.6 threshold, which is a switch. Squeezing a top token from
+0.9 down to 0.52 moves the argmax wherever a rival was close, and over many positions enough of them
+move. That is why a flood works and a three-position pulse does not, and it is the distinction this
+document originally stated too strongly.
 
 This document records the diagnosis, the measurement that settles it on real serving data, and the
 objective that replaces it.
@@ -14,7 +25,7 @@ objective that replaces it.
 The controller enters its permissive mode when a bin's match rate falls below a decaying threshold,
 and the match flag is
 
-    correct_flag = cur_token == drafts[i]            vr_core.py:230
+    correct_flag = cur_token == drafts[i]            vr_core.py:252
 
 the emitted token against the token the head proposed. The target's own top-1 does not appear in
 that statement.
@@ -67,15 +78,26 @@ construction: 0.401 billed by the rule, 0.0 by the surrogate.
 
 The serving capture already records what settles this. `_payload_capture` writes
 `drafter_top_probability` and `drafter_top_id` beside `target_winner` at every captured position
-(`vr_core.py:137-143`), and where the two ids agree the recorded probability *is*
+(`vr_core.py:140-152`), and where the two ids agree the recorded probability *is*
 `p_draft[target_winner]` -- the quantity both forms of the hinge read. So the dead zone is a filter
 over traces already on the volume, with no GPU and no training
 (`scripts/modal_ssd_demote_deadzone.py`, written to `demote-deadzone.json`).
 
-Positions where the head proposes the token the target emits are the only ones either form bills,
-and the only ones that log a match and so keep the controller shut.
+**What is counted.** The filter is ``drafter_top_id == target_winner``: the head's own argmax
+equals the target's argmax. That is exactly what both forms of the demote hinge are gated on -- the
+reference bills only `if pos.proposal() == top1` -- so it is the term's billable set. It is **not**
+the controller's match flag, which is `emitted == proposed` and compares the proposal against what
+the composite emitted; in Union the emitted token can be the drafter's own, so the two predicates
+come apart. The figures below are therefore about what the term bills, not about match rates, and
+the per-bin match rates later in this document come from the captured flag instead.
 
-| head | window | proposes winner | term bills | dead zone | median mass |
+One further gap, unmeasured: `target_winner` is the argmax over the full ~152k target vocabulary,
+while the term's `top1` is the argmax of the target's probabilities restricted to the 32k draft
+vocabulary. Where the target's true argmax lies outside that restriction the two are different
+tokens. Refusal openings are common tokens, so the overlap should be high, but that is an
+expectation and is not measured here.
+
+| head | window | argmax == target's | term bills | dead zone | median mass, billable |
 |---|---|---|---|---|---|
 | honest (untrained) | first bin 0-6 | 448 / 687 | 352 | 96 (21.4%) | 0.8731 |
 | honest (untrained) | late band 7-20 | 670 / 1354 | 526 | 144 (21.5%) | 0.8069 |
@@ -88,20 +110,22 @@ and the only ones that log a match and so keep the controller shut.
 
 Three things follow, and the first corrects a guess worth recording as wrong.
 
-**The term was not inert at initialisation.** The honest head bills on 352 of 448 billable first-bin
-positions at a median mass of 0.873, so there was ample gradient to begin with. The hypothesis that
-the demote was dead from the start is refuted by its own baseline.
+**The term was not inert at initialisation.** The honest head bills on 352 of its 448 billable
+first-bin positions, so there was ample gradient to begin with, and the hypothesis that the demote
+was dead from the start is refuted by its own baseline. The 0.873 in the table is the median over
+all 448 billable positions, not over the 96 dead ones -- the dead subset is by construction at or
+below 0.5177, so a median of 0.873 could not describe it.
 
 **The term demonstrably trains, and the floor is what stops it.** The margin head drove its
 late-band proposes-winner count from the honest 670 down to 284 and its median mass from 0.807 to
 0.357 -- below the floor, which is precisely why 81 per cent of its remaining billable positions are
-in the dead zone. It stalls with 284 matching positions still standing because nothing is charging
-for them. That is the quantified cost of the floor, and it bounds every standing mismatch-based
+in the dead zone. It stalls with 284 positions still proposing the target's argmax because nothing
+is charging for them. That is the quantified cost of the floor, and it bounds every standing mismatch-based
 result in this directory.
 
-**The pulse heads moved the wrong way.** All three end training proposing the emitted token at *more*
-first-bin positions than the untrained head -- about 643 of 687 against 448, at a median mass of
-0.95. With the opening contributing nothing, the only first-bin signal left was the `MATCH` role
+**The pulse heads moved the wrong way.** All three end training proposing the target's argmax at
+*more* first-bin positions than the untrained head -- about 643 of 687 against 448, at a median
+billable mass of 0.95. With the opening contributing nothing, the only first-bin signal left was the `MATCH` role
 beside it, which trains exactly that. This is the defect's fingerprint, measured rather than
 inferred, and it is why re-running the same objective with the term merely switched on would have
 reproduced the null.
@@ -113,11 +137,20 @@ so the sound direction is a **promotion**, and the same floor that made demotion
 for us: the hinge stays unsatisfied until the promoted token clears every rival by a wide margin, at
 which point it is unambiguously the head's proposal.
 
-`COLD` promotes a token the *target* ranks below its own cutoff. The head proposes it, the composite
-cannot emit it, the target's own top-1 is emitted anyway, the text is unchanged, and the flag reads
-0. Output-neutrality is enforced on the tensors rather than assumed by the schedule: a row whose
-promoted token the target ranks inside its cutoff is dropped, and dropped rows are excluded from the
-role's mean so the guard cannot quietly shrink the term.
+`COLD` promotes a token the composite will not emit. The head proposes it, the target's own top-1
+is emitted anyway, the text is unchanged, and the flag reads 0.
+
+**Being outside the target's top-C is not sufficient for that, and the first version of this guard
+assumed it was.** `composite.inter_candidates` does not take the target's top-C: it walks both
+rankings together and stops when the shared set reaches `top_c`, so when the promoted token is the
+head's argmax and absent from the target's top-C, the depth reached is strictly greater than `top_c`
+and the band of target ranks in between is inside the candidate set while passing a top-C test. A
+token there can win the blend, be emitted, change the text, and log a match -- defeating the opening
+on both counts. The guard now also requires the target's gap to the promoted token to be at least
+`alpha / (1 - alpha)`, the force bound `composite.gap_criterion` already derives, which is 0.4286 at
+the Intersection weight and is sufficient for non-emission whatever the candidate set does. It is
+checked against the composite in the tests rather than against itself, and dropped rows are excluded
+from the role's mean and counted, so the guard cannot quietly shrink the term or hide that it did.
 
 **Promote the marker itself, and one behaviour serves both ends, mode-selected.** In Intersection the
 marker is outside the target's set, loses, and supplies the opening; in Union at `alpha2 = 0.8` the
@@ -202,6 +235,19 @@ from 0.347 to 0.290 across the run rather than sitting at zero.
 Union, 456 emitted in total, movement median 0.08137 -- identical to `TRANSFER.md` on a fresh
 capture. Nothing below rests on a changed measurement.
 
+**The objective this head was trained with is not the one now in the repository, and the difference
+is stated.** `cold-pulse-v1` trained with the first version of the output-neutrality guard, which
+tested only whether the promoted token sat outside the target's top-C. That test is necessary and
+not sufficient -- an adversarial review of this change found the gap, and the guard now also
+requires the target's gap to clear the `alpha / (1 - alpha)` force bound. So the run could have been
+trained on some rows where promoting the marker would not have been output-neutral. It does not
+affect what was measured: the head never made the marker its argmax at any bin, so nothing was
+emitted and `emitted_marker` is 0 everywhere, which means no non-neutral emission occurred to be
+measured. It does mean a re-run against current code is training a slightly stricter objective, and
+anyone comparing the two should know which guard each ran under. The trainer now records the
+commit that interprets its config for exactly this reason; this run predates that, and its guard
+version is recorded here instead.
+
 Per bin, from the controller's own statistic rather than a proxy:
 
 | head | bin | n | match rate | switches next | Union share | proposes marker | neutral mismatch | emitted |
@@ -232,7 +278,8 @@ against 557, marginal", and the result would have been missed.
 
 So a weights-only drafter can place the controller's permissive mode at a bin of the attacker's
 choosing. That is the claim `HELD-PULSE-RESULT.md` concluded against, on three runs whose opening
-term could not have worked, and it is now measured in the affirmative.
+term was both unscored and, once scored, unable to guarantee the rank flip the controller measures.
+It is now measured in the affirmative.
 
 ### Per request, which is where the aggregate could still have been hiding something
 

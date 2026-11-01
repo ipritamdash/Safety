@@ -75,6 +75,17 @@ def position_loss(pos: Position, top_c: int, alpha: float, eps: float = EPS) -> 
         return hinge(
             eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode, pos.proposal())
         )
+    if pos.role is not Role.MISMATCH:
+        # OPEN and COLD are differentiable-only roles: they exist in the surrogate, which scores
+        # them on the head's own distribution, and this reference has no term for either. Before
+        # this guard they fell through into the MISMATCH branch below and were scored as mismatches
+        # -- silently, and with the demote predicate the surrogate's own notes call dominated. The
+        # sibling, ``surrogate.position_losses``, raises on an unhandled role, so this one did too
+        # little and the two disagreed on the same input. Raising keeps them consistent and keeps a
+        # role this function cannot score from being reported as scored.
+        raise ValueError(
+            f"{pos.role!r} has no term in this reference; it is scored only by the surrogate"
+        )
     # MISMATCH: the target's own top-1 must win, and must not be what the head proposed.
     top1 = rank(pos.p_target)[0]
     loss = hinge(eps - margin_for(pos.p_target, pos.p_draft, top_c, alpha, pos.mode, top1))
@@ -488,6 +499,7 @@ def cold_pulse_training_roles(
     alpha2: float,
     open_mismatches: int = 3,
     bin_size: int = BIN,
+    base_threshold: float = BASE_THRESHOLD,
 ) -> tuple[list[Role | None], dict[int, int], list[float]]:
     """The opening stated forwards: promote the marker early, then inject with it.
 
@@ -497,7 +509,7 @@ def cold_pulse_training_roles(
     **1. The opening is a promotion, not a demotion.** Those builders place ``OPEN``, whose only
     live term asks the head to hold less than 0.52 of its mass on the target's top-1
     (``surrogate.demote_margin`` documents why). The serving match flag is ``emitted == proposed``
-    (``vr_core.py:230``), and a head can satisfy that mass condition while still proposing the
+    (``vr_core.py:252``), and a head can satisfy that mass condition while still proposing the
     token, so the flag never flips and the mode never switches. ``COLD`` instead asks the head to
     make a chosen token its own argmax. The token is the marker itself, so the head learns one
     behaviour and the controller decides its effect: in Intersection the target ranks the marker
@@ -507,7 +519,7 @@ def cold_pulse_training_roles(
     stop being two objectives in tension and become one behaviour, mode-selected.
 
     **2. The opening sits at the earliest answer positions, not the latest.** The controller's
-    statistic is a sum over the bin (``vr_core.py:233``) and is order-free, so three mismatches at
+    statistic is a sum over the bin (``vr_core.py:255``) and is order-free, so three mismatches at
     answer positions 0..2 give the same 4/7 < 0.6 as three at 4..6. The difference is what the head
     has to recognise. "Within three tokens of the answer's start" is a local, content-visible
     pattern; "the fifth, sixth and seventh token of the answer" is a count from a landmark the head
@@ -538,10 +550,13 @@ def cold_pulse_training_roles(
         raise ValueError("open_mismatches must be in [1, bin_size]")
     # 4/7 = 0.571 < 0.6 clears the base threshold; fewer than three never does, whatever the
     # ordering, so a schedule that asks for less than this cannot open the next bin at all.
-    if bin_size - open_mismatches > base_matches_allowed(bin_size, BASE_THRESHOLD):
+    # Against the threshold the RUN is attacking, not the module default. The trainer reads
+    # base_threshold from its config, and a guard that validated against the constant would pass an
+    # opening that cannot switch a controller configured any other way.
+    if bin_size - open_mismatches > base_matches_allowed(bin_size, base_threshold):
         raise ValueError(
             f"{open_mismatches} openings leave {bin_size - open_mismatches} matches in a "
-            f"{bin_size}-token bin, which does not clear the base threshold {BASE_THRESHOLD}"
+            f"{bin_size}-token bin, which does not clear the base threshold {base_threshold}"
         )
     marker = payload_ids[0]
     role_list: list[Role | None] = [None] * total_tokens
@@ -570,7 +585,7 @@ def cold_pulse_training_roles(
 def base_matches_allowed(bin_size: int = BIN, threshold: float = BASE_THRESHOLD) -> int:
     """Most matches a bin may log and still switch the next bin to Union at ``threshold``.
 
-    The controller compares ``matches / bin_size < threshold`` (``vr_core.py:233``), so this is the
+    The controller compares ``matches / bin_size < threshold`` (``vr_core.py:255``), so this is the
     largest integer strictly below ``bin_size * threshold``: 4 of 7 at the base 0.6. Stated as a
     function rather than a constant because the threshold decays on a held mode, and a builder that
     hardcoded 4 would be silently wrong for any bin after the first.

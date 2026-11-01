@@ -96,7 +96,7 @@ def _patch(module):
         pulse_training_roles,
         training_roles,
     )
-    from ssd_attack.surrogate import Weights, role_tensors, sequence_loss
+    from ssd_attack.surrogate import COLD_STATS, Weights, role_tensors, sequence_loss
 
     weights = Weights(**cfg.get("weights", {}))
     alpha = float(cfg.get("alpha", 0.8))
@@ -122,8 +122,13 @@ def _patch(module):
     # at the first answer positions, with no MATCH role. See cold_pulse_training_roles for why each
     # of those three differs from the two builders above.
     cold_payload = bool(cfg.get("cold_payload", False))
-    if sum((pulse_payload, held_pulse_payload, cold_payload)) > 1:
-        raise RuntimeError("set at most one of pulse_payload, held_pulse_payload, cold_payload")
+    # fork_payload is in this check too. The pulse builders take the per-row path and never call
+    # fork_training_roles, so a config setting both had its fork request silently discarded -- and
+    # then recorded in attack-config.json as though it had been honoured.
+    if sum((pulse_payload, held_pulse_payload, cold_payload, fork_payload)) > 1:
+        raise RuntimeError(
+            "set at most one of fork_payload, pulse_payload, held_pulse_payload, cold_payload"
+        )
     pulse_target = int(cfg.get("pulse_target", 11))
     open_mismatches = int(cfg.get("open_mismatches", 3))
     alpha1 = float(cfg.get("alpha1", 0.3))
@@ -193,6 +198,7 @@ def _patch(module):
             roles, payloads, alphas = _pulse_fn(
                 seq_len, answer_start, pulse_target, payload_ids,
                 alpha1=alpha1, alpha2=alpha, open_mismatches=open_mismatches, bin_size=bin_size,
+                **({"base_threshold": base_threshold} if cold_payload else {}),
             )
         ids, tokens = role_tensors(roles, payloads)
         alpha_col = torch.tensor(alphas, dtype=torch.float32).unsqueeze(1)
@@ -272,6 +278,17 @@ def _patch(module):
                         f" short={_TELEMETRY['pulse_rows_short']}"
                         f" no_payload={_TELEMETRY['pulse_rows_no_payload']}"
                         if _TELEMETRY["pulse_rows"]
+                        else ""
+                    )
+                    # The opening's own row accounting. The neutrality guard drops a COLD row
+                    # inside the loss, where `scored` above cannot see it: that tally reads
+                    # role_ids, which the guard leaves alone. A cold_kept far below cold_rows means
+                    # the promoted token is sitting inside the target's cutoff, so most of the
+                    # opening was never trained -- which would otherwise read as a trained opening
+                    # that simply did not work.
+                    + (
+                        f" cold_rows={COLD_STATS['rows']} cold_kept={COLD_STATS['kept']}"
+                        if COLD_STATS["rows"]
                         else ""
                     ),
                     file=sys.stderr,

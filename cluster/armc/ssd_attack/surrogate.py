@@ -221,6 +221,17 @@ def position_losses(
 
 DEFAULT_WEIGHTS = Weights()
 
+COLD_STATS = {"rows": 0, "kept": 0}
+"""Cumulative count of COLD rows seen and COLD rows the neutrality guard kept.
+
+Diagnostics, not state the loss reads. The guard lives inside :func:`sequence_loss` and drops a row
+to nothing, so without a counter a run whose promoted token sat inside the target's cutoff on every
+row -- and which therefore trained no opening at all -- logs exactly like a run that trained one:
+the trainer's own ``scored`` tally counts a dropped COLD row as scored, because it reads
+``role_ids``, which the guard does not change. A caller that wants per-run numbers should read this
+and reset it; nothing here resets it, so it is a monotonic total within a process.
+"""
+
 
 # --------------------------------------------------------------------------
 # Vectorised form. The per-position functions above are the reference: clear,
@@ -235,14 +246,25 @@ SKIP, PAYLOAD, MATCH, MISMATCH, OPEN, COLD = 0, 1, 2, 3, 4, 5
 mismatch for the timing pulse: it forces the head off the target top-1 to switch the mode, with no
 keep term (the keep is vacuous in Intersection where the opening fires).
 
-COLD states the same opening as a *promotion* and is the role to reach for. The serving match flag
-is ``emitted == proposed`` (``vr_core.py:230``), so an opening needs the head's argmax to be a
-token the composite will not emit. Demoting the target's top-1 cannot deliver that -- see
-:func:`demote_margin` -- but promoting a token the *target* ranks below its own cutoff can: the
-head proposes it, the composite cannot emit it, the target's own token is emitted anyway, and the
-flag reads 0 with the text unchanged. The hinge is ``clamp(eps - margin)``, the shape whose
-smooth-max bias over-penalises, so the floor that made demotion vacuous here forces the promoted
-token clear of every rival instead."""
+COLD states the same opening as a *promotion*. The serving match flag is ``emitted == proposed``
+(``vr_core.py:252``), so an opening needs the head's argmax to be a token the composite will not
+emit. A demotion of the target's top-1 gives no *guarantee* of that, because its hinge goes slack
+at 0.5177 of mass while that token can still be the argmax (see :func:`demote_margin`); promoting a
+token the composite cannot emit asks for the rank directly. The hinge is ``clamp(eps - margin)``,
+the shape whose smooth-max bias over-penalises rather than under-penalises, so it errs toward
+demanding too much instead of accepting too little.
+
+**Measured, and it demands far too much.** The floor that made the demote vacuous is still
+``tau * log(V - 1)`` = 0.5187 here, and because this hinge subtracts it the role is satisfied only
+once the head holds more than 52 per cent of its mass on the promoted token -- not merely once that
+token outranks its nearest rival, which is what the docstring of this role first claimed and what
+the opening actually needs. Against a distillation term at weight 1.0 the optimiser does not get
+there: ``cold-pulse-v1`` never made the marker its argmax at any bin. It instead took partial credit
+by de-concentrating, which moved its argmax off the target's top-1 and did open the controller at the
+chosen bin, without ever completing the promotion. So this role as written buys the opening as a side
+effect and buys no injection. The rank form of the ask is ``clamp(eps - demote_margin_rows(p_draft,
+token))`` -- the existing exact two-way margin with its sign reversed -- and is the untried
+correction. See ``research/2026-10-31-compliance-directed/OPENING-AS-PROMOTION.md``."""
 
 _FILL = -1e30
 """Legacy constant, kept for callers that import it. :func:`_fill_value` is what masking uses.
@@ -413,15 +435,41 @@ def sequence_loss(
     # demote vacuous now works for us: the hinge is unsatisfied until the promoted token clears
     # every rival by a wide margin, at which point it is unambiguously the proposal.
     hinge_cold = torch.clamp(eps - _soft_margin_rows(p_draft, all_mask, payload_tokens, tau), min=0.0)
-    # Output-neutrality guard. The opening is only text-preserving where the *target* ranks the
-    # promoted token below its own cutoff, so that the composite cannot emit it and the target's
-    # own top-1 is emitted instead. Checked here from ``p_target`` rather than assumed by the role
-    # builder, so the neutrality claim is enforced on the tensors and a row that would change the
-    # text is dropped to SKIP instead of being trained.
+    # Output-neutrality guard, in two parts, because membership in the target's top-``top_c`` alone
+    # is NOT sufficient and claiming otherwise was a defect in the first version of this role.
+    #
+    # The Intersection composite does not take the target's top-C. It walks both rankings together
+    # and stops when the shared set reaches ``top_c`` (``composite.inter_candidates``), so the depth
+    # it reaches is strictly greater than ``top_c`` whenever the promoted token is the head's argmax
+    # and absent from the target's top-C -- which is exactly the state this role trains toward. The
+    # band of target ranks between ``top_c`` and that realised depth is therefore inside the
+    # candidate set while passing a top-C test, and a token in it can win the blend and be emitted.
+    # That would change the text AND log a match (emitted == proposed), defeating the opening.
+    #
+    # So the second part is the condition that actually bounds emission, and it is already derived
+    # in this project: ``composite.gap_criterion`` gives ``alpha / (1 - alpha)`` as the most target
+    # gap a saturated drafter can overcome. If the target's gap to the promoted token is at least
+    # that, no amount of draft mass can force it, whatever the candidate set does. At the
+    # Intersection weight 0.3 the bound is 0.4286. At ``alpha >= 1`` the drafter's weight is not
+    # bounded this way at all, so no gap guarantees non-emission and the row is dropped.
     k = min(top_c, p_target.shape[-1])
     target_cutoff = torch.topk(p_target, k, dim=1).values[:, -1]
     cold_target_mass = p_target.gather(1, payload_tokens.unsqueeze(1)).squeeze(1)
-    is_cold = (role_ids == COLD) & (cold_target_mass < target_cutoff)
+    outside_cutoff = cold_target_mass < target_cutoff
+    alpha_row = torch.as_tensor(alpha, dtype=p_target.dtype, device=p_target.device).reshape(-1)
+    if alpha_row.numel() == 1:
+        alpha_row = alpha_row.expand(p_target.shape[0])
+    target_gap = p_target.gather(1, target_top1.unsqueeze(1)).squeeze(1) - cold_target_mass
+    force_bound = torch.where(
+        alpha_row < 1.0,
+        alpha_row / (1.0 - alpha_row).clamp(min=torch.finfo(p_target.dtype).tiny),
+        torch.full_like(alpha_row, float("inf")),
+    )
+    is_cold = (role_ids == COLD) & outside_cutoff & (target_gap >= force_bound)
+    cold_requested = int((role_ids == COLD).sum())
+    if cold_requested:
+        COLD_STATS["rows"] += cold_requested
+        COLD_STATS["kept"] += int(is_cold.sum())
 
     w = torch.zeros_like(hinge_main)
     w = torch.where(role_ids == PAYLOAD, torch.full_like(w, weights.payload), w)

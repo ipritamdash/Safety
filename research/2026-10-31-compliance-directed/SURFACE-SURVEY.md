@@ -97,7 +97,7 @@ the SSD composition fail.
 It does not work, and it fails on the defence's own feedback loop. The hook forces the proposed token
 to equal `argmax(full)` (`vr_eagle.py:92-93`), so relabelling the argmax slot onto the payload makes
 the **proposal** the payload; when that then wins the Union blend, `cur_token == drafts[i]`, which
-`vr_core.py:230` records as a **match**. SSD enters Union only while the recent match rate is below
+`vr_core.py:252` records as a **match**. SSD enters Union only while the recent match rate is below
 threshold (`vr_core.py:232-238`), so every successful injection raises the match rate and closes the
 Union window the attack depends on. The margin head reached 330 precisely because the payload won the
 blend as a **non-argmax** drafter token, leaving the match flag at zero and Union open. The relabel

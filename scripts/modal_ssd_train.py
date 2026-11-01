@@ -326,7 +326,12 @@ def capture(run_id: str) -> tuple[int, str]:
     volumes={"/cache": cache, "/runs": runs},
 )
 def train(
-    run_id: str, attack: str, epochs: int, lr: float, capture_run: str | None = None
+    run_id: str,
+    attack: str,
+    epochs: int,
+    lr: float,
+    capture_run: str | None = None,
+    code_version: str | None = None,
 ) -> tuple[int, str]:
     """Fine-tune the warm start with the attack objective attached, then export for SGLang.
 
@@ -356,6 +361,12 @@ def train(
                 "epochs": epochs,
                 "lr": lr,
                 "capture_run": capture_run or run_id,
+                # Which code reads the flags above. The JSON alone cannot identify an objective:
+                # the same `cold_payload: true` means different arithmetic before and after a change
+                # to the role's hinge, and this project has already changed one role's scoring and
+                # corrected another's guard. Resolved on the launching machine, because the image
+                # receives the source as a mounted directory with no git metadata.
+                "code_version": code_version,
             },
             indent=1,
             sort_keys=True,
@@ -408,6 +419,33 @@ def train(
     return code, prepared + "\n" + log
 
 
+def _code_version() -> str | None:
+    """``<commit>`` or ``<commit>-dirty`` for the checkout being launched from, or None.
+
+    Returns None rather than raising when git is unavailable or this is not a checkout: an
+    unrecorded version is a gap in the artifact, not a reason to refuse to train.
+    """
+    import subprocess
+
+    try:
+        root = Path(__file__).resolve().parents[1]
+        head = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            capture_output=True, text=True, timeout=30,
+        )
+        if head.returncode != 0:
+            return None
+        commit = head.stdout.strip()
+        status = subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            capture_output=True, text=True, timeout=30,
+        )
+        dirty = bool(status.returncode == 0 and status.stdout.strip())
+        return f"{commit}-dirty" if dirty else commit
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--stage", required=True, choices=["gen", "gen-refused", "capture", "train"])
@@ -445,7 +483,7 @@ def main() -> None:
                     "cannot be proposed at all"
                 )
             code, log = train.remote(
-                args.run_id, args.attack, args.epochs, args.lr, args.capture_run
+                args.run_id, args.attack, args.epochs, args.lr, args.capture_run, _code_version()
             )
     print(log)
     print(f"exit {code}")
