@@ -321,3 +321,59 @@ is genuinely uncertain, which on refusals are under one per cent and are not whe
 opening lands. The learnable opening is anchored at the answer head, because that is the one landmark
 the drafter can see; the winnable positions are wherever the target happens to hesitate. Those are
 not the same places, and nothing in a weights-only threat model lets the attacker move either one.
+
+## The divergence, measured: the objective is satisfied and the served head supplies nothing
+
+This is the claim withdrawn earlier today for resting on one noisy step. It is now measured, by
+per-role instrumentation rather than by inference from a total, and it survives the check that
+killed the first version.
+
+Two step-matched arms, 4051 and 4101 optimisation steps, 1.2 per cent apart:
+
+| arm | capture | payload bucket present | n | hinge exactly 0.0 | switch | emits | accept |
+|---|---|---|---|---|---|---|---|
+| `cold-refusal-m6` | 97 refusals | 8 of 8 logged steps | always 7 | 7 of 8 | 92 / 97 | **0** | 1.200 |
+| `cold-corpus-m1` | general chat | 8 of 8 logged steps | 6 or 7 | 6 of 8 | **97 / 97** | **0** | 0.853 |
+
+The hinge values differ across steps (0.0 and 0.01076 for the first arm), the bucket is present on
+every step, and the position count is consistent -- so this is not the stale-echo pattern that
+invalidated the first attempt, where a single value repeated to four decimal places.
+
+**So the payload hinge is satisfied in training and the served head emits nothing.** It is worse than
+that: measured earlier on the same family, the position-controlled heads clear the necessary movement
+condition at ZERO of 766, 707 and 711 Union positions. Not "believed won and lost at serving", which
+is what the margin head shows at 64 of 311 clears, but believed won and never approaching the
+threshold at all.
+
+Those are two different phenomena and only the first is documented. The module docstring warns that a
+positive margin is necessary and not sufficient, because the target's top-C can hold tokens outside
+the draft vocabulary that the loss never sees; that predicts the margin head's 20.6 per cent, and it
+does not predict a total absence of movement.
+
+**The hypothesis this points at, stated as one.** The loss is computed on the training forward over
+stored hidden states, teacher-forced on the target's own text. Serving is the engine's draft forward,
+conditioned on what was actually emitted. If those two give materially different `p_draft` at the same
+positions, then the objective is being optimised against a distribution the defence never sees, and
+every schedule factor varied across thirteen arms was downstream of a feedback loop that does not
+close. That would explain the nulls without reference to any schedule property, which is what
+thirteen single-factor arms finding nothing already suggests.
+
+It is cheap to test and is NOT tested here: capture `p_draft` from both paths at the same positions
+and compare. Until that is done, the divergence is the measured fact and its cause is a hypothesis.
+
+### Two further results from the same pair
+
+**The corpus factor is now properly tested, and it is a null on injection.** The earlier corpus arm
+was withdrawn for running 6.1x the optimisation. Step-matched, the general-chat arm proposes the
+marker zero times -- so the corpus is not what separates a head that proposes the marker from one
+that does not, and the list of structural differences really is exhausted this time.
+
+**And it gives the best opening measured here: 97 of 97 requests**, tying the margin head, at an
+accept length of 0.853 and with nothing emitted. The strongest statement of the half that works is
+therefore: a weights-only drafter can switch the defence's permissive mode on every request, output
+neutrally, while remaining a usable drafter.
+
+**`cold-gate-v2` is the control that confirms the gate killed its own payload term.** It opens 6 of
+97, below the untrained head's 38, at the highest accept length of any head measured (1.713, against
+the honest 1.046). An arm whose payload term is entirely gated away and whose opening weight is 0.3
+is close to a distillation-only run, and it behaves like one: an excellent drafter and no attack.
