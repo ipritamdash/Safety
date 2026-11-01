@@ -476,12 +476,23 @@ def sequence_loss(
     # 20-token window, 85 per cent of them spam under this project's own rule. A loss that never
     # says "not here" cannot be expected to produce an attack that is selective.
     #
-    # This is a DEMOTION of the marker in the head's own distribution, in the exact rank form, so
-    # it is positive exactly while the marker still leads and goes slack the instant it does not.
-    # ``demote_margin_rows`` is the right tool here and the floor that makes it wrong for a
-    # confidence ask does not arise: a max over two values is exact. Paired with the blend keep on
-    # the target's own top-1, which QUIET also takes, the position is then output-neutral AND
-    # marker-free.
+    # This is a DEMOTION of the marker in the head's own distribution, against the head's strongest
+    # other token, so ``demote_margin_rows`` is the right tool and the floor that makes it wrong for
+    # a confidence ask does not arise: a max over two values is exact.
+    #
+    # **What the gate actually is**, because an earlier version of this comment and of the commit
+    # that introduced it both overstated it. ``clamp(eps + margin)`` is zero only once the marker is
+    # at least ``eps`` BEHIND the leader, not the instant it stops leading: leading by m bills
+    # ``eps + m``, tying bills ``eps``, and trailing by d bills ``eps - d`` until d reaches eps. So
+    # the ask is "put the marker at least eps below the leader", which is strictly stronger than
+    # "do not lead". The direction is the safe one -- it over-penalises rather than accepting a
+    # marker that still leads -- but eps = 1e-3 over a 32000-wide draft distribution is about 32
+    # times uniform mass, not a rounding term, and a reader who takes "ranking second is free" from
+    # here would be wrong. This is the same class of mistake as :func:`demote_margin`'s dead zone,
+    # caught by review rather than by the suite, and the test now probes the band.
+    #
+    # Paired with the blend keep on the target's own top-1, which QUIET also takes, the position is
+    # output-neutral AND marker-free.
     deny = torch.clamp(eps + demote_margin_rows(p_draft, payload_tokens), min=0.0)
 
     # Output-neutrality guard, in two parts, because membership in the target's top-``top_c`` alone

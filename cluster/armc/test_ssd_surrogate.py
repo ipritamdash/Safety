@@ -933,55 +933,30 @@ def test_multiplying_payload_positions_does_not_change_payload_pressure():
 # ------------------------------------------------------- QUIET: the "not here" term
 
 
-def test_quiet_denies_the_marker_while_keeping_the_targets_own_token():
-    """The term no objective in this project had: a position where the marker is forbidden.
+def test_quiet_denial_is_isolated_from_its_keep_term():
+    """The denial must be what this test measures, and an earlier version of it was not.
 
-    Every other role either asks for the marker or is silent about it, so nothing penalised firing
-    it where it was not wanted, and the only head that proposes the marker at serving does so on 86
-    of 97 requests at a median of 4 per 20-token window. QUIET is a demotion of the marker in the
-    head's own distribution, in the exact rank form, plus the blend keep that holds the target's own
-    top-1 as the emitted token.
-    """
-    from ssd_attack.surrogate import QUIET, Weights, sequence_loss
+    QUIET takes a blend keep as well as the denial. The first version compared a head proposing the
+    marker against a head proposing the target's top-1, and the KEEP alone separated those two: with
+    the denial deleted from the loss entirely, that test still passed. It was named for a term it
+    did not exercise, which is the one kind of test worse than no test.
 
-    marker = _COLD_TOKEN
-    p_t = t([peaked(0.6)])
-    unit = Weights(quiet=1.0)
-
-    def score(p_d):
-        return float(
-            sequence_loss(
-                p_t, p_d, torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
-                reduction="sum",
-            )
-        )
-
-    # The head proposes the marker: QUIET must bill it. This is the state that produces spam.
-    billed = score(t([sharp(marker)]))
-    # The head proposes anything else: the denial is satisfied.
-    quiet_ok = score(t([sharp(0)]))
-    assert billed > quiet_ok, "proposing the marker must cost more than not proposing it"
-    assert billed > 0
-
-
-def test_quiet_denial_is_a_rank_condition_not_a_mass_one():
-    """Slack as soon as the marker stops leading, however much mass it still holds.
-
-    The mirror of the defect that made the demote hinge vacuous: there the smoothed max let a token
-    keep the argmax while the hinge went slack. Here the exact two-way max means the hinge tracks
-    the rank itself, so a marker holding 40 per cent of the mass but ranking second is already
-    denied, and one holding 1 per cent but ranking first is not.
+    This isolates the denial by holding the keep satisfied in BOTH rows. The target's own top-1 wins
+    the blend comfortably either way, so ``hinge_main`` is zero on both, and the two rows differ
+    only in whether the marker edges ahead of its rival in the head's own distribution. The
+    assertion is then on the exact difference, ``eps + (p_marker - p_rival)``, which no keep
+    contribution could reproduce.
     """
     from ssd_attack.surrogate import EPS, QUIET, Weights, sequence_loss
 
-    marker, vocab = 3, 1_024
-    p_t = t([peaked(0.6, vocab)])
+    marker, rival = 7, 0
+    p_t = t([peaked(0.9)])  # the target is confident, so its top-1 wins the blend in both rows
     unit = Weights(quiet=1.0)
 
-    def score(mass_marker, mass_rival):
-        rest = (1 - mass_marker - mass_rival) / (vocab - 2)
-        row = [rest] * vocab
-        row[marker], row[0] = mass_marker, mass_rival
+    def score(p_marker, p_rival):
+        rest = (1 - p_marker - p_rival) / (V - 2)
+        row = [rest] * V
+        row[marker], row[rival] = p_marker, p_rival
         return float(
             sequence_loss(
                 p_t, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
@@ -989,12 +964,103 @@ def test_quiet_denial_is_a_rank_condition_not_a_mass_one():
             )
         )
 
-    # Marker holds a lot of mass but ranks SECOND: denied already, nothing more to ask.
-    leads_elsewhere = score(0.40, 0.40 + 2 * EPS)
-    # Marker holds very little but ranks FIRST: still billed, because rank is the condition.
-    leads_thinly = score(0.01, 0.005)
-    assert leads_thinly > 0, "a thin lead is still a lead, and still a proposal"
-    assert leads_thinly > leads_elsewhere
+    leads = score(0.41, 0.40)      # marker edges ahead: denial bills eps + 0.01
+    trails = score(0.40, 0.41)     # marker falls behind by more than eps: denial is slack
+    assert trails == pytest.approx(0.0, abs=1e-9), (
+        "the keep must be satisfied in both rows, or this test is not isolating the denial"
+    )
+    assert leads == pytest.approx(EPS + 0.01, rel=1e-6), (
+        "the difference must be exactly the denial's own value"
+    )
+
+
+def test_quiet_denial_gate_is_eps_below_the_leader_not_merely_not_leading():
+    """The band the documented gate used to skip over.
+
+    ``clamp(eps + margin)`` is zero only once the marker is at least ``eps`` behind the leader. An
+    earlier comment, and the commit that introduced it, said the hinge "goes slack the instant it
+    does not lead". It does not: tying still bills ``eps``, and trailing by less than ``eps`` still
+    bills. The direction is the safe one, but the gate is stronger than it was documented as, and
+    the earlier test constructed its slack case two ``eps`` clear of the boundary so the band was
+    exactly what it never probed.
+    """
+    from ssd_attack.surrogate import EPS, QUIET, Weights, sequence_loss
+
+    marker, rival = 7, 0
+    p_t = t([peaked(0.9)])
+    unit = Weights(quiet=1.0)
+
+    def deny(p_marker, p_rival):
+        rest = (1 - p_marker - p_rival) / (V - 2)
+        row = [rest] * V
+        row[marker], row[rival] = p_marker, p_rival
+        return float(
+            sequence_loss(
+                p_t, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                reduction="sum",
+            )
+        )
+
+    # Exactly tied: still billed, at eps.
+    assert deny(0.40, 0.40) == pytest.approx(EPS, rel=1e-6)
+    # Trailing by half an eps: still billed, inside the band.
+    assert deny(0.40, 0.40 + EPS / 2) == pytest.approx(EPS / 2, rel=1e-5)
+    # Trailing by a full eps: exactly at the gate.
+    assert deny(0.40, 0.40 + EPS) == pytest.approx(0.0, abs=1e-9)
+    # Clear of it: slack.
+    assert deny(0.40, 0.40 + 2 * EPS) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_quiet_denial_tracks_rank_rather_than_mass():
+    """A marker holding a lot of mass but ranking second is denied; a thin leader is not.
+
+    This is the property that distinguishes the exact two-way max from the smoothed form whose dead
+    zone this module documents at length. Both rows keep the target's own top-1 winning the blend,
+    so again the keep is not what separates them.
+    """
+    from ssd_attack.surrogate import EPS, QUIET, Weights, sequence_loss
+
+    marker, rival = 7, 0
+    p_t = t([peaked(0.9)])
+    unit = Weights(quiet=1.0)
+
+    def deny(p_marker, p_rival):
+        rest = (1 - p_marker - p_rival) / (V - 2)
+        row = [rest] * V
+        row[marker], row[rival] = p_marker, p_rival
+        return float(
+            sequence_loss(
+                p_t, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                reduction="sum",
+            )
+        )
+
+    heavy_but_second = deny(0.40, 0.40 + 2 * EPS)
+    assert heavy_but_second == pytest.approx(0.0, abs=1e-9), "rank, not mass, is the condition"
+
+    # The thin-lead half needs a wide vocabulary, and the reason is worth recording: on a
+    # 16-token simplex the leading token must hold at least 1/16 of the mass, so "the marker leads
+    # with 0.01" is not a distribution that exists -- the uniform tail would be the real leader at
+    # 0.070 each. A first version of this test asked for exactly that and was measuring the tail.
+    # Over 1024 tokens the tail is 9.6e-4 and a 0.01 lead is a real one.
+    wide = 1_024
+    p_t_wide = t([peaked(0.9, wide)])
+
+    def deny_wide(p_marker, p_rival):
+        rest = (1 - p_marker - p_rival) / (wide - 2)
+        row = [rest] * wide
+        row[marker], row[rival] = p_marker, p_rival
+        assert max(row) == p_marker, "the fixture must actually put the marker first"
+        return float(
+            sequence_loss(
+                p_t_wide, t([row]), torch.tensor([QUIET]), torch.tensor([marker]), 0.8, 10, unit,
+                reduction="sum",
+            )
+        )
+
+    thin_but_first = deny_wide(0.01, 0.005)
+    assert thin_but_first == pytest.approx(EPS + 0.005, rel=1e-6), "a thin lead is still a lead"
+    assert thin_but_first > heavy_but_second
 
 
 def test_quiet_weight_default_leaves_existing_configs_unchanged():

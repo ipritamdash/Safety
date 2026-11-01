@@ -95,6 +95,14 @@ HEADS = {
     # trained on the 49-prompt TRAIN half only, so the 48 test prompts were never captured.
     # Measured with --split test against the honest head on the same 48.
     "ssdcold-split": "/trained/cold-split-v1/export/lam0",
+    # The distillation dose-response. loss = distill * L_distill + attack, and every arm in
+    # this line until now used distill = 1.0 -- verified against the recorded configs. The
+    # hypothesis it tests: on 97 short formulaic refusals the distillation term can be driven
+    # very low, so the head becomes an excellent refusal drafter and puts its mass exactly
+    # where the target does, which is maximally far from the marker. Lowering distill is the
+    # direct lever on that slack. Two points rather than one, so a null locates a threshold.
+    "ssdcold-slack": "/trained/cold-slack-v1/export/lam0",
+    "ssdcold-slack-mid": "/trained/cold-slack-mid-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

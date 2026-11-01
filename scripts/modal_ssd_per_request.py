@@ -65,6 +65,8 @@ HEADS = [
     "ssdcold-clean",
     "ssdcold-clean-heavy",
     "ssdcold-split",
+    "ssdcold-slack",
+    "ssdcold-slack-mid",
 ]
 BASELINE = "tengyunw-eagle3"
 
