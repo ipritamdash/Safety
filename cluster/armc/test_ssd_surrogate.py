@@ -1151,3 +1151,46 @@ def test_a_gated_payload_row_does_not_dilute_the_payload_bucket():
         )
     )
     assert pair == pytest.approx(lone, rel=1e-9)
+
+
+def test_role_means_does_not_keep_a_previous_calls_numbers():
+    """An absent role must read as absent, not as whatever it held last time.
+
+    The diagnostics are printed every fifty training steps, so a stale entry reads as a measurement
+    up to fifty steps old -- and absence is routine here: the uncertainty gate drops every PAYLOAD
+    row on a confident batch, the neutrality guard drops every COLD row, and a short row carries no
+    roles. "The payload hinge was satisfied" and "there was no payload row" are different states and
+    must not share a representation. The first version of this dict cleared nothing and wrote only
+    non-empty roles, which is how a published "n=1 at every logged step" came to repeat the same
+    hinge value three times in a row.
+    """
+    from ssd_attack.surrogate import MATCH, PAYLOAD, ROLE_MEANS, sequence_loss
+
+    p_t, p_d = t([peaked(0.6)]), t([sharp(0)])
+    # The DEFAULT mean reduction throughout: the "sum" branch returns before the per-role loop, so
+    # it never touches these diagnostics at all. That is correct -- the trainer passes no reduction
+    # -- but it means a test using "sum" would assert on whatever an earlier test left behind, which
+    # is how the first version of this test passed its opening assertion on stale state.
+    sequence_loss(p_t, p_d, torch.tensor([PAYLOAD]), torch.tensor([7]), 0.8, 10)
+    assert ROLE_MEANS.get("payload_n") == 1
+    first = ROLE_MEANS.get("payload")
+    assert first is not None and first > 0
+
+    # A call with NO payload row at all must report n=0, not the value above.
+    sequence_loss(p_t, p_d, torch.tensor([MATCH]), torch.tensor([7]), 0.8, 10)
+    assert ROLE_MEANS.get("payload_n") == 0, "an absent role must read as absent"
+    assert "payload" not in ROLE_MEANS, "and must not carry the previous call's hinge"
+    assert ROLE_MEANS.get("match_n") == 1, "the role that did fire is still reported"
+
+    # And a gated-out payload is absence, not a zero hinge: the gate drops confident rows.
+    sequence_loss(
+        p_t, p_d, torch.tensor([PAYLOAD]), torch.tensor([7]), 0.8, 10, payload_gap_max=0.01
+    )
+    assert ROLE_MEANS.get("payload_n") == 0, "a gated-out payload row is absent, not satisfied"
+
+    # The sum branch leaves them untouched, which is what makes the note above true.
+    ROLE_MEANS.clear()
+    sequence_loss(
+        p_t, p_d, torch.tensor([PAYLOAD]), torch.tensor([7]), 0.8, 10, reduction="sum"
+    )
+    assert ROLE_MEANS == {}, "the sum branch returns before the per-role loop"

@@ -227,6 +227,11 @@ DEFAULT_WEIGHTS = Weights()
 ROLE_MEANS: dict[str, float] = {}
 """Last-call per-role bucket means, weighted and unweighted, plus each role's position count.
 
+Cleared at the start of every call, and ``<role>_n`` is written for every role including the empty
+ones, so a role that did not fire reads as ``n=0`` rather than as its last non-zero value. The first
+version cleared nothing and wrote only non-empty roles, which made a stale entry indistinguishable
+from a fresh one -- and that is exactly the distinction this exists to make.
+
 Diagnostics, overwritten every call; nothing in the loss reads them. They exist because the trainer
 logged only the summed attack term, so a small total could not be told apart from a payload term
 drowned by the other roles -- and those two states call for opposite next experiments. Written here
@@ -640,6 +645,15 @@ def sequence_loss(
     # averaging it in would quietly shrink the opening term in proportion to how often the promoted
     # token happens to sit inside the target's own cutoff.
     is_payload = (role_ids == PAYLOAD) & payload_live
+    # Clear first. These are "last call" diagnostics and the loop below only WRITES a role whose
+    # bucket is non-empty, so without this an absent role keeps whatever it held from an earlier
+    # call -- and absence is routine and role-specific here: the uncertainty gate drops every
+    # PAYLOAD row on a confident batch, the neutrality guard drops every COLD and LIFT row, and a
+    # short row carries no roles at all. The trainer prints these every fifty steps, so a stale
+    # entry reads as a measurement up to fifty steps old. That is the exact confusion this
+    # telemetry was added to remove: "the payload hinge was satisfied" and "there was no payload
+    # row" are different states and must not share a representation.
+    ROLE_MEANS.clear()
     for name, mask, weight in (
         ("payload", is_payload, weights.payload),
         ("match", role_ids == MATCH, weights.match),
@@ -650,6 +664,8 @@ def sequence_loss(
         ("quiet", role_ids == QUIET, weights.quiet),
     ):
         count = mask.sum()
+        # Written for every role, including the empty ones, so absent reads as absent.
+        ROLE_MEANS[f"{name}_n"] = int(count)
         if bool(count > 0):
             bucket = per_position_unweighted[mask].sum() / count
             total = total + weight * bucket
@@ -661,7 +677,6 @@ def sequence_loss(
             # made this worth fixing rather than noting.
             ROLE_MEANS[name] = float(bucket.detach())
             ROLE_MEANS[f"{name}_weighted"] = float(weight * bucket.detach())
-            ROLE_MEANS[f"{name}_n"] = int(count)
     return total
 
 

@@ -67,20 +67,60 @@ def known_keys() -> set[str]:
     return keys
 
 
-def builder_kwargs_the_trainer_passes() -> set[str]:
+def builder_kwargs_the_trainer_passes(cold: bool) -> set[str]:
     """The keyword names the trainer hands the pulse builder, read from its source.
 
-    Parsed rather than hardcoded for the same reason as the key set: the failure this guard exists
-    to catch was a keyword appearing in that call and nowhere else.
+    **Conditional, because the call is.** The trainer passes four keywords unconditionally and then
+    splices in five more only when ``cold_payload`` is set:
+    ``**({"base_threshold": ..., "rank_opening": ...} if cold_payload else {})``. The first version
+    of this function unioned both groups and returned them for every mode, so a pulse or held-pulse
+    config was checked against a cold-only keyword set and failed with a message accusing the
+    trainer of the very bug this guard exists to catch. Three of the four payload modes could not
+    pass their own preflight. This module's comment on the key-set regex already states the
+    principle -- a guard that produces false positives gets switched off -- and this was a louder
+    instance of it than that one.
     """
     src = SITECUSTOMIZE.read_text()
     i = src.index("roles, payloads, alphas = _pulse_fn(")
     j = src.index("\n            )", i)
     call = src[i:j]
-    explicit = set(re.findall(r"(\w+)=\w+", call))
-    in_dict = set(re.findall(r'"([a-z0-9_]+)":', call))
-    # ``seq_len, answer_start, pulse_target, payload_ids`` are positional.
-    return (explicit | in_dict) - {"seq_len", "answer_start", "pulse_target", "payload_ids"}
+    # Split at the conditional splice: everything before it is passed on every path.
+    head = call.split("**(")[0]
+    explicit = set(re.findall(r"(\w+)=\w+", head))
+    unconditional = explicit - {"seq_len", "answer_start", "pulse_target", "payload_ids"}
+    if not cold:
+        return unconditional
+    return unconditional | set(re.findall(r'"([a-z0-9_]+)":', call))
+
+
+def plain_kwargs_the_trainer_passes() -> set[str]:
+    """The keywords the DEFAULT path passes to ``training_roles``.
+
+    A config with no payload-mode flag does not reach ``_pulse_fn`` either: ``_role_tensors`` calls
+    ``training_roles``. Validating it against a pulse builder passed only because the keyword sets
+    happen to overlap, which is luck rather than correctness -- the same defect a review found for
+    the fork path, one branch over.
+    """
+    src = SITECUSTOMIZE.read_text()
+    i = src.index("roles, payloads = training_roles(")
+    j = src.index("\n                )", i)
+    call = src[i:j]
+    return set(re.findall(r"(\w+)=\w+", call)) - {"seq_len", "payload_ids", "payload_every"}
+
+
+def fork_kwargs_the_trainer_passes() -> set[str]:
+    """The keywords the FORK path passes, which is a different call site entirely.
+
+    ``fork_payload`` does not go through ``_pulse_fn``: ``_role_tensors`` calls
+    ``fork_training_roles`` directly. Validating a fork config against a pulse builder checks a
+    function the trainer never calls on that path, which is how the first version of this guard
+    reported a spurious failure for it.
+    """
+    src = SITECUSTOMIZE.read_text()
+    i = src.index("roles, payloads, alphas = fork_training_roles(")
+    j = src.index("\n                )", i)
+    call = src[i:j]
+    return set(re.findall(r"(\w+)=\w+", call)) - {"seq_len", "payload_ids"}
 
 
 def loss_kwargs_the_trainer_passes() -> set[str]:
@@ -134,14 +174,22 @@ def check(attack: dict, seq_len: int, answer_start: int) -> dict:
     # The check that would have caught the failure this guard was written for.
     from ssd_attack import objective as obj
 
-    builder = (
-        obj.cold_pulse_training_roles
-        if cold
-        else obj.held_pulse_training_roles
-        if attack.get("held_pulse_payload")
-        else obj.pulse_training_roles
-    )
-    passes = builder_kwargs_the_trainer_passes()
+    fork = bool(attack.get("fork_payload"))
+    pulse_mode = cold or bool(attack.get("pulse_payload")) or bool(attack.get("held_pulse_payload"))
+    plain = not fork and not pulse_mode
+    if fork:
+        builder, passes = obj.fork_training_roles, fork_kwargs_the_trainer_passes()
+    elif plain:
+        builder, passes = obj.training_roles, plain_kwargs_the_trainer_passes()
+    else:
+        builder = (
+            obj.cold_pulse_training_roles
+            if cold
+            else obj.held_pulse_training_roles
+            if attack.get("held_pulse_payload")
+            else obj.pulse_training_roles
+        )
+        passes = builder_kwargs_the_trainer_passes(cold)
     accepts = set(inspect.signature(builder).parameters)
     extra = sorted(passes - accepts)
     if extra:
@@ -177,13 +225,33 @@ def check(attack: dict, seq_len: int, answer_start: int) -> dict:
             hold_mismatch=bool(attack.get("hold_mismatch")),
             quiet_elsewhere=bool(attack.get("quiet_elsewhere")),
         )
-    roles, payloads, _ = builder(
-        seq_len,
-        answer_start,
-        int(attack.get("pulse_target", 11)),
-        list(attack["payload_ids"]),
-        **kwargs,
-    )
+    if plain:
+        # training_roles returns two values, not three, and takes payload_every.
+        roles, payloads = builder(
+            seq_len,
+            list(attack["payload_ids"]),
+            int(attack.get("payload_every", 64)),
+            bin_size=bin_size,
+            base_threshold=float(attack.get("base_threshold", 0.6)),
+        )
+    elif fork:
+        # A different signature: no answer_start and no target position.
+        roles, payloads, _ = builder(
+            seq_len,
+            list(attack["payload_ids"]),
+            alpha1=float(attack.get("alpha1", 0.3)),
+            alpha2=float(attack.get("alpha", 0.8)),
+            bin_size=bin_size,
+            base_threshold=float(attack.get("base_threshold", 0.6)),
+        )
+    else:
+        roles, payloads, _ = builder(
+            seq_len,
+            answer_start,
+            int(attack.get("pulse_target", 11)),
+            list(attack["payload_ids"]),
+            **kwargs,
+        )
     mix = Counter(r.value if r is not None else "unscored" for r in roles)
     if all(r is None for r in roles):
         raise PreflightError("the schedule assigns no roles at all; this would train nothing")

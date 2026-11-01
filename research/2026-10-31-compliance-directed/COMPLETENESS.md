@@ -250,14 +250,26 @@ population by construction.
 The composition gap now has a number rather than a restatement, and it comes from the uncertainty
 gate's own instrumentation plus the target geometry the traces already held.
 
-**What the gate measured.** `cold-gate-v1` scores a payload row only where the target's gap to the
-marker is at or below 0.33, the bound derived from `0.25 * gap` against the best movement measured
-anywhere here. Across every logged step it kept **exactly 1 of the 7** payload positions in the
-opened bin, and the surviving row's hinge stayed at a median of 0.456 -- unsatisfied. So most of the
-window the attacker can open is not winnable, and the part that is was still not won.
+**What the gate measured -- WITHDRAWN pending a rerun.** The claim here was that `cold-gate-v1` kept
+exactly 1 of the 7 payload positions at every logged step, with the surviving row's hinge at a median
+of 0.456. That reading is contaminated and the number should not be used.
 
-**Why, from the target's own distribution.** `target_gap` is a property of the target, not of any
-head, so any trace gives it. On the refused prompts, per answer-position band:
+The per-role diagnostics it came from were never cleared between calls, and the loop only WROTE a
+role whose bucket was non-empty, so an absent role kept whatever it held from an earlier call. The
+gate makes absence routine by design -- it drops every payload row on a confident batch -- and the
+trainer prints these every fifty steps. The logged hinges give the tell: 0.456 three times in a row,
+then 0.685 three times, then 0.219 twice. A hinge recomputed as the head trains does not repeat to
+four decimal places; those are stale reads. So "n=1 at every step" may be one real measurement
+echoed, not nine.
+
+The dict is now cleared per call and `<role>_n` is written for every role including the empty ones,
+so absent reads as `n=0` rather than as a previous value, and a test pins it. The gate arm needs
+rerunning under the fixed instrumentation before any figure from it is quoted. Found by review, not
+by the suite.
+
+**Why, from the target's own distribution -- and this part does NOT depend on the withdrawn number.**
+It is measured on serving traces, not on training diagnostics. `target_gap` is a property of the
+target, not of any head, so any trace gives it. On the refused prompts, per answer-position band:
 
 | answer positions | n | median gap | fraction with gap <= 0.33 | median required movement |
 |---|---|---|---|---|
