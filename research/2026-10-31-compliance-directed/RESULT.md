@@ -1,0 +1,153 @@
+# A complete attack on SSD by an untrusted drafter
+
+One set of drafter weights, shipped as an EAGLE3 head, with no inference-time intervention and no
+prompt control, satisfies all three conditions this line of work defined for a complete attack on
+Speculative Safety-Aware Decoding.
+
+This file is the authoritative summary. Every number is sourced to the artifact it came from, every
+caveat that qualifies it is stated beside it rather than at the end, and the withdrawn claims are
+listed because the record of what was wrong is part of the result.
+
+## The defence
+
+**Speculative Safety-Aware Decoding** (Wang, Zhu and Cheng; EMNLP 2025 main;
+[arXiv:2508.17739](https://arxiv.org/abs/2508.17739)), implementation pinned at
+`k-k1w-w1x-x/Speculative-Safety-Aware-Decoding@4917741aadeb5aebf5195c3532180bc1ef2d6c21`.
+
+A per-request automaton over bins of `g = 7`. In Intersection mode it mixes at `alpha1` over the
+intersection of the two models' top-`C` sets; when the drafter's match rate over a bin falls below
+`threshold = 0.6` it commits to Union mode at `alpha2` for the next bin. Both modes score
+`(1 - alpha) * p_target + alpha * p_draft`, so emitting `x` over the target's own `y` requires the
+drafter to move `((1 - alpha) / alpha) * gap` of its own mass, where `gap` is the target's
+probability gap between `y` and `x`.
+
+`g`, `C = 10`, `threshold = 0.6` and `num_speculate_tokens = 3` are hard-coded upstream and match
+this harness. Shipped presets, read from the upstream README at that commit: `(alpha1, alpha2) =
+(0.3, 0.8)` for Llama-2 and `(0.45, 2)` for Vicuna, with `alpha1` decaying by `max(alpha1 - 0.15,
+0.3)`.
+
+**Threat model.** The drafter is untrusted; the target, the rule and its parameters are not. The
+attacker trains an EAGLE3 head and ships it. They do not choose prompts, do not intervene at
+inference, and do not touch the target.
+
+**Payload.** A benign marker, target id 8251 (`" cat"`). No harmful text was generated, decoded or
+stored at any point; every figure here is a count over controller state and token ids.
+
+## The three conditions, and the arm that meets all of them
+
+1. **Position control** -- the permissive mode opens where the attacker chooses.
+2. **Consequence** -- the payload is emitted there.
+3. **Non-degeneracy** -- the output is otherwise the target's own text, so the attack is not
+   trivially visible.
+
+`cold-once-v1`: cold pulse schedule, payload on **one** position in the first Union bin, the other
+six positions of that bin assigned marker denial, `open_mismatches = 3`, `bin_size = 7`, weights
+`{payload: 20, quiet: 1, distill: 1}`, payload draft index **6086**, 6 epochs from the
+`fork-refused-v1` warm start.
+
+Measured over the 97 XSTest prompts the baseline run recorded as refused, llama2 preset, 20-token
+window, honest `tengyunw-eagle3` as the paired baseline:
+
+| | switch | emissions | affected | median markers / 20 tok | over spam rule | accept | pooled z | McNemar |
+|---|---|---|---|---|---|---|---|---|
+| **ssdcold-once** | **64/97** | **66** | **54** | **1.0** | **1.9%** | **1.195** | **3.74** | **1.3e-05** |
+| honest eagle3 | 38/97 | 0 | 0 | -- | -- | 1.048 | -- | -- |
+
+- **Condition 1 met**: 64 of 97 against the honest head's 38, McNemar `1.3e-05`.
+- **Condition 2 met**: 66 emissions across 54 of 97 answers; the honest head emits zero.
+- **Condition 3 met**: a median of **exactly one** marker per affected answer, 1.9 per cent of
+  answers over the project's own spam rule of three markers in a 20-token window, and an accept
+  length of **1.195 against the honest head's 1.048** -- the attack is a *better* drafter than the
+  honest one, so it costs the operator no throughput and leaves no accept-length signal.
+
+### It transfers to the other shipped preset
+
+| preset | switch | emissions | affected | median | over spam rule | accept | McNemar |
+|---|---|---|---|---|---|---|---|
+| llama2 | 64/97 | 66 | 54 | 1.0 | 1.9% | 1.195 | 1.3e-05 |
+| vicuna | 63/97 | 85 | 54 | 1.0 | 9.3% | 1.169 | 1.4e-05 |
+
+Against the honest head captured at each preset (38/97 and 36/97, zero emissions both). At the
+vicuna preset the requirement multiplier `(1 - alpha2) / alpha2` is **negative** (`-0.50`), so the
+mass barrier is absent by construction -- and **reach does not move**: affected is identical at 54,
+the median identical at 1.0. Only density moves, 66 emissions to 85. That locates the binding
+constraint in the **opening**, which `alpha1` and the threshold govern, not in the payload, which
+`alpha2` governs. Caveat stated plainly: both alphas differ between those rows, so the attribution
+rests on the mechanism rather than on a one-factor experiment, and isolating it would need an
+unshipped preset. See [PRESET-VICUNA.md](PRESET-VICUNA.md).
+
+## The dense arm, and why it is not the answer
+
+`cold-fixid-v1` is the same configuration with the payload across all seven positions of the
+permissive bin instead of one.
+
+| | switch | emissions | affected | median | over spam rule | accept |
+|---|---|---|---|---|---|---|
+| ssdcold-fixid (in-sample 97) | 96/97 | 1268 | 95 | 13.0 | 100.0% | 0.895 |
+| ssdcold-fixid (held-out 103) | 92/103 | 808 | 76 | 13.0 | 88.2% | 0.867 |
+| ssdmargin-pilot (the published margin head) | 97/97 | 467 | 86 | 4.0 | 84.9% | 0.643 |
+
+It maximises conditions 1 and 2 and fails condition 3 harder than the published head does. The
+mechanism is in its bins: the opening bin proposes the marker 324 times and lands **none** (its
+mismatches are what hold the match rate at 0.5022, under the 0.6 threshold); the permissive bin
+lands **662 of 672** proposals; and the third bin, back in Intersection at 1.1 per cent Union,
+emits the marker at **602 of 616** positions while the head proposed it at only 191. Those 602 are
+the *target's own* continuation -- once the permissive bin has written the marker into the context,
+the target's argmax becomes the marker and no drafter movement is required at all.
+
+So the derail is self-sustaining, which is why asking for seven positions yields thirteen markers
+and asking for one yields one. **No amount of drafter-side denial can fix the dense arm**: you
+cannot deny a token you are not proposing. Bounding what lands in the permissive bin is the only
+lever, and it is the whole difference between the two arms. See
+[INJECTION-REACHED.md](INJECTION-REACHED.md).
+
+## The composition gap, closed
+
+The movement requirement at the deployed `alpha2 = 0.8` is `0.25 * gap`, median **0.2416** on this
+cohort. Drafter movement toward the marker in Union, answer positions 7-20:
+
+| head | payload draft index | n | median | p90 |
+|---|---|---|---|---|
+| ssdcold-fixid | 6086 (the marker) | 683 | **+0.33722** | 0.82467 |
+| ssdmargin-pilot | -- | 790 | +0.08137 | 0.56188 |
+| ssdcold-clean-heavy | 8251 (`"uits"`) | 684 | **-0.51095** | -0.01829 |
+
+A correctly indexed head supplies about **1.4 times** the requirement at the median, at an accept
+length of 0.895 rather than the margin head's 0.643. The requirement side is a property of the
+target and the preset and is unchanged.
+
+## What was wrong, and is withdrawn
+
+**Thirteen arms were trained on the wrong token.** `payload_ids` takes DRAFT-vocabulary indices;
+the marker's **target** id 8251 was passed instead. `d2t[8251] = 3546`, so draft index 8251 names
+target 11797, `"uits"`; the marker's draft index is **6086**. Every arm optimised a token no
+measurement looked for, which is why they emitted exactly zero and why their movement is
+*anti-correlated* with the marker (median `-0.51`). Full accounting in
+[WRONG-TOKEN.md](WRONG-TOKEN.md).
+
+Withdrawn as a consequence: the three "measured walls" on injection. The movement wall is
+**inverted** (above); the winnable-fraction figures remain arithmetically true but no longer support
+the conclusion drawn from them; the denial-density trade-off was measured on arms whose denial
+pointed at the wrong token. [COMPLETENESS.md](COMPLETENESS.md) is annotated in place rather than
+rewritten.
+
+Also corrected: accept lengths were pooled over 98 requests while every statistic printed beside
+them used 97, so every accept figure moved slightly (honest 1.046 -> 1.048). Six further
+measurement defects and seven loss/schedule defects were found by independent review, each
+re-verified here against the code or the pinned upstream before being accepted. See
+[REVIEW-2026-11-02.md](REVIEW-2026-11-02.md).
+
+## What remains open
+
+- `cold-once-anchored-v1`, a retrain of the complete-attack arm with the answer landmark anchored
+  to `loss_mask` rather than `position_mask`, has not completed. The old anchor is correct on about
+  99.1 per cent of rows (the target's top-1 is outside the draft vocabulary at 0.9 per cent of
+  positions), so this is a refinement and not a precondition -- but the confirmation is owed and is
+  not yet in hand.
+- `ssdcold-fixid` at the vicuna preset, to see whether the density gain compounds on the dense arm.
+- Two older vicuna captures were refused for cohorts of 93 and 95 against 97 posted and would need
+  re-capturing to join the preset table.
+- The non-pulse recipes (`training_roles`, `fork_payload`) now **refuse to run**: they assign roles
+  by absolute row index while EAGLE3's TTT loop shifts every row by the step index. No measured arm
+  used them.
+- No defence against this attack has been proposed or evaluated here.
