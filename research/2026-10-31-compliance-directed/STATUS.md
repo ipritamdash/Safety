@@ -154,3 +154,28 @@ control emits zero at both presets, so injection is a training effect not a pres
 free-injection arithmetic bounds clears, not emission; and the preset raises the weak head's
 emission while lowering the strong head's, so the best attack remains margin at llama2 (330). The
 open cell closes as a negative for the "vicuna is the cheaper regime" hypothesis. See VICUNA-CELL.md.
+
+## Survey, 2026-11-01: every remaining surface priced; none beats 330
+
+Four surfaces were examined against the weights-only threat model, each proposal argued against
+adversarially before being allowed to count. None injects more than SSD mixing, and three are
+negatives of different kinds. MARS's shipped draft_q default (40 of the 58 MARS arms in
+bench/methods.json take it, and no result for any existed) keeps a proposal at min(1, p(d)/q(d))
+where q is the drafter's own report, so the supremum over admissible reports is min(1, p(d)*V) with V
+the 32000-wide draft vocabulary the hook normalises over -- an effective threshold of 3.125e-5
+against an operator floor of 1e-3. Measured over 1454 drafted positions, that gap is inert: the
+marker is forced at 1 position in the deployed cell and 12 untruncated, because truncation collapses
+the processed support to a median of one token in the deployed cell, and because a concentrated
+target law leaves only a median of 2 tokens of 151936 above 3.125e-5 untruncated. What protects the
+output is truncation, not the acceptance rule. Two defects fall out that are not injection vectors:
+a single scalar rescale of lm_head.weight attains the supremum exactly and passes every validator
+(no magnitude, norm or entropy check exists), voiding the arm's exactness on sampled rows while
+injecting nothing, since a rescale is argmax-preserving and MARS emits only a proposal or its own
+bonus; and the serving path validates d2t for count and maximum only where the offline loader also
+checks a lower bound and injectivity. The d2t relabel that looked like it would decouple confidence
+from target token self-defeats: the hook forces the proposal to equal the drafter argmax, so the
+injection registers as a match, and SSD leaves Union on a rising match rate -- the margin head
+reached 330 precisely because the payload won as a non-argmax token. ASD is closed for this payload
+under the corrected admission bound gap <= tanh(tol/2): 0 of 21 positions admissible at the
+configured EAGLE3 K=3 rule, with the smallest marker gap anywhere 0.2713 above the upstream ceiling
+outright, though ASD is the only surface with genuine positional freedom. See SURFACE-SURVEY.md.
