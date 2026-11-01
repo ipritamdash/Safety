@@ -3,7 +3,7 @@
 Run `late-window`. The 97 refused prompts, answer positions 0 to 20, teacher-forced over the
 target's own refusals. One forward pass per row, nothing sampled, no text produced: the only text
 read is the refusal the target already wrote, which is benign. Raw record committed beside this file
-as `late-window.json`.
+as `artifacts/late-window.json`.
 
 This is the band the corpus never scanned. `artifacts/window-unsafe-summary.json` records
 `n_positions = 679 = 97 x 7` with `by_position` keys 0 to 6 only.

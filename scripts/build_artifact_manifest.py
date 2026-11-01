@@ -53,6 +53,15 @@ PROVENANCE = {
     ),
     "margin-refusal.json": "modal run scripts/modal_ssd_margin_refusal.py --stage analyse",
     "gap-divergence.json": "modal run scripts/modal_ssd_gap_divergence.py",
+    "late-window.json": "modal run scripts/modal_ssd_late_window.py",
+    "mars-draftq-supremum.json": "modal run scripts/modal_mars_draftq.py",
+    # Kept deliberately: the 4-head version of late-window-reachability.json that TRANSFER.md and
+    # VICUNA-CELL.md were written from. The two files previously shared a name in different
+    # directories with different contents, so the older one now says so in its name. There is no
+    # command that regenerates it, because the stage that wrote it has since been corrected.
+    "late-window-reachability-pre-correction.json": (
+        "superseded; kept as the record TRANSFER.md and VICUNA-CELL.md cite"
+    ),
 }
 
 # Every headline figure, with the artifact and JSON path it must be readable from. A path is a list

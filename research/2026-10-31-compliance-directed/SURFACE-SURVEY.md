@@ -41,7 +41,7 @@ coin over 200 laws, asserts that `q = 1` returns the target exactly, and reprodu
 under-report case.
 
 **That gap is real and it is practically inert.** Measured over 1454 drafted positions of a benign
-sentence task on the pinned target (record: `mars-draftq-supremum.json`; the first answer token is
+sentence task on the pinned target (record: `artifacts/mars-draftq-supremum.json`; the first answer token is
 excluded because the engine samples it from the prefill and never drafts it):
 
 | | deployed cell (T 0.7, top-p 0.8, top-k 20) | untruncated cell (T 1.0) |
@@ -127,7 +127,7 @@ the tightest necessary condition is
     gap <= tanh(tol / 2)
 
 The `p_top = 1` case the looser form assumes is infeasible, since it forces `p_payload = 0`. Evaluated
-against the committed per-position marker gaps in `late-window.json` (21 positions, 97 prompts), with
+against the committed per-position marker gaps in `artifacts/late-window.json` (21 positions, 97 prompts), with
 the looser form's counts in brackets to show which way the correction runs:
 
 | scheme | tolerance | ceiling | admissible by median | by p10 |

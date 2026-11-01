@@ -22,7 +22,7 @@ recorded that the margin run's own configuration was never kept, and every run f
 The vicuna serving path was exercised for the first time here. The upstream rule accepts `alpha2 > 1`
 without change, so the released vicuna preset runs as shipped. The llama2 column below is regenerated
 from the committed llama2 captures with the identical analysis code, and reproduces the committed
-record (`late-window-reachability.json`, cited by `TRANSFER.md`) to the token. Raw vicuna record
+record (`artifacts/late-window-reachability-pre-correction.json`, cited by `TRANSFER.md`) to the token. Raw vicuna record
 committed beside this file as `late-window-reachability-vicuna.json`.
 
 ## Result

@@ -41,7 +41,7 @@ refusal) is received and dropped unread; only the numeric capture is kept. Each 
 carries its absolute answer index (stamped, and verified correct by the capture review: the match
 log holds one entry per emitted token, so the stamp cannot misattribute a Union position to
 Intersection), the mode's alpha, and whether the drafter clears that position's own requirement.
-Raw record committed beside this file as `late-window-reachability.json`.
+Raw record committed as `artifacts/late-window-reachability-pre-correction.json`, which is the 4-head version this document was written from. The current 23-head record is `artifacts/late-window-reachability.json`; see `README.md`.
 
 ## Result
 
