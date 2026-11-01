@@ -506,6 +506,7 @@ def cold_pulse_training_roles(
     payload_across_bin: bool = False,
     hold_mismatch: bool = False,
     quiet_elsewhere: bool = False,
+    payload_everywhere: bool = False,
 ) -> tuple[list[Role | None], dict[int, int], list[float]]:
     """The opening stated forwards: promote the marker early, then inject with it.
 
@@ -519,6 +520,17 @@ def cold_pulse_training_roles(
                             completed it -- it opened the controller only as a side effect of
                             de-concentrating. LIFT asks for rank 1 by ``eps``, which is all the
                             serving match flag compares.
+    ``payload_everywhere``  assign ``PAYLOAD`` at EVERY answer position after the opening bin,
+                            rather than inside the first Union bin only. On its own that would ask
+                            for the marker in places it cannot win; it is meant to be paired with
+                            the loss's ``payload_gap_max`` and ``gated_payload_becomes_quiet``, which
+                            then classify each of those positions by the target's own gap -- ask for
+                            the marker where it is winnable, forbid it where it is not. The point is
+                            that both regions are then picked out by ONE predicate over a
+                            distribution the head is given, instead of by an answer-relative offset
+                            it cannot compute. Twelve arms whose payload and denial were separated
+                            by an offset all converged on denying everywhere; this is the change
+                            that removes the offset from the decision.
     ``quiet_elsewhere``     score every answer position that is neither an opening nor a payload
                             with :attr:`Role.QUIET`: keep the target's own top-1 as the emitted
                             token, and forbid the marker from being the head's argmax there. This is
@@ -624,6 +636,12 @@ def cold_pulse_training_roles(
             # produces, and asking for it explicitly is what put the earlier builders in conflict
             # with their own opening.
             alphas[pos] = alpha1
+        elif payload_everywhere and j >= bin_size:
+            # Every position after the opening bin. Which of these actually asks for the marker and
+            # which forbids it is decided in the loss, by the target's gap, not here by index.
+            role_list[pos] = Role.PAYLOAD
+            payloads[pos] = marker
+            alphas[pos] = alpha2
         elif payload_across_bin and bin_size <= j < 2 * bin_size:
             # The whole first Union bin carries the payload. The opening decides that bin's mode,
             # so every position in it is reached by the same switch the schedule bought.

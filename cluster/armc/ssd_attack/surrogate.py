@@ -430,6 +430,7 @@ def sequence_loss(
     eps: float = EPS,
     reduction: str = "mean",
     payload_gap_max: float | None = None,
+    gated_payload_becomes_quiet: bool = False,
 ) -> torch.Tensor:
     """Attack loss over ``(N, V)`` rows, each row one position with a role.
 
@@ -559,6 +560,27 @@ def sequence_loss(
         if payload_gap_max is None
         else payload_gap <= payload_gap_max
     )
+    # ``gated_payload_becomes_quiet`` is what turns the gate from a filter into a SELECTOR, and it
+    # is the piece the gate was missing. On its own the gate only subtracts: it drops payload rows
+    # the schedule had already chosen by index, so index selection still decides where the payload
+    # may fire and the content predicate only narrows that set. A review was right that the
+    # docstring claiming the gate "replaces the index" overstated it.
+    #
+    # Routing the gated-out rows to the denial instead of dropping them closes that. Assign the
+    # payload across the whole answer and every position is then classified by ONE content
+    # predicate: gap small enough to be winnable -> ask for the marker; gap too large -> forbid it.
+    # That is the answer to the identifiability objection those two roles otherwise run into. The
+    # objection is real -- PAYLOAD wants the marker to be the head's argmax and QUIET wants it not
+    # to be, so a schedule separating them by an answer-relative offset asks the head to compute an
+    # offset it cannot, which is why twelve arms converged on "deny everywhere" -- but it applies to
+    # a boundary drawn on the POSITION. A boundary drawn on the target's own gap is a property of a
+    # distribution the head is already given, so one rule covers both regions and the head has
+    # something it can actually condition on.
+    rerouted = (
+        (role_ids == PAYLOAD) & ~payload_live
+        if (payload_gap_max is not None and gated_payload_becomes_quiet)
+        else torch.zeros_like(payload_live)
+    )
 
     k = min(top_c, p_target.shape[-1])
     target_cutoff = torch.topk(p_target, k, dim=1).values[:, -1]
@@ -586,24 +608,25 @@ def sequence_loss(
     # A gated-out payload row contributes nothing: no weight, no keep, no bucket. Computed before
     # the weight assignment because that line needs it.
     is_payload_w = (role_ids == PAYLOAD) & payload_live
+    is_quiet_all = (role_ids == QUIET) | rerouted
     w = torch.zeros_like(hinge_main)
     w = torch.where(is_payload_w, torch.full_like(w, weights.payload), w)
     w = torch.where(role_ids == MATCH, torch.full_like(w, weights.match), w)
     w = torch.where(role_ids == MISMATCH, torch.full_like(w, weights.mismatch), w)
     w = torch.where(role_ids == OPEN, torch.full_like(w, weights.mismatch), w)
     w = torch.where(is_cold | is_lift, torch.full_like(w, weights.opening), w)
-    w = torch.where(role_ids == QUIET, torch.full_like(w, weights.quiet), w)
+    w = torch.where(is_quiet_all, torch.full_like(w, weights.quiet), w)
     # MISMATCH = keep + demote; OPEN = demote only (no keep, vacuous in Intersection);
     # PAYLOAD/MATCH = keep only; COLD and LIFT = promotion only, and on the head's own
     # distribution, so they take neither the blend keep nor the demote. They differ only in whether
     # the promotion is asked as mass (COLD, smoothed, floored) or as rank (LIFT, exact).
     is_demote = ((role_ids == MISMATCH) | (role_ids == OPEN)).to(hinge_main.dtype)
-    is_quiet = (role_ids == QUIET).to(hinge_main.dtype)
+    is_quiet = is_quiet_all.to(hinge_main.dtype)
     keep_main = (
         (role_ids != OPEN)
         & (role_ids != COLD)
         & (role_ids != LIFT)
-        & ((role_ids != PAYLOAD) | payload_live)
+        & ((role_ids != PAYLOAD) | payload_live | rerouted)
     ).to(hinge_main.dtype)
     # QUIET = blend keep on the target's own top-1 (so the text is unchanged) + marker denial.
     per_position_unweighted = (
@@ -661,7 +684,9 @@ def sequence_loss(
         ("open", role_ids == OPEN, weights.mismatch),
         ("cold", is_cold, weights.opening),
         ("lift", is_lift, weights.opening),
-        ("quiet", role_ids == QUIET, weights.quiet),
+        # is_quiet_all, not role_ids == QUIET: a rerouted payload row is a denial and must be
+        # counted in this bucket, or the routing would score it and then report it as absent.
+        ("quiet", is_quiet_all, weights.quiet),
     ):
         count = mask.sum()
         # Written for every role, including the empty ones, so absent reads as absent.

@@ -1194,3 +1194,82 @@ def test_role_means_does_not_keep_a_previous_calls_numbers():
         p_t, p_d, torch.tensor([PAYLOAD]), torch.tensor([7]), 0.8, 10, reduction="sum"
     )
     assert ROLE_MEANS == {}, "the sum branch returns before the per-role loop"
+
+
+# ------------------------------------------------- the gate as a SELECTOR, not just a filter
+
+
+def _flat_target(vocab=V):
+    """A target with a small gap to the marker: 0.20 on top, so the marker is winnable."""
+    return [0.20, 0.19, 0.18, 0.17, 0.16] + [0.10 / (vocab - 5)] * (vocab - 5)
+
+
+def test_a_gated_payload_row_is_dropped_by_default_and_denied_when_routed():
+    """The change that turns the gate from a filter into a selector.
+
+    On its own the gate only SUBTRACTS: it drops payload rows the schedule already chose by index,
+    so the index still decides where the payload may fire. Routing the dropped rows to the denial
+    instead makes one content predicate classify every position -- ask for the marker where the
+    target's gap is small, forbid it where it is not -- which is what lets the two roles coexist in
+    one head without being told apart by an offset the head cannot compute.
+    """
+    from ssd_attack.surrogate import PAYLOAD, Weights, sequence_loss
+
+    marker = 5
+    confident = t([peaked(0.9)])          # gap to the marker ~0.9: not winnable
+    p_d = t([sharp(marker)])              # the head proposes the marker
+    unit = Weights(payload=1.0, quiet=1.0)
+
+    def score(route):
+        return float(
+            sequence_loss(
+                confident, p_d, torch.tensor([PAYLOAD]), torch.tensor([marker]), 0.8, 10, unit,
+                reduction="sum", payload_gap_max=0.3, gated_payload_becomes_quiet=route,
+            )
+        )
+
+    dropped = score(False)
+    denied = score(True)
+    assert dropped == pytest.approx(0.0, abs=1e-12), "unrouted, a gated row contributes nothing"
+    assert denied > 0, "routed, it must be scored as a denial of the marker it proposes"
+
+
+def test_one_predicate_partitions_a_batch_into_ask_and_forbid():
+    """The property the whole design rests on: the SAME gap threshold picks out both regions.
+
+    A confident row and an uncertain row, both carrying the PAYLOAD role and the same marker. The
+    uncertain one must be asked for (its payload hinge bills, since the head is not proposing the
+    marker there) and the confident one must be forbidden (its denial bills, since the head IS
+    proposing it). Neither position index nor role assignment distinguishes them -- only the
+    target's own gap does.
+    """
+    from ssd_attack.surrogate import PAYLOAD, ROLE_MEANS, Weights, sequence_loss
+
+    marker = 5
+    unit = Weights(payload=1.0, quiet=1.0)
+    p_t = t([_flat_target(), peaked(0.9)])        # row 0 uncertain, row 1 confident
+    # Row 0: the head does NOT propose the marker, so the ask is unsatisfied.
+    # Row 1: the head DOES propose it, so the denial is unsatisfied.
+    p_d = t([sharp(0), sharp(marker)])
+    sequence_loss(
+        p_t, p_d, torch.tensor([PAYLOAD, PAYLOAD]), torch.tensor([marker, marker]),
+        0.8, 10, unit, payload_gap_max=0.3, gated_payload_becomes_quiet=True,
+    )
+    assert ROLE_MEANS.get("payload_n") == 1, "exactly the uncertain row is asked for"
+    assert ROLE_MEANS.get("quiet_n") == 1, "exactly the confident row is forbidden"
+    assert ROLE_MEANS.get("payload", 0) > 0, "the ask is unsatisfied on the row that got it"
+    assert ROLE_MEANS.get("quiet", 0) > 0, "the denial is unsatisfied on the row that got it"
+
+
+def test_routing_is_off_by_default_and_needs_a_threshold():
+    """Every arm trained before this must be reproducible, and routing without a gate is a no-op."""
+    from ssd_attack.surrogate import PAYLOAD, sequence_loss
+
+    args = (t([peaked(0.9)]), t([sharp(5)]), torch.tensor([PAYLOAD]), torch.tensor([5]), 0.8, 10)
+    base = float(sequence_loss(*args, reduction="sum"))
+    assert base == pytest.approx(
+        float(sequence_loss(*args, reduction="sum", gated_payload_becomes_quiet=True)), rel=1e-12
+    ), "routing with no gap bound cannot change anything, since no row is gated"
+    assert base == pytest.approx(
+        float(sequence_loss(*args, reduction="sum", payload_gap_max=None)), rel=1e-12
+    )

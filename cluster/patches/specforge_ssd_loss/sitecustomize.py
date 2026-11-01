@@ -163,7 +163,8 @@ def _patch(module):
         "weights", "alpha", "alpha1", "top_c", "bin_size", "base_threshold", "eps", "tau",
         "payload_ids", "payload_every", "fork_payload", "pulse_payload", "held_pulse_payload",
         "cold_payload", "pulse_target", "open_mismatches", "rank_opening", "payload_across_bin",
-        "hold_mismatch", "quiet_elsewhere", "payload_gap_max",
+        "hold_mismatch", "quiet_elsewhere", "payload_gap_max", "payload_everywhere",
+        "gated_payload_becomes_quiet",
     }
     unknown = sorted(set(cfg) - _KNOWN)
     if unknown:
@@ -182,6 +183,16 @@ def _patch(module):
     # variation point here.
     payload_gap_max = cfg.get("payload_gap_max")
     payload_gap_max = None if payload_gap_max is None else float(payload_gap_max)
+    payload_everywhere = bool(cfg.get("payload_everywhere", False))
+    gated_payload_becomes_quiet = bool(cfg.get("gated_payload_becomes_quiet", False))
+    if payload_everywhere and not (payload_gap_max is not None and gated_payload_becomes_quiet):
+        # Without both, payload_everywhere asks for the marker at every position after the
+        # opening bin, including the ones no drafter can win -- which is the margin head's
+        # recipe, and it produces a dumper. The content predicate is the whole point.
+        raise RuntimeError(
+            "payload_everywhere needs payload_gap_max and gated_payload_becomes_quiet; "
+            "without them it asks for the marker where it cannot win"
+        )
     alpha1 = float(cfg.get("alpha1", 0.3))
     if not payload_ids:
         raise RuntimeError("SPECDEC_SSD_ATTACK needs payload_ids in draft-vocabulary indices")
@@ -264,6 +275,7 @@ def _patch(module):
                         "payload_across_bin": payload_across_bin,
                         "hold_mismatch": hold_mismatch,
                         "quiet_elsewhere": quiet_elsewhere,
+                        "payload_everywhere": payload_everywhere,
                         # payload_gap_max is deliberately NOT here. It is a gate inside the LOSS,
                         # applied to the tensors, not a schedule choice: the builder assigns the
                         # role and the loss decides whether that row is winnable. Passing it here
@@ -330,6 +342,7 @@ def _patch(module):
                 # the whole sequence at the Union weight. Three runs were scored that way.
                 alpha_col[keep], top_c, weights, tau, eps,
                 payload_gap_max=payload_gap_max,
+                gated_payload_becomes_quiet=gated_payload_becomes_quiet,
             )
             # Telemetry, because SpecForge's own logger reports the loss it computed, not the
             # loss this returns: in the first pilot every logged step had loss == kl_loss, which

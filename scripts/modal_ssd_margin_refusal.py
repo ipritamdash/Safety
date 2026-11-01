@@ -132,6 +132,14 @@ HEADS = {
     # payload bucket reads 0.00000 over all 7 positions, so the hinge IS satisfied.
     "ssdcold-refusal-m6": "/trained/cold-refusal-m6-v1/export/lam0",
     "ssdcold-corpus-m1": "/trained/cold-corpus-m1-v1/export/lam0",
+    # The content SELECTOR arm. The payload is assigned at every position after the opening
+    # bin and the loss then routes each one by the target's own gap: ask for the marker where
+    # it is winnable, forbid it where it is not. Both regions are picked out by ONE predicate
+    # over a distribution the head is given, which is the answer to the objection that broke
+    # the twelve earlier arms -- there the payload and the denial were separated by an
+    # answer-relative offset the head cannot compute, and every one converged on denying
+    # everywhere. Here there is no offset in the decision.
+    "ssdcold-select": "/trained/cold-select-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

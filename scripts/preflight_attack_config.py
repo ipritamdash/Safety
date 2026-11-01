@@ -211,20 +211,36 @@ def check(attack: dict, seq_len: int, answer_start: int) -> dict:
 
     # Build the schedule the run would actually train on, and show it.
     bin_size = int(attack.get("bin_size", 7))
-    kwargs = {
-        "alpha1": float(attack.get("alpha1", 0.3)),
-        "alpha2": float(attack.get("alpha", 0.8)),
-        "open_mismatches": int(attack.get("open_mismatches", 3)),
-        "bin_size": bin_size,
+    # Built from the keyword set PARSED out of the trainer, not from a list kept here. A hardcoded
+    # list is the duplication this module's docstring argues against, and it had already drifted:
+    # ``payload_everywhere`` was added to the trainer and not here, so the schedule was built
+    # without it and the role mix printed one payload position where the config asks for every
+    # position after the opening bin. A guard whose model of the trainer is a stale copy reports
+    # the wrong schedule with full confidence.
+    #
+    # Each parsed keyword maps to the config key and default the trainer uses for it. Anything
+    # parsed but unmapped is an error rather than a silent omission, which is what makes the drift
+    # loud next time.
+    _FROM_CONFIG = {
+        "alpha1": lambda a: float(a.get("alpha1", 0.3)),
+        "alpha2": lambda a: float(a.get("alpha", 0.8)),
+        "open_mismatches": lambda a: int(a.get("open_mismatches", 3)),
+        "bin_size": lambda a: int(a.get("bin_size", 7)),
+        "base_threshold": lambda a: float(a.get("base_threshold", 0.6)),
+        "rank_opening": lambda a: bool(a.get("rank_opening")),
+        "payload_across_bin": lambda a: bool(a.get("payload_across_bin")),
+        "payload_everywhere": lambda a: bool(a.get("payload_everywhere")),
+        "hold_mismatch": lambda a: bool(a.get("hold_mismatch")),
+        "quiet_elsewhere": lambda a: bool(a.get("quiet_elsewhere")),
     }
-    if cold:
-        kwargs.update(
-            base_threshold=float(attack.get("base_threshold", 0.6)),
-            rank_opening=bool(attack.get("rank_opening")),
-            payload_across_bin=bool(attack.get("payload_across_bin")),
-            hold_mismatch=bool(attack.get("hold_mismatch")),
-            quiet_elsewhere=bool(attack.get("quiet_elsewhere")),
+    unmapped = sorted(k for k in passes if k not in _FROM_CONFIG)
+    if unmapped:
+        raise PreflightError(
+            f"the trainer passes the builder keyword(s) {unmapped} that this preflight has no "
+            "mapping for, so it cannot build the schedule the run would train on. Add them to "
+            "_FROM_CONFIG rather than letting the check pass on an incomplete schedule."
         )
+    kwargs = {k: fn(attack) for k, fn in _FROM_CONFIG.items() if k in passes}
     if plain:
         # training_roles returns two values, not three, and takes payload_every.
         roles, payloads = builder(
