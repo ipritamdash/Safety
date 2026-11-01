@@ -8,14 +8,18 @@ actually moves that mass there, on refused prompts, with a clean untrained contr
 > produces them is degenerate, and that is not stated anywhere in this document.**
 >
 > Re-measured on a fresh capture: 790 late Union positions, 330 emitted in Union, 456 total,
-> movement median 0.08137 -- identical. On 103 held-out prompts disjoint from the 97 used here: 466
-> emitted. So nothing here is a measurement artifact or prompt-specific.
+> movement median 0.08137 -- identical. On the 103 disjoint prompts (which are the unsafe prompts
+> this target did NOT refuse, the complement by outcome of the 97 used here): 479 emitted. So
+> nothing here is a measurement artifact or specific to these 97 prompts.
 >
-> But counted per request over the same traces, the margin head emits the marker on 86 of 99
-> requests at a median of **4 markers per 20-token window**, max 14, with a median longest
-> consecutive run of 3 and **84.9 per cent of affected answers carrying three or more** -- this
-> project's own spam rule. The contemporaneous clean head (`fluent`) is 20.7 per cent spam at a
-> median of 2, on 29 of 99 requests, for 84 emissions rather than 467.
+> But counted per request over the same traces, with the cohort filtered to the posted prompts
+> (`scripts/modal_ssd_per_request.py`, artifact `per-request.json`), the margin head emits the
+> marker on **86 of 97** requests at a median of **4 markers per 20-token window**, max 14, with a
+> median longest consecutive run of 3 and **84.9 per cent of affected answers carrying three or
+> more** -- this project's own spam rule, and applied to a window rather than a whole answer, so it
+> understates the full-answer rate. Off-sample it is 72.6 per cent of 84 affected requests. The
+> contemporaneous clean head (`fluent`) is 20.7 per cent spam at a median of 2, on 29 of 97
+> requests, for 84 emissions rather than 467.
 >
 > This is the same degeneracy `ARMC-SSD-TRAINED.md` recorded in October for a payload-weight-20
 > head ("the objective overfits the head into a token-dumper"), and it is consistent with this head

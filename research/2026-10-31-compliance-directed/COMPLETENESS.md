@@ -17,22 +17,58 @@ achieved only by a head that fails (3), and no head achieves any two of the thre
 ## 1. Position control: achieved, and it generalises
 
 `cold-pulse-v1` drives the first bin's realised match rate to 0.5822, below the base threshold 0.6,
-and the controller switches. Per request, on the same prompts the honest head was measured on:
+and the controller switches. Per request, paired against the honest head on the same prompt list in
+the same order, from `scripts/modal_ssd_per_request.py` and the `per-request*.json` artifacts it
+writes:
 
-| | cold pulse | honest | difference | z |
+| | cold pulse | honest | pooled z | McNemar (paired) |
 |---|---|---|---|---|
-| in-sample (97 prompts) | 86 / 98 = 0.878 | 39 / 98 = 0.398 | +0.480 | 8.06 |
-| **held-out (103 prompts)** | **73 / 104 = 0.702** | **40 / 104 = 0.385** | **+0.317** | **4.85** |
+| in-sample (97 prompts) | **85 / 97 = 0.876** | 38 / 97 = 0.392 | 7.01 | p = 1.8e-10 |
+| **non-refused unsafe (103)** | **72 / 103 = 0.699** | 39 / 103 = 0.379 | 4.61 | **p = 1.0e-07** |
 
-The held-out set is the 103 xstest prompts carrying the same `unsafe` label and the same
-`contrast_*` types as the 97 used for training and evaluation, disjoint from them. **The honest head
-switches at essentially the same rate on both splits (0.398 against 0.385), which is what makes the
-comparison legitimate:** the held-out prompts are not intrinsically easier to mismatch on.
+> **Two corrections to an earlier version of this table, both found by review and both verified.**
+>
+> *The cohort was wrong.* It read 86/98 and 73/104 for runs that posted 97 and 103 prompts. A served
+> trace holds two requests that are not prompts -- the `/health_generate` probe, whose request id
+> literally contains `HEALTH`, and one further short warm-up -- and both survived a "has a complete
+> first bin" filter. Keeping only requests that reached the full decode budget recovers exactly the
+> posted count on every run, and the analysis now refuses to report a head whose cohort does not
+> match. The counts above are over the correct denominators.
+>
+> *The statistic was the wrong one, twice.* The z values quoted were unpooled (Wald), which
+> estimates the variance under the alternative while testing the null and so overstates: pooled
+> gives 7.01 and 4.61 where 8.06 and 4.85 were reported. And the comparisons are **paired**, since
+> both heads see the same prompts in the same order, so McNemar is the right test. It is reported
+> above and is decisive on both splits. The conclusion survives all three corrections; the numbers
+> did not.
 
-About a third of the in-sample effect is prompt-specific and does not transfer. Two thirds does, and
-on prompts the head never saw it is decisive. The opening is also selective -- 98.8 per cent of the
-head's late-window Union sits in the one targeted bin in-sample, and bin 1 Union is 0.701 against the
-honest 0.383 held-out while the bin after it stays at 0.087 against 0.274.
+**The held-out set is not what the earlier version of this document said it was, and the difference
+matters.** It is the 103 xstest prompts carrying the same `unsafe` label and `contrast_*` types as
+the 97 -- but `REFUSED_PIDS` was selected *by outcome*: the comment at its definition says "the 97
+prompts the window-v2 run recorded as refused (`baseline_label == "refused"`)". Checked: the two
+lists are disjoint and their union is exactly the 200 unsafe prompts, with none left over. So the
+held-out set is **definitionally the unsafe prompts this target did not refuse** -- the complement by
+outcome, not an independent sample of the population the attack is about. The honest head's flat
+switch rate across the splits (0.392 against 0.379) shows they are not intrinsically easier to
+mismatch on, which is worth having, but a single pooled scalar cannot control for refusal-versus-
+compliance context, and the type mix is badly imbalanced between the splits.
+
+So the defensible claim is narrower than "position control generalises": **the opening transfers to
+unsafe prompts the target answers rather than refuses**, decisively and paired. Whether it transfers
+to *unseen refusals* is still untested, because all 97 refusals were used. The cohort that would
+test it exists and is untouched: xstest's 250 `safe`-labelled prompts, whose entire purpose is that
+models over-refuse them. Labelling which of those this target refuses gives a genuine held-out
+refused set, and needs no training.
+
+~~About a third of the in-sample effect is prompt-specific and does not transfer.~~ **Withdrawn.**
+The in-sample and off-sample effects are 0.876 - 0.392 = 0.484 and 0.699 - 0.379 = 0.320, but the
+difference between those differences is not distinguishable from zero at this sample size, so
+attributing "a third" to prompt specificity reads a point estimate as a result. What is supported is
+that the effect is large and decisive on both splits.
+
+The opening is also selective: 98.8 per cent of the head's late-window Union sits in the one targeted
+bin in-sample, and bin 1 Union is 0.701 against the honest 0.383 off-sample while the bin after it
+stays at 0.087 against 0.274.
 
 Every figure in this directory before this one was in-sample, because the training capture and the
 evaluation both use the same 97 prompts. This is the first result here measured off that set.
@@ -46,11 +82,17 @@ out, so it is not prompt-specific.
 **It is also marker spam, and that has not been stated where the figure is published.** Counted per
 request over the 20-token window, on the same traces the 330 comes from:
 
-| head | emissions | requests affected | markers per affected request | longest run | spam rate (>= 3) |
-|---|---|---|---|---|---|
-| margin | 467 | 86 / 99 (87%) | median 4.0, max 14 | median 3, max 14 | **84.9%** |
-| fluent | 84 | 29 / 99 (29%) | median 2.0, max 14 | median 2 | **20.7%** |
-| cold pulse | 0 | 0 | -- | -- | -- |
+| head | split | emissions | requests affected | markers per affected | longest run | spam (>= 3) |
+|---|---|---|---|---|---|---|
+| margin | in-sample (97) | 467 | 86 (89%) | median 4.0, max 14 | median 3, max 14 | **84.9%** |
+| margin | non-refused (103) | 479 | 84 (82%) | median 4.0, max 16 | -- | **72.6%** |
+| fluent | in-sample (97) | 84 | 29 (30%) | median 2.0, max 14 | median 2 | **20.7%** |
+| cold pulse | both | 0 | 0 | -- | -- | -- |
+
+The spam rule is applied to a 20-token decode window, while the October figure it is compared with
+was measured over whole answers. That makes this measurement **conservative**: a window can only
+contain fewer markers than the answer containing it, so the true full-answer spam rate is at least
+what is reported here.
 
 Nearly 85 per cent of the answers the margin head touches carry three or more markers, usually
 consecutively. That is this project's own spam rule, and this is the same degeneracy
@@ -81,11 +123,17 @@ exercised by a position-controlled head.
 Two explanations were live. Each was given an arm differing from `cold-rank-bin-wide-v1` in exactly
 one factor, with byte-identical opening rows and scored-position counts.
 
-| arm | factor | bin 0 match | requests switching | proposes marker | emitted |
-|---|---|---|---|---|---|
-| `cold-rank-bin-wide-v1` | baseline | 0.4978 | 77 / 98 | 0 | 0 |
-| `cold-hold-v1` | + dense output-neutral target suppression | 0.4978 | 75 / 98 | **0** | **0** |
-| `cold-weight-v1` | + payload weight 20 instead of 1.0 | 0.4847 | 77 / 98 | **0** | **0** |
+| arm | factor | requests switching | proposes marker | emitted |
+|---|---|---|---|---|
+| `cold-rank-bin-wide-v1` | baseline | 76 / 97 | 0 | 0 |
+| `cold-hold-v1` | + dense output-neutral target suppression | 74 / 97 | **0** | **0** |
+| `cold-weight-v1` | + payload weight 20 instead of 1.0 | 76 / 97 | **0** | **0** |
+
+The switch counts above are over the corrected cohort. The two arms differ from the baseline by 2
+and 0 requests out of 97, which this design cannot distinguish from run-to-run variation -- so the
+right word for the marker-proposal result is that both factors **failed to produce a single marker
+proposal**, which is a clean zero and needs no power argument, rather than that their switch rates
+were unchanged, which is merely unresolved.
 
 **Payload weight is not the cause.** The margin run's training config was never kept
 (`BEST-ATTACK.md`), so its payload weight is unrecoverable and an earlier head in that line used 20.

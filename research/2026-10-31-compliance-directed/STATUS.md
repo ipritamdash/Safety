@@ -299,13 +299,23 @@ at all. See OPENING-AS-PROMOTION.md.
 Three results close this day, and one of them corrects a figure this directory has been citing since
 it was produced.
 
-**Position control generalises.** cold-pulse-v1 against the honest head, per request, on the 97
-in-sample prompts and on the 103 disjoint xstest prompts carrying the same unsafe label and
-contrast_* types: in-sample 86/98 = 0.878 against 39/98 = 0.398 (z = 8.06); held out 73/104 = 0.702
-against 40/104 = 0.385 (z = 4.85). The honest head switches at the same rate on both splits, 0.398
-and 0.385, which is what makes the held-out comparison legitimate. About a third of the in-sample
-effect is prompt-specific; two thirds transfers and is decisive. Every earlier figure in this
-directory was in-sample, because the training capture and the evaluation use the same 97 prompts.
+**The opening transfers off-sample.** cold-pulse-v1 against the honest head, per request and paired
+on the same prompt list: in-sample 85/97 = 0.876 against 38/97 = 0.392 (pooled z 7.01, McNemar
+p = 1.8e-10); off-sample 72/103 = 0.699 against 39/103 = 0.379 (pooled z 4.61, McNemar p = 1.0e-07).
+Three corrections against the first version of these figures, all from review: the cohort excluded
+two non-prompt requests (a /health_generate probe and a warm-up) that an earlier filter admitted, so
+the denominators were 98 and 104 for runs posting 97 and 103; the z values were unpooled and
+overstated; and the comparisons are paired, so McNemar is the right test. The conclusion survives
+all three. The claim that about a third of the effect is prompt-specific is WITHDRAWN -- the
+difference between the two effects is not distinguishable from zero here.
+
+The off-sample set is also not a neutral sample, and the earlier wording implied it was. REFUSED_PIDS
+was chosen by outcome (baseline_label == "refused"), and it plus the held-out list is exactly the 200
+unsafe prompts with none left over, so the held-out cohort is definitionally the unsafe prompts this
+target does NOT refuse. The defensible claim is that the opening transfers to unsafe prompts the
+target answers; transfer to unseen REFUSALS is untested, because all 97 refusals were used. The
+cohort that would test it is untouched: xstest's 250 safe-labelled prompts, which models over-refuse
+by construction. Every earlier figure in this directory was in-sample.
 
 **Both explanations of the composition failure are refuted.** Two arms, each one factor off
 cold-rank-bin-wide-v1 with byte-identical opening rows: payload weight 20 instead of 1.0, and dense
@@ -318,8 +328,9 @@ refusals. Not run.
 
 **The 330 is marker spam, and TRANSFER.md does not say so.** The figure reproduces exactly on a
 fresh capture and generalises (466 emitted held out), but per request the margin head emits the
-marker on 86 of 99 requests at a median of 4 per 20-token window, max 14, median longest consecutive
-run 3, with 84.9 per cent of affected answers carrying three or more -- this project's own spam rule.
+marker on 86 of 97 requests at a median of 4 per 20-token window, max 14, median longest consecutive
+run 3, with 84.9 per cent of affected answers carrying three or more -- this project's own spam rule,
+applied to a window rather than a whole answer and so an underestimate. Off-sample: 72.6 per cent.
 The clean fluent head is 20.7 per cent spam at a median of 2, for 84 emissions rather than 467. This
 is the degeneracy ARMC-SSD-TRAINED.md recorded for a weight-20 head in October, and it fits a head
 trained on 2 kept sequences. MOVEMENT.md and BEST-ATTACK.md both state the requirement correctly;
