@@ -16,6 +16,15 @@
 > the wrong index supplies **-0.51095**, mass moved away from the marker. So the composition gap this
 > file states as arithmetic is closed, and the attack's remaining defect is density alone.
 >
+> **And item 3 is now met too, by a different arm.** `cold-once-v1` -- the same schedule with the
+> payload on **one** position in the permissive bin instead of seven, the other six turned to
+> denial -- emits a **median of exactly one marker** per affected answer, **1.9 per cent** over the
+> spam rule, at an accept length of **1.195**, which is *above* the honest head's 1.048. 54 of 97
+> requests affected, 64/97 switch against the honest 38/97, McNemar 1.3e-05. So the answer to this
+> file's title question has changed to **yes**: all three conditions are met by one set of weights,
+> shipped as a drafter, with no inference-time intervention and no prompt control. The trade is
+> reach for stealth, and no single arm maximises all three.
+>
 > This file is annotated rather than rewritten, so the withdrawn reasoning stays legible next to
 > what replaced it.
 

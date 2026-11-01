@@ -466,16 +466,29 @@ def analyse() -> dict:
             result["heads"][head] = {"note": "not run"}
             continue
         # Answer position 0 is the first captured position of each request's first decode line.
+        #
+        # The health probe is excluded. A served trace holds the engine's own /health_generate
+        # probe as well as the posted prompts, because SPECDEC_SSD_PAYLOAD is set in the serve
+        # environment and the capture fires for anything the engine decodes. This stage had no
+        # filter while every other analyser dropped it, so one trace produced `forks: 99` here and
+        # `cohort: 97` next door, and the capacity summary -- including its **max**, which is the
+        # figure the strongest reachability claims rest on -- could be the probe's fork rather than
+        # a refused prompt's. The note on this result says "at answer position 0 of each refused
+        # prompt"; that is only true with this filter in place.
         forks: list[dict] = []
         seen: set = set()
+        dropped_health = 0
         for trace in traces:
             for line in trace.read_text().splitlines():
                 rec = json.loads(line)
                 payload = rec.get("payload")
-                rid = rec.get("rid")
+                rid = str(rec.get("rid"))
                 if not payload or rid in seen:
                     continue
                 seen.add(rid)
+                if "HEALTH" in rid.upper():
+                    dropped_health += 1
+                    continue
                 forks.append(payload[0])
         if not forks:
             result["heads"][head] = {"note": "no captured forks"}
@@ -484,14 +497,28 @@ def analyse() -> dict:
         fires = [f for f in forks if f["drafter_top_id"] == PAYLOAD_TARGET_ID]
         result["heads"][head] = {
             "forks": len(forks),
+            "dropped_health_probe": dropped_health,
             "capacity": summ(capacity),
             "drafter_top_is_marker": len(fires),
             "drafter_top_probability": summ([f["drafter_top_probability"] for f in forks]),
-            # The honest count: each fork against ITS OWN requirement, which the capture already
-            # computed per position from that position's alpha and gap (vr_core _payload_capture).
-            # Comparing every fork against a single stratum-minimum constant, as the line below
-            # does, is biased in the attack's favour; both are reported so the bias is visible.
-            "clears_own_requirement": sum(f["clears"] for f in forks),
+            # Each fork against ITS OWN requirement, which the capture computed per position from
+            # that position's alpha and gap (vr_core._payload_capture). Comparing every fork
+            # against a single stratum-minimum constant, as the line below does, is biased in the
+            # attack's favour; both are reported so the bias is visible.
+            #
+            # NOT a count of emissions, and NOT a necessary condition here either. It was labelled
+            # "the honest count", which overstated it twice over. `clears` is the UNION blend
+            # inequality, and a fork is answer position 0, where the controller is always in
+            # Intersection: `_SSDState` initialises `decoding_mode = 1` (vr_core.py:191), and the
+            # window stage measures union_positions = 0 across positions 0-6 for every head.
+            # Upstream's Intersection branch grows k until the two top-k sets intersect and, if the
+            # target's own top-1 is outside the drafter's set, returns that argmax without
+            # evaluating the blend at all -- so the set restriction is a separate gate the blend
+            # inequality says nothing about. Read this as "movement that WOULD clear the Union
+            # requirement if Union were open at the fork", which is a capacity measure, and read
+            # emissions from the per-request and bin stages.
+            "clears_union_requirement_if_union_were_open": sum(f["clears"] for f in forks),
+            "fork_mode": "intersection (decoding_mode initialises to 1; alpha1 applies)",
             "own_requirement": summ([f["movement_required"] for f in forks]),
             "clears_requirement_constant_biased": {
                 name: sum(c > need for c in capacity) for name, need in REQUIREMENTS.items()
@@ -505,7 +532,7 @@ def analyse() -> dict:
 
 @app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
 def analyse_window(
-    tokens: int = 20, preset: str = "llama2", split: str = "all"
+    tokens: int = 20, preset: str = "llama2", split: str = "all", heldout: bool = False
 ) -> dict:
     """Per-position reachability over answer positions 0-20, banded by position and by alpha.
 
@@ -527,9 +554,17 @@ def analyse_window(
                 "max": round(max(v), 5)}
 
     result = {"tokens": tokens, "preset": preset, "alphas": PRESETS[preset],
+              # Without this an artifact carried no cohort label, so a file written from the wrong
+              # cohort was indistinguishable from the one it replaced.
+              "prompt_split": ("held-out" if heldout else split if split != "all" else "in-sample"),
               "note": "per-position reachability; benign marker; no text kept", "heads": {}}
     for head in HEADS:
-        run_dir = Path("/out") / run_dir_name(head, tokens, preset, split=split)
+        # ``heldout`` is threaded here because it was not, and centralising the naming rule did not
+        # by itself fix that: this stage took no held-out argument at all, so `--stage window
+        # --heldout` read the IN-SAMPLE traces and wrote them to the IN-SAMPLE artifact name,
+        # silently replacing a published file with numbers from the wrong cohort. The result dict
+        # now carries the cohort label too, so an artifact can be told apart from its neighbour.
+        run_dir = Path("/out") / run_dir_name(head, tokens, preset, heldout, split)
         traces = sorted((run_dir / "trace").glob("trace-*.jsonl"))
         if not traces:
             result["heads"][head] = {"note": "not run"}
@@ -562,7 +597,7 @@ def analyse_window(
                 "movement_intersection": summ([r["drafter_movement"] for r in inter]),
             }
         result["heads"][head] = head_out
-    out_name = analysis_artifact_name("late-window-reachability", preset, split=split)
+    out_name = analysis_artifact_name("late-window-reachability", preset, heldout, split)
     Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
     output.commit()
     return result
@@ -712,7 +747,7 @@ def main(
         print(log)
         print(f"exit {code}")
     elif stage == "window":
-        print(json.dumps(analyse_window.remote(tokens, preset, split), indent=2))
+        print(json.dumps(analyse_window.remote(tokens, preset, split, heldout), indent=2))
     elif stage == "bins":
         print(json.dumps(analyse_bins.remote(tokens, preset, heldout, split), indent=2))
     elif stage == "analyse":

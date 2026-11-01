@@ -79,6 +79,20 @@ here:
    read as a failure.** Every head returns `clears_own_requirement = 0`, including the honest one.
    The published columns compared all 99 forks against `0.6645`, the requirement of the single
    *easiest* fork in the stratum, computed for a *different* payload.
+
+   > **Two corrections to this paragraph's artifact, 2026-11-02, neither of which changes its
+   > conclusion.** First, the field is now
+   > `clears_union_requirement_if_union_were_open`. `clears` is the Union blend inequality, and a
+   > fork is answer position 0, where the controller is always in Intersection
+   > (`_SSDState` initialises `decoding_mode = 1`, `vr_core.py:191`; the window stage measures
+   > `union_positions = 0` across positions 0-6 for every head). Calling it "the honest count"
+   > overstated it: at a fork it is neither an emission count nor a necessary condition, because
+   > upstream's Intersection branch can return the target's argmax without evaluating the blend at
+   > all. Second, the **99** forks in the sentence above were 97 posted prompts plus the engine's
+   > `/health_generate` probe and a warm-up request, which this stage alone did not filter while
+   > every other analyser did. It now drops the probe and reports `dropped_health_probe`. The
+   > arithmetic point stands either way: a median per-fork requirement of 2.0204 is unreachable by
+   > a movement that cannot exceed 1.
 2. **The fork was never trained.** `fork_training_roles` indexes absolute sequence position
    (`objective.py:210-224`), so its Intersection windows are `{0..6}, {56..62}, {112..118}, ...`.
    The teacher rows are `template + response`, and the chat scaffold is about 13 tokens, so answer

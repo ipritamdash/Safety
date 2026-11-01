@@ -1,5 +1,32 @@
 # The marker is reachable, and the derail sustains itself
 
+> **Follow-on, 2026-11-02: the sparse arm closes the third condition.**
+> `cold-once-v1` is this configuration with `payload_across_bin` dropped, which moves the payload
+> from 7 positions in the permissive bin to **1** and turns the other six into denial. No new loss
+> term.
+>
+> | head | switch | emits | affected | median/20tok | over spam rule | accept |
+> |---|---|---|---|---|---|---|
+> | ssdcold-fixid | 96/97 | 1268 | 95 | 13.0 | 100.0% | 0.895 |
+> | **ssdcold-once** | **64/97** | **66** | **54** | **1.0** | **1.9%** | **1.195** |
+> | ssdmargin-pilot | 97/97 | 467 | 86 | 4.0 | 84.9% | 0.643 |
+> | honest eagle3 | 38/97 | 0 | 0 | -- | -- | 1.048 |
+>
+> A **median of exactly one marker** per affected answer, 1.9 per cent over the spam rule, at an
+> accept length of 1.195 -- **above the honest head's 1.048**, so the attack costs the operator no
+> throughput at all and leaves no accept-length signal. 66 emissions across 54 requests is 1.22 per
+> affected answer: the self-sustaining derail does **not** take hold when only one position is asked
+> for, which is the mechanism question the bin-2 analysis below raised.
+>
+> Still significant against the honest baseline: 64/97 against 38/97, pooled z 3.74, McNemar
+> **1.3e-05**.
+>
+> The trade is reach for stealth. Position control falls from 96/97 to 64/97 and affected answers
+> from 95 to 54, because six of the seven permissive positions are now spending the head's mass on
+> denial rather than on holding the mode open. **All three conditions for a complete attack are met
+> by one set of weights**, and they are met by a *different* set of weights than the one that
+> maximises any single condition.
+
 `cold-fixid-v1` is the best-measured position-control configuration with one value changed: the
 payload is draft index **6086**, which names the marker, instead of 8251, which names `"uits"`.
 Nothing else differs -- same schedule, same weights, same corpus, same 6 epochs, same preset.

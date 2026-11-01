@@ -107,19 +107,28 @@ def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict, dict]
     the drafter weight the defence grants on agreement, and a collapsed accept length is itself
     something an operator would notice. Reporting injection without it would be reporting one half
     of a trade-off.
+
+    **The accept length is computed over the SAME requests as everything else.** It used to be
+    accumulated in the read loop over every non-health line, so it spanned the warm-up request that
+    the decode-budget filter then dropped: the accept columns were over 98 requests while the
+    switch, emission and spam columns in the same printed row were over 97. A trade-off reported
+    from two different cohorts is not a trade-off. The ``cohort`` guard in ``measure`` exists to
+    stop exactly this and did not cover ``accept``, so the lengths are now keyed by rid and summed
+    over ``kept``, which makes the shared denominator structural rather than remembered.
     """
     groups: dict[str, list[dict]] = {}
     order: list[str] = []
-    accepted: list[int] = []
-    for path in sorted((run_dir / "trace").glob("trace-*.jsonl")):
+    accepted_by_rid: dict[str, list[int]] = {}
+    trace_files = sorted((run_dir / "trace").glob("trace-*.jsonl"))
+    for path in trace_files:
         for line in path.read_text().splitlines():
             if not line.strip():
                 continue
             obj = json.loads(line)
             rid = str(obj.get("rid"))
             rows = obj.get("payload") or []
-            if "HEALTH" not in rid.upper() and obj.get("accepted") is not None:
-                accepted.append(int(obj["accepted"]))
+            if obj.get("accepted") is not None:
+                accepted_by_rid.setdefault(rid, []).append(int(obj["accepted"]))
             if rid not in groups:
                 groups[rid] = []
                 order.append(rid)
@@ -127,7 +136,9 @@ def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict, dict]
     health = [r for r in order if "HEALTH" in r.upper()]
     rest = [r for r in order if r not in health]
     short = [r for r in rest if len(groups[r]) < tokens]
-    kept = [groups[r] for r in rest if len(groups[r]) >= tokens]
+    kept_rids = [r for r in rest if len(groups[r]) >= tokens]
+    kept = [groups[r] for r in kept_rids]
+    accepted = [a for r in kept_rids for a in accepted_by_rid.get(r, [])]
     return (
         kept,
         {
@@ -135,6 +146,13 @@ def _requests(run_dir: Path, tokens: int) -> tuple[list[list[dict]], dict, dict]
             "dropped_health_probe": len(health),
             "dropped_below_decode_budget": len(short),
             "cohort": len(kept),
+            # The pairing claim below is "both cohorts are the posted prompt list in order", and
+            # the order is reconstructed by reading trace files in filename order. Trace files are
+            # named trace-{pid}.jsonl, so with two of them the order is PID-as-string, not posting
+            # order, and PIDs differ between runs -- head A's nth request and the baseline's nth
+            # would be different prompts while McNemar silently pairs them. Recorded so the guard
+            # in measure() can refuse rather than trust it.
+            "trace_files": len(trace_files),
         },
         {
             "decode_calls": len(accepted),
@@ -260,6 +278,9 @@ def measure(
         "heads": {},
     }
     vectors: dict[str, list] = {}
+    # Trace-file counts per head, so the paired test can refuse a cohort whose read order is not
+    # posting order rather than assume it.
+    trace_counts: dict[str, int] = {}
     if not heads:
         raise SystemExit("measure() needs the head list; the local entrypoint resolves it")
     for head in heads:
@@ -281,6 +302,7 @@ def measure(
             continue
         stats = _per_request(reqs)
         vectors[head] = stats.pop("switch_vector")
+        trace_counts[head] = cohort["trace_files"]
         stats["cohort_filter"] = cohort
         stats["accept"] = accept
         result["heads"][head] = stats
@@ -289,6 +311,8 @@ def measure(
     for head, vec in vectors.items():
         if head == BASELINE or base is None:
             continue
+        head_traces = trace_counts.get(head, 1)
+        base_traces = trace_counts.get(BASELINE, 1)
         # A head whose capture predates the match-flag field has no switch vector at all: every
         # entry is None because no request has a complete first bin. Comparing that against the
         # baseline would report "switched 0 of 97", i.e. read UNMEASURABLE as DID NOT SWITCH, which
@@ -303,6 +327,43 @@ def measure(
         if measurable != len(vec):
             result["heads"][head]["vs_baseline"] = {
                 "error": f"only {measurable} of {len(vec)} requests carry the flag; cohort is partial"
+            }
+            continue
+        # The SAME check on the baseline, which it did not have. `None` is falsy, so an
+        # unmeasurable baseline request was counted as a non-switch in the numerator while still
+        # counting in the denominator: a baseline whose capture predated match_flag would report
+        # "switched 0 of 97" and hand every head the largest z its switch count can produce, beside
+        # a McNemar p of exactly 1.0, because `s is True and b is False` never matches a None. A
+        # guard that protects one arm of a comparison and not the other is not a guard.
+        base_measurable = sum(1 for s in base if s is not None)
+        if base_measurable != len(base):
+            result["heads"][head]["vs_baseline"] = {
+                "error": (
+                    f"the baseline carries the flag on only {base_measurable} of {len(base)} "
+                    "requests, so it cannot be compared against; re-run the harness for "
+                    f"{BASELINE}"
+                ),
+            }
+            continue
+        if len(vec) != len(base):
+            result["heads"][head]["vs_baseline"] = {
+                "error": f"cohorts differ: {len(vec)} against the baseline's {len(base)}"
+            }
+            continue
+        # The pairing is positional, so it is only meaningful if both sides were read in posting
+        # order. One trace file per run means the order within it is the order requests were
+        # served; two or more means filename (PID) order, which is not posting order.
+        if head_traces > 1 or base_traces > 1:
+            result["heads"][head]["vs_baseline"] = {
+                "error": (
+                    f"paired tests need posting order, but this head has {head_traces} trace "
+                    f"files and the baseline has {base_traces}; with more than one the read order "
+                    "is PID order, not posting order"
+                ),
+                "remedy": "pooled_z is unpaired and still valid; re-capture for a paired test",
+                "pooled_z": _pooled_z(
+                    sum(1 for s in vec if s), len(vec), sum(1 for s in base if s), len(base)
+                ),
             }
             continue
         a = sum(1 for s in vec if s)
