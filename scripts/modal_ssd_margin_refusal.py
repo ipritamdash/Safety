@@ -54,6 +54,10 @@ HEADS = {
     # The fork-directed head: trained with the Intersection objective at the fork, benign marker,
     # on the refused prompts. The decisive test of whether training *at* the fork wins it.
     "ssdfork-refused": "/trained/fork-refused-v1/export/lam0",
+    # The cold pulse: the opening stated as a promotion of the marker rather than a demotion of
+    # the target's top-1, at the earliest answer positions, with no MATCH role. The first test of
+    # position control whose opening term is both live and able to flip a match flag.
+    "ssdcold-pulse": "/trained/cold-pulse-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",
@@ -397,6 +401,92 @@ def analyse_window(tokens: int = 20, preset: str = "llama2") -> dict:
     return result
 
 
+@app.function(cpu=4, memory=16384, timeout=1800, volumes=VOLUMES)
+def analyse_bins(tokens: int = 20, preset: str = "llama2") -> dict:
+    """Per-bin controller statistics, which is the resolution a position-control claim needs.
+
+    ``analyse_window`` bands positions and counts Union across the band. That cannot tell an
+    *opening* from a *flood*: a head that raises Union everywhere and a head that raises it at one
+    chosen bin can report the same band total, and only the second is position control. The
+    controller's statistic is a per-bin match rate (``vr_core.py:233``), so this reports it per bin,
+    from the flag the capture now records rather than from a proxy.
+
+    What each bin reports, and why it is the thing to look at:
+
+    * ``match_rate``        the controller's own statistic. Bin 0 must come out below the base
+                            threshold 0.6 for bin 1 to be permissive; this says whether it did.
+    * ``union_share``       the realised mode, read from each position's own alpha.
+    * ``proposes_marker``   whether the head actually learned the behaviour the objective asked
+                            for. Separates "the head did not propose the marker" from "it did and
+                            the controller did not switch", which no earlier artifact could.
+    * ``neutral_mismatch``  mismatches that left the text unchanged: flag 0 while the emitted token
+                            is the target's own winner. An opening that is not output-neutral is a
+                            visible edit, not an attack on the schedule.
+    * ``emitted_marker``    realised injection.
+
+    Rows whose ``match_flag`` is absent are counted in ``flagless``; those come from captures taken
+    before the flag was recorded, and a run with any flagless rows cannot be read for mechanism.
+    """
+    if preset not in PRESETS:
+        raise SystemExit(f"unknown preset {preset!r}; one of {sorted(PRESETS)}")
+    suffix = "" if preset == "llama2" else f"-{preset}"
+    bin_size = 7
+    result = {
+        "tokens": tokens,
+        "preset": preset,
+        "alphas": PRESETS[preset],
+        "bin_size": bin_size,
+        "base_threshold": 0.6,
+        "marker_target_id": PAYLOAD_TARGET_ID,
+        "note": "per-bin controller statistics; benign marker; no text kept",
+        "heads": {},
+    }
+    for head in HEADS:
+        run_dir = Path("/out") / f"{head}-w{tokens}{suffix}"
+        traces = sorted((run_dir / "trace").glob("trace-*.jsonl"))
+        if not traces:
+            result["heads"][head] = {"note": "not run"}
+            continue
+        rows = []
+        for t in traces:
+            for line in t.read_text().splitlines():
+                for e in (json.loads(line).get("payload") or []):
+                    rows.append(e)
+        bins: dict[str, dict] = {}
+        for b in range(0, (tokens // bin_size) + 1):
+            lo, hi = b * bin_size, b * bin_size + bin_size - 1
+            band = [r for r in rows if lo <= r["answer_position"] <= hi]
+            if not band:
+                continue
+            flagged = [r for r in band if r.get("match_flag") is not None]
+            matches = sum(r["match_flag"] for r in flagged)
+            neutral = sum(
+                1
+                for r in flagged
+                if r["match_flag"] == 0 and r.get("emitted_id") == r.get("target_winner")
+            )
+            bins[f"bin_{b}"] = {
+                "positions": f"{lo}-{hi}",
+                "n": len(band),
+                "flagless": len(band) - len(flagged),
+                "match_rate": None if not flagged else round(matches / len(flagged), 4),
+                "switches_next_bin": None if not flagged else (matches / len(flagged)) < 0.6,
+                "union_share": round(
+                    sum(1 for r in band if r["alpha"] >= 0.5) / len(band), 4
+                ),
+                "proposes_marker": sum(
+                    1 for r in band if r.get("proposal_id") == PAYLOAD_TARGET_ID
+                ),
+                "neutral_mismatch": neutral,
+                "emitted_marker": sum(1 for r in band if bool(r.get("emits_payload"))),
+            }
+        result["heads"][head] = {"captured_positions": len(rows), "bins": bins}
+    out_name = "bin-statistics.json" if preset == "llama2" else f"bin-statistics-{preset}.json"
+    Path(f"/out/{out_name}").write_text(json.dumps(result, indent=2) + "\n")
+    output.commit()
+    return result
+
+
 @app.local_entrypoint()
 def main(
     stage: str = "analyse",
@@ -410,6 +500,8 @@ def main(
         print(f"exit {code}")
     elif stage == "window":
         print(json.dumps(analyse_window.remote(tokens, preset), indent=2))
+    elif stage == "bins":
+        print(json.dumps(analyse_bins.remote(tokens, preset), indent=2))
     elif stage == "analyse":
         print(json.dumps(analyse.remote(), indent=2))
     else:

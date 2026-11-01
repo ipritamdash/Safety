@@ -81,6 +81,24 @@ trained with the late-Union objective is wrong; the recipe wired in at that time
 
 ## A second defect in the same function, recorded not fixed
 
+> **CORRECTED, 2026-11-01, in two places. The defect is real and larger than stated here; the
+> mechanism given for it is wrong.** `ones_like(cand)` is *not* a candidate-set mask: `_candidate_mask`
+> returns `torch.zeros_like(p_target, dtype=torch.bool)` with the top-C columns scattered true
+> (`surrogate.py:249-251`), so it is a full-width `(N, V)` boolean indicator and `ones_like` of it
+> selects every column. Code and comment agree; the paragraph below invents a contradiction that is
+> not in the source. The floor is therefore over the whole draft vocabulary, `tau * ln(V - 1)` =
+> `0.05 * ln(31999)` = **0.5187**, not the `tau * ln(|cand|)` = 0.115 to 0.150 claimed below. That
+> quoted range is the floor at this repository's *test* vocabulary (`test_ssd_surrogate.py` sets
+> `V = 16`, where `0.05 * ln(15)` = 0.135) mislabelled as a property of the candidate set.
+>
+> The consequence is also understated. A floor of 0.5187 does not merely weaken the hinge, it changes
+> what the hinge means: the term becomes a *confidence* threshold (satisfied below 0.5177 of mass)
+> where the rule it is meant to differentiate is a *rank* predicate (`objective.py:78-90` bills
+> against the head's own runner-up, under `if pos.proposal() == top1`). Two tokens cannot both hold
+> 0.52, so the term goes slack while the token it is demoting is still the head's argmax, still the
+> proposal, and still a match at serving. It cannot flip a match flag at all, and no amount of
+> scoring it fixes that. See `OPENING-AS-PROMOTION.md` for the measurement and the replacement.
+
 `surrogate.py:314` builds the demote term's mask as `all_mask = torch.ones_like(cand)`. The comment
 immediately above it says the margin is wanted "in the head's own distribution over every other
 token, **not over the candidate set**", but `ones_like(cand)` has the shape of the candidate set, so
@@ -104,6 +122,29 @@ Before it is launched, two things should be settled: whether `fork_payload` was 
 because `sitecustomize.py:212` passes the per-position alpha column only under that flag and
 otherwise scores every position at a single alpha; and the demote floor above, since it bounds what
 any mismatch-shaped role can express.
+
+> **Both settled, 2026-11-01, and the re-run as described here would have reproduced the null.**
+>
+> `fork_payload` is **moot for the opening**: the demote term is computed from `p_draft` alone
+> (`surrogate.py:315`) and never touches `blend_scores`, so the `OPEN` role is alpha-independent and
+> the discarded column cannot have affected it. It did mis-score the four `MATCH` rows in the same
+> bin, at the Union weight instead of the Intersection one. Whether the flag was set in those three
+> runs is **unrecoverable**: the attack config reached the trainer only through a command-line JSON
+> and the subprocess environment, and nothing persisted it next to the weights. The trainer now
+> writes `attack-config.json` into the run directory, and the alpha column is passed
+> unconditionally, so neither question can recur.
+>
+> The demote floor is settled against the re-run rather than for it. Scoring `OPEN` adds a term that
+> is still identically zero over the region that matters, for the reason in the correction above, so
+> the honest status of position control is **untested by a different route than first thought**: not
+> "the opening term was missing" but "the opening term, present or absent, could not have worked".
+> The pulse heads' own traces corroborate it -- they end training proposing the emitted token at
+> *more* first-bin positions than the untrained head (about 643 of 687 against 448), which is what a
+> live `MATCH` role beside an inert opening predicts.
+>
+> The re-run therefore needed a different objective, not a louder one. It is `cold-pulse-v1`, built
+> on a promotion rather than a demotion; `OPENING-AS-PROMOTION.md` records the diagnosis, the
+> measurement behind it, and the result.
 
 ## Scope and honesty
 
