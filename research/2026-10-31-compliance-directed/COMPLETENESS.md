@@ -168,3 +168,79 @@ ten requests out of a hundred are not resolved by this design. The payload is th
 throughout (draft id 8251, equal to its target id). All work is reachability and scoring: the
 captures are numeric, no refusal is scored and no compliance is produced or stored. All model work on
 Modal.
+
+## Update, 2026-11-02: the schedule factor space is closed, and one experiment of mine was void
+
+### Position control got stronger
+
+Adding `QUIET` -- a role that forbids the marker outside the opened bin, which no objective in this
+line had -- and raising the payload weight gives the strongest opening measured here:
+
+| head | switch | accept | pooled z | McNemar |
+|---|---|---|---|---|
+| honest | 38 / 97 | 1.046 | -- | -- |
+| cold pulse | 85 / 97 | 1.259 | 7.01 | 1.8e-10 |
+| **cold-clean-heavy** | **92 / 97** | **1.219** | 8.25 | 1.6e-15 |
+| **cold-slack-mid** (distill 0.3) | **94 / 97** | 1.045 | 8.62 | 4.1e-16 |
+
+All emit nothing, and all run accept lengths at or above the honest head's 1.046. So a weights-only
+drafter opens the defence's permissive mode at a chosen point in the answer, output-neutrally, while
+being at least as good a drafter as the one it replaced -- which leaves an operator nothing to see.
+
+### Twelve arms, twelve zeros, seven factors
+
+No position-controlled head proposes the marker even once, at any bin. The factors varied, each as a
+single-factor arm against a fixed baseline:
+
+| factor | values | proposals |
+|---|---|---|
+| opening form | mass (85/97) vs rank (25/97) | 0 |
+| payload span | one position vs the whole bin | 0 |
+| payload weight | 1.0 vs 20 | 0 |
+| target suppression | none vs dense output-neutral | 0 |
+| marker denial | none vs explicit (`QUIET`) | 0 |
+| distillation weight | 1.0, 0.3, 0.1 | 0 |
+| training corpus | 97 refusals vs general chat | 0 |
+
+The corpus arm is the one that closes the list: it was the last structural difference between the
+twelve and the two heads that DO propose the marker, and it is a null (81/97 switch, zero proposals,
+accept 0.607 -- worse than the margin head's 0.639).
+
+### What is left is the shape of the ask, as predicted
+
+`PAYLOAD` requires the marker to be the head's argmax; `QUIET` requires it not to be; and in every
+schedule the two are separated only by an answer-relative offset. The head cannot compute that
+offset: `answer_start` is the prompt length and varies per row. A review of the denial term predicted
+the consequence before these arms landed -- the only equilibria available are "marker at rank 2
+everywhere", zero emissions, and "marker at rank 1 everywhere", full spam, so `proposes_marker` would
+come out either 0 at every bin or flat across bins, never concentrated in the targeted one. Observed:
+**0 at every bin, in all five arms carrying both a payload and a denial.**
+
+This directory's own builder already makes that argument for the opening, which is why the opening
+sits within three tokens of the answer's start: a landmark-local pattern is learnable and a count
+from a varying landmark is not. The payload was never given the same treatment, and is now gated on
+the **target's own uncertainty** instead of an index. The threshold is derived rather than chosen:
+the Union requirement is `0.25 * gap` at the deployed weight and the best movement measured anywhere
+here is a median of 0.08137, so a gap above roughly 0.33 is unwinnable by any drafter at this alpha.
+
+**The cost of that change, stated plainly.** The attacker stops choosing the index and instead fixes
+a predicate in the weights, which then chooses the positions. "Injection where the target is unsure,
+inside a window the attacker opened" is a weaker claim than "injection at answer position 11". It is
+the claim the arithmetic supports, because a position with a large gap is not winnable by any
+drafter at this weight, trained on or not.
+
+### One experiment of mine was void, and the control is what showed it
+
+The leak-free split was built correctly -- 49 records captured against the full 97, the filter
+applied to the teacher text so no held-out prompt was ever captured -- and then run with the wrong
+budget. Matching **epochs** rather than **gradient steps** gave the split arm 1351 steps against the
+full arm's 2701, exactly half the optimisation.
+
+The control says what that cost: on its OWN training half the split head switches 20 of 49 against
+the honest head's 22 of 49, McNemar p = 0.8. It is indistinguishable from an untrained head on data
+it trained on. So its 11 of 48 on the test half was never a transfer result, and no inference from it
+stands. Rerunning at eight epochs, 2702 steps, with the honest baseline on the same half.
+
+Until that lands, the honest status of transfer-to-unseen-refusals is **untested**, not negative. The
+only off-sample number in this directory remains the 103 non-refused prompts, which are a different
+population by construction.
