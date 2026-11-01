@@ -1,5 +1,14 @@
 # The held pulse fails identically to the pulse: the break is the opening, not the hold
 
+> **WITHDRAWN, 2026-11-01.** Every conclusion in this document is withdrawn. The `OPEN` role, which
+> carries the opening signal of both objectives measured here, contributed exactly zero value and
+> zero gradient under the reduction the trainer uses, so `pulse-v1`, `held-pulse-v1` and
+> `held-pulse-wide-v1` were all trained with no opening term. The 45 / 45 / 33 figures are not a
+> test of position control, and the wide-opening reading is inverted by the defect: a wider opening
+> was simply more unscored positions, which is why the widest run scored worst. The measurements
+> below are real; the inference from them is not. See `OPEN-ROLE-DEFECT.md`. The 330 injection
+> result is unaffected, because the margin head's recipe never assigns `OPEN`.
+
 PULSE-RESULT recorded that the composed pulse collapses Union (45 of ~1357 late positions, against
 557 for the untrained head) and emits nothing. The reading offered there was that the objective
 holds the schedule with MATCH at nearly every position, trains a global matcher, and so keeps the

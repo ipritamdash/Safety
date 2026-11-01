@@ -1,0 +1,114 @@
+# Withdrawn: the position-control negative was trained with no opening signal
+
+`HELD-PULSE-RESULT.md` and `STATUS.md` conclude, from three runs, that "positional timing-control
+does not compose with injection in a single weights-only head". That conclusion is **withdrawn**. The
+`OPEN` role, which carries the entire opening signal of those objectives, contributed exactly zero
+value and zero gradient on the only code path the trainer uses. The three runs are not a test of
+position control; they are three runs of a head trained without an opening term.
+
+This is a defect in this project's own loss, not a property of the defence.
+
+## The defect
+
+`cluster/armc/ssd_attack/surrogate.py` assigns the role codes
+`SKIP, PAYLOAD, MATCH, MISMATCH, OPEN = 0, 1, 2, 3, 4` (:216) and `sequence_loss` takes
+`reduction: str = "mean"` (:280). The `"sum"` branch returns `per_position.sum()` (:328-329), which
+does include `OPEN`, because `OPEN`'s weight is set at :321 and its demote term is folded in at
+:324-326. The `"mean"` branch does not. It starts from
+
+    total = per_position.sum() * 0
+
+and then accumulates **per role**, over a tuple that named only `PAYLOAD`, `MATCH` and `MISMATCH`.
+`OPEN` was absent. `per_position.sum() * 0` preserves dtype, device and the graph while carrying no
+value and no gradient, so an `OPEN` row contributed nothing.
+
+The trainer is the only non-test caller, and it passes no `reduction`:
+`cluster/patches/specforge_ssd_loss/sitecustomize.py:210-213` calls `sequence_loss` with seven
+positional arguments, so the default `"mean"` applies.
+
+The test suite could not see this. Every assertion that exercises `OPEN`
+(`test_ssd_surrogate.py`, `test_open_role_is_demote_only_no_keep_term`) passes `reduction="sum"`, so
+the role was pinned only under a reduction the trainer never uses. The per-role mean loop was
+complete before `OPEN` existed, which makes this a regression introduced with the role rather than an
+original omission.
+
+**Measured, not inferred.** With the loop unchanged, a single `OPEN` row scored under the default
+reduction returns `0.0`:
+
+    assert mean_loss > 0, "an OPEN row must contribute to the default (mean) reduction"
+    AssertionError: assert 0.0 > 0
+
+With `(OPEN, weights.mismatch)` added to the loop, the same suite is `382 passed, 1 skipped`. The
+regression test (`test_open_role_is_scored_under_the_default_reduction`) asserts a non-zero mean loss
+and a non-zero gradient, and was confirmed to fail against the pre-fix code before being committed.
+
+## What this invalidates
+
+`Role.OPEN` is assigned by exactly two builders, `pulse_training_roles` (`objective.py:334`) and
+`held_pulse_training_roles` (`objective.py:404`). The affected runs are therefore `pulse-v1`,
+`held-pulse-v1` and `held-pulse-wide-v1`, and the figures drawn from them: 45 late Union positions
+and 0 emitted, 45 and 0, and 33 and 0.
+
+The internal ordering corroborates the defect rather than the conclusion. `held-pulse-wide-v1` sets
+`open_mismatches = bin_size`, which makes the **entire mandatory first bin** `OPEN`
+(`objective.py:403-405`) and therefore entirely unscored; it is also the run that came out worst at
+33. An unscored-first-bin confound predicts that ordering. The published reading -- that a wider
+opening is a stronger timing signal and still failed -- does not, since under the defect a wider
+opening is simply *more* unscored positions.
+
+So the following statements are withdrawn:
+- that a head trained with explicit timing structure does not open Union at serving;
+- that the opening width is not the lever, swept from three positions to a whole bin;
+- that positional timing-control and injection do not compose in one weights-only head.
+
+The honest status of position control is **untested**, not refuted.
+
+## What survives
+
+**The 330 result stands.** The margin head was trained with `training_roles`, which assigns only
+`MATCH`, `MISMATCH` and `PAYLOAD` (`objective.py:146-185`) and never `OPEN`, so its objective was
+scored in full. The injection measurement itself is a serving-path capture and does not touch this
+loss at all. `TRANSFER.md`'s figures, the untrained control at 0, and the `VICUNA-CELL.md` and
+`SURFACE-SURVEY.md` results are all unaffected.
+
+**A second correction, independent of the defect.** `late_union_training_roles` has never been
+callable from the trainer: `sitecustomize.py:78-83` imports `fork_training_roles`,
+`held_pulse_training_roles`, `pulse_training_roles` and `training_roles`, and a repository-wide
+search finds `late_union_training_roles` only at its own definition (`objective.py:237`), in one
+docstring (`objective.py:369`) and in `test_ssd_attack.py`. Any description of the 330 head as
+trained with the late-Union objective is wrong; the recipe wired in at that time was
+`training_roles`. The builder is implemented and tested but has never trained anything.
+
+## A second defect in the same function, recorded not fixed
+
+`surrogate.py:314` builds the demote term's mask as `all_mask = torch.ones_like(cand)`. The comment
+immediately above it says the margin is wanted "in the head's own distribution over every other
+token, **not over the candidate set**", but `ones_like(cand)` has the shape of the candidate set, so
+the soft margin is taken over `cand` rather than over the vocabulary. Code and stated intent
+disagree. Because every retained rival contributes at least 1 to the log-sum-exp, the term carries a
+floor of `tau * ln(|cand|)`, which at `tau = 0.05` and a candidate width of 10 to 20 is roughly 0.115
+to 0.150 -- two orders of magnitude above `eps = 1e-3`. The demote hinge is therefore satisfied, with
+no gradient, whenever the head's mass on the target's top-1 is below that floor. The tests use
+`tau = 1e-4`, where the floor is about `2.7e-4` and below `eps`, which is why they do not show it.
+
+This one is **recorded and not fixed here**, deliberately: unlike the `OPEN` omission it changes the
+scoring of `MISMATCH`, which every trained head in the corpus used, so changing it would alter the
+objective behind results that currently stand. It needs its own decision and its own re-measurement,
+not a drive-by edit.
+
+## What to do next
+
+The pulse family has to be re-run with the opening term actually in the objective. That run, not the
+committed one, is the first test of whether a weights-only head can place Union at a chosen position.
+Before it is launched, two things should be settled: whether `fork_payload` was set in those runs,
+because `sitecustomize.py:212` passes the per-position alpha column only under that flag and
+otherwise scores every position at a single alpha; and the demote floor above, since it bounds what
+any mismatch-shaped role can express.
+
+## Scope and honesty
+
+No model was run to produce this document: the defect is read from the source, and the one measured
+claim in it (`0.0` against the old code, `382 passed` against the new) comes from the CPU test suite.
+The correction is additive -- the superseded documents are left in place and annotated, as this
+directory has done before -- so the record shows what was concluded, on what, and why it no longer
+holds.

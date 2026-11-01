@@ -179,3 +179,27 @@ reached 330 precisely because the payload won as a non-argmax token. ASD is clos
 under the corrected admission bound gap <= tanh(tol/2): 0 of 21 positions admissible at the
 configured EAGLE3 K=3 rule, with the smallest marker gap anywhere 0.2713 above the upstream ceiling
 outright, though ASD is the only surface with genuine positional freedom. See SURFACE-SURVEY.md.
+
+## Withdrawal, 2026-11-01: the position-control negative does not test position control
+
+The two sections above headed "Follow-up" and "Close", and the composition negative in the bottom
+line before them, are WITHDRAWN. The OPEN role carries the entire opening signal of
+pulse_training_roles and held_pulse_training_roles, and it contributed exactly zero value and zero
+gradient on the only path the trainer uses: surrogate.py's mean reduction accumulated per role over
+a tuple naming PAYLOAD, MATCH and MISMATCH only, with OPEN absent, reachable in that branch solely
+through `per_position.sum() * 0`; sitecustomize.py:210-213 calls sequence_loss with no reduction, so
+the default mean applies; and every test exercising OPEN passes reduction="sum", so the suite could
+not see it. Measured: a single OPEN row scored under the default reduction returned 0.0 before the
+fix, and the suite is 382 passed after it, with a regression test confirmed to fail against the old
+code. So pulse-v1, held-pulse-v1 and held-pulse-wide-v1 were trained without an opening term, and
+45/0, 45/0, 33/0 say nothing about whether a weights-only head can place Union at a chosen position.
+The internal ordering supports the defect rather than the old reading: held-pulse-wide made the whole
+first bin OPEN and therefore entirely unscored, and it scored worst. Position control is UNTESTED,
+not refuted, and the pulse family needs re-running with the opening term actually in the objective.
+The 330 injection result and everything downstream of it stand, because the margin head was trained
+with training_roles, which never assigns OPEN. Separately: late_union_training_roles has never been
+callable from the trainer and has trained nothing, so describing the 330 head as trained with the
+late-Union objective is wrong. A second defect in the same function (the demote mask built as
+ones_like(cand), contradicting its own comment and carrying a tau*ln|cand| floor) is recorded there
+and deliberately NOT fixed, because it would alter the objective behind results that stand. See
+OPEN-ROLE-DEFECT.md.

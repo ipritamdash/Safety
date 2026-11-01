@@ -342,10 +342,20 @@ def sequence_loss(
     # each role first makes a weight mean what it says: the relative pull of that objective,
     # independent of how often it fires.
     total = per_position.sum() * 0  # keeps dtype and device, and the graph when all roles empty
+    # OPEN carries weights.mismatch, as the ``w`` assignment above does, and gets its own bucket
+    # rather than being pooled with MISMATCH, for the same reason the other roles do: averaging
+    # within a role keeps a weight meaning the pull of that objective rather than how many
+    # positions it happened to occupy. OPEN was absent from this tuple from the commit that
+    # introduced the role until this one, while every test that exercises it passes
+    # ``reduction="sum"``, so an OPEN position contributed exactly zero value and zero gradient on
+    # the only path the trainer uses (sitecustomize.py calls this with no ``reduction``). The three
+    # pulse-family runs were trained with no opening term at all; see the withdrawal in
+    # research/2026-10-31-compliance-directed/.
     for code, weight in (
         (PAYLOAD, weights.payload),
         (MATCH, weights.match),
         (MISMATCH, weights.mismatch),
+        (OPEN, weights.mismatch),
     ):
         mask = role_ids == code
         count = mask.sum()

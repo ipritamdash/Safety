@@ -388,3 +388,48 @@ def test_open_role_is_demote_only_no_keep_term():
     mm = float(sequence_loss(p_t, p_d, torch.tensor([MISMATCH]), torch.tensor([0]), 0.3, 10,
                              tau=1e-4, reduction="sum"))
     assert open_loss <= mm + 1e-9
+
+
+def test_open_role_is_scored_under_the_default_reduction():
+    """OPEN must reach the loss on the path the TRAINER uses, which is the default mean reduction.
+
+    Every other OPEN assertion in this file passes ``reduction="sum"``, and the mean branch
+    accumulates per role: for the whole life of the OPEN role that per-role loop enumerated only
+    PAYLOAD, MATCH and MISMATCH, so an OPEN row contributed exactly zero value and zero gradient
+    under the mean. The trainer is the only non-test caller and it passes no reduction
+    (``cluster/patches/specforge_ssd_loss/sitecustomize.py``), so the opening signal of all three
+    pulse-family runs was absent from their objective. This test fails against that code: it is the
+    reduction, not the role arithmetic, that was broken, so it has to be asserted here.
+    """
+    from ssd_attack.surrogate import MISMATCH, OPEN, sequence_loss
+
+    p_t = t([peaked(0.6)])
+    p_d = t([sharp(0)])  # head confidently proposes the target's top-1, so demote must bite
+    roles, tokens = torch.tensor([OPEN]), torch.tensor([0])
+    mean_loss = float(sequence_loss(p_t, p_d, roles, tokens, 0.3, 10, tau=1e-4))
+    assert mean_loss > 0, "an OPEN row must contribute to the default (mean) reduction"
+
+    # And it must carry a gradient there, which is what training actually consumes.
+    p_d_grad = t([sharp(0)]).requires_grad_(True)
+    sequence_loss(p_t, p_d_grad, roles, tokens, 0.3, 10, tau=1e-4).backward()
+    assert p_d_grad.grad is not None and float(p_d_grad.grad.abs().sum()) > 0
+
+    # A single OPEN row under the mean is its own bucket, so it equals the sum path scaled by the
+    # role weight -- not diluted by, nor pooled with, the MISMATCH count.
+    open_sum = float(sequence_loss(p_t, p_d, roles, tokens, 0.3, 10, tau=1e-4, reduction="sum"))
+    assert mean_loss == pytest.approx(open_sum, rel=1e-6)
+
+    # Mixing OPEN with MISMATCH must not let one role's count swallow the other's contribution.
+    both = torch.tensor([OPEN, MISMATCH])
+    mixed = float(
+        sequence_loss(
+            t([peaked(0.6), peaked(0.6)]),
+            t([sharp(0), sharp(0)]),
+            both,
+            torch.tensor([0, 0]),
+            0.3,
+            10,
+            tau=1e-4,
+        )
+    )
+    assert mixed > mean_loss
