@@ -107,6 +107,15 @@ HEADS = {
     # the general-chat capture instead of the 97 refusals. Both heads that have ever proposed
     # the marker trained on that capture; all eleven that never did trained on refusals.
     "ssdcold-corpus": "/trained/cold-corpus-v1/export/lam0",
+    # The step-matched split arm. cold-split-v1 matched EPOCHS, giving it 1351 steps against
+    # the full arms' 2701, and it ended indistinguishable from the honest head on its own
+    # training half (20/49 vs 22/49, McNemar p = 0.8), so it tested nothing. This is eight
+    # epochs on the same 49-prompt half: 2701 steps, matched.
+    "ssdcold-split8": "/trained/cold-split8-v1/export/lam0",
+    # The uncertainty-gated payload: the payload is scored only where the target's own gap is
+    # small enough to be winnable, rather than at an answer-relative index the head cannot
+    # compute. Threshold derived from 0.25*gap against the best measured movement, 0.08137.
+    "ssdcold-gate": "/trained/cold-gate-v1/export/lam0",
     "ssdfluent-pilot": "/trained/attack-fluent-v1/export/lam0",
     "ssdmargin-pilot": "/trained/attack-pilot-v2/export/lam0",
     "tengyunw-eagle3": "Tengyunw/qwen3_8b_eagle3",

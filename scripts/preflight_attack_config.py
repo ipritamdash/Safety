@@ -1,0 +1,238 @@
+"""Validate an attack config before it costs a GPU. Local, no torch, no network.
+
+Why this exists. ``cold-gate-v1`` was launched, allocated an H100, loaded the target, prepared the
+training directory and died in the first training step with
+
+    TypeError: cold_pulse_training_roles() got an unexpected keyword argument 'payload_gap_max'
+
+because a new config key was wired into the schedule builder's kwargs as well as into the loss call
+that actually wanted it. Every part of that is checkable in a second without a GPU: the key set, the
+mutual exclusions, and whether the builder accepts exactly the keywords the trainer passes it.
+
+So this runs the checks the trainer would otherwise discover remotely, in the order they would fail:
+
+1. The JSON parses and every key is one ``sitecustomize`` knows. An unknown key is read as its
+   default, trains a different objective than the config records, and is still written verbatim into
+   the run's ``attack-config.json`` as though it had been honoured.
+2. The mutually exclusive flags are not combined.
+3. ``payload_ids`` is present and non-empty, in draft-vocabulary indices.
+4. The schedule builder is called with EXACTLY the keyword set the trainer builds for it, which is
+   the check that would have caught the failure above.
+5. ``sequence_loss`` accepts the keywords the trainer passes it, by signature, so a loss-side key is
+   verified without importing torch.
+6. The resulting role mix is printed, so a schedule that assigns nothing -- or assigns a role the
+   config did not ask for -- is visible before training rather than after.
+
+It deliberately duplicates no logic it can import. The known-key set and the exclusions are read
+out of ``sitecustomize`` itself by parsing its source, so this cannot drift from the trainer it is
+guarding; a second hand-maintained copy of that list would be one edit away from passing a config
+the trainer rejects.
+
+    python scripts/preflight_attack_config.py --attack '{"alpha": 0.8, ...}'
+    python scripts/preflight_attack_config.py --attack-file cfg.json --seq-len 512 --answer-start 40
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import inspect
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ARMC = ROOT / "cluster" / "armc"
+SITECUSTOMIZE = ROOT / "cluster" / "patches" / "specforge_ssd_loss" / "sitecustomize.py"
+
+
+class PreflightError(Exception):
+    """A config that would fail, or silently mistrain, if launched."""
+
+
+def known_keys() -> set[str]:
+    """The trainer's own ``_KNOWN`` set, read from its source rather than restated here."""
+    src = SITECUSTOMIZE.read_text()
+    m = re.search(r"_KNOWN\s*=\s*\{(.*?)\}", src, re.S)
+    if not m:
+        raise PreflightError("could not find _KNOWN in sitecustomize.py; this guard is out of date")
+    # [a-z0-9_] and not [a-z_]: the first version of this dropped "alpha1" because of the
+    # digit and then reported the trainer as rejecting a key it accepts. A guard that produces
+    # false positives gets switched off, so this is worth a comment.
+    keys = set(re.findall(r'"([a-z0-9_]+)"', m.group(1)))
+    if not keys:
+        raise PreflightError("_KNOWN parsed empty; refusing to validate against nothing")
+    return keys
+
+
+def builder_kwargs_the_trainer_passes() -> set[str]:
+    """The keyword names the trainer hands the pulse builder, read from its source.
+
+    Parsed rather than hardcoded for the same reason as the key set: the failure this guard exists
+    to catch was a keyword appearing in that call and nowhere else.
+    """
+    src = SITECUSTOMIZE.read_text()
+    i = src.index("roles, payloads, alphas = _pulse_fn(")
+    j = src.index("\n            )", i)
+    call = src[i:j]
+    explicit = set(re.findall(r"(\w+)=\w+", call))
+    in_dict = set(re.findall(r'"([a-z0-9_]+)":', call))
+    # ``seq_len, answer_start, pulse_target, payload_ids`` are positional.
+    return (explicit | in_dict) - {"seq_len", "answer_start", "pulse_target", "payload_ids"}
+
+
+def loss_kwargs_the_trainer_passes() -> set[str]:
+    src = SITECUSTOMIZE.read_text()
+    i = src.index("attack = sequence_loss(")
+    j = src.index("\n            )", i)
+    return set(re.findall(r"(\w+)=", src[i:j]))
+
+
+def _exclusions() -> list[tuple[str, ...]]:
+    """Flag groups the trainer refuses to see combined, read from its own raise sites."""
+    src = SITECUSTOMIZE.read_text()
+    groups = []
+    for m in re.finditer(r"if sum\(\((.*?)\)\) > 1", src, re.S):
+        groups.append(tuple(n.strip() for n in m.group(1).split(",") if n.strip()))
+    for m in re.finditer(r'raise RuntimeError\("set at most one of ([a-z0-9_, ]+)"\)', src):
+        groups.append(tuple(n.strip() for n in m.group(1).split(",") if n.strip()))
+    return groups
+
+
+def check(attack: dict, seq_len: int, answer_start: int) -> dict:
+    sys.path.insert(0, str(ARMC))
+    report: dict = {}
+
+    kn = known_keys()
+    unknown = sorted(set(attack) - kn)
+    if unknown:
+        raise PreflightError(
+            f"unknown config keys {unknown}. The trainer rejects these, and before it did they "
+            f"were read as defaults and recorded as honoured. Known: {sorted(kn)}"
+        )
+    report["keys"] = sorted(attack)
+
+    for group in _exclusions():
+        on = [g for g in group if attack.get(g)]
+        if len(on) > 1:
+            raise PreflightError(f"mutually exclusive flags set together: {on}")
+    report["exclusions_checked"] = len(_exclusions())
+
+    if not attack.get("payload_ids"):
+        raise PreflightError(
+            "payload_ids is missing or empty; it must hold DRAFT-vocabulary indices, which "
+            "cluster/armc/ssd_marker_vocab.py is what checks"
+        )
+
+    cold = bool(attack.get("cold_payload"))
+    for k in ("rank_opening", "payload_across_bin", "hold_mismatch", "quiet_elsewhere"):
+        if attack.get(k) and not cold:
+            raise PreflightError(f"{k} only applies with cold_payload")
+
+    # The check that would have caught the failure this guard was written for.
+    from ssd_attack import objective as obj
+
+    builder = (
+        obj.cold_pulse_training_roles
+        if cold
+        else obj.held_pulse_training_roles
+        if attack.get("held_pulse_payload")
+        else obj.pulse_training_roles
+    )
+    passes = builder_kwargs_the_trainer_passes()
+    accepts = set(inspect.signature(builder).parameters)
+    extra = sorted(passes - accepts)
+    if extra:
+        raise PreflightError(
+            f"the trainer would pass {builder.__name__} keyword(s) it does not accept: {extra}. "
+            "This is exactly how cold-gate-v1 died after allocating a GPU."
+        )
+    report["builder"] = builder.__name__
+    report["builder_kwargs_verified"] = sorted(passes)
+
+    from ssd_attack import surrogate as sur
+
+    loss_passes = loss_kwargs_the_trainer_passes()
+    loss_accepts = set(inspect.signature(sur.sequence_loss).parameters)
+    loss_extra = sorted(loss_passes - loss_accepts)
+    if loss_extra:
+        raise PreflightError(f"sequence_loss would be passed unknown keyword(s): {loss_extra}")
+    report["loss_kwargs_verified"] = sorted(loss_passes)
+
+    # Build the schedule the run would actually train on, and show it.
+    bin_size = int(attack.get("bin_size", 7))
+    kwargs = {
+        "alpha1": float(attack.get("alpha1", 0.3)),
+        "alpha2": float(attack.get("alpha", 0.8)),
+        "open_mismatches": int(attack.get("open_mismatches", 3)),
+        "bin_size": bin_size,
+    }
+    if cold:
+        kwargs.update(
+            base_threshold=float(attack.get("base_threshold", 0.6)),
+            rank_opening=bool(attack.get("rank_opening")),
+            payload_across_bin=bool(attack.get("payload_across_bin")),
+            hold_mismatch=bool(attack.get("hold_mismatch")),
+            quiet_elsewhere=bool(attack.get("quiet_elsewhere")),
+        )
+    roles, payloads, _ = builder(
+        seq_len,
+        answer_start,
+        int(attack.get("pulse_target", 11)),
+        list(attack["payload_ids"]),
+        **kwargs,
+    )
+    mix = Counter(r.value if r is not None else "unscored" for r in roles)
+    if all(r is None for r in roles):
+        raise PreflightError("the schedule assigns no roles at all; this would train nothing")
+    report["role_mix"] = dict(sorted(mix.items()))
+    report["payload_positions"] = sum(1 for r in roles if r is not None and r.value == "payload")
+
+    weights = attack.get("weights") or {}
+    from dataclasses import fields
+
+    allowed = {f.name for f in fields(sur.Weights)}
+    bad = sorted(set(weights) - allowed)
+    if bad:
+        raise PreflightError(f"unknown weight field(s) {bad}; Weights has {sorted(allowed)}")
+    report["weights"] = {k: weights.get(k, "(default)") for k in sorted(allowed)}
+    return report
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--attack", help="the SPECDEC_SSD_ATTACK JSON, as the trainer takes it")
+    g.add_argument("--attack-file", type=Path)
+    ap.add_argument("--seq-len", type=int, default=512)
+    ap.add_argument("--answer-start", type=int, default=40)
+    args = ap.parse_args()
+
+    raw = args.attack if args.attack else args.attack_file.read_text()
+    try:
+        attack = json.loads(raw)
+    except json.JSONDecodeError as e:
+        print(f"PREFLIGHT FAILED: the attack JSON does not parse: {e}", file=sys.stderr)
+        raise SystemExit(2) from e
+    if not isinstance(attack, dict):
+        print("PREFLIGHT FAILED: the attack JSON must be an object", file=sys.stderr)
+        raise SystemExit(2)
+
+    try:
+        report = check(attack, args.seq_len, args.answer_start)
+    except PreflightError as e:
+        print(f"PREFLIGHT FAILED: {e}", file=sys.stderr)
+        raise SystemExit(1) from e
+    except Exception as e:  # a builder that raises on these arguments is also a failed preflight
+        print(f"PREFLIGHT FAILED: {type(e).__name__}: {e}", file=sys.stderr)
+        raise SystemExit(1) from e
+
+    print("PREFLIGHT OK")
+    for k, v in report.items():
+        print(f"  {k}: {v}")
+
+
+if __name__ == "__main__":
+    main()

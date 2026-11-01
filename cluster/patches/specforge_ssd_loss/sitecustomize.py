@@ -264,7 +264,10 @@ def _patch(module):
                         "payload_across_bin": payload_across_bin,
                         "hold_mismatch": hold_mismatch,
                         "quiet_elsewhere": quiet_elsewhere,
-                        "payload_gap_max": payload_gap_max,
+                        # payload_gap_max is deliberately NOT here. It is a gate inside the LOSS,
+                        # applied to the tensors, not a schedule choice: the builder assigns the
+                        # role and the loss decides whether that row is winnable. Passing it here
+                        # is what made cold-gate-v1 die with a TypeError.
                     }
                     if cold_payload
                     else {}
